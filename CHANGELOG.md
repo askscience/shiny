@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-30
+
 ### Added
 
 - **Happy Walk, a voxel detective story (in development, not published).**
@@ -113,6 +115,17 @@
   frames a second, about a third of a core for as long as the sign-in screen
   was up. The lock screen's swipe hint now stops after 30 seconds without
   input and starts again on the first touch, key or pointer move.
+
+### Fixed
+
+- **Sign-in: the login screen no longer resets itself while you type.**
+  After a sign-out or an expired session the app's timers (the minute
+  session refresh, the top-bar chips) kept calling the server and being
+  refused. Each refusal showed "Session expired — sign in again" once more
+  and drew the sign-in screen again, clearing the password being typed, so
+  signing in only worked when typed quickly. Expiry is now announced only
+  when there was a session to lose, and a sign-in screen already on display
+  is left as it is.
 
 ## [0.3.4] - 2026-11-25
 
