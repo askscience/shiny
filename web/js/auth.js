@@ -443,6 +443,9 @@ export async function requireAuth() {
 }
 
 window.addEventListener('auth:expired', () => {
+  // Already on the sign-in screen: showing it again would reset the form and
+  // clear the password being typed.
+  if (!overlay.classList.contains('hidden')) return;
   resetUserSession();
   clearAuth();
   showLogin();

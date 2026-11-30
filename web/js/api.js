@@ -77,7 +77,12 @@ async function handleUnauthorized() {
       }
       if (res.status === 401) {
         clearAuth();
-        window.dispatchEvent(new CustomEvent('auth:expired'));
+        // Only a session that existed can expire. Once signed out, the app's
+        // timers (session refresh, HUD chips) keep getting 401s; announcing
+        // each one re-rendered the sign-in screen and wiped what was typed.
+        if (token !== null || traveler !== null) {
+          window.dispatchEvent(new CustomEvent('auth:expired'));
+        }
       }
     } catch (_) {
       // Connectivity and malformed responses cannot prove session expiry.

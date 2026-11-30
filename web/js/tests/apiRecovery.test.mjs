@@ -1,6 +1,6 @@
 import './helpers/i18n.mjs';
 import assert from 'node:assert/strict';
-import { apiFetch, apiRequest, getToken, setAuth } from '../api.js';
+import { apiFetch, apiRequest, clearAuth, getToken, setAuth } from '../api.js';
 
 let expired = 0;
 globalThis.CustomEvent = class { constructor(type) { this.type = type; } };
@@ -73,4 +73,12 @@ globalThis.fetch = async (path) => {
 };
 await assert.rejects(apiFetch('/api/preferences'), { status: 401 });
 assert.equal(getToken(), 'new-login', 'old request cannot clear a newer login');
+
+// Signed out: background requests keep failing, but there is nothing left to
+// expire, so the sign-in screen must not be announced (and reset) again.
+clearAuth();
+const before = expired;
+globalThis.fetch = async () => response(401);
+for (let i = 0; i < 3; i++) await assert.rejects(apiFetch('/api/preferences'), { status: 401 });
+assert.equal(expired, before, 'a signed-out page must not re-announce expiry');
 console.log('API recovery checks passed');
