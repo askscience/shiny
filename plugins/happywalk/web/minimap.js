@@ -4,7 +4,8 @@
 // The game publishes what is around the character a few times a second
 // (`hw_map`, see game/src/minimap.rs): the lots by kind, where the
 // character is and which way it looks, where to go next, the way a tap set
-// and what is going on in town. The map turns with the character, so ahead
+// and what is going on in town, and where home, the office and the
+// character's bike and car are. The map turns with the character, so ahead
 // is always up; whatever is off the map shows as a pointer on its rim. A
 // tap on the map makes it bigger and shows more of the town; another makes
 // it small again.
@@ -31,9 +32,53 @@ const LOTS = {
   P: '#b9e0a0', // park
   Q: '#ebe6dd', // square
   V: '#d3ebc0', // villas in their gardens
+  K: '#c9ccd8', // a car park
 };
 const STREET = '#9aa3b8';
 const TARGETS = { office: '#4c7bd9', scene: '#e0485e', suspect: '#f09a32' };
+/** Places of the character's own, drawn as small pictures on a white disc. */
+const OWN = { home: '#3a9d63', office: '#4c7bd9', bike: '#d0503c', car: '#d0503c' };
+
+function picture(ctx, kind, x, y) {
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x, y, 7.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = OWN[kind];
+  ctx.strokeStyle = OWN[kind];
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  if (kind === 'home') {
+    ctx.moveTo(x, y - 4.5);
+    ctx.lineTo(x + 4.5, y - 0.5);
+    ctx.lineTo(x + 3, y - 0.5);
+    ctx.lineTo(x + 3, y + 4);
+    ctx.lineTo(x - 3, y + 4);
+    ctx.lineTo(x - 3, y - 0.5);
+    ctx.lineTo(x - 4.5, y - 0.5);
+    ctx.closePath();
+    ctx.fill();
+  } else if (kind === 'office') {
+    ctx.fillRect(x - 4.5, y - 2, 9, 6);
+    ctx.strokeRect(x - 1.8, y - 4, 3.6, 2);
+  } else if (kind === 'bike') {
+    ctx.arc(x - 2.8, y + 1.5, 2.2, 0, Math.PI * 2);
+    ctx.moveTo(x + 5, y + 1.5);
+    ctx.arc(x + 2.8, y + 1.5, 2.2, 0, Math.PI * 2);
+    ctx.moveTo(x - 2.8, y + 1.5);
+    ctx.lineTo(x - 0.5, y - 2.5);
+    ctx.lineTo(x + 2.8, y + 1.5);
+    ctx.stroke();
+  } else if (kind === 'car') {
+    ctx.fillRect(x - 4.8, y - 1, 9.6, 3.6);
+    ctx.fillRect(x - 2.6, y - 3.6, 5.2, 2.8);
+    ctx.fillStyle = '#33384d';
+    ctx.beginPath();
+    ctx.arc(x - 2.6, y + 2.8, 1.4, 0, Math.PI * 2);
+    ctx.arc(x + 2.6, y + 2.8, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
 const EVENTS = {
   concert: { glyph: '♪', colour: '#a24ad6' },
   busker: { glyph: '♪', colour: '#c46fd0' },
@@ -141,6 +186,23 @@ export function createMinimap({ game, lang = 'en' }) {
     ctx.font = '600 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // Car parks: a P in the middle.
+    ctx.fillStyle = '#4c6fc4';
+    for (let row = 0; row < side; row++) {
+      for (let col = 0; col < side; col++) {
+        if (map.lots[row * side + col] !== 'K') continue;
+        const p = place((map.chunk[0] - map.reach + col) * map.pitch, (map.chunk[1] - map.reach + row) * map.pitch);
+        if (Math.hypot(p.x - half, p.y - half) <= rim) ctx.fillText('P', p.x, p.y + 0.5);
+      }
+    }
+    // Home, the office, the bike and the car, when on the map.
+    for (const target of map.targets) {
+      if (target.goal || !OWN[target.kind]) continue;
+      const p = place(target.x, target.z);
+      if (Math.hypot(p.x - half, p.y - half) > rim) continue;
+      picture(ctx, target.kind, p.x, p.y);
+    }
+    ctx.font = '600 11px system-ui, sans-serif';
     for (const event of map.events) {
       const look = EVENTS[event.kind];
       const p = place(event.x, event.z);
@@ -153,6 +215,7 @@ export function createMinimap({ game, lang = 'en' }) {
       ctx.fillText(look.glyph, p.x, p.y + 0.5);
     }
     for (const target of map.targets) {
+      if (!target.goal) continue;
       const p = onRim(place(target.x, target.z));
       ctx.fillStyle = TARGETS[target.kind] || TARGETS.office;
       ctx.strokeStyle = '#ffffff';

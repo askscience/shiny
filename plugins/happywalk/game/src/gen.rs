@@ -211,6 +211,8 @@ pub enum LotKind {
     Square,
     /// Detached houses, each in its garden.
     Villas,
+    /// A car park: bays in two rows, cars in most of them.
+    Parking,
 }
 
 /// A part of town. Districts are a few chunks across and blend into each
@@ -328,7 +330,7 @@ pub fn district(seed: u64, chunk: IVec2) -> District {
     }
 }
 
-pub fn lot_kind(seed: u64, chunk: IVec2) -> LotKind {
+fn district_lot_kind(seed: u64, chunk: IVec2) -> LotKind {
     let mut roll = pick(seed, chunk, 1, 100);
     for (kind, weight) in district(seed, chunk).weights() {
         if roll < weight {
@@ -338,6 +340,50 @@ pub fn lot_kind(seed: u64, chunk: IVec2) -> LotKind {
     }
     LotKind::Homes
 }
+
+/// What a lot is: one in eleven lots of homes or shops is a car park
+/// instead (none in the green part of town).
+pub fn lot_kind(seed: u64, chunk: IVec2) -> LotKind {
+    let kind = district_lot_kind(seed, chunk);
+    let parking = matches!(kind, LotKind::Homes | LotKind::Shops)
+        && district(seed, chunk) != District::Green
+        && pick(seed, chunk, 9, 11) == 0;
+    if parking {
+        LotKind::Parking
+    } else {
+        kind
+    }
+}
+
+/// Where a car park's bays are: the middle of each, and whether it looks
+/// down `+z` (the back row) or `-z` (the front row). Two rows of six
+/// either side of the aisle across the lot.
+pub fn parking_bays() -> impl Iterator<Item = (Vec2, bool)> {
+    (0..2).flat_map(|row| {
+        (0..6).map(move |i| {
+            let z = if row == 0 { -BAY_ROW } else { BAY_ROW };
+            (Vec2::new((i as f32 - 2.5) * BAY_WIDTH, z), row == 0)
+        })
+    })
+}
+
+/// A bay's width, how far a row's middle is from the aisle's, and the
+/// lines between bays (half their length).
+pub const BAY_WIDTH: f32 = 2.5;
+pub const BAY_ROW: f32 = 4.9;
+pub const BAY_HALF_LONG: f32 = 2.1;
+
+/// The cars parked in car parks.
+const PARKED: [&str; 8] = [
+    "car_small_red",
+    "car_small_blue",
+    "car_small_cream",
+    "car_small_mint",
+    "car_taxi",
+    "car_van_cream",
+    "car_van_sky",
+    "car_small_red",
+];
 
 /// The ground a square keeps clear in front, and a park at the back of its
 /// trees, for the town's happenings: a stage, stalls, an open-air screen
@@ -479,6 +525,35 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                         .solid(SolidKind::Bench),
                 );
             }
+        }
+        LotKind::Parking => {
+            // Cars in most bays, nose to the aisle or tail to it.
+            for (i, (bay, back)) in parking_bays().enumerate() {
+                let salt = 200 + i as u32;
+                if pick(seed, coord, salt, 10) < 3 {
+                    continue;
+                }
+                let model = PARKED[pick(seed, coord, salt + 30, PARKED.len() as u32) as usize];
+                let nose_in = pick(seed, coord, salt + 60, 2) == 0;
+                // Turned so the nose looks to the aisle (or away).
+                let turns = if back == nose_in { 2 } else { 0 };
+                out.props.push(
+                    Prop::new(model, lot + bay)
+                        .turned(turns)
+                        .solid(SolidKind::Car),
+                );
+            }
+            // The pay machine and the sign by the entrance.
+            out.props.push(
+                Prop::new("pay_machine", lot + Vec2::new(-7.6, 0.9))
+                    .turned(1)
+                    .solid(SolidKind::Kiosk),
+            );
+            out.props.push(
+                Prop::new("parking_sign", lot + Vec2::new(-7.6, -0.9))
+                    .turned(1)
+                    .solid_foot(SolidKind::Lamp, 0.12),
+            );
         }
         LotKind::Square => {
             out.places.push(Place {
@@ -622,10 +697,51 @@ mod tests {
     }
 
     #[test]
+    fn car_parks_have_cars_in_their_bays_and_room_to_drive_in() {
+        let sizes = crate::vox::sizes();
+        let mut parks = 0;
+        for seed in [1u64, 2, 2026] {
+            for coord in area(8) {
+                let chunk = chunk(seed, coord);
+                if chunk.kind != LotKind::Parking {
+                    continue;
+                }
+                parks += 1;
+                let lot = centre(coord);
+                let cars: Vec<_> = chunk
+                    .props
+                    .iter()
+                    .filter(|p| p.model.starts_with("car_"))
+                    .collect();
+                assert!(cars.len() >= 4, "seed {seed} {coord}: {}", cars.len());
+                for car in &cars {
+                    // In a bay, along `z`.
+                    assert_eq!(car.quarter_turns % 2, 0);
+                    let off = car.at - lot;
+                    assert!((off.y.abs() - BAY_ROW).abs() < 0.01);
+                    let size = sizes[car.model].as_vec3() * crate::vox::VOXEL;
+                    assert!(size.z / 2.0 <= BAY_HALF_LONG + 0.01, "{}", car.model);
+                    assert!(size.x < BAY_WIDTH - 0.4);
+                }
+                // The aisle is clear, and nothing is in the street.
+                for solid in chunk_solids(&chunk, &sizes) {
+                    let near = solid.min.y.max(lot.y - 2.5) < solid.max.y.min(lot.y + 2.5)
+                        && solid.max.x > lot.x - 6.0
+                        && solid.min.x < lot.x + 6.0;
+                    assert!(!near, "seed {seed} {coord}: {solid:?} in the aisle");
+                    assert!((solid.max - lot).max_element() <= PAVED / 2.0 + 0.01);
+                    assert!((lot - solid.min).max_element() <= PAVED / 2.0 + 0.01);
+                }
+            }
+        }
+        assert!(parks >= 3, "only {parks} car parks");
+    }
+
+    #[test]
     fn a_city_has_every_kind_of_lot_and_place() {
         for seed in [1u64, 2, 2026] {
             let lots: HashSet<_> = area(8).map(|c| lot_kind(seed, c)).collect();
-            assert_eq!(lots.len(), 5, "seed {seed}: {lots:?}");
+            assert_eq!(lots.len(), 6, "seed {seed}: {lots:?}");
             let districts: HashSet<_> = area(8).map(|c| district(seed, c)).collect();
             assert_eq!(districts.len(), 3, "seed {seed}: {districts:?}");
             for kind in PlaceKind::ALL {

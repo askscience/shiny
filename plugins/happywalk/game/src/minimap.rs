@@ -1,8 +1,9 @@
 //! `MinimapPlugin`: the map the page draws in a corner (`hw_map`). A few
 //! times a second it says what is around the character: the lots by kind,
 //! where the character is and which way it looks, where to go next (the
-//! office, the scene, the suspects not yet questioned), the way a tap set,
-//! and what is going on in town.
+//! office, the scene, the suspects not yet questioned), where home, the
+//! office and the character's bike and car are, the way a tap set, and
+//! what is going on in town.
 //!
 //! The lots come from the city's seed alone, so the page gets one letter a
 //! lot and draws the streets between them itself.
@@ -14,8 +15,9 @@ use crate::bridge::publish_map;
 use crate::city::{CitySeed, PAVED, PITCH};
 use crate::events::Happenings;
 use crate::gen::{self, LotKind};
-use crate::mystery::{Mystery, Office, Phase};
+use crate::mystery::{Home, Mystery, Office, Phase};
 use crate::nav::Route;
+use crate::parking::OwnRides;
 use crate::player::Player;
 use crate::rooms::Inside;
 
@@ -46,7 +48,8 @@ pub struct Map {
     pub pitch: f32,
     pub paved: f32,
     /// One letter a lot, a row of `x` after another going down `z`:
-    /// `H` homes, `S` shops, `P` park, `Q` square, `V` villas.
+    /// `H` homes, `S` shops, `P` park, `Q` square, `V` villas, `K` a car
+    /// park.
     pub lots: String,
     /// Where to go.
     pub targets: Vec<Target>,
@@ -60,12 +63,15 @@ pub struct Map {
 
 #[derive(Serialize, Debug, PartialEq)]
 pub struct Target {
-    /// `"office"`, `"scene"` or `"suspect"`.
+    /// `"office"`, `"scene"`, `"suspect"`, `"home"`, `"bike"` or `"car"`.
     pub kind: &'static str,
     pub x: f32,
     pub z: f32,
     /// A suspect's name; empty for the rest.
     pub label: &'static str,
+    /// Where to go next: pointed at from the rim when off the map. The
+    /// rest (home, the office during a case, the rides) only show on it.
+    pub goal: bool,
 }
 
 #[derive(Serialize, Debug)]
@@ -83,6 +89,7 @@ pub fn letter(kind: LotKind) -> char {
         LotKind::Park => 'P',
         LotKind::Square => 'Q',
         LotKind::Villas => 'V',
+        LotKind::Parking => 'K',
     }
 }
 
@@ -99,19 +106,20 @@ pub fn lots(seed: u64, middle: IVec2, reach: i32) -> String {
 
 /// Where the case says to go: the office while no case is open (or once it
 /// is over), otherwise the scene until every clue there is found, and the
-/// doors of the suspects not yet questioned.
+/// doors of the suspects not yet questioned. The office is always there,
+/// a goal or not.
 pub fn targets(mystery: &Mystery, office: Option<Vec2>) -> Vec<Target> {
     let mut out = Vec::new();
-    let office_target = |out: &mut Vec<Target>| {
-        if let Some(door) = office {
-            out.push(Target {
-                kind: "office",
-                x: door.x,
-                z: door.y,
-                label: "",
-            });
-        }
-    };
+    let investigating = mystery.phase == Phase::Investigating && mystery.case.is_some();
+    if let Some(door) = office {
+        out.push(Target {
+            kind: "office",
+            x: door.x,
+            z: door.y,
+            label: "",
+            goal: !investigating,
+        });
+    }
     match (mystery.phase, mystery.case.as_ref()) {
         (Phase::Investigating, Some(case)) => {
             if mystery.found.iter().any(|found| !found) {
@@ -120,6 +128,7 @@ pub fn targets(mystery: &Mystery, office: Option<Vec2>) -> Vec<Target> {
                     x: mystery.scene.x,
                     z: mystery.scene.y,
                     label: "",
+                    goal: true,
                 });
             }
             for (s, space) in mystery.spaces.iter().enumerate() {
@@ -131,10 +140,35 @@ pub fn targets(mystery: &Mystery, office: Option<Vec2>) -> Vec<Target> {
                     x: space.door.x,
                     z: space.door.y,
                     label: case.suspects.get(s).map(|who| who.name).unwrap_or(""),
+                    goal: true,
                 });
             }
         }
-        _ => office_target(&mut out),
+        _ => {}
+    }
+    out
+}
+
+/// Home, and the bike and the car where they were left.
+pub fn own_places(home: Option<Vec2>, rides: &OwnRides) -> Vec<Target> {
+    let mut out = Vec::new();
+    let mut add = |kind, at: Vec2| {
+        out.push(Target {
+            kind,
+            x: at.x,
+            z: at.y,
+            label: "",
+            goal: false,
+        })
+    };
+    if let Some(door) = home {
+        add("home", door);
+    }
+    if let Some(bike) = rides.bike {
+        add("bike", bike.at);
+    }
+    if let Some(car) = rides.car {
+        add("car", car.at);
     }
     out
 }
@@ -145,6 +179,7 @@ fn publish(
     seed: Res<CitySeed>,
     mystery: Res<Mystery>,
     office: Res<Office>,
+    (home, rides): (Res<Home>, Res<OwnRides>),
     route: Res<Route>,
     happenings: Res<Happenings>,
     inside: Res<Inside>,
@@ -182,7 +217,10 @@ fn publish(
         pitch: PITCH,
         paved: PAVED,
         lots,
-        targets: targets(&mystery, office.0.map(|space| space.door)),
+        targets: own_places(home.0.map(|space| space.door), &rides)
+            .into_iter()
+            .chain(targets(&mystery, office.0.map(|space| space.door)))
+            .collect(),
         route: route.points().map(|p| [p.x, p.y]).collect(),
         events: happenings
             .on
@@ -209,7 +247,7 @@ mod tests {
         let map = lots(2026, IVec2::new(3, -2), REACH);
         let side = (REACH * 2 + 1) as usize;
         assert_eq!(map.chars().count(), side * side);
-        assert!(map.chars().all(|c| "HSPQV".contains(c)), "{map}");
+        assert!(map.chars().all(|c| "HSPQVK".contains(c)), "{map}");
         // Row by row: the first letter is the lot at the corner.
         let corner = gen::lot_kind(2026, IVec2::new(3 - REACH, -2 - REACH));
         assert_eq!(map.chars().next(), Some(letter(corner)));
@@ -225,7 +263,8 @@ mod tests {
                 kind: "office",
                 x: 5.0,
                 z: -3.0,
-                label: ""
+                label: "",
+                goal: true,
             }]
         );
         assert!(targets(&mystery, None).is_empty());

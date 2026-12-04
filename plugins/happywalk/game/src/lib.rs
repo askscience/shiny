@@ -26,7 +26,10 @@
 //! * [`studio`] — where the character is dressed: a podium before a painted town.
 //! * [`movers`] — where everything that moves is, for whoever must avoid it.
 //! * [`npc`] — passers-by on the pavements.
-//! * [`traffic`] — cars and bikes that always stop for the character.
+//! * [`traffic`] — cars and bikes that always stop for the character, and
+//!   sirens they pull over for ([`beacons`] says where the beacons are).
+//! * [`police`] — the police and an officer at the scene of a case.
+//! * [`parking`] — where the character's own bike and car were left.
 //! * [`nav`] — a tap on the ground: the way there, walked alone.
 //! * [`events`] — what goes on in town: concerts, markets, films, marches.
 //! * [`minimap`] — the map in a corner of the page, with where to go.
@@ -55,6 +58,7 @@ pub mod movers;
 pub mod mystery;
 pub mod nav;
 pub mod npc;
+pub mod parking;
 pub mod player;
 pub mod police;
 pub mod ride;
@@ -118,6 +122,7 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         npc::NpcPlugin,
         traffic::TrafficPlugin,
         police::PolicePlugin,
+        parking::ParkingPlugin,
         nav::NavPlugin,
         rooms::RoomsPlugin,
         hud::HudPlugin,

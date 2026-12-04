@@ -32,7 +32,7 @@ struct Podium;
 
 /// Where the character was before it went to be dressed.
 #[derive(Resource, Default)]
-struct Away(Option<(Vec3, Quat)>);
+pub struct Away(pub Option<(Vec3, Quat)>);
 
 pub struct StudioPlugin;
 

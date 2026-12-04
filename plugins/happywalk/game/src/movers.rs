@@ -33,8 +33,10 @@ pub struct Movers {
     /// crowd at a concert, stalls, a stage. Cars stop for it like for the
     /// character.
     pub crowd: Vec<Mover>,
-    /// Cars standing still off the street: the police at a scene.
+    /// Cars standing still by the kerb: the police at a scene.
     pub parked: Vec<Mover>,
+    /// The character's own bike and car, where it left them.
+    pub own: Vec<Mover>,
 }
 
 impl Movers {
@@ -44,6 +46,7 @@ impl Movers {
             .chain(&self.vehicles)
             .chain(&self.crowd)
             .chain(&self.parked)
+            .chain(&self.own)
     }
 
     /// The first moving thing a square at `at` would touch, whole.
@@ -102,6 +105,7 @@ mod tests {
             }],
             crowd: Vec::new(),
             parked: Vec::new(),
+            own: Vec::new(),
         };
         assert_eq!(
             movers.hit(Vec2::new(1.4, 0.0), 0.38),

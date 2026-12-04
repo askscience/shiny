@@ -820,6 +820,7 @@ fn drive(
         let round = movers
             .parked
             .iter()
+            .chain(&movers.own)
             .any(|p| vehicle.swerves_for(p.at, p.half));
         vehicle.steer(dt, heed, round);
         for (other_index, other) in before.iter().enumerate() {
@@ -847,7 +848,7 @@ fn drive(
             }
         }
         // A march, a stall: stopped for too.
-        for thing in movers.crowd.iter().chain(&movers.parked) {
+        for thing in movers.crowd.iter().chain(&movers.parked).chain(&movers.own) {
             nearer(vehicle.gap_to(thing.at, thing.half));
         }
         // The character: always stopped for, with room to spare.

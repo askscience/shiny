@@ -762,6 +762,7 @@ mod tests {
             vehicles: Vec::new(),
             crowd: Vec::new(),
             parked: Vec::new(),
+            own: Vec::new(),
         };
         let (at, bumped) = walk_held(
             &mut player,

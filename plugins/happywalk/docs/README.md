@@ -34,6 +34,8 @@ in `docs/screenshots/`:
 | On the character's own bike | In the character's own car |
 | ![An ambulance with its siren on](screenshots/ambulance.webp) | ![A fire engine with its siren on](screenshots/fire-engine.webp) |
 | An ambulance going by with its siren on | A fire engine, ladder on the roof |
+| ![The character's car left by the kerb](screenshots/parked-car.webp) | ![A car park](screenshots/car-park.webp) |
+| The character's car, left by the kerb: the map shows it and home | A car park |
 | ![The police at a crime scene](screenshots/police-at-scene.webp) | ![The police at a scene at night, beacons lighting the street](screenshots/police-night.webp) |
 | The police at the scene: the officer can be questioned | The same at night: the beacons light the street |
 
@@ -165,8 +167,10 @@ same city everywhere, and nothing is stored.
   each in its garden behind a hedge and a gate, with a lawn, a porch and a
   tree; mostly in the residential and green districts, never in the
   centre), *parks* (grass, trees on a loose grid, a fountain or flowers,
-  benches) and *squares* (a fountain, a newsstand, benches, planters).
-  Squares keep the middle of their front clear, and parks the middle of
+  benches), *squares* (a fountain, a newsstand, benches, planters) and
+  *car parks* (two rows of six bays either side of an aisle, painted
+  lines, cars in most bays, a pay machine and a P sign: one lot of homes
+  or shops in eleven becomes one, outside the green district). Squares keep the middle of their front clear, and parks the middle of
   their back row, for a stage, stalls or a screen (`gen::EVENT_GROUND`,
   tested).
 - **Places** have names the case can use: the bakery, the florist, the
@@ -292,8 +296,8 @@ whether to run) or **a point to walk to** (`TapTo`).
 | Run | Shift, held | the joystick pushed to the edge | runs (6.2 m/s) |
 | Go there | a click on the ground | a tap on the ground | walks there by itself |
 | Wave | H | | waves; the nearest passer-by hops |
-| Bike | B | the bike icon under the map | gets on its own bike (6 m/s, 9 running); again to get off |
-| Car | M | the car icon under the map | gets in its own sports car (9.5 m/s, 15 running); again to get out |
+| Bike | B | the bike icon under the map | gets on its own bike (6 m/s, 9 running) when next to it; again to get off and leave it there |
+| Car | M | the car icon under the map | gets in its own sports car (9.5 m/s, 15 running) when next to it; again to get out and leave it there |
 | Clip | C | | keeps the last seconds as a video |
 | Photo mode | P | | stops the game and circles the character |
 
@@ -342,15 +346,35 @@ one letter a lot (homes, shops, park, square, villas, each drawn in its
 colour, the streets between them), where the character is and which way it
 looks, the way a tap set (a dashed line), what is going on in town (a note
 for a concert or a musician, a play sign for a film, a dot for a market, a
-flag for a march) and **where to go**: the office while no case is open (and
-once it is over), otherwise the scene until all its clues are found, and the
-doors of the suspects not yet questioned. A target off the map is a pointer
-on its rim. A tap on the map makes it bigger (150 m to the rim instead of
+flag for a march), car parks (a P), home, the office, the character's bike
+and car (small pictures, wherever they were left) and **where to go**: the
+office while no case is open (and once it is over), otherwise the scene
+until all its clues are found, and the doors of the suspects not yet
+questioned. A place to go that is off the map is a pointer on its rim. A tap on the map makes it bigger (150 m to the rim instead of
 70, with the suspects' names); another makes it small again. Under it,
 three icons choose how the character gets about: on foot, by bike, by car
 (`hw_ride`); the choice follows the game, which puts the character on foot
 indoors. On a phone the map is smaller and sits above the joystick, under
 the notebook; it is hidden indoors, in the wardrobe and while chatting.
+
+### Home, and the character's bike and car
+
+The character has a **home** of its own (`rooms::home`): the nearest front
+door to the start on another lot than the office's, a short walk away. It
+can be gone into like any other door (an ordinary home inside, for now).
+Its **bike and car** wait there at the start of the game, the car by the
+kerb, the bike on the pavement by the door (`game/src/parking.rs`). The
+character gets on only within 3.5 m of one (B, M, or the icons under the
+map); further away a bubble says how far it is, and the map shows it.
+Getting off leaves the ride where the character is: on a lot it stays
+there (the bike beside the character, the car where it was); in the
+street the car is pulled to the kerb with two wheels on the pavement, the
+character steps out onto the pavement, and a bike is wheeled onto the
+pavement; never in a crossing. Going through a door on a ride leaves it by
+that door; going to be dressed leaves it where the character was. A parked
+ride is a box like any other to walk into, and the traffic swerves round a
+car by the kerb as it does round the police. A new town puts both back
+home.
 
 ### Inside places
 
@@ -853,9 +877,9 @@ taken out. The phases below are kept as history, with what is left of each.
 - **Phase 12, the town's services (in progress, asked for by the author
   on 2026-12-04):** done: ambulances and fire engines in the traffic, sirens
   that the traffic pulls over for, the police and an officer to question at
-  the scene, a reward for each case solved. Next: the character's home and
-  office on the map with the bike and the car parked at home, car parks;
-  a tap on a person walks up to talk; traffic lights, zebra crossings and
+  the scene, a reward for each case solved; the character's home and office
+  on the map, the bike and the car parked at home and left wherever the
+  character gets off, car parks. Next: a tap on a person walks up to talk; traffic lights, zebra crossings and
   bike lanes, passers-by who do not walk through each other; a big park
   with a pond, a footbridge, fish, ducks and birds; sounds.
 - **Phase 9, ready to publish (prepared, not published):** the publish

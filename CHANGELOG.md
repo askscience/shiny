@@ -40,6 +40,12 @@
     to check), never the answer. Cars swerve round the parked car.
   - A reward in euros for every case solved, more for harder cases, shown in
     the notebook with the money earned so far.
+  - The character's home, near the office. Its bike and car wait there:
+    the character gets on only next to one, and gets off wherever it likes,
+    leaving the ride there (a car left in the street goes to the kerb). The
+    map shows home, the office, the bike and the car.
+  - Car parks: lots with two rows of bays, parked cars, a pay machine and a
+    P sign, also marked on the map.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

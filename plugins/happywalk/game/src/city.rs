@@ -257,6 +257,7 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, detail: Detail) 
         LotKind::Park => rgb(134, 206, 128),
         LotKind::Square => rgb(240, 218, 180),
         LotKind::Villas => rgb(214, 220, 196),
+        LotKind::Parking => rgb(158, 162, 178),
         _ => rgb(222, 214, 200),
     };
     ground.block(
@@ -267,6 +268,19 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, detail: Detail) 
     let line = rgb(247, 245, 230);
     for (centre, size) in dashes() {
         ground.floor(centre - size, centre + size, 0.012, line);
+    }
+    if chunk.kind == LotKind::Parking {
+        // The bays' lines.
+        let top = PAVEMENT + 0.012;
+        for row in [-1.0f32, 1.0] {
+            for i in 0..7 {
+                let x = (i as f32 - 3.0) * gen::BAY_WIDTH;
+                let z = row * gen::BAY_ROW;
+                let half = Vec2::new(0.05, gen::BAY_HALF_LONG);
+                let at = Vec2::new(x, z);
+                ground.floor(at - half, at + half, top, line);
+            }
+        }
     }
     let mut things = Geometry::default();
     for prop in chunk

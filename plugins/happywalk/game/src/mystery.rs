@@ -193,6 +193,21 @@ struct Pending(HashMap<u32, (Person, f32)>);
 #[derive(Resource, Default)]
 pub struct Office(pub Option<Space>);
 
+/// The character's own home, once known: its bike and car wait there
+/// (`parking.rs`), and it can be gone into.
+#[derive(Resource, Default)]
+pub struct Home(pub Option<Space>);
+
+/// The doors that open: the office, home, and the suspects'.
+fn doors_of(office: &Office, home: &Home, spaces: &[Space]) -> Vec<Space> {
+    office
+        .0
+        .into_iter()
+        .chain(home.0)
+        .chain(spaces.iter().copied())
+        .collect()
+}
+
 pub struct MysteryPlugin;
 
 impl Plugin for MysteryPlugin {
@@ -201,6 +216,7 @@ impl Plugin for MysteryPlugin {
             .init_resource::<Talking>()
             .init_resource::<Pending>()
             .init_resource::<Office>()
+            .init_resource::<Home>()
             .add_message::<Detective>()
             .configure_sets(Update, MysterySet.after(PlayerSet))
             .add_systems(
@@ -378,6 +394,7 @@ fn begin(
     wardrobe: Res<Wardrobe>,
     library: Res<VoxLibrary>,
     mut office: ResMut<Office>,
+    mut home: ResMut<Home>,
     mut doors: ResMut<Doors>,
     mut go_in: MessageWriter<GoIn>,
     mut mystery: ResMut<Mystery>,
@@ -392,11 +409,8 @@ fn begin(
     }
     *started = true;
     office.0 = rooms::office(seed.0, &library);
-    doors.0 = office
-        .0
-        .into_iter()
-        .chain(mystery.spaces.iter().copied())
-        .collect();
+    home.0 = rooms::home(seed.0, &library, office.0);
+    doors.0 = doors_of(&office, &home, &mystery.spaces);
     if let Some(space) = office.0 {
         go_in.write(GoIn(space));
     }
@@ -409,6 +423,7 @@ fn requests(
     status: Res<HostStatus>,
     city: Res<CityName>,
     office: Res<Office>,
+    home: Res<Home>,
     inside: Res<Inside>,
     time: Res<Time>,
     mut incoming: MessageReader<Detective>,
@@ -427,7 +442,7 @@ fn requests(
                 for entity in &leftovers {
                     commands.entity(entity).despawn();
                 }
-                doors.0 = office.0.into_iter().collect();
+                doors.0 = doors_of(&office, &home, &[]);
             }
             Detective::GoTo(who) if inside.0.is_none() => {
                 let door = match who {
@@ -560,6 +575,7 @@ fn arrive(
     status: Res<HostStatus>,
     inside: Res<Inside>,
     office: Res<Office>,
+    home: Res<Home>,
     solids: Res<Solids>,
     library: Res<VoxLibrary>,
     time: Res<Time>,
@@ -599,9 +615,7 @@ fn arrive(
     let it = italian(&status);
     let lang = status.lang.as_str();
     mystery.spaces = spaces_of(seed.0, &case, scene, &library);
-    doors.0 = std::iter::once(office)
-        .chain(mystery.spaces.iter().copied())
-        .collect();
+    doors.0 = doors_of(&Office(Some(office)), &home, &mystery.spaces);
     let marker = pavement_spot(&solids, scene);
     commands.spawn((
         ClueMarker,

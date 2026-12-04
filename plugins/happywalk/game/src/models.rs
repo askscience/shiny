@@ -1648,6 +1648,38 @@ fn cone() -> B {
     b
 }
 
+/// A car park's sign: a blue square with a white P on a post.
+fn parking_sign() -> B {
+    let (w, h) = (15, v(2.6));
+    let mut b = B::new(w, 3, h);
+    b.fill(6, 1, 0, 8, 1, h - 15, METAL);
+    let base = h - 15;
+    b.fill(0, 0, base, w - 1, 2, h - 1, ROOF_BLUE);
+    // The P on both faces, each drawn to read right from its side (the
+    // model's `x` runs leftwards seen from the front).
+    for (y, m) in [(0, true), (2, false)] {
+        let x = |x: i32| if m { w - 1 - x } else { x };
+        b.fill(x(4), y, base + 2, x(5), y, base + 12, WHITE);
+        b.fill(x(4), y, base + 11, x(9), y, base + 12, WHITE);
+        b.fill(x(9), y, base + 7, x(10), y, base + 12, WHITE);
+        b.fill(x(4), y, base + 7, x(9), y, base + 8, WHITE);
+    }
+    b
+}
+
+/// A car park's pay machine: a grey box with a lit screen and a slot.
+fn pay_machine() -> B {
+    let (w, d, h) = (v(0.5), v(0.36), v(1.45));
+    let mut b = B::new(w, d, h);
+    b.fill(1, 1, 0, w - 2, d - 2, 2, INK);
+    b.fill(0, 0, 3, w - 1, d - 1, h - 1, METAL);
+    b.fill(0, 0, h - 4, w - 1, d - 1, h - 1, ROOF_BLUE);
+    b.fill(3, 0, h - 14, w - 4, 0, h - 8, GLASS_LIT);
+    b.fill(4, 0, h - 19, w - 5, 0, h - 18, YELLOW);
+    b.fill(2, 0, 10, w - 3, 0, 13, INK);
+    b
+}
+
 // ── For the town's events ────────────────────────────────────────────────
 
 /// A stage for a concert: a deck on legs, a truss with lights, speakers.
@@ -2055,5 +2087,7 @@ pub fn all() -> Vec<(&'static str, B)> {
         ("placard_c", placard(ROOF_GREEN)),
         ("banner", banner(ROOF_RED)),
         ("busker_spot", busker_spot()),
+        ("parking_sign", parking_sign()),
+        ("pay_machine", pay_machine()),
     ]
 }

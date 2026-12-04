@@ -159,6 +159,23 @@ pub fn office(seed: u64, library: &VoxLibrary) -> Option<Space> {
     space_of(seed, &place, library, RoomKind::Office)
 }
 
+/// The character's own home: the nearest front door to the start on
+/// another lot than the office's, so the two are a short walk apart.
+pub fn home(seed: u64, library: &VoxLibrary, office: Option<Space>) -> Option<Space> {
+    let start = Vec2::new(crate::city::START.x, crate::city::START.z);
+    let office_lot = office.map(|o| gen::chunk_of(o.door));
+    let mut homes: Vec<gen::Place> = (-3..=3)
+        .flat_map(|dx| (-3..=3).map(move |dz| IVec2::new(dx, dz)))
+        .flat_map(|d| gen::chunk(seed, gen::chunk_of(start) + d).places)
+        .filter(|p| p.kind == PlaceKind::Home)
+        .filter(|p| Some(gen::chunk_of(p.at)) != office_lot)
+        .collect();
+    homes.sort_by(|a, b| a.at.distance(start).total_cmp(&b.at.distance(start)));
+    homes
+        .iter()
+        .find_map(|place| space_of(seed, place, library, RoomKind::Home))
+}
+
 /// Walk through doors: in through an open one, out over the doormat.
 #[allow(clippy::too_many_arguments)]
 fn pass(
