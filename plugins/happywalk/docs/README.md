@@ -38,6 +38,8 @@ in `docs/screenshots/`:
 | The character's car, left by the kerb: the map shows it and home | A car park |
 | ![The police at a crime scene](screenshots/police-at-scene.webp) | ![The police at a scene at night, beacons lighting the street](screenshots/police-night.webp) |
 | The police at the scene: the officer can be questioned | The same at night: the beacons light the street |
+| ![Talking to the officer after tapping them](screenshots/talk-officer.webp) | |
+| A tap on the officer: the character walks up, the chat opens | |
 
 ## How it is built
 
@@ -295,6 +297,7 @@ whether to run) or **a point to walk to** (`TapTo`).
 | Turn | arrows or A / D, held | (the joystick turns towards where it points) | turns while held |
 | Run | Shift, held | the joystick pushed to the edge | runs (6.2 m/s) |
 | Go there | a click on the ground | a tap on the ground | walks there by itself |
+| Talk | a click on a person of the case or the officer | a tap on them | walks up to them (stopping 1.3 m short); next to them the chat opens |
 | Wave | H | | waves; the nearest passer-by hops |
 | Bike | B | the bike icon under the map | gets on its own bike (6 m/s, 9 running) when next to it; again to get off and leave it there |
 | Car | M | the car icon under the map | gets in its own sports car (9.5 m/s, 15 running) when next to it; again to get out and leave it there |
@@ -583,7 +586,11 @@ are played by the language model, and the character itself says nothing.
    character there (`hw_go`); outside, it also tells how far the office is.
    Inside, the suspect stands beside the counter or in the room, a name over
    their head.
-3. **The chat.** Next to someone (within 2.6 m) a chat sheet rises along
+3. **The chat.** A click or tap on someone of the case (or the officer at
+   the scene) walks the character up to them (`control.rs`: the figure is
+   picked on the screen from its feet to its head, the nearest to the
+   camera wins, and the walk stops 1.3 m short). Next to someone (within
+   2.6 m) a chat sheet rises along
    the bottom of the screen, like a messaging app: their name and role, the
    conversation, the input with a microphone button and a send button. It
    can be put away and opened again, and goes when the character walks off. The player writes a question, picks one of three
@@ -879,7 +886,7 @@ taken out. The phases below are kept as history, with what is left of each.
   that the traffic pulls over for, the police and an officer to question at
   the scene, a reward for each case solved; the character's home and office
   on the map, the bike and the car parked at home and left wherever the
-  character gets off, car parks. Next: a tap on a person walks up to talk; traffic lights, zebra crossings and
+  character gets off, car parks; a tap on a person walks up to talk. Next: traffic lights, zebra crossings and
   bike lanes, passers-by who do not walk through each other; a big park
   with a pond, a footbridge, fish, ducks and birds; sounds.
 - **Phase 9, ready to publish (prepared, not published):** the publish

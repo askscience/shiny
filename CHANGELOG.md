@@ -46,6 +46,8 @@
     map shows home, the office, the bike and the car.
   - Car parks: lots with two rows of bays, parked cars, a pay machine and a
     P sign, also marked on the map.
+  - A click or tap on a person of the case, or on the officer, walks the
+    character up to them and opens the chat.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

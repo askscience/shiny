@@ -120,31 +120,28 @@ pub fn targets(mystery: &Mystery, office: Option<Vec2>) -> Vec<Target> {
             goal: !investigating,
         });
     }
-    match (mystery.phase, mystery.case.as_ref()) {
-        (Phase::Investigating, Some(case)) => {
-            if mystery.found.iter().any(|found| !found) {
-                out.push(Target {
-                    kind: "scene",
-                    x: mystery.scene.x,
-                    z: mystery.scene.y,
-                    label: "",
-                    goal: true,
-                });
-            }
-            for (s, space) in mystery.spaces.iter().enumerate() {
-                if mystery.talked.get(s).copied().unwrap_or(false) {
-                    continue;
-                }
-                out.push(Target {
-                    kind: "suspect",
-                    x: space.door.x,
-                    z: space.door.y,
-                    label: case.suspects.get(s).map(|who| who.name).unwrap_or(""),
-                    goal: true,
-                });
-            }
+    if let (Phase::Investigating, Some(case)) = (mystery.phase, mystery.case.as_ref()) {
+        if mystery.found.iter().any(|found| !found) {
+            out.push(Target {
+                kind: "scene",
+                x: mystery.scene.x,
+                z: mystery.scene.y,
+                label: "",
+                goal: true,
+            });
         }
-        _ => {}
+        for (s, space) in mystery.spaces.iter().enumerate() {
+            if mystery.talked.get(s).copied().unwrap_or(false) {
+                continue;
+            }
+            out.push(Target {
+                kind: "suspect",
+                x: space.door.x,
+                z: space.door.y,
+                label: case.suspects.get(s).map(|who| who.name).unwrap_or(""),
+                goal: true,
+            });
+        }
     }
     out
 }

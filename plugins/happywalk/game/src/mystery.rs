@@ -296,6 +296,7 @@ pub fn spawn_person(
     let (body, leg) = (meshes.add(body.mesh()), meshes.add(leg.mesh()));
     commands
         .spawn((
+            crate::control::Talkable,
             Transform::from_xyz(at.x, 0.0, at.y).with_rotation(Quat::from_rotation_y(facing)),
             Visibility::default(),
         ))

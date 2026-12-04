@@ -58,6 +58,19 @@ pub const DEAD: f32 = 0.15;
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
 pub struct TapTo(pub Vec2);
 
+/// Someone who can be talked to (the people of a case, the officer at the
+/// scene): a tap on them walks the character up to them, and next to them
+/// the chat opens.
+#[derive(Component)]
+pub struct Talkable;
+
+/// How far from someone tapped the character stops, in metres.
+pub const STOP_SHORT: f32 = 1.3;
+/// How tall a person is to tap, in metres, and how many pixels round
+/// them still count.
+const TAP_HEIGHT: f32 = 1.3;
+const TAP_SLACK: f32 = 14.0;
+
 /// The page's joystick, as last reported: forward, turn.
 static JOYSTICK: Mutex<(f32, f32)> = Mutex::new((0.0, 0.0));
 /// Where the page was tapped, in CSS pixels from the canvas's top left.
@@ -144,6 +157,8 @@ fn held(
 fn taps(
     cameras: Query<(&Camera, &GlobalTransform), With<FollowCamera>>,
     wardrobe: Res<crate::bridge::Wardrobe>,
+    people: Query<&GlobalTransform, With<Talkable>>,
+    players: Query<&GlobalTransform, (With<crate::player::Player>, Without<Talkable>)>,
     mut to: MessageWriter<TapTo>,
 ) {
     let Some(screen) = TAPPED.lock().ok().and_then(|mut t| t.take()) else {
@@ -155,9 +170,45 @@ fn taps(
     if wardrobe.0 {
         return;
     }
+    // On someone to talk to: up to them, stopping a step short.
+    let tapped = people
+        .iter()
+        .filter_map(|person| {
+            let feet = person.translation();
+            let low = camera.world_to_viewport(view, feet).ok()?;
+            let high = camera
+                .world_to_viewport(view, feet + Vec3::Y * TAP_HEIGHT)
+                .ok()?;
+            on_figure(screen, low, high).then(|| (feet, feet.distance(view.translation())))
+        })
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(feet, _)| Vec2::new(feet.x, feet.z));
+    if let Some(person) = tapped {
+        let from = players
+            .single()
+            .map(|p| Vec2::new(p.translation().x, p.translation().z))
+            .unwrap_or(person + Vec2::Y);
+        to.write(TapTo(stop_short(person, from)));
+        return;
+    }
     if let Some(point) = ground_under(camera, view, screen) {
         to.write(TapTo(point));
     }
+}
+
+/// Is a point of the screen on a figure standing from `low` (its feet) to
+/// `high` (its head), as seen?
+pub fn on_figure(screen: Vec2, low: Vec2, high: Vec2) -> bool {
+    let tall = (low - high).length();
+    let wide = (tall * 0.3).max(TAP_SLACK);
+    let (top, bottom) = (low.y.min(high.y) - TAP_SLACK, low.y.max(high.y) + TAP_SLACK);
+    let middle = (low.x + high.x) / 2.0;
+    screen.y >= top && screen.y <= bottom && (screen.x - middle).abs() <= wide
+}
+
+/// Where to stop to talk to someone at `person`, coming from `from`.
+pub fn stop_short(person: Vec2, from: Vec2) -> Vec2 {
+    person + (from - person).normalize_or(Vec2::Y) * STOP_SHORT
 }
 
 /// Where a ray through a point of the screen meets the ground.
@@ -171,6 +222,30 @@ pub fn ground_under(camera: &Camera, view: &GlobalTransform, screen: Vec2) -> Op
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_tap_on_someone_hits_them_and_not_beside() {
+        // Someone standing 120 px tall, feet at (400, 500).
+        let (low, high) = (Vec2::new(400.0, 500.0), Vec2::new(400.0, 380.0));
+        assert!(on_figure(Vec2::new(400.0, 440.0), low, high));
+        assert!(on_figure(Vec2::new(430.0, 390.0), low, high));
+        assert!(!on_figure(Vec2::new(470.0, 440.0), low, high));
+        assert!(!on_figure(Vec2::new(400.0, 300.0), low, high));
+        // Far away and small, there is still a little slack round them.
+        let (low, high) = (Vec2::new(100.0, 200.0), Vec2::new(100.0, 190.0));
+        assert!(on_figure(Vec2::new(110.0, 195.0), low, high));
+    }
+
+    #[test]
+    fn the_walk_stops_close_enough_to_talk() {
+        let person = Vec2::new(3.0, -4.0);
+        let stop = stop_short(person, Vec2::new(3.0, 10.0));
+        assert!((stop.distance(person) - STOP_SHORT).abs() < 1e-4);
+        // On the side the character comes from.
+        assert!(stop.y > person.y);
+        // Close enough for the chat to open (`mystery.rs` talks within 2.6 m).
+        assert!(STOP_SHORT + 0.5 < 2.6);
+    }
 
     #[test]
     fn a_joystick_at_rest_holds_nothing() {
