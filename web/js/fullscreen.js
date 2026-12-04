@@ -444,6 +444,26 @@ function onPointerMove(e) {
   evalReveal();
 }
 
+/**
+ * The pointer left this document without a last move to read: it went onto a
+ * web app's iframe (`relatedTarget` is the frame) or onto a Browser page, a
+ * native view the shell draws above the app that sends the app no pointer
+ * events at all (`relatedTarget` is null). The last position is then stale —
+ * it was taken on the way out, often still inside the band that keeps the bar
+ * up — so the bar would stay stuck over the app. Treat the pointer as gone:
+ * the chrome steps away, and the edge (a mask hole over a native page, see
+ * nativeOccluders.js) brings it back.
+ */
+function onPointerOut(e) {
+  if (e.pointerType === 'touch') return;
+  const to = e.relatedTarget;
+  if (to && to.tagName !== 'IFRAME') return;
+  lastX = -1;
+  lastY = -1;
+  armEdgeDwell(false, false);
+  evalReveal();
+}
+
 /* ── Browser fullscreen state ───────────────────────────────── */
 
 function onFullscreenChange() {
@@ -500,6 +520,7 @@ export function initFullscreen() {
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  document.addEventListener('pointerout', onPointerOut, { passive: true });
   window.addEventListener('resize', evalReveal);
   // Intellihide follows the windows: opening, closing, moving and resizing
   // one all touch the grid's subtree (inline geometry, classes, children).

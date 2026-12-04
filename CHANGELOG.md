@@ -26,6 +26,18 @@
   the edge still summons a hidden dock, and existing autohide settings carry
   over.
 
+### Fixed
+
+- **The dock no longer sticks over Browser pages and web apps.** With
+  autohide, or around a fullscreen window, a dock summoned at the edge stayed
+  up once the pointer moved down onto a Browser page or a web app, most
+  visibly right after restoring a window from fullscreen: those pages send
+  the app no pointer events, so the last position read on the way out kept
+  the dock up. Leaving the app's own page now counts as moving away. The
+  other way round, a hidden dock over a Browser page could not be brought
+  back, because the page covered the screen edge; a thin strip along that
+  edge now stays open while the dock is hidden.
+
 ## [0.3.5] - 2026-12-03
 
 ### Added

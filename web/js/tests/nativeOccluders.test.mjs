@@ -11,6 +11,7 @@
 
 import {
   NATIVE_OCCLUDER_SELECTOR,
+  EDGE_STRIP,
   nativeOccluderHoles,
   watchNativeOccluders,
 } from '../nativeOccluders.js';
@@ -66,6 +67,48 @@ check(
   JSON.stringify(holes[0]),
 );
 check('no viewport means no work', nativeOccluderHoles(null).length === 0);
+
+/* A hidden bar keeps a thin strip open along the edge it comes back from:
+   a native page sends the app no pointer events, so without it the bar could
+   never be summoned over a Browser page. */
+{
+  const classes = new Set();
+  const dataset = {};
+  globalThis.window = { innerWidth: 1280, innerHeight: 760 };
+  globalThis.document = {
+    documentElement: { dataset },
+    body: { classList: { contains: (c) => classes.has(c) } },
+    querySelectorAll: () => [],
+  };
+  const page = { x: 0, y: 0, w: 1280, h: 760, dpr: 1 };
+  const strips = () => nativeOccluderHoles(page).map((h) => `${h.x},${h.y},${h.w},${h.h}`).join(' ');
+  dataset.barPos = 'top';
+  dataset.autohideBar = '0';
+  check('a bar that never hides needs no strip', strips() === '');
+  dataset.autohideBar = '1';
+  check('an autohidden top bar keeps the top edge open', strips() === `0,0,1280,${EDGE_STRIP}`, strips());
+  classes.add('fs-top');
+  check('…and gives it back while it is up (its rail is the hole then)', strips() === '');
+  classes.clear();
+  dataset.barPos = 'bottom';
+  check('a bottom bar keeps the bottom edge open', strips() === `0,${760 - EDGE_STRIP},1280,${EDGE_STRIP}`, strips());
+  dataset.barPos = 'left';
+  check('a side bar keeps its side open', strips() === `0,0,${EDGE_STRIP},760`, strips());
+  dataset.barPos = 'split';
+  check('a split bar keeps both edges open', strips() === `0,0,1280,${EDGE_STRIP} 0,${760 - EDGE_STRIP},1280,${EDGE_STRIP}`, strips());
+  classes.add('fs-top');
+  check('…each until its own half is up', strips() === `0,${760 - EDGE_STRIP},1280,${EDGE_STRIP}`, strips());
+  classes.clear();
+  dataset.barPos = 'top';
+  dataset.autohideBar = '0';
+  classes.add('fs-active');
+  check('a fullscreen window hides the bar, so its edge stays open too', strips() === `0,0,1280,${EDGE_STRIP}`, strips());
+  check('a page below the edge gets no strip',
+    nativeOccluderHoles({ x: 0, y: 60, w: 1280, h: 700, dpr: 1 }).length === 0);
+  dataset.phone = '1';
+  check('a phone never hides its bar', strips() === '');
+  delete globalThis.window;
+}
 
 /* The watcher observes overlay roots and body children, then disposes. */
 const body = {};

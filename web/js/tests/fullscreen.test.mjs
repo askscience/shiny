@@ -500,6 +500,9 @@ check('moving the top bar back restores the chosen corner',
   check('each half of the bar has its own reveal class',
     /body\.classList\.toggle\('fs-dock'/.test(fsJs)
     && /html\[data-bar-pos='split'\]\[data-autohide-bar='1'\] body\.fs-dock #hud-dock/.test(css));
+  check('a pointer that leaves for an iframe or a native page stops holding the bar up',
+    /document\.addEventListener\('pointerout', onPointerOut/.test(fsJs)
+    && /if \(to && to\.tagName !== 'IFRAME'\) return;/.test(fsJs));
   check('intellihide follows the windows on the grid',
     /new MutationObserver\(scheduleCoverCheck\)/.test(fsJs));
   check('the dock moves the voice bar, the tray and the Plugins button',

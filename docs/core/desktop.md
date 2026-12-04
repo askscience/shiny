@@ -707,6 +707,21 @@ while the mode is on. With a tiling layout the windows fill the grid, so the
 bar is away whenever a window is open; the floating `windows` layout is where
 it shows between them.
 
+The reveal reads the pointer from the app's own document, and two kinds of
+surface send it nothing: a web app's iframe and a Browser page, which is a
+native view the shell draws above the app. Two rules keep the bar from
+sticking there. `onPointerOut()` treats a pointer that leaves the document for
+an iframe (`relatedTarget` is the frame) or for a native view (`relatedTarget`
+is null) as gone, so a bar summoned at the edge steps away once the pointer
+moves onto such a page instead of staying up on a stale last position (the
+reported case: a window restored from fullscreen, the pointer going down from
+the bar straight onto the page). And while a half of the bar is hidden,
+`nativeOccluders.js` keeps an `EDGE_STRIP` (4 px) hole open in every native
+page along the edge it comes back from (`hiddenBarEdges()`: the docking edge,
+both edges for `split`), so the pointer resting at the screen's edge still
+reaches the app; the watcher refreshes the mask when the reveal classes change
+and when the bar's slide ends.
+
 The top bar docks at `top` (the default), `left`, `right`, `bottom`, `center`
 or `split`.
 The side docks fill the edge — the rail is `flex: 1 1 auto` and the control

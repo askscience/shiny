@@ -64,6 +64,39 @@ const WATCH_ROOTS = [
   '.ui-notification-container',
 ].join(', ');
 
+/** Thickness of the strip kept open along the edge a hidden bar comes back
+ *  from: enough for the pointer resting at the screen's edge to reach the app. */
+export const EDGE_STRIP = 4;
+
+/**
+ * The edges a hidden bar comes back from. A native page sends the app no
+ * pointer events, so without a hole there the pointer could never insist at the
+ * edge and the bar (autohide, intellihide, a fullscreen window) would stay away
+ * for good. Each strip is a `{left, top, right, bottom}` rect; none while the
+ * bar is up (its own rail is a hole then) or on a phone.
+ */
+export function hiddenBarEdges() {
+  const root = document.documentElement;
+  const body = document.body;
+  if (!root || !body || root.dataset.phone === '1' || root.dataset.mobile === '1') return [];
+  const hides = root.dataset.autohideBar === '1' || body.classList.contains('fs-active');
+  if (!hides) return [];
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const pos = root.dataset.barPos || 'top';
+  const strips = [];
+  const top = { left: 0, top: 0, right: w, bottom: EDGE_STRIP };
+  const bottom = { left: 0, top: h - EDGE_STRIP, right: w, bottom: h };
+  if (!body.classList.contains('fs-top')) {
+    if (pos === 'left') strips.push({ left: 0, top: 0, right: EDGE_STRIP, bottom: h });
+    else if (pos === 'right') strips.push({ left: w - EDGE_STRIP, top: 0, right: w, bottom: h });
+    else if (pos === 'bottom') strips.push(bottom);
+    else strips.push(top);
+  }
+  if (pos === 'split' && !body.classList.contains('fs-dock')) strips.push(bottom);
+  return strips;
+}
+
 /**
  * The holes a page must show through, in the same client-pixel space as the
  * viewport rect the plugin sends with `setBounds`.
@@ -74,6 +107,13 @@ export function nativeOccluderHoles(viewport) {
   const right = viewport.x + viewport.w;
   const bottom = viewport.y + viewport.h;
   const holes = [];
+  for (const strip of hiddenBarEdges()) {
+    const l = Math.max(strip.left, viewport.x);
+    const t = Math.max(strip.top, viewport.y);
+    const r = Math.min(strip.right, right);
+    const b = Math.min(strip.bottom, bottom);
+    if (r - l >= 1 && b - t >= 1) holes.push({ x: l, y: t, w: r - l, h: b - t, dpr });
+  }
   for (const el of document.querySelectorAll(NATIVE_OCCLUDER_SELECTOR)) {
     const rect = el.getBoundingClientRect();
     if (!rect || rect.width < 1 || rect.height < 1) continue;
@@ -109,7 +149,23 @@ export function watchNativeOccluders(onChange) {
   attach();
   // Menus, modals, floating windows and feedback containers are appended
   // directly to <body>, so watching its children catches surfaces created
-  // after the Browser window mounted.
-  observer.observe(document.body, { childList: true });
-  return () => observer.disconnect();
+  // after the Browser window mounted. Its classes carry the bar's reveal
+  // (`fs-top`, `fs-dock`, `fs-active`), which moves the bar's holes and the
+  // edge strips; <html> carries the bar's settings.
+  observer.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+  if (document.documentElement) {
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-bar-pos', 'data-autohide-bar'],
+    });
+  }
+  // The bar slides in and out: its rect is only final once the slide ends.
+  const settled = (e) => {
+    if (e.target.closest?.('#hud-header, #hud-dock')) onChange();
+  };
+  document.addEventListener?.('transitionend', settled);
+  return () => {
+    observer.disconnect();
+    document.removeEventListener?.('transitionend', settled);
+  };
 }
