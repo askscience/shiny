@@ -1,5 +1,8 @@
 name = "browser"
-version = "0.2.7"
+version = "0.2.8"
+# Page fullscreen needs the 0.3.6 shell (it answers fullScreenRequested and
+# forwards the `fullscreen` view event) and its core web (edge strip holes).
+min_host = "0.3.6"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

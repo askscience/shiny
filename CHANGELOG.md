@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-04
+
 ### Added
 
 - **The top bar can be split in two.** Settings → Appearance → Top bar
@@ -32,8 +34,9 @@
   and toolbar out of the way. The player's button, Escape, the top-bar
   bubble or switching tab bring everything back, and a window that was
   already fullscreen stays so. Pages used to refuse the request silently
-  because the shell never answered it; this needs the updated shell
-  (`liteaura`), which takes over at the next session start.
+  because the shell never answered it. Browser 0.2.8 needs this release
+  (`min_host = "0.3.6"`) for the updated shell, which takes over at the next
+  session start.
 
 ### Fixed
 
