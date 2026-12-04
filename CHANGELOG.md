@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The profile picture shows on the machine's login screen.** A picture set
+  in Settings → Account reached only the sign-in list of the same browser
+  profile; with Linux accounts the list always showed initials. A session now
+  serves the picture from its own database, and publishes it with the
+  account's look (`PUT /api/greeter-look`, validated as a base64 JPEG, PNG or
+  WebP of at most 512 KB) so the greeter, which runs as another account, can
+  show it too. A new picture is published as soon as it is saved.
+
 ## [0.3.6] - 2026-12-04
 
 ### Added

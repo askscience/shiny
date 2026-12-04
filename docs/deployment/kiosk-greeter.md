@@ -153,7 +153,7 @@ out for unusual setups.
 | `/run/shiny/handover` | `shiny-auth` on a successful `login-session` | Tells the greeter's stop script this stop is a handover. Cleared when the kiosk session ends. |
 | `/var/lib/shiny-greeter/.local/share/shiny/shiny.db` | greeter server | The greeter's own (account-free) database. |
 | `$HOME/.local/share/shiny/liteaura/` | `liteaura` in the session or greeter | QtWebEngine profile (cookies, localStorage, cache); the greeter gets its own under the system account's home. |
-| `/var/lib/shiny/looks/<account>.json` | session server (`PUT /api/greeter-look`) | The account's look — theme, accent, gradient, motion — for the login screen (see below). |
+| `/var/lib/shiny/looks/<account>.json` | session server (`PUT /api/greeter-look`) | The account's look — theme, accent, gradient, motion, profile picture — for the login screen (see below). |
 | `$XDG_RUNTIME_DIR/shiny-session-token` | session server | Loopback boot token, single-use, re-read before every launch. |
 | `$XDG_RUNTIME_DIR/shiny-remote.state` | session server | `on`/`off`: server-mode window instead of the kiosk. |
 
@@ -161,13 +161,14 @@ out for unusual setups.
 
 The greeter is its own account with its own web profile, so it cannot read a
 user's Settings. Each session publishes the look its account picked —
-theme, accent, gradient and motion style — whenever it starts and whenever one
-of those changes (`web/js/greeterLook.js` → `PUT /api/greeter-look` →
+theme, accent, gradient and motion style, plus the profile picture set in
+Settings → Account — whenever it starts and whenever one of those changes (`web/js/greeterLook.js` → `PUT /api/greeter-look` →
 `src/services/greeter_look.rs`). The server writes
 `/var/lib/shiny/looks/<account>.json`, world-readable, atomically.
 
-The greeter's `GET /api/auth/unix-users` returns each account with its `look`,
-and the login screen opens in the look published last (the account that used
+The greeter's `GET /api/auth/unix-users` returns each account with its `look`
+and its `avatar`, which the account list shows instead of the initials, and
+the login screen opens in the look published last (the account that used
 the machine most recently) and takes the look of whichever account is pointed
 at or picked. A theme the greeter switches to is remembered in its own
 profile, so the next boot paints it before the list arrives.
@@ -175,8 +176,8 @@ profile, so the next boot paints it before the list arrives.
 - `/var/lib/shiny/looks` is `root:shiny`, mode `3775`: every account in the
   `shiny` group can add a file, and the sticky bit keeps it to its own. The
   greeter takes a file only when it is a small regular file **owned by the
-  account it is named after**, and only a theme name, colours, a gradient and
-  a known motion style survive validation on both sides.
+  account it is named after**, and only a theme name, colours, a gradient,
+  a known motion style and a base64 JPEG/PNG/WebP picture survive validation on both sides.
 - Created by `scripts/install-linux-session.sh` and, for the package, by
   `liteaura.tmpfiles`. Without the directory nothing is published and the
   login screen keeps its default look.

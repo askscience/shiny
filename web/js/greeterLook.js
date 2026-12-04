@@ -1,6 +1,6 @@
 /**
  * greeterLook.js — publish the look this account picked (theme, accent,
- * gradient, motion) for the machine's login screen.
+ * gradient, motion) and its profile picture for the machine's login screen.
  *
  * The greeter is another account with its own server and web storage, so it
  * cannot see these preferences; the session server writes them where it can
@@ -9,7 +9,7 @@
  * screen: the sign-in stage paints other profiles' looks too.
  *
  * Published once the session has loaded its preferences, then on every
- * change of theme, accent/gradient or motion; an unchanged look is not sent
+ * change of theme, accent/gradient, motion or picture; an unchanged look is not sent
  * twice. Off the kiosk the server answers `published: false` and that is all.
  */
 import { apiFetch, getTraveler } from './api.js';
@@ -26,7 +26,8 @@ function readJson(key) {
 
 /** The signed-in account's stored look, or null when no one is signed in. */
 export function currentLook() {
-  const id = getTraveler()?.id;
+  const traveler = getTraveler();
+  const id = traveler?.id;
   if (!id) return null;
   const surface = readJson(`desktop.surface.${id}`);
   const gradient = readJson(`ui.gradient.${id}`);
@@ -37,6 +38,7 @@ export function currentLook() {
       ? { id: gradient.id || undefined, angle: Number(gradient.angle) || 0, stops: gradient.stops }
       : null,
     motion: surface?.motion || null,
+    avatar: traveler.avatar || null,
   };
 }
 
@@ -65,7 +67,7 @@ export function initGreeterLook() {
   publishGreeterLook();
   if (wired) return;
   wired = true;
-  for (const event of ['theme:change', 'appearance:change', 'desktop:surface']) {
+  for (const event of ['theme:change', 'appearance:change', 'desktop:surface', 'profile:change']) {
     window.addEventListener(event, publishGreeterLook);
   }
 }

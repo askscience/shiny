@@ -42,6 +42,7 @@ assert.deepEqual(currentLook(), {
   accent: '#4f7cff',
   gradient: { id: 'aurora', angle: 135, stops: ['#112233', '#445566'] },
   motion: 'fluid',
+  avatar: null,
 });
 
 initGreeterLook();
@@ -59,6 +60,13 @@ fire('theme:change');
 await wait(900);
 assert.equal(sent.length, 2, 'a burst of changes is one publish');
 assert.equal(sent[1].motion, 'depth');
+
+// A new profile picture goes to the login screen too.
+localStorage.setItem('traveler', JSON.stringify({ id: 'u1', avatar: 'data:image/jpeg;base64,AAAA' }));
+fire('profile:change');
+await wait(900);
+assert.equal(sent.length, 3, 'a new picture is published');
+assert.equal(sent[2].avatar, 'data:image/jpeg;base64,AAAA');
 
 assert.equal(latestLook([]), null);
 assert.deepEqual(

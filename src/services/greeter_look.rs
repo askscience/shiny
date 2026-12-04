@@ -10,8 +10,9 @@
 //! every account in `shiny` can add its own file and only its own) — and the
 //! greeter reads it back for the login picker.
 //!
-//! Only a look is ever written: a theme name, colours, a gradient and a
-//! motion style, each validated on the way out and on the way in. The greeter
+//! Only a look is ever written: a theme name, colours, a gradient, a
+//! motion style and the account's profile picture (a `data:image/…;base64`
+//! URL), each validated on the way out and on the way in. The greeter
 //! takes a file only when it is a small regular file **owned by the account
 //! it is named after**, so no one can dress another account's login.
 
@@ -21,8 +22,11 @@ use serde::{Deserialize, Serialize};
 
 /// Where looks are kept unless `SHINY_LOOKS_DIR` says otherwise.
 pub const DEFAULT_DIR: &str = "/var/lib/shiny/looks";
-/// A look is a few hundred bytes; anything bigger is not one.
-const MAX_BYTES: u64 = 4096;
+/// The largest profile picture carried along (the same cap as the account's
+/// own, see `api::auth::validate_avatar`).
+const MAX_AVATAR: usize = 512_000;
+/// A look is a few hundred bytes plus the picture; anything bigger is not one.
+const MAX_BYTES: u64 = MAX_AVATAR as u64 + 4096;
 const MOTIONS: [&str; 3] = ["kinetic", "fluid", "depth"];
 
 /// The directory looks are published to.
@@ -52,6 +56,9 @@ pub struct Look {
     pub gradient: Option<Gradient>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motion: Option<String>,
+    /// The account's profile picture, so the login picker can show it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
     /// When it was published (seconds since the epoch); the login screen
     /// opens on the most recent one. Set by [`read`] from the file's time.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -68,6 +75,22 @@ fn is_token(s: &str) -> bool {
         && s.len() <= 40
         && s.chars()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+/// A base64 `data:` URL of a JPEG, PNG or WebP picture, nothing else.
+fn is_avatar(s: &str) -> bool {
+    let Some(rest) = s.strip_prefix("data:image/") else {
+        return false;
+    };
+    let Some((kind, data)) = rest.split_once(";base64,") else {
+        return false;
+    };
+    s.len() <= MAX_AVATAR
+        && matches!(kind, "jpeg" | "png" | "webp")
+        && !data.is_empty()
+        && data
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'='))
 }
 
 impl Look {
@@ -96,6 +119,7 @@ impl Look {
                 .motion
                 .clone()
                 .filter(|m| MOTIONS.contains(&m.as_str())),
+            avatar: self.avatar.clone().filter(|a| is_avatar(a)),
             updated: None,
         }
     }
@@ -105,6 +129,7 @@ impl Look {
             && self.accent.is_none()
             && self.gradient.is_none()
             && self.motion.is_none()
+            && self.avatar.is_none()
     }
 }
 
@@ -218,6 +243,7 @@ mod tests {
                 stops: vec!["#112233".into(), "#445566".into()],
             }),
             motion: Some("fluid".into()),
+            avatar: Some("data:image/jpeg;base64,/9j/4AAQSkZJRg==".into()),
             updated: None,
         }
     }
@@ -231,6 +257,7 @@ mod tests {
         assert_eq!(back.accent.as_deref(), Some("#4f7cff"));
         assert_eq!(back.gradient.as_ref().unwrap().angle, 135.0);
         assert_eq!(back.motion.as_deref(), Some("fluid"));
+        assert_eq!(back.avatar.as_deref(), Some("data:image/jpeg;base64,/9j/4AAQSkZJRg=="));
         assert!(back.updated.is_some());
         // Publishing the same look again leaves the file alone.
         assert!(publish(dir.path(), "eev", &look()).unwrap());
@@ -254,6 +281,7 @@ mod tests {
                 stops: vec!["#fff".into()],
             }),
             motion: Some("spin".into()),
+            avatar: Some("data:image/svg+xml;base64,PHN2Zz4=".into()),
             updated: None,
         };
         let dir = tempfile::tempdir().unwrap();
@@ -267,6 +295,17 @@ mod tests {
         );
         std::fs::write(dir.path().join("big.json"), vec![b' '; 5000]).unwrap();
         assert!(read(dir.path(), "big", uid()).is_none());
+    }
+
+    #[test]
+    fn only_a_base64_picture_is_an_avatar() {
+        assert!(is_avatar("data:image/png;base64,iVBORw0KGgo="));
+        assert!(!is_avatar("data:image/png;base64,"));
+        assert!(!is_avatar("data:image/png,<svg>"));
+        assert!(!is_avatar("data:image/jpeg;base64,abc\"onload=x"));
+        assert!(!is_avatar("https://example.com/me.jpg"));
+        let huge = format!("data:image/jpeg;base64,{}", "A".repeat(MAX_AVATAR));
+        assert!(!is_avatar(&huge));
     }
 
     #[test]

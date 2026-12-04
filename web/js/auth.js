@@ -71,7 +71,7 @@ function pickerUsers() {
       id: u.name,
       username: u.name,
       name: u.display_name || u.name,
-      avatar: null,
+      avatar: u.avatar || null,
       look: u.look || null,
     }));
   }

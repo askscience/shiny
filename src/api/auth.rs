@@ -256,16 +256,20 @@ pub async fn unix_users(
             .map(|u| {
                 // The login screen dresses itself in the look each account
                 // published from its own session (services::greeter_look).
-                let look = if state.config.greeter_mode {
+                // Its profile picture travels with the look; it is sent on
+                // its own so the look stays small.
+                let mut look = if state.config.greeter_mode {
                     crate::services::greeter_look::read(&crate::services::greeter_look::dir(), &u.name, u.uid)
                 } else {
                     None
                 };
+                let avatar = look.as_mut().and_then(|l| l.avatar.take());
                 serde_json::json!({
                     "name": u.name,
                     "display_name": u.display_name(),
                     "uid": u.uid,
                     "look": look,
+                    "avatar": avatar,
                 })
             })
             .collect()
@@ -278,6 +282,23 @@ pub async fn unix_users(
     if enabled && state.config.login_self_only && !state.config.greeter_mode {
         let uid = session_uid() as u64;
         users.retain(|u| u.get("uid").and_then(serde_json::Value::as_u64) == Some(uid));
+    }
+    // A session server has the accounts' own pictures in its database.
+    if enabled && !state.config.greeter_mode {
+        for user in &mut users {
+            let name = user["name"].as_str().unwrap_or_default().to_string();
+            let avatar: Option<String> = sqlx::query_scalar(
+                "SELECT avatar FROM travelers WHERE unix_user = ?1 OR username = ?1 \
+                 ORDER BY unix_user IS NULL LIMIT 1",
+            )
+            .bind(&name)
+            .fetch_optional(&state.pool)
+            .await
+            .ok()
+            .flatten()
+            .flatten();
+            user["avatar"] = serde_json::json!(avatar);
+        }
     }
     Ok(Json(serde_json::json!({
         "enabled": enabled,
@@ -898,7 +919,7 @@ mod tests {
 }
 
 /// `PUT /api/greeter-look` — publish the look this account picked (theme,
-/// accent, gradient, motion) for the machine's login screen.
+/// accent, gradient, motion, profile picture) for the machine's login screen.
 ///
 /// Only a session server bound to its Linux account publishes, and only for
 /// the account it runs as: the traveler must be that account. Anywhere else

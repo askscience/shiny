@@ -102,12 +102,16 @@ when a PAM account's helper is unreachable.
 **Loopback only.** Lists the real Linux accounts the login picker can offer.
 
 ```json
-{ "enabled": true, "greeter": false, "users": [ { "name": "alice", "display_name": "Alice", "uid": 1000, "look": null } ] }
+{ "enabled": true, "greeter": false, "users": [ { "name": "alice", "display_name": "Alice", "uid": 1000, "look": null, "avatar": null } ] }
 ```
 
 On the greeter each account carries the `look` its session published
 (`{ "theme", "accent", "gradient": { "id", "angle", "stops" }, "motion",
 "updated" }`, see `PUT /api/greeter-look`), or `null`.
+
+`avatar` is the account's profile picture as a `data:image/…;base64` URL, or
+`null`. A session server reads it from its own database; the greeter takes it
+from the account's published look (it is sent beside `look`, not inside it).
 
 `enabled` mirrors `SHINY_LINUX_USERS`; the list is empty when off. `greeter`
 marks the Shiny login screen (see greeter mode above). In a user session with
@@ -120,11 +124,13 @@ picker must not offer logins the endpoint would refuse.
 
 **Signed in.** Publishes the look this account picked — `{ "theme": "ink",
 "accent": "#4f7cff", "gradient": { "id": "aurora", "angle": 135, "stops":
-["#112233", "#445566"] }, "motion": "fluid" }` — for the machine's login
+["#112233", "#445566"] }, "motion": "fluid", "avatar": "data:image/jpeg;base64,…" }`
+— for the machine's login
 screen, as `/var/lib/shiny/looks/<account>.json`. Only a session server bound
 to its Linux account (`SHINY_LINUX_USERS`, not the greeter) writes, and only
 for the account it runs as; anything that is not a theme name, a colour, a
-gradient of 2–8 colours or a known motion style is dropped. Answers
+gradient of 2–8 colours, a known motion style or a base64 JPEG/PNG/WebP
+picture of at most 512 KB is dropped. Answers
 `{ "success": true, "published": bool }` — `false` when there is nowhere to
 publish (no directory, another server).
 
