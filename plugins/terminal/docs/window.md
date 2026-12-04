@@ -99,6 +99,19 @@ xterm's `attachCustomKeyEventHandler`:
 - A pick in the Clipboard menu pastes directly when this window is focused
   (core dispatches `clipboard:paste` with the focused window's name).
 
+## Links
+
+OSC 8 hyperlinks in the shell's output (Claude Code's login URL, `ls
+--hyperlink`, `grep --hyperlink`) are clickable. The terminal installs an
+xterm `linkHandler` that hands the URL to core's link router
+(`web/js/linkRouter.js`), so it opens in the user's link-handler plugin — the
+Browser by default — exactly like a link clicked in any other window. Outside
+the kiosk it opens in a new browser tab. Non-`http(s)` targets are ignored.
+
+Without the handler xterm's own fallback runs `confirm()` and then
+`window.open()`; the kiosk refuses popups, so the link never reached the
+Browser.
+
 ## Development
 
 Vendored xterm lives in `web/vendor/`. The app serves the installed copy at

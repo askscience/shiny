@@ -25,6 +25,8 @@
  *   render → WebGL where the platform allows it, else canvas, else the built-in
  *            DOM renderer (see `selectRenderer`) — an agent TUI redrawing in
  *            here is what makes the renderer choice matter
+ *   links  → OSC 8 hyperlinks go to core's link router (the Browser plugin by
+ *            default), not xterm's popup fallback the kiosk refuses
  *   look   → one of four styles (Settings → Appearance → Terminal): the
  *            cursor and its trail, command marks/blocks and the status line's
  *            shape. `fx.js` draws them on canvases around xterm; colours are
@@ -39,6 +41,7 @@ import { controlButton, iconButton, toast, decodeText, tabStrip, tab as tabItem 
 import * as coreApi from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { copyText, readClipboardText } from '../../js/clipboard.js';
+import { isKiosk, openUrl } from '../../js/linkRouter.js';
 // A namespace import: a hot-installed plugin may meet an older core that has
 // no terminal-style preference yet (a missing named export would fail the
 // whole module), and then simply uses the default style.
@@ -482,6 +485,22 @@ function renderTabs() {
 
 /* ── per-tab terminal ─────────────────────────────────────────── */
 
+/**
+ * An OSC 8 hyperlink was clicked (Claude Code prints its login URL as one,
+ * `ls --hyperlink` and every modern CLI do the same). Hand it to the app's
+ * link handler — the Browser plugin by default — instead of letting xterm
+ * fall back to `confirm()` + `window.open()`, which the kiosk refuses.
+ * Outside the kiosk a plain browser tab is still the right destination.
+ */
+function openTerminalLink(url) {
+  if (!url) return;
+  if (isKiosk()) {
+    void openUrl(url);
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
 function createTerminalFor(tab) {
   const term = new window.Terminal({
     // The cursor is fx.js's (see terminalTheme): xterm's is a transparent
@@ -496,6 +515,13 @@ function createTerminalFor(tab) {
     lineHeight: LINE_HEIGHT[terminalStyle],
     scrollback: 5000,
     theme: terminalTheme(),
+    // xterm's OSC 8 links are clickable even without a handler, but its
+    // fallback is a JS confirm followed by a popup the shell blocks. Route
+    // them through the same link router as every other link in the app.
+    linkHandler: {
+      allowNonHttpProtocols: false,
+      activate: (_event, text) => openTerminalLink(text),
+    },
   });
   tab.term = term;
   tab.fitAddon = new window.FitAddon.FitAddon();

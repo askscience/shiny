@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [0.3.5] - 2026-11-30
+## [0.3.5] - 2026-12-03
 
 ### Added
 
@@ -126,6 +126,21 @@
   signing in only worked when typed quickly. Expiry is now announced only
   when there was a session to lose, and a sign-in screen already on display
   is left as it is.
+
+- **Terminal: links printed by a CLI open in the Browser.** xterm already
+  made OSC 8 hyperlinks clickable, but its fallback is a JavaScript confirm
+  followed by `window.open()`, which the kiosk refuses, so Claude Code's
+  login URL went nowhere. The terminal now hands those URLs to core's link router,
+  so they open in the user's link-handler plugin (the Browser by default),
+  exactly like a link clicked anywhere else.
+
+- **Browser: sign-in popups keep their opener, so Google login finishes.**
+  A page that opens a sized window (Google and Apple sign-in, OAuth consent)
+  used to become a Browser tab, which lost `window.opener`; Google's
+  `gsi/transform` shim then waited forever on a blank page. Such requests now
+  open a real popup over the page with the same profile and opener, and close
+  themselves when the flow hands the credential back. Plain `target="_blank"`
+  links still open as Browser tabs.
 
 ## [0.3.4] - 2026-11-25
 

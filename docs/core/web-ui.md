@@ -184,10 +184,15 @@ prefix.
 
 ## Link routing (kiosk)
 
-The shell refuses page popups on purpose — a link must never leave the kiosk —
-so app-drawn links (`target="_blank"` anchors from markdown, document previews,
-mail, help text) used to be dead: the popup request came back as a `new-window`
-event for the `main` view and matched no browser tab. `web/js/linkRouter.js`
+Page popups stay inside the kiosk. A window request with a real size (sign-in
+and OAuth consent popups) opens as a `WebEngineView` popup layered over the
+page, sharing the page's profile and keeping `window.opener`: the account flow
+can post its result back to the page that opened it and close itself, which is
+what Google's `gsi/transform` shim needs. Un-sized `target="_blank"` requests
+are still never handed to the OS browser, so app-drawn links (`target="_blank"`
+anchors from markdown, document previews, mail, help text) used to be dead: the
+popup request came back as a `new-window` event for the `main` view and matched
+no browser tab. `web/js/linkRouter.js`
 now intercepts those clicks first: `initLinkRouter()` (called from `app.js`,
 kiosk-only) installs one delegated click listener, and every external `http(s)`
 link is handed to the user's **link handler** — the `browser` plugin by default,

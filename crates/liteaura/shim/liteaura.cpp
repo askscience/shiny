@@ -519,6 +519,7 @@ QStringList mime_filters(const QStringList &mime_types) {
 /// and the download handler are installed — and not from a binding evaluated
 /// while the scene is still being built.
 const char *kSceneQml = R"QML(
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtWebEngine
 import QtWebChannel
@@ -588,6 +589,97 @@ Item {
 
     Item { id: pagesLayer; objectName: "pagesLayer"; anchors.fill: parent }
 
+    // A page that opens a sized window (sign-in popups, OAuth consent) gets a
+    // real popup here instead of a Browser tab: window.opener and window.close
+    // only work between pages of one browsing context, and the account flow
+    // hands the code back to the opener and closes itself. Normal target blank
+    // links keep opening as Browser tabs through shell.newWindow.
+    Component {
+        id: popupComponent
+        Item {
+            id: popupFrame
+            property var parentView: null
+            property var browserProfile: null
+            property alias webView: popupWeb
+            visible: !parentView || parentView.visible
+            z: 100000
+
+            function dismiss() {
+                popupWeb.stop()
+                Qt.callLater(function () { popupFrame.destroy() })
+            }
+
+            Rectangle {
+                anchors.fill: parent
+                color: "#ffffff"
+                border.color: "#484a52"
+                border.width: 1
+                radius: 10
+            }
+            Rectangle {
+                id: popupHeader
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: 34
+                color: "#1b1d24"
+                radius: 10
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
+                    anchors.right: popupClose.left
+                    anchors.rightMargin: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: popupWeb.title.length > 0 ? popupWeb.title : qsTr("Sign in")
+                    color: "#ececf0"
+                    font.pixelSize: 13
+                    elide: Text.ElideRight
+                }
+                Rectangle {
+                    id: popupClose
+                    width: 26
+                    height: 26
+                    radius: 13
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: popupCloseArea.containsMouse ? "#c9474d" : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "\u2715"
+                        color: "#ececf0"
+                        font.pixelSize: 14
+                    }
+                    MouseArea {
+                        id: popupCloseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: popupFrame.dismiss()
+                    }
+                }
+            }
+            WebEngineView {
+                id: popupWeb
+                anchors.top: popupHeader.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.margins: 1
+                profile: popupFrame.browserProfile
+                backgroundColor: "#ffffff"
+                settings.playbackRequiresUserGesture: false
+                settings.fullScreenSupportEnabled: true
+                settings.javascriptCanOpenWindows: true
+                onWindowCloseRequested: popupFrame.dismiss()
+                onNewWindowRequested: (request) => root.openPopup(request, popupWeb)
+                onJavaScriptConsoleMessage: (level, message, line, source) => shell.consoleMessage(level, message, line, source)
+                onPermissionRequested: (permission) => permission.deny()
+                onContextMenuRequested: (request) => { request.accepted = true }
+                onFileDialogRequested: (request) => shell.fileDialog(request.mode, request.acceptedMimeTypes, request.defaultFileName, request)
+            }
+        }
+    }
+
     Image {
         id: maskImage
         objectName: "maskImage"
@@ -595,6 +687,62 @@ Item {
         asynchronous: false
         cache: false
         source: ""
+    }
+
+    /// Open `request` as an in-kiosk popup over `opener`, preserving the
+    /// browsing context so the page can post back to its opener and close.
+    function openPopup(request, opener) {
+        if (!request) return;
+        const rect = request.requestedGeometry;
+        let width = rect && rect.width >= 240 ? Math.round(rect.width) : 520;
+        let height = rect && rect.height >= 240 ? Math.round(rect.height) : 640;
+        width = Math.max(320, Math.min(width, root.width - 32));
+        height = Math.max(360, Math.min(height, root.height - 32));
+        let left = 0;
+        let top = 0;
+        let areaWidth = root.width;
+        let areaHeight = root.height;
+        if (opener) {
+            left = opener.x;
+            top = opener.y;
+            areaWidth = opener.width;
+            areaHeight = opener.height;
+        }
+        let x = Math.round(left + (areaWidth - width) / 2);
+        let y = Math.round(top + (areaHeight - height) / 2);
+        x = Math.max(8, Math.min(x, root.width - width - 8));
+        y = Math.max(8, Math.min(y, root.height - height - 8));
+        const frame = popupComponent.createObject(pagesLayer, {
+            parentView: opener,
+            browserProfile: opener ? opener.profile : appProfile,
+            x: x,
+            y: y,
+            width: width,
+            height: height,
+        });
+        if (!frame) return;
+        request.openIn(frame.webView);
+        frame.webView.forceActiveFocus();
+        shell.logNote("popup", (request.requestedUrl ? request.requestedUrl.toString() : "") + " " + width + "x" + height);
+    }
+
+    /// A new window asked for by a page: sized or sign-in windows become a
+    /// popup, every other one remains a Browser tab.
+    function routeNewWindow(request, opener) {
+        if (!request) return;
+        const rect = request.requestedGeometry;
+        const sized = rect && rect.width >= 200 && rect.height >= 200;
+        const url = request.requestedUrl ? request.requestedUrl.toString() : "";
+        // Hosts only: a URL literal here would carry a slash pair that moc
+        // reads as a comment even inside the raw string.
+        const signIn = url.indexOf("accounts.google.com/") >= 0
+            || url.indexOf("claude.ai/login/popup-google-auth") >= 0
+            || url.indexOf("appleid.apple.com/") >= 0;
+        if (sized || signIn) {
+            root.openPopup(request, opener);
+        } else {
+            shell.newWindow(opener && opener.pageId ? opener.pageId : "main", url);
+        }
     }
 
     function applyScripts(view) {
@@ -654,6 +802,9 @@ import QtWebChannel
 WebEngineView {
     id: view
     property string pageId: ""
+    // The scene root, so a new-window request can become a real popup in the
+    // same QML context. Null only in the unit-test component.
+    property var sceneRoot: null
     objectName: "pageView"
     visible: false
     backgroundColor: "#ffffff"
@@ -672,7 +823,10 @@ WebEngineView {
     onUrlChanged: shell.viewUrl(pageId, url)
     onLoadingChanged: (info) => { applyZoom(); shell.viewLoad(pageId, info.status) }
     onRenderProcessTerminated: (status, code) => shell.viewCrashed(pageId, status, code)
-    onNewWindowRequested: (request) => shell.newWindow(pageId, request.requestedUrl)
+    onNewWindowRequested: (request) => {
+        if (sceneRoot) sceneRoot.routeNewWindow(request, view);
+        else shell.newWindow(pageId, request.requestedUrl);
+    }
     onJavaScriptConsoleMessage: (level, message, line, source) => shell.consoleMessage(level, message, line, source)
     onPermissionRequested: (permission) => { if (shell.allowPermission(permission.permissionType, permission.origin)) permission.grant(); else permission.deny(); }
     onContextMenuRequested: (request) => {
@@ -1625,6 +1779,7 @@ void liteaura_qt_view_create(const char *id, const char *url, int x, int y, int 
         (incognito && g_ctx->otr_profile) ? g_ctx->otr_profile : g_ctx->profile;
     QVariantMap initial;
     initial.insert(QStringLiteral("pageId"), key);
+    initial.insert(QStringLiteral("sceneRoot"), QVariant::fromValue<QObject *>(g_ctx->scene_root));
     initial.insert(QStringLiteral("profile"), QVariant::fromValue<QObject *>(profile));
     QObject *object =
         page_component->createWithInitialProperties(initial, qmlContext(g_ctx->scene_root));
