@@ -684,6 +684,29 @@ immersion settings (`getImmersive()`: `autohide_bar`, `bar_position`,
 `data-autohide-bar`, `data-autohide-orb` and `data-phone-titles` (Settings →
 Appearance → "Window titles on a phone": the phone's title bars back).
 
+**Hiding the bar** is one choice with three values, `bar_hide` (Settings →
+Appearance → "Hide the dock"): `never`, `auto` (away until the pointer insists
+at its edge) and `intelli` (intellihide: away only while a window covers it).
+`autohide_bar` is kept as the stored flag and is true for both hiding modes, so
+`data-autohide-bar='1'` still gives the bar's band to the windows and draws the
+hidden state; `setImmersive()` keeps the two in step whichever one a caller
+sets, and a profile from before the mode reads its old flag as `auto`.
+`data-bar-hide` carries the mode itself.
+
+Intellihide is decided in `evalReveal()`: `coveredBars()` measures each half
+of the bar where it would be shown (`homeRect()` takes the slide-away
+transform back out of its children's rects, times the bar's `scale`) and
+checks it against every laid-out, non-hidden `.tile`, with a few pixels of
+slack. Each half has its own reveal class: `fs-top` for `#hud-header` and
+`fs-dock` for a split bar's `#hud-dock`, so a window under the top edge hides
+only the top half. The pointer at an edge still brings everything back, a
+fullscreen window still hides the bar whatever the mode, and a
+`MutationObserver` on `#tile-grid` (inline geometry, classes, children —
+opening, closing, dragging and resizing a window) re-checks once per frame
+while the mode is on. With a tiling layout the windows fill the grid, so the
+bar is away whenever a window is open; the floating `windows` layout is where
+it shows between them.
+
 The top bar docks at `top` (the default), `left`, `right`, `bottom`, `center`
 or `split`.
 The side docks fill the edge — the rail is `flex: 1 1 auto` and the control
@@ -711,9 +734,12 @@ the single bar, and every other position puts it back there, so listeners,
 menus, the native-view occluders and the Touch Bar mirror (which observes both
 roots) keep working. `effectiveOrbPosition()` reports `dock` for a split bar
 and `orbIsAttached()` is true, so the voice bar hides and reveals with the bar.
-Both halves share the bar's `fs-top` reveal: the pointer at either the top or
-the bottom strip brings both back, and autohide or a fullscreen window takes
-the dock away through the bottom edge. The desktop leaves both bands
+The pointer at either the top or the bottom strip brings both halves back,
+autohide or a fullscreen window takes the dock away through the bottom edge,
+and intellihide hides each half on its own (`fs-top` / `fs-dock`, below).
+While a fullscreen window's chrome is revealed, the window gives up the dock's
+band at the bottom as well as the bar's at the top, so neither covers the
+app's own toolbars. The desktop leaves both bands
 (`--hud-header-total` at the top and the bottom of `#tile-grid`), the status
 dock hangs above the dock's centre, and the chat thread keeps clear of it. On a
 phone `effectiveImmersive()` forces `top`, so the split never reaches it.

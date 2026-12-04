@@ -12,9 +12,19 @@
   copied (`web/js/hudDock.js`), so every menu, click and the Touch Bar
   mirror keep working, and any other position puts them back where they
   were. Both halves hide and come back together, from either edge, with
-  autohide and in a fullscreen window; the desktop leaves room for both
-  bands, and every bar style (rail, isles, strip, capsule) draws the dock.
+  autohide and in a fullscreen window, where the window gives up both bands
+  while they are revealed so neither covers the app's own toolbars; the
+  desktop leaves room for both bands, and every bar style (rail, isles, strip, capsule) draws the dock.
   Phones keep their single status bar.
+
+- **Intellihide for the dock.** Settings → Appearance → "Hide the dock" now
+  offers Never, Always (back at the edge, the old autohide) and Intellihide:
+  the dock steps away only while a window covers it and comes back as soon
+  as nothing does. On a split dock each half decides on its own, so a window
+  against the top edge hides the status bar and leaves the apps dock up.
+  Opening, closing, moving and resizing windows are followed as they happen,
+  the edge still summons a hidden dock, and existing autohide settings carry
+  over.
 
 ## [0.3.5] - 2026-12-03
 

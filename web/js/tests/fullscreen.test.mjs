@@ -479,9 +479,29 @@ check('moving the top bar back restores the chosen corner',
     /html\[data-bar-pos='split'\] #hud-dock #sphere-container \{[^}]*position: relative;[^}]*transform: none;/.test(css));
   check('fullscreen and autohide take the dock away and the bar\'s reveal brings it back',
     /html\[data-bar-pos='split'\] body\.fs-active #hud-dock/.test(css)
-    && /html\[data-bar-pos='split'\] body\.fs-active\.fs-top #hud-dock/.test(css));
+    && /html\[data-bar-pos='split'\] body\.fs-active\.fs-dock #hud-dock/.test(css));
   check('the desktop leaves the dock\'s band at the bottom',
     /html\[data-bar-pos='split'\] body:not\(\.fs-active\) #tile-grid \{[^}]*bottom: var\(--hud-header-total\)/.test(css));
+  check('intellihide is a hiding mode of its own',
+    prefs.BAR_HIDES.join() === 'never,auto,intelli');
+  localStorage.setItem('desktop.immersive', JSON.stringify({ autohide_bar: true }));
+  check('a profile from before the mode keeps its autohide',
+    prefs.getImmersive().bar_hide === 'auto' && prefs.getImmersive().autohide_bar === true);
+  prefs.setImmersive({ bar_hide: 'intelli' });
+  check('intellihide hides the bar, so the windows take its band',
+    prefs.getImmersive().autohide_bar === true && documentElement.dataset.barHide === 'intelli'
+    && documentElement.dataset.autohideBar === '1');
+  prefs.setImmersive({ autohide_bar: false });
+  check('the old switch and the mode always agree',
+    prefs.getImmersive().bar_hide === 'never' && documentElement.dataset.autohideBar === '0');
+  localStorage.setItem('desktop.immersive', JSON.stringify({ bar_position: 'top', orb_position: 'bottom-right' }));
+  prefs.applyImmersive();
+  const fsJs = readFileSync(new URL('../fullscreen.js', import.meta.url), 'utf8');
+  check('each half of the bar has its own reveal class',
+    /body\.classList\.toggle\('fs-dock'/.test(fsJs)
+    && /html\[data-bar-pos='split'\]\[data-autohide-bar='1'\] body\.fs-dock #hud-dock/.test(css));
+  check('intellihide follows the windows on the grid',
+    /new MutationObserver\(scheduleCoverCheck\)/.test(fsJs));
   check('the dock moves the voice bar, the tray and the Plugins button',
     /'#sphere-container', '\.hud-group--apps', '#plugins-btn'/.test(dockJs));
 }

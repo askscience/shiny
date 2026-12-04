@@ -130,11 +130,19 @@ html[data-bar-pos] body.fs-active.fs-top #hud-header {
    slides it back to the top. `--hud-header-total` is the bar plus its header
    padding, so the app clears the chrome with a hair of breathing room. */
 html:is([data-bar-pos='top'], [data-bar-pos='split']) body.fs-active #tile-grid {
-  transition: top var(--motion-reveal) var(--motion-ease);
+  transition:
+    top var(--motion-reveal) var(--motion-ease),
+    bottom var(--motion-reveal) var(--motion-ease);
 }
 
 html:is([data-bar-pos='top'], [data-bar-pos='split']) body.fs-active.fs-top #tile-grid {
   top: var(--hud-header-total);
+}
+
+/* A split bar's dock would cover the app's own bottom bar (a status line, a
+   zoom control) the same way: while it is up the window rises by its band. */
+html[data-bar-pos='split'] body.fs-active.fs-dock #tile-grid {
+  bottom: var(--hud-header-total);
 }
 
 /* A side rail fills the edge the way the horizontal bar fills the width: one
@@ -360,7 +368,9 @@ html[data-bar-pos='split'] #hud-transcript {
 }
 
 /* Autohide and fullscreen take the dock away through the bottom edge, and the
-   bar's own reveal brings it back. */
+   bar's own reveal brings it back. The dock has its own reveal class
+   (`fs-dock`): with intellihide each half steps away only while a window
+   covers it, so the two can differ. */
 html[data-bar-pos='split'][data-autohide-bar='1'] #hud-dock,
 html[data-bar-pos='split'] body.fs-active #hud-dock {
   animation: none;
@@ -373,8 +383,8 @@ html[data-bar-pos='split'] body.fs-active #hud-dock {
     visibility var(--motion-feedback) linear var(--motion-reveal);
 }
 
-html[data-bar-pos='split'][data-autohide-bar='1'] body.fs-top #hud-dock,
-html[data-bar-pos='split'] body.fs-active.fs-top #hud-dock {
+html[data-bar-pos='split'][data-autohide-bar='1'] body.fs-dock #hud-dock,
+html[data-bar-pos='split'] body.fs-active.fs-dock #hud-dock {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -382,6 +392,19 @@ html[data-bar-pos='split'] body.fs-active.fs-top #hud-dock {
     opacity var(--motion-reveal) var(--motion-ease),
     transform var(--motion-reveal) var(--motion-ease),
     visibility var(--motion-feedback);
+}
+
+/* The status dock above it follows the dock, not the top half. */
+html[data-bar-pos='split'][data-orb-attached='1'] body.fs-top:not(.fs-dock) #artifact-dock {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--orb-x, -50%), var(--orb-glide-y, calc(100% + 24px)));
+}
+
+html[data-bar-pos='split'][data-orb-attached='1'] body.fs-dock #artifact-dock {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(var(--orb-x, -50%), 0);
 }
 
 html[data-bar-scaled][data-bar-pos='split'] #hud-dock {
@@ -590,6 +613,8 @@ body.fullscreen-active .compose-conversation {
     top: var(--hud-header-total);
     transition: none;
   }
+
+  html[data-bar-pos='split'] body.fs-active #tile-grid { bottom: var(--hud-header-total); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -589,6 +589,16 @@ const IMMERSIVE_KEY = 'desktop.immersive';
  *  (hudDock.js). */
 export const BAR_POSITIONS = ['top', 'left', 'right', 'bottom', 'center', 'split'];
 
+/**
+ * When the bar steps away (Settings → Appearance → "Hide the top bar"):
+ * `never`; `auto` — always, back when the pointer insists at its edge;
+ * `intelli` — only while a window covers it (intellihide), each half of a
+ * split bar on its own. Both hiding modes give the bar's band to the windows.
+ * `autohide_bar` stays the stored flag older code and settings read: it is
+ * true for either hiding mode.
+ */
+export const BAR_HIDES = ['never', 'auto', 'intelli'];
+
 /** Where the voice bar is rendered while the bar is split: in the bottom dock,
  *  at its start. Never stored — `effectiveOrbPosition()` derives it. */
 export const ORB_IN_DOCK = 'dock';
@@ -622,6 +632,7 @@ const DEFAULT_IMMERSIVE = {
   /** A phone shows no window title bar; this puts it back. */
   phone_titles: false,
   autohide_bar: false,
+  bar_hide: 'never',
   bar_position: 'bottom',
   bar_style: 'rail',
   /** Size of the top bar in percent of the theme's (and the style's) own. */
@@ -661,9 +672,13 @@ export function getImmersive() {
   const height = Number(src.orb_height);
   const barScale = Number(src.bar_scale);
   const d = DEFAULT_IMMERSIVE;
+  // A stored mode wins; a profile from before it carries the autohide flag.
+  const legacyAutohide = src.autohide_bar === undefined ? d.autohide_bar : src.autohide_bar !== false;
+  const barHide = BAR_HIDES.includes(src.bar_hide) ? src.bar_hide : (legacyAutohide ? 'auto' : 'never');
   return {
     phone_titles: src.phone_titles === true,
-    autohide_bar: src.autohide_bar === undefined ? d.autohide_bar : src.autohide_bar !== false,
+    autohide_bar: barHide !== 'never',
+    bar_hide: barHide,
     bar_position: BAR_POSITIONS.includes(src.bar_position) ? src.bar_position : d.bar_position,
     bar_style: BAR_STYLES.includes(src.bar_style) ? src.bar_style : d.bar_style,
     bar_scale: Number.isFinite(barScale)
@@ -724,6 +739,7 @@ export function effectiveImmersive(immersive = getImmersive()) {
     bar_style: 'rail',
     bar_scale: 100,
     autohide_bar: false,
+    bar_hide: 'never',
     autohide_orb: false,
     orb_position: 'bottom-center',
   };
@@ -731,6 +747,9 @@ export function effectiveImmersive(immersive = getImmersive()) {
 
 export function setImmersive(patch) {
   const merged = { ...getImmersive(), ...patch };
+  // The mode and the legacy flag always agree, whichever one was set.
+  if ('bar_hide' in patch) merged.autohide_bar = merged.bar_hide !== 'never';
+  else if ('autohide_bar' in patch) merged.bar_hide = patch.autohide_bar ? 'auto' : 'never';
   const raw = JSON.stringify(merged);
   localStorage.setItem(scopedKey(IMMERSIVE_KEY), raw);
   persist(IMMERSIVE_KEY, raw);
@@ -760,6 +779,7 @@ export function applyImmersive() {
   root.style.setProperty('--voice-bar-width', `${s.orb_width}px`);
   root.style.setProperty('--voice-bar-height', `${s.orb_height}px`);
   root.dataset.autohideBar = s.autohide_bar ? '1' : '0';
+  root.dataset.barHide = s.bar_hide;
   root.dataset.autohideOrb = s.autohide_orb ? '1' : '0';
   // The phone's window title bars, back by choice (css/mobile.css).
   if (s.phone_titles) root.dataset.phoneTitles = '1';

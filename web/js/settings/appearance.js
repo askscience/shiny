@@ -243,12 +243,16 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       checked: immersive.phone_titles,
       onChange: (checked) => setImmersive({ phone_titles: checked }),
     });
-    const autohideBar = toggleRow({
-      label: t('settings.appearance.autohideBar', null, 'Autohide the top bar'),
-      hint: t('settings.appearance.autohideBarHint', null, 'Slide the top bar away until the pointer reaches the edge it docks to.'),
-      checked: immersive.autohide_bar,
-      onChange: (checked) => setImmersive({ autohide_bar: checked }),
+    // Never, always (back at the edge), or only while a window covers the bar.
+    const barHide = select({
+      options: [
+        { value: 'never', label: t('settings.appearance.barHide.never', null, 'Never') },
+        { value: 'auto', label: t('settings.appearance.barHide.auto', null, 'Always, back at the edge') },
+        { value: 'intelli', label: t('settings.appearance.barHide.intelli', null, 'Intellihide, when a window covers it') },
+      ],
+      onChange: (value) => setImmersive({ bar_hide: value }),
     });
+    barHide.select.value = immersive.bar_hide;
     const barPosition = select({
       options: [
         { value: 'top', label: t('common.top', null, 'Top') },
@@ -422,7 +426,10 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       pageHeading(t('settings.appearance.topBarHeading', null, 'Top bar & voice bar'), 'bar'),
       barPreview(),
       phoneTitles,
-      desktopOnly(autohideBar),
+      desktopOnly(field(t('settings.appearance.barHide', null, 'Hide the dock'), barHide, {
+        hint: t('settings.appearance.barHideHint', null,
+          'A hidden dock comes back when the pointer rests at its edge. Intellihide hides each half of a split dock on its own.'),
+      })),
       desktopOnly(field(t('settings.appearance.topBarStyle', null, 'Top bar style'), barStyle, {
         hint: t('settings.appearance.topBarStyleHint', null,
           'Every style works in every position, and the voice bar moves with the top bar when it is placed there.'),

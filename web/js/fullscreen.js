@@ -205,9 +205,80 @@ export function toggleWindowFullscreenActive() {
 
 /* ── Chrome reveal (pointer at the docking edge / bottom centre) ── */
 
-function setReveal(top, orb) {
+/** `fs-top` shows the bar (the top half of a split one), `fs-dock` the split
+ *  bar's bottom dock, `fs-orb` a voice bar holding its own edge. */
+function setReveal(top, orb, dock = top) {
   body.classList.toggle('fs-top', !!top);
+  body.classList.toggle('fs-dock', !!dock);
   body.classList.toggle('fs-orb', !!orb);
+}
+
+/* ── Intellihide: the bar steps away only while a window covers it ── */
+
+/** The box a bar piece takes when it is shown: its children's rects with the
+ *  slide-away transform of `root` taken back out, so a hidden bar measures
+ *  where it would come back. Null when nothing in it is laid out. */
+function homeRect(root) {
+  if (!root) return null;
+  let box = null;
+  for (const el of root.children) {
+    if (el.classList.contains('hidden')) continue;
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    box = box
+      ? { l: Math.min(box.l, r.left), t: Math.min(box.t, r.top), r: Math.max(box.r, r.right), b: Math.max(box.b, r.bottom) }
+      : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+  }
+  if (!box) return null;
+  // The `transform` slide applies after the bar's `scale`, so it moves the
+  // box by the translation times that scale.
+  const style = getComputedStyle(root);
+  const m = style.transform && style.transform !== 'none' ? new DOMMatrixReadOnly(style.transform) : null;
+  const k = Number.parseFloat(style.scale) || 1;
+  const dx = m ? m.m41 * k : 0;
+  const dy = m ? m.m42 * k : 0;
+  return { l: box.l - dx, t: box.t - dy, r: box.r - dx, b: box.b - dy };
+}
+
+/** The windows on screen: laid out, not hidden, on the workspace on view. */
+function windowRects() {
+  const out = [];
+  for (const tile of document.querySelectorAll('#tile-grid .tile')) {
+    if (tile.classList.contains('hidden')) continue;
+    const r = tile.getBoundingClientRect();
+    if (r.width && r.height) out.push(r);
+  }
+  return out;
+}
+
+/** A small margin, so a window touching the bar counts as covering it. */
+const COVER_SLACK = 4;
+
+function covers(rects, box) {
+  if (!box) return false;
+  return rects.some((r) => r.left < box.r + COVER_SLACK && r.right > box.l - COVER_SLACK
+    && r.top < box.b + COVER_SLACK && r.bottom > box.t - COVER_SLACK);
+}
+
+/** Which halves of the bar a window covers right now: the bar's own pieces
+ *  (rail, workspaces, bubble) and, on a split bar, the dock with its voice bar. */
+function coveredBars(cfg) {
+  const rects = windowRects();
+  if (!rects.length) return { top: false, dock: false };
+  const header = homeRect(document.getElementById('hud-header'));
+  const dock = cfg.bar_position === 'split' ? homeRect(document.getElementById('hud-dock')) : null;
+  return { top: covers(rects, header), dock: covers(rects, dock) };
+}
+
+/** Re-check what covers the bar when windows move, open, close or resize —
+ *  once per frame at most, and only while intellihide is the mode. */
+let coverFrame = 0;
+function scheduleCoverCheck() {
+  if (coverFrame || immersiveCfg().bar_hide !== 'intelli') return;
+  coverFrame = requestAnimationFrame(() => {
+    coverFrame = 0;
+    evalReveal();
+  });
 }
 
 /**
@@ -325,8 +396,22 @@ function evalReveal() {
 
   // A fullscreen window hides the bar of its workspace no matter what the
   // desktop-wide autohide preference says — at every edge it can dock to.
-  const showBar = (fsActive || cfg.autohide_bar) ? (held || nearBar) : true;
-  setReveal(showBar, attached ? showBar : (!cfg.autohide_orb || held || nearOrb));
+  // Intellihide keeps each half up while no window covers it.
+  const summoned = held || nearBar;
+  let showBar = true;
+  let showDock = true;
+  if (fsActive || cfg.autohide_bar) {
+    showBar = summoned;
+    showDock = summoned;
+    if (!fsActive && cfg.bar_hide === 'intelli') {
+      const covered = coveredBars(cfg);
+      showBar = summoned || !covered.top;
+      showDock = summoned || !covered.dock;
+    }
+  }
+  // The voice bar riding the bar goes with the half that carries it.
+  const orbWithBar = cfg.bar_position === 'split' ? showDock : showBar;
+  setReveal(showBar, attached ? orbWithBar : (!cfg.autohide_orb || held || nearOrb), showDock);
 }
 
 function holdReveal(ms) {
@@ -416,6 +501,18 @@ export function initFullscreen() {
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   window.addEventListener('resize', evalReveal);
+  // Intellihide follows the windows: opening, closing, moving and resizing
+  // one all touch the grid's subtree (inline geometry, classes, children).
+  const grid = document.getElementById('tile-grid');
+  if (grid && typeof MutationObserver === 'function') {
+    new MutationObserver(scheduleCoverCheck).observe(grid, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    });
+  }
+  window.addEventListener('windows:changed', scheduleCoverCheck);
   // Alt+Enter lives in desktop.js; it only announces the gesture.
   window.addEventListener('app:fullscreen-toggle', () => toggleWindowFullscreenActive());
   // The AI's `desktop_fullscreen` asks for exactly what the window button does,
@@ -443,6 +540,7 @@ export function initFullscreen() {
   window.addEventListener('desktop:changed', () => {
     syncFullscreenChrome();
     announce();
+    scheduleCoverCheck();
   });
   // A fullscreen app that gets deactivated (the tray, the Plugins page, the AI)
   // is gone: leaving fullscreen hands its workspace back rather than leaving
