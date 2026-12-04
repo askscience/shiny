@@ -26,6 +26,15 @@
   the edge still summons a hidden dock, and existing autohide settings carry
   over.
 
+- **Fullscreen video in the Browser.** A video's own fullscreen button
+  (YouTube, Vimeo and any other player) now works: the page fills the
+  screen, the Browser window going fullscreen around it with its tab strip
+  and toolbar out of the way. The player's button, Escape, the top-bar
+  bubble or switching tab bring everything back, and a window that was
+  already fullscreen stays so. Pages used to refuse the request silently
+  because the shell never answered it; this needs the updated shell
+  (`liteaura`), which takes over at the next session start.
+
 ### Fixed
 
 - **The dock no longer sticks over Browser pages and web apps.** With

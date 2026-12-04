@@ -216,13 +216,14 @@ re-pushes (and reloads the open page) when that save lands.
 | `theme:change` | core theme | `pushSettings()`; `refreshHomeTheme()` repaints open home tabs |
 | `appearance:change` | core appearance (accent) | `refreshHomeTheme()` |
 | `settings:change` | core Settings window (browser section) | `onSettingsChanged` — re-fetches `/api/browser/settings`, re-pushes to the shell, and reloads the active page when `adblock` changed |
-| `resize`, `desktop:changed`, `overlay:open`, `fullscreen:change`, `menu:change` | core | `requestSync()` for native-view bounds/mask |
+| `resize`, `desktop:changed`, `overlay:open`, `menu:change` | core | `requestSync()` for native-view bounds/mask |
+| `fullscreen:change` | core `fullscreen.js` | `onWindowFullscreenChange` — `requestSync()`, and a window that left fullscreen from the app's side ends the page's own fullscreen ([below](#a-pages-own-fullscreen)) |
 
 ### Global callbacks the shell calls
 
 | Global | Payload | Purpose |
 |---|---|---|
-| `window.__liteauraViewEvent(event)` | `{ id, type, ... }` | Per-tab `title`, `url`, `load` (`phase: started/finished`), `new-window`, `context-menu` (`menu` = `{x,y,linkUrl,editable,selection}`), `page-js` (`token`, `result` — the answer to `runJs`); and non-tab `download` events (`applyDownload`) |
+| `window.__liteauraViewEvent(event)` | `{ id, type, ... }` | Per-tab `title`, `url`, `load` (`phase: started/finished`), `new-window`, `context-menu` (`menu` = `{x,y,linkUrl,editable,selection}`), `page-js` (`token`, `result` — the answer to `runJs`), `fullscreen` (`on` — the page entered or left its own fullscreen); and non-tab `download` events (`applyDownload`) |
 | `window.__liteauraShield(state)` | `{ enabled, blocked, rules }` | Updates the shield button title / `browserSettings` |
 | `window.__liteauraDownloads(list)` | `Download[]` | Replaces the live downloads list (answer to `liteaura:downloads:list`) |
 
@@ -446,6 +447,34 @@ verbs plus `browserContextMenu()`). Only the active tab's page opens a menu.
 Core's menus ignore the app window's `blur` for a moment after opening: the
 right-click moves focus into the page, and that blur must not close the menu
 it raced with.
+
+## A page's own fullscreen
+
+A video player's fullscreen button (YouTube, Vimeo, any `requestFullscreen()`)
+used to do nothing: the page item had `fullScreenSupportEnabled` but answered
+no `fullScreenRequested`, and an unanswered request is refused. The page item
+(`kPageQml`, `crates/liteaura/shim/liteaura.cpp`) now accepts it, so the
+element fills the native view, and reports it as a `fullscreen` view event
+(`{id, type: 'fullscreen', on}`, forwarded by `ViewBus`).
+
+`onPageFullscreen(tab, on)` then makes the window follow:
+
+- **on** — the window goes fullscreen through core's `app:fullscreen-window`
+  (the same state as its title-bar button; `windowFullscreenByPage` remembers
+  that the page asked) and the tile gets `browser--page-fullscreen`, which hides
+  the merged title bar, the toolbar and the panels and stretches
+  `.browser-viewport` over the tile, so the next bounds sync hands the view the
+  whole screen. A background tab asking is told to leave
+  (`{op: 'action', verb: 'ExitFullScreen'}`, the engine's own web action).
+- **off** — the player's button or Escape inside the page: the class goes, and
+  the window leaves fullscreen only if the page had put it there.
+- **The app side leaves first** — the top-bar bubble, Escape in the app, the
+  AI: `onWindowFullscreenChange` sees the window is no longer fullscreen and
+  sends `ExitFullScreen` to the page. Switching tabs or closing the tab ends it
+  the same way (`leavePageFullscreen`).
+
+The top bar still comes back from the edge over the video (the `EDGE_STRIP`
+hole, `web/js/nativeOccluders.js`), carrying the bubble.
 
 ## Gotchas
 

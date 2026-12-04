@@ -83,6 +83,20 @@
   min-height: 0;
 }
 
+/* A page in its own fullscreen (a video's button): the window is fullscreen
+   too, and the page takes all of it. The title bar (merged with the tab
+   strip), the toolbar and the panels step aside; the top-bar bubble, Escape
+   and the player's own button bring them back (plugin.js onPageFullscreen).
+   `!important` beats the core rule that keeps a merged bar in fullscreen. */
+.browser-tile.browser--page-fullscreen > :not(.browser-viewport) {
+  display: none !important;
+}
+
+.browser-tile.browser--page-fullscreen > .browser-viewport {
+  position: absolute;
+  inset: 0;
+}
+
 /* One live document per tab, stacked; only the active tab is painted. */
 .browser-frames {
   position: absolute;

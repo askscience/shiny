@@ -37,6 +37,7 @@ import { createLoginAssist } from './login-assist.js';
 import { createImportPanel } from './import-panel.js';
 import { createAddressSuggest } from './address-suggest.js';
 import { openCoreWindow } from '../../js/tiles.js';
+import { fullscreenWindow } from '../../js/fullscreen.js';
 
 export const BROWSER_PLUGIN = 'browser';
 
@@ -482,6 +483,8 @@ function createTab({ url = '', activate = true, incognito = false } = {}) {
 /** Tear down one tab's frame and state. */
 function destroyTab(tab) {
   clearWatchdog(tab);
+  // Its view goes away with its fullscreen; the window comes back with it.
+  if (pageFullscreenTab === tab.id) leavePageFullscreen({ fromPage: true });
   // Release the native child webview, if this tab had one.
   if (nativeAvailable) nativeSend({ op: 'close', id: tab.id });
   const frame = tab.frameEl;
@@ -524,6 +527,8 @@ function closeTab(id) {
 
 function setActiveTab(id) {
   if (!tabs.some((t) => t.id === id)) return;
+  // A video in fullscreen belongs to the tab on screen: switching away ends it.
+  if (pageFullscreenTab && pageFullscreenTab !== id) leavePageFullscreen();
   activeTabId = id;
   const tab = activeTab();
   for (const t of tabs) {
@@ -2816,6 +2821,72 @@ function openPageContextMenu(tab, menu) {
   openContextMenu(entries, r.x + x / dpr, r.y + y / dpr);
 }
 
+/* ── A page's own fullscreen ─────────────────────────────────── */
+
+/** The tab whose page holds fullscreen (a video player's button), or null. */
+let pageFullscreenTab = null;
+/** This window went fullscreen because the page asked, so it leaves with it. */
+let windowFullscreenByPage = false;
+
+function askWindowFullscreen(on) {
+  window.dispatchEvent(new CustomEvent('app:fullscreen-window', {
+    detail: { name: BROWSER_PLUGIN, on },
+  }));
+}
+
+/**
+ * The page entered or left its own fullscreen. The shell has already let the
+ * element fill the native view; the window then takes the whole screen (the
+ * same fullscreen as its title-bar button) and gives the view all of it — the
+ * tab strip and the toolbar step aside — so the video covers the screen. The
+ * top-bar bubble, Escape and the player's own button all bring it back.
+ */
+function onPageFullscreen(tab, on) {
+  if (on) {
+    // Only the tab on screen may take it; a hidden one is told to leave.
+    if (tab.id !== activeTabId) {
+      nativeSend({ op: 'action', id: tab.id, verb: 'ExitFullScreen' });
+      return;
+    }
+    pageFullscreenTab = tab.id;
+    tileEl?.classList.add('browser--page-fullscreen');
+    if (fullscreenWindow() !== BROWSER_PLUGIN) {
+      windowFullscreenByPage = true;
+      askWindowFullscreen(true);
+    }
+  } else if (pageFullscreenTab === tab.id) {
+    leavePageFullscreen({ fromPage: true });
+  }
+  requestSync();
+}
+
+/**
+ * Give the page's fullscreen back. `fromPage`: the page already left (its
+ * button, Escape inside it, the tab closed), so it needs no telling.
+ */
+function leavePageFullscreen({ fromPage = false } = {}) {
+  const id = pageFullscreenTab;
+  if (!id) return;
+  pageFullscreenTab = null;
+  tileEl?.classList.remove('browser--page-fullscreen');
+  if (!fromPage) nativeSend({ op: 'action', id, verb: 'ExitFullScreen' });
+  if (windowFullscreenByPage) {
+    windowFullscreenByPage = false;
+    if (fullscreenWindow() === BROWSER_PLUGIN) askWindowFullscreen(false);
+  }
+  requestSync();
+}
+
+/** The window left fullscreen from the app's side (the bubble, Escape, the
+ *  AI): the page leaves its own fullscreen with it. */
+function onWindowFullscreenChange() {
+  requestSync();
+  if (pageFullscreenTab && fullscreenWindow() !== BROWSER_PLUGIN) {
+    windowFullscreenByPage = false;
+    leavePageFullscreen();
+  }
+}
+
 /**
  * Events from the shell about a native view: the child webview's URL, title and
  * load phase. The shell calls this on the main webview, naming the tab by id.
@@ -2867,6 +2938,8 @@ window.__liteauraViewEvent = function (event) {
     // A `target="_blank"` link in a native view: the shell refused to hand a
     // popup to the OS browser, so open it as a tab here.
     openInNewTab(tab, event.url);
+  } else if (event.type === 'fullscreen') {
+    onPageFullscreen(tab, event.on === true);
   } else if (event.type === 'context-menu') {
     openPageContextMenu(tab, event.menu);
   } else if (event.type === 'page-js' && typeof event.token === 'string') {
@@ -2960,7 +3033,7 @@ function startBoundsSync() {
   window.addEventListener('resize', requestSync);
   window.addEventListener('desktop:changed', requestSync);
   window.addEventListener('overlay:open', requestSync);
-  window.addEventListener('fullscreen:change', requestSync);
+  window.addEventListener('fullscreen:change', onWindowFullscreenChange);
   // A core popup opening/closing changes what covers the page (it becomes a
   // hole in the view's mask), so re-evaluate on the shared menu signal.
   window.addEventListener('menu:change', onMenuChange);
@@ -2980,7 +3053,7 @@ function stopBoundsSync() {
   window.removeEventListener('resize', requestSync);
   window.removeEventListener('desktop:changed', requestSync);
   window.removeEventListener('overlay:open', requestSync);
-  window.removeEventListener('fullscreen:change', requestSync);
+  window.removeEventListener('fullscreen:change', onWindowFullscreenChange);
   window.removeEventListener('menu:change', onMenuChange);
   clearTimeout(menuSyncTimer);
   menuSyncTimer = null;
@@ -3243,6 +3316,8 @@ export function unmountBrowserTile() {
   document.removeEventListener('pointerdown', onBrowserPointerDown, true);
   document.removeEventListener('keydown', onBrowserKeydown, true);
   wired = false;
+  pageFullscreenTab = null;
+  windowFullscreenByPage = false;
   for (const tab of tabs) destroyTab(tab);
   tabs = [];
   activeTabId = null;

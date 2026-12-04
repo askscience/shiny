@@ -676,6 +676,8 @@ Item {
                 onPermissionRequested: (permission) => permission.deny()
                 onContextMenuRequested: (request) => { request.accepted = true }
                 onFileDialogRequested: (request) => shell.fileDialog(request.mode, request.acceptedMimeTypes, request.defaultFileName, request)
+                // A video in a sign-in popup fills the popup, nothing more.
+                onFullScreenRequested: (request) => request.accept()
             }
         }
     }
@@ -838,6 +840,15 @@ WebEngineView {
         request.accepted = true
     }
     onFileDialogRequested: (request) => shell.fileDialog(request.mode, request.acceptedMimeTypes, request.defaultFileName, request)
+    // A page's own fullscreen (a video player's button, the F key on YouTube).
+    // An unanswered request is refused, which is why those buttons did
+    // nothing: accept it, so the element fills this view, and tell the app,
+    // whose Browser window then takes the whole screen around it. Leaving
+    // (the player's button, Escape in the page) comes through here too.
+    onFullScreenRequested: (request) => {
+        request.accept();
+        shell.viewFullScreen(pageId, request.toggleOn);
+    }
     settings.playbackRequiresUserGesture: false
     settings.fullScreenSupportEnabled: true
     settings.javascriptCanOpenWindows: true
@@ -1029,6 +1040,10 @@ public:
         else if (status == 3 || status == 1) phase = "failed";
         emit_view(id, "load", QString::fromLatin1(phase));
         if (id == QLatin1String("main") && status == 2) maybe_probe();
+    }
+    /// A page entered or left its own fullscreen (`onFullScreenRequested`).
+    Q_INVOKABLE void viewFullScreen(const QString &id, bool on) {
+        emit_view(id, "fullscreen", on ? QStringLiteral("on") : QStringLiteral("off"));
     }
     Q_INVOKABLE void viewCrashed(const QString &id, int status, int code) {
         emit_view(id, "crashed", QStringLiteral("%1,%2").arg(status).arg(code));

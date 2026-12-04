@@ -260,13 +260,14 @@ impl ViewBus {
     /// The view events the shim reports that the plugin hears about. Every
     /// kind [`Self::view_event`] shapes must be here, or the shell drops it
     /// before it reaches `window.__liteauraViewEvent`.
-    pub const FORWARDED: [&'static str; 6] = [
+    pub const FORWARDED: [&'static str; 7] = [
         "load",
         "title",
         "url",
         "new-window",
         "page-js",
         "context-menu",
+        "fullscreen",
     ];
 
     #[must_use]
@@ -281,6 +282,9 @@ impl ViewBus {
             "url" => json!({ "id": id, "type": "url", "url": payload }),
             "new-window" => json!({ "id": id, "type": "new-window", "url": payload }),
             "load" => json!({ "id": id, "type": "load", "phase": payload }),
+            // A page's own fullscreen began (`on`) or ended (`off`): the
+            // Browser window follows it (see the plugin's `onPageFullscreen`).
+            "fullscreen" => json!({ "id": id, "type": "fullscreen", "on": payload == "on" }),
             // A context menu request from a page: `payload` is the JSON the
             // shim built (position, link, selection). Parsed here so the
             // plugin receives an object.
@@ -676,6 +680,14 @@ mod tests {
     }
 
     #[test]
+    fn a_page_fullscreen_event_says_whether_it_began() {
+        let event = ViewBus::view_event("t1", "fullscreen", "on");
+        assert_eq!(event, json!({ "id": "t1", "type": "fullscreen", "on": true }));
+        let event = ViewBus::view_event("t1", "fullscreen", "off");
+        assert_eq!(event["on"], false);
+    }
+
+    #[test]
     fn a_context_menu_event_carries_its_payload() {
         let event = ViewBus::view_event("t1", "context-menu", r#"{"x":1,"y":2,"editable":true}"#);
         assert_eq!(event["type"], "context-menu");
@@ -688,7 +700,7 @@ mod tests {
         // A right-click on a page and a page script's answer (the password
         // fill) are both view events: dropping either leaves the Browser
         // without its page menu or its autofill.
-        for kind in ["context-menu", "page-js", "load", "url", "title", "new-window"] {
+        for kind in ["context-menu", "page-js", "load", "url", "title", "new-window", "fullscreen"] {
             assert!(ViewBus::forwards(kind), "{kind} is dropped");
         }
         assert!(!ViewBus::forwards("crashed"));
