@@ -288,6 +288,82 @@ fn street_paint(chunk: &gen::Chunk) -> Vec<(Vec2, Vec2, f32, [f32; 4])> {
     out
 }
 
+/// How deep a pond's basin goes below the street, and where its water is.
+pub const POND_BOTTOM: f32 = -0.35;
+pub const POND_WATER: f32 = 0.03;
+
+/// A pond lot's ground: the grass round a hole, a stone rim (open where
+/// the footbridge lands), the basin's floor and lily pads on the water.
+fn pond_ground(ground: &mut Geometry, grass: [f32; 4], coord: IVec2) {
+    let (p, rim) = (gen::POND_HALF, gen::POND_RIM);
+    let hole = p + Vec2::splat(rim);
+    let edge = PAVED / 2.0;
+    let top = PAVEMENT;
+    // The grass, in four pieces round the hole.
+    for (min, max) in [
+        (Vec2::new(-edge, -edge), Vec2::new(edge, -hole.y)),
+        (Vec2::new(-edge, hole.y), Vec2::new(edge, edge)),
+        (Vec2::new(-edge, -hole.y), Vec2::new(-hole.x, hole.y)),
+        (Vec2::new(hole.x, -hole.y), Vec2::new(edge, hole.y)),
+    ] {
+        ground.block(
+            Vec3::new(min.x, 0.0, min.y),
+            Vec3::new(max.x, top, max.y),
+            grass,
+        );
+    }
+    let stone = rgb(214, 206, 192);
+    let rim_top = top + 0.06;
+    let [b0, b1] = gen::BRIDGE_X;
+    // The long sides, open under the bridge's ends; the short ones whole.
+    for z in [-1.0f32, 1.0] {
+        let (z0, z1) = if z < 0.0 {
+            (-hole.y, -p.y)
+        } else {
+            (p.y, hole.y)
+        };
+        for (x0, x1) in [(-hole.x, b0), (b1, hole.x)] {
+            ground.block(
+                Vec3::new(x0, POND_BOTTOM, z0),
+                Vec3::new(x1, rim_top, z1),
+                stone,
+            );
+        }
+        ground.block(
+            Vec3::new(b0, POND_BOTTOM, z0),
+            Vec3::new(b1, top, z1),
+            stone,
+        );
+    }
+    for x in [-1.0f32, 1.0] {
+        let (x0, x1) = if x < 0.0 {
+            (-hole.x, -p.x)
+        } else {
+            (p.x, hole.x)
+        };
+        ground.block(
+            Vec3::new(x0, POND_BOTTOM, -p.y),
+            Vec3::new(x1, rim_top, p.y),
+            stone,
+        );
+    }
+    ground.floor(-p, p, POND_BOTTOM, rgb(58, 96, 110));
+    // Lily pads, from the lot's own numbers.
+    let pad = rgb(92, 170, 96);
+    for i in 0..7u32 {
+        let roll = |salt: u32| gen::chance(0, coord, 400 + i * 3 + salt) as f32 / u32::MAX as f32;
+        let at = Vec2::new(
+            -p.x + 0.4 + roll(0) * (p.x * 2.0 - 0.8),
+            -p.y + 0.4 + roll(1) * (p.y * 2.0 - 0.8),
+        );
+        if at.x > b0 - 0.4 && at.x < b1 + 0.4 {
+            continue;
+        }
+        let half = Vec2::splat(0.16 + roll(2) * 0.12);
+        ground.floor(at - half, at + half, POND_WATER + 0.008, pad);
+    }
+}
+
 /// A colour from sRGB bytes, as a vertex colour.
 fn rgb(r: u8, g: u8, b: u8) -> [f32; 4] {
     let c = Color::srgb_u8(r, g, b).to_linear();
@@ -316,17 +392,21 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, detail: Detail) 
         rgb(122, 126, 144),
     );
     let paving = match chunk.kind {
-        LotKind::Park => rgb(134, 206, 128),
+        LotKind::Park | LotKind::Pond => rgb(134, 206, 128),
         LotKind::Square => rgb(240, 218, 180),
         LotKind::Villas => rgb(214, 220, 196),
         LotKind::Parking => rgb(158, 162, 178),
         _ => rgb(222, 214, 200),
     };
-    ground.block(
-        Vec3::new(-PAVED / 2.0, 0.0, -PAVED / 2.0),
-        Vec3::new(PAVED / 2.0, PAVEMENT, PAVED / 2.0),
-        paving,
-    );
+    if chunk.kind == LotKind::Pond {
+        pond_ground(&mut ground, paving, chunk.coord);
+    } else {
+        ground.block(
+            Vec3::new(-PAVED / 2.0, 0.0, -PAVED / 2.0),
+            Vec3::new(PAVED / 2.0, PAVEMENT, PAVED / 2.0),
+            paving,
+        );
+    }
     let line = rgb(247, 245, 230);
     let zebra = [Axis::Z, Axis::X].map(|axis| chunk.crossings.iter().any(|c| c.axis == axis));
     for (centre, size) in dashes(zebra) {

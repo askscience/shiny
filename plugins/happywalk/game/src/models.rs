@@ -86,6 +86,13 @@ palette! {
     DIM_RED = [118, 52, 62], false;
     DIM_YELLOW = [124, 104, 56], false;
     DIM_GREEN = [52, 104, 72], false;
+    KOI = [246, 124, 64], false;
+    DUCK_BROWN = [156, 116, 88], false;
+    DUCK_GREEN = [52, 128, 92], false;
+    PIGEON = [150, 156, 178], false;
+    PIGEON_DARK = [112, 118, 146], false;
+    GULL_GREY = [196, 202, 214], false;
+    SQUIRREL = [196, 112, 64], false;
 }
 
 /// How many voxels make `metres`.
@@ -1697,6 +1704,136 @@ fn traffic_light() -> B {
     b
 }
 
+// ── The park with a pond, and its animals ────────────────────────────────
+
+/// A flat wooden footbridge over a pond: planks, posts and two rails each
+/// side. Its deck lies nearly flush with the paths (`gen.rs`).
+fn footbridge() -> B {
+    let (w, l, h) = (v(1.6), v(7.2), 30);
+    let mut b = B::new(w, l, h);
+    b.fill(0, 0, 0, w - 1, l - 1, 2, WOOD);
+    // The gaps between planks.
+    for y in (4..l).step_by(5) {
+        b.fill(2, y, 2, w - 3, y, 2, DOOR);
+    }
+    // Beams under the edges.
+    for x in [1, w - 2] {
+        b.fill(x - 1, 0, 0, x, l - 1, 0, DOOR);
+    }
+    for x in [0, w - 2] {
+        for y in (0..l).step_by(20).chain([l - 2]) {
+            b.fill(x, y, 3, x + 1, y + 1, 27, DOOR);
+        }
+        b.fill(x, 0, 26, x + 1, l - 1, 28, WOOD);
+        b.fill(x, 0, 14, x, l - 1, 15, WOOD);
+    }
+    b
+}
+
+/// Reeds at a pond's corner: green stalks, some with a brown head.
+fn reeds() -> B {
+    let mut b = B::new(14, 14, 32);
+    for i in 0..18 {
+        let (x, y) = (hash(i, 1, 7) % 14, hash(i, 2, 7) % 14);
+        let top = 16 + (hash(i, 3, 7) % 16) as i32;
+        let (x, y) = (x as i32, y as i32);
+        b.fill(
+            x,
+            y,
+            0,
+            x,
+            y,
+            top,
+            if i % 3 == 0 { LEAF } else { LEAF_DARK },
+        );
+        if i % 4 == 0 && top > 20 {
+            b.fill(x, y, top - 5, x, y, top - 2, BARK);
+        }
+    }
+    b
+}
+
+/// A goldfish (a koi), head to the front.
+fn fish() -> B {
+    let mut b = B::new(4, 11, 3);
+    b.ball([2.0, 4.5, 1.5], [1.9, 4.2, 1.5], KOI);
+    b.fill(1, 8, 1, 2, 10, 1, KOI);
+    b.fill(0, 9, 1, 3, 10, 1, KOI);
+    b.set(2, 4, 2, WHITE);
+    b.set(1, 1, 2, INK);
+    b.set(2, 1, 2, INK);
+    b
+}
+
+/// A mallard: brown, a green head, a yellow bill, a white collar.
+fn duck() -> B {
+    let mut b = B::new(7, 12, 10);
+    b.lump([3.5, 6.5, 3.0], [3.4, 5.0, 2.9], DUCK_BROWN);
+    b.fill(2, 10, 4, 4, 11, 5, DUCK_BROWN);
+    b.fill(0, 5, 3, 0, 9, 4, PIGEON_DARK);
+    b.fill(6, 5, 3, 6, 9, 4, PIGEON_DARK);
+    b.fill(2, 2, 5, 4, 3, 5, WHITE);
+    b.ball([3.5, 2.5, 7.3], [1.9, 1.9, 2.0], DUCK_GREEN);
+    b.fill(3, 0, 6, 3, 0, 7, YELLOW);
+    b.set(2, 1, 8, INK);
+    b.set(4, 1, 8, INK);
+    b
+}
+
+/// A duckling: a little yellow ball with a head.
+fn duckling() -> B {
+    let mut b = B::new(4, 6, 6);
+    b.ball([2.0, 3.6, 1.8], [1.8, 2.4, 1.8], YELLOW);
+    b.ball([2.0, 1.6, 3.8], [1.3, 1.3, 1.3], YELLOW);
+    b.set(1, 0, 3, PEACH);
+    b.set(2, 0, 3, PEACH);
+    b
+}
+
+/// A pigeon: grey, a darker head, a green sheen on the neck.
+fn pigeon() -> B {
+    let mut b = B::new(5, 9, 7);
+    b.ball([2.5, 4.8, 3.0], [2.2, 3.4, 2.1], PIGEON);
+    b.fill(1, 7, 2, 3, 8, 3, PIGEON_DARK);
+    b.fill(1, 2, 4, 3, 2, 4, MINT);
+    b.ball([2.5, 1.8, 5.2], [1.4, 1.4, 1.4], PIGEON_DARK);
+    b.set(2, 0, 5, ROSE);
+    b.fill(1, 4, 0, 1, 4, 1, ROSE);
+    b.fill(3, 4, 0, 3, 4, 1, ROSE);
+    b
+}
+
+/// A gull's body; its wings are separate pieces that flap.
+fn gull_body() -> B {
+    let mut b = B::new(5, 12, 4);
+    b.ball([2.5, 5.5, 2.0], [2.0, 5.0, 1.8], WHITE);
+    b.fill(1, 10, 2, 3, 11, 2, GULL_GREY);
+    b.ball([2.5, 1.6, 2.6], [1.4, 1.5, 1.3], WHITE);
+    b.set(2, 0, 2, YELLOW);
+    b
+}
+
+/// A gull's right wing, from its root in the middle of the model (so it
+/// turns about the root); the left wing is the same turned round.
+fn gull_wing() -> B {
+    let mut b = B::new(26, 5, 1);
+    b.fill(13, 0, 0, 25, 4, 0, GULL_GREY);
+    b.fill(22, 1, 0, 25, 4, 0, BLACK);
+    b
+}
+
+/// A squirrel with its bushy tail up.
+fn squirrel() -> B {
+    let mut b = B::new(4, 11, 10);
+    b.ball([2.0, 4.0, 2.5], [1.6, 2.8, 2.2], SQUIRREL);
+    b.ball([2.0, 1.6, 4.2], [1.4, 1.4, 1.3], SQUIRREL);
+    b.set(1, 1, 6, SQUIRREL);
+    b.set(2, 1, 6, SQUIRREL);
+    b.lump([2.0, 8.5, 5.5], [1.5, 1.7, 3.8], PEACH);
+    b.set(1, 0, 4, INK);
+    b
+}
+
 /// A car park's pay machine: a grey box with a lit screen and a slot.
 fn pay_machine() -> B {
     let (w, d, h) = (v(0.5), v(0.36), v(1.45));
@@ -2081,6 +2218,15 @@ pub fn all() -> Vec<(&'static str, B)> {
         ("kiosk", kiosk()),
         ("lamp", lamp()),
         ("traffic_light", traffic_light()),
+        ("footbridge", footbridge()),
+        ("reeds", reeds()),
+        ("fish", fish()),
+        ("duck", duck()),
+        ("duckling", duckling()),
+        ("pigeon", pigeon()),
+        ("gull_body", gull_body()),
+        ("gull_wing", gull_wing()),
+        ("squirrel", squirrel()),
         ("tree", tree(LEAF, 1)),
         ("tree_dark", tree(LEAF_DARK, 2)),
         ("tree_slim", tree_slim(3)),

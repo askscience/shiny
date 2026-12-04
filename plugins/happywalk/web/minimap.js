@@ -33,7 +33,10 @@ const LOTS = {
   Q: '#ebe6dd', // square
   V: '#d3ebc0', // villas in their gardens
   K: '#c9ccd8', // a car park
+  W: '#b9e0a0', // a park round a pond
 };
+/** A pond's water, half its size in metres (`gen::POND_HALF`). */
+const POND = { colour: '#8cc4ee', half: [4.8, 2.8] };
 const STREET = '#9aa3b8';
 const TARGETS = { office: '#4c7bd9', scene: '#e0485e', suspect: '#f09a32' };
 /** Places of the character's own, drawn as small pictures on a white disc. */
@@ -155,6 +158,11 @@ export function createMinimap({ game, lang = 'en' }) {
         const z = (map.chunk[1] - map.reach + row) * map.pitch;
         ctx.fillStyle = LOTS[kind] || LOTS.H;
         ctx.fillRect(x - map.paved / 2, z - map.paved / 2, map.paved, map.paved);
+        if (kind === 'W') {
+          ctx.fillStyle = POND.colour;
+          const [hx, hz] = POND.half;
+          ctx.fillRect(x - hx, z - hz, hx * 2, hz * 2);
+        }
       }
     }
     if (map.route.length) {

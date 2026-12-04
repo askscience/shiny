@@ -31,6 +31,7 @@
 //! * [`police`] — the police and an officer at the scene of a case.
 //! * [`parking`] — where the character's own bike and car were left.
 //! * [`crossings`] — zebra crossings, traffic lights and bike lanes.
+//! * [`park`] — parks with a pond: the water, fish, ducks, pigeons, a squirrel, gulls.
 //! * [`nav`] — a tap on the ground: the way there, walked alone.
 //! * [`events`] — what goes on in town: concerts, markets, films, marches.
 //! * [`minimap`] — the map in a corner of the page, with where to go.
@@ -60,6 +61,7 @@ pub mod movers;
 pub mod mystery;
 pub mod nav;
 pub mod npc;
+pub mod park;
 pub mod parking;
 pub mod player;
 pub mod police;
@@ -124,6 +126,7 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         npc::NpcPlugin,
         traffic::TrafficPlugin,
         crossings::CrossingsPlugin,
+        park::ParkPlugin,
         police::PolicePlugin,
         parking::ParkingPlugin,
         nav::NavPlugin,

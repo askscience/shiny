@@ -90,6 +90,7 @@ pub fn letter(kind: LotKind) -> char {
         LotKind::Square => 'Q',
         LotKind::Villas => 'V',
         LotKind::Parking => 'K',
+        LotKind::Pond => 'W',
     }
 }
 
@@ -244,7 +245,7 @@ mod tests {
         let map = lots(2026, IVec2::new(3, -2), REACH);
         let side = (REACH * 2 + 1) as usize;
         assert_eq!(map.chars().count(), side * side);
-        assert!(map.chars().all(|c| "HSPQVK".contains(c)), "{map}");
+        assert!(map.chars().all(|c| "HSPQVKW".contains(c)), "{map}");
         // Row by row: the first letter is the lot at the corner.
         let corner = gen::lot_kind(2026, IVec2::new(3 - REACH, -2 - REACH));
         assert_eq!(map.chars().next(), Some(letter(corner)));

@@ -33,6 +33,8 @@ pub enum SolidKind {
     Planter,
     Fountain,
     Kiosk,
+    /// A pond: walked round, or over its footbridge.
+    Water,
     /// A passer-by.
     Person,
     Car,
@@ -40,7 +42,7 @@ pub enum SolidKind {
 }
 
 /// A box on the ground, as seen from above (`x`, `z`).
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Solid {
     pub min: Vec2,
     pub max: Vec2,
@@ -214,6 +216,9 @@ pub enum LotKind {
     Villas,
     /// A car park: bays in two rows, cars in most of them.
     Parking,
+    /// A park round a pond, with a footbridge over it, ducks and fish in
+    /// it, pigeons on the grass (`park.rs`).
+    Pond,
 }
 
 /// A part of town. Districts are a few chunks across and blend into each
@@ -343,9 +348,16 @@ fn district_lot_kind(seed: u64, chunk: IVec2) -> LotKind {
 }
 
 /// What a lot is: one in eleven lots of homes or shops is a car park
-/// instead (none in the green part of town).
+/// instead (none in the green part of town), and one park in three
+/// outside the centre has a pond.
 pub fn lot_kind(seed: u64, chunk: IVec2) -> LotKind {
     let kind = district_lot_kind(seed, chunk);
+    if kind == LotKind::Park
+        && district(seed, chunk) != District::Centre
+        && pick(seed, chunk, 8, 3) == 0
+    {
+        return LotKind::Pond;
+    }
     let parking = matches!(kind, LotKind::Homes | LotKind::Shops)
         && district(seed, chunk) != District::Green
         && pick(seed, chunk, 9, 11) == 0;
@@ -391,6 +403,13 @@ const PARKED: [&str; 8] = [
 /// (offset from the lot's middle, and half its size).
 pub const EVENT_GROUND: (Vec2, Vec2) = (Vec2::new(-1.4, -6.0), Vec2::new(3.6, 1.9));
 
+/// A pond's water, from the middle of its lot: half its size. The
+/// footbridge crosses it along `z`, its deck between these `x`.
+pub const POND_HALF: Vec2 = Vec2::new(4.8, 2.8);
+pub const BRIDGE_X: [f32; 2] = [0.4, 2.0];
+/// The stone rim round the water.
+pub const POND_RIM: f32 = 0.25;
+
 /// The middle of a chunk's lot.
 pub fn centre(chunk: IVec2) -> Vec2 {
     Vec2::new(chunk.x as f32, chunk.y as f32) * PITCH
@@ -413,6 +432,8 @@ pub struct Chunk {
     pub crossings: Vec<crate::crossings::Crossing>,
     /// Whether those two streets (`+x`, `+z`) have bike lanes.
     pub bike_lanes: [bool; 2],
+    /// Solid ground that is no prop: a pond's water.
+    pub solids: Vec<Solid>,
 }
 
 /// Generate a chunk.
@@ -432,6 +453,7 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
             crate::crossings::bike_lane(seed, Axis::Z, lot.x + PITCH / 2.0),
             crate::crossings::bike_lane(seed, Axis::X, lot.y + PITCH / 2.0),
         ],
+        solids: Vec::new(),
     };
     let front = PAVED / 2.0 + 1.6;
     match kind {
@@ -535,6 +557,60 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
             ] {
                 out.props.push(
                     Prop::new("bench", lot + side * 2.6)
+                        .turned(turns)
+                        .solid(SolidKind::Bench),
+                );
+            }
+        }
+        LotKind::Pond => {
+            out.places.push(Place {
+                kind: PlaceKind::Park,
+                at: lot + Vec2::new(0.0, front),
+            });
+            // The water, both sides of the footbridge.
+            let (low, high) = (-POND_HALF - POND_RIM, POND_HALF + POND_RIM);
+            for (x0, x1) in [(low.x, BRIDGE_X[0]), (BRIDGE_X[1], high.x)] {
+                out.solids.push(Solid {
+                    min: lot + Vec2::new(x0, low.y),
+                    max: lot + Vec2::new(x1, high.y),
+                    kind: SolidKind::Water,
+                    model: "pond",
+                });
+            }
+            let mut bridge = Prop::new(
+                "footbridge",
+                lot + Vec2::new((BRIDGE_X[0] + BRIDGE_X[1]) / 2.0, 0.0),
+            );
+            // Its deck nearly flush with the paths.
+            bridge.lift = PAVEMENT - 0.10;
+            out.props.push(bridge);
+            for (i, (x, z)) in [(-4.3, -2.3), (4.2, 2.2), (-4.3, 2.1), (3.0, -2.4)]
+                .into_iter()
+                .enumerate()
+            {
+                if pick(seed, coord, 300 + i as u32, 3) != 0 {
+                    out.props.push(Prop::new("reeds", lot + Vec2::new(x, z)));
+                }
+            }
+            // Trees round it, and benches looking at the water.
+            for (i, (x, z)) in [
+                (-6.6, -6.2),
+                (6.6, -6.2),
+                (-6.6, 6.2),
+                (6.6, 6.2),
+                (-6.9, 0.0),
+                (6.9, 0.0),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let tree = ["tree", "tree_dark"][pick(seed, coord, 320 + i as u32, 2) as usize];
+                out.props
+                    .push(Prop::new(tree, lot + Vec2::new(x, z)).solid_foot(SolidKind::Tree, 0.3));
+            }
+            for (at, turns) in [(Vec2::new(-2.6, -4.4), 2), (Vec2::new(3.6, 4.4), 0)] {
+                out.props.push(
+                    Prop::new("bench", lot + at)
                         .turned(turns)
                         .solid(SolidKind::Bench),
                 );
@@ -675,6 +751,7 @@ pub fn chunk_solids(chunk: &Chunk, sizes: &HashMap<&'static str, UVec3>) -> Vec<
         .props
         .iter()
         .filter_map(|prop| prop.footprint(sizes.get(prop.model).copied().unwrap_or(UVec3::ONE)))
+        .chain(chunk.solids.iter().copied())
         .collect()
 }
 
@@ -769,7 +846,7 @@ mod tests {
     fn a_city_has_every_kind_of_lot_and_place() {
         for seed in [1u64, 2, 2026] {
             let lots: HashSet<_> = area(8).map(|c| lot_kind(seed, c)).collect();
-            assert_eq!(lots.len(), 6, "seed {seed}: {lots:?}");
+            assert_eq!(lots.len(), 7, "seed {seed}: {lots:?}");
             let districts: HashSet<_> = area(8).map(|c| district(seed, c)).collect();
             assert_eq!(districts.len(), 3, "seed {seed}: {districts:?}");
             for kind in PlaceKind::ALL {

@@ -42,6 +42,8 @@ in `docs/screenshots/`:
 | A tap on the officer: the character walks up, the chat opens | A zebra crossing with traffic lights, red for the cars |
 | ![A street with bike lanes](screenshots/bike-lane.webp) | ![Traffic lights at night](screenshots/crossing-night.webp) |
 | A street with bike lanes, a cyclist in one | The lights at night |
+| ![A park round a pond, pigeons on the grass](screenshots/pond-park.webp) | ![On the footbridge over the pond, ducks and fish](screenshots/footbridge.webp) |
+| A park round a pond: pigeons, a squirrel, the footbridge | On the footbridge: the mallard and her ducklings, the fish |
 
 ## How it is built
 
@@ -171,7 +173,7 @@ same city everywhere, and nothing is stored.
   each in its garden behind a hedge and a gate, with a lawn, a porch and a
   tree; mostly in the residential and green districts, never in the
   centre), *parks* (grass, trees on a loose grid, a fountain or flowers,
-  benches), *squares* (a fountain, a newsstand, benches, planters) and
+  benches), *ponds* (a park round a pond: see below), *squares* (a fountain, a newsstand, benches, planters) and
   *car parks* (two rows of six bays either side of an aisle, painted
   lines, cars in most bays, a pay machine and a P sign: one lot of homes
   or shops in eleven becomes one, outside the green district). Squares keep the middle of their front clear, and parks the middle of
@@ -205,6 +207,29 @@ cd plugins/happywalk/game && cargo run --example map -- 2026
 prints the lots and districts around the start and the nearest place of
 each kind. `happywalkHost.place(x, z, facing)` puts the character somewhere
 (tests and screenshots).
+
+### Parks with a pond
+
+One park in three outside the centre is a park round a pond
+(`LotKind::Pond`). The pond is 9.6 by 5.6 m, sunk into the grass with a
+stone rim and lily pads on the water; a flat wooden footbridge with
+railings crosses it, its deck nearly flush with the paths so the character
+walks over it. The water is two solids, one each side of the bridge
+(`Chunk::solids`, for ground that is no prop). Trees, reeds at the corners
+and two benches looking at the water. The map draws the water blue.
+
+`game/src/park.rs` brings a pond to life when the character comes within
+32 m, and drops it when it leaves: a sheet of see-through water, six
+goldfish going round loops under it, a mallard paddling about her side of
+the bridge with three ducklings in a line on her trail, a flock of
+pigeons pecking on the grass in front that flies off when the character
+comes within 2.6 m and lands again on the far side of the patch a few
+seconds later, a squirrel running from tree to tree, and two gulls
+circling overhead, banking, flapping their wings now and then and
+gliding. The animals cast no shadows (too small to be worth the draw).
+Tested: the fish stay in the water, the ducks keep clear of the rim and
+the bridge, the pigeons fly off and land, every pond has a clear way over
+and water either side.
 
 ### People and traffic
 
@@ -924,8 +949,9 @@ taken out. The phases below are kept as history, with what is left of each.
   on the map, the bike and the car parked at home and left wherever the
   character gets off, car parks; a tap on a person walks up to talk;
   traffic lights, zebra crossings and bike lanes, passers-by who make room
-  for each other, look in shop windows and cross the street. Next: a big
-  park with a pond, a footbridge, fish, ducks and birds; sounds.
+  for each other, look in shop windows and cross the street; parks with a
+  pond, a footbridge, fish, ducks, pigeons, a squirrel and gulls. Next:
+  sounds.
 - **Phase 9, ready to publish (prepared, not published):** the publish
   workflow builds the game for the web (`build-web.sh`) before packing the
   plugin; CI tests the game and checks that it compiles for the web. `publish = false` stays

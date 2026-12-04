@@ -55,6 +55,10 @@
   - Passers-by no longer walk through each other: they step aside or wait,
     keep behind slower walkers, stop at shop windows and cross the street
     at the zebras (at the green man where there are lights).
+  - Parks with a pond: a wooden footbridge over the water, lily pads and
+    reeds, goldfish under the surface, a mallard with her ducklings,
+    pigeons that fly off when the character comes near, a squirrel and
+    gulls circling overhead. The map shows the water.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 
