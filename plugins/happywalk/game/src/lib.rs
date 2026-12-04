@@ -40,6 +40,7 @@
     clippy::chunks_exact_to_as_chunks
 )]
 
+pub mod beacons;
 pub mod bridge;
 pub mod camera;
 pub mod case;
@@ -55,6 +56,7 @@ pub mod mystery;
 pub mod nav;
 pub mod npc;
 pub mod player;
+pub mod police;
 pub mod ride;
 pub mod rooms;
 pub mod sky;
@@ -115,6 +117,7 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         mystery::MysteryPlugin,
         npc::NpcPlugin,
         traffic::TrafficPlugin,
+        police::PolicePlugin,
         nav::NavPlugin,
         rooms::RoomsPlugin,
         hud::HudPlugin,

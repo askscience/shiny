@@ -38,6 +38,7 @@ use crate::gen::{self, PlaceKind};
 use crate::hud::GameFont;
 use crate::nav::REACH;
 use crate::player::{Player, PlayerSet};
+use crate::police::{self, Officer};
 use crate::rooms::{self, Doors, GoIn, Inside, Passage, RoomKind, Space};
 use crate::vox::VoxLibrary;
 
@@ -60,6 +61,8 @@ pub struct Progress {
     pub case: u32,
     pub solved: u32,
     pub failed: u32,
+    /// Money earned solving cases, in euros.
+    pub money: u32,
 }
 
 impl Progress {
@@ -84,6 +87,8 @@ pub enum Phase {
 pub enum Person {
     Client,
     Suspect(usize),
+    /// The officer at the scene.
+    Officer,
 }
 
 /// One line of a conversation.
@@ -115,6 +120,8 @@ pub struct Mystery {
     pub accused: Option<usize>,
     /// Every conversation so far.
     pub chats: HashMap<Person, Vec<Line>>,
+    /// The officer at the scene has given their lead.
+    pub officer_told: bool,
 }
 
 impl Mystery {
@@ -154,6 +161,12 @@ pub const QUESTIONS: [(&str, &str); 3] = [
         "Hai visto qualcosa di strano?",
     ),
     ("What is that on you?", "Cos'hai addosso?"),
+];
+
+/// Questions for the officer at the scene.
+pub const OFFICER_QUESTIONS: [(&str, &str); 2] = [
+    ("What did you find here?", "Cosa avete trovato qui?"),
+    ("Any lead?", "Avete qualche pista?"),
 ];
 
 #[derive(Component)]
@@ -245,7 +258,7 @@ fn client_look(seed: u64, number: u32) -> crate::figure::Look {
 }
 
 /// A person of the case standing at `at`, facing `facing`.
-fn spawn_person(
+pub fn spawn_person(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     library: &VoxLibrary,
@@ -466,6 +479,7 @@ fn accuse(
     mystery.phase = if right { Phase::Solved } else { Phase::Failed };
     if right {
         mystery.progress.solved += 1;
+        mystery.progress.money += police::reward(case.level);
     } else {
         mystery.progress.failed += 1;
     }
@@ -486,6 +500,14 @@ fn accuse(
             case.suspects[s].name, culprit.name
         ),
     });
+    if right {
+        let paid = police::reward(case.level);
+        mystery.notes.push(if it {
+            format!("Ricompensa: {paid} €.")
+        } else {
+            format!("Reward: €{paid}.")
+        });
+    }
     crate::bridge::host_log(&format!(
         "case {} {}",
         case.number + 1,
@@ -744,8 +766,11 @@ fn notice(
     status: Res<HostStatus>,
     players: Query<&Transform, With<Player>>,
     people: Query<
-        (&Transform, Option<&Suspect>),
-        (Or<(With<Suspect>, With<Client>)>, Without<Player>),
+        (&Transform, Option<&Suspect>, Has<Officer>),
+        (
+            Or<(With<Suspect>, With<Client>, With<Officer>)>,
+            Without<Player>,
+        ),
     >,
     mut mystery: ResMut<Mystery>,
     mut talking: ResMut<Talking>,
@@ -754,9 +779,13 @@ fn notice(
     let at = Vec2::new(player.translation.x, player.translation.z);
     let near = people
         .iter()
-        .map(|(t, s)| {
+        .map(|(t, s, officer)| {
             (
-                s.map(|s| Person::Suspect(s.0)).unwrap_or(Person::Client),
+                match (s, officer) {
+                    (Some(s), _) => Person::Suspect(s.0),
+                    (None, true) => Person::Officer,
+                    (None, false) => Person::Client,
+                },
                 Vec2::new(t.translation.x, t.translation.z).distance(at),
             )
         })
@@ -775,13 +804,18 @@ fn notice(
     let Some(index) = case.clues.iter().position(|c| matches!(c, Clue::Trace(_))) else {
         return;
     };
+    find_trace(&mut mystery, &case, index, &status);
+}
+
+/// The trace at the scene goes in the notebook (once).
+fn find_trace(mystery: &mut Mystery, case: &Case, index: usize, status: &HostStatus) {
     if mystery.found[index] {
         return;
     }
     mystery.found[index] = true;
     let lang = status.lang.as_str();
     let trace = case.crime.trace;
-    mystery.notes.push(if italian(&status) {
+    mystery.notes.push(if italian(status) {
         format!("Sulla scena: {}.", trace.at_scene_in(lang))
     } else {
         format!("At the scene: {}.", trace.at_scene())
@@ -813,6 +847,7 @@ fn chat(
         let persona = match who {
             Person::Client => client_persona(&case, &city.0, language(&status)),
             Person::Suspect(s) => suspect_persona(&case, s, &city.0, italian(&status)),
+            Person::Officer => police::officer_persona(&case, &city.0, language(&status)),
         };
         let earlier = history(mystery.chats.get(&who));
         mystery.chats.entry(who).or_default().push(Line {
@@ -886,6 +921,18 @@ fn answers(
                 mystery.talked[s] = true;
                 let notes = suspect_notes(&case, s, &status.lang);
                 mystery.notes.extend(notes);
+            }
+        }
+        // The officer tells what was found at the scene, and a lead.
+        if let (Person::Officer, Some(case)) = (who, mystery.case.clone()) {
+            if !mystery.officer_told && mystery.phase == Phase::Investigating {
+                mystery.officer_told = true;
+                if let Some(index) = case.clues.iter().position(|c| matches!(c, Clue::Trace(_))) {
+                    find_trace(&mut mystery, &case, index, &status);
+                }
+                mystery
+                    .notes
+                    .extend(police::officer_notes(&case, &status.lang));
             }
         }
     }
@@ -990,6 +1037,15 @@ fn publish(
             name: case.suspects[s].name,
             role: role_in(case.suspects[s].role, lang),
         }),
+        (Some(Person::Officer), Some(case)) => Some(NotebookPerson {
+            who: "officer".into(),
+            name: police::officer_name(case.number),
+            role: if it {
+                "agente di polizia"
+            } else {
+                "police officer"
+            },
+        }),
         _ => None,
     };
     let empty = Vec::new();
@@ -1018,10 +1074,14 @@ fn publish(
             .is_some_and(|who| pending.0.values().any(|(p, _)| *p == who)),
         talking: talking_to,
         chat,
-        questions: QUESTIONS
-            .iter()
-            .map(|(en, itq)| if it { *itq } else { *en })
-            .collect(),
+        questions: if talking.0 == Some(Person::Officer) {
+            &OFFICER_QUESTIONS[..]
+        } else {
+            &QUESTIONS[..]
+        }
+        .iter()
+        .map(|(en, itq)| if it { *itq } else { *en })
+        .collect(),
         room: match inside.0.as_ref().map(|r| r.space.kind) {
             Some(RoomKind::Office) => "office",
             Some(RoomKind::Shop(_)) => "shop",
@@ -1040,8 +1100,16 @@ fn publish(
 /// People of the case turn to the character when it is near.
 fn idle(
     time: Res<Time>,
-    players: Query<&Transform, (With<Player>, Without<Suspect>, Without<Client>)>,
-    mut people: Query<&mut Transform, Or<(With<Suspect>, With<Client>)>>,
+    players: Query<
+        &Transform,
+        (
+            With<Player>,
+            Without<Suspect>,
+            Without<Client>,
+            Without<Officer>,
+        ),
+    >,
+    mut people: Query<&mut Transform, Or<(With<Suspect>, With<Client>, With<Officer>)>>,
 ) {
     let Ok(player) = players.single() else { return };
     for mut transform in &mut people {

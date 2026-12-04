@@ -30,6 +30,16 @@
     lights that are off. Daytime is back to 60 frames a second in the test
     browser; a concert or film at night runs at 55-57.
   - Screenshots in the plugin's documentation (`docs/screenshots/`).
+  - Ambulances and fire engines in the traffic. Now and then one of them, or
+    a police car, comes by with its siren on: beacons flashing (lighting the
+    street at night), faster, down the middle of the street. The other cars
+    pull over to the kerb and let it through, also at crossings.
+  - The police at the crime scene: a car parked by the kerb with its
+    beacons on, and an officer to question. The officer tells what was found
+    there and gives a lead (someone who may have seen the culprit, an alibi
+    to check), never the answer. Cars swerve round the parked car.
+  - A reward in euros for every case solved, more for harder cases, shown in
+    the notebook with the money earned so far.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

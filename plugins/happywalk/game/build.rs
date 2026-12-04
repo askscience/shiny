@@ -13,12 +13,16 @@ use std::{env, fs, path::Path};
 mod voxmesh;
 
 #[allow(dead_code)]
+#[path = "src/beacons.rs"]
+mod beacons;
+
+#[allow(dead_code)]
 #[path = "src/models.rs"]
 mod models;
 
 fn main() {
     let root = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).to_path_buf();
-    for file in ["src/voxmesh.rs", "src/models.rs"] {
+    for file in ["src/voxmesh.rs", "src/beacons.rs", "src/models.rs"] {
         println!("cargo:rerun-if-changed={}", root.join(file).display());
     }
     let out = Path::new(&env::var("OUT_DIR").unwrap()).join("baked");

@@ -470,6 +470,8 @@ window.happywalkHost = {
   ride(kind) { game?.hw_ride(String(kind)); },
   /** Set the time of day, 0 to 1, and the seconds a day lasts (0 stops it). */
   daytime(time, cycle = -1) { game?.hw_daytime(time, cycle); },
+  /** Send an emergency vehicle, siren on, down the character's street. */
+  siren(model = 'car_ambulance') { game?.hw_siren(String(model)); },
 
   get status() { return { ...status }; },
   get audio() { return { ...audio, dictating: !!session }; },

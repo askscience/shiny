@@ -32,6 +32,10 @@ in `docs/screenshots/`:
 | A street musician by the fountain | Night: lit windows and lamp posts |
 | ![Riding the bike at night](screenshots/bike-night.webp) | ![Driving the character's own car](screenshots/car.webp) |
 | On the character's own bike | In the character's own car |
+| ![An ambulance with its siren on](screenshots/ambulance.webp) | ![A fire engine with its siren on](screenshots/fire-engine.webp) |
+| An ambulance going by with its siren on | A fire engine, ladder on the roof |
+| ![The police at a crime scene](screenshots/police-at-scene.webp) | ![The police at a scene at night, beacons lighting the street](screenshots/police-night.webp) |
+| The police at the scene: the officer can be questioned | The same at night: the beacons light the street |
 
 ## How it is built
 
@@ -202,12 +206,14 @@ hop when walked into or greeted (`H` waves; the nearest one within 7 m
 hops). They never speak. Who lives on a lot, and what each looks like,
 comes from the city's seed. They exist only in the nine chunks around the player.
 
-**Cars and bikes** (`game/src/traffic.rs`). Cars come in seven kinds, with
+**Cars and bikes** (`game/src/traffic.rs`). Cars come in nine kinds, with
 rounded corners, door lines and handles, mirrors, lights, a grille and
 plates: small hatchbacks in four colours, a yellow taxi with its roof sign,
 delivery vans with a loaf of bread painted on the side, a candy-striped
 ice-cream van with a cone on the roof, a white police car with its blue
-light bar, a long black limousine and a low red sports car. Each has a horn
+light bar, a long black limousine, a low red sports car, a white ambulance
+with a red band and crosses, and a long red fire engine with a ladder and a
+hose reel. Each has a horn
 of its own (BEEP!, PEEP PEEP!, HOOONK!, the ice-cream van's jingle, the
 police siren's UIIII-UOOO!, the sports car's VROOM!). Their headlights glow at night.
 The wheels are separate pieces that turn with the distance driven, and a
@@ -228,6 +234,22 @@ around the player, so standing in a lane gets a hoot (its horn in a bubble,
 at most every 6 seconds a vehicle), never a hit. Walking
 down the middle line of a street is in nobody's lane. Six vehicles are kept
 around the player, each new one arriving from beyond the fog.
+
+**Sirens.** Two in five police cars, ambulances and fire engines come by
+with the siren on (one at a time): faster (9.5 m/s), a little right of the
+middle of the street, their beacons flashing in two halves (a double blink
+each, red and blue on a police car, left and right on the others: lit boxes
+drawn over the model's own beacons, `beacons.rs` says where they are for
+both the model and the game), with "NI-NO NI-NO!" or "UIIII-UOOO!" written
+over them every few seconds near the character. At night they also throw a
+red and blue light on the street (one point light each, hidden by day).
+Everything on the same street within 38 m pulls over towards the kerb
+(0.95 m, two wheels on it: the streets are 5.2 m wide) and creeps along at
+2 m/s until the siren has gone by, then moves back into its lane; at a
+crossing the street along `z`, which normally has the way, gives it to the
+siren, and the siren only waits for what is already in the crossing.
+`happywalkHost.siren('car_fire')` sends one down the character's street,
+for tests and screenshots, and `happywalkHost.traffic` marks it.
 
 `game/src/movers.rs` is how the two meet the rest: every frame each writes
 the boxes of what it moves, and the player's step tests them after the
@@ -556,8 +578,21 @@ are played by the language model, and the character itself says nothing.
    saw (`suspect_notes`).
 5. **The scene**, outside, is marked by a floating question mark by its
    place; walking up to it (within 3 m) notes the trace found there.
+   **The police** are there too while the character is within 80 m
+   (`game/src/police.rs`): a police car parked along the kerb with two
+   wheels on the pavement, beacons flashing, clear of lamps, trees, wares
+   and the marker (`patrol_spot`), and an officer in a blue cap and jacket
+   beside it. The traffic swerves round the car towards the middle of the
+   street and slows down. The officer can be questioned like anyone else
+   (their own suggested questions): they tell what was found at the scene
+   and give a lead, never the answer: a suspect who was about and may have
+   seen the culprit, else an alibi worth checking, else to look at what the
+   suspects carry (`lead`). After their first answer the notebook notes the
+   trace and the lead.
 6. **The accusation**, with the notebook's Accuse button by each suspect.
-   Right: the culprit confesses with their absurd motive, in their own chat.
+   Right: the culprit confesses with their absurd motive, in their own chat,
+   and the case pays a reward (40 € plus 20 € a level), noted in the
+   notebook and added to the money earned.
    Wrong: the notebook says who it really was, who got away. Either way the
    notebook offers "Prossimo caso" ("Next case"); back at the office the
    next client comes in.
@@ -566,8 +601,8 @@ are played by the language model, and the character itself says nothing.
 game publishes (`hw_case`) a few times a second, with LiteAura's controls,
 and folds away. The chat box is built once and kept, so what the player is
 typing is never lost when the rest is redrawn. **Progress** (the next case's
-number, cases solved and failed) is kept per profile; the level goes up one
-every two cases solved.
+number, cases solved and failed, money earned) is kept per profile and shown
+at the foot of the notebook; the level goes up one every two cases solved.
 
 Tried on 2026-11-27 in a headless browser against a stand-in model: the
 office, the client's opening and a question, out of the door, the walk to a
@@ -815,6 +850,14 @@ taken out. The phases below are kept as history, with what is left of each.
   the city's lights, the character's own bike and car, police cars, a
   limousine and a sports car in the traffic, the map with where to go, and
   happenings: concerts, markets, street musicians, open-air cinema, marches.
+- **Phase 12, the town's services (in progress, asked for by the author
+  on 2026-12-04):** done: ambulances and fire engines in the traffic, sirens
+  that the traffic pulls over for, the police and an officer to question at
+  the scene, a reward for each case solved. Next: the character's home and
+  office on the map with the bike and the car parked at home, car parks;
+  a tap on a person walks up to talk; traffic lights, zebra crossings and
+  bike lanes, passers-by who do not walk through each other; a big park
+  with a pond, a footbridge, fish, ducks and birds; sounds.
 - **Phase 9, ready to publish (prepared, not published):** the publish
   workflow builds the game for the web (`build-web.sh`) before packing the
   plugin; CI tests the game and checks that it compiles for the web. `publish = false` stays

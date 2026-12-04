@@ -157,6 +157,7 @@ enum Inbound {
     Wardrobe(bool),
     Daytime { time: f32, cycle: f32 },
     Ride(String),
+    Siren(String),
 }
 
 static INBOX: Mutex<VecDeque<Inbound>> = Mutex::new(VecDeque::new());
@@ -302,6 +303,14 @@ mod exports {
     #[wasm_bindgen]
     pub fn hw_ride(kind: &str) {
         push(Inbound::Ride(kind.to_string()));
+    }
+
+    /// Send an emergency vehicle with its siren on down the street the
+    /// character is by, towards it: "car_police", "car_ambulance" or
+    /// "car_fire". For tests and screenshots.
+    #[wasm_bindgen]
+    pub fn hw_siren(model: &str) {
+        push(Inbound::Siren(model.to_string()));
     }
 
     #[wasm_bindgen]
@@ -485,10 +494,11 @@ fn pump(
     mut wardrobe: ResMut<Wardrobe>,
     mut laps: MessageWriter<Lap>,
     mut status: ResMut<HostStatus>,
-    (time, mut daylight, mut rides): (
+    (time, mut daylight, mut rides, mut sirens): (
         Res<Time>,
         ResMut<crate::sky::Daylight>,
         MessageWriter<crate::ride::RideChosen>,
+        MessageWriter<crate::traffic::CallSiren>,
     ),
 ) {
     let pending: Vec<Inbound> = match INBOX.lock() {
@@ -548,6 +558,9 @@ fn pump(
                     0.0
                 };
                 daylight.start = (t - elapsed).rem_euclid(1.0);
+            }
+            Inbound::Siren(model) => {
+                sirens.write(crate::traffic::CallSiren(model));
             }
             Inbound::Ride(kind) => {
                 if let Some(ride) = crate::player::Ride::named(&kind) {

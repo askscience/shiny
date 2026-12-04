@@ -5,6 +5,12 @@
 //!
 //! Traffic is not part of the city's seed: a handful of vehicles is kept
 //! around the player, each new one arriving from beyond the fog.
+//!
+//! Now and then an ambulance, a fire engine or a police car comes by with
+//! its siren on: faster, down the middle of the street, its beacons
+//! flashing (and lighting the street at night). Everything on that street
+//! pulls over to the kerb and slows down until it has gone by, and the
+//! cars at a crossing let it through.
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
@@ -17,6 +23,7 @@ use crate::hud::OtherSaid;
 use crate::movers::{Dice, Mover, Movers};
 use crate::player::{Player, PlayerSet, RADIUS};
 use crate::vox::VoxLibrary;
+use bevy::light::NotShadowCaster;
 
 /// A car had to stop because the character is in its way.
 #[derive(Message, Clone, Copy, Debug)]
@@ -26,8 +33,13 @@ pub struct Hooted {
     pub what: &'static str,
 }
 
+/// From the page (tests, screenshots): send this emergency vehicle down
+/// the character's street with its siren on.
+#[derive(Message, Clone, Debug)]
+pub struct CallSiren(pub String);
+
 /// The cars on the streets, the small ones most often.
-const CARS_MODELS: [&str; 14] = [
+const CARS_MODELS: [&str; 16] = [
     "car_small_red",
     "car_small_blue",
     "car_small_cream",
@@ -42,7 +54,44 @@ const CARS_MODELS: [&str; 14] = [
     "car_police",
     "car_limo",
     "car_sport",
+    "car_ambulance",
+    "car_fire",
 ];
+
+/// Vehicles that can come by with their siren on.
+pub fn emergency(model: &str) -> bool {
+    matches!(model, "car_police" | "car_ambulance" | "car_fire")
+}
+
+/// What a siren sounds like, written out.
+pub fn siren_sound(model: &str) -> &'static str {
+    match model {
+        "car_police" => "UIIII-UOOO!",
+        "car_fire" => "NII-NOO NII-NOO!",
+        _ => "NI-NO NI-NO!",
+    }
+}
+
+/// How fast a vehicle with its siren on goes, in m/s.
+const SIREN_CRUISE: f32 = 9.5;
+/// Where it drives: a little right of the middle of the street.
+const SIREN_LANE: f32 = 0.15;
+/// How far a vehicle pulls over towards the kerb for a siren (onto the
+/// kerb a little: the streets are narrow), how fast it gets there, and
+/// how far along the street a siren is heeded.
+const ASIDE: f32 = 0.95;
+const ASIDE_SPEED: f32 = 1.4;
+const HEED_WITHIN: f32 = 38.0;
+/// How slowly it goes while it has pulled over.
+const ASIDE_CRUISE: f32 = 2.0;
+/// Round a car parked half in the lane (the police at a scene) the
+/// traffic swerves towards the middle of the street, this far from its
+/// lane, slowly, from this far before it.
+const SWERVE: f32 = -1.12;
+const SWERVE_CRUISE: f32 = 3.5;
+const SWERVE_FROM: f32 = 22.0;
+/// Seconds between two "NI-NO"s written over a siren.
+const SIREN_EVERY: f32 = 3.2;
 
 /// The shape of a car of a model: half its length, where its two axles
 /// are along it, and where the driver sits along it (from its middle,
@@ -62,6 +111,18 @@ pub fn car_shape(model: &str) -> CarShape {
             axles: [-1.775, 1.775],
             driver: -0.75,
         },
+        // A fire engine is as long, the crew up front in the cab.
+        "car_fire" => CarShape {
+            half_long: 2.6,
+            axles: [-1.775, 1.775],
+            driver: -1.6,
+        },
+        // Vans: the driver in the cab, under the windscreen.
+        "car_ambulance" | "car_icecream" | "car_van_cream" | "car_van_sky" => CarShape {
+            half_long: 1.8,
+            axles: [-1.075, 1.075],
+            driver: -0.8,
+        },
         _ => CarShape {
             half_long: 1.8,
             axles: [-1.075, 1.075],
@@ -76,6 +137,8 @@ pub fn horn(model: &str) -> &'static str {
         m if m.starts_with("bike") => "DRIN DRIN!",
         "car_icecream" => "♪ DIN DON DAN ♪",
         "car_police" => "UIIII-UOOO!",
+        "car_ambulance" => "NI-NO! Fate largo!",
+        "car_fire" => "NII-NOO! Largo!",
         "car_limo" => "HONK HONK... prego!",
         "car_sport" => "VROOM!",
         "car_taxi" => "PEEP PEEP!",
@@ -186,6 +249,10 @@ pub struct Vehicle {
     pedal: f32,
     /// Metres driven: how far the wheels have turned.
     travelled: f32,
+    /// Its siren is on.
+    pub siren: bool,
+    /// How far it has pulled over towards the kerb, in metres.
+    pub aside: f32,
 }
 
 impl Vehicle {
@@ -204,7 +271,59 @@ impl Vehicle {
             Axis::Z => -self.way,
             Axis::X => self.way,
         };
-        self.street + right * LANE
+        if self.siren {
+            self.street + right * SIREN_LANE
+        } else {
+            self.street + right * (LANE + self.aside)
+        }
+    }
+
+    /// Is `siren` on its street, near enough to pull over for?
+    pub fn heeds(&self, siren: &Vehicle) -> bool {
+        siren.siren
+            && !self.siren
+            && siren.axis == self.axis
+            && (siren.street - self.street).abs() < 0.1
+            && (siren.along - self.along).abs() < HEED_WITHIN
+    }
+
+    /// Is a car parked at `at` (half `half`) half in its lane, ahead or
+    /// alongside, so that it has to swerve round it?
+    pub fn swerves_for(&self, at: Vec2, half: Vec2) -> bool {
+        if self.siren {
+            return false;
+        }
+        let (along, across, half_along) = match self.axis {
+            Axis::X => (at.x, at.y, half.x),
+            Axis::Z => (at.y, at.x, half.y),
+        };
+        let right = match self.axis {
+            Axis::Z => -self.way,
+            Axis::X => self.way,
+        };
+        let side = (across - self.street) * right;
+        let ahead = (along - self.along) * self.way;
+        let (_, long) = self.half();
+        side > 0.5 && side < LANE + 2.5 && ahead > -(long + half_along + 0.5) && ahead < SWERVE_FROM
+    }
+
+    /// Steer a step of `dt` towards the kerb for a siren (`over`), towards
+    /// the middle round a parked car (`round`), or back into the lane.
+    pub fn steer(&mut self, dt: f32, over: bool, round: bool) {
+        let want = if round {
+            SWERVE
+        } else if over {
+            ASIDE
+        } else {
+            0.0
+        };
+        let step = ASIDE_SPEED * dt;
+        self.aside += (want - self.aside).clamp(-step, step);
+    }
+
+    /// Pull over towards the kerb (or back into the lane) a step of `dt`.
+    pub fn pull_over(&mut self, dt: f32, over: bool) {
+        self.steer(dt, over, false);
     }
 
     pub fn at(&self) -> Vec2 {
@@ -257,11 +376,19 @@ impl Vehicle {
     /// and never moves into it.
     pub fn drive(&mut self, dt: f32, gap: Option<f32>) {
         const KEEP: f32 = 1.2;
+        // Pulled over for a siren, it creeps along.
+        let cruise = if self.aside > 0.05 {
+            self.cruise.min(ASIDE_CRUISE)
+        } else if self.aside < -0.05 {
+            self.cruise.min(SWERVE_CRUISE)
+        } else {
+            self.cruise
+        };
         let want = match gap {
             Some(gap) if gap < KEEP + 0.2 => 0.0,
             // Slower the nearer: it can always stop in the room it has.
-            Some(gap) => self.cruise.min((gap - KEEP) * 1.6),
-            None => self.cruise,
+            Some(gap) => cruise.min((gap - KEEP) * 1.6),
+            None => cruise,
         };
         let change = if want < self.speed { 14.0 } else { 3.0 } * dt;
         self.speed += (want - self.speed).clamp(-change, change);
@@ -284,21 +411,58 @@ fn street_near(v: f32, offset: i32) -> f32 {
 #[derive(Resource)]
 struct Garage(Dice);
 
+/// The flashing beacons' colours, lit (they are drawn over the beacons'
+/// own voxels while they flash).
+#[derive(Resource)]
+pub struct BeaconLook {
+    red: Handle<StandardMaterial>,
+    blue: Handle<StandardMaterial>,
+}
+
+/// A beacon drawn lit, and the half of the flashing it lights in.
+#[derive(Component)]
+struct Flash(u8);
+
+/// The light a siren throws on the street at night.
+#[derive(Component)]
+struct SirenLight {
+    /// Red and blue in turn (a police car), or blue only.
+    red_too: bool,
+}
+
 pub struct TrafficPlugin;
 
 impl Plugin for TrafficPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<Hooted>()
+            .add_message::<CallSiren>()
             .add_systems(Startup, open_garage)
             .add_systems(
                 Update,
-                (arrivals, drive, pedal, roll).chain().before(PlayerSet),
+                (arrivals, drive, pedal, roll, flash)
+                    .chain()
+                    .before(PlayerSet),
             );
     }
 }
 
-fn open_garage(mut commands: Commands, seed: Res<CitySeed>) {
+fn open_garage(
+    mut commands: Commands,
+    seed: Res<CitySeed>,
+    materials: Option<ResMut<Assets<StandardMaterial>>>,
+) {
     commands.insert_resource(Garage(Dice(seed.0 ^ 0x7AFF_1C5E_ED00_0001 | 1)));
+    if let Some(mut materials) = materials {
+        let lit = |colour: Color| StandardMaterial {
+            base_color: colour,
+            unlit: true,
+            ..default()
+        };
+        commands.insert_resource(BeaconLook {
+            red: materials.add(lit(Color::srgb(1.0, 0.18, 0.24))),
+            blue: materials.add(lit(Color::srgb(0.25, 0.55, 1.0))),
+        });
+    }
 }
 
 /// Keep the streets around the player busy; take away what drove off.
@@ -311,7 +475,15 @@ fn arrivals(
     vehicles: Query<(Entity, &Vehicle)>,
     wardrobe: Res<crate::bridge::Wardrobe>,
     inside: Res<crate::rooms::Inside>,
+    beacon_look: Option<Res<BeaconLook>>,
+    mut called: MessageReader<CallSiren>,
 ) {
+    let called: Option<&'static str> = called.read().last().and_then(|c| {
+        CARS_MODELS
+            .iter()
+            .copied()
+            .find(|m| *m == c.0 && emergency(m))
+    });
     if wardrobe.0 || inside.0.is_some() {
         return;
     }
@@ -332,7 +504,7 @@ fn arrivals(
         }
     }
     // One arrival a frame is plenty.
-    let kind = if cars < CARS {
+    let kind = if called.is_some() || cars < CARS {
         SolidKind::Car
     } else if bikes < BIKES {
         SolidKind::Bike
@@ -369,7 +541,34 @@ fn arrivals(
         model,
         pedal: 0.0,
         travelled: 0.0,
+        siren: false,
+        aside: 0.0,
     };
+    let mut vehicle = vehicle;
+    if let Some(model) = called {
+        // Down the street the character is by, towards it.
+        vehicle.model = model;
+        vehicle.axis = Axis::Z;
+        vehicle.street = street_near(player.x, 0);
+        vehicle.way = -1.0;
+        vehicle.along = player.y + 30.0;
+        vehicle.siren = true;
+        vehicle.cruise = SIREN_CRUISE;
+        vehicle.speed = SIREN_CRUISE;
+        vehicle.quiet = SIREN_EVERY;
+    }
+    let model = vehicle.model;
+    // Two in five emergency vehicles come with the siren on, one at a time.
+    if called.is_none()
+        && emergency(model)
+        && dice.below(5) < 2
+        && !vehicles.iter().any(|(_, v)| v.siren)
+    {
+        vehicle.siren = true;
+        vehicle.cruise = SIREN_CRUISE;
+        vehicle.speed = SIREN_CRUISE;
+        vehicle.quiet = SIREN_EVERY;
+    }
     // Not on top of one already there.
     if vehicles
         .iter()
@@ -392,28 +591,16 @@ fn arrivals(
             .with_children(|car| {
                 let shape = car_shape(model);
                 car.spawn(library.place(model, Vec3::ZERO, 0));
-                for z in shape.axles {
-                    for x in [-TRACK, TRACK] {
-                        car.spawn((
-                            Wheel,
-                            Transform::from_xyz(x, WHEEL_RADIUS, z),
-                            Visibility::default(),
-                        ))
-                        .with_children(|wheel| {
-                            wheel.spawn(library.place(
-                                "car_wheel",
-                                Vec3::new(0.0, -WHEEL_RADIUS, 0.0),
-                                0,
-                            ));
-                        });
-                    }
-                }
+                wheels(car, &library, shape);
                 car.spawn((
                     Mesh3d(driver),
                     MeshMaterial3d(library.material.clone()),
                     Transform::from_translation(DRIVER + Vec3::new(0.0, 0.0, shape.driver))
                         .with_scale(Vec3::splat(crate::vox::VOXEL)),
                 ));
+                if let (true, Some(look)) = (vehicle.siren, beacon_look.as_ref()) {
+                    siren_lamps(car, model, look, &mut meshes);
+                }
             });
         return;
     }
@@ -474,6 +661,131 @@ fn arrivals(
         });
 }
 
+/// A car standing still at `at`, looking `facing`: its body, its wheels,
+/// and its beacons flashing if it has any.
+pub fn parked_car(
+    commands: &mut Commands,
+    library: &VoxLibrary,
+    meshes: &mut Assets<Mesh>,
+    look: Option<&BeaconLook>,
+    model: &'static str,
+    at: Vec2,
+    facing: f32,
+) -> Entity {
+    commands
+        .spawn((
+            Transform::from_xyz(at.x, 0.0, at.y).with_rotation(Quat::from_rotation_y(facing)),
+            Visibility::default(),
+        ))
+        .with_children(|car| {
+            car.spawn(library.place(model, Vec3::ZERO, 0));
+            wheels(car, library, car_shape(model));
+            if let Some(look) = look {
+                siren_lamps(car, model, look, meshes);
+            }
+        })
+        .id()
+}
+
+/// A car's four wheels on their axles.
+fn wheels(car: &mut ChildSpawnerCommands, library: &VoxLibrary, shape: CarShape) {
+    for z in shape.axles {
+        for x in [-TRACK, TRACK] {
+            car.spawn((
+                Wheel,
+                Transform::from_xyz(x, WHEEL_RADIUS, z),
+                Visibility::default(),
+            ))
+            .with_children(|wheel| {
+                wheel.spawn(library.place("car_wheel", Vec3::new(0.0, -WHEEL_RADIUS, 0.0), 0));
+            });
+        }
+    }
+}
+
+/// A siren's lit beacons, over the model's own, and the light it throws.
+fn siren_lamps(
+    car: &mut ChildSpawnerCommands,
+    model: &str,
+    look: &BeaconLook,
+    meshes: &mut Assets<Mesh>,
+) {
+    let (beacons, length) = crate::beacons::beacons(model);
+    let mut top = 0.0f32;
+    for (b, blue, half) in beacons {
+        let (middle, size) = crate::beacons::design_box(*b, length);
+        top = top.max(middle[1] + size[1] / 2.0);
+        car.spawn((
+            Flash(*half),
+            Mesh3d(meshes.add(Cuboid::new(size[0] + 0.02, size[1] + 0.02, size[2] + 0.02))),
+            MeshMaterial3d(if *blue {
+                look.blue.clone()
+            } else {
+                look.red.clone()
+            }),
+            Transform::from_translation(Vec3::from(middle)),
+            Visibility::Hidden,
+            NotShadowCaster,
+        ));
+    }
+    let red_too = beacons.iter().any(|(_, blue, _)| !blue);
+    let along = beacons
+        .first()
+        .map(|(b, _, _)| crate::beacons::design_box(*b, length).0[2])
+        .unwrap_or(0.0);
+    car.spawn((
+        SirenLight { red_too },
+        PointLight {
+            color: Color::srgb(0.3, 0.5, 1.0),
+            intensity: 0.0,
+            range: 10.0,
+            radius: 0.2,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        Transform::from_xyz(0.0, top + 0.3, along),
+        Visibility::Hidden,
+    ));
+}
+
+/// Beacons flash in two halves, about three times a second; at night the
+/// siren lights the street, red and blue in turn.
+fn flash(
+    time: Res<Time>,
+    daylight: Res<crate::sky::Daylight>,
+    inside: Res<crate::rooms::Inside>,
+    mut beacons: Query<(&Flash, &mut Visibility), Without<SirenLight>>,
+    mut lights: Query<(&SirenLight, &mut PointLight, &mut Visibility), Without<Flash>>,
+) {
+    let t = time.elapsed_secs();
+    // A double blink each half: on, off, on, then the other half.
+    let beat = (t * 6.0) as u32 % 6;
+    let half = (beat / 3) as u8;
+    let lit = beat % 3 != 1;
+    for (flash, mut visibility) in &mut beacons {
+        visibility.set_if_neq(if lit && flash.0 == half {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
+    }
+    let night = daylight.night > 0.25 && inside.0.is_none();
+    for (light, mut point, mut visibility) in &mut lights {
+        if !night {
+            visibility.set_if_neq(Visibility::Hidden);
+            continue;
+        }
+        visibility.set_if_neq(Visibility::Inherited);
+        point.color = if light.red_too && half == 0 {
+            Color::srgb(1.0, 0.2, 0.25)
+        } else {
+            Color::srgb(0.3, 0.5, 1.0)
+        };
+        let strength = ((daylight.night - 0.25) / 0.5).clamp(0.0, 1.0);
+        point.intensity = if lit { 900_000.0 * strength } else { 0.0 };
+    }
+}
+
 /// Everything drives on, braking for what is ahead and giving way.
 fn drive(
     time: Res<Time>,
@@ -502,6 +814,14 @@ fn drive(
                 gap = Some(gap.map_or(g, |old: f32| old.min(g)));
             }
         };
+        // A siren on the street: over to the kerb until it has gone by.
+        // A car parked half in the lane: round it, towards the middle.
+        let heed = before.iter().any(|other| vehicle.heeds(other));
+        let round = movers
+            .parked
+            .iter()
+            .any(|p| vehicle.swerves_for(p.at, p.half));
+        vehicle.steer(dt, heed, round);
         for (other_index, other) in before.iter().enumerate() {
             if other_index == index {
                 continue;
@@ -512,14 +832,22 @@ fn drive(
             } else if vehicle.axis == Axis::X {
                 // At a crossing the streets along `x` give way: anything on
                 // the other street near the crossing counts as in the way.
+                // A siren only waits for what is in the crossing already.
                 let crossing = Vec2::new(other.street, vehicle.lane());
-                if (mover.at.y - vehicle.street).abs() < 9.0 {
+                let near = if vehicle.siren { 3.0 } else { 9.0 };
+                if (mover.at.y - vehicle.street).abs() < near {
+                    nearer(vehicle.gap_to(crossing, Vec2::splat(2.6)));
+                }
+            } else if other.siren && !vehicle.siren {
+                // The streets along `z` have the way, but not over a siren.
+                let crossing = Vec2::new(vehicle.lane(), other.street);
+                if (mover.at.x - vehicle.street).abs() < 14.0 {
                     nearer(vehicle.gap_to(crossing, Vec2::splat(2.6)));
                 }
             }
         }
         // A march, a stall: stopped for too.
-        for thing in &movers.crowd {
+        for thing in movers.crowd.iter().chain(&movers.parked) {
             nearer(vehicle.gap_to(thing.at, thing.half));
         }
         // The character: always stopped for, with room to spare.
@@ -539,6 +867,16 @@ fn drive(
                 at: Vec3::new(at.x, 2.0, at.y),
             });
         }
+        // A siren is written out over it now and then, near the character.
+        let near_player = player.is_some_and(|p| p.distance(vehicle.at()) < 45.0);
+        if vehicle.siren && near_player && vehicle.quiet > SIREN_EVERY {
+            vehicle.quiet = 0.0;
+            let at = vehicle.at();
+            said.write(OtherSaid {
+                text: siren_sound(vehicle.model).into(),
+                at: Vec3::new(at.x, 2.6, at.y),
+            });
+        }
         vehicle.drive(dt, gap);
         let at = vehicle.at();
         transform.translation = Vec3::new(at.x, 0.0, at.y);
@@ -546,13 +884,21 @@ fn drive(
         movers.vehicles.push(vehicle.mover());
     }
     // Where everything is, for tests and screenshots.
+    let sirens: Vec<Vec2> = vehicles
+        .iter()
+        .filter(|(v, _)| v.siren)
+        .map(|(v, _)| v.at())
+        .collect();
     let list: Vec<String> = movers
         .vehicles
         .iter()
         .map(|v| {
             format!(
-                r#"{{"model":"{}","x":{:.2},"z":{:.2}}}"#,
-                v.model, v.at.x, v.at.y
+                r#"{{"model":"{}","x":{:.2},"z":{:.2},"siren":{}}}"#,
+                v.model,
+                v.at.x,
+                v.at.y,
+                sirens.iter().any(|s| s.distance(v.at) < 0.01)
             )
         })
         .collect();
@@ -616,6 +962,8 @@ mod tests {
             model: "car_small_red",
             pedal: 0.0,
             travelled: 0.0,
+            siren: false,
+            aside: 0.0,
         }
     }
 
@@ -779,6 +1127,149 @@ mod tests {
         }
         assert_eq!(horn("car_icecream"), "♪ DIN DON DAN ♪");
         assert!(sizes.contains_key("car_wheel"));
+    }
+
+    /// A step of a few vehicles on one street, as `drive` does it (without
+    /// the crossings).
+    fn step(vehicles: &mut [Vehicle], dt: f32) {
+        let before = vehicles.to_vec();
+        for (i, vehicle) in vehicles.iter_mut().enumerate() {
+            let heed = before.iter().any(|other| vehicle.heeds(other));
+            vehicle.pull_over(dt, heed);
+            let mut gap: Option<f32> = None;
+            for (j, other) in before.iter().enumerate() {
+                if i == j {
+                    continue;
+                }
+                let mover = other.mover();
+                if let Some(g) = vehicle.gap_to(mover.at, mover.half) {
+                    gap = Some(gap.map_or(g, |old: f32| old.min(g)));
+                }
+            }
+            vehicle.drive(dt, gap);
+        }
+    }
+
+    #[test]
+    fn everything_pulls_over_for_a_siren() {
+        // A car ahead going the same way, one coming the other way, and an
+        // ambulance behind with its siren on.
+        let mut ahead = car(Axis::Z, -1.0);
+        ahead.along = -12.0;
+        let mut oncoming = car(Axis::Z, 1.0);
+        oncoming.along = -70.0;
+        let mut siren = car(Axis::Z, -1.0);
+        (siren.siren, siren.model) = (true, "car_ambulance");
+        (siren.cruise, siren.speed) = (SIREN_CRUISE, SIREN_CRUISE);
+        siren.along = 20.0;
+        let mut all = [ahead, oncoming, siren];
+        let mut slowest = f32::MAX;
+        for _ in 0..600 {
+            step(&mut all, 1.0 / 60.0);
+            let [a, o, s] = &all;
+            for other in [a, o] {
+                let (m, n) = (s.mover(), other.mover());
+                let overlap = ((m.at - n.at).abs() - (m.half + n.half)).max_element() < 0.0;
+                assert!(!overlap, "the siren ran into {other:?}");
+            }
+            slowest = slowest.min(s.speed);
+        }
+        let [a, o, s] = &all;
+        // It went by both without having to stop.
+        assert!(s.along < a.along && s.along < o.along, "{s:?}");
+        assert!(slowest > 4.0, "the siren had to brake to {slowest}");
+        // And once it has gone, they are back in their lanes.
+        all[2].along = -500.0;
+        for _ in 0..120 {
+            step(&mut all, 1.0 / 60.0);
+        }
+        assert!(all[0].aside < 0.01 && all[1].aside < 0.01);
+    }
+
+    #[test]
+    fn a_siren_and_a_car_pulled_over_do_not_overlap() {
+        let mut parked = car(Axis::Z, 1.0);
+        parked.aside = ASIDE;
+        let mut siren = car(Axis::Z, -1.0);
+        siren.siren = true;
+        let (w, _) = siren.half();
+        assert!((parked.lane() - siren.lane()).abs() > 2.0 * w);
+        let mut same_way = car(Axis::Z, -1.0);
+        same_way.aside = ASIDE;
+        assert!((same_way.lane() - siren.lane()).abs() > 2.0 * w);
+        // Pulled over, it is still mostly in the street, not in the lamps.
+        assert!((same_way.lane() - 11.0).abs() + w < (PITCH - crate::gen::PAVED) / 2.0 + 0.95);
+    }
+
+    #[test]
+    fn traffic_swerves_round_a_car_parked_half_in_the_lane() {
+        // The police at a scene: 0.4 m into the street from the kerb.
+        let kerb = 11.0 + (PITCH - crate::gen::PAVED) / 2.0;
+        for (way, parked_x) in [
+            (-1.0, kerb + crate::police::OFF_KERB),
+            (1.0, 22.0 - kerb - crate::police::OFF_KERB),
+        ] {
+            let parked = Vec2::new(parked_x, -30.0);
+            let half = Vec2::new(0.9, 1.8);
+            let mut vehicle = car(Axis::Z, way);
+            vehicle.along = if way < 0.0 { 0.0 } else { -60.0 };
+            // In its lane, it would have hit it.
+            assert!(vehicle.gap_to(parked, half).is_some());
+            let mut oncoming = car(Axis::Z, -way);
+            oncoming.along = -30.0;
+            let mut slowest = f32::MAX;
+            for _ in 0..900 {
+                let round = vehicle.swerves_for(parked, half);
+                vehicle.steer(1.0 / 60.0, false, round);
+                let gap = vehicle.gap_to(parked, half);
+                vehicle.drive(1.0 / 60.0, gap);
+                let m = vehicle.mover();
+                assert!(
+                    ((m.at - parked).abs() - (m.half + half)).max_element() >= 0.0,
+                    "hit it"
+                );
+                // And never into the other lane's traffic.
+                let o = oncoming.mover();
+                assert!(
+                    ((m.at.x - o.at.x).abs() - (m.half.x + o.half.x)) >= 0.0,
+                    "into the other lane"
+                );
+                slowest = slowest.min(vehicle.speed);
+            }
+            assert!(
+                (vehicle.along - parked.y) * way > 10.0,
+                "it went by: {vehicle:?}"
+            );
+            assert!(slowest > 1.0, "it had to stop: {slowest}");
+            assert!(vehicle.aside.abs() < 0.01, "back in its lane");
+        }
+    }
+
+    #[test]
+    fn beacons_sit_on_the_roof() {
+        let sizes = crate::vox::sizes();
+        for model in ["car_police", "car_ambulance", "car_fire"] {
+            assert!(emergency(model));
+            let size = sizes[model].as_vec3() * crate::vox::VOXEL;
+            let (beacons, length) = crate::beacons::beacons(model);
+            assert_eq!(beacons.len(), 2, "{model}");
+            for (b, _, _) in beacons {
+                let (middle, half) = crate::beacons::design_box(*b, length);
+                assert!(
+                    middle[0].abs() + half[0] / 2.0 <= size.x / 2.0 + 1e-3,
+                    "{model}"
+                );
+                assert!(
+                    middle[2].abs() + half[2] / 2.0 <= size.z / 2.0 + 1e-3,
+                    "{model}"
+                );
+                assert!(middle[1] > 1.5 && middle[1] < size.y, "{model}: {middle:?}");
+            }
+            // Both halves of the flashing are used.
+            assert!(beacons.iter().any(|(_, _, h)| *h == 0));
+            assert!(beacons.iter().any(|(_, _, h)| *h == 1));
+        }
+        assert!(!emergency("car_taxi"));
     }
 
     #[test]

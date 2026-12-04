@@ -28,6 +28,7 @@ const WORDS = {
     go: 'Vai', toOffice: 'Torna in ufficio: arriverà un cliente.', waiting: 'Aspetta: sta arrivando un cliente…',
     away: 'm', talked: 'sentito', nobody: 'Avvicinati a qualcuno per parlargli.', noMic: 'Microfono non disponibile',
     hide: 'Nascondi la chat', show: 'Parla con', start: 'Fai una domanda, scrivendo o col microfono.',
+    earned: 'Guadagnati',
   },
   en: {
     title: 'Notebook', suspects: 'Suspects', notes: 'Clues', accuse: 'Accuse', next: 'Next case',
@@ -37,6 +38,7 @@ const WORDS = {
     go: 'Go', toOffice: 'Back to the office: a client will come.', waiting: 'Wait: a client is coming…',
     away: 'm', talked: 'questioned', nobody: 'Go up to someone to talk to them.', noMic: 'No microphone',
     hide: 'Hide the chat', show: 'Talk to', start: 'Ask something, typing or with the microphone.',
+    earned: 'Earned',
   },
 };
 
@@ -237,7 +239,7 @@ export function createNotebook({ game, lang = 'en', dictate = null, onProgress }
       }
       rest.appendChild(people);
     }
-    rest.appendChild(el('p', 'notebook-meta', `${w('score')}: ${book.progress.solved}`));
+    rest.appendChild(el('p', 'notebook-meta', `${w('score')}: ${book.progress.solved} · ${w('earned')}: ${book.progress.money || 0} €`));
   }
 
   return {

@@ -16,6 +16,7 @@
 
 #![allow(clippy::too_many_arguments)]
 
+use crate::beacons::{CAB_BEACONS, CAR_K, CAR_W, POLICE_BEACONS};
 use crate::voxmesh::{Grid, VOXEL};
 
 // ── The palette ──────────────────────────────────────────────────────────
@@ -1222,8 +1223,6 @@ fn sign_board() -> B {
 // that the game turns, and they sit in the arches left for them here. The
 // side windows and the rear window are open, so the driver can be seen.
 
-const CAR_K: f32 = 1.25;
-const CAR_W: i32 = 36;
 const WHEEL_Y: [i32; 2] = [14, 57];
 const WHEEL_Z: f32 = 6.0;
 
@@ -1313,15 +1312,17 @@ enum Car {
     IceCream,
     Limo,
     Sport,
+    Ambulance,
+    Fire,
 }
 
 fn car(paint: u8, kind: Car, accent: u8) -> B {
     let length = match kind {
-        Car::Limo => 104,
+        Car::Limo | Car::Fire => 104,
         _ => 72,
     };
     let wheel_y = match kind {
-        Car::Limo => [16, 87],
+        Car::Limo | Car::Fire => [16, 87],
         _ => WHEEL_Y,
     };
     let mut b = car_box(length);
@@ -1387,9 +1388,11 @@ fn car(paint: u8, kind: Car, accent: u8) -> B {
                         d.bx(x, 4, 9, x, l - 5, 10, accent);
                     }
                     d.bx(9, 36, roof + 2, 26, 41, roof + 2, METAL);
-                    d.bx(9, 36, roof + 3, 16, 41, roof + 4, SIREN_RED);
                     d.bx(17, 36, roof + 3, 18, 41, roof + 4, TRIM);
-                    d.bx(19, 36, roof + 3, 26, 41, roof + 4, SIREN_BLUE);
+                    for (b, blue, _) in POLICE_BEACONS {
+                        let colour = if blue { SIREN_BLUE } else { SIREN_RED };
+                        d.bx(b[0], b[1], b[2], b[3], b[4], b[5], colour);
+                    }
                 }
                 Car::Limo => {
                     // Chrome along the sides, a small flag on the bonnet.
@@ -1402,7 +1405,7 @@ fn car(paint: u8, kind: Car, accent: u8) -> B {
                 _ => {}
             }
         }
-        Car::Van | Car::IceCream => {
+        Car::Van | Car::IceCream | Car::Ambulance | Car::Fire => {
             rounded_d(&mut d, 1, 1, 3, CAR_W - 2, 14, 16, paint, 4.0);
             rounded_d(&mut d, 1, 12, 3, CAR_W - 2, l - 2, 33, paint, 3.0);
             for z in 17..31 {
@@ -1420,6 +1423,41 @@ fn car(paint: u8, kind: Car, accent: u8) -> B {
             }
             d.bx(0, 15, 19, 1, 16, 20, paint);
             d.bx(CAR_W - 2, 15, 19, CAR_W - 1, 16, 20, paint);
+            if kind == Car::Ambulance {
+                // A band along the sides and a cross on each.
+                for x in [1, CAR_W - 2] {
+                    d.bx(x, 14, 10, x, l - 3, 12, accent);
+                    d.bx(x, 44, 18, x, 48, 28, accent);
+                    d.bx(x, 41, 21, x, 51, 25, accent);
+                }
+            } else if kind == Car::Fire {
+                // A white line, the lockers' shutters, a ladder on the roof.
+                for x in [1, CAR_W - 2] {
+                    d.bx(x, 3, 10, x, l - 3, 10, accent);
+                    for y in (30..l - 8).step_by(12) {
+                        d.bx(x, y, 13, x, y, 31, METAL);
+                        d.bx(x, y + 1, 30, x, y + 10, 30, METAL);
+                    }
+                }
+                d.bx(8, l - 14, 34, 27, l - 6, 34, METAL);
+                for x in [10, 25] {
+                    d.bx(x, 20, 35, x, l - 4, 36, CHROME);
+                }
+                for y in (21..l - 4).step_by(4) {
+                    d.bx(11, y, 35, 24, y, 35, CHROME);
+                }
+                // A hose reel on the back.
+                d.shape([10, l - 2, 12], [25, l - 1, 28], INK, |x, _, z| {
+                    (x - 17.5).powi(2) + (z - 20.0).powi(2) <= 7.0 * 7.0
+                });
+            }
+            if matches!(kind, Car::Ambulance | Car::Fire) {
+                for (b, blue, _) in CAB_BEACONS {
+                    let colour = if blue { SIREN_BLUE } else { SIREN_RED };
+                    d.bx(b[0], b[1], b[2], b[3], b[4], b[5], colour);
+                }
+                d.bx(4, 13, 33, CAR_W - 5, 16, 33, METAL);
+            }
             if kind == Car::Van {
                 for x in [1, CAR_W - 2] {
                     d.bx(x, 30, 18, x, l - 6, 24, accent);
@@ -1428,7 +1466,7 @@ fn car(paint: u8, kind: Car, accent: u8) -> B {
                     d.bx(x, 45, 20, x, 53, 20, AWNING);
                 }
                 d.bx(17, l - 2, 4, 18, l - 2, 32, METAL);
-            } else {
+            } else if kind == Car::IceCream {
                 for x in [1, CAR_W - 2] {
                     for y in 28..l - 3 {
                         if (y / 3) % 2 == 0 {
@@ -1452,7 +1490,13 @@ fn car(paint: u8, kind: Car, accent: u8) -> B {
                     z >= 41.0 && (x - 17.5).powi(2) + (y - 44.0).powi(2) <= 3.0 * 3.0
                 });
             }
-            d.bx(1, l - 1, 4, CAR_W - 2, l - 1, 32, paint);
+            if kind != Car::Fire {
+                d.bx(1, l - 1, 4, CAR_W - 2, l - 1, 32, paint);
+            }
+            if kind == Car::Ambulance {
+                d.bx(16, l - 1, 14, 19, l - 1, 26, accent);
+                d.bx(12, l - 1, 18, 23, l - 1, 22, accent);
+            }
         }
     }
     car_ends(&mut d, l);
@@ -1991,6 +2035,8 @@ pub fn all() -> Vec<(&'static str, B)> {
         ("car_van_cream", car(CREAM, Car::Van, ROOF_RED)),
         ("car_van_sky", car(SKY, Car::Van, TRIM)),
         ("car_icecream", car(ROSE, Car::IceCream, TRIM)),
+        ("car_ambulance", car(WHITE, Car::Ambulance, ROOF_RED)),
+        ("car_fire", car(ROOF_RED, Car::Fire, WHITE)),
         ("car_wheel", car_wheel()),
         ("bike_a", bike(ROOF_RED, false)),
         ("bike_b", bike(ROOF_BLUE, true)),
