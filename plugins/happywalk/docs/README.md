@@ -118,11 +118,17 @@ The game also gives up on its own after 25 s.
 ## The game so far
 
 An endless city grown from a seed (`game/src/gen.rs`): lots of homes, shops,
-parks and squares along a grid of streets, in districts that change slowly
-across the map. The character is a small voxel figure in separate parts that
-the player walks about (`game/src/player.rs`), followed by a soft third-person
-camera (`game/src/camera.rs`), under a pastel sky that turns slowly from day
-to evening (`game/src/sky.rs`). Some doors open onto rooms built on the spot
+villas, parks and squares along a grid of streets, in districts that change
+slowly across the map. Everything is built of the same 4 cm cubes, the
+character as much as the houses. The character is a small voxel figure in
+separate parts that the player walks about, or rides about on its own bike
+or in its own car (`game/src/player.rs`, `game/src/ride.rs`), followed by a
+soft third-person camera (`game/src/camera.rs`), through a day of eight
+minutes from morning to a night lit by windows and street lamps
+(`game/src/sky.rs`). Now and then something goes on in town: a concert, a
+market, a street musician, a film in the park, a march
+(`game/src/events.rs`), and a map in the corner shows where to go
+(`game/src/minimap.rs`, `web/minimap.js`). Some doors open onto rooms built on the spot
 (`game/src/rooms.rs`), and a case is always in play (`game/src/mystery.rs`).
 
 ### The city
@@ -135,17 +141,22 @@ same city everywhere, and nothing is stored.
   chunks wide. A district sets how likely each kind of lot is and which
   houses are built there, so walking across town the look changes.
 - **Lots:** *homes* and *shops* (four buildings facing the streets, trees,
-  benches and planters on the pavement), *parks* (grass, trees on a loose
-  grid, a fountain or flowers, benches) and *squares* (a fountain, a
-  newsstand, benches, planters).
+  benches and planters on the pavement), *villas* (four detached houses,
+  each in its garden behind a hedge and a gate, with a lawn, a porch and a
+  tree; mostly in the residential and green districts, never in the
+  centre), *parks* (grass, trees on a loose grid, a fountain or flowers,
+  benches) and *squares* (a fountain, a newsstand, benches, planters).
+  Squares keep the middle of their front clear, and parks the middle of
+  their back row, for a stage, stalls or a screen (`gen::EVENT_GROUND`,
+  tested).
 - **Places** have names the case can use: the bakery, the florist, the
   café, the greengrocer, the newsstand, the park, the square. A place is
   where to stand to be at it, on the street in front.
   `gen::nearest_place(seed, from, kind, reach)` finds one. Every house on a
   lot of homes is a place too (`PlaceKind::Home`, its front door), but not a
   public one: it is left out of `PlaceKind::ALL`.
-- A lot's content is a list of `Prop`s (model, place, turn, voxel size,
-  solid or not). To add a kind of lot: add it to `LotKind`, give it a weight
+- A lot's content is a list of `Prop`s (model, place, turn, solid or
+  not). To add a kind of lot: add it to `LotKind`, give it a weight
   per district, write its layout.
 
 `game/src/city.rs` keeps the chunks around the player on screen: those
@@ -175,17 +186,19 @@ hop when walked into or greeted (`H` waves; the nearest one within 7 m
 hops). They never speak. Who lives on a lot, and what each looks like,
 comes from the city's seed. They exist only in the nine chunks around the player.
 
-**Cars and bikes** (`game/src/traffic.rs`). Cars come in four kinds, drawn
-at 5 cm a voxel with rounded corners, door lines and handles, mirrors,
-lights, a grille and plates: small hatchbacks in four colours, a yellow
-taxi with its roof sign, delivery vans with a loaf of bread painted on the
-side, and a candy-striped ice-cream van with a cone on the roof. Each has a
-horn of its own (BEEP!, PEEP PEEP!, HOOONK!, the ice-cream van's jingle).
+**Cars and bikes** (`game/src/traffic.rs`). Cars come in seven kinds, with
+rounded corners, door lines and handles, mirrors, lights, a grille and
+plates: small hatchbacks in four colours, a yellow taxi with its roof sign,
+delivery vans with a loaf of bread painted on the side, a candy-striped
+ice-cream van with a cone on the roof, a white police car with its blue
+light bar, a long black limousine and a low red sports car. Each has a horn
+of its own (BEEP!, PEEP PEEP!, HOOONK!, the ice-cream van's jingle, the
+police siren's UIIII-UOOO!, the sports car's VROOM!). Their headlights glow at night.
 The wheels are separate pieces that turn with the distance driven, and a
 driver (a passer-by's look, slightly smaller) sits at the wheel, seen
 through the open side windows. A cyclist is a person like the
-passers-by (`figure.rs`), every one different, sat on a bicycle drawn at
-5 cm a voxel (frame, saddle, handlebars, one with a basket), leaning over
+passers-by (`figure.rs`), every one different, sat on a bicycle (frame,
+saddle, handlebars, one with a basket), leaning over
 the bars with its hands on the grips (its arms are separate pieces, aimed
 from the shoulders). Its legs are a thigh and a shin each, solved every
 frame so the foot stays on its pedal all the way round the crank and the
@@ -206,6 +219,28 @@ city's solids, so walking into a passer-by or the side of a car is a bump
 like any other. While the character is in a room, passers-by and traffic
 stand still where they were, and none arrive.
 
+### What goes on in town
+
+`game/src/events.rs`. The schedule is plain functions of the seed and the
+day (`Daylight::day` counts them): the same town has the same happenings on
+the same day, other ones the next.
+
+| Happening | Where | When (time of day) | What is put up |
+| --- | --- | --- | --- |
+| Concert | a square, 28% of days | 0.58 to 0.90, from the pink evening into the night | a stage with a truss, spotlights and speakers; three musicians dancing on it, a crowd of twelve bouncing in front; a pink light over it at night; notes in a bubble |
+| Market | a square, 35% of days | 0.04 to 0.42, the morning | three stalls under striped canopies, a seller behind each, shoppers strolling up and down and stopping at them |
+| Street musician | a square, 30% of days | 0.18 to 0.56 | a box and an open case by the fountain, the musician on it, two listeners |
+| Open-air cinema | a park, 25% of days | 0.68 to 0.94, only in the dark | a screen on two posts showing a film (a picture changing colour every few seconds, flickering), two rows of deck chairs with people sitting in them |
+| March | a street, from one lot in eighteen (a coarse grid) outside the green district, 35% of days | 0.12 to 0.40 | a banner held at its poles and twelve marchers, every other one with a placard, walking four lots down the middle of the street at about 0.7 m/s, chanting ("Più alberi in città!", "Gelato per tutti!") |
+
+The concert and the market share the square's free ground at different
+hours (tested). Happenings within 50 m of the character are put up, and
+taken down when it walks away or their time is over; the people in them are
+figures like the passers-by (`npc::dress`), every one different, from the
+seed. Everything put up is in `Movers::crowd`: the character bumps into it
+and cars stop for it as for the character, so a march holds up the traffic
+behind it. `happywalkHost.map.events` lists those on now within 160 m.
+
 ### Controls
 
 Every way of moving ends up in one of two things (`game/src/control.rs`):
@@ -219,10 +254,16 @@ whether to run) or **a point to walk to** (`TapTo`).
 | Run | Shift, held | the joystick pushed to the edge | runs (6.2 m/s) |
 | Go there | a click on the ground | a tap on the ground | walks there by itself |
 | Wave | H | | waves; the nearest passer-by hops |
+| Bike | B | the bike icon under the map | gets on its own bike (6 m/s, 9 running); again to get off |
+| Car | M | the car icon under the map | gets in its own sports car (9.5 m/s, 15 running); again to get out |
 | Clip | C | | keeps the last seconds as a video |
 | Photo mode | P | | stops the game and circles the character |
 
-Letting go stops the character. Keys are read only while the game has them
+Letting go stops the character. Indoors, and in the wardrobe, the
+character is always on foot. On a bike or in the car it bumps with a bigger
+footprint (the car's is three squares along its length, beside the
+driver), pedals or sits at the wheel, and the bike or car turns its wheels
+with the ground covered. Keys are read only while the game has them
 (click it first), and not while the player types in the chat or the
 wardrobe is open.
 
@@ -253,6 +294,25 @@ along it; a step straight into one is not taken, and the character simply
 stops. Only people (a passer-by, a suspect) give a jolt: it is thrown back a
 little with its arms up. This is the game's own collision test, a few lines
 that are easy to unit test.
+
+### The map
+
+In the top left corner (`web/minimap.js`), a round map of the town around
+the character, turned so that ahead is always up, with an N on the rim.
+The game publishes it a few times a second (`hw_map`, `game/src/minimap.rs`):
+one letter a lot (homes, shops, park, square, villas, each drawn in its
+colour, the streets between them), where the character is and which way it
+looks, the way a tap set (a dashed line), what is going on in town (a note
+for a concert or a musician, a play sign for a film, a dot for a market, a
+flag for a march) and **where to go**: the office while no case is open (and
+once it is over), otherwise the scene until all its clues are found, and the
+doors of the suspects not yet questioned. A target off the map is a pointer
+on its rim. A tap on the map makes it bigger (150 m to the rim instead of
+70, with the suspects' names); another makes it small again. Under it,
+three icons choose how the character gets about: on foot, by bike, by car
+(`hw_ride`); the choice follows the game, which puts the character on foot
+indoors. On a phone the map is smaller and sits above the joystick, under
+the notebook; it is hidden indoors, in the wardrobe and while chatting.
 
 ### Inside places
 
@@ -302,9 +362,23 @@ away and takes the camera slowly round the character.
 The sun does the lighting: warm and strong, so faces in the sun take their
 full colour, while a weaker blue-violet sky light fills the shade, so every
 block reads as a volume and the shadows of trees and buildings lie on the
-street (`sky.rs`, from day to evening). The palette is full pastels on a
-mid-grey asphalt (`tools/make_assets.py`, and the ground colours in
-`city.rs`); the fog starts at 38 m.
+street. The palette is full pastels on a mid-grey asphalt (the palette in
+`game/src/models.rs`, and the ground colours in `city.rs`); the fog starts
+at 38 m and takes the sky's colour.
+
+**Day and night** (`sky.rs`). A day lasts eight minutes (`Daylight`): one
+number, the time of day from 0 to 1, sets everything through six looks
+blended in turn (a fresh morning, a pastel noon at 0.3, a pink evening, a
+violet dusk, a blue night from 0.72, a peach dawn): the sky and fog colour,
+the sun's colour, strength and place (by night it is the moon, low and
+blue), and the ambient light. `happywalkHost.daytime(time, cycle)` sets the
+time (a cycle of 0 stops the clock: screenshots). As the night comes **the
+city lights up**: lit windows, lamp heads, headlights, the bulbs of stalls
+and stages and the cinema's screen are coloured with a glow flag in the
+palette and drawn with their own material (`NightGlow`), whose warm
+emission is turned up with the dark; and the six lamp posts nearest the
+character hold real lights (point lights, no shadows) that throw pools of
+warm light on the street.
 
 There is only one directional light. In WebGL2 a second one, even dark,
 breaks the sun's shadow map: everything then counts as in shade and the sun
@@ -315,19 +389,35 @@ the way the camera looks.
 
 ### Voxel models
 
-Everything made of voxels is a MagicaVoxel `.vox` file in
-`game/assets/vox/`, all on one pastel palette. `tools/make_assets.py` writes
-them (a building is a function of its colours, storeys and size), and they
-open in MagicaVoxel: a model can be retouched or replaced by hand as long as
-it keeps its name and the palette.
+**One size of cube everywhere: 4 cm** (`vox::VOXEL`), the size the
+characters are sculpted at, so a house, a car, a bench and a person are
+made of the same blocks. A building is a few thousand voxels wide and tall.
 
-`game/src/vox.rs` reads the files (its own small reader), turns each model
-to the game's axes (`y` up, front towards `-z`, not mirrored), and meshes it
-once: neighbouring faces of one colour and one shading become one rectangle
-(greedy meshing), and soft ambient occlusion is baked into the vertex
-colours. `VoxLibrary::place(name, at, voxel, quarter_turns)` is what a
-module spawns; the voxel's size is the placer's choice (25 cm for buildings,
-10 cm for cars). People are not files: see "The character's look".
+The models are **recipes in Rust** (`game/src/models.rs`), all on one
+pastel palette in which some colours glow at night. A small builder (`B`,
+in MagicaVoxel's axes: `x` right, `y` back with the front at `y = 0`, `z`
+up) fills boxes, cylinders, rings, rounded blocks, bars, balls and
+"lumps" (superellipsoids, rounder than a box and lighter than a ball: tree
+crowns). A building is a function of a `House` (colours, storeys, roof,
+balconies, shutters, flower boxes, a climber, a shop's awning and sign);
+the villas, the trees, the street furniture, the seven cars, the bike and
+the happenings' props (stage, screen, deck chairs, stalls, placards,
+banner) each have their recipe. `models::all()` lists them by name.
+
+**Meshed at build time.** `game/build.rs` compiles `models.rs` and the
+pure mesher `game/src/voxmesh.rs` into the build script, runs every recipe
+and writes each model baked (`HWB1`: the palette, then 13 bytes a face) into
+the build's output, with its far version at a quarter of the resolution (16
+cm cubes, `FAR_SCALE`); `vox.rs` includes them in the game. Neighbouring
+faces of one colour and one shading become one rectangle (greedy meshing),
+and soft ambient occlusion is baked into the vertex colours, except on
+models of more than 2,500 faces (`AO_BUDGET`), where it would split the
+faces three times over. The build script is compiled optimised (a profile
+override in `Cargo.toml`), so baking takes a few seconds. A MagicaVoxel
+`.vox` file dropped in `game/assets/vox/` is still baked in by its name.
+`VoxLibrary::place(name, at, quarter_turns)` is what a module spawns, with
+its glowing part as a child (`glow_child`). People are sculpted at run
+time: see "The character's look".
 
 ### The character's look, and the wardrobe
 
@@ -562,9 +652,10 @@ These are rules, not hopes: new work follows them.
   `Passage`, `BrainAnswered`, `Detective`); nobody reaches into another module's components. A new feature
   is a new plugin added to the list in `game/src/lib.rs`, reading the
   messages it cares about.
-- **Content is data, found by name.** A voxel model is a file in
-  `game/assets/vox/` (dropping one there builds it in). The city is a list
-  of `Prop`s (model, place, turn, voxel size, solid or not): whatever writes
+- **Content is data, found by name.** A voxel model is a recipe in
+  `game/src/models.rs` listed in `models::all()` (or a `.vox` file dropped in
+  `game/assets/vox/`). The city is a list of `Prop`s (model, place, turn,
+  solid or not): whatever writes
   the list, a fixed layout or a generator, changes nothing else. Crimes,
   traces and jobs are rows in the case generator's tables, and a room's
   furniture is a list of boxes per kind of place. Adding a thing to the
@@ -589,22 +680,27 @@ These are rules, not hopes: new work follows them.
   two draws instead of twenty. People and vehicles stay separate, since they
   move.
 - **Coarser far away.** Chunks beyond the nearest ring are built from each
-  model halved (2×2×2 voxels become one, of the colour most of them have;
-  `VoxModel::halved`), about a quarter of the faces, and without the small
-  things.
+  model's far version, baked at a quarter of the resolution (4×4×4 voxels
+  become one, of the colour most of them have; `Grid::halved` twice), and
+  without the small things.
+- **Three draws a chunk** in fact: the glowing parts (windows, lamps) are a
+  third mesh with the night material, casting no shadow.
 - **Nothing past the fog.** Chunks farther than 72 m from the camera, and
   people, cars and bikes farther than 56 m, are not drawn
   (`VisibilityRange`); frustum culling skips what is behind. The fog is
   whole at 56 m, so nothing visibly pops.
 - **Few triangles.** Greedy meshing, solid models (a hollow one would be
-  drawn inside too) and no undersides keep a building at 300 to 550 quads.
+  drawn inside too), no undersides, ambient occlusion only on small models
+  and lumps instead of balls keep a building under about 3,000 quads at 4
+  cm, and under 1,000 far away.
   `cargo run --example stats` in `game/` lists every model's cost; one that
   is placed many times is worth keeping light.
 - **Shadows only nearby.** Shadows draw the city a second time: one
   cascade, 38 m, on a 1024-pixel map (a quarter of the default's work,
   sharp enough for blocky shapes).
-- **No light sorting.** The sun is the only light, so the camera keeps a
-  single light cluster instead of sorting lights into a grid each frame.
+- **Few lights.** The sun (or moon) is the only light that casts shadows;
+  at night six street lamps, a stage's and a screen's lights are point
+  lights without shadows, off (intensity 0) by day.
 - **Not more pixels than the look needs.** At most 1.5 device pixels per CSS
   pixel are drawn, whatever the screen's density.
 - **Only the city nearby exists.** 25 chunks are on screen at most, built
@@ -646,12 +742,13 @@ taken out. The phases below are kept as history, with what is left of each.
   joystick and a tap on the ground; bumps stay.
 - **Phase 2, the character's brain (removed):** lines and actions from the
   user's model. The brain route now plays the people of a case instead.
-- **Phase 3, the voxel look (in progress):** one shared pastel palette; a
-  kit of voxel models written by `tools/make_assets.py` as MagicaVoxel
-  files (buildings, trees, benches, planters, lamps, the hedge, the
-  character in parts), meshed greedily with soft ambient occlusion; a pastel
-  sky and a slow turn from day to evening. Still to do: windows that light up
-  in the evening.
+- **Phase 3, the voxel look (done):** one shared pastel palette; a kit of
+  voxel models (buildings, villas, trees, street furniture, cars, the bike,
+  the happenings' props) written as recipes in Rust and meshed at build
+  time, all of 4 cm cubes like the characters (since 2026-12-04; before,
+  each kind of model had its own size and the models were `.vox` files
+  written by a Python script); a day of eight minutes with a night lit by
+  windows and street lamps.
 - **Phase 4, a city from a seed (done):** a generator that writes each
   chunk's props from the seed (districts, four kinds of lot, shops that are
   named places), chunks spawned and dropped around the player, no edge.
@@ -672,12 +769,16 @@ taken out. The phases below are kept as history, with what is left of each.
   and climbers; green side: low houses with plants on walls and roofs), and
   shops have their wares outside (a board, buckets of flowers, a table with
   chairs, crates of fruit). All of it is content in
-  `tools/make_assets.py` and the generator's tables. More of the same is
-  welcome any time: laundry lines, signs with letters, a market, a seaside.
+  `game/src/models.rs` and the generator's tables. More of the same is
+  welcome any time: laundry lines, signs with letters, a seaside.
+- **Phase 11, a livelier town (done, asked for by the author on
+  2026-12-04):** one size of cube for everything, villas, day and night with
+  the city's lights, the character's own bike and car, police cars, a
+  limousine and a sports car in the traffic, the map with where to go, and
+  happenings: concerts, markets, street musicians, open-air cinema, marches.
 - **Phase 9, ready to publish (prepared, not published):** the publish
   workflow builds the game for the web (`build-web.sh`) before packing the
-  plugin; CI tests the game, checks that it compiles for the web and that
-  the committed models are what the script writes. `publish = false` stays
+  plugin; CI tests the game and checks that it compiles for the web. `publish = false` stays
   until the author has played it on the kiosk; see "Before it is
   published".
 - **Phase 10, the detective story (built; tried against a stand-in model):**
@@ -721,7 +822,7 @@ and open Happy Walk from the tray.
 | --- | --- | --- |
 | Bevy and its crates | MIT or Apache-2.0 | see `game/Cargo.lock` for the full tree |
 | DejaVu Sans Bold (`game/assets/`) | Bitstream Vera / DejaVu licence | free to redistribute; the licence file is beside it |
-| The voxel models | this repository's | written by `tools/make_assets.py` |
+| The voxel models | this repository's | recipes in `game/src/models.rs` |
 | Vosk and its models (dictation) | Apache-2.0 for the library; **each language's model has its own licence** | the models are LiteAura's (`voice/download_vosk.py`): check the ones shipped |
 | The language model | the user's own choice in Settings | nothing is shipped with the game |
 

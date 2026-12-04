@@ -24,6 +24,10 @@ use crate::camera::FollowCamera;
 pub enum Order {
     /// Greet whoever is near.
     Wave,
+    /// Get on (or off) the character's own bicycle: B.
+    Bike,
+    /// Get in (or out of) the character's own car: M, "macchina".
+    Car,
     /// Keep the last seconds of play.
     Clip,
 }
@@ -114,6 +118,12 @@ fn held(
         }
         if pressed.just_pressed(KeyCode::KeyC) {
             orders.write(Order::Clip);
+        }
+        if pressed.just_pressed(KeyCode::KeyB) {
+            orders.write(Order::Bike);
+        }
+        if pressed.just_pressed(KeyCode::KeyM) {
+            orders.write(Order::Car);
         }
     }
     let (forward, turn) = JOYSTICK.lock().map(|j| *j).unwrap_or_default();

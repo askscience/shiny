@@ -51,6 +51,81 @@ impl Pace {
 
 /// Half the side of the square the character takes on the ground.
 pub const RADIUS: f32 = 0.38;
+
+/// How the character goes about: on foot, on its own bicycle, in its own
+/// car (`ride.rs` draws them).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Ride {
+    #[default]
+    Walk,
+    Bike,
+    Car,
+}
+
+impl Ride {
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "walk" => Some(Ride::Walk),
+            "bike" => Some(Ride::Bike),
+            "car" => Some(Ride::Car),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Ride::Walk => "walk",
+            Ride::Bike => "bike",
+            Ride::Car => "car",
+        }
+    }
+
+    /// Where the squares that stand for it on the ground are, from the
+    /// character (right, forward), and half their side: a car is three
+    /// squares in a row on the driver's right, a bicycle two.
+    pub fn probes(self) -> (&'static [Vec2], f32) {
+        const WALK: [Vec2; 1] = [Vec2::ZERO];
+        const BIKE: [Vec2; 2] = [Vec2::new(0.0, 0.45), Vec2::new(0.0, -0.45)];
+        const CAR: [Vec2; 3] = [
+            Vec2::new(0.42, 1.0),
+            Vec2::new(0.42, 0.0),
+            Vec2::new(0.42, -1.0),
+        ];
+        match self {
+            Ride::Walk => (&WALK, RADIUS),
+            Ride::Bike => (&BIKE, 0.36),
+            Ride::Car => (&CAR, 0.9),
+        }
+    }
+
+    /// How far it reaches from the character, every way.
+    pub fn reach(self) -> f32 {
+        match self {
+            Ride::Walk => RADIUS,
+            Ride::Bike => 0.9,
+            Ride::Car => 2.3,
+        }
+    }
+
+    /// Metres a second at a pace.
+    pub fn speed(self, pace: Pace) -> f32 {
+        match (self, pace) {
+            (Ride::Walk, pace) => pace.speed(),
+            (Ride::Bike, Pace::Run) => 9.0,
+            (Ride::Bike, _) => 6.0,
+            (Ride::Car, Pace::Run) => 15.0,
+            (Ride::Car, _) => 9.5,
+        }
+    }
+
+    fn turn_rate(self) -> f32 {
+        match self {
+            Ride::Walk => TURN_RATE,
+            Ride::Bike => 4.5,
+            Ride::Car => 3.0,
+        }
+    }
+}
 /// How long the jolt of a bump lasts, in seconds.
 const JOLT: f32 = 0.5;
 /// Metres a second walking backwards.
@@ -87,6 +162,12 @@ pub struct Player {
     /// Where the limbs are in their swing, and how wide it is (0..1).
     stride: f32,
     swing: f32,
+    /// On foot, on its bicycle or in its car.
+    pub ride: Ride,
+    /// Metres gone on a ride: how far its wheels have turned.
+    pub travelled: f32,
+    /// How high the hips are above the soles (set when it is dressed).
+    pub hip: f32,
 }
 
 impl Default for Player {
@@ -105,6 +186,9 @@ impl Default for Player {
             blocked: false,
             stride: 0.0,
             swing: 0.0,
+            ride: Ride::Walk,
+            travelled: 0.0,
+            hip: 0.3,
         }
     }
 }
@@ -148,7 +232,7 @@ impl Player {
         movers: &Movers,
     ) -> (Vec2, Option<SolidKind>) {
         let turn = self.heading - self.facing;
-        let most = TURN_RATE * dt;
+        let most = self.ride.turn_rate() * dt;
         self.facing += turn.clamp(-most, most);
 
         let mut at = at;
@@ -170,21 +254,30 @@ impl Player {
         let speed = if self.backing {
             -BACK_SPEED
         } else {
-            self.pace.speed()
+            self.ride.speed(self.pace)
         };
         let step = self.forward() * speed * dt;
+        let (probes, radius) = self.ride.probes();
+        let (ahead, right) = (
+            self.forward(),
+            Vec2::new(-self.forward().y, self.forward().x),
+        );
         let hit = |p: Vec2| {
-            solids
-                .what(p, RADIUS)
-                .map(|solid| (solid.kind, solid.model))
-                .or_else(|| {
-                    movers
-                        .what(p, RADIUS)
-                        .map(|mover| (mover.kind, mover.model))
-                })
+            probes.iter().find_map(|probe| {
+                let q = p + right * probe.x + ahead * probe.y;
+                solids
+                    .what(q, radius)
+                    .map(|solid| (solid.kind, solid.model))
+                    .or_else(|| {
+                        movers
+                            .what(q, radius)
+                            .map(|mover| (mover.kind, mover.model))
+                    })
+            })
         };
         let Some((into, model)) = hit(at + step) else {
             self.blocked = false;
+            self.travelled += step.length();
             return (at + step, None);
         };
         // Along the wall, if it is only grazed.
@@ -270,13 +363,15 @@ fn dress(
     look: Res<PlayerLook>,
     library: Res<VoxLibrary>,
     mut meshes: ResMut<Assets<Mesh>>,
-    players: Query<Entity, With<Player>>,
+    mut players: Query<(Entity, &mut Player)>,
     old: Query<Entity, With<FigurePart>>,
 ) {
     if !look.is_changed() {
         return;
     }
-    let Ok(player) = players.single() else { return };
+    let Ok((player, mut state)) = players.single_mut() else {
+        return;
+    };
     for part in &old {
         commands.entity(part).despawn();
     }
@@ -286,6 +381,7 @@ fn dress(
     let size = |model: &crate::vox::VoxModel| model.size.as_vec3() * voxel;
     let (leg, torso, arm) = (size(&parts.leg), size(&parts.torso), size(&parts.arm));
     let hip = leg.y - 0.02;
+    state.hip = hip;
     let shoulder = hip + torso.y - 0.1;
     let chest = torso.y - 0.06;
     // The body is two voxels narrower than its model (room for a skirt).
@@ -396,7 +492,10 @@ fn walk(
             (Some(_), Some(seen)) => seen,
             (Some(_), None) => {
                 // Which way the camera looks, as a facing.
-                let look = cameras.single().map(|c| c.forward().as_vec3()).unwrap_or(Vec3::NEG_Z);
+                let look = cameras
+                    .single()
+                    .map(|c| c.forward().as_vec3())
+                    .unwrap_or(Vec3::NEG_Z);
                 let seen = if look.x.abs() + look.z.abs() > 1e-3 {
                     (-look.x).atan2(-look.z)
                 } else {
@@ -444,8 +543,14 @@ fn walk(
         });
     }
     crate::bridge::publish_state(format!(
-        r#"{{"x":{:.3},"z":{:.3},"facing":{:.3},"walking":{},"pace":"{:?}","jolt":{:.2}}}"#,
-        at.x, at.y, player.facing, player.walking, player.pace, player.jolt
+        r#"{{"x":{:.3},"z":{:.3},"facing":{:.3},"walking":{},"pace":"{:?}","jolt":{:.2},"ride":"{}"}}"#,
+        at.x,
+        at.y,
+        player.facing,
+        player.walking,
+        player.pace,
+        player.jolt,
+        player.ride.name()
     ));
 }
 
@@ -474,6 +579,37 @@ fn animate(
 
     root.translation.y =
         (player.stride * 2.0).sin().abs() * 0.05 * player.swing + jolt * (jolt * PI).sin() * 0.25;
+    if player.ride != Ride::Walk {
+        // Sat on the saddle, or in the driver's seat: the figure is lifted
+        // or lowered there (the ride itself is put back on the ground by
+        // `ride.rs`), arms out to the handlebars or the wheel.
+        let seat = if player.ride == Ride::Bike {
+            0.64
+        } else {
+            0.34
+        };
+        root.translation.y = seat - player.hip;
+        let pedal = player.travelled * 1.6 * std::f32::consts::TAU / 4.0;
+        for (limb, mut transform) in &mut limbs {
+            let angle = match (player.ride, limb.reach > 0.9) {
+                (_, true) => -1.25,
+                (Ride::Bike, false) => -0.95 + (pedal + limb.side * 1.6).sin() * 0.45,
+                _ => -1.5,
+            };
+            transform.rotation = Quat::from_rotation_x(angle);
+        }
+        if let Ok(mut body) = bodies.single_mut() {
+            body.rotation = Quat::from_rotation_x(if player.ride == Ride::Bike {
+                -0.3
+            } else {
+                -0.05
+            });
+        }
+        if let Ok(mut head) = heads.single_mut() {
+            head.rotation = Quat::IDENTITY;
+        }
+        return;
+    }
     for (limb, mut transform) in &mut limbs {
         // Thrown up in surprise when it bumps.
         let surprise = if limb.reach > 0.9 { -jolt * 2.2 } else { 0.0 };
@@ -624,6 +760,7 @@ mod tests {
                 model: "person",
             }],
             vehicles: Vec::new(),
+            crowd: Vec::new(),
         };
         let (at, bumped) = walk_held(
             &mut player,

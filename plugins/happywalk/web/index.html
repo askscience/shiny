@@ -8,6 +8,7 @@
        links from what the shell says). -->
   <link id="theme-tokens" rel="stylesheet" href="/themes/dusk/tokens.css">
   <link rel="stylesheet" href="/ui/ui.css">
+  <link rel="stylesheet" href="/ui/flow.css">
   <link id="theme-components" rel="stylesheet" href="/themes/dusk/components.css">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #cce5f5; }
@@ -103,6 +104,16 @@
     .joystick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 3px 10px rgba(40, 50, 80, 0.25); pointer-events: none; }
     @media (max-width: 640px) { .notebook { width: calc(100vw - 24px); max-height: 45vh; } }
     #wardrobe-open[hidden] { display: none; }
+    /* The map, top left, and how the character gets about under it. */
+    .minimap { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .minimap[hidden] { display: none; }
+    .minimap-map { display: block; border-radius: 50%; cursor: pointer; box-shadow: 0 6px 22px rgba(40, 50, 80, 0.22); }
+    .minimap-ride { background: color-mix(in srgb, var(--bg-elevated, #fff) 90%, transparent); border-radius: 999px; box-shadow: 0 4px 16px rgba(40, 50, 80, 0.16); }
+    .minimap-ride > button.has-icon > span:not(.ui-icon) { display: none; }
+    .minimap-ride > button.has-icon { min-width: 36px; padding: 6px 8px; }
+    /* On a phone the notebook takes the top: the map goes under it, left. */
+    @media (max-width: 640px) { .minimap { top: auto; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 132px); } }
+    body.is-chatting .minimap { display: none; }
     @media (max-width: 640px) {
       .wardrobe { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 56vh; border-radius: 20px 20px 0 0; }
     }

@@ -34,10 +34,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: plugins/happywalk/game
-      - name: The voxel models are what the script writes
-        run: |
-          python3 plugins/happywalk/tools/make_assets.py > /dev/null
-          git diff --exit-code -- plugins/happywalk/game/assets/vox
       - name: Game tests
         working-directory: plugins/happywalk/game
         run: cargo test --locked

@@ -27,7 +27,7 @@ pub struct Hooted {
 }
 
 /// The cars on the streets, the small ones most often.
-const CARS_MODELS: [&str; 10] = [
+const CARS_MODELS: [&str; 14] = [
     "car_small_red",
     "car_small_blue",
     "car_small_cream",
@@ -35,16 +35,49 @@ const CARS_MODELS: [&str; 10] = [
     "car_small_red",
     "car_small_blue",
     "car_taxi",
+    "car_taxi",
     "car_van_cream",
     "car_van_sky",
     "car_icecream",
+    "car_police",
+    "car_limo",
+    "car_sport",
 ];
+
+/// The shape of a car of a model: half its length, where its two axles
+/// are along it, and where the driver sits along it (from its middle,
+/// `-z` the front).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CarShape {
+    pub half_long: f32,
+    pub axles: [f32; 2],
+    pub driver: f32,
+}
+
+pub fn car_shape(model: &str) -> CarShape {
+    match model {
+        // A stretched limousine, 5.2 m long.
+        "car_limo" => CarShape {
+            half_long: 2.6,
+            axles: [-1.775, 1.775],
+            driver: -0.75,
+        },
+        _ => CarShape {
+            half_long: 1.8,
+            axles: [-1.075, 1.075],
+            driver: 0.05,
+        },
+    }
+}
 
 /// What a vehicle says when it has to stop for the character.
 pub fn horn(model: &str) -> &'static str {
     match model {
         m if m.starts_with("bike") => "DRIN DRIN!",
         "car_icecream" => "♪ DIN DON DAN ♪",
+        "car_police" => "UIIII-UOOO!",
+        "car_limo" => "HONK HONK... prego!",
+        "car_sport" => "VROOM!",
         "car_taxi" => "PEEP PEEP!",
         m if m.starts_with("car_van") => "HOOONK!",
         _ => "BEEP!",
@@ -55,20 +88,12 @@ pub fn horn(model: &str) -> &'static str {
 #[derive(Component)]
 struct Wheel;
 
-/// Car wheels: where the axles are (left and right, front and back), and
-/// how big a wheel is.
-const AXLES: [Vec3; 4] = [
-    Vec3::new(-0.775, WHEEL_RADIUS, -1.075),
-    Vec3::new(0.775, WHEEL_RADIUS, -1.075),
-    Vec3::new(-0.775, WHEEL_RADIUS, 1.075),
-    Vec3::new(0.775, WHEEL_RADIUS, 1.075),
-];
+/// How far the wheels are from the middle of a car, each side.
+const TRACK: f32 = 0.775;
 const WHEEL_RADIUS: f32 = 0.325;
-/// Where the driver sits: on the left, the side away from the kerb.
-const DRIVER: Vec3 = Vec3::new(-0.42, 0.36, 0.05);
-/// A driver is drawn a little smaller than people in the street, to fit
-/// under the roof.
-const DRIVER_VOXEL: f32 = 0.034;
+/// Where the driver sits: on the left, the side away from the kerb, low
+/// enough for a head of the street's own size to fit under the roof.
+const DRIVER: Vec3 = Vec3::new(-0.42, 0.30, 0.0);
 
 /// How many vehicles are kept around the player.
 const CARS: usize = 4;
@@ -79,10 +104,6 @@ const ARRIVE: f32 = 58.0;
 const GONE: f32 = 66.0;
 /// How far from the middle of the street a lane's middle is.
 const LANE: f32 = 1.5;
-/// Cars are drawn at 5 cm a voxel.
-const CAR_VOXEL: f32 = 0.05;
-/// A bicycle is drawn finer than a car.
-const BIKE_VOXEL: f32 = 0.05;
 /// Where a cyclist sits, from the middle of the bicycle's base.
 const SADDLE: Vec3 = Vec3::new(0.0, 0.65, 0.175);
 /// The crank's axle (the bottom bracket), and how long a crank is.
@@ -172,7 +193,7 @@ impl Vehicle {
     pub fn half(&self) -> (f32, f32) {
         match self.kind {
             SolidKind::Bike => (0.3, 0.9),
-            _ => (0.9, 1.8),
+            _ => (0.9, car_shape(self.model).half_long),
         }
     }
 
@@ -369,26 +390,32 @@ fn arrivals(
                 Visibility::default(),
             ))
             .with_children(|car| {
-                car.spawn(library.place(model, Vec3::ZERO, CAR_VOXEL, 0));
-                for axle in AXLES {
-                    car.spawn((
-                        Wheel,
-                        Transform::from_translation(axle),
-                        Visibility::default(),
-                    ))
-                    .with_children(|wheel| {
-                        wheel.spawn(library.place(
-                            "car_wheel",
-                            Vec3::new(0.0, -WHEEL_RADIUS, 0.0),
-                            CAR_VOXEL,
-                            0,
-                        ));
-                    });
+                let shape = car_shape(model);
+                let mut body = car.spawn(library.place(model, Vec3::ZERO, 0));
+                if let Some(lights) = library.glow_child(model) {
+                    body.with_child(lights);
+                }
+                for z in shape.axles {
+                    for x in [-TRACK, TRACK] {
+                        car.spawn((
+                            Wheel,
+                            Transform::from_xyz(x, WHEEL_RADIUS, z),
+                            Visibility::default(),
+                        ))
+                        .with_children(|wheel| {
+                            wheel.spawn(library.place(
+                                "car_wheel",
+                                Vec3::new(0.0, -WHEEL_RADIUS, 0.0),
+                                0,
+                            ));
+                        });
+                    }
                 }
                 car.spawn((
                     Mesh3d(driver),
                     MeshMaterial3d(library.material.clone()),
-                    Transform::from_translation(DRIVER).with_scale(Vec3::splat(DRIVER_VOXEL)),
+                    Transform::from_translation(DRIVER + Vec3::new(0.0, 0.0, shape.driver))
+                        .with_scale(Vec3::splat(crate::vox::VOXEL)),
                 ));
             });
         return;
@@ -416,7 +443,7 @@ fn arrivals(
             Visibility::default(),
         ))
         .with_children(|bike| {
-            bike.spawn(library.place(model, Vec3::ZERO, BIKE_VOXEL, 0));
+            bike.spawn(library.place(model, Vec3::ZERO, 0));
             // Leaning well over the handlebars, sat on the saddle.
             let lean = Quat::from_rotation_x(-LEAN);
             let seat_at = Vec3::new(0.0, SADDLE.y, SADDLE.z + 2.0 * voxel);
@@ -444,7 +471,7 @@ fn arrivals(
                 bike.spawn((Pedalling::Shin(side), piece(shin.clone(), SADDLE)));
                 bike.spawn((
                     Pedalling::Crank(side),
-                    library.place("bike_crank", BRACKET, BIKE_VOXEL, 0),
+                    library.place("bike_crank", BRACKET, 0),
                 ));
             }
         });
@@ -453,7 +480,7 @@ fn arrivals(
 /// Everything drives on, braking for what is ahead and giving way.
 fn drive(
     time: Res<Time>,
-    players: Query<&Transform, (With<Player>, Without<Vehicle>)>,
+    players: Query<(&Transform, &Player), Without<Vehicle>>,
     mut vehicles: Query<(&mut Vehicle, &mut Transform)>,
     mut movers: ResMut<Movers>,
     mut hooted: MessageWriter<Hooted>,
@@ -462,8 +489,13 @@ fn drive(
     let dt = time.delta_secs().min(0.05);
     let player = players
         .single()
-        .map(|t| Vec2::new(t.translation.x, t.translation.z))
+        .map(|(t, _)| Vec2::new(t.translation.x, t.translation.z))
         .ok();
+    // How far the character reaches: further in its car.
+    let reach = players
+        .single()
+        .map(|(_, p)| p.ride.reach())
+        .unwrap_or(RADIUS);
     let before: Vec<Vehicle> = vehicles.iter().map(|(vehicle, _)| *vehicle).collect();
     movers.vehicles.clear();
     for (index, (mut vehicle, mut transform)) in vehicles.iter_mut().enumerate() {
@@ -489,8 +521,12 @@ fn drive(
                 }
             }
         }
+        // A march, a stall: stopped for too.
+        for thing in &movers.crowd {
+            nearer(vehicle.gap_to(thing.at, thing.half));
+        }
         // The character: always stopped for, with room to spare.
-        let for_player = player.and_then(|at| vehicle.gap_to(at, Vec2::splat(RADIUS + 0.5)));
+        let for_player = player.and_then(|at| vehicle.gap_to(at, Vec2::splat(reach + 0.5)));
         nearer(for_player);
         vehicle.quiet += dt;
         if for_player.is_some_and(|g| g < 3.5) && vehicle.speed > 0.6 && vehicle.quiet > 6.0 {
@@ -733,7 +769,15 @@ mod tests {
                 .get(model)
                 .unwrap_or_else(|| panic!("no model {model}"));
             // As big as the box the traffic gives a car.
-            assert_eq!((size.x, size.z), (36, 72), "{model}");
+            let long = size.z as f32 * crate::vox::VOXEL;
+            assert!(
+                (long / 2.0 - car_shape(model).half_long).abs() < 0.05,
+                "{model}: {long}"
+            );
+            assert!(
+                (size.x as f32 * crate::vox::VOXEL - 1.8).abs() < 0.05,
+                "{model}"
+            );
             assert!(!horn(model).is_empty());
         }
         assert_eq!(horn("car_icecream"), "♪ DIN DON DAN ♪");

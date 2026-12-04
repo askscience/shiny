@@ -50,6 +50,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/arranger.svg) | `ui/arranger` | `— in-house` |
 | ![](ui/arrow-left.svg) | `ui/arrow-left` | `— in-house` |
 | ![](ui/arrow-up.svg) | `ui/arrow-up` | `— in-house` |
+| ![](ui/bike.svg) | `ui/bike` | `— in-house` |
 | ![](ui/blur.svg) | `ui/blur` | `— in-house` |
 | ![](ui/bold.svg) | `ui/bold` | `— in-house` |
 | ![](ui/brain.svg) | `ui/brain` | `— in-house` |
@@ -61,6 +62,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/calc.svg) | `ui/calc` | `— in-house` |
 | ![](ui/calculator.svg) | `ui/calculator` | `— in-house` |
 | ![](ui/calendar.svg) | `ui/calendar` | `— in-house` |
+| ![](ui/car.svg) | `ui/car` | `— in-house` |
 | ![](ui/channels.svg) | `ui/channels` | `— in-house` |
 | ![](ui/check.svg) | `ui/check` | `— in-house` |
 | ![](ui/chevron-down.svg) | `ui/chevron-down` | `— in-house` |
@@ -194,6 +196,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/user.svg) | `ui/user` | `— in-house` |
 | ![](ui/video.svg) | `ui/video` | `mimetypes/symbolic/video-x-generic-symbolic.svg` |
 | ![](ui/volume.svg) | `ui/volume` | `— in-house` |
+| ![](ui/walk.svg) | `ui/walk` | `— in-house` |
 | ![](ui/warning.svg) | `ui/warning` | `— in-house` |
 | ![](ui/webcam.svg) | `ui/webcam` | `— in-house` |
 | ![](ui/window.svg) | `ui/window` | `— in-house` |

@@ -21,6 +21,13 @@ pub struct Route {
     points: VecDeque<Vec2>,
 }
 
+impl Route {
+    /// The points still to walk through, the last being where it goes.
+    pub fn points(&self) -> impl Iterator<Item = &Vec2> {
+        self.points.iter()
+    }
+}
+
 /// How many chunks around the character a place is looked for in.
 pub const REACH: i32 = 8;
 /// A point of the route is reached within this many metres.

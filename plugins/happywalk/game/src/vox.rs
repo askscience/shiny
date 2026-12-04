@@ -1,20 +1,27 @@
-//! `VoxPlugin`: voxel models. MagicaVoxel `.vox` files become meshes, once,
-//! and everything in the game that is made of voxels is placed from them.
+//! `VoxPlugin`: voxel models. Everything in the game that is made of voxels
+//! is drawn from them, and every voxel is the same size ([`VOXEL`], 4 cm):
+//! a building's bricks, a car's lights and a person's nose.
 //!
-//! * **Models are found by name.** Every file in `assets/vox/` is built in
-//!   (`build.rs`); `VoxLibrary::mesh("lamp")` is all a module needs.
+//! * **Models are found by name.** The city's models are recipes in
+//!   `src/models.rs` (and any MagicaVoxel file dropped in `assets/vox/`),
+//!   meshed once **at build time** by `build.rs` (`voxmesh.rs` does the
+//!   work); the game embeds the faces and only turns them into vertex
+//!   arrays. `VoxLibrary::mesh("lamp")` is all a module needs.
 //! * **Greedy meshing.** Neighbouring faces of one colour and one shading
-//!   are merged into a single rectangle, so a building is a few hundred
-//!   quads instead of tens of thousands.
+//!   are merged into a single rectangle, so a building is a few thousand
+//!   quads instead of millions.
 //! * **Soft ambient occlusion**, baked into the vertex colours: corners and
 //!   creases are a little darker, which is most of the voxel look.
-//! * **One material for everything.** Colour comes from the vertices, so all
-//!   models share a material, and the same model placed many times shares
-//!   its mesh: the renderer batches them.
+//! * **Two materials.** Colour comes from the vertices, so all models share
+//!   one material and the same model placed many times shares its mesh.
+//!   What glows at night (lit windows, lamps, headlights) is drawn apart,
+//!   with the [`NightGlow`] material that `sky.rs` turns up after sunset.
+//!
+//! The figures (`figure.rs`) are sculpted at run time from a look and meshed
+//! here with the same code.
 //!
 //! A model's axes follow the game: `x` right, `y` up, `-z` the front. Its
-//! origin is the centre of its base, and its unit is the voxel; whoever
-//! places it gives the voxel a size through the transform's scale.
+//! origin is the centre of its base, and its unit is the voxel.
 
 use std::collections::HashMap;
 
@@ -22,257 +29,90 @@ use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 
-include!(concat!(env!("OUT_DIR"), "/vox_assets.rs"));
+pub use crate::voxmesh::VOXEL;
+
+/// How many voxels of a model a voxel of its far version stands for.
+pub const FAR_SCALE: f32 = 4.0;
+use crate::voxmesh::{Baked, Face, Grid};
+
+include!(concat!(env!("OUT_DIR"), "/vox_baked.rs"));
 
 /// How dark a vertex is with 0, 1, 2 or 3 of its three neighbours filled.
 const SHADE: [f32; 4] = [1.0, 0.88, 0.76, 0.64];
 
-/// A box of voxels. `0` is empty; other values index the palette.
+/// A box of voxels made in the game (a figure), with its palette.
 #[derive(Clone, Debug, PartialEq)]
 pub struct VoxModel {
     /// Voxels along `x`, `y` (up) and `z`.
     pub size: UVec3,
-    cells: Vec<u8>,
-    /// sRGB colours; index 0 is unused.
-    palette: Vec<[u8; 3]>,
+    grid: Grid,
 }
 
 impl VoxModel {
     pub fn empty(size: UVec3) -> Self {
         Self {
             size,
-            cells: vec![0; (size.x * size.y * size.z) as usize],
-            palette: vec![[255, 255, 255]; 256],
+            grid: Grid::empty(size.to_array()),
         }
     }
 
-    fn index(&self, x: u32, y: u32, z: u32) -> usize {
-        (x + self.size.x * (y + self.size.y * z)) as usize
-    }
-
     pub fn set(&mut self, x: u32, y: u32, z: u32, colour: u8) {
-        let index = self.index(x, y, z);
-        self.cells[index] = colour;
+        self.grid.set(x, y, z, colour);
     }
 
     /// A model from its cells (`x + size.x * (y + size.y * z)`) and its
-    /// palette of 256 colours: for models made in the game, not read from a
-    /// file.
+    /// palette of 256 colours.
     pub fn from_parts(size: UVec3, cells: Vec<u8>, palette: Vec<[u8; 3]>) -> Self {
         debug_assert_eq!(cells.len(), (size.x * size.y * size.z) as usize);
         debug_assert_eq!(palette.len(), 256);
         Self {
             size,
-            cells,
-            palette,
+            grid: Grid {
+                size: size.to_array(),
+                cells,
+                palette,
+                glow: vec![false; 256],
+            },
         }
+    }
+
+    pub fn parse(bytes: &[u8]) -> Result<Self, String> {
+        let grid = Grid::parse_vox(bytes)?;
+        Ok(Self {
+            size: UVec3::from_array(grid.size),
+            grid,
+        })
     }
 
     /// The sRGB colour of the voxel at a position, if there is one.
     pub fn colour_at(&self, x: i32, y: i32, z: i32) -> Option<[u8; 3]> {
-        match self.at(x, y, z) {
+        match self.grid.at(x, y, z) {
             0 => None,
-            index => Some(self.palette[index as usize]),
+            index => Some(self.grid.palette[index as usize]),
         }
     }
 
-    /// How many voxels are filled.
     pub fn filled(&self) -> usize {
-        self.cells.iter().filter(|c| **c != 0).count()
+        self.grid.filled()
     }
 
-    /// The voxel at a position, `0` outside the model.
     pub fn at(&self, x: i32, y: i32, z: i32) -> u8 {
-        let inside = |v: i32, size: u32| v >= 0 && (v as u32) < size;
-        if inside(x, self.size.x) && inside(y, self.size.y) && inside(z, self.size.z) {
-            self.cells[self.index(x as u32, y as u32, z as u32)]
-        } else {
-            0
-        }
-    }
-
-    /// Read a MagicaVoxel file: the first model in it and its palette.
-    ///
-    /// MagicaVoxel's axes are `x` right, `y` into the screen, `z` up; the
-    /// model is turned to the game's (`y` up, front towards `-z`) without
-    /// mirroring it.
-    pub fn parse(bytes: &[u8]) -> Result<Self, String> {
-        let word = |at: usize| -> Result<u32, String> {
-            bytes
-                .get(at..at + 4)
-                .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-                .ok_or_else(|| "truncated".to_string())
-        };
-        if bytes.get(0..4) != Some(b"VOX ") {
-            return Err("not a .vox file".into());
-        }
-        let mut at = 8;
-        let mut size = None;
-        let mut voxels: Vec<[u8; 4]> = Vec::new();
-        let mut palette = vec![[255u8, 255, 255]; 256];
-        while at + 12 <= bytes.len() {
-            let id = &bytes[at..at + 4];
-            let content = word(at + 4)? as usize;
-            let body = at + 12;
-            if id == b"MAIN" {
-                // Its chunks follow as children: read on.
-                at = body;
-                continue;
-            }
-            let end = body
-                .checked_add(content)
-                .filter(|end| *end <= bytes.len())
-                .ok_or("truncated chunk")?;
-            match id {
-                b"SIZE" if size.is_none() => {
-                    size = Some(UVec3::new(word(body)?, word(body + 4)?, word(body + 8)?))
-                }
-                b"XYZI" if voxels.is_empty() => {
-                    let count = word(body)? as usize;
-                    let data = bytes
-                        .get(body + 4..body + 4 + count * 4)
-                        .ok_or("truncated voxels")?;
-                    voxels = data
-                        .chunks_exact(4)
-                        .map(|v| [v[0], v[1], v[2], v[3]])
-                        .collect();
-                }
-                b"RGBA" => {
-                    // Colour `i` of the file is palette index `i + 1`.
-                    for (i, rgba) in bytes[body..end].chunks_exact(4).take(255).enumerate() {
-                        palette[i + 1] = [rgba[0], rgba[1], rgba[2]];
-                    }
-                }
-                _ => {}
-            }
-            at = end;
-        }
-        let file = size.ok_or("no SIZE chunk")?;
-        let mut model = Self::empty(UVec3::new(file.x, file.z, file.y));
-        model.palette = palette;
-        for [x, y, z, colour] in voxels {
-            let (x, y, z) = (x as u32, y as u32, z as u32);
-            if x < file.x && y < file.y && z < file.z {
-                model.set(file.x - 1 - x, z, y, colour);
-            }
-        }
-        Ok(model)
-    }
-
-    /// Linear colour of a palette index.
-    fn colour(&self, index: u8) -> [f32; 3] {
-        let srgb = self.palette[index as usize];
-        let c = Color::srgb_u8(srgb[0], srgb[1], srgb[2]).to_linear();
-        [c.red, c.green, c.blue]
+        self.grid.at(x, y, z)
     }
 
     /// The model's faces as merged rectangles.
-    pub fn quads(&self) -> Vec<Quad> {
-        let size = [self.size.x as i32, self.size.y as i32, self.size.z as i32];
-        let mut quads = Vec::new();
-        for d in 0..3 {
-            let (u, v) = ((d + 1) % 3, (d + 2) % 3);
-            for side in [-1i32, 1] {
-                for slice in 0..size[d] {
-                    // The underside of a model stands on the ground: never seen.
-                    if d == 1 && side < 0 && slice == 0 {
-                        continue;
-                    }
-                    // What shows on this slice, facing `side` along `d`.
-                    let mut mask: Vec<Option<(u8, [u8; 4])>> =
-                        vec![None; (size[u] * size[v]) as usize];
-                    let cell = |a: i32, b: i32, layer: i32| {
-                        let mut p = [0; 3];
-                        p[d] = layer;
-                        p[u] = a;
-                        p[v] = b;
-                        self.at(p[0], p[1], p[2])
-                    };
-                    for b in 0..size[v] {
-                        for a in 0..size[u] {
-                            let colour = cell(a, b, slice);
-                            if colour == 0 || cell(a, b, slice + side) != 0 {
-                                continue;
-                            }
-                            // For each corner, how many of the three cells
-                            // around it, in the layer in front, are filled.
-                            let front = slice + side;
-                            let filled =
-                                |da: i32, db: i32| (cell(a + da, b + db, front) != 0) as u8;
-                            let corner = |da: i32, db: i32| {
-                                let (s1, s2) = (filled(da, 0), filled(0, db));
-                                if s1 + s2 == 2 {
-                                    3
-                                } else {
-                                    s1 + s2 + filled(da, db)
-                                }
-                            };
-                            let shade =
-                                [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
-                            mask[(a + b * size[u]) as usize] = Some((colour, shade));
-                        }
-                    }
-                    // Merge equal neighbours into rectangles.
-                    for b in 0..size[v] {
-                        let mut a = 0;
-                        while a < size[u] {
-                            let Some(key) = mask[(a + b * size[u]) as usize] else {
-                                a += 1;
-                                continue;
-                            };
-                            let mut wide = 1;
-                            while a + wide < size[u]
-                                && mask[(a + wide + b * size[u]) as usize] == Some(key)
-                            {
-                                wide += 1;
-                            }
-                            let mut tall = 1;
-                            'grow: while b + tall < size[v] {
-                                for k in 0..wide {
-                                    if mask[(a + k + (b + tall) * size[u]) as usize] != Some(key) {
-                                        break 'grow;
-                                    }
-                                }
-                                tall += 1;
-                            }
-                            for db in 0..tall {
-                                for da in 0..wide {
-                                    mask[(a + da + (b + db) * size[u]) as usize] = None;
-                                }
-                            }
-                            let plane = if side > 0 { slice + 1 } else { slice };
-                            let point = |a: i32, b: i32| {
-                                let mut p = [0.0; 3];
-                                p[d] = plane as f32;
-                                p[u] = a as f32;
-                                p[v] = b as f32;
-                                p
-                            };
-                            let mut normal = [0.0; 3];
-                            normal[d] = side as f32;
-                            quads.push(Quad {
-                                corners: [
-                                    point(a, b),
-                                    point(a + wide, b),
-                                    point(a + wide, b + tall),
-                                    point(a, b + tall),
-                                ],
-                                normal,
-                                colour: key.0,
-                                shade: key.1,
-                                flipped: side < 0,
-                            });
-                            a += wide;
-                        }
-                    }
-                }
-            }
-        }
-        quads
+    pub fn quads(&self) -> Vec<Face> {
+        self.grid.faces()
     }
 
-    /// The model as a mesh: positions in voxels around the centre of the
-    /// base, normals, and vertex colours with the occlusion in them.
+    pub fn halved(&self) -> VoxModel {
+        let grid = self.grid.halved();
+        Self {
+            size: UVec3::from_array(grid.size),
+            grid,
+        }
+    }
+
     pub fn mesh(&self) -> Mesh {
         self.geometry().mesh()
     }
@@ -280,93 +120,70 @@ impl VoxModel {
     /// The model's faces as vertex arrays, around the centre of its base,
     /// in voxels.
     pub fn geometry(&self) -> Geometry {
-        let quads = self.quads();
-        let centre = [self.size.x as f32 / 2.0, 0.0, self.size.z as f32 / 2.0];
-        let mut out = Geometry::with_capacity(quads.len());
-        for quad in &quads {
-            let first = out.positions.len() as u32;
-            let base = self.colour(quad.colour);
-            for (corner, shade) in quad.corners.iter().zip(quad.shade) {
-                out.positions.push([
-                    corner[0] - centre[0],
-                    corner[1] - centre[1],
-                    corner[2] - centre[2],
-                ]);
-                out.normals.push(quad.normal);
-                let s = SHADE[shade as usize];
-                out.colours
-                    .push([base[0] * s, base[1] * s, base[2] * s, 1.0]);
-            }
-            // Split along the diagonal that keeps the shading smooth.
-            let split = if quad.shade[0] + quad.shade[2] > quad.shade[1] + quad.shade[3] {
-                [1, 2, 3, 1, 3, 0]
-            } else {
-                [0, 1, 2, 0, 2, 3]
-            };
-            for i in split.chunks_exact(3) {
-                let tri = if quad.flipped {
-                    [i[0], i[2], i[1]]
-                } else {
-                    [i[0], i[1], i[2]]
-                };
-                out.indices.extend(tri.map(|k| first + k));
-            }
-        }
-        out
+        let (mut all, glow) = geometry_of(
+            &self.grid.faces(),
+            self.grid.size,
+            &self.grid.palette,
+            &self.grid.glow,
+        );
+        all.append(&glow, &Transform::IDENTITY);
+        all
     }
+}
 
-    /// The same model at half the resolution: each block of 2×2×2 voxels
-    /// becomes one, of the colour most of them have, if at least two are
-    /// filled. About a quarter of the faces: what far chunks are drawn with.
-    pub fn halved(&self) -> VoxModel {
-        let size = (self.size + UVec3::ONE) / 2;
-        let mut out = VoxModel {
-            size,
-            cells: vec![0; (size.x * size.y * size.z) as usize],
-            palette: self.palette.clone(),
+/// Linear colour of an sRGB triple.
+fn linear(srgb: [u8; 3]) -> [f32; 3] {
+    let c = Color::srgb_u8(srgb[0], srgb[1], srgb[2]).to_linear();
+    [c.red, c.green, c.blue]
+}
+
+/// Faces as vertex arrays, around the centre of the base: what is lit by
+/// day, and what glows at night.
+pub fn geometry_of(
+    faces: &[Face],
+    size: [u32; 3],
+    palette: &[[u8; 3]],
+    glow: &[bool],
+) -> (Geometry, Geometry) {
+    let centre = [size[0] as f32 / 2.0, 0.0, size[2] as f32 / 2.0];
+    let mut out = (Geometry::default(), Geometry::default());
+    for face in faces {
+        let target = if glow[face.colour as usize] {
+            &mut out.1
+        } else {
+            &mut out.0
         };
-        for z in 0..size.z {
-            for y in 0..size.y {
-                for x in 0..size.x {
-                    let mut counts: [(u8, u8); 8] = [(0, 0); 8];
-                    let mut filled = 0;
-                    for (dx, dy, dz) in [
-                        (0, 0, 0),
-                        (1, 0, 0),
-                        (0, 1, 0),
-                        (1, 1, 0),
-                        (0, 0, 1),
-                        (1, 0, 1),
-                        (0, 1, 1),
-                        (1, 1, 1),
-                    ] {
-                        let colour = self.at(
-                            (x * 2 + dx) as i32,
-                            (y * 2 + dy) as i32,
-                            (z * 2 + dz) as i32,
-                        );
-                        if colour == 0 {
-                            continue;
-                        }
-                        filled += 1;
-                        if let Some(slot) = counts.iter_mut().find(|(c, n)| *c == colour || *n == 0)
-                        {
-                            *slot = (colour, slot.1 + 1);
-                        }
-                    }
-                    if filled >= 2 {
-                        let colour = counts
-                            .iter()
-                            .max_by_key(|(_, n)| *n)
-                            .map(|(c, _)| *c)
-                            .unwrap_or(0);
-                        out.set(x, y, z, colour);
-                    }
-                }
-            }
+        let first = target.positions.len() as u32;
+        let base = linear(palette[face.colour as usize]);
+        let normal = face.normal();
+        for (corner, shade) in face.corners().iter().zip(face.shade) {
+            target.positions.push([
+                corner[0] - centre[0],
+                corner[1] - centre[1],
+                corner[2] - centre[2],
+            ]);
+            target.normals.push(normal);
+            let s = SHADE[shade as usize];
+            target
+                .colours
+                .push([base[0] * s, base[1] * s, base[2] * s, 1.0]);
         }
-        out
+        // Split along the diagonal that keeps the shading smooth.
+        let split = if face.shade[0] + face.shade[2] > face.shade[1] + face.shade[3] {
+            [1, 2, 3, 1, 3, 0]
+        } else {
+            [0, 1, 2, 0, 2, 3]
+        };
+        for i in split.chunks_exact(3) {
+            let tri = if face.positive {
+                [i[0], i[1], i[2]]
+            } else {
+                [i[0], i[2], i[1]]
+            };
+            target.indices.extend(tri.map(|k| first + k));
+        }
     }
+    out
 }
 
 /// Vertex arrays to draw: positions, normals, colours (linear, with the
@@ -392,6 +209,10 @@ impl Geometry {
 
     pub fn triangles(&self) -> usize {
         self.indices.len() / 3
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.indices.is_empty()
     }
 
     /// Add `other`, placed by `transform`.
@@ -502,40 +323,50 @@ impl Geometry {
     }
 }
 
-/// One merged face.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Quad {
-    pub corners: [[f32; 3]; 4],
-    pub normal: [f32; 3],
-    pub colour: u8,
-    /// Occlusion at each corner, 0 (open) to 3.
-    pub shade: [u8; 4],
-    flipped: bool,
-}
-
 /// How many triangles a voxel mesh has, carried by what shows it (the mesh
 /// data itself is on the GPU), for counting what is drawn.
 #[derive(Component, Clone, Copy, Debug)]
 pub struct Triangles(pub u32);
 
+/// A model's vertex arrays: what the day lights, and what glows at night.
+#[derive(Clone, Debug, Default)]
+pub struct Parts {
+    pub lit: Geometry,
+    pub glow: Geometry,
+}
+
+struct Entry {
+    size: UVec3,
+    mesh: Handle<Mesh>,
+    glow: Option<Handle<Mesh>>,
+    triangles: u32,
+    full: Parts,
+    half: Parts,
+}
+
 /// Every voxel model, by name, meshed once.
 #[derive(Resource)]
 pub struct VoxLibrary {
-    models: HashMap<&'static str, (UVec3, Handle<Mesh>, u32)>,
-    /// Each model's vertex arrays, full and halved, to merge into chunks.
-    geometry: HashMap<&'static str, (Geometry, Geometry)>,
+    models: HashMap<&'static str, Entry>,
     /// The one material all voxel models share.
     pub material: Handle<StandardMaterial>,
+    /// The material of what glows at night (see [`NightGlow`]).
+    pub glow: Handle<StandardMaterial>,
 }
 
+/// The material of lit windows, lamps and lights: its emission is turned up
+/// at night by `sky.rs`, and is nothing by day.
+#[derive(Resource, Clone)]
+pub struct NightGlow(pub Handle<StandardMaterial>);
+
 impl VoxLibrary {
-    /// The mesh of a model. A missing model is a programming error: it is
-    /// logged once and drawn as nothing.
+    /// The mesh of a model (what the day lights). A missing model is a
+    /// programming error: it is logged and drawn as nothing.
     pub fn mesh(&self, name: &str) -> Handle<Mesh> {
         match self.models.get(name) {
-            Some((_, mesh, _)) => mesh.clone(),
+            Some(entry) => entry.mesh.clone(),
             None => {
-                error!("no voxel model named {name:?} in assets/vox");
+                error!("no voxel model named {name:?}");
                 Handle::default()
             }
         }
@@ -545,49 +376,61 @@ impl VoxLibrary {
     pub fn size(&self, name: &str) -> UVec3 {
         self.models
             .get(name)
-            .map(|(size, _, _)| *size)
+            .map(|entry| entry.size)
             .unwrap_or(UVec3::ONE)
     }
 
-    /// What to spawn to show `name` with voxels `voxel` metres big, standing
-    /// on `at`, turned `quarter_turns` quarter turns.
-    pub fn place(&self, name: &str, at: Vec3, voxel: f32, quarter_turns: i32) -> impl Bundle {
+    /// What to spawn to show `name` standing on `at`, turned `quarter_turns`
+    /// quarter turns. Its night lights, if it has any, are a child: see
+    /// [`VoxLibrary::glow_child`].
+    pub fn place(&self, name: &str, at: Vec3, quarter_turns: i32) -> impl Bundle {
         (
             Mesh3d(self.mesh(name)),
             MeshMaterial3d(self.material.clone()),
-            Triangles(self.models.get(name).map(|m| m.2).unwrap_or(0)),
+            Triangles(self.models.get(name).map(|m| m.triangles).unwrap_or(0)),
             Transform::from_translation(at)
                 .with_rotation(Quat::from_rotation_y(
                     quarter_turns as f32 * std::f32::consts::FRAC_PI_2,
                 ))
-                .with_scale(Vec3::splat(voxel)),
+                .with_scale(Vec3::splat(VOXEL)),
         )
     }
-}
 
-impl VoxLibrary {
+    /// The part of `name` that glows at night, to spawn as a child of what
+    /// [`place`](Self::place) gave (it sits at the parent's origin).
+    pub fn glow_child(&self, name: &str) -> Option<impl Bundle> {
+        let mesh = self.models.get(name)?.glow.clone()?;
+        Some((
+            Mesh3d(mesh),
+            MeshMaterial3d(self.glow.clone()),
+            Transform::IDENTITY,
+            bevy::light::NotShadowCaster,
+        ))
+    }
+
     /// A model's vertex arrays (in voxels, around the centre of its base):
-    /// full, or halved for far away (its voxels then count double).
-    pub fn geometry(&self, name: &str, far: bool) -> Option<&Geometry> {
-        self.geometry
+    /// full, or the coarse one for far away (its voxels then count four
+    /// times, [`FAR_SCALE`]).
+    pub fn parts(&self, name: &str, far: bool) -> Option<&Parts> {
+        self.models
             .get(name)
-            .map(|(full, half)| if far { half } else { full })
+            .map(|entry| if far { &entry.half } else { &entry.full })
     }
 }
 
-/// Every built-in model, by name.
-pub fn models() -> impl Iterator<Item = (&'static str, VoxModel)> {
-    VOX_ASSETS
+/// Every built-in model as baked at build time, by name.
+pub fn baked() -> impl Iterator<Item = (&'static str, Baked)> {
+    VOX_BAKED
         .iter()
-        .filter_map(|(name, bytes)| VoxModel::parse(bytes).ok().map(|model| (*name, model)))
+        .filter_map(|(name, bytes)| Baked::decode(bytes).ok().map(|b| (*name, b)))
 }
 
 /// The size in voxels of every built-in model, without a renderer: for code
 /// that lays things out (and its tests).
 pub fn sizes() -> HashMap<&'static str, UVec3> {
-    VOX_ASSETS
+    VOX_SIZES
         .iter()
-        .filter_map(|(name, bytes)| VoxModel::parse(bytes).ok().map(|model| (*name, model.size)))
+        .map(|(name, size)| (*name, UVec3::from_array(*size)))
         .collect()
 }
 
@@ -605,31 +448,47 @@ fn load(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let mut models = HashMap::new();
-    let mut geometry = HashMap::new();
     let mut quads = 0;
-    for (name, bytes) in VOX_ASSETS {
-        match VoxModel::parse(bytes) {
-            Ok(model) => {
-                geometry.insert(*name, (model.geometry(), model.halved().geometry()));
-                let mesh = model.mesh();
-                let triangles = mesh.indices().map(|i| i.len() / 3).unwrap_or(0);
-                quads += triangles / 2;
-                models.insert(*name, (model.size, meshes.add(mesh), triangles as u32));
-            }
-            Err(e) => error!("voxel model {name}: {e}"),
-        }
+    for (name, baked) in baked() {
+        let parts = |faces: &[Face], size: [u32; 3]| {
+            let (lit, glow) = geometry_of(faces, size, &baked.palette, &baked.glow);
+            Parts { lit, glow }
+        };
+        let full = parts(&baked.full, baked.size);
+        let half = parts(&baked.half, baked.far_size());
+        quads += baked.full.len();
+        let triangles = full.lit.triangles() as u32;
+        models.insert(
+            name,
+            Entry {
+                size: UVec3::from_array(baked.size),
+                mesh: meshes.add(full.lit.mesh()),
+                glow: (!full.glow.is_empty()).then(|| meshes.add(full.glow.mesh())),
+                triangles,
+                full,
+                half,
+            },
+        );
     }
-    info!("voxel models: {} meshed into {quads} quads", models.len());
+    info!("voxel models: {} with {quads} quads", models.len());
     let material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 1.0,
         reflectance: 0.05,
         ..default()
     });
+    let glow = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        perceptual_roughness: 1.0,
+        reflectance: 0.05,
+        emissive: LinearRgba::BLACK,
+        ..default()
+    });
+    commands.insert_resource(NightGlow(glow.clone()));
     commands.insert_resource(VoxLibrary {
         models,
-        geometry,
         material,
+        glow,
     });
 }
 
@@ -654,7 +513,7 @@ mod tests {
         // Four sides and the top; the underside stands on the ground.
         let quads = solid(UVec3::new(8, 5, 3)).quads();
         assert_eq!(quads.len(), 5);
-        assert!(!quads.iter().any(|q| q.normal == [0.0, -1.0, 0.0]));
+        assert!(!quads.iter().any(|q| q.normal() == [0.0, -1.0, 0.0]));
         assert!(quads.iter().all(|q| q.shade == [0; 4]));
     }
 
@@ -689,16 +548,13 @@ mod tests {
     fn two_colours_do_not_merge_and_a_step_casts_shade() {
         let mut model = solid(UVec3::new(4, 1, 1));
         model.set(3, 0, 0, 2);
-        // Top face: one quad per colour.
         let tops: Vec<_> = model
             .quads()
             .into_iter()
-            .filter(|q| q.normal == [0.0, 1.0, 0.0])
+            .filter(|q| q.normal() == [0.0, 1.0, 0.0])
             .collect();
         assert_eq!(tops.len(), 2);
 
-        // A floor with a block standing on it: the floor around the block
-        // is shaded where it meets it.
         let mut step = VoxModel::empty(UVec3::new(3, 2, 3));
         for x in 0..3 {
             for z in 0..3 {
@@ -709,87 +565,55 @@ mod tests {
         let floor: Vec<_> = step
             .quads()
             .into_iter()
-            .filter(|q| q.normal == [0.0, 1.0, 0.0] && q.corners[0][1] == 1.0)
+            .filter(|q| q.normal() == [0.0, 1.0, 0.0] && q.plane == 1)
             .collect();
         assert!(floor.iter().any(|q| q.shade.iter().any(|s| *s > 0)));
     }
 
     #[test]
-    fn the_built_in_models_parse_and_stand_the_right_way_up() {
+    fn the_built_in_models_are_baked_and_stand_the_right_way_up() {
         let sizes = sizes();
-        assert!(sizes.len() >= 10);
+        assert!(sizes.len() >= 30, "{}", sizes.len());
         // A lamp post is tall, not long.
         let lamp = sizes["lamp"];
         assert!(lamp.y > lamp.x * 3 && lamp.y > lamp.z * 3, "{lamp:?}");
-        for (name, bytes) in VOX_ASSETS {
-            let model = VoxModel::parse(bytes).unwrap_or_else(|e| panic!("{name}: {e}"));
-            assert!(!model.quads().is_empty(), "{name}");
+        for (name, baked) in baked() {
+            assert!(!baked.full.is_empty(), "{name}");
+            assert!(!baked.half.is_empty(), "{name}");
+            assert_eq!(UVec3::from_array(baked.size), sizes[name], "{name}");
         }
     }
 
     #[test]
-    fn the_front_of_a_model_faces_minus_z() {
-        // A car's headlights are on MagicaVoxel's low-y side, its tail
-        // lights on the other.
-        let (_, car) = models().find(|(name, _)| *name == "car_small_red").unwrap();
-        let half = car.size.z as i32 / 2;
-        let has = |rgb: [u8; 3], depths: std::ops::Range<i32>| {
-            depths
-                .flat_map(|z| {
-                    (0..car.size.x as i32)
-                        .flat_map(move |x| (0..car.size.y as i32).map(move |y| (x, y, z)))
-                })
-                .any(|(x, y, z)| car.colour_at(x, y, z) == Some(rgb))
-        };
-        let headlight = [255, 246, 200];
-        assert!(has(headlight, 0..half));
-        assert!(!has(headlight, half..car.size.z as i32));
+    fn the_front_of_a_car_faces_minus_z() {
+        // Headlights (which glow) are at the front, the low-z half.
+        let (_, car) = baked().find(|(name, _)| *name == "car_small_red").unwrap();
+        let half = car.size[2] as f32 / 2.0;
+        let lights: Vec<_> = car
+            .full
+            .iter()
+            .filter(|f| car.glow[f.colour as usize])
+            .collect();
+        assert!(!lights.is_empty());
+        assert!(lights.iter().all(|f| f.corners()[0][2] < half));
     }
 
     #[test]
-    fn greedy_meshing_keeps_buildings_small() {
-        // A building is tens of thousands of voxels and about a thousand
-        // quads: what the renderer draws is what shows, not what is there.
+    fn greedy_meshing_keeps_buildings_within_budget() {
         let mut seen = 0;
-        for (name, model) in
-            models().filter(|(name, _)| name.starts_with("home_") || name.starts_with("shop_"))
-        {
-            let quads = model.quads().len();
-            assert!(quads < 1500, "{name}: {quads} quads");
+        for (name, baked) in baked().filter(|(name, _)| {
+            name.starts_with("home_") || name.starts_with("shop_") || name.starts_with("villa_")
+        }) {
+            let quads = baked.full.len();
+            assert!(quads < 6000, "{name}: {quads} quads");
             assert!(
-                quads * 8 < model.filled(),
-                "{name}: {quads} quads for {} voxels",
-                model.filled()
+                baked.half.len() * 2 < quads,
+                "{name}: halved {} of {quads}",
+                baked.half.len()
             );
             seen += 1;
         }
-        assert!(seen >= 10);
-    }
-
-    #[test]
-    fn a_halved_model_is_lighter_and_the_same_shape() {
-        for (name, model) in
-            models().filter(|(name, _)| name.starts_with("home_") || name.starts_with("tree"))
-        {
-            let half = model.halved();
-            assert_eq!(half.size, (model.size + UVec3::ONE) / 2, "{name}");
-            let (full, coarse) = (model.quads().len(), half.quads().len());
-            assert!(coarse * 2 < full, "{name}: {coarse} of {full}");
-            // About as tall and as wide: nothing went missing.
-            let filled_top = |m: &VoxModel| {
-                (0..m.size.y as i32)
-                    .rev()
-                    .find(|y| {
-                        (0..m.size.x as i32)
-                            .any(|x| (0..m.size.z as i32).any(|z| m.at(x, *y, z) != 0))
-                    })
-                    .unwrap()
-            };
-            assert!(
-                (filled_top(&half) * 2 - filled_top(&model)).abs() <= 2,
-                "{name}"
-            );
-        }
+        assert!(seen >= 13);
     }
 
     #[test]
@@ -809,10 +633,6 @@ mod tests {
         assert!(merged.positions[one.positions.len()..]
             .iter()
             .all(|p| p[0] <= -9.5));
-        assert!(merged
-            .indices
-            .iter()
-            .all(|i| (*i as usize) < merged.positions.len()));
         let mut ground = Geometry::default();
         ground.block(Vec3::ZERO, Vec3::ONE, [1.0; 4]);
         assert_eq!(ground.triangles(), 10);

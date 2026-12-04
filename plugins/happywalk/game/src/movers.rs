@@ -29,11 +29,15 @@ impl Mover {
 pub struct Movers {
     pub people: Vec<Mover>,
     pub vehicles: Vec<Mover>,
+    /// What the town's happenings put about (`events.rs`): marchers, the
+    /// crowd at a concert, stalls, a stage. Cars stop for it like for the
+    /// character.
+    pub crowd: Vec<Mover>,
 }
 
 impl Movers {
     pub fn all(&self) -> impl Iterator<Item = &Mover> {
-        self.people.iter().chain(&self.vehicles)
+        self.people.iter().chain(&self.vehicles).chain(&self.crowd)
     }
 
     /// The first moving thing a square at `at` would touch, whole.
@@ -90,6 +94,7 @@ mod tests {
                 kind: SolidKind::Car,
                 model: "car_small_red",
             }],
+            crowd: Vec::new(),
         };
         assert_eq!(
             movers.hit(Vec2::new(1.4, 0.0), 0.38),

@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use crate::gen::{self, LotKind};
 pub use crate::gen::{Solid, SolidKind, PAVED, PAVEMENT, PITCH};
 use crate::player::Player;
-use crate::vox::{Geometry, VoxLibrary};
+use crate::vox::{Geometry, VoxLibrary, VOXEL};
 use bevy::camera::visibility::VisibilityRange;
 use bevy::light::NotShadowCaster;
 
@@ -189,15 +189,22 @@ fn rgb(r: u8, g: u8, b: u8) -> [f32; 4] {
     [c.red, c.green, c.blue, 1.0]
 }
 
-/// Everything of a chunk that stands still, as two meshes around the middle
-/// of its lot: the ground (the street, the pavement of stone, grass or the
-/// square's paving, the dashes) and every prop standing on it. A far chunk takes the halved models
-/// and leaves the small things out.
-pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, far: bool) -> (Geometry, Geometry) {
+/// Everything of a chunk that stands still, around the middle of its lot:
+/// the ground (the street, the pavement of stone, grass or the square's
+/// paving, the dashes), every prop standing on it, and what of them glows
+/// at night (lit windows, lanterns). A far chunk takes the halved models and
+/// leaves the small things out.
+pub struct ChunkGeometry {
+    pub ground: Geometry,
+    pub things: Geometry,
+    pub glow: Geometry,
+}
+
+pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, far: bool) -> ChunkGeometry {
     let lot = gen::centre(chunk.coord);
-    let mut out = Geometry::default();
+    let mut ground = Geometry::default();
     let half = PITCH / 2.0;
-    out.floor(
+    ground.floor(
         Vec2::splat(-half),
         Vec2::splat(half),
         0.0,
@@ -206,36 +213,46 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, far: bool) -> (G
     let paving = match chunk.kind {
         LotKind::Park => rgb(134, 206, 128),
         LotKind::Square => rgb(240, 218, 180),
+        LotKind::Villas => rgb(214, 220, 196),
         _ => rgb(222, 214, 200),
     };
-    out.block(
+    ground.block(
         Vec3::new(-PAVED / 2.0, 0.0, -PAVED / 2.0),
         Vec3::new(PAVED / 2.0, PAVEMENT, PAVED / 2.0),
         paving,
     );
     let line = rgb(247, 245, 230);
     for (centre, size) in dashes() {
-        out.floor(centre - size, centre + size, 0.012, line);
+        ground.floor(centre - size, centre + size, 0.012, line);
     }
-    let ground = out;
-    let mut out = Geometry::default();
+    let mut things = Geometry::default();
+    let mut glow = Geometry::default();
     for prop in chunk
         .props
         .iter()
         .filter(|prop| !far || prop.shows_from_afar())
     {
-        let Some(model) = library.geometry(prop.model, far) else {
+        let Some(model) = library.parts(prop.model, far) else {
             continue;
         };
-        let voxel = if far { prop.voxel * 2.0 } else { prop.voxel };
+        let voxel = if far {
+            VOXEL * crate::vox::FAR_SCALE
+        } else {
+            VOXEL
+        };
         let place = Transform::from_xyz(prop.at.x - lot.x, prop.lift, prop.at.y - lot.y)
             .with_rotation(Quat::from_rotation_y(
                 prop.quarter_turns as f32 * std::f32::consts::FRAC_PI_2,
             ))
             .with_scale(Vec3::splat(voxel));
-        out.append(model, &place);
+        things.append(&model.lit, &place);
+        glow.append(&model.glow, &place);
     }
-    (ground, out)
+    ChunkGeometry {
+        ground,
+        things,
+        glow,
+    }
 }
 
 /// Chunks whose middle is farther than this from the camera are not drawn:
@@ -343,15 +360,19 @@ fn stream(
         let lot = gen::centre(coord);
         // The whole chunk in two draws: the ground, which casts no shadow
         // (on itself it would only darken everything), and what stands on it.
-        let (ground, things) = chunk_geometry(&chunk, &library, !detailed);
-        let mut entities = Vec::with_capacity(2);
-        for (geometry, casts) in [(ground, false), (things, true)] {
+        let parts = chunk_geometry(&chunk, &library, !detailed);
+        let mut entities = Vec::with_capacity(3);
+        for (geometry, casts, material) in [
+            (parts.ground, false, &library.material),
+            (parts.things, true, &library.material),
+            (parts.glow, false, &library.glow),
+        ] {
             if geometry.indices.is_empty() {
                 continue;
             }
             let mut entity = commands.spawn((
                 Mesh3d(meshes.add(geometry.mesh())),
-                MeshMaterial3d(library.material.clone()),
+                MeshMaterial3d(material.clone()),
                 Transform::from_xyz(lot.x, 0.0, lot.y),
                 VisibilityRange::abrupt(0.0, DRAWN_WITHIN),
                 crate::vox::Triangles(geometry.triangles() as u32),

@@ -77,21 +77,18 @@ pub struct Prop {
     pub lift: f32,
     /// Quarter turns anticlockwise seen from above; 0 faces `-z`.
     pub quarter_turns: i32,
-    /// Metres to a voxel.
-    pub voxel: f32,
     /// What it is to walk into, and half the box it takes on the ground;
     /// `None` half means the model's own footprint.
     pub solid: Option<(SolidKind, Option<Vec2>)>,
 }
 
 impl Prop {
-    pub fn new(model: &'static str, at: Vec2, voxel: f32) -> Self {
+    pub fn new(model: &'static str, at: Vec2) -> Self {
         Self {
             model,
             at,
             lift: PAVEMENT,
             quarter_turns: 0,
-            voxel,
             solid: None,
         }
     }
@@ -127,7 +124,7 @@ impl Prop {
     /// The box it takes on the ground, given its model's size in voxels.
     pub fn footprint(&self, size: UVec3) -> Option<Solid> {
         let (kind, half) = self.solid?;
-        let own = Vec2::new(size.x as f32, size.z as f32) * self.voxel / 2.0;
+        let own = Vec2::new(size.x as f32, size.z as f32) * crate::voxmesh::VOXEL / 2.0;
         let own = if self.quarter_turns.rem_euclid(2) == 1 {
             Vec2::new(own.y, own.x)
         } else {
@@ -212,6 +209,8 @@ pub enum LotKind {
     Shops,
     Park,
     Square,
+    /// Detached houses, each in its garden.
+    Villas,
 }
 
 /// A part of town. Districts are a few chunks across and blend into each
@@ -224,26 +223,29 @@ pub enum District {
 }
 
 impl District {
-    /// Out of 100: homes, shops, park, square.
-    fn weights(self) -> [(LotKind, u32); 4] {
+    /// Out of 100: homes, shops, park, square, villas.
+    fn weights(self) -> [(LotKind, u32); 5] {
         match self {
             District::Centre => [
                 (LotKind::Shops, 50),
                 (LotKind::Homes, 22),
                 (LotKind::Square, 20),
                 (LotKind::Park, 8),
+                (LotKind::Villas, 0),
             ],
             District::Residential => [
-                (LotKind::Homes, 66),
-                (LotKind::Shops, 16),
+                (LotKind::Homes, 38),
+                (LotKind::Villas, 30),
+                (LotKind::Shops, 14),
                 (LotKind::Park, 13),
                 (LotKind::Square, 5),
             ],
             District::Green => [
-                (LotKind::Park, 40),
-                (LotKind::Homes, 44),
-                (LotKind::Shops, 10),
-                (LotKind::Square, 6),
+                (LotKind::Villas, 40),
+                (LotKind::Park, 30),
+                (LotKind::Homes, 18),
+                (LotKind::Shops, 8),
+                (LotKind::Square, 4),
             ],
         }
     }
@@ -262,6 +264,9 @@ impl District {
         }
     }
 }
+
+/// Detached houses in their gardens, for lots of villas.
+const VILLAS: [&str; 4] = ["villa_a", "villa_b", "villa_c", "villa_d"];
 
 /// The shops: the building, the place it is, and what stands outside it.
 const SHOPS: [(&str, PlaceKind, &str); 4] = [
@@ -334,6 +339,11 @@ pub fn lot_kind(seed: u64, chunk: IVec2) -> LotKind {
     LotKind::Homes
 }
 
+/// The ground a square keeps clear in front, and a park at the back of its
+/// trees, for the town's happenings: a stage, stalls, an open-air screen
+/// (offset from the lot's middle, and half its size).
+pub const EVENT_GROUND: (Vec2, Vec2) = (Vec2::new(-1.4, -6.0), Vec2::new(3.6, 1.9));
+
 /// The middle of a chunk's lot.
 pub fn centre(chunk: IVec2) -> Vec2 {
     Vec2::new(chunk.x as f32, chunk.y as f32) * PITCH
@@ -365,7 +375,7 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
     };
     let front = PAVED / 2.0 + 1.6;
     match kind {
-        LotKind::Homes | LotKind::Shops => {
+        LotKind::Homes | LotKind::Shops | LotKind::Villas => {
             for (i, corner) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)]
                 .into_iter()
                 .enumerate()
@@ -388,7 +398,7 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                     let beside =
                         Vec2::new(at.x + corner.0 * 2.1, lot.y + facing * (PAVED / 2.0 - 0.95));
                     out.props.push(
-                        Prop::new(outside, beside, 0.1)
+                        Prop::new(outside, beside)
                             .turned(turns)
                             .solid(SolidKind::Bench),
                     );
@@ -398,11 +408,15 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                         kind: PlaceKind::Home,
                         at: Vec2::new(at.x, lot.y + facing * front),
                     });
-                    let homes = district(seed, coord).homes();
+                    let homes = if kind == LotKind::Villas {
+                        &VILLAS[..]
+                    } else {
+                        district(seed, coord).homes()
+                    };
                     homes[pick(seed, coord, salt, homes.len() as u32) as usize]
                 };
                 out.props.push(
-                    Prop::new(model, at, 0.25)
+                    Prop::new(model, at)
                         .turned(turns)
                         .solid(SolidKind::Building),
                 );
@@ -419,9 +433,14 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
             for gx in -2i32..=2 {
                 for gz in -2i32..=2 {
                     let salt = 100 + ((gx + 2) * 5 + gz + 2) as u32;
+                    // Not in the middle, and not on the corners where the
+                    // lamp posts stand.
                     if (gx == 0 && gz == 0)
                         || pick(seed, coord, salt, 3) == 0
+                        // The back row's middle: room for a screen.
+                        || (gz == -2 && gx.abs() <= 1)
                         || (gx.abs() <= 1 && gz.abs() <= 1)
+                        || (gx == gz && gx.abs() == 2)
                     {
                         continue;
                     }
@@ -436,21 +455,17 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                         "tree_dark"
                     };
                     out.props.push(
-                        Prop::new(
-                            tree,
-                            lot + Vec2::new(gx as f32, gz as f32) * 3.3 + jitter,
-                            0.1875,
-                        )
-                        .solid_foot(SolidKind::Tree, 0.3),
+                        Prop::new(tree, lot + Vec2::new(gx as f32, gz as f32) * 3.3 + jitter)
+                            .solid_foot(SolidKind::Tree, 0.3),
                     );
                 }
             }
             if pick(seed, coord, 2, 2) == 0 {
                 out.props
-                    .push(Prop::new("fountain", lot, 0.125).solid(SolidKind::Fountain));
+                    .push(Prop::new("fountain_small", lot).solid(SolidKind::Fountain));
             } else {
                 out.props
-                    .push(Prop::new("planter", lot, 0.1875).solid(SolidKind::Planter));
+                    .push(Prop::new("planter", lot).solid(SolidKind::Planter));
             }
             for (side, turns) in [
                 (Vec2::X, 1),
@@ -459,7 +474,7 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                 (Vec2::NEG_Y, 2),
             ] {
                 out.props.push(
-                    Prop::new("bench", lot + side * 2.6, 0.125)
+                    Prop::new("bench", lot + side * 2.6)
                         .turned(turns)
                         .solid(SolidKind::Bench),
                 );
@@ -471,27 +486,29 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
                 at: lot + Vec2::new(0.0, front),
             });
             out.props
-                .push(Prop::new("fountain", lot, 0.1875).solid(SolidKind::Fountain));
-            let kiosk = lot + Vec2::new(-4.8, -4.6);
+                .push(Prop::new("fountain", lot).solid(SolidKind::Fountain));
+            // The kiosk on a front corner: the rest of the front is kept
+            // clear for a stage or a market (`events.rs`, [`EVENT_GROUND`]).
+            let kiosk = lot + Vec2::new(5.0, -4.8);
             out.props
-                .push(Prop::new("kiosk", kiosk, 0.125).solid(SolidKind::Kiosk));
+                .push(Prop::new("kiosk", kiosk).solid(SolidKind::Kiosk));
             out.places.push(Place {
                 kind: PlaceKind::Newsstand,
                 at: Vec2::new(kiosk.x, lot.y - front),
             });
-            for (corner, turns) in [((1.0, -1.0), 2), ((-1.0, 1.0), 0), ((1.0, 1.0), 0)] {
+            for (corner, turns) in [((-1.0, 1.0), 0), ((1.0, 1.0), 0)] {
                 let at = lot + Vec2::new(corner.0, corner.1) * 5.6;
                 out.props
-                    .push(Prop::new("planter", at, 0.1875).solid(SolidKind::Planter));
+                    .push(Prop::new("planter", at).solid(SolidKind::Planter));
                 out.props.push(
-                    Prop::new("bench", at - Vec2::new(corner.0 * 2.2, 0.0), 0.125)
+                    Prop::new("bench", at - Vec2::new(corner.0 * 2.2, 0.0))
                         .turned(turns)
                         .solid(SolidKind::Bench),
                 );
             }
             for x in [-1.0, 1.0] {
                 out.props.push(
-                    Prop::new("tree", lot + Vec2::new(x * 6.6, 0.0), 0.1875)
+                    Prop::new("tree", lot + Vec2::new(x * 6.6, 0.0))
                         .solid_foot(SolidKind::Tree, 0.3),
                 );
             }
@@ -502,7 +519,7 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
     let reach = PAVED / 2.0 - 0.95;
     for corner in [Vec2::new(1.0, 1.0), Vec2::new(-1.0, -1.0)] {
         out.props
-            .push(Prop::new("lamp", lot + corner * reach, 0.125).solid_foot(SolidKind::Lamp, 0.16));
+            .push(Prop::new("lamp", lot + corner * reach).solid_foot(SolidKind::Lamp, 0.16));
     }
     out
 }
@@ -523,23 +540,25 @@ fn street_furniture(seed: u64, coord: IVec2, props: &mut Vec<Prop>) {
     {
         let salt = 50 + i as u32 * 4;
         if pick(seed, coord, salt, 5) != 0 {
-            let tree = if pick(seed, coord, salt + 1, 2) == 0 {
+            // The centre's pavements have slim trees, the rest round ones.
+            let tree = if district(seed, coord) == District::Centre {
+                "tree_slim"
+            } else if pick(seed, coord, salt + 1, 2) == 0 {
                 "tree"
             } else {
                 "tree_dark"
             };
-            props
-                .push(Prop::new(tree, lot + side * strip, 0.1875).solid_foot(SolidKind::Tree, 0.3));
+            props.push(Prop::new(tree, lot + side * strip).solid_foot(SolidKind::Tree, 0.3));
         }
         let turns = if side.x != 0.0 { 1 } else { 0 };
         match pick(seed, coord, salt + 2, 4) {
             0 => props.push(
-                Prop::new("bench", lot + side * strip + along * 3.6, 0.125)
+                Prop::new("bench", lot + side * strip + along * 3.6)
                     .turned(turns)
                     .solid(SolidKind::Bench),
             ),
             1 => props.push(
-                Prop::new("planter", lot + side * strip - along * 3.9, 0.1)
+                Prop::new("planter_small", lot + side * strip - along * 3.9)
                     .solid(SolidKind::Planter),
             ),
             _ => {}
@@ -606,7 +625,7 @@ mod tests {
     fn a_city_has_every_kind_of_lot_and_place() {
         for seed in [1u64, 2, 2026] {
             let lots: HashSet<_> = area(8).map(|c| lot_kind(seed, c)).collect();
-            assert_eq!(lots.len(), 4, "seed {seed}: {lots:?}");
+            assert_eq!(lots.len(), 5, "seed {seed}: {lots:?}");
             let districts: HashSet<_> = area(8).map(|c| district(seed, c)).collect();
             assert_eq!(districts.len(), 3, "seed {seed}: {districts:?}");
             for kind in PlaceKind::ALL {
@@ -614,6 +633,28 @@ mod tests {
                     nearest_place(seed, Vec2::ZERO, kind, 8).is_some(),
                     "seed {seed}: no {kind:?}"
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn squares_and_parks_keep_room_for_happenings() {
+        let sizes = crate::vox::sizes();
+        let (offset, half) = EVENT_GROUND;
+        for seed in [1u64, 2, 99, 2026] {
+            for coord in area(6) {
+                let chunk = chunk(seed, coord);
+                if !matches!(chunk.kind, LotKind::Square | LotKind::Park) {
+                    continue;
+                }
+                let ground = Solid::around(centre(coord) + offset, half, SolidKind::Bench);
+                for solid in chunk_solids(&chunk, &sizes) {
+                    let apart = solid.max.x <= ground.min.x
+                        || solid.min.x >= ground.max.x
+                        || solid.max.y <= ground.min.y
+                        || solid.min.y >= ground.max.y;
+                    assert!(apart, "seed {seed} {coord}: {solid:?}");
+                }
             }
         }
     }

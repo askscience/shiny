@@ -178,7 +178,7 @@ struct Pending(HashMap<u32, (Person, f32)>);
 
 /// The office's door, once known.
 #[derive(Resource, Default)]
-struct Office(Option<Space>);
+pub struct Office(pub Option<Space>);
 
 pub struct MysteryPlugin;
 
@@ -583,7 +583,7 @@ fn arrive(
     let marker = pavement_spot(&solids, scene);
     commands.spawn((
         ClueMarker,
-        library.place("clue", Vec3::new(marker.x, 1.2, marker.y), 0.06, 0),
+        library.place("clue", Vec3::new(marker.x, 1.2, marker.y), 0),
         NotShadowCaster,
     ));
     for (s, suspect) in case.suspects.iter().enumerate() {

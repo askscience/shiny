@@ -155,6 +155,8 @@ enum Inbound {
     City(String),
     Detective(crate::mystery::Detective),
     Wardrobe(bool),
+    Daytime { time: f32, cycle: f32 },
+    Ride(String),
 }
 
 static INBOX: Mutex<VecDeque<Inbound>> = Mutex::new(VecDeque::new());
@@ -172,6 +174,16 @@ static RENDER: Mutex<String> = Mutex::new(String::new());
 pub fn publish_render(json: String) {
     if let Ok(mut render) = RENDER.lock() {
         *render = json;
+    }
+}
+
+/// The map around the character, as the page draws it (`hw_map`).
+static MAP: Mutex<String> = Mutex::new(String::new());
+
+/// Publish the map around the character.
+pub fn publish_map(json: String) {
+    if let Ok(mut map) = MAP.lock() {
+        *map = json;
     }
 }
 
@@ -268,6 +280,28 @@ mod exports {
             .lock()
             .map(|traffic| traffic.clone())
             .unwrap_or_default()
+    }
+
+    /// The map around the character: the streets and lots near it, where
+    /// it is and where to go (`minimap.rs`).
+    #[wasm_bindgen]
+    pub fn hw_map() -> String {
+        super::MAP.lock().map(|map| map.clone()).unwrap_or_default()
+    }
+
+    /// Set the time of day (0 morning, 0.4 noon, 0.6 evening, 0.8 night)
+    /// and how many seconds a whole day lasts (0 stops the clock; below 0
+    /// keeps it as it is).
+    #[wasm_bindgen]
+    pub fn hw_daytime(time: f32, cycle: f32) {
+        push(Inbound::Daytime { time, cycle });
+    }
+
+    /// Walk, or ride the character's own bicycle or car: "walk", "bike",
+    /// "car".
+    #[wasm_bindgen]
+    pub fn hw_ride(kind: &str) {
+        push(Inbound::Ride(kind.to_string()));
     }
 
     #[wasm_bindgen]
@@ -451,6 +485,11 @@ fn pump(
     mut wardrobe: ResMut<Wardrobe>,
     mut laps: MessageWriter<Lap>,
     mut status: ResMut<HostStatus>,
+    (time, mut daylight, mut rides): (
+        Res<Time>,
+        ResMut<crate::sky::Daylight>,
+        MessageWriter<crate::ride::RideChosen>,
+    ),
 ) {
     let pending: Vec<Inbound> = match INBOX.lock() {
         Ok(mut inbox) => inbox.drain(..).collect(),
@@ -498,6 +537,22 @@ fn pump(
             }
             Inbound::City(name) => {
                 cities.write(crate::city::CityNamed(name));
+            }
+            Inbound::Daytime { time: t, cycle } => {
+                if cycle >= 0.0 {
+                    daylight.cycle = cycle;
+                }
+                let elapsed = if daylight.cycle > 0.0 {
+                    time.elapsed_secs() / daylight.cycle
+                } else {
+                    0.0
+                };
+                daylight.start = (t - elapsed).rem_euclid(1.0);
+            }
+            Inbound::Ride(kind) => {
+                if let Some(ride) = crate::player::Ride::named(&kind) {
+                    rides.write(crate::ride::RideChosen(ride));
+                }
             }
             Inbound::Wardrobe(open) => {
                 if wardrobe.0 != open {

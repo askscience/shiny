@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Happy Walk: a livelier town** (the plugin is not published yet).
+  - One size of cube for everything: houses, trees, cars and people are all
+    built of the same 4 cm voxels. The models are now recipes in Rust
+    (`game/src/models.rs`), meshed when the game is built, with a coarser
+    version for far away. The Python script and the `.vox` files are gone.
+  - Villas: detached houses in gardens behind a hedge and a gate, in the
+    residential and green parts of town.
+  - Day and night: a day of eight minutes. At night windows, lamps,
+    headlights and stalls glow, and the street lamps near the character
+    light the street.
+  - The character's own bike (B) and car (M), also from three icons under
+    the map.
+  - New cars in the traffic: police cars, a limousine, a sports car.
+  - A round map in the corner. It turns with the character and shows where
+    to go (the office, the scene, the suspects not yet questioned), the way
+    being walked and what is on in town. A tap enlarges it.
+  - Things going on in town, different every day: concerts on a stage in
+    the evening, morning markets, street musicians, open-air cinema in the
+    parks at night, and marches with placards and a banner. Cars wait
+    for the march to pass.
+- **Walk, bike and car icons** in the shared icon library (`ui/walk`,
+  `ui/bike`, `ui/car`).
+
 ### Fixed
 
 - **The profile picture shows on the machine's login screen.** A picture set

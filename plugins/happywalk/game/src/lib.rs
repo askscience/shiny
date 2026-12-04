@@ -12,20 +12,24 @@
 //!   language model out. Nothing here blocks a frame.
 //! * [`telemetry`] — how long the model takes, and what is drawn.
 //! * [`control`] — keys, a touch joystick, a tap on the ground.
-//! * [`vox`] — voxel models: `.vox` files meshed greedily, found by name.
+//! * [`vox`] — voxel models, all of 4 cm cubes: built from recipes in
+//!   `models.rs` and meshed at build time, found by name.
 //! * [`gen`] — the city generator: a seed in, lots, props and places out.
 //! * [`case`] — the mystery generator: a fair case for a city and a level.
 //! * [`city`] — the chunks of the city around the player, and its solids.
 //! * [`rooms`] — inside places, built when entered: the office, shops, homes.
-//! * [`sky`] — the light: pastel sky, warm sun, day turning to evening.
+//! * [`sky`] — the light: a day of a few minutes, a night with the city's lights.
 //! * [`figure`] — the character and the passers-by, sculpted from a look.
 //! * [`player`] — the character: walking, turning, bumping.
+//! * [`ride`] — the character's own bicycle and car.
 //! * [`camera`] — third person, following softly; into rooms from the front.
 //! * [`studio`] — where the character is dressed: a podium before a painted town.
 //! * [`movers`] — where everything that moves is, for whoever must avoid it.
 //! * [`npc`] — passers-by on the pavements.
 //! * [`traffic`] — cars and bikes that always stop for the character.
 //! * [`nav`] — a tap on the ground: the way there, walked alone.
+//! * [`events`] — what goes on in town: concerts, markets, films, marches.
+//! * [`minimap`] — the map in a corner of the page, with where to go.
 //! * [`mystery`] — the case in play: the office, the people, the chat, the accusation.
 //! * [`hud`] — bubbles over whoever answers, notices, timings.
 
@@ -41,20 +45,24 @@ pub mod camera;
 pub mod case;
 pub mod city;
 pub mod control;
+pub mod events;
 pub mod figure;
 pub mod gen;
 pub mod hud;
+pub mod minimap;
 pub mod movers;
 pub mod mystery;
 pub mod nav;
 pub mod npc;
 pub mod player;
+pub mod ride;
 pub mod rooms;
 pub mod sky;
 pub mod studio;
 pub mod telemetry;
 pub mod traffic;
 pub mod vox;
+pub mod voxmesh;
 
 use bevy::prelude::*;
 
@@ -110,6 +118,9 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         nav::NavPlugin,
         rooms::RoomsPlugin,
         hud::HudPlugin,
+        ride::RidePlugin,
+        events::EventsPlugin,
+        minimap::MinimapPlugin,
     ));
     app
 }

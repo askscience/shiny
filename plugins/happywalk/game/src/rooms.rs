@@ -131,7 +131,7 @@ pub fn space_of(
             && (p.at.x - place.at.x).abs() < 0.5
             && (p.at.y - lot.y).signum() == facing
     })?;
-    let size = library.size(building.model).as_vec3() * building.voxel;
+    let size = library.size(building.model).as_vec3() * crate::vox::VOXEL;
     let depth = if building.quarter_turns % 2 == 0 {
         size.z
     } else {
@@ -175,10 +175,25 @@ fn pass(
     mut route: ResMut<crate::nav::Route>,
     mut players: Query<(&mut Player, &mut Transform)>,
     parts: Query<Entity, With<RoomPart>>,
+    mut placed: MessageReader<crate::bridge::Placed>,
 ) {
     let Ok((mut player, mut transform)) = players.single_mut() else {
         return;
     };
+    // Put somewhere in the city by hand (tests, screenshots): out of the
+    // room without passing the door.
+    let put_out = placed
+        .read()
+        .any(|p| p.at.distance(Vec2::new(ROOMS.x, ROOMS.z)) > 1000.0);
+    if put_out {
+        if let Some(room) = inside.0.take() {
+            for part in &parts {
+                commands.entity(part).despawn();
+            }
+            solids.set_room(Vec::new());
+            passages.write(Passage::Out(room.space));
+        }
+    }
     if wardrobe.0 {
         return;
     }

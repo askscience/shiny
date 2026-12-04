@@ -303,9 +303,15 @@ impl Look {
         look
     }
 
-    /// Metres to a voxel: how tall the figure stands.
+    /// Metres to a voxel: the same for everyone and everything in the town
+    /// ([`crate::vox::VOXEL`]). Height is in the length of the legs.
     pub fn voxel(&self) -> f32 {
-        [0.036, 0.04, 0.044][self.height.min(2) as usize]
+        crate::vox::VOXEL
+    }
+
+    /// How many voxels long a leg is: short, medium or tall.
+    fn leg_voxels(&self) -> i32 {
+        [6, 8, 11][self.height.min(2) as usize]
     }
 
     fn skin_rgb(&self) -> Rgb {
@@ -851,21 +857,23 @@ fn arm(look: &Look) -> Sculpt {
 }
 
 fn leg(look: &Look) -> Sculpt {
-    let mut m = Sculpt::new(4, 8, 7);
+    let long = look.leg_voxels();
+    let mut m = Sculpt::new(4, long, 7);
     let (cloth, skin) = (Look::cloth(look.bottom_colour), look.skin_rgb());
     let shorts = BOTTOMS[look.bottom as usize % BOTTOMS.len()] == "shorts" && look.top != 4;
+    let (mid, half) = (long as f32 / 2.0 + 1.0, long as f32 / 2.0);
     m.ball(
-        Vec3::new(1.5, 5.0, 4.0),
-        Vec3::new(2.2, 4.0, 2.2),
+        Vec3::new(1.5, mid, 4.0),
+        Vec3::new(2.2, half, 2.2),
         if look.bare_legs() { skin } else { cloth },
         |_, y, _| y >= 2,
     );
     if shorts {
         m.ball(
-            Vec3::new(1.5, 5.0, 4.0),
-            Vec3::new(2.3, 4.0, 2.3),
+            Vec3::new(1.5, mid, 4.0),
+            Vec3::new(2.3, half, 2.3),
             cloth,
-            |_, y, _| y >= 5,
+            |_, y, _| y >= long - 3,
         );
     }
     // A round-toed shoe, longer at the front, on a dark sole.

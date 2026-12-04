@@ -462,6 +462,15 @@ window.happywalkHost = {
     try { return JSON.parse(game?.hw_traffic() || '[]'); } catch (_) { return []; }
   },
 
+  /** The map around the character, as the corner map draws it (tests). */
+  get map() {
+    try { return JSON.parse(game?.hw_map() || 'null'); } catch (_) { return null; }
+  },
+  /** Walk, or ride the character's bike or car: 'walk', 'bike', 'car'. */
+  ride(kind) { game?.hw_ride(String(kind)); },
+  /** Set the time of day, 0 to 1, and the seconds a day lasts (0 stops it). */
+  daytime(time, cycle = -1) { game?.hw_daytime(time, cycle); },
+
   get status() { return { ...status }; },
   get audio() { return { ...audio, dictating: !!session }; },
   get logLines() { return [...logLines]; },
@@ -515,6 +524,21 @@ async function start() {
   const { startControls } = await import(versioned('./controls.js'));
   startControls({ game, canvas: document.getElementById('happywalk-canvas'), lang: voiceLang() });
   startClips();
+  await startMinimap().catch((error) => log(`minimap failed: ${error?.message || error}`));
+}
+
+/* ── The map ─────────────────────────────────────────────────── */
+
+// Top left: the town around the character and where to go, with how it
+// gets about under it. Hidden indoors and while dressing.
+async function startMinimap() {
+  const { createMinimap } = await import(versioned('./minimap.js'));
+  const minimap = createMinimap({ game, lang: voiceLang() });
+  document.getElementById('wardrobe-slot').appendChild(minimap.element);
+  setInterval(() => {
+    minimap.update();
+    if (wardrobe && !wardrobe.hidden) minimap.element.hidden = true;
+  }, 150);
 }
 
 start();

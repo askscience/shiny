@@ -82,16 +82,73 @@ pub fn residents(seed: u64, chunk: IVec2) -> Vec<Resident> {
         .collect()
 }
 
+/// A leg of a passer-by (or of anyone in a crowd, `events.rs`).
 #[derive(Component)]
-struct NpcLeg {
+pub struct NpcLeg {
     side: f32,
     /// Where the hip is, and how long the leg.
     hip: Vec3,
     length: f32,
 }
 
+impl NpcLeg {
+    /// The leg swung `swing` radians forward from straight down, about the
+    /// hip (its model's origin is the foot). A quarter turn is sitting.
+    pub fn posed(&self, swing: f32) -> (Vec3, Quat) {
+        let turn = Quat::from_rotation_x(self.side * swing);
+        (self.hip + turn * Vec3::new(0.0, -self.length, 0.0), turn)
+    }
+
+    /// Both legs forward, as someone sitting.
+    pub fn seated(&self) -> (Vec3, Quat) {
+        let turn = Quat::from_rotation_x(FRAC_PI_2);
+        (self.hip + turn * Vec3::new(0.0, -self.length, 0.0), turn)
+    }
+
+    /// How high the hip is above the feet, standing.
+    pub fn hip_height(&self) -> f32 {
+        self.hip.y
+    }
+}
+
 #[derive(Component)]
 struct NpcBody;
+
+/// A person's pieces under `figure`: everything above the hips, and a leg
+/// used twice. Two meshes a person.
+pub fn dress(
+    figure: &mut ChildSpawnerCommands,
+    look: &Look,
+    meshes: &mut Assets<Mesh>,
+    library: &VoxLibrary,
+) {
+    let voxel = look.voxel();
+    let (body, leg) = (look.body(), look.leg());
+    let size = leg.size.as_vec3() * voxel;
+    let hip = size.y - 0.02;
+    let piece = |mesh: Handle<Mesh>, at: Vec3| {
+        (
+            Mesh3d(mesh),
+            MeshMaterial3d(library.material.clone()),
+            Transform::from_translation(at).with_scale(Vec3::splat(voxel)),
+        )
+    };
+    let (body, leg) = (meshes.add(body.mesh()), meshes.add(leg.mesh()));
+    // The body's model is deeper behind (hair, a bag) than in front: its
+    // middle is not the figure's.
+    figure.spawn((NpcBody, piece(body, Vec3::new(0.0, hip, 3.0 * voxel))));
+    for side in [-1.0, 1.0] {
+        let leg_of = NpcLeg {
+            side,
+            hip: Vec3::new(side * (size.x / 2.0 + 0.02), hip, -0.02),
+            length: size.y,
+        };
+        let (at, turn) = leg_of.posed(0.0);
+        let mut placed = piece(leg.clone(), at);
+        placed.2.rotation = turn;
+        figure.spawn((leg_of, placed));
+    }
+}
 
 #[derive(Resource, Default)]
 struct Housed(HashMap<IVec2, Vec<Entity>>);
@@ -118,7 +175,14 @@ fn hide_far_movers(
     mut commands: Commands,
     added: Query<Entity, (Added<Mesh3d>, Without<VisibilityRange>)>,
     parents: Query<&ChildOf>,
-    movers: Query<(), Or<(With<Npc>, With<crate::traffic::Vehicle>)>>,
+    movers: Query<
+        (),
+        Or<(
+            With<Npc>,
+            With<crate::traffic::Vehicle>,
+            With<crate::events::Crowd>,
+        )>,
+    >,
 ) {
     for piece in &added {
         if parents.iter_ancestors(piece).any(|up| movers.contains(up)) {
@@ -179,20 +243,6 @@ fn populate(
             let people = residents(seed.0, coord)
                 .into_iter()
                 .map(|resident| {
-                    // Two meshes a person: everything above the hips, and a
-                    // leg used twice.
-                    let voxel = resident.look.voxel();
-                    let (body, leg) = (resident.look.body(), resident.look.leg());
-                    let size = leg.size.as_vec3() * voxel;
-                    let hip = size.y - 0.02;
-                    let piece = |mesh: Handle<Mesh>, at: Vec3| {
-                        (
-                            Mesh3d(mesh),
-                            MeshMaterial3d(library.material.clone()),
-                            Transform::from_translation(at).with_scale(Vec3::splat(voxel)),
-                        )
-                    };
-                    let (body, leg) = (meshes.add(body.mesh()), meshes.add(leg.mesh()));
                     commands
                         .spawn((
                             Npc {
@@ -208,20 +258,7 @@ fn populate(
                             Visibility::default(),
                         ))
                         .with_children(|figure| {
-                            // The body's model is deeper behind (hair, a
-                            // bag) than in front: its middle is not the
-                            // figure's.
-                            figure.spawn((NpcBody, piece(body, Vec3::new(0.0, hip, 3.0 * voxel))));
-                            for side in [-1.0, 1.0] {
-                                figure.spawn((
-                                    NpcLeg {
-                                        side,
-                                        hip: Vec3::new(side * (size.x / 2.0 + 0.02), hip, -0.02),
-                                        length: size.y,
-                                    },
-                                    piece(leg.clone(), Vec3::ZERO),
-                                ));
-                            }
+                            dress(figure, &resident.look, &mut meshes, &library);
                         })
                         .id()
                 })
@@ -317,10 +354,7 @@ fn animate(people: Query<(&Npc, &Children)>, mut legs: Query<(&NpcLeg, &mut Tran
         };
         for child in children.iter() {
             if let Ok((leg, mut transform)) = legs.get_mut(child) {
-                // Swung about the hip: the model's origin is its foot.
-                let turn = Quat::from_rotation_x(leg.side * swing);
-                transform.rotation = turn;
-                transform.translation = leg.hip + turn * Vec3::new(0.0, -leg.length, 0.0);
+                (transform.translation, transform.rotation) = leg.posed(swing);
             }
         }
     }
