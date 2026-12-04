@@ -312,28 +312,32 @@ impl Grid {
     }
 }
 
-/// A model meshed at build time: its size, palette, and faces at full and
-/// at a quarter of the resolution (`half` is the far model).
+/// A model meshed at build time: its size, palette, and faces at full, half
+/// and a quarter of the resolution (`half` is the far model).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Baked {
     pub size: [u32; 3],
     pub palette: Vec<[u8; 3]>,
     pub glow: Vec<bool>,
     pub full: Vec<Face>,
+    /// At half the resolution (8 cm a voxel): the lots a street away.
+    pub mid: Vec<Face>,
+    /// At a quarter (16 cm a voxel): far away.
     pub half: Vec<Face>,
 }
 
-const MAGIC: &[u8; 4] = b"HWB1";
+const MAGIC: &[u8; 4] = b"HWB2";
 
 /// Above this many faces with occlusion, a model is meshed without.
 pub const AO_BUDGET: usize = 2500;
 
 impl Baked {
-    /// Mesh a model: at full resolution, and at a quarter (16 cm a voxel)
-    /// for far away. Small models keep their ambient occlusion; big ones
+    /// Mesh a model: at full resolution, at half (8 cm a voxel) for the
+    /// lots across the street, and at a quarter (16 cm) for far away. Small models keep their ambient occlusion; big ones
     /// (houses, trees) give it up for far fewer faces, the sun's shadows
     /// doing that work for them.
     pub fn of(grid: &Grid) -> Self {
+        let halved = grid.halved();
         let mut full = grid.faces_with(true);
         let ao = full.len() <= AO_BUDGET;
         if !ao {
@@ -344,8 +348,14 @@ impl Baked {
             palette: grid.palette.clone(),
             glow: grid.glow.clone(),
             full,
-            half: grid.halved().halved().faces_with(ao),
+            mid: halved.faces_with(ao),
+            half: halved.halved().faces_with(ao),
         }
+    }
+
+    /// The size of the middle model, in its own (twice bigger) voxels.
+    pub fn mid_size(&self) -> [u32; 3] {
+        self.size.map(|s| s.div_ceil(2))
     }
 
     /// The size of the far model, in its own (four times bigger) voxels.
@@ -355,7 +365,9 @@ impl Baked {
 
     /// The bytes the game embeds: 13 a face.
     pub fn encode(&self) -> Vec<u8> {
-        let mut out = Vec::with_capacity(16 + 256 * 4 + (self.full.len() + self.half.len()) * 13);
+        let mut out = Vec::with_capacity(
+            16 + 256 * 4 + (self.full.len() + self.mid.len() + self.half.len()) * 13,
+        );
         out.extend_from_slice(MAGIC);
         for s in self.size {
             out.extend_from_slice(&(s as u16).to_le_bytes());
@@ -363,6 +375,7 @@ impl Baked {
         let used = self
             .full
             .iter()
+            .chain(&self.mid)
             .chain(&self.half)
             .map(|f| f.colour as usize)
             .max()
@@ -373,7 +386,7 @@ impl Baked {
             out.extend_from_slice(&self.palette[i]);
             out.push(self.glow[i] as u8);
         }
-        for faces in [&self.full, &self.half] {
+        for faces in [&self.full, &self.mid, &self.half] {
             out.extend_from_slice(&(faces.len() as u32).to_le_bytes());
             for f in faces {
                 out.push(f.axis | (f.positive as u8) << 2);
@@ -410,7 +423,7 @@ impl Baked {
             palette[i] = [e[0], e[1], e[2]];
             glow[i] = e[3] != 0;
         }
-        let mut lists = [Vec::new(), Vec::new()];
+        let mut lists = [Vec::new(), Vec::new(), Vec::new()];
         for list in &mut lists {
             let n = take(4)?;
             let n = u32::from_le_bytes([n[0], n[1], n[2], n[3]]) as usize;
@@ -431,12 +444,13 @@ impl Baked {
                 });
             }
         }
-        let [full, half] = lists;
+        let [full, mid, half] = lists;
         Ok(Self {
             size,
             palette,
             glow,
             full,
+            mid,
             half,
         })
     }
@@ -489,6 +503,7 @@ mod tests {
         let baked = Baked::of(&g);
         let back = Baked::decode(&baked.encode()).unwrap();
         assert_eq!(back.full, baked.full);
+        assert_eq!(back.mid, baked.mid);
         assert_eq!(back.half, baked.half);
         assert_eq!(back.size, [5, 4, 3]);
         assert!(back.glow[7] && !back.glow[1]);

@@ -93,10 +93,7 @@ fn choose(
                 rider
                     .spawn((RideModel, Transform::default(), Visibility::default()))
                     .with_children(|bike| {
-                        let mut frame = bike.spawn(place("bike_b", Vec3::new(0.0, 0.0, 0.18)));
-                        if let Some(lamp) = library.glow_child("bike_b") {
-                            frame.with_child(lamp);
-                        }
+                        bike.spawn(place("bike_b", Vec3::new(0.0, 0.0, 0.18)));
                     });
             });
         }
@@ -110,10 +107,7 @@ fn choose(
                         Visibility::default(),
                     ))
                     .with_children(|car| {
-                        let mut body = car.spawn(place("car_sport", Vec3::ZERO));
-                        if let Some(lights) = library.glow_child("car_sport") {
-                            body.with_child(lights);
-                        }
+                        car.spawn(place("car_sport", Vec3::ZERO));
                         for z in shape.axles {
                             for x in [-0.775, 0.775] {
                                 car.spawn((

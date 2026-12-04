@@ -17,6 +17,22 @@ The plugin is **not published**: `publish = false` in `plugin.toml` keeps it
 out of the catalogue (`scripts/plugin-catalog.py`) until it has been played
 on the real machine (see "Before it is published").
 
+## How it looks
+
+Screenshots of a release build (headless Chromium on the GPU, 2026-12-04),
+in `docs/screenshots/`:
+
+| | |
+| --- | --- |
+| ![A concert in a square in the evening](screenshots/concert.webp) | ![A march with a banner and placards](screenshots/march.webp) |
+| A concert in a square, in the evening | A march walking down a street |
+| ![An open-air cinema in a park at night](screenshots/cinema.webp) | ![A morning market in a square](screenshots/market.webp) |
+| The open-air cinema in a park, at night | A morning market |
+| ![A street musician by the fountain](screenshots/busker.webp) | ![A street at night, lamps lit](screenshots/night-street.webp) |
+| A street musician by the fountain | Night: lit windows and lamp posts |
+| ![Riding the bike at night](screenshots/bike-night.webp) | ![Driving the character's own car](screenshots/car.webp) |
+| On the character's own bike | In the character's own car |
+
 ## How it is built
 
 | Part | Where | What it is |
@@ -375,8 +391,11 @@ blue), and the ambient light. `happywalkHost.daytime(time, cycle)` sets the
 time (a cycle of 0 stops the clock: screenshots). As the night comes **the
 city lights up**: lit windows, lamp heads, headlights, the bulbs of stalls
 and stages and the cinema's screen are coloured with a glow flag in the
-palette and drawn with their own material (`NightGlow`), whose warm
-emission is turned up with the dark; and the six lamp posts nearest the
+palette. They stay in the same meshes as everything else, marked by their
+texture coordinates, which point at the white texel of a two-texel emissive
+texture (the rest point at the black one): the one shared material
+(`NightGlow`) has its warm emission turned up with the dark, and only the
+marked faces show it; and the six lamp posts nearest the
 character hold real lights (point lights, no shadows) that throw pools of
 warm light on the street.
 
@@ -406,17 +425,17 @@ banner) each have their recipe. `models::all()` lists them by name.
 
 **Meshed at build time.** `game/build.rs` compiles `models.rs` and the
 pure mesher `game/src/voxmesh.rs` into the build script, runs every recipe
-and writes each model baked (`HWB1`: the palette, then 13 bytes a face) into
-the build's output, with its far version at a quarter of the resolution (16
-cm cubes, `FAR_SCALE`); `vox.rs` includes them in the game. Neighbouring
+and writes each model baked (`HWB2`: the palette, then 13 bytes a face) into
+the build's output, at three resolutions: 4 cm, 8 cm and 16 cm cubes
+(`vox::Detail`); `vox.rs` includes them in the game. Neighbouring
 faces of one colour and one shading become one rectangle (greedy meshing),
 and soft ambient occlusion is baked into the vertex colours, except on
 models of more than 2,500 faces (`AO_BUDGET`), where it would split the
 faces three times over. The build script is compiled optimised (a profile
 override in `Cargo.toml`), so baking takes a few seconds. A MagicaVoxel
 `.vox` file dropped in `game/assets/vox/` is still baked in by its name.
-`VoxLibrary::place(name, at, quarter_turns)` is what a module spawns, with
-its glowing part as a child (`glow_child`). People are sculpted at run
+`VoxLibrary::place(name, at, quarter_turns)` is what a module spawns: one
+mesh, its night lights in it. People are sculpted at run
 time: see "The character's look".
 
 ### The character's look, and the wardrobe
@@ -679,12 +698,20 @@ These are rules, not hopes: new work follows them.
   material with the colour in the vertices, so nothing is lost. A chunk is
   two draws instead of twenty. People and vehicles stay separate, since they
   move.
-- **Coarser far away.** Chunks beyond the nearest ring are built from each
-  model's far version, baked at a quarter of the resolution (4×4×4 voxels
-  become one, of the colour most of them have; `Grid::halved` twice), and
-  without the small things.
-- **Three draws a chunk** in fact: the glowing parts (windows, lamps) are a
-  third mesh with the night material, casting no shadow.
+- **Coarser farther away.** Each model is baked at three resolutions
+  (2×2×2 voxels become one, of the colour most of them have:
+  `Grid::halved`). A chunk takes the finest (4 cm) when its lot's nearest
+  edge is within 7 m of the character, half (8 cm) within 26 m, and a
+  quarter (16 cm, without the small things) beyond (`city::detail_for`, with
+  2 m of margin so walking along the line does not rebuild it back and
+  forth). The details are looked at again every 1.5 m walked; a chunk at
+  the wrong one is built again, nearest first, and the new meshes replace
+  the old in the same frame.
+- **Night lights cost no mesh.** What glows is in the same mesh as the rest,
+  marked by its texture coordinates (see "Light and colour"). On WebGL2
+  Bevy's cost per mesh (`prepare_mesh_bind_groups`) is the dearest part of
+  a frame, far more than the triangles: a separate glowing mesh for every
+  chunk and every car cost 2.7 ms a frame.
 - **Nothing past the fog.** Chunks farther than 72 m from the camera, and
   people, cars and bikes farther than 56 m, are not drawn
   (`VisibilityRange`); frustum culling skips what is behind. The fog is
@@ -700,7 +727,10 @@ These are rules, not hopes: new work follows them.
   sharp enough for blocky shapes).
 - **Few lights.** The sun (or moon) is the only light that casts shadows;
   at night six street lamps, a stage's and a screen's lights are point
-  lights without shadows, off (intensity 0) by day.
+  lights without shadows. The camera keeps a single light cluster, so every
+  light it sees counts on every pixel: a light that is off is hidden, not
+  only dark. The glow material is written only when its emission changes
+  (a material written to is prepared again for the GPU).
 - **Not more pixels than the look needs.** At most 1.5 device pixels per CSS
   pixel are drawn, whatever the screen's density.
 - **Only the city nearby exists.** 25 chunks are on screen at most, built
@@ -713,6 +743,15 @@ These are rules, not hopes: new work follows them.
   meshes drawn from 220-270 to 40-90, at the same triangles; frame time on
   the CPU went from 14.4 to 13.4 ms. What is left is mostly the engine's own
   fixed cost per frame (allocations, bind groups), not what is drawn.
+  On 2026-12-04 (release builds, headless Chromium on the GPU under Xvfb,
+  1280×720, the same views) the move to 4 cm cubes first took the CPU's
+  frame from 12.8 to 17-18 ms (50-55 frames a second instead of 60) with
+  three times the triangles; the three details, one mesh a chunk fewer and
+  hidden lights brought it back to 14.5-15.5 ms by day (60 frames a second)
+  and 15.5-16.5 ms at a concert or a film at night (55-57). The same
+  page's `requestAnimationFrame` callbacks, timed, give the CPU's share;
+  Chrome's profiler on a build with `CARGO_PROFILE_RELEASE_STRIP=false`
+  names the functions.
 - **Collision looks only nearby.** Solids are kept per chunk; a step tests
   the one or two chunks it touches, however big the city is.
 - **A small engine.** Bevy is built with only the features the game uses

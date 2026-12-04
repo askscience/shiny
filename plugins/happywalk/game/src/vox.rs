@@ -12,10 +12,14 @@
 //!   quads instead of millions.
 //! * **Soft ambient occlusion**, baked into the vertex colours: corners and
 //!   creases are a little darker, which is most of the voxel look.
-//! * **Two materials.** Colour comes from the vertices, so all models share
+//! * **One material.** Colour comes from the vertices, so all models share
 //!   one material and the same model placed many times shares its mesh.
-//!   What glows at night (lit windows, lamps, headlights) is drawn apart,
-//!   with the [`NightGlow`] material that `sky.rs` turns up after sunset.
+//!   What glows at night (lit windows, lamps, headlights) is in the same
+//!   mesh, marked by its texture coordinates: they point at the white texel
+//!   of a two-texel emissive texture, the rest at the black one, and
+//!   `sky.rs` turns the material's emission up after sunset ([`NightGlow`]).
+//!   One mesh fewer per chunk and per car: on WebGL2 the engine's cost per
+//!   mesh, not the triangles, is what a frame pays most for.
 //!
 //! The figures (`figure.rs`) are sculpted at run time from a look and meshed
 //! here with the same code.
@@ -33,6 +37,29 @@ pub use crate::voxmesh::VOXEL;
 
 /// How many voxels of a model a voxel of its far version stands for.
 pub const FAR_SCALE: f32 = 4.0;
+
+/// How finely a model is drawn: what the city's chunks pick by how far they
+/// are from the character.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Detail {
+    /// 4 cm a voxel: the lots right by the character.
+    Full,
+    /// 8 cm: across the street and a little beyond.
+    Mid,
+    /// 16 cm: far away, without the small things.
+    Far,
+}
+
+impl Detail {
+    /// How many of the model's voxels a voxel of this version stands for.
+    pub fn scale(self) -> f32 {
+        match self {
+            Detail::Full => 1.0,
+            Detail::Mid => 2.0,
+            Detail::Far => FAR_SCALE,
+        }
+    }
+}
 use crate::voxmesh::{Baked, Face, Grid};
 
 include!(concat!(env!("OUT_DIR"), "/vox_baked.rs"));
@@ -120,14 +147,12 @@ impl VoxModel {
     /// The model's faces as vertex arrays, around the centre of its base,
     /// in voxels.
     pub fn geometry(&self) -> Geometry {
-        let (mut all, glow) = geometry_of(
+        geometry_of(
             &self.grid.faces(),
             self.grid.size,
             &self.grid.palette,
             &self.grid.glow,
-        );
-        all.append(&glow, &Transform::IDENTITY);
-        all
+        )
     }
 }
 
@@ -137,22 +162,15 @@ fn linear(srgb: [u8; 3]) -> [f32; 3] {
     [c.red, c.green, c.blue]
 }
 
-/// Faces as vertex arrays, around the centre of the base: what is lit by
-/// day, and what glows at night.
-pub fn geometry_of(
-    faces: &[Face],
-    size: [u32; 3],
-    palette: &[[u8; 3]],
-    glow: &[bool],
-) -> (Geometry, Geometry) {
+/// Faces as vertex arrays, around the centre of the base; what glows at
+/// night is marked ([`GLOWS`]).
+pub fn geometry_of(faces: &[Face], size: [u32; 3], palette: &[[u8; 3]], glow: &[bool]) -> Geometry {
     let centre = [size[0] as f32 / 2.0, 0.0, size[2] as f32 / 2.0];
-    let mut out = (Geometry::default(), Geometry::default());
+    let mut out = Geometry::default();
     for face in faces {
-        let target = if glow[face.colour as usize] {
-            &mut out.1
-        } else {
-            &mut out.0
-        };
+        // What glows goes in with the rest, marked: see `Geometry::mesh`.
+        let glows = glow[face.colour as usize];
+        let target = &mut out;
         let first = target.positions.len() as u32;
         let base = linear(palette[face.colour as usize]);
         let normal = face.normal();
@@ -164,9 +182,12 @@ pub fn geometry_of(
             ]);
             target.normals.push(normal);
             let s = SHADE[shade as usize];
-            target
-                .colours
-                .push([base[0] * s, base[1] * s, base[2] * s, 1.0]);
+            target.colours.push([
+                base[0] * s,
+                base[1] * s,
+                base[2] * s,
+                if glows { GLOWS } else { 1.0 },
+            ]);
         }
         // Split along the diagonal that keeps the shading smooth.
         let split = if face.shade[0] + face.shade[2] > face.shade[1] + face.shade[3] {
@@ -186,8 +207,13 @@ pub fn geometry_of(
     out
 }
 
+/// The alpha of a vertex colour that glows at night. The material is
+/// opaque, so alpha is free to say it; `Geometry::mesh` turns it into the
+/// texture coordinate of the emissive texture's white texel.
+pub const GLOWS: f32 = 0.0;
+
 /// Vertex arrays to draw: positions, normals, colours (linear, with the
-/// shading in them) and triangles. Several are merged into one mesh to draw
+/// shading in them; alpha [`GLOWS`] for what glows at night) and triangles. Several are merged into one mesh to draw
 /// many things in one go.
 #[derive(Clone, Debug, Default)]
 pub struct Geometry {
@@ -312,13 +338,32 @@ impl Geometry {
     }
 
     pub fn mesh(&self) -> Mesh {
+        // The emissive texture is two texels, black then white: a vertex
+        // that glows samples the middle of the white one.
+        let uvs: Vec<[f32; 2]> = self
+            .colours
+            .iter()
+            .map(|c| {
+                if c[3] == GLOWS {
+                    [0.75, 0.5]
+                } else {
+                    [0.25, 0.5]
+                }
+            })
+            .collect();
+        let colours: Vec<[f32; 4]> = self
+            .colours
+            .iter()
+            .map(|c| [c[0], c[1], c[2], 1.0])
+            .collect();
         Mesh::new(
             PrimitiveTopology::TriangleList,
             RenderAssetUsages::RENDER_WORLD,
         )
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, self.positions.clone())
         .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, self.normals.clone())
-        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, self.colours.clone())
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uvs)
+        .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
         .with_inserted_indices(Indices::U32(self.indices.clone()))
     }
 }
@@ -328,20 +373,13 @@ impl Geometry {
 #[derive(Component, Clone, Copy, Debug)]
 pub struct Triangles(pub u32);
 
-/// A model's vertex arrays: what the day lights, and what glows at night.
-#[derive(Clone, Debug, Default)]
-pub struct Parts {
-    pub lit: Geometry,
-    pub glow: Geometry,
-}
-
 struct Entry {
     size: UVec3,
     mesh: Handle<Mesh>,
-    glow: Option<Handle<Mesh>>,
     triangles: u32,
-    full: Parts,
-    half: Parts,
+    full: Geometry,
+    mid: Geometry,
+    half: Geometry,
 }
 
 /// Every voxel model, by name, meshed once.
@@ -350,8 +388,6 @@ pub struct VoxLibrary {
     models: HashMap<&'static str, Entry>,
     /// The one material all voxel models share.
     pub material: Handle<StandardMaterial>,
-    /// The material of what glows at night (see [`NightGlow`]).
-    pub glow: Handle<StandardMaterial>,
 }
 
 /// The material of lit windows, lamps and lights: its emission is turned up
@@ -381,8 +417,7 @@ impl VoxLibrary {
     }
 
     /// What to spawn to show `name` standing on `at`, turned `quarter_turns`
-    /// quarter turns. Its night lights, if it has any, are a child: see
-    /// [`VoxLibrary::glow_child`].
+    /// quarter turns. Its night lights are in the same mesh.
     pub fn place(&self, name: &str, at: Vec3, quarter_turns: i32) -> impl Bundle {
         (
             Mesh3d(self.mesh(name)),
@@ -396,25 +431,14 @@ impl VoxLibrary {
         )
     }
 
-    /// The part of `name` that glows at night, to spawn as a child of what
-    /// [`place`](Self::place) gave (it sits at the parent's origin).
-    pub fn glow_child(&self, name: &str) -> Option<impl Bundle> {
-        let mesh = self.models.get(name)?.glow.clone()?;
-        Some((
-            Mesh3d(mesh),
-            MeshMaterial3d(self.glow.clone()),
-            Transform::IDENTITY,
-            bevy::light::NotShadowCaster,
-        ))
-    }
-
-    /// A model's vertex arrays (in voxels, around the centre of its base):
-    /// full, or the coarse one for far away (its voxels then count four
-    /// times, [`FAR_SCALE`]).
-    pub fn parts(&self, name: &str, far: bool) -> Option<&Parts> {
-        self.models
-            .get(name)
-            .map(|entry| if far { &entry.half } else { &entry.full })
+    /// A model's vertex arrays (in voxels, around the centre of its base),
+    /// at a detail: a coarser version's voxels count [`Detail::scale`] times.
+    pub fn geometry(&self, name: &str, detail: Detail) -> Option<&Geometry> {
+        self.models.get(name).map(|entry| match detail {
+            Detail::Full => &entry.full,
+            Detail::Mid => &entry.mid,
+            Detail::Far => &entry.half,
+        })
     }
 }
 
@@ -446,50 +470,56 @@ fn load(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    // Absent in the tests' bare app, where nothing is drawn.
+    images: Option<ResMut<Assets<Image>>>,
 ) {
     let mut models = HashMap::new();
     let mut quads = 0;
     for (name, baked) in baked() {
-        let parts = |faces: &[Face], size: [u32; 3]| {
-            let (lit, glow) = geometry_of(faces, size, &baked.palette, &baked.glow);
-            Parts { lit, glow }
-        };
+        let parts =
+            |faces: &[Face], size: [u32; 3]| geometry_of(faces, size, &baked.palette, &baked.glow);
         let full = parts(&baked.full, baked.size);
+        let mid = parts(&baked.mid, baked.mid_size());
         let half = parts(&baked.half, baked.far_size());
         quads += baked.full.len();
-        let triangles = full.lit.triangles() as u32;
+        let triangles = full.triangles() as u32;
         models.insert(
             name,
             Entry {
                 size: UVec3::from_array(baked.size),
-                mesh: meshes.add(full.lit.mesh()),
-                glow: (!full.glow.is_empty()).then(|| meshes.add(full.glow.mesh())),
+                mesh: meshes.add(full.mesh()),
                 triangles,
                 full,
+                mid,
                 half,
             },
         );
     }
     info!("voxel models: {} with {quads} quads", models.len());
+    // Black where nothing glows, white where it does (see `Geometry::mesh`).
+    let lights = images.map(|mut images| {
+        images.add(Image::new(
+            bevy::render::render_resource::Extent3d {
+                width: 2,
+                height: 1,
+                depth_or_array_layers: 1,
+            },
+            bevy::render::render_resource::TextureDimension::D2,
+            vec![0, 0, 0, 255, 255, 255, 255, 255],
+            bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::RENDER_WORLD,
+        ))
+    });
     let material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 1.0,
         reflectance: 0.05,
-        ..default()
-    });
-    let glow = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        perceptual_roughness: 1.0,
-        reflectance: 0.05,
         emissive: LinearRgba::BLACK,
+        emissive_texture: lights,
         ..default()
     });
-    commands.insert_resource(NightGlow(glow.clone()));
-    commands.insert_resource(VoxLibrary {
-        models,
-        material,
-        glow,
-    });
+    commands.insert_resource(NightGlow(material.clone()));
+    commands.insert_resource(VoxLibrary { models, material });
 }
 
 #[cfg(test)]

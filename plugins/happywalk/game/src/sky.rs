@@ -248,6 +248,7 @@ fn setup(mut commands: Commands) {
                 ..default()
             },
             Transform::from_xyz(0.0, -100.0, 0.0),
+            Visibility::Hidden,
         ));
     }
 }
@@ -284,9 +285,16 @@ fn turn(
     ambient.color = look.ambient;
     ambient.brightness = look.brightness;
     if let Some(glow) = glow {
-        if let Some(mut material) = materials.get_mut(&glow.0) {
-            let strength = daylight.night * GLOW_NITS;
-            material.emissive = LinearRgba::rgb(1.0, 0.62, 0.26) * strength;
+        // Touched only when it changes: a material written to is prepared
+        // again for the GPU.
+        let emissive = LinearRgba::rgb(1.0, 0.62, 0.26) * (daylight.night * GLOW_NITS);
+        if materials
+            .get(&glow.0)
+            .is_some_and(|m| m.emissive != emissive)
+        {
+            if let Some(mut material) = materials.get_mut(&glow.0) {
+                material.emissive = emissive;
+            }
         }
     }
     if let Ok((mut sun, mut transform)) = suns.single_mut() {
@@ -333,7 +341,10 @@ fn street_lights(
     daylight: Res<Daylight>,
     seed: Res<CitySeed>,
     players: Query<&Transform, With<Player>>,
-    mut lights: Query<(&mut PointLight, &mut Transform), (With<StreetLight>, Without<Player>)>,
+    mut lights: Query<
+        (&mut PointLight, &mut Transform, &mut Visibility),
+        (With<StreetLight>, Without<Player>),
+    >,
     inside: Res<crate::rooms::Inside>,
     mut last: Local<Option<(IVec2, u64)>>,
     mut spots: Local<Vec<Vec2>>,
@@ -349,15 +360,18 @@ fn street_lights(
         *spots = lamps_near(seed.0, at, 30.0);
     }
     let strength = ((daylight.night - 0.25) / 0.5).clamp(0.0, 1.0);
-    for (i, (mut light, mut transform)) in lights.iter_mut().enumerate() {
+    for (i, (mut light, mut transform, mut visibility)) in lights.iter_mut().enumerate() {
+        // A light that is off is hidden, not only dark: the camera keeps one
+        // light cluster, so every light it sees costs on every pixel.
         match spots.get(i) {
             Some(spot) if on => {
                 light.intensity = 600_000.0 * strength;
                 transform.translation = Vec3::new(spot.x, 3.25, spot.y);
+                visibility.set_if_neq(Visibility::Inherited);
             }
             _ => {
                 light.intensity = 0.0;
-                transform.translation = Vec3::new(0.0, -100.0, 0.0);
+                visibility.set_if_neq(Visibility::Hidden);
             }
         }
     }

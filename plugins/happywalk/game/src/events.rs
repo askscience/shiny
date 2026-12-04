@@ -521,12 +521,7 @@ fn put_up(
         .id();
     commands.entity(root).with_children(|parent| {
         for (name, local, turns) in &things {
-            let mut thing = parent.spawn(library.place(name, *local, *turns));
-            if let Some(glow) = library.glow_child(name) {
-                thing.with_children(|lit| {
-                    lit.spawn(glow);
-                });
-            }
+            parent.spawn(library.place(name, *local, *turns));
         }
         for (i, (local, facing, manner, held)) in people.iter().enumerate() {
             let look = extra_look(seed, &happening, i as u32);
@@ -561,6 +556,7 @@ fn put_up(
                     ..default()
                 },
                 Transform::from_translation(*local),
+                Visibility::Hidden,
             ));
         }
         if film {
@@ -611,7 +607,7 @@ fn perform(
     mut extras: Query<(&Extra, &Children, &mut Transform), Without<Crowd>>,
     mut legs: Query<(&NpcLeg, &mut Transform), (Without<Extra>, Without<Crowd>)>,
     films: Query<&Film>,
-    mut lights: Query<(&ShowLight, &mut PointLight)>,
+    mut lights: Query<(&ShowLight, &mut PointLight, &mut Visibility)>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut last_time: Local<f32>,
 ) {
@@ -684,8 +680,14 @@ fn perform(
             material.base_color = Color::hsl(hue, 0.45, 0.62 * flicker);
         }
     }
-    for (show, mut light) in &mut lights {
+    for (show, mut light, mut visibility) in &mut lights {
         light.intensity = show.0 * daylight.night;
+        // Hidden when off: every light the camera sees costs on every pixel.
+        visibility.set_if_neq(if daylight.night > 0.05 {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        });
     }
 }
 

@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use crate::gen::{self, LotKind};
 pub use crate::gen::{Solid, SolidKind, PAVED, PAVEMENT, PITCH};
 use crate::player::Player;
-use crate::vox::{Geometry, VoxLibrary, VOXEL};
+use crate::vox::{Detail, Geometry, VoxLibrary, VOXEL};
 use bevy::camera::visibility::VisibilityRange;
 use bevy::light::NotShadowCaster;
 
@@ -52,9 +52,17 @@ pub const START: Vec3 = Vec3::new(PITCH / 2.0, 0.0, PITCH / 2.0);
 const NEAR: i32 = 2;
 /// ...and are dropped once they are this far.
 const FAR: i32 = 3;
-/// Chunks this near get everything; farther ones only what shows from a
-/// distance (buildings, trees, lamp posts).
-const DETAILED: i32 = 1;
+/// A lot whose nearest edge is within this many metres of the character is
+/// drawn at full detail (4 cm voxels)...
+const FULL_WITHIN: f32 = 7.0;
+/// ...within this many at half (8 cm), farther at a quarter (16 cm) and
+/// only what shows from a distance (buildings, trees, lamp posts).
+const MID_WITHIN: f32 = 26.0;
+/// A lot changes detail only this far past the line, so walking along it
+/// does not rebuild it back and forth.
+const DETAIL_MARGIN: f32 = 2.0;
+/// The details are looked at again when the character has come this far.
+const RECHECK_AFTER: f32 = 1.5;
 /// Chunks built in one frame, so walking never stutters (merging a
 /// chunk's geometry takes a moment).
 const PER_FRAME: usize = 1;
@@ -163,7 +171,42 @@ fn rename(
 
 /// The chunks on screen, and what was spawned for each.
 #[derive(Resource, Default)]
-struct Loaded(HashMap<IVec2, (bool, Vec<Entity>)>);
+struct Loaded(HashMap<IVec2, (Detail, Vec<Entity>)>);
+
+/// How far the nearest edge of a chunk's lot is from `at`.
+pub fn lot_distance(coord: IVec2, at: Vec2) -> f32 {
+    let off = (at - gen::centre(coord)).abs() - Vec2::splat(PAVED / 2.0);
+    off.max(Vec2::ZERO).length()
+}
+
+/// The detail a lot `distance` metres away is drawn at, given the one it has
+/// (if any): it keeps it until well past the line.
+pub fn detail_for(distance: f32, now: Option<Detail>) -> Detail {
+    let pick = |full: f32, mid: f32| {
+        if distance < full {
+            Detail::Full
+        } else if distance < mid {
+            Detail::Mid
+        } else {
+            Detail::Far
+        }
+    };
+    let wanted = pick(FULL_WITHIN, MID_WITHIN);
+    match now {
+        Some(now) if now != wanted => {
+            // Only past the line by the margin, in the direction of travel.
+            let finer = (now as u8) > (wanted as u8);
+            let margin = if finer { -DETAIL_MARGIN } else { DETAIL_MARGIN };
+            let past = pick(FULL_WITHIN + margin, MID_WITHIN + margin);
+            if past == wanted {
+                wanted
+            } else {
+                now
+            }
+        }
+        _ => wanted,
+    }
+}
 
 /// The dashes down the middle of the two streets a chunk owns (the one along
 /// its `+x` side and the one along its `+z` side): centre and half size,
@@ -191,16 +234,16 @@ fn rgb(r: u8, g: u8, b: u8) -> [f32; 4] {
 
 /// Everything of a chunk that stands still, around the middle of its lot:
 /// the ground (the street, the pavement of stone, grass or the square's
-/// paving, the dashes), every prop standing on it, and what of them glows
-/// at night (lit windows, lanterns). A far chunk takes the halved models and
+/// paving, the dashes) and every prop standing on it, its night lights
+/// marked in the same mesh. A coarser chunk takes coarser models; a far one takes the halved models and
 /// leaves the small things out.
 pub struct ChunkGeometry {
     pub ground: Geometry,
     pub things: Geometry,
-    pub glow: Geometry,
 }
 
-pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, far: bool) -> ChunkGeometry {
+pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, detail: Detail) -> ChunkGeometry {
+    let far = detail == Detail::Far;
     let lot = gen::centre(chunk.coord);
     let mut ground = Geometry::default();
     let half = PITCH / 2.0;
@@ -226,33 +269,23 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, far: bool) -> Ch
         ground.floor(centre - size, centre + size, 0.012, line);
     }
     let mut things = Geometry::default();
-    let mut glow = Geometry::default();
     for prop in chunk
         .props
         .iter()
         .filter(|prop| !far || prop.shows_from_afar())
     {
-        let Some(model) = library.parts(prop.model, far) else {
+        let Some(model) = library.geometry(prop.model, detail) else {
             continue;
         };
-        let voxel = if far {
-            VOXEL * crate::vox::FAR_SCALE
-        } else {
-            VOXEL
-        };
+        let voxel = VOXEL * detail.scale();
         let place = Transform::from_xyz(prop.at.x - lot.x, prop.lift, prop.at.y - lot.y)
             .with_rotation(Quat::from_rotation_y(
                 prop.quarter_turns as f32 * std::f32::consts::FRAC_PI_2,
             ))
             .with_scale(Vec3::splat(voxel));
-        things.append(&model.lit, &place);
-        glow.append(&model.glow, &place);
+        things.append(model, &place);
     }
-    ChunkGeometry {
-        ground,
-        things,
-        glow,
-    }
+    ChunkGeometry { ground, things }
 }
 
 /// Chunks whose middle is farther than this from the camera are not drawn:
@@ -287,7 +320,7 @@ fn stream(
     players: Query<&Transform, With<Player>>,
     mut loaded: ResMut<Loaded>,
     mut solids: ResMut<Solids>,
-    mut here: Local<Option<IVec2>>,
+    mut here: Local<Option<(IVec2, Vec2)>>,
     wardrobe: Res<crate::bridge::Wardrobe>,
     inside: Res<crate::rooms::Inside>,
 ) {
@@ -312,67 +345,57 @@ fn stream(
         .unwrap_or(Vec2::new(START.x, START.z));
     let home = gen::chunk_of(at);
     let first = loaded.0.is_empty();
-    // Nothing to do while the player stays in a chunk whose surroundings
-    // are all there.
-    if *here == Some(home) {
+    // Nothing to do while the player stays near where everything was last
+    // put right.
+    if here.is_some_and(|(chunk, seen)| chunk == home && seen.distance(at) < RECHECK_AFTER) {
         return;
     }
 
-    // Drop what is too far, and what is on screen at the wrong detail (it is
-    // spawned again below at the right one).
-    let stale: Vec<IVec2> = loaded
+    // Drop what is too far.
+    let gone: Vec<IVec2> = loaded
         .0
-        .iter()
-        .filter(|(coord, (detailed, _))| {
-            let ring = (**coord - home).abs().max_element();
-            ring > FAR || (ring <= NEAR && *detailed != (ring <= DETAILED))
-        })
-        .map(|(coord, _)| *coord)
+        .keys()
+        .filter(|coord| (**coord - home).abs().max_element() > FAR)
+        .copied()
         .collect();
-    for coord in stale {
-        for entity in loaded
-            .0
-            .remove(&coord)
-            .map(|(_, entities)| entities)
-            .unwrap_or_default()
-        {
+    for coord in gone {
+        for entity in loaded.0.remove(&coord).map(|(_, e)| e).unwrap_or_default() {
             commands.entity(entity).despawn();
         }
-        if (coord - home).abs().max_element() > FAR {
-            solids.unload(coord);
-        }
+        solids.unload(coord);
     }
 
-    let mut missing: Vec<IVec2> = (-NEAR..=NEAR)
+    // What is missing, or on screen at the wrong detail: nearest first.
+    let mut wanted: Vec<(IVec2, Detail)> = (-NEAR..=NEAR)
         .flat_map(|x| (-NEAR..=NEAR).map(move |z| home + IVec2::new(x, z)))
-        .filter(|coord| !loaded.0.contains_key(coord))
+        .filter_map(|coord| {
+            let now = loaded.0.get(&coord).map(|(detail, _)| *detail);
+            let detail = detail_for(lot_distance(coord, at), now);
+            (now != Some(detail)).then_some((coord, detail))
+        })
         .collect();
-    missing.sort_by_key(|coord| (*coord - home).length_squared());
+    wanted.sort_by(|a, b| lot_distance(a.0, at).total_cmp(&lot_distance(b.0, at)));
     // Everything at once the first time (the game is still loading), then a
     // few a frame, nearest first.
-    let budget = if first { missing.len() } else { PER_FRAME };
-    if missing.len() <= budget {
-        *here = Some(home);
+    let budget = if first { wanted.len() } else { PER_FRAME };
+    if wanted.len() <= budget {
+        *here = Some((home, at));
     }
-    for coord in missing.into_iter().take(budget) {
+    for (coord, detail) in wanted.into_iter().take(budget) {
         let chunk = gen::chunk(seed.0, coord);
-        let detailed = (coord - home).abs().max_element() <= DETAILED;
         let lot = gen::centre(coord);
         // The whole chunk in two draws: the ground, which casts no shadow
-        // (on itself it would only darken everything), and what stands on it.
-        let parts = chunk_geometry(&chunk, &library, !detailed);
-        let mut entities = Vec::with_capacity(3);
-        for (geometry, casts, material) in [
-            (parts.ground, false, &library.material),
-            (parts.things, true, &library.material),
-            (parts.glow, false, &library.glow),
-        ] {
+        // (on itself it would only darken everything), and what stands on
+        // it, its night lights included.
+        let parts = chunk_geometry(&chunk, &library, detail);
+        let mut entities = Vec::with_capacity(2);
+        for (geometry, casts) in [(parts.ground, false), (parts.things, true)] {
             if geometry.indices.is_empty() {
                 continue;
             }
             let mut entity = commands.spawn((
                 Mesh3d(meshes.add(geometry.mesh())),
-                MeshMaterial3d(material.clone()),
+                MeshMaterial3d(library.material.clone()),
                 Transform::from_xyz(lot.x, 0.0, lot.y),
                 VisibilityRange::abrupt(0.0, DRAWN_WITHIN),
                 crate::vox::Triangles(geometry.triangles() as u32),
@@ -382,8 +405,15 @@ fn stream(
             }
             entities.push(entity.id());
         }
-        solids.load(&chunk);
-        loaded.0.insert(coord, (detailed, entities));
+        // The new version replaces the old in the same frame: nothing
+        // blinks.
+        if let Some((_, old)) = loaded.0.insert(coord, (detail, entities)) {
+            for entity in old {
+                commands.entity(entity).despawn();
+            }
+        } else {
+            solids.load(&chunk);
+        }
     }
 }
 
@@ -419,6 +449,37 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn near_lots_are_fine_and_far_ones_coarse() {
+        let at = Vec2::new(PITCH / 2.0, 3.0);
+        // On the pavement of its own lot, and across the street.
+        assert_eq!(lot_distance(IVec2::ZERO, Vec2::new(2.0, 1.0)), 0.0);
+        let across = lot_distance(IVec2::new(1, 0), at);
+        assert!((across - (PITCH - PAVED) / 2.0).abs() < 1e-4);
+        assert_eq!(detail_for(across, None), Detail::Full);
+        assert_eq!(detail_for(15.0, None), Detail::Mid);
+        assert_eq!(detail_for(40.0, None), Detail::Far);
+        // A lot keeps its detail until well past the line, either way.
+        assert_eq!(
+            detail_for(FULL_WITHIN + 1.0, Some(Detail::Full)),
+            Detail::Full
+        );
+        assert_eq!(
+            detail_for(FULL_WITHIN + 2.5, Some(Detail::Full)),
+            Detail::Mid
+        );
+        assert_eq!(
+            detail_for(FULL_WITHIN - 1.0, Some(Detail::Mid)),
+            Detail::Mid
+        );
+        assert_eq!(
+            detail_for(FULL_WITHIN - 2.5, Some(Detail::Mid)),
+            Detail::Full
+        );
+        assert_eq!(detail_for(MID_WITHIN + 1.0, Some(Detail::Mid)), Detail::Mid);
+        assert_eq!(detail_for(MID_WITHIN - 1.0, Some(Detail::Far)), Detail::Far);
     }
 
     #[test]

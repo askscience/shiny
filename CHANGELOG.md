@@ -24,6 +24,12 @@
     the evening, morning markets, street musicians, open-air cinema in the
     parks at night, and marches with placards and a banner. Cars wait
     for the march to pass.
+  - Performance: the 4 cm cubes first cost about a quarter of the frame rate.
+    The city now draws lots at three levels of detail by distance (4, 8 and
+    16 cm), keeps night lights in the same mesh as everything else and hides
+    lights that are off. Daytime is back to 60 frames a second in the test
+    browser; a concert or film at night runs at 55-57.
+  - Screenshots in the plugin's documentation (`docs/screenshots/`).
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

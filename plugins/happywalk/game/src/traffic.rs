@@ -391,10 +391,7 @@ fn arrivals(
             ))
             .with_children(|car| {
                 let shape = car_shape(model);
-                let mut body = car.spawn(library.place(model, Vec3::ZERO, 0));
-                if let Some(lights) = library.glow_child(model) {
-                    body.with_child(lights);
-                }
+                car.spawn(library.place(model, Vec3::ZERO, 0));
                 for z in shape.axles {
                     for x in [-TRACK, TRACK] {
                         car.spawn((
