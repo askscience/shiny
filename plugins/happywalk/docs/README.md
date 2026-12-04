@@ -38,8 +38,10 @@ in `docs/screenshots/`:
 | The character's car, left by the kerb: the map shows it and home | A car park |
 | ![The police at a crime scene](screenshots/police-at-scene.webp) | ![The police at a scene at night, beacons lighting the street](screenshots/police-night.webp) |
 | The police at the scene: the officer can be questioned | The same at night: the beacons light the street |
-| ![Talking to the officer after tapping them](screenshots/talk-officer.webp) | |
-| A tap on the officer: the character walks up, the chat opens | |
+| ![Talking to the officer after tapping them](screenshots/talk-officer.webp) | ![A zebra crossing with traffic lights](screenshots/crossing-lights.webp) |
+| A tap on the officer: the character walks up, the chat opens | A zebra crossing with traffic lights, red for the cars |
+| ![A street with bike lanes](screenshots/bike-lane.webp) | ![Traffic lights at night](screenshots/crossing-night.webp) |
+| A street with bike lanes, a cyclist in one | The lights at night |
 
 ## How it is built
 
@@ -212,6 +214,34 @@ hop when walked into or greeted (`H` waves; the nearest one within 7 m
 hops). They never speak. Who lives on a lot, and what each looks like,
 comes from the city's seed. They exist only in the nine chunks around the player.
 
+They no longer walk through each other. Two coming face to face make room:
+the one going clockwise steps 0.6 m in towards the buildings, or waits
+there if a tree or a bench is in the way, and the other steps out towards
+the kerb (further if the first could not step in). One catching up with a
+slower walker keeps behind it. Which way to step is worked out from where
+they would be on their line, so stepping aside does not undo itself. One in
+three stops for a few seconds at a shop window it passes, looking in, and
+one in three goes over the street at a zebra crossing it comes to (see
+below), then walks on round the lot on the far side. `npc::walk` is a pure
+step over all of them, tested for passing, keeping behind, crossing at the
+green man and waiting for cars.
+
+**Crossings, lights and bike lanes** (`game/src/crossings.rs`, from the
+seed like the rest of the city). One block of street in three has a zebra
+crossing halfway along, level with the middle of the lots. In the centre,
+and in half the blocks elsewhere, it has traffic lights: a post on each
+pavement before the crossing for the traffic on that side, with three
+lamps for the cars and a small head for people on each side. All lights
+keep a 16 s cycle (8 s green, 2 s yellow, 6 s red), each crossing at its
+own moment; people may start across while the cars have red, with time to
+reach the other side. The lit lamp is a box drawn over the model's dim one
+(`beacons.rs` says where, for the model and the game), only on posts
+within 34 m. No posts stand on the front of a square or a park, kept for
+stages and stalls. A lit crossing has a stop line in each lane. One street
+in four has a terracotta bike lane along both edges: cyclists ride in it
+and cars keep 1 m from the middle instead of 1.5 m, so they pass the
+cyclists without slowing.
+
 **Cars and bikes** (`game/src/traffic.rs`). Cars come in nine kinds, with
 rounded corners, door lines and handles, mirrors, lights, a grille and
 plates: small hatchbacks in four colours, a yellow taxi with its roof sign,
@@ -256,6 +286,12 @@ crossing the street along `z`, which normally has the way, gives it to the
 siren, and the siren only waits for what is already in the crossing.
 `happywalkHost.siren('car_fire')` sends one down the character's street,
 for tests and screenshots, and `happywalkHost.traffic` marks it.
+
+**At the crossings** the traffic stops with its nose at the stop line at
+red, and at yellow when it has room to stop (more than 3 m), and goes on
+at green. At any zebra it stops for anyone on the crossing, and anywhere
+for anyone in the road; a siren goes through red lights but stops for
+people (`Vehicle::crossings_gap`, tested).
 
 `game/src/movers.rs` is how the two meet the rest: every frame each writes
 the boxes of what it moves, and the player's step tests them after the
@@ -886,9 +922,10 @@ taken out. The phases below are kept as history, with what is left of each.
   that the traffic pulls over for, the police and an officer to question at
   the scene, a reward for each case solved; the character's home and office
   on the map, the bike and the car parked at home and left wherever the
-  character gets off, car parks; a tap on a person walks up to talk. Next: traffic lights, zebra crossings and
-  bike lanes, passers-by who do not walk through each other; a big park
-  with a pond, a footbridge, fish, ducks and birds; sounds.
+  character gets off, car parks; a tap on a person walks up to talk;
+  traffic lights, zebra crossings and bike lanes, passers-by who make room
+  for each other, look in shop windows and cross the street. Next: a big
+  park with a pond, a footbridge, fish, ducks and birds; sounds.
 - **Phase 9, ready to publish (prepared, not published):** the publish
   workflow builds the game for the web (`build-web.sh`) before packing the
   plugin; CI tests the game and checks that it compiles for the web. `publish = false` stays

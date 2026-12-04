@@ -244,7 +244,7 @@ mod tests {
         // On the side the character comes from.
         assert!(stop.y > person.y);
         // Close enough for the chat to open (`mystery.rs` talks within 2.6 m).
-        assert!(STOP_SHORT + 0.5 < 2.6);
+        const { assert!(STOP_SHORT + 0.5 < 2.6) };
     }
 
     #[test]

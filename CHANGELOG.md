@@ -48,6 +48,13 @@
     P sign, also marked on the map.
   - A click or tap on a person of the case, or on the officer, walks the
     character up to them and opens the chat.
+  - Zebra crossings halfway along some blocks, many with traffic lights. Cars
+    stop at red and for anyone crossing; sirens go through red lights but
+    stop for people. Some streets have bike lanes, with the cyclists riding
+    in them.
+  - Passers-by no longer walk through each other: they step aside or wait,
+    keep behind slower walkers, stop at shop windows and cross the street
+    at the zebras (at the green man where there are lights).
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

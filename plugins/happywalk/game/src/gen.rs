@@ -12,6 +12,7 @@
 //! To add a kind of lot: add it to [`LotKind`], give it a weight per district
 //! in [`District::weights`], and write its layout function.
 
+use crate::traffic::Axis;
 use bevy::math::{IVec2, UVec3, Vec2};
 use std::collections::HashMap;
 
@@ -407,6 +408,11 @@ pub struct Chunk {
     pub kind: LotKind,
     pub props: Vec<Prop>,
     pub places: Vec<Place>,
+    /// The crossings on the two streets the chunk draws: the one along
+    /// its `+x` side and the one along its `+z` side (`crossings.rs`).
+    pub crossings: Vec<crate::crossings::Crossing>,
+    /// Whether those two streets (`+x`, `+z`) have bike lanes.
+    pub bike_lanes: [bool; 2],
 }
 
 /// Generate a chunk.
@@ -418,6 +424,14 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
         kind,
         props: Vec::new(),
         places: Vec::new(),
+        crossings: [Axis::Z, Axis::X]
+            .into_iter()
+            .filter_map(|axis| crate::crossings::crossing_of(seed, coord, axis))
+            .collect(),
+        bike_lanes: [
+            crate::crossings::bike_lane(seed, Axis::Z, lot.x + PITCH / 2.0),
+            crate::crossings::bike_lane(seed, Axis::X, lot.y + PITCH / 2.0),
+        ],
     };
     let front = PAVED / 2.0 + 1.6;
     match kind {
@@ -595,6 +609,20 @@ pub fn chunk(seed: u64, coord: IVec2) -> Chunk {
     for corner in [Vec2::new(1.0, 1.0), Vec2::new(-1.0, -1.0)] {
         out.props
             .push(Prop::new("lamp", lot + corner * reach).solid_foot(SolidKind::Lamp, 0.16));
+    }
+    // The traffic lights of the crossings beside the lot that stand on it.
+    for crossing in crate::crossings::around(seed, coord) {
+        for (post, facing) in crossing.posts() {
+            if chunk_of(post) != coord {
+                continue;
+            }
+            let turns = (facing / std::f32::consts::FRAC_PI_2).round() as i32;
+            out.props.push(
+                Prop::new("traffic_light", post)
+                    .turned(turns.rem_euclid(4))
+                    .solid_foot(SolidKind::Lamp, 0.12),
+            );
+        }
     }
     out
 }

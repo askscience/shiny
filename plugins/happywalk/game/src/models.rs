@@ -16,7 +16,7 @@
 
 #![allow(clippy::too_many_arguments)]
 
-use crate::beacons::{CAB_BEACONS, CAR_K, CAR_W, POLICE_BEACONS};
+use crate::beacons::{CAB_BEACONS, CAR_K, CAR_W, POLICE_BEACONS, TL_LAMPS_Z, TL_PEOPLE_Z, TL_SIZE};
 use crate::voxmesh::{Grid, VOXEL};
 
 // ── The palette ──────────────────────────────────────────────────────────
@@ -83,6 +83,9 @@ palette! {
     YELLOW = [255, 214, 90], false;
     BULB = [255, 226, 150], true;
     LIME = [190, 230, 120], false;
+    DIM_RED = [118, 52, 62], false;
+    DIM_YELLOW = [124, 104, 56], false;
+    DIM_GREEN = [52, 104, 72], false;
 }
 
 /// How many voxels make `metres`.
@@ -1667,6 +1670,33 @@ fn parking_sign() -> B {
     b
 }
 
+/// A traffic light: a post with a head of three lamps for the cars on its
+/// front and a small head for people on each side. The lamps are dim; the
+/// game lights the one that is on (`crossings.rs`, `beacons.rs`).
+fn traffic_light() -> B {
+    let [w, d, h] = TL_SIZE;
+    let mut b = B::new(w, d, h);
+    b.fill(3, 3, 0, 8, 8, 2, METAL);
+    b.fill(5, 5, 3, 6, 6, 64, METAL);
+    // The cars' head, held out in front of the post.
+    b.fill(5, 3, 58, 6, 4, 60, METAL);
+    b.fill(3, 0, 52, 8, 2, 72, INK);
+    for ([z0, z1], c) in TL_LAMPS_Z.into_iter().zip([DIM_RED, DIM_YELLOW, DIM_GREEN]) {
+        b.fill(4, 0, z0, 7, 0, z1, c);
+    }
+    b.fill(4, 1, 73, 7, 2, 73, INK);
+    // People's heads on both sides.
+    b.fill(2, 5, 44, 9, 6, 45, METAL);
+    for x in [0, w - 2] {
+        b.fill(x, 4, 40, x + 1, 7, 48, INK);
+        let face = if x == 0 { 0 } else { w - 1 };
+        for ([z0, z1], c) in TL_PEOPLE_Z.into_iter().zip([DIM_RED, DIM_GREEN]) {
+            b.fill(face, 4, z0, face, 7, z1, c);
+        }
+    }
+    b
+}
+
 /// A car park's pay machine: a grey box with a lit screen and a slot.
 fn pay_machine() -> B {
     let (w, d, h) = (v(0.5), v(0.36), v(1.45));
@@ -2050,6 +2080,7 @@ pub fn all() -> Vec<(&'static str, B)> {
         ("fountain_small", fountain(v(2.4))),
         ("kiosk", kiosk()),
         ("lamp", lamp()),
+        ("traffic_light", traffic_light()),
         ("tree", tree(LEAF, 1)),
         ("tree_dark", tree(LEAF_DARK, 2)),
         ("tree_slim", tree_slim(3)),

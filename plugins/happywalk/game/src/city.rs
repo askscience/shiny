@@ -13,9 +13,11 @@ use std::collections::HashMap;
 
 use bevy::prelude::*;
 
+use crate::crossings;
 use crate::gen::{self, LotKind};
 pub use crate::gen::{Solid, SolidKind, PAVED, PAVEMENT, PITCH};
 use crate::player::Player;
+use crate::traffic::Axis;
 use crate::vox::{Detail, Geometry, VoxLibrary, VOXEL};
 use bevy::camera::visibility::VisibilityRange;
 use bevy::light::NotShadowCaster;
@@ -210,18 +212,78 @@ pub fn detail_for(distance: f32, now: Option<Detail>) -> Detail {
 
 /// The dashes down the middle of the two streets a chunk owns (the one along
 /// its `+x` side and the one along its `+z` side): centre and half size,
-/// around the middle of the lot.
-fn dashes() -> Vec<(Vec2, Vec2)> {
+/// around the middle of the lot; none over a zebra crossing on either
+/// street (`zebra`: on the `+x` street, on the `+z` one).
+fn dashes(zebra: [bool; 2]) -> Vec<(Vec2, Vec2)> {
     let mut out = Vec::new();
     let street = PITCH / 2.0;
     let mut along = -PITCH / 2.0 + 1.1;
+    let clear = crossings::CROSSING_HALF + 0.9;
     while along < PITCH / 2.0 {
-        // Not across the crossing itself.
+        // Not across the street corner.
         if along < PAVED / 2.0 {
-            out.push((Vec2::new(street, along), Vec2::new(0.08, 0.7)));
-            out.push((Vec2::new(along, street), Vec2::new(0.7, 0.08)));
+            let on_zebra = along.abs() < clear;
+            if !(zebra[0] && on_zebra) {
+                out.push((Vec2::new(street, along), Vec2::new(0.08, 0.7)));
+            }
+            if !(zebra[1] && on_zebra) {
+                out.push((Vec2::new(along, street), Vec2::new(0.7, 0.08)));
+            }
         }
         along += 3.3;
+    }
+    out
+}
+
+/// The paint of the chunk's two streets other than the dashes: zebra
+/// crossings with their stop lines, and bike lanes. Boxes on the ground
+/// around the middle of the lot (middle, half size) and their colour.
+fn street_paint(chunk: &gen::Chunk) -> Vec<(Vec2, Vec2, f32, [f32; 4])> {
+    let lot = gen::centre(chunk.coord);
+    let white = rgb(247, 245, 230);
+    let terracotta = rgb(196, 112, 96);
+    let mut out = Vec::new();
+    for crossing in &chunk.crossings {
+        let (along, across) = crossing.directions();
+        let at = crossing.at - lot;
+        // Bars along the street, side by side across it.
+        for k in -3..3 {
+            let off = (k as f32 + 0.5) * 0.9;
+            let half = along * crossings::CROSSING_HALF + across * 0.25;
+            out.push((at + across * off, half.abs(), 0.014, white));
+        }
+        if crossing.lit {
+            // A stop line before the crossing in each lane.
+            for side in [-1.0f32, 1.0] {
+                let kerb = across * side;
+                let way = Vec2::new(kerb.y, -kerb.x);
+                let middle = at + kerb * (crossings::STREET_HALF / 2.0)
+                    - way * (crossings::CROSSING_HALF + 0.6);
+                let half = along * 0.12 + across * (crossings::STREET_HALF / 2.0 - 0.05);
+                out.push((middle, half.abs(), 0.014, white));
+            }
+        }
+    }
+    let street = PITCH / 2.0;
+    let width = (crossings::STREET_HALF - crossings::BIKE_LANE_INNER) / 2.0;
+    let middle = crossings::BIKE_LANE_INNER + width;
+    for side in [-1.0f32, 1.0] {
+        if chunk.bike_lanes[0] {
+            out.push((
+                Vec2::new(street + side * middle, 0.0),
+                Vec2::new(width, PAVED / 2.0),
+                0.010,
+                terracotta,
+            ));
+        }
+        if chunk.bike_lanes[1] {
+            out.push((
+                Vec2::new(0.0, street + side * middle),
+                Vec2::new(PAVED / 2.0, width),
+                0.010,
+                terracotta,
+            ));
+        }
     }
     out
 }
@@ -266,8 +328,12 @@ pub fn chunk_geometry(chunk: &gen::Chunk, library: &VoxLibrary, detail: Detail) 
         paving,
     );
     let line = rgb(247, 245, 230);
-    for (centre, size) in dashes() {
+    let zebra = [Axis::Z, Axis::X].map(|axis| chunk.crossings.iter().any(|c| c.axis == axis));
+    for (centre, size) in dashes(zebra) {
         ground.floor(centre - size, centre + size, 0.012, line);
+    }
+    for (centre, size, lift, colour) in street_paint(chunk) {
+        ground.floor(centre - size, centre + size, lift, colour);
     }
     if chunk.kind == LotKind::Parking {
         // The bays' lines.
@@ -550,11 +616,38 @@ mod tests {
 
     #[test]
     fn the_dashes_stay_out_of_the_crossing() {
-        let dashes = dashes();
+        let dashes = dashes([false, false]);
         assert!(!dashes.is_empty());
         for (centre, half) in dashes {
             let far = centre + half;
             assert!(!(far.x > PAVED / 2.0 && far.y > PAVED / 2.0), "{centre:?}");
         }
+        // With zebras on both streets, none is drawn over them.
+        for (centre, half) in super::dashes([true, true]) {
+            let along = if half.x < half.y { centre.y } else { centre.x };
+            assert!(along.abs() - 0.7 > crossings::CROSSING_HALF, "{centre:?}");
+        }
+    }
+
+    #[test]
+    fn zebras_and_bike_lanes_are_painted_on_the_street() {
+        let seed = seed_for("Pastel Town");
+        let (mut zebras, mut lanes) = (0, 0);
+        for x in -6..6 {
+            for z in -6..6 {
+                let chunk = gen::chunk(seed, IVec2::new(x, z));
+                for (centre, half, _, _) in street_paint(&chunk) {
+                    // On the street, never on the pavement.
+                    let near = centre.abs() - half;
+                    assert!(
+                        near.max_element() > PAVED / 2.0 - 1e-3,
+                        "{centre:?} {half:?}"
+                    );
+                }
+                zebras += chunk.crossings.len();
+                lanes += chunk.bike_lanes.iter().filter(|b| **b).count();
+            }
+        }
+        assert!(zebras > 20 && lanes > 4, "{zebras} zebras, {lanes} lanes");
     }
 }

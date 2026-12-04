@@ -11,12 +11,18 @@
 //! flashing (and lighting the street at night). Everything on that street
 //! pulls over to the kerb and slows down until it has gone by, and the
 //! cars at a crossing let it through.
+//!
+//! At a zebra crossing (`crossings.rs`) the traffic stops for anyone on
+//! it, and at red and yellow where there are lights (a siren only for
+//! people). On a street with bike lanes the cyclists ride in them and the
+//! cars keep a little nearer the middle.
 
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use bevy::prelude::*;
 
 use crate::city::{CitySeed, PITCH};
+use crate::crossings::{Crossing, Light};
 use crate::figure::{self, Look};
 use crate::gen::SolidKind;
 use crate::hud::OtherSaid;
@@ -88,6 +94,9 @@ const ASIDE_CRUISE: f32 = 2.0;
 /// traffic swerves towards the middle of the street, this far from its
 /// lane, slowly, from this far before it.
 const SWERVE: f32 = -1.12;
+/// The inner edge of a car parked half in the lane, from the middle of
+/// the street: what [`SWERVE`] steers a car in the usual lane round.
+const PARKED_INNER: f32 = LANE + SWERVE + 0.9 + 0.02;
 const SWERVE_CRUISE: f32 = 3.5;
 const SWERVE_FROM: f32 = 22.0;
 /// Seconds between two "NI-NO"s written over a siren.
@@ -253,6 +262,10 @@ pub struct Vehicle {
     pub siren: bool,
     /// How far it has pulled over towards the kerb, in metres.
     pub aside: f32,
+    /// Its lane's distance from the middle of the street: [`LANE`], or
+    /// nearer the middle (cars) and in the bike lane (cyclists) on a
+    /// street with bike lanes.
+    pub base: f32,
 }
 
 impl Vehicle {
@@ -274,7 +287,7 @@ impl Vehicle {
         if self.siren {
             self.street + right * SIREN_LANE
         } else {
-            self.street + right * (LANE + self.aside)
+            self.street + right * (self.base + self.aside)
         }
     }
 
@@ -310,10 +323,19 @@ impl Vehicle {
     /// Steer a step of `dt` towards the kerb for a siren (`over`), towards
     /// the middle round a parked car (`round`), or back into the lane.
     pub fn steer(&mut self, dt: f32, over: bool, round: bool) {
+        let (wide, _) = self.half();
         let want = if round {
-            SWERVE
+            // Just clear of the parked car.
+            PARKED_INNER - wide - 0.02 - self.base
         } else if over {
-            ASIDE
+            // A car onto the kerb a little; a cyclist to the bike lane's
+            // line, where there is room beside it.
+            let to = if self.kind == SolidKind::Bike {
+                crate::crossings::BIKE_LINE
+            } else {
+                LANE + ASIDE
+            };
+            (to - self.base).max(0.0)
         } else {
             0.0
         };
@@ -375,7 +397,6 @@ impl Vehicle {
     /// road is clear). It brakes to stand a little short of what is ahead
     /// and never moves into it.
     pub fn drive(&mut self, dt: f32, gap: Option<f32>) {
-        const KEEP: f32 = 1.2;
         // Pulled over for a siren, it creeps along.
         let cruise = if self.aside > 0.05 {
             self.cruise.min(ASIDE_CRUISE)
@@ -400,6 +421,73 @@ impl Vehicle {
         }
         self.along += self.way * step;
         self.travelled += step;
+    }
+}
+
+/// How far short of what is ahead a vehicle stops.
+const KEEP: f32 = 1.2;
+/// At yellow a vehicle stops only if it has this much room before the
+/// line; nearer, it goes on through.
+const YELLOW_ROOM: f32 = 3.0;
+
+impl Vehicle {
+    /// The road free ahead of it before the crossings on its street: up
+    /// to the stop line at red (and at yellow with room to stop), or with
+    /// anyone on a crossing. `people` are where the passers-by are.
+    pub fn crossings_gap(
+        &self,
+        crossings: &[Crossing],
+        time: f32,
+        people: &[Mover],
+    ) -> Option<f32> {
+        let (_, long) = self.half();
+        let mut gap: Option<f32> = None;
+        for c in crossings {
+            let (along, across) = match self.axis {
+                Axis::X => (c.at.x, c.at.y),
+                Axis::Z => (c.at.y, c.at.x),
+            };
+            if c.axis != self.axis || (across - self.street).abs() > 0.1 {
+                continue;
+            }
+            let line = along - self.way * (crate::crossings::CROSSING_HALF + 0.6);
+            let room = (line - self.along) * self.way - long;
+            // Already over the line, or too far to care yet.
+            if !(-0.3..40.0).contains(&room) {
+                continue;
+            }
+            let light = c.light(time);
+            let red = !self.siren
+                && (light == Light::Red || (light == Light::Yellow && room > YELLOW_ROOM));
+            let (middle, half) = c.area();
+            let someone = people.iter().any(|p| {
+                ((p.at - middle).abs() - half - p.half - Vec2::splat(0.5)).max_element() < 0.0
+            });
+            if red || someone {
+                // `drive` stops `KEEP` short of the gap: the nose at the line.
+                let g = (room + KEEP - 0.2).max(0.0);
+                gap = Some(gap.map_or(g, |old: f32| old.min(g)));
+            }
+        }
+        gap
+    }
+}
+
+/// Is a point off the pavements, in a street?
+pub fn in_the_road(at: Vec2) -> bool {
+    let lot = crate::gen::centre(crate::gen::chunk_of(at));
+    (at - lot).abs().max_element() > crate::gen::PAVED / 2.0
+}
+
+/// Where a vehicle's lane is on a street: cars nearer the middle beside a
+/// bike lane, where the cyclists ride.
+pub fn base_lane(seed: u64, kind: SolidKind, axis: Axis, street: f32) -> f32 {
+    if !crate::crossings::bike_lane(seed, axis, street) {
+        LANE
+    } else if kind == SolidKind::Bike {
+        crate::crossings::BIKE_LINE
+    } else {
+        crate::crossings::CAR_LANE_BESIDE_BIKES
     }
 }
 
@@ -477,6 +565,7 @@ fn arrivals(
     inside: Res<crate::rooms::Inside>,
     beacon_look: Option<Res<BeaconLook>>,
     mut called: MessageReader<CallSiren>,
+    seed: Res<CitySeed>,
 ) {
     let called: Option<&'static str> = called.read().last().and_then(|c| {
         CARS_MODELS
@@ -543,6 +632,7 @@ fn arrivals(
         travelled: 0.0,
         siren: false,
         aside: 0.0,
+        base: LANE,
     };
     let mut vehicle = vehicle;
     if let Some(model) = called {
@@ -557,6 +647,7 @@ fn arrivals(
         vehicle.speed = SIREN_CRUISE;
         vehicle.quiet = SIREN_EVERY;
     }
+    vehicle.base = base_lane(seed.0, vehicle.kind, vehicle.axis, vehicle.street);
     let model = vehicle.model;
     // Two in five emergency vehicles come with the siren on, one at a time.
     if called.is_none()
@@ -789,11 +880,13 @@ fn flash(
 /// Everything drives on, braking for what is ahead and giving way.
 fn drive(
     time: Res<Time>,
+    seed: Res<CitySeed>,
     players: Query<(&Transform, &Player), Without<Vehicle>>,
     mut vehicles: Query<(&mut Vehicle, &mut Transform)>,
     mut movers: ResMut<Movers>,
     mut hooted: MessageWriter<Hooted>,
     mut said: MessageWriter<OtherSaid>,
+    mut near_crossings: Local<(Option<(IVec2, u64)>, Vec<Crossing>)>,
 ) {
     let dt = time.delta_secs().min(0.05);
     let player = players
@@ -806,6 +899,16 @@ fn drive(
         .map(|(_, p)| p.ride.reach())
         .unwrap_or(RADIUS);
     let before: Vec<Vehicle> = vehicles.iter().map(|(vehicle, _)| *vehicle).collect();
+    // The crossings round the character, found again when it changes lot.
+    if let Some(at) = player {
+        let key = (crate::gen::chunk_of(at), seed.0);
+        if near_crossings.0 != Some(key) {
+            *near_crossings = (Some(key), crate::crossings::near(seed.0, at, 3));
+        }
+    }
+    let crossings = &near_crossings.1;
+    let now = time.elapsed_secs();
+    let people = movers.people.clone();
     movers.vehicles.clear();
     for (index, (mut vehicle, mut transform)) in vehicles.iter_mut().enumerate() {
         let mut gap: Option<f32> = None;
@@ -847,10 +950,15 @@ fn drive(
                 }
             }
         }
-        // A march, a stall: stopped for too.
+        // A march, a stall, someone in the road: stopped for too.
         for thing in movers.crowd.iter().chain(&movers.parked).chain(&movers.own) {
             nearer(vehicle.gap_to(thing.at, thing.half));
         }
+        for person in people.iter().filter(|p| in_the_road(p.at)) {
+            nearer(vehicle.gap_to(person.at, person.half + Vec2::splat(0.3)));
+        }
+        // Red lights, and people on the zebra crossings.
+        nearer(vehicle.crossings_gap(crossings, now, &people));
         // The character: always stopped for, with room to spare.
         let for_player = player.and_then(|at| vehicle.gap_to(at, Vec2::splat(reach + 0.5)));
         nearer(for_player);
@@ -965,6 +1073,7 @@ mod tests {
             travelled: 0.0,
             siren: false,
             aside: 0.0,
+            base: LANE,
         }
     }
 
@@ -1244,6 +1353,121 @@ mod tests {
             assert!(slowest > 1.0, "it had to stop: {slowest}");
             assert!(vehicle.aside.abs() < 0.01, "back in its lane");
         }
+    }
+
+    #[test]
+    fn traffic_stops_at_red_and_for_people_on_the_crossing() {
+        // A crossing ahead of a car going `-z` on the street at x = 11.
+        let crossing = Crossing {
+            at: Vec2::new(11.0, -30.0),
+            axis: Axis::Z,
+            lit: true,
+            offset: 0.0,
+        };
+        let line = -30.0 + crate::crossings::CROSSING_HALF + 0.6;
+        // Red from 10 s to 16 s: it stops with its nose at the line.
+        let mut v = car(Axis::Z, -1.0);
+        v.along = -12.0;
+        let mut t = 10.0;
+        for _ in 0..340 {
+            let gap = v.crossings_gap(&[crossing], t, &[]);
+            v.drive(1.0 / 60.0, gap);
+            t += 1.0 / 60.0;
+        }
+        let (_, long) = v.half();
+        let nose = v.along - long;
+        assert!(v.speed < 0.01, "{v:?}");
+        assert!(
+            nose > line - 0.05 && nose < line + 1.0,
+            "nose {nose}, line {line}"
+        );
+        // Green: on it goes, over the crossing.
+        let mut t = 16.5;
+        for _ in 0..300 {
+            let gap = v.crossings_gap(&[crossing], t, &[]);
+            v.drive(1.0 / 60.0, gap);
+            t += 1.0 / 60.0;
+        }
+        assert!(v.along < -32.0, "{v:?}");
+        // Someone on a crossing without lights: it stops before it, and a
+        // siren does too.
+        let plain = Crossing {
+            lit: false,
+            ..crossing
+        };
+        let person = Mover {
+            at: Vec2::new(10.0, -30.0),
+            half: Vec2::splat(0.28),
+            kind: SolidKind::Person,
+            model: "person",
+        };
+        for siren in [false, true] {
+            let mut v = car(Axis::Z, -1.0);
+            v.siren = siren;
+            for _ in 0..400 {
+                let gap = v.crossings_gap(&[plain], 0.0, &[person]);
+                v.drive(1.0 / 60.0, gap);
+            }
+            assert!(v.along - long > line - 0.05, "{v:?}");
+            // And a siren goes through a red light.
+            if siren {
+                assert!(v.crossings_gap(&[crossing], 12.0, &[]).is_none());
+            }
+        }
+        // On the other street, or past the line, the light is not its own.
+        let mut other = car(Axis::X, 1.0);
+        other.street = -30.0;
+        assert!(other.crossings_gap(&[crossing], 12.0, &[]).is_none());
+        let mut past = car(Axis::Z, -1.0);
+        past.along = -31.0;
+        assert!(past.crossings_gap(&[crossing], 12.0, &[]).is_none());
+    }
+
+    #[test]
+    fn cyclists_ride_in_the_bike_lane_and_cars_pass_them() {
+        let seed = crate::city::seed_for("Pastel Town");
+        let street = (0..40)
+            .map(|i| (i as f32 + 0.5) * PITCH)
+            .find(|x| crate::crossings::bike_lane(seed, Axis::Z, *x))
+            .expect("a street with bike lanes");
+        let mut bike = car(Axis::Z, -1.0);
+        (bike.kind, bike.model, bike.street) = (SolidKind::Bike, "bike_a", street);
+        bike.base = base_lane(seed, bike.kind, Axis::Z, street);
+        bike.along = -10.0;
+        let mut cab = car(Axis::Z, -1.0);
+        cab.street = street;
+        cab.base = base_lane(seed, cab.kind, Axis::Z, street);
+        assert_eq!(bike.base, crate::crossings::BIKE_LINE);
+        assert_eq!(cab.base, crate::crossings::CAR_LANE_BESIDE_BIKES);
+        // The car is not held up by the cyclist ahead.
+        let m = bike.mover();
+        assert!(cab.gap_to(m.at, m.half).is_none());
+        // The cyclist is in the painted lane, on the street.
+        let (w, _) = bike.half();
+        let off = (bike.lane() - street).abs();
+        assert!(off - w >= crate::crossings::BIKE_LANE_INNER - 0.05);
+        assert!(off + w <= crate::crossings::STREET_HALF);
+        // Pulled over for a siren, a cyclist stays in the street.
+        for _ in 0..200 {
+            bike.pull_over(1.0 / 60.0, true);
+        }
+        assert!((bike.lane() - street).abs() + w <= crate::crossings::STREET_HALF);
+        // Elsewhere both keep the usual lane.
+        let plain = (0..40)
+            .map(|i| (i as f32 + 0.5) * PITCH)
+            .find(|x| !crate::crossings::bike_lane(seed, Axis::Z, *x))
+            .unwrap();
+        assert_eq!(base_lane(seed, SolidKind::Bike, Axis::Z, plain), LANE);
+    }
+
+    #[test]
+    fn people_in_the_road_are_stopped_for_and_on_the_pavement_not() {
+        assert!(in_the_road(Vec2::new(11.0, 3.0)));
+        assert!(!in_the_road(Vec2::new(8.12, 3.0)));
+        let v = car(Axis::Z, -1.0);
+        // Someone walking by the kerb is not in its lane.
+        let kerbside = Vec2::new(11.0 + 2.88, -10.0);
+        assert!(v.gap_to(kerbside, Vec2::splat(0.28)).is_none() || !in_the_road(kerbside));
     }
 
     #[test]

@@ -28,6 +28,7 @@ fn main() {
                 LotKind::Park => 'P',
                 LotKind::Square => 'Q',
                 LotKind::Villas => 'v',
+                LotKind::Parking => 'k',
             });
             districts.push(match gen::district(seed, coord) {
                 District::Centre => 'C',

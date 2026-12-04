@@ -30,6 +30,7 @@
 //!   sirens they pull over for ([`beacons`] says where the beacons are).
 //! * [`police`] — the police and an officer at the scene of a case.
 //! * [`parking`] — where the character's own bike and car were left.
+//! * [`crossings`] — zebra crossings, traffic lights and bike lanes.
 //! * [`nav`] — a tap on the ground: the way there, walked alone.
 //! * [`events`] — what goes on in town: concerts, markets, films, marches.
 //! * [`minimap`] — the map in a corner of the page, with where to go.
@@ -49,6 +50,7 @@ pub mod camera;
 pub mod case;
 pub mod city;
 pub mod control;
+pub mod crossings;
 pub mod events;
 pub mod figure;
 pub mod gen;
@@ -121,6 +123,7 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         mystery::MysteryPlugin,
         npc::NpcPlugin,
         traffic::TrafficPlugin,
+        crossings::CrossingsPlugin,
         police::PolicePlugin,
         parking::ParkingPlugin,
         nav::NavPlugin,

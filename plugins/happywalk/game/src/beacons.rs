@@ -1,6 +1,7 @@
-//! Where emergency vehicles carry their beacons. Shared by the model
-//! recipes (`models.rs`, which draw them) and the traffic (`traffic.rs`,
-//! which flashes them), so both agree on the place.
+//! Where lamps that light up are on their models: emergency vehicles'
+//! beacons and traffic lights. Shared by the model recipes (`models.rs`,
+//! which draw them) and the game (`traffic.rs`, `crossings.rs`, which
+//! light them), so both agree on the place.
 
 use crate::voxmesh::VOXEL;
 
@@ -54,4 +55,39 @@ pub fn design_box(b: [i32; 6], length: i32) -> ([f32; 3], [f32; 3]) {
         ],
         [high[0] - low[0], high[2] - low[2], high[1] - low[1]],
     )
+}
+
+// ── Traffic lights ───────────────────────────────────────────────────────
+//
+// A post 12 x 12 voxels across, 3 m tall: a head with three lamps facing
+// the traffic (its front, low `y`) and a small head for people on each
+// side (`x`). Heights below are of each lamp's middle, in metres.
+
+/// The voxel box of a traffic light post.
+pub const TL_SIZE: [i32; 3] = [12, 12, 75];
+/// The cars' lamps: red at the top, yellow, green; `z` from-to in voxels.
+pub const TL_LAMPS_Z: [[i32; 2]; 3] = [[66, 69], [60, 63], [54, 57]];
+/// The people's lamps: stop (red) above walk (green).
+pub const TL_PEOPLE_Z: [[i32; 2]; 2] = [[45, 47], [41, 43]];
+
+const fn lift(z: [i32; 2]) -> f32 {
+    (z[0] + z[1] + 1) as f32 / 2.0 * VOXEL
+}
+
+pub const TL_RED_LIFT: f32 = lift(TL_LAMPS_Z[0]);
+pub const TL_YELLOW_LIFT: f32 = lift(TL_LAMPS_Z[1]);
+pub const TL_GREEN_LIFT: f32 = lift(TL_LAMPS_Z[2]);
+pub const TL_STOP_LIFT: f32 = lift(TL_PEOPLE_Z[0]);
+pub const TL_WALK_LIFT: f32 = lift(TL_PEOPLE_Z[1]);
+
+/// The lit boxes drawn over a post's lamps: for the cars or for people,
+/// where (from the foot of the post, in its own space; the height is set
+/// by the light) and how big.
+pub fn traffic_light_lamps() -> [(bool, [f32; 3], [f32; 3]); 3] {
+    let half = TL_SIZE[0] as f32 / 2.0 * VOXEL;
+    [
+        (true, [0.0, 0.0, -half], [0.17, 0.17, 0.04]),
+        (false, [-half, 0.0, 0.0], [0.04, 0.12, 0.12]),
+        (false, [half, 0.0, 0.0], [0.04, 0.12, 0.12]),
+    ]
 }
