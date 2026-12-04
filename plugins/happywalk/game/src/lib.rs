@@ -32,6 +32,7 @@
 //! * [`parking`] — where the character's own bike and car were left.
 //! * [`crossings`] — zebra crossings, traffic lights and bike lanes.
 //! * [`park`] — parks with a pond: the water, fish, ducks, pigeons, a squirrel, gulls.
+//! * [`sound`] — what the character hears, for the page to play.
 //! * [`nav`] — a tap on the ground: the way there, walked alone.
 //! * [`events`] — what goes on in town: concerts, markets, films, marches.
 //! * [`minimap`] — the map in a corner of the page, with where to go.
@@ -68,6 +69,7 @@ pub mod police;
 pub mod ride;
 pub mod rooms;
 pub mod sky;
+pub mod sound;
 pub mod studio;
 pub mod telemetry;
 pub mod traffic;
@@ -127,6 +129,7 @@ pub fn app(seed: u64, pixel_ratio: f32) -> App {
         traffic::TrafficPlugin,
         crossings::CrossingsPlugin,
         park::ParkPlugin,
+        sound::SoundPlugin,
         police::PolicePlugin,
         parking::ParkingPlugin,
         nav::NavPlugin,

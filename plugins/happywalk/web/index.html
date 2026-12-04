@@ -104,6 +104,10 @@
     .joystick-knob { width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 3px 10px rgba(40, 50, 80, 0.25); pointer-events: none; }
     @media (max-width: 640px) { .notebook { width: calc(100vw - 24px); max-height: 45vh; } }
     #wardrobe-open[hidden] { display: none; }
+    /* Sound off and on, beside the wardrobe's button. */
+    #sound-toggle { position: absolute; left: 62px; bottom: 14px; }
+    @media (pointer: coarse) { #sound-toggle { left: auto; right: 62px; } }
+    body.is-chatting #sound-toggle { display: none; }
     /* The map, top left, and how the character gets about under it. */
     .minimap { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .minimap[hidden] { display: none; }

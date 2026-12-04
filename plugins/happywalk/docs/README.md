@@ -72,7 +72,8 @@ Consequences:
   every call to the host asynchronous, not by threads: the model is an HTTP
   request, and dictation runs in the recogniser's own worker.
 - **WebGL2**, the renderer the kiosk's web engine has.
-- **No audio.** Bevy's audio is not built, and the game makes no sound.
+- **No Bevy audio.** Bevy's audio is not built: the game says what is
+  heard and the page synthesises it with WebAudio (see "Sounds").
 
 ### The engines are LiteAura's
 
@@ -346,6 +347,36 @@ seed. Everything put up is in `Movers::crowd`: the character bumps into it
 and cars stop for it as for the character, so a march holds up the traffic
 behind it. `happywalkHost.map.events` lists those on now within 160 m.
 
+### Sounds
+
+Every sound is synthesised in the page with WebAudio (`web/sound.js`): no
+sound files. The game decides what is heard (`game/src/sound.rs`) and the
+page asks ten times a second (`hw_sounds`): where the character is and
+which way it faces, what goes on sounding (each siren, the character's car
+engine), the background (traffic about, how green it is, how dark), and
+what has happened since (`Heard` messages and the game's own: a step and
+on what, a horn, a bump, a quack, pigeons flying off, a reward). Events
+wait for the page in the bridge, at most 48 of them.
+
+- **Steps** sound like what they are on: paving, the road, grass, the
+  footbridge's planks, a floor indoors (`sound::ground_at`, tested).
+- **Horns** per vehicle: two-tone beeps (lower for vans, the limousine and
+  the sports car), the ice-cream van's jingle, the police whoop, a bell for
+  bicycles. **Sirens** follow their vehicle: NI-NO in two tones for
+  ambulances and fire engines, a rising and falling wail for the police.
+- **The park:** quacks from the pond's duck now and then, a flutter when
+  the pigeons fly off, birdsong by day where it is green (more often the
+  greener), crickets at night.
+- **The town's hum,** louder with more traffic about; the character's car
+  has an engine note that rises with speed. A reward rings like a till.
+- Each sound is placed left or right of the character and quieter with
+  distance; beyond 48 m it is not heard. Indoors the town is muffled.
+
+Browsers start sound only after a gesture, so the first key or tap starts
+it. The speaker button beside the wardrobe's turns it off and on (kept in
+the browser). `happywalkHost.sound` counts what was received and played,
+for tests.
+
 ### Controls
 
 Every way of moving ends up in one of two things (`game/src/control.rs`):
@@ -475,7 +506,7 @@ half a turn apart on the game's canvas, each starting over every 30 seconds;
 the key `C` stops the one that has run longer and keeps it: a WebM of the last 15 to 30 seconds, handed to
 the browser as a download (the shell files it) and listed in
 `happywalkHost.clips`. The picture is the canvas, so the bubbles are in it
-(the notebook, drawn by the page, is not); there is no sound. `?clips=0` in the address turns recording off (encoding
+(the notebook, drawn by the page, is not); the clips have no sound. `?clips=0` in the address turns recording off (encoding
 video costs processor time).
 
 **A bump gets a close look** (`game/src/camera.rs`): the camera comes in low
@@ -950,8 +981,8 @@ taken out. The phases below are kept as history, with what is left of each.
   character gets off, car parks; a tap on a person walks up to talk;
   traffic lights, zebra crossings and bike lanes, passers-by who make room
   for each other, look in shop windows and cross the street; parks with a
-  pond, a footbridge, fish, ducks, pigeons, a squirrel and gulls. Next:
-  sounds.
+  pond, a footbridge, fish, ducks, pigeons, a squirrel and gulls; sounds
+  made with WebAudio. Phase 12 is done.
 - **Phase 9, ready to publish (prepared, not published):** the publish
   workflow builds the game for the web (`build-web.sh`) before packing the
   plugin; CI tests the game and checks that it compiles for the web. `publish = false` stays

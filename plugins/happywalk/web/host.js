@@ -457,6 +457,8 @@ window.happywalkHost = {
     try { return JSON.parse(game?.hw_render() || 'null'); } catch (_) { return null; }
   },
 
+  /** What the sounds have played so far (tests). */
+  get sound() { return sound?.stats || null; },
   /** Where the cars and bikes are (tests and screenshots). */
   get traffic() {
     try { return JSON.parse(game?.hw_traffic() || '[]'); } catch (_) { return []; }
@@ -527,6 +529,33 @@ async function start() {
   startControls({ game, canvas: document.getElementById('happywalk-canvas'), lang: voiceLang() });
   startClips();
   await startMinimap().catch((error) => log(`minimap failed: ${error?.message || error}`));
+  await startSound().catch((error) => log(`sound failed: ${error?.message || error}`));
+}
+
+/* ── Sound ───────────────────────────────────────────────────── */
+
+// Made on the spot from what the game says is heard (`sound.js`); a button
+// beside the wardrobe's turns it off and on.
+let sound = null;
+
+async function startSound() {
+  const { createSound } = await import(versioned('./sound.js'));
+  const { iconButton, setIcon } = await import('../../ui/index.js');
+  sound = createSound({ game });
+  const label = voiceLang().startsWith('it') ? 'Suoni' : 'Sound';
+  const toggle = iconButton({
+    icon: sound.on ? 'hud/volume-3' : 'hud/volume-muted',
+    label,
+    onClick: () => {
+      sound.setOn(!sound.on);
+      const glyph = toggle.querySelector('.ui-icon');
+      if (glyph) setIcon(glyph, sound.on ? 'hud/volume-3' : 'hud/volume-muted');
+      toggle.setAttribute('aria-pressed', String(sound.on));
+    },
+  });
+  toggle.id = 'sound-toggle';
+  toggle.setAttribute('aria-pressed', String(sound.on));
+  document.getElementById('wardrobe-slot').appendChild(toggle);
 }
 
 /* ── The map ─────────────────────────────────────────────────── */

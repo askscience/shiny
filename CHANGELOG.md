@@ -59,6 +59,10 @@
     reeds, goldfish under the surface, a mallard with her ducklings,
     pigeons that fly off when the character comes near, a squirrel and
     gulls circling overhead. The map shows the water.
+  - Sounds, all made in the browser: steps that sound like what they are on,
+    horns, a bicycle bell, sirens, quacks, pigeons, birdsong by day and
+    crickets at night, the town's hum, the car's engine and a till for the
+    reward. A speaker button beside the wardrobe's turns them off.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
 

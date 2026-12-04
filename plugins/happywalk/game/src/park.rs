@@ -540,6 +540,7 @@ fn peck(
     time: Res<Time>,
     players: Query<&Transform, (With<Player>, Without<Pigeon>)>,
     mut pigeons: Query<(&mut Pigeon, &mut Transform)>,
+    mut heard: MessageWriter<crate::sound::Heard>,
 ) {
     let dt = time.delta_secs().min(0.05);
     let player = players
@@ -547,7 +548,15 @@ fn peck(
         .map(|t| Vec2::new(t.translation.x, t.translation.z))
         .unwrap_or(Vec2::splat(f32::MAX));
     for (mut pigeon, mut transform) in &mut pigeons {
+        let was_down = pigeon.flight.is_none();
         pigeon.step(dt, player);
+        if was_down && pigeon.flight.is_some() {
+            heard.write(crate::sound::Heard {
+                kind: "flap",
+                what: "pigeon",
+                at: pigeon.at,
+            });
+        }
         let (at, up) = match pigeon.flight {
             Some(f) => f.at(),
             None => (pigeon.at, 0.0),

@@ -205,6 +205,35 @@ pub fn publish_traffic(json: String) {
     }
 }
 
+/// What the character hears (`sound.rs`): the scene now, and what has
+/// happened since the page last asked (`hw_sounds`), at most this many.
+static SOUND: Mutex<(String, Vec<String>)> = Mutex::new((String::new(), Vec::new()));
+const SOUND_EVENTS: usize = 48;
+
+/// Publish what is heard: the scene replaces the last, the events add up
+/// until the page takes them.
+pub fn publish_sound(scene: String, events: Vec<String>) {
+    if let Ok(mut sound) = SOUND.lock() {
+        sound.0 = scene;
+        sound.1.extend(events);
+        let extra = sound.1.len().saturating_sub(SOUND_EVENTS);
+        sound.1.drain(..extra);
+    }
+}
+
+/// The scene and the events since last time, as one JSON object; the
+/// events are handed over (`hw_sounds`).
+pub fn take_sounds() -> String {
+    let Ok(mut sound) = SOUND.lock() else {
+        return String::new();
+    };
+    if sound.0.is_empty() {
+        return String::new();
+    }
+    let events = std::mem::take(&mut sound.1);
+    format!(r#"{{"scene":{},"events":[{}]}}"#, sound.0, events.join(","))
+}
+
 /// Publish the state the page may read.
 pub fn publish_state(json: String) {
     if let Ok(mut state) = STATE.lock() {
@@ -273,6 +302,13 @@ mod exports {
             .lock()
             .map(|render| render.clone())
             .unwrap_or_default()
+    }
+
+    /// What the character hears, and what has happened since the last
+    /// call (`sound.rs`, played by `web/sound.js`).
+    #[wasm_bindgen]
+    pub fn hw_sounds() -> String {
+        super::take_sounds()
     }
 
     #[wasm_bindgen]
@@ -603,5 +639,24 @@ mod tests {
         assert_eq!(parse_answer("{}"), None);
         assert_eq!(parse_answer(""), None);
         assert_eq!(parse_answer("not json"), None);
+    }
+
+    #[test]
+    fn sounds_are_handed_over_once_and_never_pile_up() {
+        publish_sound("{}".into(), vec![r#"{"kind":"step"}"#.into()]);
+        publish_sound(
+            r#"{"a":1}"#.into(),
+            (0..100).map(|i| format!("{i}")).collect(),
+        );
+        let first = take_sounds();
+        assert!(
+            first.starts_with(r#"{"scene":{"a":1},"events":["#),
+            "{first}"
+        );
+        let events = first.matches(',').count() + 1;
+        assert!(events <= SOUND_EVENTS + 1, "{events}");
+        assert!(first.contains("99"));
+        // Taken: the next call has the scene and no events.
+        assert_eq!(take_sounds(), r#"{"scene":{"a":1},"events":[]}"#);
     }
 }
