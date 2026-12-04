@@ -256,6 +256,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
         { value: 'right', label: t('common.right', null, 'Right') },
         { value: 'bottom', label: t('common.bottom', null, 'Bottom') },
         { value: 'center', label: t('common.center', null, 'Center') },
+        { value: 'split', label: t('settings.appearance.barSplit', null, 'Split — status on top, apps below') },
       ],
       onChange: (value) => {
         setImmersive({ bar_position: value });

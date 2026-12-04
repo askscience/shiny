@@ -510,9 +510,11 @@ function onMessage({ data }) {
 /** The first hello: start watching everything the bar mirrors. */
 function link() {
   linked = true;
-  const header = document.getElementById('hud-header');
-  if (header && typeof MutationObserver === 'function') {
-    new MutationObserver(schedule).observe(header, {
+  // The split bar's dock (hudDock.js) holds the tray while the bar is split.
+  for (const id of ['hud-header', 'hud-dock']) {
+    const root = document.getElementById(id);
+    if (!root || typeof MutationObserver !== 'function') continue;
+    new MutationObserver(schedule).observe(root, {
       subtree: true,
       childList: true,
       characterData: true,

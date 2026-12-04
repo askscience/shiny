@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- **The top bar can be split in two.** Settings → Appearance → Top bar
+  position has a new choice, Split: the clock, the weather and the status
+  chips stay along the top edge, while the plugin tray, the Plugins button
+  and the voice bar move to a dock centred on the bottom edge, the way a
+  menu bar and a dock share the screen. The pieces are moved rather than
+  copied (`web/js/hudDock.js`), so every menu, click and the Touch Bar
+  mirror keep working, and any other position puts them back where they
+  were. Both halves hide and come back together, from either edge, with
+  autohide and in a fullscreen window; the desktop leaves room for both
+  bands, and every bar style (rail, isles, strip, capsule) draws the dock.
+  Phones keep their single status bar.
+
 ## [0.3.5] - 2026-12-03
 
 ### Added

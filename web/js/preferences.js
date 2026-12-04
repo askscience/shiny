@@ -583,8 +583,15 @@ export function setLockScreen(patch) {
 
 const IMMERSIVE_KEY = 'desktop.immersive';
 
-/** Where the fullscreen top bar docks and slides in from. */
-export const BAR_POSITIONS = ['top', 'left', 'right', 'bottom', 'center'];
+/** Where the fullscreen top bar docks and slides in from. `split` cuts it in
+ *  two: the clock, the weather and the status chips stay along the top edge,
+ *  the plugin tray and the voice bar move to a dock on the bottom edge
+ *  (hudDock.js). */
+export const BAR_POSITIONS = ['top', 'left', 'right', 'bottom', 'center', 'split'];
+
+/** Where the voice bar is rendered while the bar is split: in the bottom dock,
+ *  at its start. Never stored — `effectiveOrbPosition()` derives it. */
+export const ORB_IN_DOCK = 'dock';
 
 /**
  * How the top bar is built (Settings → Appearance → "Top bar style"):
@@ -684,15 +691,19 @@ export function getImmersive() {
  * choice.
  */
 export function effectiveOrbPosition(immersive = getImmersive()) {
+  // A split bar keeps the assistant with the apps, in the dock below.
+  if (immersive.bar_position === 'split') return ORB_IN_DOCK;
   if (immersive.bar_position === 'bottom' && immersive.orb_position.startsWith('bottom')) {
     return ORB_ATTACHED;
   }
   return immersive.orb_position;
 }
 
-/** Whether the voice bar rides the top bar's row (rather than holding its own edge). */
+/** Whether the voice bar rides the bar (its row, or the split bar's dock)
+ *  rather than holding its own edge. */
 export function orbIsAttached(immersive = getImmersive()) {
-  return effectiveOrbPosition(immersive) === ORB_ATTACHED;
+  const pos = effectiveOrbPosition(immersive);
+  return pos === ORB_ATTACHED || pos === ORB_IN_DOCK;
 }
 
 /**

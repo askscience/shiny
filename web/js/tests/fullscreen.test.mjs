@@ -448,6 +448,10 @@ check('…while the top bar is elsewhere the corner is kept',
   && prefs.orbIsAttached({ bar_position: 'top', orb_position: 'bottom-left' }) === false);
 check('a top-left voice bar never moves because of a bottom bar',
   prefs.effectiveOrbPosition({ bar_position: 'bottom', orb_position: 'top-left' }) === 'top-left');
+check('a split bar takes the voice bar into its bottom dock, whatever the corner',
+  ['bottom-center', 'bottom-left', 'top-left'].every((orb_position) =>
+    prefs.effectiveOrbPosition({ bar_position: 'split', orb_position }) === prefs.ORB_IN_DOCK
+    && prefs.orbIsAttached({ bar_position: 'split', orb_position }) === true));
 
 localStorage.setItem('desktop.immersive',
   JSON.stringify({ bar_position: 'bottom', orb_position: 'bottom-right' }));
@@ -461,6 +465,26 @@ prefs.applyImmersive();
 check('moving the top bar back restores the chosen corner',
   documentElement.dataset.orbPos === 'bottom-right'
   && documentElement.dataset.orbAttached === '0');
+
+/* The split bar: a dock on the bottom edge holds the tray and the voice bar. */
+{
+  const css = readFileSync(new URL('../../css/fullscreen.css', import.meta.url), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const dockJs = readFileSync(new URL('../hudDock.js', import.meta.url), 'utf8');
+  check('the top bar can be split in two', prefs.BAR_POSITIONS.includes('split'));
+  check('the dock sits on the bottom edge only while the bar is split',
+    /#hud-dock \{ display: none; \}/.test(css)
+    && /html\[data-bar-pos='split'\] #hud-dock \{[^}]*position: fixed;[^}]*bottom: 0;/.test(css));
+  check('the voice bar is a plain item of the dock, out of reach of the attached slides',
+    /html\[data-bar-pos='split'\] #hud-dock #sphere-container \{[^}]*position: relative;[^}]*transform: none;/.test(css));
+  check('fullscreen and autohide take the dock away and the bar\'s reveal brings it back',
+    /html\[data-bar-pos='split'\] body\.fs-active #hud-dock/.test(css)
+    && /html\[data-bar-pos='split'\] body\.fs-active\.fs-top #hud-dock/.test(css));
+  check('the desktop leaves the dock\'s band at the bottom',
+    /html\[data-bar-pos='split'\] body:not\(\.fs-active\) #tile-grid \{[^}]*bottom: var\(--hud-header-total\)/.test(css));
+  check('the dock moves the voice bar, the tray and the Plugins button',
+    /'#sphere-container', '\.hud-group--apps', '#plugins-btn'/.test(dockJs));
+}
 
 /* ── 13. Voice-bar appearance ───────────────────────────────── */
 

@@ -27,6 +27,7 @@ import { initHudBluetooth } from './hudBluetooth.js';
 import { initHudBattery } from './hudBattery.js';
 import { initHudPower } from './powerMenu.js';
 import { initHudDividers } from './hudDivider.js';
+import { initHudDock } from './hudDock.js';
 import { initHudPlugins, openPlugin } from './hudPlugins.js';
 import { initPluginHud } from './pluginHud.js';
 import { initCraftStore } from './craftStore.js';
@@ -88,6 +89,8 @@ async function boot() {
   // The bar's separators come from the one hudDivider factory; mount them
   // before anything awaits so the bar never paints without them.
   initHudDividers();
+  // A split bar keeps the tray and the voice bar in a dock on the bottom edge.
+  initHudDock();
   // Interface language before anything can render text — the sign-in screen is
   // static markup that showLogin() reveals as-is, so the catalogs have to be
   // in hand before the first reveal (the splash still covers the app here).

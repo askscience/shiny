@@ -626,7 +626,8 @@ body.compose-awaiting .compose-composer .compose-send {
     bottom: calc(max(16px, calc(env(safe-area-inset-bottom) + 10px)) + var(--voice-bar-height) + 12px);
   }
 
-  html[data-orb-pos='top-left'][data-bar-pos='bottom'] body.compose-active .compose-conversation {
+  html[data-orb-pos='top-left'][data-bar-pos='bottom'] body.compose-active .compose-conversation,
+  html[data-bar-pos='split'] body.compose-active .compose-conversation {
     bottom: calc(max(var(--desktop-gap, 12px), env(safe-area-inset-bottom)) * var(--hud-bar-scale, 1) + var(--hud-bar-extent, var(--hud-bar-height)) + 12px);
   }
 

@@ -3,7 +3,7 @@
    takeover (fullscreen.js).
 
    These preferences apply to the WHOLE desktop, not just a fullscreen window:
-     data-bar-pos       top | left | right | center
+     data-bar-pos       top | left | right | bottom | center | split
      data-autohide-bar  1 | 0
      data-autohide-orb  1 | 0
 
@@ -129,11 +129,11 @@ html[data-bar-pos] body.fs-active.fs-top #hud-header {
    the bar's total height and rides the same reveal transition; hiding the bar
    slides it back to the top. `--hud-header-total` is the bar plus its header
    padding, so the app clears the chrome with a hair of breathing room. */
-html[data-bar-pos='top'] body.fs-active #tile-grid {
+html:is([data-bar-pos='top'], [data-bar-pos='split']) body.fs-active #tile-grid {
   transition: top var(--motion-reveal) var(--motion-ease);
 }
 
-html[data-bar-pos='top'] body.fs-active.fs-top #tile-grid {
+html:is([data-bar-pos='top'], [data-bar-pos='split']) body.fs-active.fs-top #tile-grid {
   top: var(--hud-header-total);
 }
 
@@ -264,6 +264,129 @@ html[data-bar-pos='bottom'][data-autohide-bar='1'] #hud-header {
 
 html[data-bar-pos='bottom'][data-autohide-bar='1'] body.fs-top #hud-header {
   transform: translateY(0);
+}
+
+/* ── Split: the status along the top, the apps in a dock below ──
+
+   `split` keeps #hud-header on the top edge with the clock, the weather and
+   the status chips, and hudDock.js moves the voice bar, the plugin tray and
+   the Plugins button into #hud-dock: the same glass pill (.hud-header-main),
+   centred on the bottom edge, with the voice bar just before it. Both halves
+   hide and come back together (`fs-top`), from either edge. */
+#hud-dock { display: none; }
+
+html[data-bar-pos='split'] #hud-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--desktop-gap, 10px);
+  padding:
+    var(--desktop-gap, 12px)
+    var(--desktop-gap, 14px)
+    max(var(--desktop-gap, 12px), env(safe-area-inset-bottom));
+  pointer-events: none;
+  animation: hudFadeIn 0.7s var(--ease-out) both;
+}
+
+html[data-bar-pos='split'] .hud-dock-main {
+  flex: 0 1 auto;
+  max-width: 100%;
+  gap: 2px;
+}
+
+/* The tray takes what the pill has; the Plugins button closes it, flat like
+   the bar's own action icons. */
+html[data-bar-pos='split'] .hud-dock-main .hud-group--apps { min-width: 0; }
+
+html[data-bar-pos='split'] #hud-dock #plugins-btn {
+  width: 32px;
+  height: 32px;
+  margin-left: 2px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+html[data-bar-pos='split'] #hud-dock #plugins-btn:hover {
+  background: var(--glass-hover);
+  color: var(--text);
+  transform: none;
+}
+
+/* The voice bar is a plain flex item here, the rail's height: the dock moves
+   and hides it, so its own fixed position and slide stand down. Two ids, so
+   it outranks every autohide and attached rule that would move it. */
+html[data-bar-pos='split'] #hud-dock #sphere-container {
+  position: relative;
+  inset: auto;
+  flex-shrink: 0;
+  width: var(--voice-slot);
+  height: var(--hud-bar-height);
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+html[data-bar-pos='split'] #hud-dock #sphere-container.pressed {
+  transform: translateY(1px) scale(0.94);
+}
+
+/* With the tray gone the weather's trailing hairline would sit next to the
+   one before the status chips. */
+html[data-bar-pos='split'] .hud-group--time > .hud-divider:last-child { display: none; }
+
+/* The status dock hangs above the dock's centre. */
+html[data-bar-pos='split'] #artifact-dock {
+  top: auto;
+  left: 50%;
+  right: auto;
+  bottom: calc(max(var(--desktop-gap, 12px), env(safe-area-inset-bottom)) * var(--hud-bar-scale, 1) + var(--hud-bar-extent, var(--hud-bar-height)) + 12px);
+  --orb-glide-y: calc(100% + 24px);
+}
+
+/* The desktop leaves both bands: the bar's on top, the dock's at the bottom. */
+html[data-bar-pos='split'] body:not(.fs-active) #tile-grid {
+  bottom: var(--hud-header-total);
+}
+
+html[data-bar-pos='split'] #hud-transcript {
+  bottom: calc(max(156px, calc(env(safe-area-inset-bottom) + 140px)) + var(--hud-header-total));
+}
+
+/* Autohide and fullscreen take the dock away through the bottom edge, and the
+   bar's own reveal brings it back. */
+html[data-bar-pos='split'][data-autohide-bar='1'] #hud-dock,
+html[data-bar-pos='split'] body.fs-active #hud-dock {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(calc(100% + 16px));
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease),
+    transform var(--motion-reveal) var(--motion-ease),
+    visibility var(--motion-feedback) linear var(--motion-reveal);
+}
+
+html[data-bar-pos='split'][data-autohide-bar='1'] body.fs-top #hud-dock,
+html[data-bar-pos='split'] body.fs-active.fs-top #hud-dock {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity var(--motion-reveal) var(--motion-ease),
+    transform var(--motion-reveal) var(--motion-ease),
+    visibility var(--motion-feedback);
+}
+
+html[data-bar-scaled][data-bar-pos='split'] #hud-dock {
+  scale: var(--hud-bar-scale, 1);
+  transform-origin: bottom center;
 }
 
 /* ── Desktop layout: make room for a side-docked bar ────────── */
@@ -428,6 +551,15 @@ body.fullscreen-active .compose-conversation {
     visibility: visible;
   }
 
+  /* The split bar's dock stays too, fullscreen included (outranks both the
+     autohide and the fs-active rule). */
+  html[data-bar-pos='split'][data-autohide-bar] body #hud-dock,
+  html[data-bar-pos='split'][data-autohide-bar] body.fs-active #hud-dock {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
   /* Matches the side-dock hidden transforms (two attributes) so the bar is
      never left parked off-screen on a touch device. */
   html[data-bar-pos][data-autohide-bar] #hud-header,
@@ -445,7 +577,8 @@ body.fullscreen-active .compose-conversation {
   html[data-bar-pos='left'] body.fs-active #hud-header,
   html[data-bar-pos='right'] body.fs-active #hud-header,
   html[data-bar-pos='center'] body.fs-active #hud-header,
-  html[data-bar-pos='bottom'] body.fs-active #hud-header {
+  html[data-bar-pos='bottom'] body.fs-active #hud-header,
+  html[data-bar-pos='split'] body.fs-active #hud-header {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
@@ -453,7 +586,7 @@ body.fullscreen-active .compose-conversation {
 
   /* The bar is permanently up here, so the fullscreen window is permanently
      clear of it — the same push-down as the hover path's `.fs-top`. */
-  html[data-bar-pos='top'] body.fs-active #tile-grid {
+  html:is([data-bar-pos='top'], [data-bar-pos='split']) body.fs-active #tile-grid {
     top: var(--hud-header-total);
     transition: none;
   }
@@ -461,6 +594,7 @@ body.fullscreen-active .compose-conversation {
 
 @media (prefers-reduced-motion: reduce) {
   #hud-header,
+  #hud-dock,
   :is(#sphere-container, #artifact-dock),
   #hud-transcript,
   .compose-composer,

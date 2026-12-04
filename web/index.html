@@ -203,6 +203,13 @@
       <div id="workspace-bar" class="workspace-bar hidden" role="tablist" aria-label="Workspaces" data-i18n-aria-label="hud.workspaces"></div>
     </header>
 
+    <!-- The split bar's lower half (Settings → Appearance → Top bar position →
+         Split): hudDock.js moves the voice bar, the plugin tray and the Plugins
+         button in here, and back to the bar for every other position. -->
+    <nav id="hud-dock" aria-label="Apps and assistant" data-i18n-aria-label="hud.dock">
+      <div class="hud-header-main hud-dock-main"></div>
+    </nav>
+
     <div id="nav-puck" class="hidden" aria-hidden="true">
       <svg class="nav-puck-chevron" viewBox="0 0 24 28" aria-hidden="true">
         <path d="M12 2 L20 24 L12 19 L4 24 Z" fill="currentColor" stroke="#fff" stroke-width="1.75" stroke-linejoin="round"/>

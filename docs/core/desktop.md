@@ -684,7 +684,8 @@ immersion settings (`getImmersive()`: `autohide_bar`, `bar_position`,
 `data-autohide-bar`, `data-autohide-orb` and `data-phone-titles` (Settings →
 Appearance → "Window titles on a phone": the phone's title bars back).
 
-The top bar docks at `top` (the default), `left`, `right`, `bottom` or `center`.
+The top bar docks at `top` (the default), `left`, `right`, `bottom`, `center`
+or `split`.
 The side docks fill the edge — the rail is `flex: 1 1 auto` and the control
 cluster is pushed to the far end — the way the horizontal rail fills the width;
 before that a side dock was a short pill at the top of an otherwise empty column.
@@ -698,6 +699,24 @@ centre — and it comes back from that edge once the pointer insists there
 (`body.fs-top`), whatever the desktop-wide autohide preference says; only the
 `top` dock also pushes the fullscreen window down by `--hud-header-total`, since
 only a bar above it would cover the app's own toolbar.
+
+A **`split`** bar is cut in two. `#hud-header` stays on the top edge with the
+clock, the weather and the status chips, and `web/js/hudDock.js` moves the
+voice bar, the plugin tray (`.hud-group--apps`) and `#plugins-btn` into
+`#hud-dock`, a `.hud-header-main` pill centred on the bottom edge with the voice
+bar just before it (the Plugins button joins the tray's group, so `isles` draws
+them as one island and `strip` turns the dock into a second flush strip). The
+elements are moved, not copied: a comment marker stays at each one's place in
+the single bar, and every other position puts it back there, so listeners,
+menus, the native-view occluders and the Touch Bar mirror (which observes both
+roots) keep working. `effectiveOrbPosition()` reports `dock` for a split bar
+and `orbIsAttached()` is true, so the voice bar hides and reveals with the bar.
+Both halves share the bar's `fs-top` reveal: the pointer at either the top or
+the bottom strip brings both back, and autohide or a fullscreen window takes
+the dock away through the bottom edge. The desktop leaves both bands
+(`--hud-header-total` at the top and the bottom of `#tile-grid`), the status
+dock hangs above the dock's centre, and the chat thread keeps clear of it. On a
+phone `effectiveImmersive()` forces `top`, so the split never reaches it.
 
 The bar's **style** is a separate choice (`bar_style`, Settings → Appearance →
 "Top bar style"), published as `data-bar-style` and drawn entirely by

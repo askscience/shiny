@@ -124,6 +124,10 @@ html[data-bar-style='isles']:is([data-bar-pos='left'], [data-bar-pos='right']) .
 /* Centred: the three pills gather in the middle of the top edge. */
 html[data-bar-style='isles'][data-bar-pos='center'] .hud-header-main { gap: var(--desktop-gap, 10px); max-width: none; }
 html[data-bar-style='isles'][data-bar-pos='center'] .hud-group--apps { margin-inline: 0; }
+/* Split: the apps isle lives in the bottom dock, so the status isle holds the
+   far end of the top row on its own. */
+html[data-bar-style='isles'][data-bar-pos='split'] #hud-top { margin-left: auto; }
+html[data-bar-style='isles'][data-bar-pos='split'] .hud-group--apps { margin-inline: 0; }
 
 /* ═══ Strip ═══════════════════════════════════════════════════ */
 
@@ -229,7 +233,23 @@ html[data-bar-style='strip']:not([data-bar-pos='left'], [data-bar-pos='right']) 
   background: var(--focus-bar, var(--accent));
 }
 /* Docked at the bottom, the rule sits on the strip's inner (top) side. */
-html[data-bar-style='strip'][data-bar-pos='bottom'] .hud-plugin-line { top: 0; bottom: auto; }
+html:is([data-bar-pos='bottom'], [data-bar-pos='split'])[data-bar-style='strip'] .hud-plugin-line { top: 0; bottom: auto; }
+
+/* Split: the dock is a second strip, flush with the bottom edge, with the
+   voice bar as a slim pill at its start (fullscreen.css places the dock). */
+html[data-bar-style='strip'][data-bar-pos='split'] #hud-dock {
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px env(safe-area-inset-bottom);
+  background: var(--ed-bar-bg, var(--surface));
+  border-top: 1px solid var(--ed-bar-line, rgba(255, 255, 255, 0.12));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  pointer-events: auto;
+}
+html[data-bar-style='strip'][data-bar-pos='split'] #hud-dock #sphere-container {
+  height: calc(var(--hud-bar-height) - 8px);
+}
 
 /* The voice bar rides the strip as a slim pill inside it. */
 html[data-bar-style='strip'][data-orb-pos='top-left']:is([data-bar-pos='top'], [data-bar-pos='center']) #sphere-container {
@@ -384,7 +404,7 @@ html[data-bar-scaled] #hud-header {
   transform-origin: top left;
 }
 
-html[data-bar-scaled]:is([data-bar-pos='top'], [data-bar-pos='center'], [data-bar-pos='bottom']) #hud-header {
+html[data-bar-scaled]:is([data-bar-pos='top'], [data-bar-pos='center'], [data-bar-pos='bottom'], [data-bar-pos='split']) #hud-header {
   right: auto;
   width: calc(100% / var(--hud-bar-scale, 1));
 }

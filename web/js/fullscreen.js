@@ -36,7 +36,7 @@
  * window on screen; the fullscreen windows of other workspaces keep theirs.
  *
  * This module also owns the desktop-wide chrome reveal (Settings → Appearance
- * → Top bar & voice bar): bar position top/left/right/center, plus an independent
+ * → Top bar & voice bar): bar position top/left/right/bottom/center/split, plus an independent
  * autohide switch for the bar and the voice bar. That behaviour is not
  * fullscreen-only — it
  * governs the whole desktop. fullscreen.css owns the actual hiding.
@@ -239,6 +239,8 @@ function barRevealProximity() {
   if (cfg.bar_position === 'left') return lastX >= 0 && lastX <= REVEAL_ZONE;
   if (cfg.bar_position === 'right') return lastX >= 0 && vw - lastX <= REVEAL_ZONE;
   if (cfg.bar_position === 'bottom') return lastY >= 0 && vh - lastY <= REVEAL_ZONE + bottomVoiceBarGap(cfg);
+  // A split bar holds both edges: either one brings both halves back.
+  if (cfg.bar_position === 'split') return lastY >= 0 && (lastY <= REVEAL_ZONE || vh - lastY <= REVEAL_ZONE);
   return lastY >= 0 && lastY <= REVEAL_ZONE;
 }
 
@@ -254,6 +256,7 @@ function barKeepProximity() {
   if (cfg.bar_position === 'left') return lastX >= 0 && lastX <= EDGE_ZONE;
   if (cfg.bar_position === 'right') return lastX >= 0 && vw - lastX <= EDGE_ZONE;
   if (cfg.bar_position === 'bottom') return lastY >= 0 && vh - lastY <= EDGE_ZONE + bottomVoiceBarGap(cfg);
+  if (cfg.bar_position === 'split') return lastY >= 0 && (lastY <= EDGE_ZONE || vh - lastY <= EDGE_ZONE);
   return lastY >= 0 && lastY <= EDGE_ZONE;
 }
 

@@ -188,6 +188,7 @@
   transition: inset 0.5s var(--sp-ease);
 }
 :root[data-bar-pos='bottom'] .sp--bar .sp-desk { inset: 8px 8px 26px; }
+:root[data-bar-pos='split'] .sp--bar .sp-desk { inset: 26px 8px 26px; }
 :root[data-bar-pos='left'] .sp--bar .sp-desk { inset: 8px 8px 8px 26px; }
 :root[data-bar-pos='right'] .sp--bar .sp-desk { inset: 8px 26px 8px 8px; }
 :root[data-bar-style='strip'][data-bar-pos='top'] .sp--bar .sp-desk,
@@ -223,6 +224,9 @@
 :root[data-orb-attached='1'] .sp-voice--free { display: none; }
 :root[data-orb-pos='bottom-left'] .sp-voice--free { left: 10px; translate: none; }
 :root[data-orb-pos='bottom-right'] .sp-voice--free { left: auto; right: 10px; translate: none; }
+/* Split: the voice bar stands for the dock on the bottom edge. */
+:root[data-bar-pos='split'] .sp-voice--ride { display: none; }
+:root[data-bar-pos='split'] .sp-voice--free { display: block; width: 44px; }
 
 /* Bottom edge */
 :root[data-bar-pos='bottom'] .sp-rail { top: auto; bottom: 6px; }
