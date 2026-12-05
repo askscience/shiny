@@ -165,6 +165,14 @@
     MP3, WAV, M4A and more with ffmpeg. Transcripts from the desktop's Whisper
     with clickable timestamps and copy to Notes. Tools `recorder_*`; the
     assistant can get a recording ready but only you can start it.
+  - **Feeds**: news through RSS, Atom and JSON Feed with site
+    autodiscovery, folders, OPML import and export and one-tap suggestions
+    per language. Background refresh with conditional requests and backoff,
+    full-text search and a configurable retention. A three-pane reader that
+    stacks on phones, with unread counts, stars, clean articles, optional
+    full text and keyboard navigation. Podcasts play in the window with
+    resume, speed, an Up next queue and downloads to `~/Podcasts`; optional
+    per-feed notifications. Tools `feeds_*` and `podcasts_*`.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

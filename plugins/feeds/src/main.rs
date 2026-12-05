@@ -2,9 +2,11 @@
 
 fn main() {
     shiny_plugin_sdk::process::run_with(
-        shiny_feeds_plugin::FeedsPlugin,
+        shiny_feeds_plugin::FeedsPlugin::new(),
         shiny_plugin_sdk::process::Options {
-            idle_stop: Some(std::time::Duration::from_secs(600)),
+            // No idle stop: the refresher started in `on_load` fetches feeds
+            // every half hour and episode downloads run in the background.
+            idle_stop: None,
         },
     );
 }

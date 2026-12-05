@@ -1,24 +1,21 @@
-//! Feeds: news and podcasts. Scaffold: to be filled in.
+//! Feeds: news (RSS, Atom, JSON Feed) and podcasts.
+//!
+//! Subscriptions are fetched by the plugin process in the background
+//! (`service`), parsed in pure Rust (`parse`), stored in SQLite with an FTS5
+//! index (`store`) and read in the window (`web/plugin.js`) through the REST
+//! routes (`routes`) or by the assistant through the `feeds_*` and
+//! `podcasts_*` tools (`tools`).
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod discover;
+pub mod extract;
+pub mod fetch;
+pub mod html;
+pub mod parse;
+pub mod plugin;
+pub mod routes;
+pub mod service;
+pub mod store;
+pub mod suggest;
+pub mod tools;
 
-pub struct FeedsPlugin;
-
-#[async_trait]
-impl Plugin for FeedsPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("feeds").description("Feeds: news and podcasts").summary("Feeds: news and podcasts").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(FeedsPlugin))
-}
+pub use plugin::FeedsPlugin;

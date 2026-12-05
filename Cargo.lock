@@ -7057,6 +7057,7 @@ dependencies = [
  "serde_json",
  "shiny-plugin-sdk",
  "tokio",
+ "tracing",
  "unicode-normalization",
  "uuid",
 ]
