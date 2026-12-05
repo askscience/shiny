@@ -2741,6 +2741,11 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/reader/arxiv"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/reader/books/:id"
       },
       {
@@ -2826,6 +2831,11 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/reader/books/:id/reflow"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/reader/catalogs"
       },
       {
@@ -2851,6 +2861,11 @@
       {
         "auth": "auth",
         "method": "Put",
+        "path": "/api/reader/arxiv/follows"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
         "path": "/api/reader/books/:id/position"
       },
       {
@@ -2870,6 +2885,9 @@
       }
     ],
     "tools": [
+      "arxiv",
+      "arxiv_bibtex",
+      "arxiv_categories",
       "audiobook",
       "book_bookmarks",
       "book_highlights",
@@ -2890,11 +2908,13 @@
       "my_books",
       "opds_catalogs",
       "open_book",
+      "paper_bibtex",
       "read_aloud",
       "read_book",
       "read_book_aloud",
       "read_chapter",
       "reader_appearance",
+      "reader_arxiv",
       "reader_audiobook",
       "reader_bookmark",
       "reader_bookmarks",
