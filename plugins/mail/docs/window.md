@@ -31,13 +31,36 @@ capitals for labels and metadata, grey pill buttons with a trailing arrow.
   the search field, then 58px hairline rows — unread dot (accent), sender,
   subject + preview on one ellipsised line, mono time. When the list is
   narrower than 520px (reader open, small window) each row folds onto two
-  lines (container query `mail-list`).
+  lines (container query `mail-list`). Next to the search, three icon
+  toggles: unread only, starred only, and the conversation view (one row per
+  thread with a count badge; remembered in `localStorage` `mail.threads`).
+  Starred rows show a star; more rows load as the list scrolls near its end.
+  The rail lists a **Starred** pseudo-folder (starred mail of every folder)
+  under the Inbox; folders get their glyph from the server's SPECIAL-USE
+  roles. A message in the Drafts folder opens in the composer.
 - **Reader**: takes a column only while a message is selected
-  (`.mail-shell.has-reader`); subject head, Reply / Forward / Delete pills and a
-  close button, mono From / To / Date keys, HTML or plain body, attachment pills.
+  (`.mail-shell.has-reader`); subject head, Reply / Forward pills, icon tools
+  for Archive, Delete (to Trash; a confirmation only when it is for good) and
+  Star, a More menu (Reply all, Mark unread, Move to a folder) and a close
+  button, mono From / To / Date keys, the rest of the conversation as folded
+  entries (`.mail-thread`), HTML or plain body, attachment pills.
   Its actions row is built once per shell and is the reader's pane bar
   (`data-pane-bar`), so it outlives the message re-renders.
 - **Footer**: mono folder + message count, cache note and connection status.
+- **Composer**: a modal with To / Cc / Bcc, Subject and a small rich-text
+  editor (`.mail-compose-editor`, contenteditable) under a formatting bar
+  (bold, italic, underline, bulleted and numbered list, quote, link, clear).
+  Pasted HTML is cleaned to the same vocabulary (`compose-html.js`
+  `sanitizeHtml`). Sending posts the cleaned HTML and its plain-text twin
+  (`toPlainText`: quotes as `> `, lists as `-`/`1.`), so the mail is
+  `multipart/alternative`. A new message starts with the account's signature;
+  a reply or forward is prepared by `GET /api/mail/reply` (recipients,
+  subject, threading) and gets the signature and the quoted original (a
+  `blockquote type="cite"`). The compose autosaves a draft 2 s after typing
+  stops, saves it at once (and to the server) when closed, and deletes it on
+  send or Discard. Ctrl+Enter sends.
+- **Signatures**: a pencil button per account in the account manager opens a
+  small rich editor; the plain version is derived from it.
 - **Add-account form**: the provider list and each provider's servers come
   from `GET /api/mail/status` (`presets`, the plugin's `mail.rs` PRESETS —
   the list account setup checks against); the window keeps no copy.
@@ -73,13 +96,18 @@ re-renders for selection or read state do not replay it.
 Onboarding (while no account is verified), the account manager and the composer
 reuse the same grammar. Styles live in core's `web/css/tiles.css` (the Mail
 section, keyed by the `mail-*` prefix, the stacked layout included); the
-remaining narrow-window rules live in `web/ui/responsive.css`; strings in
-`web/i18n/{en,it}.json`.
+parts added later (view toggles, row badges, thread, overflow menu, composer
+editor) live in the plugin's own `web/plugin.css`, loaded by
+`ensureStylesheet()`; the remaining narrow-window rules live in
+`web/ui/responsive.css`; strings in `web/i18n/*.json` (26 locales).
 
 ## Notifications
 
-`mount()` polls the account(s) and raises a **"New mail"** notification when the
-unread count grows; `unmount()` stops the poll. Use the core `notify()` helper —
+`mount()` polls `GET /api/mail/changes` every 10 s (memory and the local DB,
+never IMAP). When the version moves it reloads the folder list and, quietly,
+the open folder; mail the plugin reports as new raises a **"New mail"**
+notification (sender and subject for one message), and the home badge is the
+unread INBOX total of every account. `unmount()` stops the poll. Use the core `notify()` helper —
 see [notifications](../../../PLUGINS.md).
 
 ## Links in messages
@@ -96,7 +124,13 @@ reader pane. Outside the kiosk the raw message renders exactly as before. See
 ## Integration
 
 - `wireMailEvents` reacts to agent actions (e.g. an AI-sent message, a sync).
-- `mailContextMenu()` contributes compose/reply/sync/delete entries.
+- `mailContextMenu()` contributes compose, sync, mark all read, reply, reply
+  all, star, mark unread, archive and delete.
+
+## Tests
+
+`node plugins/mail/web/compose-html.test.mjs`: sanitizer, plain-text twin,
+quoting, signature and address helpers.
 
 ## Development
 

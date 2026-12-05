@@ -24,6 +24,15 @@
     `pdf_create` are gone (the PDF and Word plugins must be updated
     together). Documents written before stay listed, open read only, can
     still make their PDF and move to Word with Open in Word (`pdf_to_word`).
+  - **Mail**: conversations (threaded list and reader), reply all without
+    your own addresses, correct In-Reply-To and References. Rich-text compose
+    (HTML plus plain text) with per-account signatures, quoted replies, and
+    drafts saved locally and to the server's Drafts folder. Star, mark unread,
+    move, archive and delete to Trash, with a Starred view and filters. One
+    IMAP session per account with IDLE (polling fallback) and incremental
+    CONDSTORE sync: new mail arrives without a manual sync. FTS5 search. New
+    tools `mail_mark`, `mail_move`, `mail_archive`, `mail_delete`,
+    `mail_reply`, `mail_drafts`, `mail_thread`.
 - **New plugins in development** (in the repository with `publish = false`,
   not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,

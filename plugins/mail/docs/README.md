@@ -1,28 +1,31 @@
 # Mail plugin
 
 An IMAP + SMTP mail client with a local cache. The Mail window configures
-accounts and reads mail; the AI uses the `mail_*` tools. Mail is cached locally
-so list/read/search are instant.
+accounts, reads, files and writes mail; the AI uses the `mail_*` tools. Mail
+is cached locally so list/read/search are instant, and every account's INBOX
+is kept current by a long-lived IMAP session.
 
 | | |
 |---|---|
 | Plugin name | `mail` |
 | Category | `Office` |
-| Version / API level | `0.1.0` / `1` |
+| Version / API level | see `plugin.toml` / `1` |
 | Crate | `shiny-mail-plugin` (`libshiny_mail_plugin.so`) |
-| Database tables | `mail_accounts`, `mail_messages`, `mail_sync_state` |
+| Database tables | `mail_accounts`, `mail_messages`, `mail_sync_state`, `mail_folders`, `mail_drafts`, `mail_signatures`, `mail_fts` (FTS5) |
 | Web surface | `plugins/mail/web/plugin.js` (prefix `mail-*`) |
 | Depends on | `io-email` (IMAP/SMTP) |
 
 ## What it adds
 
 - The `mail_*` tools ([tools.md](tools.md)).
-- 14 `/api/mail/*` routes ([routes.md](routes.md)).
+- 25 `/api/mail/*` routes ([routes.md](routes.md)).
 - The Mail window: accounts, folders, message list, reader/composer
   ([window.md](window.md)).
 - Links inside HTML messages open in the browser plugin (the sandboxed reader
   frame carries a click bridge — see [window.md](window.md)).
-- A **"New mail"** notification when the unread count grows.
+- A **"New mail"** notification (sender and subject) when mail arrives.
+- Threads, reply all, drafts, star/unread, move/archive, rich-text compose
+  with signatures, full-text search.
 
 ## Credentials
 
@@ -34,13 +37,57 @@ plugin load, so no manual step is needed. Responses never contain the
 password, and losing the key file means the stored passwords must be entered
 again.
 
-## Caching
+## Sessions and sync
 
-`src/cache.rs` stores messages locally; the first `list`/`search` of a folder
-downloads it automatically. A search without a folder also backfills up to 8
-never-cached folders that have mail (`mail::backfill_for_search`; the folder
-list is fetched at most every 10 minutes per account). `mail_sync` pulls new mail. This is why the tools
-read "instantly, no network" and why `mail_sync` exists.
+The plugin is a process plugin that is **never idle-stopped** (`run` without
+`idle_stop`): it has to hear new mail.
+
+- `src/session.rs`: one worker thread and one IMAP connection per verified
+  account, started at load (`sync::start_all`) and when an account is added or
+  verified. Jobs (sync, flag, move, append, ...) run on that connection; when
+  the server has `IDLE` the worker idles on INBOX between jobs (refreshed every
+  9 minutes; a job interrupts it), otherwise it polls `STATUS INBOX` every 2
+  minutes. A dropped link reconnects with backoff (5 s doubling to 10 min); a
+  connection unused for a minute is checked with `NOOP` first.
+- `src/sync.rs`: incremental folder sync. `UIDVALIDITY`, `UIDNEXT` and
+  (with `CONDSTORE`) `HIGHESTMODSEQ` are stored per folder in
+  `mail_sync_state`; an unchanged folder costs one `STATUS`. New UIDs are
+  fetched from `UIDNEXT` in batches (8 MB / 25 messages, headers only for
+  messages over the size limit), flag changes with `CHANGEDSINCE`, expunges
+  by comparing UID sets. Writes go to the DB in one transaction per sync. A
+  folder older than 60 s is refreshed in the background when listed.
+- The folder list (with SPECIAL-USE roles and counts) lives in
+  `mail_folders`, refreshed on a manual sync or when older than 15 minutes:
+  actions never re-list folders.
+- The window learns about changes through `GET /api/mail/changes`, a version
+  counter in memory plus unread counts from the DB (no IMAP), polled every
+  10 s. Core has no plugin push channel; one would replace this poll.
+
+## Threads, drafts, search
+
+- Message-ID, In-Reply-To and References are stored per message; `thread_id`
+  is the root of the References chain (or of the parent's thread), so the
+  conversation view (`threads=1`) groups by it. Replies and forwards carry
+  `In-Reply-To`/`References` (`compose.rs`, `mail::build_raw`).
+- Drafts (`drafts.rs`) are saved in `mail_drafts` on every autosave and
+  mirrored to the server's Drafts folder with `APPEND` (at most every 20 s,
+  or at once when the compose closes); the previous server copy is expunged.
+  Sending with `draft_id` deletes both. Attachments are not stored in drafts.
+- Search uses the `mail_fts` FTS5 table (external content over
+  `mail_messages`, kept by triggers; migration 003 builds it from the
+  existing cache). Words are prefix terms, accents are ignored, `from:`,
+  `to:`, `cc:` and `subject:` narrow a word. A failing FTS query falls back
+  to `LIKE`.
+- Delete moves to Trash (SPECIAL-USE `\Trash`); only mail already in Trash
+  (or on an account without one) is removed for good, and only from the
+  window. Archive moves to `\Archive` (Gmail: `\All`, else a folder named
+  Archive, created when missing). Moves use `MOVE`, or `COPY` + `UID EXPUNGE`.
+
+## Sign-in
+
+OAuth2 (XOAUTH2) is not supported: Gmail, Outlook.com, Yahoo, iCloud and
+Fastmail work with app passwords, and the add-account form explains how to
+make one for the chosen provider.
 
 ## Source layout
 
@@ -48,9 +95,10 @@ read "instantly, no network" and why `mail_sync` exists.
 plugins/mail/
 ├── plugin.toml
 ├── skills/mail.md
-├── migrations/{001_init.sql,002_cache.sql}
-├── src/{lib,plugin,routes,tools/mod,mail,cache,crypto}.rs
-└── web/{plugin.js,icon.svg}
+├── migrations/{001_init.sql,002_cache.sql,003_threads_flags_drafts_fts.sql}
+├── src/{lib,plugin,routes,tools/mod,mail,cache,crypto,attach}.rs
+├── src/{imap,session,sync,compose,drafts}.rs
+└── web/{plugin.js,plugin.css,compose-html.js,compose-html.test.mjs,icon.svg}
 ```
 
 ## Related

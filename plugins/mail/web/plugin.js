@@ -1,7 +1,7 @@
 import {
   searchBar, menuSurface, menuItem, confirmDialog, menuButton, element as h,
   toolButton, placePopover, button, emptyState, field, icon, iconButton, input,
-  listReveal, modal, notify, select, textarea, toast, paneStack, actionBar,
+  listReveal, modal, notify, select, toast, paneStack, actionBar, promptDialog,
 } from '../../ui/index.js';
 
 /**
@@ -20,7 +20,17 @@ import {
  * manager handle sending and configuration; onboarding appears while no
  * provider works yet.
  *
- * AI wiring: `mail_*` tool outcomes arrive via `agent:actions` — the window
+ * The plugin keeps every account's INBOX current on its own (one IMAP
+ * session per account, IDLE or polling); the window learns about it through
+ * `/api/mail/changes`, a cheap memory + local DB poll, and reloads the
+ * folder when the version moves. The list can show only unread or starred
+ * mail and fold conversations into one row; the reader stars, archives,
+ * moves and deletes (to Trash). The compose is a small rich-text editor that
+ * sends HTML plus a plain-text twin, starts with the account's signature,
+ * quotes the original in a reply and autosaves a draft (local, then the
+ * server's Drafts folder).
+ *
+ * AI wiring: `mail_*` tool outcomes arrive via `agent:actions`; the window
  * refreshes its account/status state.
  */
 
@@ -28,6 +38,10 @@ import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { externalLinkUrl, isKiosk, openUrl } from '../../js/linkRouter.js';
 import { pickFiles, pluginForFile, openWithPlugin, revealInFiles, fileFromHome, SHINY_FILE_MIME } from '../../js/files.js';
+import {
+  forwardHtml, initialBody, parseAddresses, quoteHtml, safeHref, sanitizeHtml, signatureHtml,
+  textToHtml, toPlainText, draftSnapshot,
+} from './compose-html.js';
 
 export const MAIL_PLUGIN = 'mail';
 
@@ -118,6 +132,17 @@ let messageTotal = 0;
 let selectedMessageId = null;
 let currentMessage = null;
 let activeQuery = '';
+/** List filter: 'all', 'unread' or 'flagged' (starred). */
+let listFilter = 'all';
+/** Conversation view: one row per thread. */
+let threadView = readPref('threads') === '1';
+/** Starred messages across the account's folders (the rail's Starred row). */
+let starredCount = 0;
+/** Folder roles from the server (SPECIAL-USE): archive, trash, drafts, sent, junk. */
+let folderRoles = {};
+/** The pseudo-folder of starred mail in every folder. */
+const STARRED = 'starred';
+let loadingMore = false;
 // Bumped per openMessage so a slow fetch for message A can't overwrite the
 // reader after the user clicked message B.
 let openToken = 0;
@@ -147,6 +172,13 @@ let composeBody = null;
 /** Files attached to the open compose (`File` objects) and their chip row. */
 let composeFiles = [];
 let composeAttachList = null;
+/** The open compose: what it answers or forwards, its draft and threading. */
+let composeState = null;
+let composeSaveTimer = null;
+let composeSaving = Promise.resolve();
+let composeTitleEl = null;
+let listToolsEl = null;
+let moreMenu = null;
 
 /* ── API ────────────────────────────────────────────────────── */
 
@@ -168,7 +200,57 @@ function listMessages(accountId, folder, page = 0) {
   const q = new URLSearchParams({ folder });
   if (accountId) q.set('account', accountId);
   if (page) q.set('page', String(page));
+  if (listFilter !== 'all') q.set('filter', listFilter);
+  if (threadView) q.set('threads', '1');
   return api(`/api/mail/list?${q}`);
+}
+
+function post(path, body) {
+  return api(path, { method: 'POST', body: JSON.stringify(body) });
+}
+
+function flagMessages(accountId, folder, ids, patch) {
+  return post('/api/mail/flag', { account_id: accountId, folder, ids, ...patch });
+}
+
+function moveMessages(accountId, folder, ids, to) {
+  return post('/api/mail/move', { account_id: accountId, folder, ids, to });
+}
+
+function archiveMessages(accountId, folder, ids) {
+  return post('/api/mail/archive', { account_id: accountId, folder, ids });
+}
+
+function fetchThread(accountId, folder, id) {
+  const q = new URLSearchParams({ folder, id });
+  if (accountId) q.set('account', accountId);
+  return api(`/api/mail/thread?${q}`);
+}
+
+function fetchChanges(since) {
+  return api(`/api/mail/changes${since != null ? `?since=${since}` : ''}`);
+}
+
+function prepareReply(accountId, folder, id, mode) {
+  const q = new URLSearchParams({ folder, id, mode });
+  if (accountId) q.set('account', accountId);
+  return api(`/api/mail/reply?${q}`);
+}
+
+function saveDraft(payload) {
+  return post('/api/mail/drafts', payload);
+}
+
+function deleteDraft(id) {
+  return api(`/api/mail/drafts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+function openDraftMessage(accountId, folder, id) {
+  return post('/api/mail/drafts/open', { account_id: accountId, folder, id });
+}
+
+function updateAccount(id, payload) {
+  return api(`/api/mail/accounts/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(payload) });
 }
 
 function searchMessages(accountId, query, folder) {
@@ -236,11 +318,8 @@ function saveAttachment(accountId, folder, id, index, dir = 'Downloads') {
   });
 }
 
-function deleteMessage(accountId, folder, id) {
-  return api('/api/mail/delete', {
-    method: 'POST',
-    body: JSON.stringify({ account_id: accountId, folder, id }),
-  });
+function deleteMessages(accountId, folder, ids) {
+  return post('/api/mail/delete', { account_id: accountId, folder, ids });
 }
 
 function createAccount(payload) {
@@ -275,10 +354,55 @@ function pickAccount() {
 }
 
 function currentFolderInfo() {
+  if (currentFolder === STARRED) return { name: STARRED, total: starredCount, unread: 0 };
   return folders.find((folder) => folder.name === currentFolder) || null;
 }
 
+function readPref(key) {
+  try { return window.localStorage?.getItem(`mail.${key}`) ?? null; } catch (_) { return null; }
+}
+
+function writePref(key, value) {
+  try { window.localStorage?.setItem(`mail.${key}`, value); } catch (_) { /* private mode */ }
+}
+
+/** The folder a listed message lives in (the starred view spans folders). */
+function folderOf(m) {
+  return (m && m.folder) || currentFolder;
+}
+
+/** A row's key: UIDs are per folder, and the starred view mixes folders. */
+function rowKey(m) {
+  return `${folderOf(m)}\n${m.id}`;
+}
+
+function keyOf(folder, id) {
+  return `${folder}\n${id}`;
+}
+
+function selectedRow() {
+  return messages.find((m) => rowKey(m) === selectedMessageId) || null;
+}
+
+function isRole(folder, role) {
+  return !!folder && folderRoles?.[role] === folder;
+}
+
+function isDraftsFolder(folder) {
+  return isRole(folder, 'drafts') || /^(drafts?|bozze)$/i.test(String(folder || '').split(/[/.]/).pop());
+}
+
+function isTrashFolder(folder) {
+  return isRole(folder, 'trash') || /^(trash|deleted( items| messages)?|bin|cestino)$/i.test(String(folder || '').split(/[/.]/).pop());
+}
+
 function folderIconName(name) {
+  if (name === STARRED) return 'ui/star';
+  if (isRole(name, 'sent')) return 'ui/send';
+  if (isRole(name, 'drafts')) return 'ui/file';
+  if (isRole(name, 'trash')) return 'ui/trash';
+  if (isRole(name, 'archive')) return 'ui/archive';
+  if (isRole(name, 'junk')) return 'ui/warning';
   if (/^inbox$/i.test(name)) return 'ui/mail';
   if (/^(sent|sent mail|sent items)$/i.test(name)) return 'ui/send';
   if (/^(drafts?|bozze)$/i.test(name)) return 'ui/file';
@@ -289,6 +413,7 @@ function folderIconName(name) {
 }
 
 function folderLabel(name) {
+  if (name === STARRED) return t('plugin.mail.folder.starred', null, 'Starred');
   if (/^inbox$/i.test(name)) return t('plugin.mail.folder.inbox', null, 'Inbox');
   if (/^(sent|sent mail|sent items)$/i.test(name)) return t('plugin.mail.folder.sent', null, 'Sent');
   if (/^(drafts?|bozze)$/i.test(name)) return t('plugin.mail.folder.drafts', null, 'Drafts');
@@ -361,7 +486,7 @@ async function syncNow() {
   if (!account) return;
   try {
     const r = await syncMail(account.id, currentFolder);
-    toast(t('plugin.mail.toast.synced', { new: r?.new ?? 0, cached: r?.total ?? 0 }, 'Mail synced — {new} new, {cached} in total'), { type: 'info' });
+    toast(t('plugin.mail.toast.synced', { new: r?.new ?? 0, cached: r?.total ?? 0 }, 'Mail synced: {new} new, {cached} in total'), { type: 'info' });
   } catch (e) {
     toast(e.message || t('plugin.mail.toast.syncFailed', null, 'Mail sync failed'), { type: 'error' });
   }
@@ -392,14 +517,21 @@ function onSearch(query) {
   }, 300);
 }
 
+/** Keep what `/folders` answers: the list, the starred count, the roles. */
+function takeFolders(r) {
+  folders = r?.folders || [];
+  starredCount = Number(r?.starred) || 0;
+  folderRoles = r?.roles || {};
+}
+
 async function loadFolders() {
   const account = pickAccount();
   if (!account) return;
   try {
     const r = await listFolders(account.id);
-    folders = r?.folders || [];
+    takeFolders(r);
     announceUnread();
-    if (!folders.some((f) => f.name === currentFolder)) {
+    if (currentFolder !== STARRED && !folders.some((f) => f.name === currentFolder)) {
       currentFolder = folders.find((f) => /^inbox$/i.test(f.name))?.name || folders[0]?.name || 'INBOX';
       selectedMessageId = null;
       messages = [];
@@ -419,24 +551,30 @@ async function loadFoldersAndMessages() {
   if (!account) return;
   try {
     const r = await listFolders(account.id);
-    folders = r?.folders || [];
+    takeFolders(r);
     announceUnread();
     renderFolders();
   } catch (e) { /* folder refresh failure is non-fatal */ }
   await loadMessages();
 }
 
-async function loadMessages() {
+/** Reload the current folder. `quiet` (a background change) keeps the rows
+ *  still and leaves a search alone. */
+async function loadMessages({ quiet = false } = {}) {
   const account = pickAccount();
   if (!account || busy) return;
+  if (quiet && activeQuery) return;
   busy = true;
   activeQuery = '';
   try {
     const r = await listMessages(account.id, currentFolder);
+    const shown = quiet ? Math.max(0, messages.length - (r?.messages || []).length) : 0;
     messages = r?.messages || [];
     messageTotal = Number(r?.total) || messages.length;
-    revealRows = true;
+    revealRows = !quiet;
     renderMessages();
+    // A quiet reload keeps the extra pages the user had scrolled into.
+    if (shown > 0) await loadMore(Math.ceil(shown / 60));
   } catch (e) {
     toast(e.message || t('plugin.mail.toast.messagesFailed', null, 'Could not load messages'), { type: 'error' });
   } finally {
@@ -444,12 +582,45 @@ async function loadMessages() {
   }
 }
 
-async function openMessage(id) {
+/** The next page of the list, appended (scrolling near the end). */
+async function loadMore(pages = 1) {
+  const account = pickAccount();
+  if (!account || loadingMore || activeQuery) return;
+  loadingMore = true;
+  try {
+    for (let i = 0; i < pages && messages.length < messageTotal; i += 1) {
+      const page = Math.floor(messages.length / 60);
+      const r = await listMessages(account.id, currentFolder, page);
+      const known = new Set(messages.map(rowKey));
+      const more = (r?.messages || []).filter((m) => !known.has(rowKey(m)));
+      if (!more.length) break;
+      messages = messages.concat(more);
+      messageTotal = Number(r?.total) || messageTotal;
+    }
+    renderMessages();
+  } catch (_) { /* the next scroll retries */ } finally {
+    loadingMore = false;
+  }
+}
+
+async function openMessage(key) {
   const account = pickAccount();
   if (!account) return;
+  const msg = messages.find((m) => rowKey(m) === key);
+  const folder = msg ? folderOf(msg) : String(key).split('\n')[0];
+  const id = msg ? msg.id : String(key).split('\n').slice(1).join('\n');
+  // A message in the Drafts folder opens in the compose.
+  if (isDraftsFolder(folder)) {
+    try {
+      const d = await openDraftMessage(account.id, folder, id);
+      openCompose(composeFromDraft(d));
+    } catch (e) {
+      toast(e.message || t('plugin.mail.toast.draftFailed', null, 'Could not open the draft'), { type: 'error' });
+    }
+    return;
+  }
   const token = ++openToken;
-  const msg = messages.find((m) => m.id === id);
-  selectedMessageId = id;
+  selectedMessageId = key;
   currentMessage = null;
   renderMessages();
   if (!readerEl) return;
@@ -459,17 +630,30 @@ async function openMessage(id) {
   loading.appendChild(emptyState({ icon: 'ui/mail', title: t('plugin.mail.empty.loading', null, 'Loading…') }));
   readerEl.appendChild(loading);
   try {
-    const full = await fetchMessage(account.id, currentFolder, id);
+    const full = await fetchMessage(account.id, folder, id);
     if (token !== openToken) return; // a newer open won
-    currentMessage = full;
-    renderMessage(full);
-    if (msg && !msg.seen) {
-      void markSeen(account.id, currentFolder, [id], true).catch(() => {});
-      msg.seen = true;
-      const folder = currentFolderInfo();
-      if (folder) folder.unread = Math.max(0, (Number(folder.unread) || 0) - 1);
+    currentMessage = { ...full, id, folder };
+    renderMessage(currentMessage);
+    if (full && !full.seen) {
+      void markSeen(account.id, folder, [id], true).catch(() => {});
+      currentMessage.seen = true;
+      if (msg) {
+        msg.seen = true;
+        if (msg.thread_unread) msg.thread_unread = Math.max(0, msg.thread_unread - 1);
+      }
+      const info = folders.find((f) => f.name === folder);
+      if (info) info.unread = Math.max(0, (Number(info.unread) || 0) - 1);
+      announceUnread();
       renderFolders();
       renderMessages();
+    }
+    // The conversation around it, oldest first.
+    if (full?.thread_id && (threadView || (msg?.thread_count || 0) > 1)) {
+      const r = await fetchThread(account.id, folder, id).catch(() => null);
+      if (token !== openToken) return;
+      const others = (r?.messages || []).filter((m) => !(String(m.id) === String(id) && (m.folder || folder) === folder)
+        && !(m.message_id && m.message_id === full.message_id));
+      if (others.length) renderThread(others, currentMessage);
     }
   } catch (e) {
     if (token !== openToken) return;
@@ -513,6 +697,8 @@ function renderChrome() {
 
 /** The home screen's badge: unread mail in the inbox (0 clears it). */
 function announceUnread() {
+  // With several accounts the change poll sums every inbox (badgeFrom).
+  if (accounts.length > 1) return;
   const inbox = folders.find((f) => /^inbox$/i.test(String(f?.name || ''))) || currentFolderInfo();
   const count = Number(inbox?.unread) || 0;
   window.dispatchEvent(new CustomEvent('plugin:badge', { detail: { name: 'mail', count } }));
@@ -558,6 +744,10 @@ function syncScroll() {
 
 function onListScroll() {
   if (!scrollFrame) scrollFrame = window.requestAnimationFrame(syncScroll);
+  if (scrollEl && messages.length < messageTotal && !activeQuery
+    && scrollEl.scrollTop + scrollEl.clientHeight > scrollEl.scrollHeight - 240) {
+    void loadMore();
+  }
 }
 
 /** The reader only takes room while a message is selected; while the panes
@@ -589,22 +779,176 @@ function onPaneChange({ id, stacked }) {
 function buildReaderBar() {
   const bar = h('div', 'mail-reader-actions');
   bar.dataset.paneBar = '';
-  const reply = button({ icon: 'ui/reply', label: t('plugin.mail.reader.reply', null, 'Reply'), variant: 'ghost', size: 'sm', onClick: () => { if (currentMessage) openReply(currentMessage); } });
-  const forward = button({ icon: 'ui/forward', label: t('plugin.mail.reader.forward', null, 'Forward'), variant: 'ghost', size: 'sm', onClick: () => { if (currentMessage) openForward(currentMessage); } });
-  const remove = button({ icon: 'ui/trash', label: t('plugin.mail.reader.delete', null, 'Delete'), variant: 'ghost', size: 'sm', onClick: () => { if (currentMessage) void deleteCurrent(currentMessage); } });
+  const reply = button({ icon: 'ui/reply', label: t('plugin.mail.reader.reply', null, 'Reply'), variant: 'ghost', size: 'sm', onClick: () => { if (currentMessage) void openReply(currentMessage, 'reply'); } });
+  const forward = button({ icon: 'ui/forward', label: t('plugin.mail.reader.forward', null, 'Forward'), variant: 'ghost', size: 'sm', onClick: () => { if (currentMessage) void openReply(currentMessage, 'forward'); } });
+  const archive = toolButton('ui/archive', t('plugin.mail.reader.archive', null, 'Archive'), () => { if (currentMessage) void archiveCurrent(currentMessage); });
+  const remove = toolButton('ui/trash', t('plugin.mail.reader.delete', null, 'Delete'), () => { if (currentMessage) void deleteCurrent(currentMessage); });
+  const star = toolButton('ui/star', t('plugin.mail.reader.star', null, 'Star'), () => { if (currentMessage) void toggleStar(currentMessage); }, { className: 'mail-star-btn' });
+  const more = toolButton('ui/more', t('plugin.mail.reader.more', null, 'More actions'), () => { if (currentMessage) openMoreMenu(currentMessage, more); });
+  more.setAttribute('aria-haspopup', 'menu');
   const close = toolButton('ui/close', t('plugin.mail.reader.close', null, 'Close message'), closeReader, { className: 'mail-reader-close' });
-  bar.append(withArrow(reply), forward, remove, close);
+  bar.append(withArrow(reply), forward, archive, remove, star, more, close);
   // Named for when a narrow reader shows them as icons only.
-  for (const b of [reply, forward, remove]) b.title = b.getAttribute('aria-label') || '';
-  readerActionBtns = { reply, forward, remove };
+  for (const b of [reply, forward]) b.title = b.getAttribute('aria-label') || '';
+  readerActionBtns = { reply, forward, archive, remove, star, more };
   syncReaderActions();
   return bar;
 }
 
-/** The actions only work on an open message. */
+/** The actions only work on an open message; the star shows its state. */
 function syncReaderActions() {
   const on = !!currentMessage;
   for (const b of Object.values(readerActionBtns || {})) b.disabled = !on;
+  const star = readerActionBtns?.star;
+  if (star) {
+    const flagged = !!currentMessage?.flagged;
+    star.classList.toggle('is-on', flagged);
+    star.setAttribute('aria-pressed', String(flagged));
+    const label = flagged ? t('plugin.mail.reader.unstar', null, 'Remove star') : t('plugin.mail.reader.star', null, 'Star');
+    star.setAttribute('aria-label', label);
+    star.title = label;
+  }
+  const archive = readerActionBtns?.archive;
+  if (archive && currentMessage) archive.disabled = isRole(currentMessage.folder, 'archive');
+}
+
+/* ── Message actions ────────────────────────────────────────── */
+
+/** Every listed row that is this message (the starred view may show it too). */
+function rowsOf(msg) {
+  return messages.filter((m) => folderOf(m) === msg.folder && String(m.id) === String(msg.id));
+}
+
+/** Drop a message from the list (moved, archived, deleted) and close it. */
+function dropFromList(msg) {
+  const key = keyOf(msg.folder, msg.id);
+  const before = messages.length;
+  messages = messages.filter((m) => rowKey(m) !== key);
+  messageTotal = Math.max(0, messageTotal - (before - messages.length));
+  if (selectedMessageId === key) {
+    selectedMessageId = null;
+    openToken += 1;
+    resetReader();
+  }
+  renderMessages();
+}
+
+async function toggleStar(msg) {
+  const account = pickAccount();
+  if (!account) return;
+  const flagged = !msg.flagged;
+  msg.flagged = flagged;
+  for (const m of rowsOf(msg)) m.flagged = flagged;
+  starredCount = Math.max(0, starredCount + (flagged ? 1 : -1));
+  syncReaderActions();
+  renderFolders();
+  renderMessages();
+  try {
+    await flagMessages(account.id, msg.folder, [msg.id], { flagged });
+    if (!flagged && currentFolder === STARRED) dropFromList(msg);
+  } catch (e) {
+    msg.flagged = !flagged;
+    for (const m of rowsOf(msg)) m.flagged = !flagged;
+    starredCount = Math.max(0, starredCount + (flagged ? -1 : 1));
+    syncReaderActions();
+    renderFolders();
+    renderMessages();
+    toast(e.message || t('plugin.mail.toast.actionFailed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function markUnread(msg) {
+  const account = pickAccount();
+  if (!account) return;
+  try {
+    await flagMessages(account.id, msg.folder, [msg.id], { seen: false });
+    for (const m of rowsOf(msg)) m.seen = false;
+    const info = folders.find((f) => f.name === msg.folder);
+    if (info) info.unread = (Number(info.unread) || 0) + 1;
+    announceUnread();
+    // Unread mail goes back to the list, as in every mail app.
+    closeReader();
+    renderFolders();
+  } catch (e) {
+    toast(e.message || t('plugin.mail.toast.actionFailed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function archiveCurrent(msg) {
+  const account = pickAccount();
+  if (!account) return;
+  try {
+    await archiveMessages(account.id, msg.folder, [msg.id]);
+    dropFromList(msg);
+    toast(t('plugin.mail.toast.archived', null, 'Archived'), { type: 'info' });
+    void loadFoldersQuiet();
+  } catch (e) {
+    toast(e.message || t('plugin.mail.toast.actionFailed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function moveCurrent(msg, to) {
+  const account = pickAccount();
+  if (!account) return;
+  try {
+    await moveMessages(account.id, msg.folder, [msg.id], to);
+    dropFromList(msg);
+    toast(t('plugin.mail.toast.moved', { folder: folderLabel(to) }, 'Moved to {folder}'), { type: 'info' });
+    void loadFoldersQuiet();
+  } catch (e) {
+    toast(e.message || t('plugin.mail.toast.actionFailed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+/** The folder list again, without touching the message list. */
+async function loadFoldersQuiet() {
+  const account = pickAccount();
+  if (!account) return;
+  try {
+    takeFolders(await listFolders(account.id));
+    announceUnread();
+    renderFolders();
+  } catch (_) { /* the next change poll retries */ }
+}
+
+function closeMoreMenu() {
+  if (!moreMenu) return;
+  moreMenu.remove();
+  moreMenu = null;
+  document.removeEventListener('pointerdown', onMoreMenuOutside, true);
+}
+
+function onMoreMenuOutside(e) {
+  if (moreMenu && !moreMenu.contains(e.target)) closeMoreMenu();
+}
+
+function actionItem(label, iconName, onClick, { danger = false, disabled = false } = {}) {
+  const item = menuItem({ className: `mail-menu-item${danger ? ' is-danger' : ''}`, disabled, onClick: () => { closeMoreMenu(); onClick(); } });
+  item.append(icon(iconName, { size: 15 }), h('span', null, label));
+  return item;
+}
+
+/** The reader's overflow: reply all, mark unread, move to a folder. */
+function openMoreMenu(msg, anchor) {
+  closeMoreMenu();
+  const menu = menuSurface({ className: 'mail-more-menu', onEscape: closeMoreMenu });
+  menu.append(
+    actionItem(t('plugin.mail.reader.replyAll', null, 'Reply all'), 'ui/reply', () => void openReply(msg, 'reply_all')),
+    actionItem(t('plugin.mail.reader.markUnread', null, 'Mark unread'), 'ui/mail', () => void markUnread(msg)),
+  );
+  const targets = folders.filter((f) => f.name !== msg.folder);
+  if (targets.length) {
+    menu.appendChild(h('div', 'mail-menu-label', t('plugin.mail.reader.moveTo', null, 'Move to')));
+    for (const f of sortFolders(targets)) {
+      menu.appendChild(actionItem(folderLabel(f.name), folderIconName(f.name), () => void moveCurrent(msg, f.name)));
+    }
+  }
+  menu.classList.remove('hidden');
+  document.body.appendChild(menu);
+  placePopover(menu, anchor);
+  menu.focusFirst?.();
+  moreMenu = menu;
+  window.setTimeout(() => document.addEventListener('pointerdown', onMoreMenuOutside, true), 0);
 }
 
 /** Empty the reader but for its bar. */
@@ -632,7 +976,7 @@ function renderFooter() {
       '{folder} · {messages}',
     )),
     h('span', 'mail-footer-note', t('plugin.mail.footer.note', null,
-      'Stored on this computer — sync to check for new mail.')),
+      'Stored on this computer and kept up to date.')),
   );
   const status = h('span', `mail-footer-status${account?.verified ? ' is-ok' : ''}`);
   status.append(
@@ -776,7 +1120,11 @@ function render() {
     label: t('plugin.mail.search.label', null, 'Search mail'), onInput: onSearch,
   });
   const searchWrap = h('div', 'mail-search');
-  searchWrap.appendChild(search);
+  listToolsEl = h('div', 'mail-list-tools');
+  listToolsEl.setAttribute('role', 'group');
+  listToolsEl.setAttribute('aria-label', t('plugin.mail.list.view', null, 'View'));
+  searchWrap.append(search, listToolsEl);
+  renderListTools();
   listEl = h('div', 'mail-list');
   listEl.setAttribute('role', 'list');
   scrollEl.append(heroEl, searchWrap, listEl);
@@ -964,7 +1312,7 @@ function buildAccountForm({ onboarding }) {
       const r = await testAccount(collect());
       if (r?.ok) {
         statusLine.textContent = t('plugin.mail.status.connectedCheck', null, '✓ Connected');
-        toast(t('plugin.mail.toast.connectionWorks', null, 'Connection works — provider configured'), { type: 'info' });
+        toast(t('plugin.mail.toast.connectionWorks', null, 'Connection works: provider configured'), { type: 'info' });
         await refreshStatus();
       } else {
         statusLine.textContent = `✗ ${r?.error || t('plugin.mail.status.connectionFailed', null, 'Connection failed')}`;
@@ -993,8 +1341,8 @@ function buildAccountForm({ onboarding }) {
         toast(t('plugin.mail.toast.accountConnected', { email: created.email }, 'Account {email} connected'), { type: 'info' });
         await refreshStatus({ keepFolder: true });
       } else {
-        statusLine.textContent = t('plugin.mail.status.addedUnverified', { error: created?.last_error || t('plugin.mail.status.testFailed', null, 'test failed') }, 'Added but not verified — {error}');
-        toast(t('plugin.mail.toast.accountAddedUnverified', null, 'Account added, but the connection test failed — check the provider help'), { type: 'error' });
+        statusLine.textContent = t('plugin.mail.status.addedUnverified', { error: created?.last_error || t('plugin.mail.status.testFailed', null, 'test failed') }, 'Added but not verified: {error}');
+        toast(t('plugin.mail.toast.accountAddedUnverified', null, 'Account added, but the connection test failed: check the provider help'), { type: 'error' });
         await refreshStatus({ keepFolder: true });
       }
     } catch (e) {
@@ -1010,15 +1358,56 @@ function buildAccountForm({ onboarding }) {
 
 /* ── Rendering: folders / messages / reader ─────────────────── */
 
+/** The list's view toggles: unread only, starred only, conversations. */
+function renderListTools() {
+  if (!listToolsEl) return;
+  listToolsEl.textContent = '';
+  const toggle = (iconName, label, on, onClick) => {
+    const b = toolButton(iconName, label, onClick, { className: 'mail-view-toggle' });
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', String(on));
+    return b;
+  };
+  listToolsEl.append(
+    toggle('ui/mail', t('plugin.mail.list.unreadOnly', null, 'Unread only'), listFilter === 'unread', () => setListFilter(listFilter === 'unread' ? 'all' : 'unread')),
+    toggle('ui/star', t('plugin.mail.list.starredOnly', null, 'Starred only'), listFilter === 'flagged', () => setListFilter(listFilter === 'flagged' ? 'all' : 'flagged')),
+    toggle('ui/message-circle', t('plugin.mail.list.conversations', null, 'Conversations'), threadView, () => {
+      threadView = !threadView;
+      writePref('threads', threadView ? '1' : '0');
+      renderListTools();
+      void loadMessages();
+    }),
+  );
+}
+
+function setListFilter(filter) {
+  listFilter = filter;
+  renderListTools();
+  if (scrollEl) scrollEl.scrollTop = 0;
+  void loadMessages();
+}
+
+/** Inbox first, then the special folders, then the rest by name. */
+function sortFolders(list) {
+  const rank = (n) => (/^inbox$/i.test(n) ? 0
+    : isRole(n, 'drafts') || /^drafts$/i.test(n) ? 2
+      : isRole(n, 'sent') || /^sent$/i.test(n) ? 3
+        : isRole(n, 'archive') ? 4
+          : isRole(n, 'junk') ? 5
+            : isRole(n, 'trash') || /^trash$/i.test(n) ? 6 : 7);
+  return [...list].sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+}
+
 function renderFolders() {
   if (!foldersEl) return;
   foldersEl.textContent = '';
-  const sorted = [...folders].sort((a, b) => {
-    const rank = (n) => (/^inbox$/i.test(n) ? 0 : /^sent$/i.test(n) ? 1 : /^drafts$/i.test(n) ? 2 : /^trash$/i.test(n) ? 3 : 4);
-    return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
-  });
+  const sorted = sortFolders(folders);
   if (!sorted.length) {
     foldersEl.appendChild(h('div', 'mail-rail-empty', t('plugin.mail.folder.none', null, 'No folders')));
+  } else {
+    // Starred mail of every folder sits right under the Inbox.
+    const at = sorted.findIndex((f) => !/^inbox$/i.test(f.name));
+    sorted.splice(at < 0 ? sorted.length : at, 0, { name: STARRED, total: starredCount, unread: 0, starred: starredCount });
   }
   for (const f of sorted) {
     const item = h('button', 'mail-folder');
@@ -1031,7 +1420,8 @@ function renderFolders() {
     glyph.appendChild(icon(folderIconName(f.name), { size: 15 }));
     item.append(glyph, h('span', 'mail-folder-label', folderLabel(f.name)));
     const unread = Number(f.unread) || 0;
-    item.appendChild(h('span', 'mail-folder-count', unread > 0 ? String(unread) : ''));
+    const count = f.name === STARRED ? (Number(f.starred) || 0) : unread;
+    item.appendChild(h('span', 'mail-folder-count', count > 0 ? String(count) : ''));
     item.addEventListener('click', () => {
       if (currentFolder === f.name) return;
       currentFolder = f.name;
@@ -1057,7 +1447,7 @@ function renderFolders() {
 
 function renderMessages() {
   if (!listEl) return;
-  if (selectedMessageId && !messages.some((m) => m.id === selectedMessageId)) {
+  if (selectedMessageId && !messages.some((m) => rowKey(m) === selectedMessageId)) {
     selectedMessageId = null;
     currentMessage = null;
     resetReader();
@@ -1066,7 +1456,11 @@ function renderMessages() {
   if (!messages.length) {
     const body = activeQuery
       ? t('plugin.mail.empty.noSearchResults', { query: activeQuery }, 'No messages match “{query}”.')
-      : t('plugin.mail.empty.nothingIn', { folder: folderLabel(currentFolder) }, 'Nothing in {folder}.');
+      : listFilter === 'unread'
+        ? t('plugin.mail.empty.noUnread', null, 'No unread mail here.')
+        : listFilter === 'flagged'
+          ? t('plugin.mail.empty.noStarred', null, 'No starred mail here.')
+          : t('plugin.mail.empty.nothingIn', { folder: folderLabel(currentFolder) }, 'Nothing in {folder}.');
     listEl.appendChild(emptyState({
       icon: 'ui/mail',
       title: t('plugin.mail.empty.noMessages', null, 'No messages'),
@@ -1077,25 +1471,38 @@ function renderMessages() {
     for (const m of messages) {
       const item = h('button', 'mail-row');
       item.type = 'button';
+      const key = rowKey(m);
       item.dataset.id = m.id;
       item.setAttribute('role', 'listitem');
-      if (m.id === selectedMessageId) {
+      if (key === selectedMessageId) {
         item.classList.add('is-active');
         item.setAttribute('aria-current', 'true');
       }
-      if (!m.seen) item.classList.add('is-unread');
+      const unread = !m.seen || (Number(m.thread_unread) || 0) > 0;
+      if (unread) item.classList.add('is-unread');
       const subject = h('span', 'mail-row-subject');
       subject.append(
         h('b', null, m.subject || t('plugin.mail.list.noSubject', null, '(no subject)')),
         h('span', 'mail-row-preview', m.snippet || ''),
       );
-      item.append(
-        h('span', 'mail-row-dot'),
-        h('span', 'mail-row-from', m.from || m.from_addresses?.[0]?.email || t('plugin.mail.list.unknownSender', null, 'Unknown')),
-        subject,
-        h('span', 'mail-row-time', fmtWhen(m.date)),
-      );
-      item.addEventListener('click', () => void openMessage(m.id));
+      const from = h('span', 'mail-row-from', m.from || m.from_addresses?.[0]?.email || t('plugin.mail.list.unknownSender', null, 'Unknown'));
+      const count = Number(m.thread_count) || 0;
+      if (count > 1) {
+        const badge = h('span', 'mail-row-thread', String(count));
+        badge.title = t('plugin.mail.list.inConversation', { count }, 'Messages in this conversation: {count}');
+        from.appendChild(badge);
+      }
+      const time = h('span', 'mail-row-time');
+      if (m.flagged || m.thread_flagged) {
+        const star = h('span', 'mail-row-star');
+        star.appendChild(icon('ui/star', { size: 12 }));
+        star.title = t('plugin.mail.list.starred', null, 'Starred');
+        time.appendChild(star);
+      }
+      if (m.has_attachment) time.appendChild(icon('ui/file', { size: 12 }));
+      time.appendChild(document.createTextNode(fmtWhen(m.date)));
+      item.append(h('span', 'mail-row-dot'), from, subject, time);
+      item.addEventListener('click', () => void openMessage(key));
       listEl.appendChild(item);
       rows.push(item);
     }
@@ -1137,13 +1544,13 @@ function renderMessage(msg) {
   head.append(
     h('span', 'mail-eyebrow', t('plugin.mail.reader.eyebrow', null, 'Message')),
     h('h2', 'mail-reader-subject', msg.subject || t('plugin.mail.list.noSubject', null, '(no subject)')),
-    h('p', 'mail-reader-sub', [from || '—', msg.date ? fmtWhen(msg.date) : ''].filter(Boolean).join(' · ')),
+    h('p', 'mail-reader-sub', [from || '-', msg.date ? fmtWhen(msg.date) : ''].filter(Boolean).join(' · ')),
   );
 
   const details = h('div', 'mail-reader-details');
   details.append(
-    detailRow(t('plugin.mail.reader.fromLabel', null, 'From'), from || '—'),
-    detailRow(t('plugin.mail.reader.toLabel', null, 'To'), to || '—'),
+    detailRow(t('plugin.mail.reader.fromLabel', null, 'From'), from || '-'),
+    detailRow(t('plugin.mail.reader.toLabel', null, 'To'), to || '-'),
   );
   if (msg.date) details.appendChild(detailRow(t('plugin.mail.reader.dateLabel', null, 'Date'), fmtDate(msg.date)));
 
@@ -1171,7 +1578,7 @@ function renderMessage(msg) {
   if (msg.attachments && msg.attachments.length) {
     const atts = h('div', 'mail-attachments');
     const account = pickAccount();
-    const folder = currentFolder;
+    const folder = msg.folder || currentFolder;
     msg.attachments.forEach((att, position) => {
       const index = Number.isInteger(att.index) ? att.index : position;
       const name = att.filename || t('plugin.mail.reader.attachment', null, 'attachment');
@@ -1194,6 +1601,32 @@ function renderMessage(msg) {
     });
     readerEl.appendChild(atts);
   }
+}
+
+/**
+ * The rest of the conversation above the open message: one folded entry per
+ * message (sender and date), opened in place to read its text.
+ */
+function renderThread(others, current) {
+  if (!readerEl || currentMessage !== current) return;
+  readerEl.querySelector('.mail-thread')?.remove();
+  const wrap = h('section', 'mail-thread');
+  wrap.appendChild(h('span', 'mail-eyebrow', t('plugin.mail.reader.conversation', { count: others.length + 1 }, 'Conversation · {count}')));
+  for (const m of others) {
+    const item = h('details', 'mail-thread-item');
+    const summary = h('summary', 'mail-thread-summary');
+    const from = Array.isArray(m.from) ? m.from.join(', ') : String(m.from || '');
+    summary.append(
+      h('span', 'mail-thread-from', from || t('plugin.mail.list.unknownSender', null, 'Unknown')),
+      h('span', 'mail-thread-when', fmtWhen(m.date)),
+    );
+    const text = String(m.text || '').trim();
+    item.append(summary, h('div', 'mail-thread-body', text || t('plugin.mail.reader.emptyBody', null, '(empty message)')));
+    wrap.appendChild(item);
+  }
+  const details = readerEl.querySelector('.mail-reader-details');
+  if (details) details.after(wrap);
+  else readerEl.appendChild(wrap);
 }
 
 /** Save an attachment into Downloads and say where it went. */
@@ -1271,18 +1704,199 @@ function onReaderFrameMessage(event) {
 
 /* ── Compose ────────────────────────────────────────────────── */
 
+/** Formatting commands of the compose toolbar (and the signature editor). */
+function formatToolbar(editor, { full = true } = {}) {
+  const bar = h('div', 'mail-format-bar');
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', t('plugin.mail.compose.formatting', null, 'Formatting'));
+  const run = (cmd, value = null) => {
+    editor.focus();
+    document.execCommand(cmd, false, value);
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const tool = (iconName, label, onClick) => {
+    const b = toolButton(iconName, label, onClick);
+    // Keep the editor's selection while pressing a tool.
+    b.addEventListener('mousedown', (e) => e.preventDefault());
+    return b;
+  };
+  bar.append(
+    tool('ui/bold', t('plugin.mail.compose.bold', null, 'Bold'), () => run('bold')),
+    tool('ui/italic', t('plugin.mail.compose.italic', null, 'Italic'), () => run('italic')),
+    tool('ui/underline', t('plugin.mail.compose.underline', null, 'Underline'), () => run('underline')),
+  );
+  if (full) {
+    bar.append(
+      tool('ui/list', t('plugin.mail.compose.bulletList', null, 'Bulleted list'), () => run('insertUnorderedList')),
+      tool('ui/list-ordered', t('plugin.mail.compose.numberedList', null, 'Numbered list'), () => run('insertOrderedList')),
+      tool('ui/indent', t('plugin.mail.compose.quote', null, 'Quote'), () => toggleQuote(editor)),
+    );
+  }
+  bar.append(
+    tool('ui/link', t('plugin.mail.compose.link', null, 'Link'), () => void insertLink(editor)),
+    tool('ui/clear-format', t('plugin.mail.compose.clearFormat', null, 'Clear formatting'), () => { run('removeFormat'); run('unlink'); }),
+  );
+  return bar;
+}
+
+/** Wrap the current block in a quote, or take it out of one. */
+function toggleQuote(editor) {
+  editor.focus();
+  const sel = window.getSelection();
+  let node = sel?.anchorNode || null;
+  while (node && node !== editor && node.nodeName !== 'BLOCKQUOTE') node = node.parentNode;
+  if (node && node !== editor && node.nodeName === 'BLOCKQUOTE') {
+    const parent = node.parentNode;
+    while (node.firstChild) parent.insertBefore(node.firstChild, node);
+    node.remove();
+  } else {
+    document.execCommand('formatBlock', false, 'blockquote');
+  }
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** Ask for an address and link the selection (or insert the address). */
+async function insertLink(editor) {
+  const sel = window.getSelection();
+  const range = sel && sel.rangeCount && editor.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+  const typed = await promptDialog(t('plugin.mail.compose.linkPrompt', null, 'Link address'), 'https://');
+  const href = safeHref(typed);
+  if (!href) return;
+  editor.focus();
+  if (range) {
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  if (range && !range.collapsed) document.execCommand('createLink', false, href);
+  else document.execCommand('insertHTML', false, `<a href="${href.replace(/"/g, '&quot;')}">${href.replace(/</g, '&lt;')}</a>`);
+  editor.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+/** A contenteditable that keeps pasted content to the compose vocabulary. */
+function richEditor({ className, placeholder }) {
+  const editor = h('div', className);
+  editor.contentEditable = 'true';
+  editor.tabIndex = 0;
+  editor.setAttribute('role', 'textbox');
+  editor.setAttribute('aria-multiline', 'true');
+  if (placeholder) {
+    editor.setAttribute('aria-label', placeholder);
+    editor.dataset.placeholder = placeholder;
+  }
+  editor.addEventListener('paste', (e) => {
+    const html = e.clipboardData?.getData('text/html');
+    const text = e.clipboardData?.getData('text/plain');
+    if (!html && !text) return; // files: the drop/attach path
+    e.preventDefault();
+    if (html) document.execCommand('insertHTML', false, sanitizeHtml(html));
+    else document.execCommand('insertText', false, text);
+  });
+  return editor;
+}
+
+/** The account's signature as the compose's starting block. */
+function accountSignature(account, prepared = null) {
+  const text = prepared?.signature_text ?? account?.signature_text ?? '';
+  const html = prepared?.signature_html ?? account?.signature_html ?? '';
+  return signatureHtml(text, html);
+}
+
+function composeFields() {
+  return {
+    to: composeTo?.value || '',
+    cc: composeCc?.value || '',
+    bcc: composeBcc?.value || '',
+    subject: composeSubject?.value || '',
+    text: composeBody ? toPlainText(composeBody) : '',
+  };
+}
+
+function scheduleDraftSave() {
+  if (!composeState || composeState.done) return;
+  if (composeSaveTimer) window.clearTimeout(composeSaveTimer);
+  composeSaveTimer = window.setTimeout(() => { composeSaveTimer = null; void saveComposeDraft(); }, 2000);
+}
+
+/** Save the open compose as a draft (local now, the server's Drafts later
+ *  or at once with `flush`). Nothing is saved while it is untouched. */
+function saveComposeDraft({ flush = false } = {}) {
+  const state = composeState;
+  if (!state) return composeSaving;
+  const fields = composeFields();
+  const snapshot = draftSnapshot(fields);
+  if (!state.draftId && snapshot === state.baseline) return composeSaving;
+  if (snapshot === state.savedSnapshot && !flush) return composeSaving;
+  const account = pickAccount();
+  const html = composeBody ? sanitizeHtml(composeBody.innerHTML) : '';
+  composeSaving = composeSaving.then(async () => {
+    try {
+      const d = await saveDraft({
+        id: state.draftId || undefined,
+        account_id: account?.id,
+        to: parseAddresses(fields.to),
+        cc: parseAddresses(fields.cc),
+        bcc: parseAddresses(fields.bcc),
+        subject: fields.subject.trim(),
+        body: fields.text,
+        html,
+        in_reply_to: state.inReplyTo || undefined,
+        references: state.references || [],
+        reply_folder: state.replyRef?.folder,
+        reply_uid: state.replyRef?.id,
+        flush,
+      });
+      if (d?.id) state.draftId = d.id;
+      state.savedSnapshot = snapshot;
+    } catch (_) { /* the next keystroke retries */ }
+  });
+  return composeSaving;
+}
+
+/** The compose closed without sending: keep what was typed as a draft. */
+function onComposeClosed() {
+  if (composeSaveTimer) window.clearTimeout(composeSaveTimer);
+  composeSaveTimer = null;
+  const state = composeState;
+  if (!state || state.done) return;
+  state.done = true;
+  const before = state.draftId;
+  void saveComposeDraft({ flush: true }).then(() => {
+    if (state.draftId && (state.draftId !== before || state.savedSnapshot)) {
+      toast(t('plugin.mail.toast.draftSaved', null, 'Saved to Drafts'), { type: 'info' });
+    }
+  });
+}
+
+/** Compose prefill from a stored draft. */
+function composeFromDraft(d) {
+  const list = (v) => (Array.isArray(v) ? v.join(', ') : '');
+  return {
+    to: list(d?.to),
+    cc: list(d?.cc),
+    bcc: list(d?.bcc),
+    subject: d?.subject || '',
+    html: (d?.html && d.html.trim()) ? sanitizeHtml(d.html) : (textToHtml(d?.body || '') || '<p><br></p>'),
+    draftId: d?.id || null,
+    inReplyTo: d?.in_reply_to || '',
+    references: d?.references || [],
+    replyRef: d?.reply_folder && d?.reply_uid ? { folder: d.reply_folder, id: d.reply_uid } : null,
+    noSignature: true,
+  };
+}
+
 function openCompose(prefill = {}) {
   if (!pickAccount()) {
     toast(t('plugin.mail.toast.addAccountFirst', null, 'Add and verify a mail account first'), { type: 'error' });
     return;
   }
+  // Another compose still open: keep it as a draft first.
+  if (composeModal?.isOpen()) composeModal.close();
   if (!composeModal) {
     composeTo = input({ placeholder: t('plugin.mail.compose.toPlaceholder', null, 'recipient@example.com') });
     composeCc = input({ placeholder: t('plugin.mail.compose.ccPlaceholder', null, 'cc@example.com') });
     composeBcc = input({ placeholder: t('plugin.mail.compose.bccPlaceholder', null, 'bcc@example.com') });
     composeSubject = input({ placeholder: t('plugin.mail.compose.subject', null, 'Subject') });
-    composeBody = textarea({ placeholder: t('plugin.mail.compose.bodyPlaceholder', null, 'Write your message…'), rows: 12 });
-    composeBody.classList.add('mail-compose-body');
+    composeBody = richEditor({ className: 'mail-compose-editor', placeholder: t('plugin.mail.compose.bodyPlaceholder', null, 'Write your message…') });
     composeFrom = h('span', 'mail-compose-from', t('plugin.mail.compose.from', { email: '' }, 'From: {email}'));
 
     const addressGrid = h('div', 'mail-compose-grid');
@@ -1291,17 +1905,22 @@ function openCompose(prefill = {}) {
       field({ label: t('plugin.mail.compose.cc', null, 'Cc'), control: composeCc }),
       field({ label: t('plugin.mail.compose.bcc', null, 'Bcc'), control: composeBcc }),
     );
+    for (const el of [composeTo, composeCc, composeBcc, composeSubject, composeBody]) {
+      el.addEventListener('input', scheduleDraftSave);
+    }
+
+    const bodyWrap = h('div', 'mail-compose-message');
+    bodyWrap.append(formatToolbar(composeBody), composeBody);
 
     composeAttachList = h('div', 'mail-attachments mail-compose-attachments');
     const actions = h('div', 'mail-compose-actions');
     const sendBtn = withArrow(button({ icon: 'ui/send', label: t('plugin.mail.compose.send', null, 'Send'), variant: 'primary', size: 'sm' }));
-    const attachBtn = button({ label: t('plugin.mail.compose.attach', null, 'Attach files…'), icon: 'ui/upload', variant: 'quiet', size: 'sm' });
-    const closeBtn = button({ icon: 'ui/trash', label: t('plugin.mail.compose.discard', null, 'Discard'), variant: 'ghost', size: 'sm' });
-    actions.append(sendBtn, attachBtn, closeBtn);
-    attachBtn.addEventListener('click', async () => {
+    const attachBtn = toolButton('ui/upload', t('plugin.mail.compose.attach', null, 'Attach files…'), async () => {
       const files = await pickFiles({ multiple: true });
       addComposeFiles(files);
     });
+    const discardBtn = toolButton('ui/trash', t('plugin.mail.compose.discard', null, 'Discard'), () => void discardCompose());
+    actions.append(discardBtn, attachBtn, sendBtn);
     // Files dragged in from the Files window (home paths) or from outside.
     composeBody.addEventListener('dragover', (e) => {
       const types = [...(e.dataTransfer?.types || [])];
@@ -1324,39 +1943,59 @@ function openCompose(prefill = {}) {
         addComposeFiles([...dt.files]);
       }
     });
+    // Ctrl+Enter sends, as in most mail apps.
+    composeBody.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendBtn.click(); }
+    });
 
     composeModal = modal({
       title: t('plugin.mail.compose.title', null, 'New message'),
       wide: true,
+      onClose: onComposeClosed,
       body: [
         composeFrom,
         addressGrid,
         field({ label: t('plugin.mail.compose.subject', null, 'Subject'), control: composeSubject }),
-        field({ label: t('plugin.mail.compose.message', null, 'Message'), control: composeBody }),
+        bodyWrap,
         composeAttachList,
         actions,
       ],
     });
-    closeBtn.addEventListener('click', () => composeModal.close());
+    composeTitleEl = composeModal.el?.querySelector?.('.ui-title') || null;
 
     sendBtn.addEventListener('click', async () => {
+      const state = composeState;
+      if (!state || state.done) return;
       const to = parseAddresses(composeTo.value);
       if (!to.length) {
         toast(t('plugin.mail.toast.recipientRequired', null, 'At least one recipient is required'), { type: 'error' });
         return;
       }
       sendBtn.disabled = true;
+      if (composeSaveTimer) { window.clearTimeout(composeSaveTimer); composeSaveTimer = null; }
       try {
+        // A save still on its way would recreate the draft after the send.
+        await composeSaving;
         await sendMail({
           account_id: pickAccount().id,
           to,
           cc: parseAddresses(composeCc.value),
           bcc: parseAddresses(composeBcc.value),
           subject: composeSubject.value.trim(),
-          body: composeBody.value,
+          body: toPlainText(composeBody),
+          html: sanitizeHtml(composeBody.innerHTML),
+          reply_to: state.replyRef || undefined,
+          forward_of: state.forwardRef || undefined,
+          in_reply_to: state.inReplyTo || undefined,
+          references: state.references?.length ? state.references : undefined,
+          draft_id: state.draftId || undefined,
         }, composeFiles);
+        state.done = true;
         toast(t('plugin.mail.toast.sent', null, 'Message sent'), { type: 'info' });
         composeModal.close();
+        if (state.replyRef && currentMessage && keyOf(currentMessage.folder, currentMessage.id) === keyOf(state.replyRef.folder, state.replyRef.id)) {
+          currentMessage.answered = true;
+        }
       } catch (e) {
         toast(e.message || t('plugin.mail.toast.sendFailed', null, 'Send failed'), { type: 'error' });
       } finally {
@@ -1365,40 +2004,122 @@ function openCompose(prefill = {}) {
     });
   }
 
+  const account = pickAccount();
   composeTo.value = prefill.to || '';
   composeCc.value = prefill.cc || '';
   composeBcc.value = prefill.bcc || '';
   composeSubject.value = prefill.subject || '';
-  composeBody.value = prefill.body || '';
+  composeBody.innerHTML = prefill.html ?? initialBody({
+    body: prefill.body || '',
+    signature: prefill.noSignature ? '' : accountSignature(account, prefill.prepared),
+    quote: prefill.quote || '',
+  });
   composeFiles = [];
   renderComposeFiles();
-  composeFrom.textContent = t('plugin.mail.compose.from', { email: pickAccount().email }, 'From: {email}');
+  composeFrom.textContent = t('plugin.mail.compose.from', { email: account.email }, 'From: {email}');
+  if (composeTitleEl) {
+    composeTitleEl.textContent = prefill.title || (prefill.draftId
+      ? t('plugin.mail.compose.draftTitle', null, 'Draft')
+      : t('plugin.mail.compose.title', null, 'New message'));
+  }
+  composeState = {
+    draftId: prefill.draftId || null,
+    replyRef: prefill.replyRef || null,
+    forwardRef: prefill.forwardRef || null,
+    inReplyTo: prefill.inReplyTo || '',
+    references: prefill.references || [],
+    baseline: '',
+    savedSnapshot: '',
+    done: false,
+  };
+  composeState.baseline = draftSnapshot(composeFields());
+  composeState.savedSnapshot = composeState.draftId ? composeState.baseline : '';
   composeModal.open();
+  // A reply starts in the body, above the quote; a new message in To.
+  if (prefill.to) {
+    composeBody.focus();
+    const first = composeBody.firstChild;
+    if (first) {
+      const range = document.createRange();
+      range.setStart(first, 0);
+      range.collapse(true);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+  } else {
+    composeTo.focus();
+  }
 }
 
-function openReply(msg) {
-  const toEmail = (msg.from_addresses && msg.from_addresses[0] && msg.from_addresses[0].email) || '';
-  openCompose({
-    to: toEmail,
-    subject: t('plugin.mail.compose.replySubject', { subject: msg.subject || '' }, 'Re: {subject}'),
-    body: quotedBody(msg),
-  });
+/** Throw the open compose away, its draft included. */
+async function discardCompose() {
+  const state = composeState;
+  if (!state) return;
+  const touched = draftSnapshot(composeFields()) !== state.baseline || state.draftId;
+  if (touched && !await confirmDialog(t('plugin.mail.dialog.discard', null, 'Discard this message?'))) return;
+  state.done = true;
+  if (composeSaveTimer) { window.clearTimeout(composeSaveTimer); composeSaveTimer = null; }
+  composeModal.close();
+  await composeSaving;
+  if (state.draftId) {
+    try { await deleteDraft(state.draftId); } catch (_) { /* already gone */ }
+  }
 }
 
-function openForward(msg) {
+/** Reply, reply all or forward: the plugin works out the recipients
+ *  (deduplicated, without the user's own addresses), the subject and the
+ *  threading headers; the compose adds the signature and the quote. */
+async function openReply(msg, mode = 'reply') {
   const account = pickAccount();
-  const folder = currentFolder;
+  if (!account || !msg) return;
+  const folder = msg.folder || currentFolder;
+  let prepared;
+  try {
+    prepared = await prepareReply(account.id, folder, msg.id, mode);
+  } catch (e) {
+    toast(e.message || t('plugin.mail.toast.actionFailed', null, 'That did not work'), { type: 'error' });
+    return;
+  }
+  const original = prepared?.original || {};
+  const from = (original.from || []).join(', ');
+  const date = original.date ? fmtDate(original.date) : '';
+  const forward = mode === 'forward';
+  const quote = forward
+    ? forwardHtml(t('plugin.mail.compose.forwardedTitle', null, 'Forwarded message'), [
+      [t('plugin.mail.reader.fromLabel', null, 'From'), from],
+      [t('plugin.mail.reader.dateLabel', null, 'Date'), date],
+      [t('plugin.mail.compose.subject', null, 'Subject'), original.subject || ''],
+      [t('plugin.mail.reader.toLabel', null, 'To'), (original.to || []).join(', ')],
+    ], original)
+    : quoteHtml(date
+      ? t('plugin.mail.compose.quoteHeader', { date, from }, 'On {date}, {from} wrote:')
+      : t('plugin.mail.compose.quoteHeaderNoDate', { from }, '{from} wrote:'), original);
   openCompose({
-    subject: t('plugin.mail.compose.forwardSubject', { subject: msg.subject || '' }, 'Fwd: {subject}'),
-    body: quotedBody(msg),
+    to: (prepared.to || []).join(', '),
+    cc: (prepared.cc || []).join(', '),
+    subject: prepared.subject || '',
+    quote,
+    prepared,
+    title: forward
+      ? t('plugin.mail.compose.forwardTitle', null, 'Forward')
+      : mode === 'reply_all'
+        ? t('plugin.mail.reader.replyAll', null, 'Reply all')
+        : t('plugin.mail.reader.reply', null, 'Reply'),
+    replyRef: forward ? null : { folder: prepared.reply_folder || folder, id: msg.id },
+    forwardRef: forward ? { folder, id: msg.id } : null,
+    inReplyTo: prepared.in_reply_to || '',
+    references: prepared.references || [],
   });
-  // A forward carries the original attachments along.
-  (msg.attachments || []).forEach((att, position) => {
-    const index = Number.isInteger(att.index) ? att.index : position;
-    fetchAttachmentFile(account?.id, folder, msg.id, att, index)
-      .then((file) => addComposeFiles([file]))
-      .catch(() => toast(t('plugin.mail.toast.attachmentFailed', null, 'Could not get the attachment'), { type: 'error' }));
-  });
+  if (forward) {
+    // A forward carries the original attachments along.
+    (original.attachments || []).forEach((att, position) => {
+      const index = Number.isInteger(att.index) ? att.index : position;
+      fetchAttachmentFile(account.id, folder, msg.id, att, index)
+        .then((file) => addComposeFiles([file]))
+        .catch(() => toast(t('plugin.mail.toast.attachmentFailed', null, 'Could not get the attachment'), { type: 'error' }));
+    });
+  }
 }
 
 /** Attach files to the open compose (de-duplicated by name + size). */
@@ -1431,30 +2152,24 @@ function renderComposeFiles() {
   }
 }
 
+/** Delete: to Trash (undoable there); from Trash itself, for good. */
 async function deleteCurrent(msg) {
   const account = pickAccount();
   if (!account) return;
-  const folder = currentFolder;
-  if (!await confirmDialog(t('plugin.mail.dialog.delete', { folder: currentFolder }, 'Delete this message from {folder}?'))) return;
-  if (!tileEl || folder !== currentFolder || account !== pickAccount()) return;
+  const folder = msg.folder || currentFolder;
+  const forever = isTrashFolder(folder) || !folderRoles?.trash;
+  if (forever && !await confirmDialog(t('plugin.mail.dialog.deleteForever', null, 'Delete this message for good? It cannot be recovered.'))) return;
+  if (!tileEl || account !== pickAccount()) return;
   try {
-    await deleteMessage(account.id, currentFolder, msg.id);
-    toast(t('plugin.mail.toast.deleted', null, 'Message deleted'), { type: 'info' });
-    currentMessage = null;
-    selectedMessageId = null;
-    resetReader();
-    await loadMessages();
+    const r = await deleteMessages(account.id, folder, [msg.id]);
+    toast(r?.permanent
+      ? t('plugin.mail.toast.deleted', null, 'Message deleted')
+      : t('plugin.mail.toast.movedToTrash', null, 'Moved to Trash'), { type: 'info' });
+    dropFromList({ ...msg, folder });
+    void loadFoldersQuiet();
   } catch (e) {
     toast(e.message || t('plugin.mail.toast.deleteFailed', null, 'Delete failed'), { type: 'error' });
   }
-}
-
-function quotedBody(msg) {
-  const from = (msg.from || []).join(', ');
-  const date = msg.date ? fmtDate(msg.date) : '';
-  const text = (msg.text && msg.text.trim()) ? msg.text.trim() : '';
-  const body = text || '(no body)';
-  return `\n\n----------\nFrom: ${from}\nDate: ${date}\n\n${body}`;
 }
 
 /* ── Settings ───────────────────────────────────────────────── */
@@ -1490,7 +2205,14 @@ function renderAccountList(list) {
       label: t('plugin.mail.settings.removeAccount', null, 'Remove account'),
     });
     delBtn.classList.add('plugin-card-remove');
-    row.append(iconWrap, meta, badgeEl, testBtn, delBtn);
+    const sigBtn = iconButton({
+      icon: 'ui/pencil',
+      variant: 'ghost',
+      size: 'sm',
+      label: t('plugin.mail.settings.signature', null, 'Signature'),
+      onClick: () => openSignatureEditor(a),
+    });
+    row.append(iconWrap, meta, badgeEl, testBtn, sigBtn, delBtn);
 
     testBtn.addEventListener('click', async () => {
       testBtn.disabled = true;
@@ -1523,6 +2245,45 @@ function renderAccountList(list) {
   }
 }
 
+/** Edit an account's signature (rich; its plain-text twin is derived). */
+function openSignatureEditor(account) {
+  const editor = richEditor({ className: 'mail-signature-editor', placeholder: t('plugin.mail.settings.signaturePlaceholder', null, 'Your name, role, phone…') });
+  editor.innerHTML = (account.signature_html && account.signature_html.trim())
+    ? sanitizeHtml(account.signature_html)
+    : textToHtml(account.signature_text || '');
+  const actions = h('div', 'mail-compose-actions');
+  const saveBtn = withArrow(button({ icon: 'ui/check', label: t('plugin.mail.settings.save', null, 'Save'), variant: 'primary', size: 'sm' }));
+  actions.appendChild(saveBtn);
+  const wrap = h('div', 'mail-compose-message');
+  wrap.append(formatToolbar(editor, { full: false }), editor);
+  const dialog = modal({
+    title: t('plugin.mail.settings.signatureTitle', { email: account.email }, 'Signature for {email}'),
+    wide: true,
+    removeOnClose: true,
+    body: [wrap, actions],
+  });
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true;
+    const text = toPlainText(editor);
+    const html = text ? sanitizeHtml(editor.innerHTML) : '';
+    try {
+      await updateAccount(account.id, { signature_text: text, signature_html: html });
+      account.signature_text = text;
+      account.signature_html = html;
+      const live = accounts.find((x) => x.id === account.id);
+      if (live) Object.assign(live, { signature_text: text, signature_html: html });
+      toast(t('plugin.mail.toast.signatureSaved', null, 'Signature saved'), { type: 'info' });
+      dialog.close();
+    } catch (e) {
+      toast(e.message, { type: 'error' });
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+  dialog.open();
+  editor.focus();
+}
+
 function openSettings() {
   if (!settingsModal) {
     const body = h('div', 'mail-settings');
@@ -1553,13 +2314,6 @@ function openSettings() {
 
 /* ── misc helpers ───────────────────────────────────────────── */
 
-function parseAddresses(value) {
-  return value
-    .split(/[,;]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
-
 function fmtWhen(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -1584,51 +2338,80 @@ function fmtSize(n) {
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-/* ── New-mail notifications ────────────────────────────────────
-   While the Mail window is open, poll the folders' unread counts and raise a
-   notification when new mail lands. */
+/* ── Live updates ──────────────────────────────────────────────
+   The plugin keeps INBOX current on its own (IDLE or polling, one IMAP
+   session per account). The window asks `/api/mail/changes` (memory and the
+   local DB, never the server) every few seconds; when the version moves it
+   reloads the folder list and the open folder, and new mail raises a
+   notification. */
 
-const MAIL_POLL_MS = 60 * 1000;
+const CHANGES_POLL_MS = 10 * 1000;
 
-let mailPollTimer = null;
-let lastUnreadTotal = null;
+let changesTimer = null;
+let changesVersion = null;
+let changesBusy = false;
 
-function totalUnread(folderList) {
-  return (folderList || []).reduce((sum, f) => sum + (Number(f.unread) || 0), 0);
+function badgeFrom(accountsInfo) {
+  const total = Object.values(accountsInfo || {}).reduce((sum, a) => sum + (Number(a?.unread) || 0), 0);
+  window.dispatchEvent(new CustomEvent('plugin:badge', { detail: { name: 'mail', count: total } }));
 }
 
-async function checkNewMail() {
-  if (document.hidden) return;
-  const account = pickAccount();
-  if (!account || !configured) return;
+function notifyNewMail(list) {
+  if (!list?.length) return;
+  const one = list.length === 1 ? list[0] : null;
+  notify({
+    app: 'Mail',
+    title: one ? (one.from || t('plugin.mail.notify.title', null, 'New mail')) : t('plugin.mail.notify.title', null, 'New mail'),
+    body: one
+      ? (one.subject || t('plugin.mail.list.noSubject', null, '(no subject)'))
+      : tp('plugin.mail.notify.newMail', list.length, { where: pickAccount()?.email || '' }),
+    icon: 'ui/mail',
+    plugin: MAIL_PLUGIN,
+    urgency: 'normal',
+  });
+}
+
+async function pollChanges() {
+  if (changesBusy || !configured) return;
+  changesBusy = true;
   try {
-    const r = await listFolders(account.id);
-    const unread = totalUnread(r?.folders);
-    if (lastUnreadTotal != null && unread > lastUnreadTotal) {
-      const delta = unread - lastUnreadTotal;
-      notify({
-        app: 'Mail',
-        title: t('plugin.mail.notify.title', null, 'New mail'),
-        body: tp('plugin.mail.notify.newMail', delta, { where: account.email || currentFolder }),
-        icon: 'ui/mail',
-        plugin: MAIL_PLUGIN,
-        urgency: 'normal',
-      });
-    }
-    lastUnreadTotal = unread;
-  } catch (_) { /* transient — next poll retries */ }
+    const r = await fetchChanges(changesVersion);
+    if (!r) return;
+    badgeFrom(r.accounts);
+    const first = changesVersion == null;
+    const moved = !first && Number(r.version) !== changesVersion;
+    changesVersion = Number(r.version) || 0;
+    if (!moved) return;
+    notifyNewMail(r.new);
+    const account = pickAccount();
+    if (!account || !tileEl) return;
+    try { takeFolders(await listFolders(account.id)); } catch (_) { /* keep the old list */ }
+    renderFolders();
+    await loadMessages({ quiet: true });
+  } catch (_) { /* transient: the next poll retries */ } finally {
+    changesBusy = false;
+  }
 }
 
-function startMailPolling() {
-  stopMailPolling();
-  void checkNewMail();
-  mailPollTimer = window.setInterval(() => void checkNewMail(), MAIL_POLL_MS);
+function startChangesPolling() {
+  stopChangesPolling();
+  changesTimer = window.setInterval(() => void pollChanges(), CHANGES_POLL_MS);
 }
 
-function stopMailPolling() {
-  if (mailPollTimer) window.clearInterval(mailPollTimer);
-  mailPollTimer = null;
-  lastUnreadTotal = null;
+function stopChangesPolling() {
+  if (changesTimer) window.clearInterval(changesTimer);
+  changesTimer = null;
+  changesVersion = null;
+}
+
+function ensureStylesheet() {
+  const id = 'mail-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = '/plugins/mail/plugin.css';
+  document.head.appendChild(link);
 }
 
 /* ── Tile lifecycle ─────────────────────────────────────────── */
@@ -1636,6 +2419,7 @@ function stopMailPolling() {
 /** Create the Mail tile element (the plugin's window container). */
 export function mountMailTile() {
   if (tileEl) return tileEl;
+  ensureStylesheet();
 
   tileEl = document.createElement('section');
   tileEl.className = 'tile mail-tile';
@@ -1674,15 +2458,16 @@ export function mountMailTile() {
     toolButton('ui/pencil', t('plugin.mail.toolbar.newMessage', null, 'New message'), () => openCompose()),
   ], { label: t('plugin.mail.actions.label', null, 'Mail actions') }));
 
-  void refreshStatus().finally(() => checkNewMail());
-  startMailPolling();
+  void refreshStatus().finally(() => pollChanges());
+  startChangesPolling();
   return tileEl;
 }
 
 /** Deactivated: drop the window. */
 export function unmountMailTile() {
-  stopMailPolling();
+  stopChangesPolling();
   closeAccountMenu();
+  closeMoreMenu();
   composeModal?.close();
   settingsModal?.close();
   window.removeEventListener('message', onReaderFrameMessage);
@@ -1709,7 +2494,10 @@ export function unmountMailTile() {
   readerFrameEl = null;
   readerBarEl = null;
   readerActionBtns = null;
+  listToolsEl = null;
   accounts = [];
+  starredCount = 0;
+  folderRoles = {};
   folders = [];
   messages = [];
   currentAccount = null;
@@ -1738,6 +2526,8 @@ function onAgentActions(e) {
   const sent = mailActions.some((a) => a.action === 'mail_send' && a.result === 'ok');
   const listed = mailActions.some((a) => a.action === 'mail_list' && a.result === 'ok');
   const searched = mailActions.some((a) => a.action === 'mail_search' && a.result === 'ok');
+  const changed = mailActions.some((a) => a.result === 'ok'
+    && /^mail_(mark|move|archive|delete|drafts|reply)$/.test(a.action || ''));
 
   if (read) {
     // Open the exact message the AI read/selected in the reader pane.
@@ -1748,14 +2538,14 @@ function onAgentActions(e) {
       }
       if (folder) currentFolder = folder;
       try { await loadMessages(); } catch (_) { /* list load is non-fatal */ }
-      await openMessage(id);
+      await openMessage(keyOf(folder || currentFolder, id));
     })();
   } else if (sent) {
     toast(t('plugin.mail.toast.sent', null, 'Message sent'), { type: 'info' });
     void refreshStatus({ keepFolder: true });
     // Re-check shortly after: the delivered copy can take a moment to land.
     window.setTimeout(() => void refreshStatus({ keepFolder: true }), 2500);
-  } else if (listed || searched) {
+  } else if (listed || searched || changed) {
     void refreshStatus({ keepFolder: true });
   }
 }
@@ -1775,6 +2565,7 @@ export function mailContextMenu() {
   const account = pickAccount();
   const message = currentMessage;
   const unread = messages.filter((m) => !m.seen);
+  const flagged = !!message?.flagged;
   return [
     { type: 'item', label: t('plugin.mail.toolbar.newMessage', null, 'New message'), icon: 'ui/plus', disabled: !account, onClick: () => openCompose() },
     { type: 'item', label: t('plugin.mail.toolbar.sync', null, 'Sync mail'), icon: 'ui/refresh', disabled: !account, onClick: () => void syncNow() },
@@ -1784,15 +2575,26 @@ export function mailContextMenu() {
       icon: 'ui/check',
       disabled: !account || !unread.length,
       onClick: () => {
-        const ids = unread.map((m) => m.id);
-        void markSeen(account.id, currentFolder, ids, true).then(() => {
-          unread.forEach((m) => { m.seen = true; });
+        // Grouped per folder: the starred view mixes folders.
+        const byFolder = new Map();
+        for (const m of unread) {
+          const f = folderOf(m);
+          if (!byFolder.has(f)) byFolder.set(f, []);
+          byFolder.get(f).push(m.id);
+        }
+        void Promise.all([...byFolder].map(([f, ids]) => markSeen(account.id, f, ids, true))).then(() => {
+          unread.forEach((m) => { m.seen = true; m.thread_unread = 0; });
           renderMessages();
-        }).catch(() => { /* transient — the next refresh reconciles */ });
+          void loadFoldersQuiet();
+        }).catch(() => { /* transient: the next refresh reconciles */ });
       },
     },
     { type: 'separator' },
-    { type: 'item', label: t('plugin.mail.reader.reply', null, 'Reply'), icon: 'ui/reply', disabled: !message, onClick: () => openReply(message) },
+    { type: 'item', label: t('plugin.mail.reader.reply', null, 'Reply'), icon: 'ui/reply', disabled: !message, onClick: () => void openReply(message, 'reply') },
+    { type: 'item', label: t('plugin.mail.reader.replyAll', null, 'Reply all'), icon: 'ui/reply', disabled: !message, onClick: () => void openReply(message, 'reply_all') },
+    { type: 'item', label: flagged ? t('plugin.mail.reader.unstar', null, 'Remove star') : t('plugin.mail.reader.star', null, 'Star'), icon: 'ui/star', disabled: !message, onClick: () => void toggleStar(message) },
+    { type: 'item', label: t('plugin.mail.reader.markUnread', null, 'Mark unread'), icon: 'ui/mail', disabled: !message, onClick: () => void markUnread(message) },
+    { type: 'item', label: t('plugin.mail.reader.archive', null, 'Archive'), icon: 'ui/archive', disabled: !message || isRole(message?.folder, 'archive'), onClick: () => void archiveCurrent(message) },
     { type: 'item', label: t('plugin.mail.ctx.deleteMessage', null, 'Delete message'), icon: 'ui/trash', danger: true, disabled: !message, onClick: () => void deleteCurrent(message) },
   ];
 }

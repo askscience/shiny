@@ -1,16 +1,13 @@
-//! io-email backed mail operations: provider presets, IMAP/SMTP connections,
-//! folder/envelope listing, message fetch + parse, compose + send.
+//! Accounts, provider presets, IMAP/SMTP connections, message parsing and
+//! composing/sending. Folder and message sync lives in `sync.rs`, the
+//! long-lived IMAP session in `session.rs`.
 
 use std::borrow::Cow;
 use std::collections::hash_map::DefaultHasher;
-use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 use std::sync::Mutex;
 
 use io_email::client::EmailClientStd;
-use io_email::envelope::types::Envelope;
-use io_email::flag::types::{Flag, FlagOp, IanaFlag};
-use io_email::mailbox::types::Mailbox;
 use io_smtp::rfc5321::types::domain::Domain;
 use io_smtp::rfc5321::types::ehlo_domain::EhloDomain;
 use mail_parser::{MessageParser, MimeHeaders};
@@ -26,7 +23,6 @@ use shiny_plugin_sdk::errors::AppError;
 use shiny_plugin_sdk::util::{as_opt_text, as_text};
 
 use crate::attach::OutAttachment;
-use crate::cache;
 
 /// A mail account as stored per user (v1: credentials in plaintext, single-tenant).
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -130,7 +126,7 @@ fn login(a: &Account) -> SaslLogin {
     }
 }
 
-fn connect_imap(a: &Account) -> Result<EmailClientStd, AppError> {
+pub(crate) fn connect_imap(a: &Account) -> Result<EmailClientStd, AppError> {
     let tls = Tls::default();
     let starttls = a.imap_security == "starttls";
     EmailClientStd::new()
@@ -282,7 +278,57 @@ pub fn delete_account(db: &Db, uid: &str, id: &str) -> Result<(), AppError> {
     if changed == 0 {
         return Err(AppError::NotFound("mail account not found".into()));
     }
+    crate::session::stop(id);
+    // The account's cache, folder list, sync state, drafts and signature go
+    // with it (best effort: the account row is already gone).
+    for sql in [
+        "DELETE FROM mail_messages WHERE account_id = ?1 AND user_id = ?2",
+        "DELETE FROM mail_sync_state WHERE account_id = ?1 AND user_id = ?2",
+        "DELETE FROM mail_folders WHERE account_id = ?1 AND user_id = ?2",
+        "DELETE FROM mail_drafts WHERE account_id = ?1 AND user_id = ?2",
+        "DELETE FROM mail_signatures WHERE account_id = ?1 AND user_id = ?2",
+    ] {
+        if let Err(e) = db.execute(sql, &[Value::text(id), Value::text(uid)]) {
+            tracing::warn!("mail: account cleanup failed: {e}");
+        }
+    }
     Ok(())
+}
+
+/// Every verified account of every user (the sessions to start at load).
+pub fn all_verified_accounts(db: &Db) -> Result<Vec<(String, Account)>, AppError> {
+    let rows = db.query(
+        &format!("SELECT user_id, {COLUMNS} FROM mail_accounts WHERE verified = 1 ORDER BY created_at"),
+        &[],
+    )?;
+    let mut out = Vec::new();
+    for r in rows {
+        let user = as_text(&r[0]);
+        match account_from_row(&r[1..]) {
+            Ok(a) => out.push((user, a)),
+            Err(e) => tracing::warn!("mail: skipping an unreadable account: {e}"),
+        }
+    }
+    Ok(out)
+}
+
+/// Every address the user sends from (all accounts), lower-cased: what
+/// reply-all leaves out.
+pub fn own_addresses(db: &Db, uid: &str) -> Result<Vec<String>, AppError> {
+    let rows = db.query(
+        "SELECT email, username FROM mail_accounts WHERE user_id = ?1",
+        &[Value::text(uid)],
+    )?;
+    let mut out: Vec<String> = Vec::new();
+    for r in rows {
+        for v in r {
+            let s = as_text(&v).trim().to_ascii_lowercase();
+            if s.contains('@') && !out.contains(&s) {
+                out.push(s);
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Resolve the target account: an explicit id wins, else the first verified
@@ -326,67 +372,82 @@ pub async fn test_connection(a: Account) -> Result<(), AppError> {
     blocking(move || {
         let mut client = connect_imap(&a)?;
         client
-            .list_mailboxes(true)
+            .list_mailboxes(false)
             .map_err(|e| AppError::BadRequest(format!("IMAP check failed: {e}")))?;
         Ok(())
     })
     .await
 }
 
-pub async fn list_folders(a: Account) -> Result<Vec<Json>, AppError> {
-    blocking(move || {
-        let mut client = connect_imap(&a)?;
-        let mailboxes = client
-            .list_mailboxes(true)
-            .map_err(|e| AppError::BadRequest(format!("list mailboxes failed: {e}")))?;
-        Ok(mailboxes.iter().map(mailbox_json).collect())
-    })
-    .await
-}
-
-fn mailbox_json(m: &Mailbox) -> Json {
-    json!({ "id": m.id, "name": m.name, "total": m.total, "unread": m.unread })
-}
-
-fn io_addr_str(name: Option<&String>, email: &str) -> String {
-    match name {
-        Some(n) if !n.trim().is_empty() => format!("{n} <{email}>"),
-        _ => email.to_string(),
-    }
-}
-
 /// Largest message body the plugin will parse and cache. A hostile or merely
 /// huge message (typically a large base64 attachment) must not exhaust host
-/// memory; the check bounds what the plugin materializes, though the IMAP
-/// client itself still downloads the envelope.
-const MAX_MESSAGE_BYTES: usize = 32 * 1024 * 1024;
+/// memory; larger messages are cached from their headers only.
+pub const MAX_MESSAGE_BYTES: usize = 32 * 1024 * 1024;
 
-pub async fn get_message(a: Account, folder: String, id: String) -> Result<Json, AppError> {
-    let raw = get_raw_message(a, folder, id.clone()).await?;
-    parse_message(&id, &raw)
-}
-
-/// The message's raw RFC 5322 bytes, live from the provider (bounded by
-/// `MAX_MESSAGE_BYTES`). Attachments are read from here: the cache keeps only
-/// their names and sizes.
-pub async fn get_raw_message(a: Account, folder: String, id: String) -> Result<Vec<u8>, AppError> {
-    blocking(move || {
-        let mut client = connect_imap(&a)?;
-        let raw = client
-            .get_message(&folder, &id)
-            .map_err(|e| AppError::BadRequest(format!("fetch message failed: {e}")))?;
-        if raw.len() > MAX_MESSAGE_BYTES {
+/// The message's raw RFC 5322 bytes, live from the provider over the
+/// account's session (bounded by `MAX_MESSAGE_BYTES`). Attachments are read
+/// from here: the cache keeps only their names and sizes.
+pub async fn get_raw_message(user_id: &str, a: Account, folder: String, id: String) -> Result<Vec<u8>, AppError> {
+    let uid: u32 = id
+        .parse()
+        .map_err(|_| AppError::BadRequest(format!("invalid message id {id}")))?;
+    let folder = crate::cache::canon_folder(&folder);
+    crate::session::with_conn(user_id, &a, move |c| {
+        c.ensure_selected(&folder)?;
+        let meta = c.fetch_meta(&uid.to_string())?;
+        let size = meta.first().map(|m| m.size as usize).unwrap_or(0);
+        if meta.is_empty() {
+            return Err(AppError::NotFound("message not found on the server".into()));
+        }
+        if size > MAX_MESSAGE_BYTES {
             return Err(AppError::BadRequest(format!(
                 "message is too large to open ({} MiB max)",
                 MAX_MESSAGE_BYTES / (1024 * 1024)
             )));
         }
-        Ok(raw.to_vec())
+        c.fetch_full(&uid.to_string())?
+            .into_iter()
+            .next()
+            .and_then(|f| f.raw)
+            .ok_or_else(|| AppError::NotFound("message not found on the server".into()))
     })
     .await
 }
 
-fn parse_message(id: &str, raw: &[u8]) -> Result<Json, AppError> {
+pub async fn get_message(user_id: &str, a: Account, folder: String, id: String) -> Result<Json, AppError> {
+    let raw = get_raw_message(user_id, a, folder, id.clone()).await?;
+    parse_message(&id, &raw)
+}
+
+/// Message ids in a header (`In-Reply-To`, `References`), without brackets.
+fn header_ids(v: &mail_parser::HeaderValue<'_>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |s: &str| {
+        for part in s.split_whitespace() {
+            let id = part.trim_matches(|c| c == '<' || c == '>' || c == ',').trim();
+            if !id.is_empty() && !out.iter().any(|x| x == id) {
+                out.push(id.to_string());
+            }
+        }
+    };
+    if let Some(list) = v.as_text_list() {
+        for s in list {
+            push(s);
+        }
+    } else if let Some(s) = v.as_text() {
+        push(s);
+    }
+    out
+}
+
+/// Normalise a parsed date to UTC RFC 3339, so cached rows sort as strings.
+fn utc_rfc3339(d: &mail_parser::DateTime) -> String {
+    chrono::DateTime::from_timestamp(d.to_timestamp(), 0)
+        .map(|t| t.to_rfc3339_opts(chrono::SecondsFormat::Secs, true))
+        .unwrap_or_else(|| d.to_rfc3339())
+}
+
+pub fn parse_message(id: &str, raw: &[u8]) -> Result<Json, AppError> {
     let msg = MessageParser::new()
         .parse(raw)
         .ok_or_else(|| AppError::BadRequest("could not parse message".into()))?;
@@ -421,6 +482,9 @@ fn parse_message(id: &str, raw: &[u8]) -> Result<Json, AppError> {
         })
         .collect();
 
+    let in_reply_to = header_ids(msg.in_reply_to()).into_iter().next().unwrap_or_default();
+    let references = header_ids(msg.references());
+
     Ok(json!({
         "id": id,
         "subject": msg.subject().unwrap_or(""),
@@ -430,8 +494,11 @@ fn parse_message(id: &str, raw: &[u8]) -> Result<Json, AppError> {
         "from_addresses": addr_objs(msg.from()),
         "to_addresses": addr_objs(msg.to()),
         "cc_addresses": addr_objs(msg.cc()),
-        "date": msg.date().map(|d| d.to_rfc3339()),
+        "reply_to_addresses": addr_objs(msg.reply_to()),
+        "date": msg.date().map(utc_rfc3339),
         "message_id": msg.message_id(),
+        "in_reply_to": in_reply_to,
+        "references": references,
         "text": msg.body_text(0).map(|c| c.into_owned()).unwrap_or_default(),
         "html": msg.body_html(0).map(|c| c.into_owned()).unwrap_or_default(),
         "attachments": attachments,
@@ -447,285 +514,68 @@ fn mp_addr_str(name: Option<&str>, address: Option<&str>) -> String {
     }
 }
 
-// ── local cache sync ──────────────────────────────────────────
+// ── composing and sending ─────────────────────────────────────
 
-const SYNC_PAGE_SIZE: u32 = 100;
-
-/// Minimum gap between automatic (backfill) syncs of the same empty folder.
-/// Without it, a synced-but-empty folder hit IMAP on every list/search.
-pub const EMPTY_RECHECK_SECS: i64 = 120;
-
-/// Backfill gate shared by list/search: auto-sync only when the folder has
-/// nothing cached AND was not just synced. Folders with cached messages are
-/// served locally (manual sync / `mail_sync` refreshes them).
-pub fn needs_backfill(
-    db: &Db,
-    user_id: &str,
-    account_id: &str,
-    folder: &str,
-) -> Result<bool, AppError> {
-    Ok(cache::total(db, user_id, account_id, folder)? == 0
-        && !cache::synced_recently(db, user_id, account_id, folder, EMPTY_RECHECK_SECS)?)
+/// Everything an outgoing message (or a draft) is built from.
+#[derive(Debug, Clone, Default)]
+pub struct Outgoing {
+    pub to: Vec<String>,
+    pub cc: Vec<String>,
+    pub bcc: Vec<String>,
+    pub subject: String,
+    pub text: String,
+    pub html: Option<String>,
+    pub attachments: Vec<OutAttachment>,
+    /// Message-ID being answered (no brackets).
+    pub in_reply_to: Option<String>,
+    /// The thread's Message-IDs, oldest first (no brackets).
+    pub references: Vec<String>,
 }
 
-/// Most never-cached folders one folder-less search backfills (each is capped
-/// by `cache::MAX_SYNC` messages). Later searches pick up the rest.
-const SEARCH_BACKFILL_FOLDERS: usize = 8;
-
-/// Minimum gap between the folder scans a folder-less search runs, so a
-/// burst of searches does not open an IMAP connection each time.
-pub const SEARCH_FOLDER_SCAN_SECS: i64 = 600;
-
-/// Sync-state key that records the last folder scan. It starts with a control
-/// character, which real mailbox names do not use, so it never collides with
-/// a folder.
-const FOLDER_SCAN_MARK: &str = "\u{1}shiny-search-folder-scan";
-
-/// Fill the local cache before a search. With `folder`, backfill that folder
-/// (as list does). Without one, backfill INBOX, then — at most every
-/// `SEARCH_FOLDER_SCAN_SECS` — list the account's folders and backfill up to
-/// `SEARCH_BACKFILL_FOLDERS` that have mail on the server but nothing cached.
-/// Failures on those extra folders (e.g. non-selectable ones) are logged and
-/// skipped so the search still runs over what is cached.
-pub async fn backfill_for_search(
-    db: &Db,
-    user_id: &str,
-    a: &Account,
-    folder: Option<&str>,
-) -> Result<(), AppError> {
-    let first = folder.unwrap_or("INBOX").to_string();
-    if needs_backfill(db, user_id, &a.id, &first)? {
-        sync_folder(db, user_id, a.clone(), first).await?;
-    }
-    if folder.is_some()
-        || cache::synced_recently(db, user_id, &a.id, FOLDER_SCAN_MARK, SEARCH_FOLDER_SCAN_SECS)?
-    {
-        return Ok(());
-    }
-    let folders = match list_folders(a.clone()).await {
-        Ok(f) => f,
-        Err(e) => {
-            tracing::warn!("mail search: could not list folders: {e}");
-            return Ok(());
-        }
-    };
-    let mut synced = 0usize;
-    for name in search_backfill_candidates(&folders) {
-        if synced >= SEARCH_BACKFILL_FOLDERS {
-            break;
-        }
-        if !needs_backfill(db, user_id, &a.id, &name)? {
-            continue;
-        }
-        synced += 1;
-        if let Err(e) = sync_folder(db, user_id, a.clone(), name.clone()).await {
-            tracing::warn!("mail search: skipping folder {name}: {e}");
-        }
-    }
-    cache::set_sync_state(db, user_id, &a.id, FOLDER_SCAN_MARK, 0)?;
-    Ok(())
+/// A fresh Message-ID on the sender's domain.
+pub fn new_message_id(from_email: &str) -> String {
+    let domain = from_email
+        .rsplit_once('@')
+        .map(|(_, d)| d.trim())
+        .filter(|d| !d.is_empty())
+        .unwrap_or("liteaura.local");
+    format!("{}@{}", uuid::Uuid::new_v4().simple(), domain)
 }
 
-/// Folders (from `list_folders`) worth backfilling for a search: every named
-/// folder except INBOX (already handled) and folders the server reports empty.
-fn search_backfill_candidates(folders: &[Json]) -> Vec<String> {
-    folders
-        .iter()
-        .filter(|f| f.get("total").and_then(Json::as_u64) != Some(0))
-        .filter_map(|f| f.get("name").and_then(Json::as_str))
-        .filter(|n| !n.trim().is_empty() && cache::canon_folder(n) != "INBOX")
-        .map(String::from)
-        .collect()
-}
-
-/// Fetch every envelope in a folder (paged), capped by `cache::MAX_SYNC`.
-fn fetch_all_envelopes(a: &Account, folder: &str) -> Result<Vec<Envelope>, AppError> {
-    let mut client = connect_imap(a)?;
-    let mut all: Vec<Envelope> = Vec::new();
-    // io-email pages are 1-based (page 1 = most recent). Starting at 0 used
-    // to fetch page 1 twice and never reach the oldest messages.
-    let mut page = 1u32;
-    loop {
-        let batch = client
-            .list_envelopes(folder, Some(page), Some(SYNC_PAGE_SIZE), false)
-            .map_err(|e| AppError::BadRequest(format!("list messages failed: {e}")))?;
-        if batch.is_empty() {
-            break;
-        }
-        let n = batch.len();
-        all.extend(batch);
-        if n < SYNC_PAGE_SIZE as usize || all.len() >= cache::MAX_SYNC {
-            break;
-        }
-        page += 1;
+/// Build the RFC 5322 bytes: text only, or multipart/alternative (text +
+/// HTML), with attachments and the threading headers.
+pub fn build_raw(from: &str, m: &Outgoing, message_id: &str) -> Result<Vec<u8>, AppError> {
+    let mut builder = mail_builder::MessageBuilder::new()
+        .from(from.to_string())
+        .message_id(message_id.to_string())
+        .subject(m.subject.clone())
+        .text_body(m.text.clone());
+    if !m.to.is_empty() {
+        builder = builder.to(m.to.clone());
     }
-    Ok(all)
-}
-
-/// Fetch + parse raw bodies for the given UIDs over a single IMAP connection.
-/// A single malformed or just-expunged message must not abort the whole sync:
-/// it is skipped (with a log) so the rest of the folder still caches.
-fn fetch_bodies(a: &Account, folder: &str, uids: &[String]) -> Result<Vec<(String, Json)>, AppError> {
-    let mut client = connect_imap(a)?;
-    let mut out = Vec::with_capacity(uids.len());
-    for uid in uids {
-        let raw = match client.get_message(folder, uid) {
-            Ok(raw) => raw,
-            Err(e) => {
-                tracing::warn!("mail sync: skipping {}: fetch failed: {e}", uid);
-                continue;
-            }
-        };
-        match parse_message(uid, &raw) {
-            Ok(parsed) => out.push((uid.clone(), parsed)),
-            Err(e) => {
-                tracing::warn!("mail sync: skipping {}: parse failed: {e}", uid);
-                continue;
-            }
+    if !m.cc.is_empty() {
+        builder = builder.cc(m.cc.clone());
+    }
+    if !m.bcc.is_empty() {
+        builder = builder.bcc(m.bcc.clone());
+    }
+    if let Some(parent) = m.in_reply_to.as_deref().filter(|s| !s.is_empty()) {
+        builder = builder.in_reply_to(parent.to_string());
+    }
+    if !m.references.is_empty() {
+        builder = builder.references(m.references.clone());
+    }
+    if let Some(h) = m.html.as_deref() {
+        if !h.trim().is_empty() {
+            builder = builder.html_body(h.to_string());
         }
     }
-    Ok(out)
-}
-
-/// Sync one folder into the local cache (envelopes + bodies for new messages).
-/// Returns a summary; the AI/window then read from the cache without IMAP.
-pub async fn sync_folder(
-    db: &Db,
-    user_id: &str,
-    a: Account,
-    folder: String,
-) -> Result<Json, AppError> {
-    let a_list = a.clone();
-    let folder_list = folder.clone();
-    let envelopes = blocking(move || fetch_all_envelopes(&a_list, &folder_list)).await?;
-
-    let cached: HashSet<String> = cache::cached_uids(db, user_id, &a.id, &folder)?;
-    // Rows cached before bodies were downloaded (or whose body fetch failed)
-    // are repaired here too. Without this a cache hit with an empty body is
-    // served forever — that was the "(empty message)" the reader showed.
-    let missing_body: HashSet<String> = cache::uids_missing_body(db, user_id, &a.id, &folder)?;
-    let new_uids: Vec<String> = envelopes
-        .iter()
-        .map(|e| e.id.clone())
-        .filter(|id| !id.is_empty() && !cached.contains(id))
-        .collect();
-    let to_fetch: Vec<String> = envelopes
-        .iter()
-        .map(|e| e.id.clone())
-        .filter(|id| !id.is_empty() && (!cached.contains(id) || missing_body.contains(id)))
-        .collect();
-    let new_count = new_uids.len();
-    let repair_count = to_fetch.len().saturating_sub(new_count);
-
-    let a_body = a.clone();
-    let folder_body = folder.clone();
-    let bodies: Vec<(String, Json)> = if to_fetch.is_empty() {
-        Vec::new()
-    } else {
-        blocking(move || fetch_bodies(&a_body, &folder_body, &to_fetch)).await?
-    };
-
-    let body_map: std::collections::HashMap<&str, &Json> =
-        bodies.iter().map(|(u, j)| (u.as_str(), j)).collect();
-
-    for env in &envelopes {
-        let uid = env.id.clone();
-        if uid.is_empty() {
-            continue;
-        }
-        let seen = env.flags.iter().any(|f| f.iana() == Some(IanaFlag::Seen));
-        let has_attachment = env.has_attachment.unwrap_or(false);
-
-        // Already cached AND we got no fresh body for it: refresh only the
-        // flags. A full re-upsert without a body would wipe the stored body.
-        // (Cached rows that WERE missing a body are re-upserted below.)
-        let fresh_body = body_map.contains_key(uid.as_str());
-        if cached.contains(&uid) && !fresh_body {
-            cache::update_flags(db, user_id, &a.id, &folder, &uid, seen, has_attachment)?;
-            continue;
-        }
-
-        let from_addr = env
-            .from
-            .iter()
-            .map(|a| io_addr_str(a.name.as_ref(), &a.email))
-            .collect::<Vec<_>>()
-            .join(", ");
-        let from_json: Json = env
-            .from
-            .iter()
-            .map(|a| json!({ "name": a.name.clone(), "email": a.email.clone() }))
-            .collect();
-
-        let msg = body_map.get(uid.as_str()).copied();
-        let subject = msg
-            .and_then(|m| m.get("subject").and_then(|v| v.as_str()))
-            .unwrap_or(env.subject.as_str())
-            .to_string();
-        let to_addr = msg
-            .and_then(|m| m.get("to").and_then(|v| v.as_array()))
-            .map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", "))
-            .unwrap_or_default();
-        let cc_addr = msg
-            .and_then(|m| m.get("cc").and_then(|v| v.as_array()))
-            .map(|a| a.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", "))
-            .unwrap_or_default();
-        let to_json = msg
-            .and_then(|m| m.get("to_addresses").cloned())
-            .unwrap_or_else(|| json!([]));
-        let cc_json = msg
-            .and_then(|m| m.get("cc_addresses").cloned())
-            .unwrap_or_else(|| json!([]));
-        let message_id = msg
-            .and_then(|m| m.get("message_id").and_then(|v| v.as_str()).map(String::from))
-            .or_else(|| env.message_id.clone());
-        let sent_at = msg
-            .and_then(|m| m.get("date").and_then(|v| v.as_str()).map(String::from))
-            .or_else(|| env.date.map(|d| d.to_rfc3339()));
-        let body_text = msg
-            .and_then(|m| m.get("text").and_then(|v| v.as_str()))
-            .unwrap_or("")
-            .to_string();
-        let body_html = msg
-            .and_then(|m| m.get("html").and_then(|v| v.as_str()))
-            .unwrap_or("")
-            .to_string();
-        let attachments = msg
-            .and_then(|m| m.get("attachments").cloned())
-            .unwrap_or_else(|| json!([]));
-
-        let row = json!({
-            "uid": uid,
-            "message_id": message_id,
-            "subject": subject,
-            "from_addr": from_addr,
-            "to_addr": to_addr,
-            "cc_addr": cc_addr,
-            "from_json": from_json,
-            "to_json": to_json,
-            "cc_json": cc_json,
-            "sent_at": sent_at,
-            "text": body_text,
-            "html": body_html,
-            "attachments": attachments,
-            "seen": seen,
-            "has_attachment": env.has_attachment.unwrap_or(false),
-            "size": env.size as i64,
-        });
-        cache::upsert(db, user_id, &a.id, &folder, &row)?;
+    for att in &m.attachments {
+        builder = builder.attachment(att.content_type.clone(), att.filename.clone(), att.bytes.clone());
     }
-
-    let total = cache::total(db, user_id, &a.id, &folder)?;
-    cache::set_sync_state(db, user_id, &a.id, &folder, total)?;
-
-    Ok(json!({
-        "account": a.email,
-        "folder": folder,
-        "synced": envelopes.len(),
-        "new": new_count,
-        "repaired": repair_count,
-        "total": total,
-    }))
+    builder
+        .write_to_vec()
+        .map_err(|e| AppError::BadRequest(format!("build message failed: {e}")))
 }
 
 /// In-memory send dedup: the agent occasionally emits `mail_send` twice in a
@@ -734,81 +584,50 @@ pub async fn sync_folder(
 static RECENT_SENDS: Mutex<Vec<(i64, u64)>> = Mutex::new(Vec::new());
 const DEDUP_WINDOW_MS: i64 = 10_000;
 
-fn send_fingerprint(
-    account_id: &str,
-    user_id: &str,
-    to: &[String],
-    cc: &[String],
-    bcc: &[String],
-    subject: &str,
-    body: &str,
-    html: Option<&str>,
-    attachments: &[OutAttachment],
-) -> u64 {
+fn send_fingerprint(account_id: &str, user_id: &str, m: &Outgoing) -> u64 {
     let mut h = DefaultHasher::new();
     // Scope the fingerprint per account and user: it is a process-global
     // table, and without these two users/accounts sending the same message
     // would silently drop the second send.
     account_id.hash(&mut h);
     user_id.hash(&mut h);
-    for v in to { v.hash(&mut h); }
-    for v in cc { v.hash(&mut h); }
-    for v in bcc { v.hash(&mut h); }
-    subject.hash(&mut h);
-    body.hash(&mut h);
-    html.hash(&mut h);
-    for att in attachments {
+    m.to.hash(&mut h);
+    m.cc.hash(&mut h);
+    m.bcc.hash(&mut h);
+    m.subject.hash(&mut h);
+    m.text.hash(&mut h);
+    m.html.hash(&mut h);
+    m.in_reply_to.hash(&mut h);
+    for att in &m.attachments {
         att.filename.hash(&mut h);
         att.bytes.hash(&mut h);
     }
     h.finish()
 }
 
-pub async fn send(
-    a: Account,
-    user_id: &str,
-    to: Vec<String>,
-    cc: Vec<String>,
-    bcc: Vec<String>,
-    subject: String,
-    body: String,
-    html: Option<String>,
-    attachments: Vec<OutAttachment>,
-) -> Result<bool, AppError> {
-    let fp = send_fingerprint(&a.id, user_id, &to, &cc, &bcc, &subject, &body, html.as_deref(), &attachments);
+/// What a send produced.
+pub struct Sent {
+    /// False when an identical message was just sent (duplicate skipped).
+    pub sent: bool,
+    pub message_id: String,
+}
+
+pub async fn send(a: Account, user_id: &str, m: Outgoing) -> Result<Sent, AppError> {
+    let fp = send_fingerprint(&a.id, user_id, &m);
     let now = chrono::Utc::now().timestamp_millis();
     {
         let mut recents = RECENT_SENDS.lock().unwrap_or_else(|e| e.into_inner());
         recents.retain(|(t, _)| now - t <= DEDUP_WINDOW_MS);
         if recents.iter().any(|(_, f)| *f == fp) {
-            return Ok(false); // duplicate within the window — already sent
+            return Ok(Sent { sent: false, message_id: String::new() });
         }
         recents.push((now, fp));
     }
 
+    let message_id = new_message_id(&a.email);
+    let mid = message_id.clone();
     let result = blocking(move || {
-        let mut builder = mail_builder::MessageBuilder::new()
-            .from(a.email.clone())
-            .to(to)
-            .subject(subject)
-            .text_body(body);
-        if !cc.is_empty() {
-            builder = builder.cc(cc);
-        }
-        if !bcc.is_empty() {
-            builder = builder.bcc(bcc);
-        }
-        if let Some(h) = html {
-            if !h.trim().is_empty() {
-                builder = builder.html_body(h);
-            }
-        }
-        for att in attachments {
-            builder = builder.attachment(att.content_type, att.filename, att.bytes);
-        }
-        let raw = builder
-            .write_to_vec()
-            .map_err(|e| AppError::BadRequest(format!("build message failed: {e}")))?;
+        let raw = build_raw(&a.email, &m, &mid)?;
         let mut client = connect_smtp(&a)?;
         client
             .send_message(raw)
@@ -822,47 +641,7 @@ pub async fn send(
         let mut recents = RECENT_SENDS.lock().unwrap_or_else(|e| e.into_inner());
         recents.retain(|(_, f)| *f != fp);
     }
-    result.map(|_| true)
-}
-
-/// Mark a set of message ids seen/unseen (read/unread) on the server and in
-/// the local cache, so list/read reflect the change before the next sync.
-pub async fn set_seen(
-    db: &Db,
-    user_id: &str,
-    a: Account,
-    folder: String,
-    ids: Vec<String>,
-    seen: bool,
-) -> Result<(), AppError> {
-    {
-        let a_flag = a.clone();
-        let folder_flag = folder.clone();
-        let ids_flag = ids.clone();
-        blocking(move || {
-            let mut client = connect_imap(&a_flag)?;
-            let refs: Vec<&str> = ids_flag.iter().map(|s| s.as_str()).collect();
-            let op = if seen { FlagOp::Add } else { FlagOp::Remove };
-            client
-                .store_flags(&folder_flag, &refs, &[Flag::from_raw("\\Seen")], op)
-                .map_err(|e| AppError::BadRequest(format!("flag update failed: {e}")))?;
-            Ok(())
-        })
-        .await?;
-    }
-    cache::mark_seen(db, user_id, &a.id, &folder, &ids, seen)
-}
-
-/// Delete a single message (moves it to the server's Trash).
-pub async fn delete_message(a: Account, folder: String, id: String) -> Result<(), AppError> {
-    blocking(move || {
-        let mut client = connect_imap(&a)?;
-        client
-            .delete_message(&folder, &id)
-            .map_err(|e| AppError::BadRequest(format!("delete failed: {e}")))?;
-        Ok(())
-    })
-    .await
+    result.map(|_| Sent { sent: true, message_id })
 }
 
 #[cfg(test)]
@@ -870,17 +649,43 @@ mod tests {
     use super::*;
 
     #[test]
-    fn search_backfills_named_non_inbox_folders_with_mail() {
-        let folders = vec![
-            json!({ "name": "INBOX", "total": 10 }),
-            json!({ "name": "inbox", "total": 3 }),
-            json!({ "name": "Archive", "total": 40 }),
-            json!({ "name": "Empty", "total": 0 }),
-            json!({ "name": "[Gmail]", "total": null }),
-            json!({ "name": "", "total": 5 }),
-            json!({ "total": 5 }),
-        ];
-        assert_eq!(search_backfill_candidates(&folders), vec!["Archive".to_string(), "[Gmail]".to_string()]);
-        assert!(FOLDER_SCAN_MARK.starts_with('\u{1}'));
+    fn parsed_messages_carry_threading_headers() {
+        let raw = b"From: Ann <ann@example.com>\r\nTo: bob@example.com\r\nReply-To: list@example.com\r\n\
+Subject: Re: plan\r\nMessage-ID: <c@example.com>\r\nIn-Reply-To: <b@example.com>\r\n\
+References: <a@example.com> <b@example.com>\r\nDate: Mon, 2 Mar 2026 10:00:00 +0100\r\n\r\nok\r\n";
+        let m = parse_message("7", raw).unwrap();
+        assert_eq!(m["message_id"], "c@example.com");
+        assert_eq!(m["in_reply_to"], "b@example.com");
+        assert_eq!(m["references"], json!(["a@example.com", "b@example.com"]));
+        assert_eq!(m["reply_to_addresses"][0]["email"], "list@example.com");
+        assert_eq!(m["date"], "2026-03-02T09:00:00Z");
+    }
+
+    #[test]
+    fn built_replies_have_threading_headers_and_alternative_parts() {
+        let out = Outgoing {
+            to: vec!["ann@example.com".into()],
+            subject: "Re: plan".into(),
+            text: "Sounds good".into(),
+            html: Some("<p>Sounds <b>good</b></p>".into()),
+            in_reply_to: Some("b@example.com".into()),
+            references: vec!["a@example.com".into(), "b@example.com".into()],
+            ..Default::default()
+        };
+        let raw = build_raw("me@example.com", &out, "x1@example.com").unwrap();
+        let text = String::from_utf8_lossy(&raw);
+        assert!(text.contains("In-Reply-To: <b@example.com>"), "{text}");
+        assert!(text.contains("References: <a@example.com> <b@example.com>"), "{text}");
+        assert!(text.contains("Message-ID: <x1@example.com>"), "{text}");
+        assert!(text.contains("multipart/alternative"), "{text}");
+        let parsed = parse_message("1", &raw).unwrap();
+        assert_eq!(parsed["text"], "Sounds good");
+        assert!(parsed["html"].as_str().unwrap().contains("<b>good</b>"));
+    }
+
+    #[test]
+    fn message_ids_use_the_sender_domain() {
+        assert!(new_message_id("me@example.org").ends_with("@example.org"));
+        assert!(new_message_id("broken").ends_with("@liteaura.local"));
     }
 }

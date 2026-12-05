@@ -22,6 +22,9 @@ tracing = "0.1"
 axum = { version = "0.7", features = ["json", "query", "multipart"] }
 io-email = { version = "0.1", default-features = false, features = ["client", "imap", "smtp", "rustls-ring", "serde", "search"] }
 pimalaya-stream = "0.0.1"
+# The sync engine drives the IMAP client io-email wraps (SELECT with
+# CONDSTORE, UID SEARCH/FETCH, IDLE).
+io-imap = { version = "0.1", default-features = false, features = ["client"] }
 io-smtp = "0.1"
 mail-builder = "0.5"
 mail-parser = "0.11"

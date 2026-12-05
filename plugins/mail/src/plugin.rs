@@ -31,6 +31,16 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/mail/attachment/save", "mail_attachment_save"),
         RouteSpec::post("/api/mail/flag", "mail_flag"),
         RouteSpec::post("/api/mail/delete", "mail_delete"),
+        RouteSpec::post("/api/mail/move", "mail_move"),
+        RouteSpec::post("/api/mail/archive", "mail_archive"),
+        RouteSpec::get("/api/mail/thread", "mail_thread"),
+        RouteSpec::get("/api/mail/changes", "mail_changes"),
+        RouteSpec::get("/api/mail/reply", "mail_reply"),
+        RouteSpec::get("/api/mail/drafts", "mail_drafts_list"),
+        RouteSpec::post("/api/mail/drafts", "mail_drafts_save"),
+        RouteSpec::post("/api/mail/drafts/open", "mail_drafts_open"),
+        RouteSpec::get("/api/mail/drafts/:id", "mail_drafts_get"),
+        RouteSpec::delete("/api/mail/drafts/:id", "mail_drafts_delete"),
     ]
 }
 
@@ -40,12 +50,13 @@ impl Plugin for MailPlugin {
         static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
         M.get_or_init(|| {
             Manifest::new("mail")
-                .description("Mail client — IMAP inbox + SMTP compose, backed by io-email")
+                .description("Mail client: IMAP inbox and SMTP compose, backed by io-email")
                 .summary("Mail client: configure mail accounts, read the inbox and send email")
         })
     }
 
     fn register(&self, ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
+        crate::sync::install(ctx.clone());
         self.install_ctx(ctx);
         builder
             .persona(PERSONA)
@@ -62,6 +73,13 @@ impl Plugin for MailPlugin {
             Arc::new(crate::tools::MailSync) as Arc<dyn Tool>,
             Arc::new(crate::tools::MailSend) as Arc<dyn Tool>,
             Arc::new(crate::tools::MailSaveAttachment) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailMark) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailMove) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailArchive) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailDelete) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailReply) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailDrafts) as Arc<dyn Tool>,
+            Arc::new(crate::tools::MailThread) as Arc<dyn Tool>,
         ]);
     }
 
@@ -113,6 +131,14 @@ impl Plugin for MailPlugin {
         if migrated > 0 {
             tracing::info!("mail: encrypted {migrated} stored account password(s)");
         }
+        // One long-lived IMAP session per verified account, watching INBOX
+        // (IDLE, or a STATUS poll). The process is never idle-stopped.
+        crate::sync::install(ctx.clone());
+        crate::sync::start_all(ctx.db());
+    }
+
+    async fn on_unload(&self, _ctx: Arc<PluginCtx>) {
+        crate::session::stop_all();
     }
 }
 

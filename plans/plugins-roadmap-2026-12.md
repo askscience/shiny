@@ -70,3 +70,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 - Remove the dead PDF write-mode CSS from `web/css/tiles.css` (`.pdf-new*`,
   `.pdf-editor-toolbar-slot`, the write toolbar).
 - Remove the long dashes still left in older plugin catalogue strings.
+- Approval gate (`src/services/agent_runner.rs`, `describe_gated`): gate
+  `mail_delete`, `mail_move`, `mail_archive`; show the draft's recipients when
+  `mail_send` comes with `draft_id`.
+- `web/js/tests/cspRadioHosts.test.mjs` still reads `plugins/radio/web/plugin.js`.

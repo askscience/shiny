@@ -7083,8 +7083,20 @@ name = "shiny-feeds-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "chrono",
+ "encoding_rs",
+ "futures",
+ "reqwest 0.12.28",
+ "roxmltree",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
 ]
 
 [[package]]
@@ -7094,6 +7106,7 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.22.1",
+ "flate2",
  "futures",
  "getrandom 0.2.17",
  "image 0.24.9",
@@ -7105,6 +7118,7 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "shiny-plugin-sdk",
+ "tar",
  "tokio",
  "tracing",
  "zbus",
@@ -7458,8 +7472,13 @@ name = "shiny-recorder-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "chrono",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -7467,8 +7486,16 @@ name = "shiny-screenshot-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "chrono",
+ "image 0.24.9",
+ "rusttype",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "uuid",
+ "x11rb",
 ]
 
 [[package]]

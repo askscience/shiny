@@ -182,12 +182,13 @@ pub struct InAttachment {
 /// Fetch a message and return its `index`-th attachment (the order the
 /// message's attachment list reports).
 pub async fn fetch_attachment(
+    user_id: &str,
     a: Account,
     folder: String,
     id: String,
     index: usize,
 ) -> Result<InAttachment, AppError> {
-    let raw = mail::get_raw_message(a, folder, id).await?;
+    let raw = mail::get_raw_message(user_id, a, folder, id).await?;
     let msg = MessageParser::new()
         .parse(&raw[..])
         .ok_or_else(|| AppError::BadRequest("could not parse message".into()))?;
