@@ -219,15 +219,27 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/calculator.svg) | `apps/calculator` | `apps/symbolic/accessories-calculator-symbolic.svg` |
 | ![](apps/calendar.svg) | `apps/calendar` | `apps/symbolic/office-calendar-symbolic.svg` |
 | ![](apps/capture.svg) | `apps/capture` | `— in-house` |
+| ![](apps/clock.svg) | `apps/clock` | `apps/symbolic/org.gnome.clocks-symbolic.svg` |
+| ![](apps/contacts.svg) | `apps/contacts` | `apps/symbolic/system-users-symbolic.svg` |
+| ![](apps/editor.svg) | `apps/editor` | `apps/symbolic/accessories-text-editor-symbolic.svg` |
+| ![](apps/feeds.svg) | `apps/feeds` | `apps/symbolic/akregator-symbolic.svg` |
 | ![](apps/files.svg) | `apps/files` | `apps/symbolic/system-file-manager-symbolic.svg` |
 | ![](apps/hello.svg) | `apps/hello` | `actions/symbolic/lucide-smile-plus-symbolic.svg` |
 | ![](apps/image.svg) | `apps/image` | `apps/symbolic/shotwell-symbolic.svg` |
 | ![](apps/impress.svg) | `apps/impress` | `apps/symbolic/libreoffice-impress-symbolic.svg` |
 | ![](apps/keyboard.svg) | `apps/keyboard` | `apps/symbolic/preferences-desktop-keyboard-symbolic.svg` |
 | ![](apps/mail.svg) | `apps/mail` | `apps/symbolic/kmail-symbolic.svg` |
+| ![](apps/monitor.svg) | `apps/monitor` | `apps/symbolic/utilities-system-monitor-symbolic.svg` |
+| ![](apps/music.svg) | `apps/music` | `apps/symbolic/cantata-symbolic.svg` |
+| ![](apps/notes.svg) | `apps/notes` | `apps/symbolic/knotes-symbolic.svg` |
 | ![](apps/pdf.svg) | `apps/pdf` | `mimetypes/symbolic/x-office-document-symbolic.svg` |
+| ![](apps/photos.svg) | `apps/photos` | `apps/symbolic/multimedia-photo-viewer-symbolic.svg` |
 | ![](apps/radio.svg) | `apps/radio` | `apps/symbolic/de.haeckerfelix.gradio-symbolic.svg` |
+| ![](apps/reader.svg) | `apps/reader` | `apps/symbolic/accessories-dictionary-symbolic.svg` |
+| ![](apps/recorder.svg) | `apps/recorder` | `devices/symbolic/audio-input-microphone-symbolic.svg` |
+| ![](apps/screenshot.svg) | `apps/screenshot` | `apps/symbolic/accessories-screenshot-symbolic.svg` |
 | ![](apps/studio.svg) | `apps/studio` | `apps/symbolic/multimedia-audio-player-symbolic.svg` |
+| ![](apps/tasks.svg) | `apps/tasks` | `apps/symbolic/task-list-symbolic.svg` |
 | ![](apps/terminal.svg) | `apps/terminal` | `apps/symbolic/utilities-terminal-symbolic.svg` |
 | ![](apps/traveler.svg) | `apps/traveler` | `categories/symbolic/emoji-travel-symbolic.svg` |
 | ![](apps/word.svg) | `apps/word` | `apps/symbolic/libreoffice-writer-symbolic.svg` |

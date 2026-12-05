@@ -230,15 +230,27 @@ APPS = {
     "calc": ["mimetypes/32/x-office-spreadsheet.svg"],
     "calculator": ["apps/48/accessories-calculator.svg", "apps/22/accessories-calculator.svg"],
     "calendar": ["apps/48/calindori.svg"],
+    "clock": ["preferences/32/preferences-system-time.svg"],
+    "contacts": ["mimetypes/32/x-office-address-book.svg", "mimetypes/32/text-x-vcard.svg"],
+    "editor": ["apps/48/kwrite.svg", "apps/64/accessories-text-editor.svg"],
+    "feeds": ["mimetypes/32/application-rss+xml.svg", "apps/22/akregator.svg"],
     "files": ["apps/48/system-file-manager.svg"],
     "hello": ["emotes/22/face-smile.svg", f"{ACTIONS}/smiley.svg"],
     "image": ["apps/48/gwenview.svg", "apps/48/inkscape-logo.svg"],
     "impress": ["mimetypes/32/x-office-presentation.svg"],
     "keyboard": ["preferences/32/preferences-desktop-keyboard.svg", "devices/16/input-keyboard.svg"],
     "mail": ["mimetypes/32/application-vnd.stardivision.mail.svg", f"{ACTIONS}/mail-message.svg"],
+    "monitor": ["devices/64/cpu.svg"],
+    "music": ["apps/22/elisa.svg", "mimetypes/64/audio-x-generic.svg"],
+    "notes": ["applets/256/org.kde.plasma.notes.svg"],
     "pdf": ["mimetypes/64/application-pdf.svg", "mimetypes/32/application-pdf.svg"],
+    "photos": ["devices/64/camera-photo.svg"],
     "radio": ["devices/64/multimedia-player.svg", f"{ACTIONS}/media-playback-start.svg"],
+    "reader": ["mimetypes/32/application-epub+zip.svg", "apps/48/okular.svg"],
+    "recorder": ["preferences/32/podcast-amarok.svg", "devices/22/audio-input-microphone.svg"],
+    "screenshot": ["apps/48/spectacle.svg", "apps/48/ksnapshot.svg"],
     "studio": ["devices/64/audio-card.svg", f"{ACTIONS}/view-media-equalizer.svg"],
+    "tasks": ["apps/22/korg-todo.svg"],
     "terminal": ["apps/48/utilities-terminal.svg", "apps/64/utilities-terminal.svg"],
     "traveler": [f"{ACTIONS}/mark-location.svg"],
     "word": ["apps/48/libreoffice-writer.svg"],
@@ -253,10 +265,16 @@ COLOR = {
     "calculator",
     "browser", "calendar", "files", "hello", "impress", "keyboard", "mail",
     "pdf", "radio", "studio", "terminal", "word",
+    # Group-qualified: a bare "clock"/"monitor" would also colour hud/ui glyphs.
+    "apps/clock", "apps/contacts", "apps/editor", "apps/feeds", "apps/monitor",
+    "apps/music", "apps/notes", "apps/photos", "apps/reader", "apps/recorder",
+    "apps/screenshot",
 }
 
 
-def pick(name: str, candidates: list[str], report: list[str]) -> dict | None:
+def pick(name: str, candidates: list[str], report: list[str],
+         group: str = "") -> dict | None:
+    colored = name in COLOR or f"{group}/{name}" in COLOR
     light = next((c for c in candidates if _exists(LIGHT, c)), None)
     dark = next((c for c in candidates if _exists(DARK, c)), None)
     if not light and not dark:
@@ -265,7 +283,7 @@ def pick(name: str, candidates: list[str], report: list[str]) -> dict | None:
     entry = {"name": name, "dst": f"{name}.svg"}
     if light:
         entry["src"] = light
-    if dark and (dark != light or name in COLOR):
+    if dark and (dark != light or colored):
         if light:
             # Same path, but the dark variant ships its own coloured artwork.
             entry["src_dark"] = dark
@@ -273,7 +291,7 @@ def pick(name: str, candidates: list[str], report: list[str]) -> dict | None:
             # Only the dark variant ships this file; record its true root.
             entry["src"] = dark
             entry["src_is_dark"] = True
-    if name in COLOR:
+    if colored:
         entry["color"] = True
     return entry
 
@@ -291,7 +309,7 @@ def main() -> int:
     for group, table in groups.items():
         entries = []
         for name, candidates in table.items():
-            entry = pick(name, candidates, missing)
+            entry = pick(name, candidates, missing, group)
             if entry:
                 # Group prefix: hud/* stays, ui/* stays, apps/* stays.
                 entry["dst"] = f"{group}/{name.split('/', 1)[-1]}.svg"

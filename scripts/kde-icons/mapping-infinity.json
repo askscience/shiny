@@ -863,6 +863,34 @@
       "color": true
     },
     {
+      "name": "clock",
+      "dst": "apps/clock.svg",
+      "src": "preferences/32/preferences-system-time.svg",
+      "src_dark": "preferences/32/preferences-system-time.svg",
+      "color": true
+    },
+    {
+      "name": "contacts",
+      "dst": "apps/contacts.svg",
+      "src": "mimetypes/32/x-office-address-book.svg",
+      "src_dark": "mimetypes/32/x-office-address-book.svg",
+      "color": true
+    },
+    {
+      "name": "editor",
+      "dst": "apps/editor.svg",
+      "src": "apps/48/kwrite.svg",
+      "src_dark": "apps/48/kwrite.svg",
+      "color": true
+    },
+    {
+      "name": "feeds",
+      "dst": "apps/feeds.svg",
+      "src": "mimetypes/32/application-rss+xml.svg",
+      "src_dark": "mimetypes/32/application-rss+xml.svg",
+      "color": true
+    },
+    {
       "name": "files",
       "dst": "apps/files.svg",
       "src": "apps/48/system-file-manager.svg",
@@ -905,10 +933,36 @@
       "color": true
     },
     {
+      "name": "monitor",
+      "dst": "apps/monitor.svg",
+      "src": "devices/64/cpu.svg",
+      "color": true
+    },
+    {
+      "name": "music",
+      "dst": "apps/music.svg",
+      "src": "apps/22/elisa.svg",
+      "src_dark": "apps/22/elisa.svg",
+      "color": true
+    },
+    {
+      "name": "notes",
+      "dst": "apps/notes.svg",
+      "src": "applets/256/org.kde.plasma.notes.svg",
+      "src_dark": "applets/256/org.kde.plasma.notes.svg",
+      "color": true
+    },
+    {
       "name": "pdf",
       "dst": "apps/pdf.svg",
       "src": "mimetypes/64/application-pdf.svg",
       "src_dark": "mimetypes/64/application-pdf.svg",
+      "color": true
+    },
+    {
+      "name": "photos",
+      "dst": "apps/photos.svg",
+      "src": "devices/64/camera-photo.svg",
       "color": true
     },
     {
@@ -919,11 +973,37 @@
       "color": true
     },
     {
+      "name": "reader",
+      "dst": "apps/reader.svg",
+      "src": "mimetypes/32/application-epub+zip.svg",
+      "src_dark": "mimetypes/32/application-epub+zip.svg",
+      "color": true
+    },
+    {
+      "name": "recorder",
+      "dst": "apps/recorder.svg",
+      "src": "preferences/32/podcast-amarok.svg",
+      "src_dark": "preferences/32/podcast-amarok.svg",
+      "color": true
+    },
+    {
+      "name": "screenshot",
+      "dst": "apps/screenshot.svg",
+      "src": "apps/48/spectacle.svg",
+      "src_dark": "apps/48/spectacle.svg",
+      "color": true
+    },
+    {
       "name": "studio",
       "dst": "apps/studio.svg",
       "src": "devices/64/audio-card.svg",
       "src_dark": "actions/16/view-media-equalizer.svg",
       "color": true
+    },
+    {
+      "name": "tasks",
+      "dst": "apps/tasks.svg",
+      "src": "apps/22/korg-todo.svg"
     },
     {
       "name": "terminal",

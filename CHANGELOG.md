@@ -11,6 +11,8 @@
 - **Shared `autocomplete` control** in the UI library: a text field with
   suggestions (async source, keyboard navigation, avatars), first used by
   Mail's recipients.
+- **Icons for the new plugins** in every icon set (monochrome and the
+  coloured Infinity light and dark).
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
   - **Calc**: several sheets per workbook with formulas across sheets
