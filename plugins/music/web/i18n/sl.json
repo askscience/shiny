@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} postaja",
   "plugin.music.meta.stations.two": "{n} postaji",
   "plugin.music.meta.stations.few": "{n} postaje",
-  "plugin.music.meta.stations.other": "{n} postaj"
+  "plugin.music.meta.stations.other": "{n} postaj",
+  "plugin.music.discover.moods": "Razpoloženja",
+  "plugin.music.filter.remove": "Odstrani filter"
 }

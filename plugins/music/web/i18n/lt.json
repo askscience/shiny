@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} stotis",
   "plugin.music.meta.stations.few": "{n} stotys",
   "plugin.music.meta.stations.many": "{n} stoties",
-  "plugin.music.meta.stations.other": "{n} stočių"
+  "plugin.music.meta.stations.other": "{n} stočių",
+  "plugin.music.discover.moods": "Nuotaikos",
+  "plugin.music.filter.remove": "Pašalinti filtrą"
 }

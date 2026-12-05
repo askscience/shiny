@@ -178,5 +178,7 @@
   "plugin.music.action.open": "Deschide",
   "plugin.music.meta.stations.one": "{n} stație",
   "plugin.music.meta.stations.few": "{n} stații",
-  "plugin.music.meta.stations.other": "{n} de stații"
+  "plugin.music.meta.stations.other": "{n} de stații",
+  "plugin.music.discover.moods": "Stări",
+  "plugin.music.filter.remove": "Elimină filtrul"
 }

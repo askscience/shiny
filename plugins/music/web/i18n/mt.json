@@ -186,5 +186,7 @@
   "plugin.music.meta.stations.two": "{n} stazzjonijiet",
   "plugin.music.meta.stations.few": "{n} stazzjonijiet",
   "plugin.music.meta.stations.many": "{n} stazzjon",
-  "plugin.music.meta.stations.other": "{n} stazzjonijiet"
+  "plugin.music.meta.stations.other": "{n} stazzjonijiet",
+  "plugin.music.discover.moods": "Burdati",
+  "plugin.music.filter.remove": "Neħħi l-filtru"
 }

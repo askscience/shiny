@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} stanice",
   "plugin.music.meta.stations.few": "{n} stanice",
   "plugin.music.meta.stations.many": "{n} stanice",
-  "plugin.music.meta.stations.other": "{n} stanic"
+  "plugin.music.meta.stations.other": "{n} stanic",
+  "plugin.music.discover.moods": "Nálady",
+  "plugin.music.filter.remove": "Odebrat filtr"
 }

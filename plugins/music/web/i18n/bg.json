@@ -174,5 +174,7 @@
   "plugin.music.filters": "Филтри",
   "plugin.music.action.open": "Отвори",
   "plugin.music.meta.stations.one": "{n} станция",
-  "plugin.music.meta.stations.other": "{n} станции"
+  "plugin.music.meta.stations.other": "{n} станции",
+  "plugin.music.discover.moods": "Настроения",
+  "plugin.music.filter.remove": "Премахни филтъра"
 }

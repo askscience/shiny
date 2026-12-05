@@ -128,8 +128,9 @@
     `music_download`.
     Radio and Discover open straight onto a grid you can play: popular
     stations of your country or trending tracks of the last source used,
-    with filters (country, genres, moods, sources, favourites) as chips
-    above the grid that change it in place. On phones there is one Back.
+    with one row of chips above it (country, popular, favourites, source)
+    and genres and moods behind a filter button. On phones there is one
+    Back.
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
     Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
     and battery, with live charts. A Processes view with search, sorting and

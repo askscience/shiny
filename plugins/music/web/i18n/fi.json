@@ -174,5 +174,7 @@
   "plugin.music.filters": "Suodattimet",
   "plugin.music.action.open": "Avaa",
   "plugin.music.meta.stations.one": "{n} asema",
-  "plugin.music.meta.stations.other": "{n} asemaa"
+  "plugin.music.meta.stations.other": "{n} asemaa",
+  "plugin.music.discover.moods": "Tunnelmat",
+  "plugin.music.filter.remove": "Poista suodatin"
 }

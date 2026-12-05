@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} stacja",
   "plugin.music.meta.stations.few": "{n} stacje",
   "plugin.music.meta.stations.many": "{n} stacji",
-  "plugin.music.meta.stations.other": "{n} stacji"
+  "plugin.music.meta.stations.other": "{n} stacji",
+  "plugin.music.discover.moods": "Nastroje",
+  "plugin.music.filter.remove": "Usuń filtr"
 }

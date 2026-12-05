@@ -186,5 +186,7 @@
   "plugin.music.meta.stations.two": "{n} stáisiún",
   "plugin.music.meta.stations.few": "{n} stáisiún",
   "plugin.music.meta.stations.many": "{n} stáisiún",
-  "plugin.music.meta.stations.other": "{n} stáisiún"
+  "plugin.music.meta.stations.other": "{n} stáisiún",
+  "plugin.music.discover.moods": "Meoin",
+  "plugin.music.filter.remove": "Bain an scagaire"
 }

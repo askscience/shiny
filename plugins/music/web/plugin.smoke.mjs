@@ -276,6 +276,8 @@ const stubs = {
     paneStacks.push(st);
     return st;
   },
+  sheet: (o) => overlayStub('sheet', o),
+  modal: (o) => overlayStub('modal', o),
   pushBack: (fn) => { backHandlers.push(fn); return () => { const i = backHandlers.indexOf(fn); if (i !== -1) backHandlers.splice(i, 1); }; },
   emptyState: ({ title } = {}) => { const el = makeElement('div'); el.className = 'ui-empty'; el.textContent = title || ''; return el; },
   spinner: () => { const el = makeElement('div'); el.className = 'ui-spinner'; return el; },
@@ -305,6 +307,22 @@ const stubs = {
   onOpenFromFiles: (plugin, handler) => { fileOpeners[plugin] = handler; },
 };
 const fileOpeners = {};
+const overlays = [];
+function overlayStub(kind, o) {
+  const el = makeElement('div');
+  const api = { kind, el, body: o.body, opened: false, open() { this.opened = true; overlays.push(this); }, close() { this.opened = false; }, destroy() { this.opened = false; } };
+  return api;
+}
+/** The chip with `value` in the filter sheet the strip's filter chip opens. */
+async function pickInSheet(strip, attr, value) {
+  strip.querySelectorAll('.ui-chip').find((c) => c.dataset.filter === 'more').dispatch('click');
+  await settle();
+  const sheet = overlays[overlays.length - 1];
+  const c = sheet?.opened ? sheet.body.querySelectorAll('.ui-chip').find((x) => x.dataset[attr] === value) : null;
+  c?.dispatch('click');
+  await settle();
+  return { sheet, chip: c };
+}
 const paneStacks = [];
 const backHandlers = [];
 let radioActive = false;
@@ -350,7 +368,7 @@ await settle();
 
 check('the window is a music tile', tile.className.includes('music-tile'));
 check('the window bar is marked for the shell', !!tile.querySelector('[data-window-bar]'));
-check('the stylesheet is loaded from the plugin', head.children.some((c) => c.href === '/plugins/music/plugin.css'));
+check('the stylesheet is loaded from the plugin', head.children.some((c) => String(c.href).includes('/plugins/music/plugin.css')));
 check('the library status is read', calls.fetches.includes('/api/music/library'));
 check('a player bar is drawn', !!tile.querySelector('.music-player'));
 
@@ -464,7 +482,9 @@ check('opening Radio lists popular stations of the desktop country', radioSearch
 let cards = tile.querySelectorAll('.music-card');
 check('station cards show with no extra click', cards.length === 36, String(cards.length));
 const filters = tile.querySelector('.music-filters');
-check('the filters are chips above the grid', !!filters && !filters.hidden && filters.querySelectorAll('.ui-chip').length > 10);
+const strips = filters?.querySelectorAll('.music-chips') || [];
+check('one short chip strip above the grid', !filters.hidden && strips.length === 1 && strips[0].className.includes('music-chips--scroll') && filters.querySelectorAll('.ui-chip').length <= 6,
+  `${strips.length} rows, ${filters.querySelectorAll('.ui-chip').length} chips`);
 check('every card has its menu button', cards.every((c) => !!c.querySelector('.music-card-more')));
 cards[0].dispatch('click');
 await settle();
@@ -484,11 +504,12 @@ check('the next page joins the same grid', tile.querySelectorAll('.music-card').
 
 // A genre chip refreshes the grid in place: same filter bar, no page to enter.
 const shownBefore = radioStack.open.length;
-filters.querySelectorAll('.ui-chip').find((c) => c.dataset.value === 'jazz').dispatch('click');
-await settle();
+documentStub.documentElement.dataset.phone = '1';
+const picked = await pickInSheet(filters, 'value', 'jazz');
+check('genres wait behind the filter chip, in a sheet on a phone', !!picked.chip && picked.sheet.kind === 'sheet' && !picked.sheet.opened);
 const tagged = calls.fetches.filter((u) => u.startsWith('/api/music/radio/search')).pop() || '';
 check('a genre chip refreshes the grid in place', tagged.includes('tag=jazz') && tagged.includes('country=IT') && tile.querySelector('.music-filters') === filters && radioStack.open.length === shownBefore, tagged);
-check('the genre chip shows as picked', filters.querySelectorAll('.ui-chip').find((c) => c.dataset.value === 'jazz')?.className.includes('is-active'));
+check('the picked genre shows as one removable chip in the strip', filters.querySelectorAll('.ui-chip').some((c) => c.dataset.picked === 'jazz'));
 check('the radio filter is remembered', JSON.parse(storage.get('music.radio') || '{}').tag === 'jazz');
 filters.querySelectorAll('.ui-chip').find((c) => c.dataset.filter === 'popular').dispatch('click');
 await settle();
@@ -499,11 +520,12 @@ await settle();
 check('the Discover section asks which sources this user has', calls.fetches.includes('/api/music/discover/sources'));
 const browse = calls.fetches.find((u) => u.startsWith('/api/music/discover/browse'));
 check('Discover browses Audius trending in the desktop language', !!browse && browse.includes('source=audius') && browse.includes('lang=it'), browse);
-let sourceSeg = tile.querySelector('.music-sources');
-check('without a Jamendo key only Audius and the Archive are offered', sourceSeg && sourceSeg.options.map((o) => o.value).join(',') === 'audius,archive');
+const sourceChip = () => tile.querySelector('.music-filters').querySelectorAll('.ui-chip').find((c) => c.dataset.filter === 'source');
+const sourceMenu = async () => { sourceChip().dispatch('click'); await settle(); return calls.menus.pop() || []; };
+check('without a Jamendo key only Audius and the Archive are offered', (await sourceMenu()).map((e) => e.label).join(',') === 'Audius,Internet Archive');
 let drows = tile.querySelectorAll('.music-card').filter((c) => c.dataset.discoverId);
 check('opening Discover shows track cards with no extra click', drows.length === 2);
-check('the source switch sits in the chips above the grid', !!tile.querySelector('.music-filters')?.querySelector('.music-sources'));
+check('the source is one chip in the strip', !!sourceChip() && tile.querySelector('.music-filters').querySelectorAll('.music-chips').length === 1);
 drows[1].dispatch('click');
 await settle();
 const resolveCall = calls.posts.filter((p) => p.url === '/api/music/discover/resolve').pop();
@@ -519,17 +541,16 @@ check('previous works for streams too', api._playerState().index === 0);
 // Genre chips refresh the grid in place.
 const dFilters = tile.querySelector('.music-filters');
 const browsesBefore = calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length;
-dFilters.querySelectorAll('.ui-chip').find((c) => c.dataset.genre === 'jazz').dispatch('click');
-await settle();
+await pickInSheet(dFilters.querySelector('.music-chips'), 'value', 'jazz');
 const jazz = calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).pop() || '';
 check('a genre chip refreshes the Discover grid in place', jazz.includes('genre=jazz') && jazz.includes('source=audius') && tile.querySelector('.music-filters') === dFilters
   && calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length === browsesBefore + 1, jazz);
-dFilters.querySelectorAll('.ui-chip').find((c) => c.dataset.genre === 'jazz').dispatch('click');
+dFilters.querySelectorAll('.ui-chip').find((c) => c.dataset.picked === 'jazz').dispatch('click');
 await settle();
-check('tapping the picked genre again clears it', !(calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).pop() || '').includes('genre='));
+check('the removable genre chip clears it', !(calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).pop() || '').includes('genre='));
 
 // The Archive: items open with their tracks and the licence.
-sourceSeg.setValue('archive');
+(await sourceMenu()).find((e) => e.label === 'Internet Archive').onClick();
 await settle();
 check('the Archive lists live concerts by default', calls.fetches.some((u) => u.includes('source=archive') && u.includes('collection=live')));
 check('the last source is remembered', JSON.parse(storage.get('music.discover') || '{}').source === 'archive');
@@ -579,8 +600,7 @@ seg.setValue('library');
 await settle();
 seg.setValue('discover');
 await settle();
-sourceSeg = tile.querySelector('.music-sources');
-check('with a key Jamendo joins the sources', sourceSeg && sourceSeg.options.map((o) => o.value).includes('jamendo'));
+check('with a key Jamendo joins the sources', (await sourceMenu()).some((e) => e.label === 'Jamendo'));
 
 fire('agent:actions', [{ action: 'music_download', result: 'ok', data: { path: '~/Music/Grateful Dead/Live/Minglewood Blues.mp3' } }]);
 await settle();

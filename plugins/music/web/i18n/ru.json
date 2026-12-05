@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} станция",
   "plugin.music.meta.stations.few": "{n} станции",
   "plugin.music.meta.stations.many": "{n} станций",
-  "plugin.music.meta.stations.other": "{n} станции"
+  "plugin.music.meta.stations.other": "{n} станции",
+  "plugin.music.discover.moods": "Настроения",
+  "plugin.music.filter.remove": "Убрать фильтр"
 }

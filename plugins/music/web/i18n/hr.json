@@ -178,5 +178,7 @@
   "plugin.music.action.open": "Otvori",
   "plugin.music.meta.stations.one": "{n} stanica",
   "plugin.music.meta.stations.few": "{n} stanice",
-  "plugin.music.meta.stations.other": "{n} stanica"
+  "plugin.music.meta.stations.other": "{n} stanica",
+  "plugin.music.discover.moods": "Raspoloženja",
+  "plugin.music.filter.remove": "Ukloni filtar"
 }

@@ -174,5 +174,7 @@
   "plugin.music.filters": "Filter",
   "plugin.music.action.open": "Öppna",
   "plugin.music.meta.stations.one": "{n} station",
-  "plugin.music.meta.stations.other": "{n} stationer"
+  "plugin.music.meta.stations.other": "{n} stationer",
+  "plugin.music.discover.moods": "Stämningar",
+  "plugin.music.filter.remove": "Ta bort filtret"
 }

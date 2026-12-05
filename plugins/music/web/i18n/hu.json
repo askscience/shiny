@@ -174,5 +174,7 @@
   "plugin.music.filters": "Szűrők",
   "plugin.music.action.open": "Megnyitás",
   "plugin.music.meta.stations.one": "{n} állomás",
-  "plugin.music.meta.stations.other": "{n} állomás"
+  "plugin.music.meta.stations.other": "{n} állomás",
+  "plugin.music.discover.moods": "Hangulatok",
+  "plugin.music.filter.remove": "Szűrő törlése"
 }

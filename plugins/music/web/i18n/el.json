@@ -174,5 +174,7 @@
   "plugin.music.filters": "Φίλτρα",
   "plugin.music.action.open": "Άνοιγμα",
   "plugin.music.meta.stations.one": "{n} σταθμός",
-  "plugin.music.meta.stations.other": "{n} σταθμοί"
+  "plugin.music.meta.stations.other": "{n} σταθμοί",
+  "plugin.music.discover.moods": "Διαθέσεις",
+  "plugin.music.filter.remove": "Αφαίρεση φίλτρου"
 }

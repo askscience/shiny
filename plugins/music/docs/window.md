@@ -1,10 +1,11 @@
 # Music: the window
 
-`web/plugin.js` (with `web/plugin.css`, loaded by the window itself) is the
+`web/plugin.js` (with `web/plugin.css`, loaded by the window itself with the
+module's version query, so an update never meets a cached stylesheet) is the
 Music window. Its default export is the usual surface
 `{ name: 'music', icon, mount, unmount, getElement, wireEvents, contextMenu }`.
 Controls come from `web/ui` (`segmented`, `searchBar`, `toolButton`,
-`iconButton`, `slider`, `mediaCard`, `paneStack`, `emptyState`, `toggleRow`,
+`iconButton`, `slider`, `mediaCard`, `paneStack`, `emptyState`, `toggleRow`, `chip`, `sheet`, `modal`,
 dialogs); icons from the catalogue (`ui/shuffle`, `ui/skip-next`,
 `ui/skip-previous` and `ui/repeat-one` were added to it for this window).
 Every string is in `web/i18n`.
@@ -19,9 +20,13 @@ Every string is in `web/i18n`.
 - **Navigation rail** (the library only): Albums, Artists, Songs, Genres,
   Folders, Playlists, Favourites, Recently played. Radio and Discover have no
   rail: picking the section shows its grid at once.
-- **Filters** (Radio and Discover): one or two rows of chips between the
-  head and the grid; a long row scrolls sideways. A chip refreshes the grid
-  in place; it is never a page to enter. Hidden on detail pages.
+- **Chip strip** (Radio and Discover): the only thing above the grid (no
+  head there): one row of chips that never wraps; it scrolls sideways with a
+  faded edge. It starts with the filter chip (an icon: genres, and in
+  Discover moods, in a bottom sheet on a phone or a dialog on a desktop,
+  where they wrap); a genre or mood in use follows as one chip that removes
+  it. A chip refreshes the grid in place; it is never a page to enter.
+  Hidden on detail pages, which have the head with Back.
 - **Content**: a head with the title, a mono meta line (counts, durations,
   scan progress) and the page's actions (play all, shuffle all, new playlist,
   rename, delete), then cover grids, track lists or a detail page (album,
@@ -44,9 +49,10 @@ and hides the volume slider; buttons stay icon only.
 
 ## Grids (Radio and Discover)
 
-Cards in a responsive grid (`auto-fill`): artwork (a station's logo whole,
-or an icon when there is none), title, a mono line, and for a track its
-duration on the artwork. A tap plays: a station tunes in, a track plays the
+Cards in a responsive grid (`auto-fill`, three columns on a phone): square
+artwork (a station's logo whole, or an icon when there is none), one title
+line and one muted line, and for a track its duration on the artwork; no
+numbers. A tap plays: a station tunes in, a track plays the
 grid from there (a window of 60 around it in a long grid). Archive items and
 Audius playlists open their track list instead. Everything else is in the
 card's menu: the small button on the artwork (on hover with a mouse, always
@@ -61,25 +67,24 @@ scroll position without asking the source again.
 
 The grid opens on the popular stations (Radio Browser votes) of the
 desktop's country: the browser's region when its language is the desktop
-language, else the desktop language's country. Chips: the country (a menu:
-Worldwide, then countries by name, from `Intl.DisplayNames`), Popular,
-Favourites and Recently played (each only once there are some), then
-genres (pop, rock, jazz, classical, news, talk, dance, electronic, ambient,
-oldies, hip hop, metal, reggae, folk, blues, world). On Popular without a
-genre the favourite stations (or else the recent ones) are a row above the
-grid. Search looks for stations by name worldwide. The filter and the
+language, else the desktop language's country. Strip: the filter chip
+(genres: pop, rock, jazz, classical, news, talk, dance, electronic,
+ambient, oldies, hip hop, metal, reggae, folk, blues, world), the genre in
+use, the country (a menu: Worldwide, then countries by name, from
+`Intl.DisplayNames`), Popular, Favourites and Recently played (each only
+once there are some). Search looks for stations by name worldwide. The filter and the
 country are kept in `localStorage` (`music.radio`).
 
 ## Discover
 
 The grid opens on the last source used (Audius on the first visit; Jamendo
-only while the user has a client ID) and its first view. The first chip row
-holds the source switch (names in a wide window, icons in a narrow one and
-on a phone) and the source's views: Trending, Playlists (Audius); Live
-concerts, 78 rpm records, Netlabels, Community audio (Archive); Popular,
-Featured (Jamendo). The second row holds the genres and, after a thin
-divider, the moods (the Archive takes genres only, Audius playlists
-neither); a tap picks one, a second tap clears it. Source, view and filters
+only while the user has a client ID) and its first view. Strip: the filter
+chip (genres and moods; the Archive takes genres only, Audius playlists
+neither), the genre and mood in use, the source (one chip with its name; a
+menu lists Audius, Internet Archive and Jamendo once there is a key), the
+source's views (Trending, Playlists for Audius; Live concerts, 78 rpm
+records, Netlabels, Community audio for the Archive; Popular, Featured for
+Jamendo), and at the end play all and shuffle all. Source, view and filters
 are kept in `localStorage` (`music.discover`).
 
 Tracks are cards; collections (Archive items, Audius playlists) are cards

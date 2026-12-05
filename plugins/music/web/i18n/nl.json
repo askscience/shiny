@@ -174,5 +174,7 @@
   "plugin.music.filters": "Filters",
   "plugin.music.action.open": "Openen",
   "plugin.music.meta.stations.one": "{n} zender",
-  "plugin.music.meta.stations.other": "{n} zenders"
+  "plugin.music.meta.stations.other": "{n} zenders",
+  "plugin.music.discover.moods": "Stemmingen",
+  "plugin.music.filter.remove": "Filter verwijderen"
 }

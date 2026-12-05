@@ -1,7 +1,7 @@
 import {
   mediaCard, icon, iconButton, toolButton, searchBar, segmented, slider, paneStack,
   emptyState, spinner, toast, notify, setTileGlowFromUrl, listReveal, decodeText,
-  toggleRow, input, confirmDialog, promptDialog, chip, pushBack,
+  toggleRow, input, confirmDialog, promptDialog, chip, pushBack, sheet, modal,
 } from '../../ui/index.js';
 /**
  * The Music plugin's window: one player for the user's own music library, for
@@ -1743,6 +1743,7 @@ function renderFilters() {
   filtersEl.textContent = '';
   const show = isBrowsing() && ui.detail?.kind !== 'settings';
   filtersEl.hidden = !show;
+  tileEl?.classList.toggle('music-tile--browsing', isBrowsing());
   if (!show) return;
   if (ui.section === 'radio') filtersEl.append(...radioFilterRows());
   else filtersEl.append(...discoverFilterRows());
@@ -2441,29 +2442,88 @@ function countryMenu(anchor) {
 function radioFilterRows() {
   const r = ui.radio;
   const mine = ui.radioMine || { favorites: [], recent: [] };
-  const top = document.createElement('div');
-  top.className = 'music-chips music-chips--scroll';
-  top.setAttribute('role', 'group');
-  top.setAttribute('aria-label', m('filters', null, 'Filters'));
+  const row = filterStrip();
   const country = chip({ icon: 'ui/pin', label: countryName(radioCountry()), onClick: () => countryMenu(country) });
   country.classList.add('music-country');
+  country.dataset.filter = 'country';
   country.setAttribute('aria-haspopup', 'menu');
   const pick = (filter) => {
     const c = chip({
       label: { popular: m('radio.popular', null, 'Popular'), favorites: m('view.favorites', null, 'Favourites'), recent: m('view.recent', null, 'Recently played') }[filter],
-      icon: { popular: 'ui/broadcast', favorites: 'ui/star', recent: 'ui/history' }[filter],
+      icon: { favorites: 'ui/star', recent: 'ui/history' }[filter],
       active: !ui.query && r.filter === filter && !(filter === 'popular' && r.tag),
       onClick: () => setRadio({ filter, tag: null }),
     });
     c.dataset.filter = filter;
     return c;
   };
-  top.append(country, pick('popular'));
-  if (mine.favorites.length || r.filter === 'favorites') top.appendChild(pick('favorites'));
-  if (mine.recent.length || r.filter === 'recent') top.appendChild(pick('recent'));
-  const tags = chipRow(RADIO_TAGS, ui.query || r.filter !== 'popular' ? null : r.tag, radioTagLabel,
-    (tag) => setRadio({ filter: 'popular', tag: r.tag === tag && r.filter === 'popular' ? null : tag }), 'music-chips--scroll music-chips--tags');
-  return [top, tags];
+  row.append(filterChip(() => [{
+    title: m('view.genres', null, 'Genres'),
+    values: RADIO_TAGS,
+    active: r.filter === 'popular' ? r.tag : null,
+    label: radioTagLabel,
+    pick: (tag) => setRadio({ filter: 'popular', tag: r.tag === tag && r.filter === 'popular' ? null : tag }),
+  }]));
+  if (r.tag && r.filter === 'popular' && !ui.query) row.appendChild(pickedChip(radioTagLabel(r.tag), () => setRadio({ tag: null }), r.tag));
+  row.append(country, pick('popular'));
+  if (mine.favorites.length || r.filter === 'favorites') row.appendChild(pick('favorites'));
+  if (mine.recent.length || r.filter === 'recent') row.appendChild(pick('recent'));
+  return [row];
+}
+
+/** The one chip row over a grid: it never wraps, it scrolls sideways. */
+function filterStrip() {
+  const row = document.createElement('div');
+  row.className = 'music-chips music-chips--scroll music-strip-row';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', m('filters', null, 'Filters'));
+  // Inline too: a stale cached stylesheet must not make the strip wrap.
+  row.style.flexWrap = 'nowrap';
+  return row;
+}
+
+/** A genre or mood in use: one chip that removes it. */
+function pickedChip(label, onRemove, value) {
+  const c = chip({ label, active: true, onClick: onRemove });
+  c.appendChild(icon('ui/close', { size: 13 }));
+  c.classList.add('music-picked');
+  c.dataset.picked = value;
+  c.setAttribute('aria-label', `${label}: ${m('filter.remove', null, 'Remove filter')}`);
+  return c;
+}
+
+/** The filter chip: genres (and moods) in a sheet on a phone, a dialog on a desktop. */
+function filterChip(groups) {
+  const c = chip({ icon: 'ui/filter', label: '', onClick: () => openFilters(groups()) });
+  c.classList.add('music-filter-chip');
+  c.dataset.filter = 'more';
+  c.setAttribute('aria-label', m('filters', null, 'Filters'));
+  c.setAttribute('aria-haspopup', 'dialog');
+  c.title = m('filters', null, 'Filters');
+  return c;
+}
+
+let filterSurface = null;
+function openFilters(groups) {
+  filterSurface?.destroy?.();
+  const body = document.createElement('div');
+  body.className = 'music-filter-sheet';
+  let surface = null;
+  for (const g of groups) {
+    const box = document.createElement('div');
+    box.className = 'music-filter-group';
+    const row = chipRow(g.values, g.active, g.label, (v) => { surface?.close?.(); g.pick(v); }, 'music-chips--wrap');
+    box.append(sectionTitle(g.title), row);
+    body.appendChild(box);
+  }
+  const phone = document.documentElement?.dataset?.phone === '1';
+  surface = phone
+    ? sheet({ label: m('filters', null, 'Filters'), body })
+    : modal({ title: m('filters', null, 'Filters'), body });
+  surface.el?.classList?.add('music-filter-surface');
+  filterSurface = surface;
+  ui.filterGroups = groups;
+  surface.open?.();
 }
 
 function radioTitle() {
@@ -2477,6 +2537,7 @@ function radioTitle() {
 
 /** The head over a grid (its count follows the pages that came in). */
 function browseHead() {
+  fillStripActions();
   if (ui.section === 'radio') {
     const n = feed?.section === 'radio' ? feed.items.length : 0;
     const where = ui.query || ui.radio.filter !== 'popular' ? '' : countryName(radioCountry());
@@ -2488,10 +2549,20 @@ function browseHead() {
   const f = discoverFilters(d.source, d.view);
   const title = ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(discoverView());
   const sub = [sourceName(d.source), f.genres && d.genre ? genreLabel(d.genre) : '', f.moods && d.mood ? moodLabel(d.mood) : '', tracks.length ? trackCount(tracks.length) : ''];
-  setHead(title, sub.filter(Boolean).join(' · '), tracks.length ? [
+  setHead(title, sub.filter(Boolean).join(' · '));
+}
+
+/** Play all and shuffle all sit at the end of Discover's chip strip (the grid has no head). */
+function fillStripActions() {
+  const slot = filtersEl?.querySelector?.('.music-strip-actions');
+  if (!slot) return;
+  slot.textContent = '';
+  const tracks = ui.section === 'discover' && feed?.section === 'discover' ? feed.items.filter((x) => x.type === 'track') : [];
+  if (!tracks.length) return;
+  slot.append(
     toolButton('ui/play', m('action.playAll', null, 'Play all'), () => void playDiscover(tracks)),
     toolButton('ui/shuffle', m('action.shuffleAll', null, 'Shuffle all'), () => void playDiscover(tracks, { shuffle: true })),
-  ] : []);
+  );
 }
 
 function stationMenu(s, x, y) {
@@ -2522,34 +2593,6 @@ function stationCell(s, i) {
   cell.dataset.stationuuid = s.stationuuid || '';
   cell.classList.toggle('is-favorite', !!s.favorite);
   return cell;
-}
-
-/** Favourites (or else recent stations) in one row above the popular grid. */
-function stationStrip(mine) {
-  const list = mine.favorites.length ? mine.favorites : mine.recent;
-  if (!list.length) return null;
-  const wrap = document.createElement('div');
-  wrap.className = 'music-strip-wrap';
-  const row = document.createElement('div');
-  row.className = 'music-strip';
-  row.append(...list.slice(0, 16).map((s, i) => stationCell(s, i)));
-  wrap.append(sectionTitle(mine.favorites.length ? m('view.favorites', null, 'Favourites') : m('view.recent', null, 'Recently played')), row);
-  return wrap;
-}
-
-/** The row's cards take the width of the grid's columns below it. */
-function syncStrip(node) {
-  const row = node.querySelector?.('.music-strip');
-  const gridEl = node.querySelector?.('.music-grid');
-  if (!row || !gridEl || typeof ResizeObserver === 'undefined') return;
-  const fit = () => {
-    const first = gridEl.querySelector('.music-cell, .music-skel');
-    const w = first?.getBoundingClientRect().width;
-    if (w > 0) row.style.setProperty('--music-strip-col', `${Math.round(w * 100) / 100}px`);
-  };
-  const ro = new ResizeObserver(fit);
-  ro.observe(gridEl);
-  fit();
 }
 
 async function renderRadio(stale) {
@@ -2590,14 +2633,6 @@ async function renderRadio(stale) {
     onPage: () => { if (feed === f) browseHead(); },
   });
   browseHead();
-  if (!ui.query && r.filter === 'popular' && !r.tag) {
-    const strip = stationStrip(mine);
-    if (strip) {
-      if (f.node.insertBefore) f.node.insertBefore(strip, f.grid);
-      else f.node.append(strip);
-      syncStrip(f.node);
-    }
-  }
   return f.node;
 }
 
@@ -2643,18 +2678,6 @@ async function discoverSources() {
   } catch (_) { ui.sources = ['audius', 'archive']; }
   if (!ui.sources.length) ui.sources = ['audius', 'archive'];
   return ui.sources;
-}
-
-function sourceSwitch() {
-  const list = (ui.sources || ['audius', 'archive']).map((id) => DISCOVER_SOURCES.find((x) => x.id === id)).filter(Boolean);
-  const seg = segmented({
-    label: m('discover.source', null, 'Source'),
-    options: list.map((x) => ({ value: x.id, label: x.name, icon: x.icon })),
-    value: ui.discover.source,
-    onChange: (v) => setDiscoverSource(v),
-  });
-  seg.classList.add('music-sources');
-  return seg;
 }
 
 function saveDiscover(patch) {
@@ -2850,45 +2873,40 @@ function discoverView() {
 /** Discover's chips: the source and its views; then genres and moods (tap again to clear). */
 function discoverFilterRows() {
   const d = ui.discover;
-  const top = document.createElement('div');
-  top.className = 'music-chips music-chips--scroll';
-  top.setAttribute('role', 'group');
-  top.setAttribute('aria-label', m('filters', null, 'Filters'));
-  top.appendChild(sourceSwitch());
+  const row = filterStrip();
+  const f = discoverFilters(d.source, d.view);
+  if (f.genres || f.moods) {
+    row.appendChild(filterChip(() => [
+      f.genres && { title: m('view.genres', null, 'Genres'), values: GENRES, active: d.genre, label: genreLabel, pick: (g) => saveDiscover({ genre: d.genre === g ? null : g }) },
+      f.moods && { title: m('discover.moods', null, 'Moods'), values: MOODS, active: d.mood, label: moodLabel, pick: (x) => saveDiscover({ mood: d.mood === x ? null : x }) },
+    ].filter(Boolean)));
+  }
+  if (f.genres && d.genre) row.appendChild(pickedChip(genreLabel(d.genre), () => saveDiscover({ genre: null }), d.genre));
+  if (f.moods && d.mood) row.appendChild(pickedChip(moodLabel(d.mood), () => saveDiscover({ mood: null }), d.mood));
+  const src = DISCOVER_SOURCES.find((x) => x.id === d.source) || DISCOVER_SOURCES[0];
+  const source = chip({ icon: src.icon, label: src.name, onClick: () => sourceMenu(source) });
+  source.classList.add('music-source-chip');
+  source.dataset.filter = 'source';
+  source.setAttribute('aria-haspopup', 'menu');
+  source.setAttribute('aria-label', `${m('discover.source', null, 'Source')}: ${src.name}`);
+  row.appendChild(source);
   for (const v of DISCOVER_VIEWS[d.source]) {
     const c = chip({ label: viewLabel(v), active: v.id === discoverView().id && !ui.query, onClick: () => saveDiscover({ view: v.id }) });
     c.dataset.view = v.id;
-    top.appendChild(c);
+    row.appendChild(c);
   }
-  const rows = [top];
-  const f = discoverFilters(d.source, d.view);
-  if (f.genres || f.moods) {
-    const row = document.createElement('div');
-    row.className = 'music-chips music-chips--scroll music-chips--tags';
-    row.setAttribute('role', 'group');
-    if (f.genres) {
-      for (const g of GENRES) {
-        const c = chip({ label: genreLabel(g), active: d.genre === g, onClick: () => saveDiscover({ genre: d.genre === g ? null : g }) });
-        c.dataset.genre = g;
-        row.appendChild(c);
-      }
-    }
-    if (f.genres && f.moods) {
-      const gap = document.createElement('span');
-      gap.className = 'music-chips-gap';
-      gap.setAttribute('aria-hidden', 'true');
-      row.appendChild(gap);
-    }
-    if (f.moods) {
-      for (const x of MOODS) {
-        const c = chip({ icon: 'ui/palette', label: moodLabel(x), active: d.mood === x, onClick: () => saveDiscover({ mood: d.mood === x ? null : x }) });
-        c.dataset.mood = x;
-        row.appendChild(c);
-      }
-    }
-    rows.push(row);
-  }
-  return rows;
+  const actions = document.createElement('span');
+  actions.className = 'music-strip-actions';
+  row.appendChild(actions);
+  return [row];
+}
+
+function sourceMenu(anchor) {
+  const r = anchor.getBoundingClientRect();
+  const list = (ui.sources || ['audius', 'archive']).map((id) => DISCOVER_SOURCES.find((x) => x.id === id)).filter(Boolean);
+  openContextMenu(list.map((x) => ({
+    type: 'item', label: x.name, icon: x.icon, checked: x.id === ui.discover.source, onClick: () => setDiscoverSource(x.id),
+  })), r.left, r.bottom);
 }
 
 /** The browse query for the current source, view, filters and search. */
@@ -3224,13 +3242,29 @@ export function migrateRadioState() {
 
 /* ── Tile lifecycle ─────────────────────────────────────────── */
 
+/** The stylesheet carries the module's version query, so an update never meets a cached old one. */
+function stylesheetUrl() {
+  try {
+    const here = new URL(import.meta.url);
+    const url = new URL('./plugin.css', here);
+    url.search = here.search;
+    return url.pathname.endsWith('/plugin.css') ? url.href : '/plugins/music/plugin.css';
+  } catch (_) {
+    return '/plugins/music/plugin.css';
+  }
+}
+
 function ensureStylesheet() {
   const id = 'music-plugin-css';
-  if (document.getElementById(id)) return;
+  const href = stylesheetUrl();
+  const old = document.getElementById(id);
+  if (old && old.getAttribute?.('href') === href) return;
+  old?.remove?.();
   const link = document.createElement('link');
   link.id = id;
   link.rel = 'stylesheet';
-  link.href = '/plugins/music/plugin.css';
+  link.setAttribute('href', href);
+  link.href = href;
   document.head?.appendChild(link);
 }
 

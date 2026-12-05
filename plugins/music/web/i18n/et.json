@@ -174,5 +174,7 @@
   "plugin.music.filters": "Filtrid",
   "plugin.music.action.open": "Ava",
   "plugin.music.meta.stations.one": "{n} jaam",
-  "plugin.music.meta.stations.other": "{n} jaama"
+  "plugin.music.meta.stations.other": "{n} jaama",
+  "plugin.music.discover.moods": "Meeleolud",
+  "plugin.music.filter.remove": "Eemalda filter"
 }

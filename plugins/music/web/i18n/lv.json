@@ -178,5 +178,7 @@
   "plugin.music.action.open": "Atvērt",
   "plugin.music.meta.stations.zero": "{n} staciju",
   "plugin.music.meta.stations.one": "{n} stacija",
-  "plugin.music.meta.stations.other": "{n} stacijas"
+  "plugin.music.meta.stations.other": "{n} stacijas",
+  "plugin.music.discover.moods": "Noskaņas",
+  "plugin.music.filter.remove": "Noņemt filtru"
 }

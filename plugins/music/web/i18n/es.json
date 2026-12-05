@@ -174,5 +174,7 @@
   "plugin.music.filters": "Filtros",
   "plugin.music.action.open": "Abrir",
   "plugin.music.meta.stations.one": "{n} emisora",
-  "plugin.music.meta.stations.other": "{n} emisoras"
+  "plugin.music.meta.stations.other": "{n} emisoras",
+  "plugin.music.discover.moods": "Estados de ánimo",
+  "plugin.music.filter.remove": "Quitar el filtro"
 }

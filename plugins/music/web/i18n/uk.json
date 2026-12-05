@@ -182,5 +182,7 @@
   "plugin.music.meta.stations.one": "{n} станція",
   "plugin.music.meta.stations.few": "{n} станції",
   "plugin.music.meta.stations.many": "{n} станцій",
-  "plugin.music.meta.stations.other": "{n} станції"
+  "plugin.music.meta.stations.other": "{n} станції",
+  "plugin.music.discover.moods": "Настрої",
+  "plugin.music.filter.remove": "Прибрати фільтр"
 }
