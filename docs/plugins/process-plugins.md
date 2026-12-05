@@ -190,6 +190,39 @@ republishes unchanged from `packaging/plugins-legacy/` (the signed 0.2.9
 catalogue): they keep the plugins of their release until the server is
 updated.
 
+### Replacing a plugin
+
+A plugin can take over from another one, under a new name:
+
+```toml
+name = "music"
+replaces = ["radio"]   # plugins this one takes over from
+```
+
+`scripts/build-plugin-archives.sh` copies the list into the index entry and
+`scripts/plugin-catalog.py` checks it (other plugins' names only). On a
+server that understands the field (`src/plugins/catalog.rs`):
+
+- where the new plugin is offered, the plugin it replaces is not offered any
+  more (`Index::offers_for`);
+- the background maintenance installs the new plugin wherever the old one is
+  installed, and treats it as a default where the default list still names
+  the old one; a user who removed the old plugin does not get the new one;
+- installing the new plugin (by maintenance or **Get**) carries every user's
+  activation of the old plugin over (`carry_activation`; a choice the user
+  already made for the new plugin wins), then uninstalls the old plugin. Its
+  database tables stay, so the new plugin's migrations can read them. A copy
+  shipped in the package (system only) is left in place. If a takeover is cut
+  short, the next maintenance run finishes it.
+
+Each step is logged to the plugins directory's event log as
+`catalog-replace-*`. Servers that predate the field ignore it: give the new
+plugin a `min_host` of the first release that has it, and keep the old
+plugin's catalogue entry (`merge` keeps it while an older server would pick
+it). Data the old plugin kept in the browser, not in its tables, is the new
+window's to migrate. A plugin installed by hand from an archive does not
+retire anything; only the catalogue path does.
+
 ## The catalogue
 
 The Plugin manager's **Apps** section lists what the catalogue offers for

@@ -1,30 +1,83 @@
-# Radio — REST routes
+# Music: REST routes
 
-The plugin registers three routes (see [`src/plugin.rs`](../src/plugin.rs)):
+Every route is a `RouteSpec` in [`src/routes.rs`](../src/routes.rs) (the radio
+ones are handled in [`src/radio_routes.rs`](../src/radio_routes.rs)), runs on
+the plugin's runtime through `bridged_route`, needs a signed-in user and
+answers `{ success, data }`. Data is per user; files are always addressed by
+track id, never by path.
 
-| Method | Path | Auth | Purpose |
+## Library
+
+| Method | Path | Body or query | Answer |
 |---|---|---|---|
-| `GET` | `/api/radio/nowplaying` | `auth` | Current ICY now-playing metadata for the tuned stream. |
-| `GET` | `/api/radio/search?q=&limit=` | `auth` | The station grid: `{ stations }` from Radio Browser through `RadioBrowserClient` (the AI's `radio_search`: same hosts, votes ranking, broken streams hidden). An empty `q` lists the most voted. |
-| `GET` | `/api/radio/artwork?title=` | `auth` | `{ artist, title, artwork }`: the ICY title split into artist and track, and the front cover from MusicBrainz → Cover Art Archive (`artwork.rs`, cached; the plugin sends the User-Agent MusicBrainz asks for). |
+| `GET` | `/api/music/library` | | `{ summary, scan, enriching, last_scan, library }`: counts (tracks, albums, artists, duration), the scan state, whether lookups run, the folders |
+| `POST` | `/api/music/library/scan` | `{ full? }` | Starts a scan (incremental; `full` reads every file again), then fills in missing details online. `{ started, scan }` |
+| `GET` | `/api/music/library/folders` | | `{ folders: [{ path, display, exists }], custom, online_lookup }` |
+| `PUT` | `/api/music/library/folders` | `{ folders?, online_lookup? }` | Sets the folders (`~/...`, absolute paths in the home, `/media`, `/run/media`, `/mnt`) and starts a scan; tracks outside them leave the index |
+| `GET` | `/api/music/artists` | `q?` | `{ artists: [{ name, albums, tracks, cover_url }] }` |
+| `GET` | `/api/music/albums` | `q?, artist?, genre?, sort? (name, artist, year, added), limit?` | `{ albums: [{ name, artist, year, tracks, duration_ms, cover_url, genre }] }` |
+| `GET` | `/api/music/album` | `name, artist?` | `{ name, artist, tracks }` in disc and track order |
+| `GET` | `/api/music/tracks` | `q?, artist?, album?, album_artist?, genre?, folder?, favorites?, ids? (comma separated, order kept), sort? (album, title, artist, added, plays, recent), limit?, offset?` | `{ tracks, count }` |
+| `GET` | `/api/music/tracks/:id` | | one track |
+| `GET` | `/api/music/genres` | | `{ genres: [{ name, tracks, albums, cover_url }] }` |
+| `GET` | `/api/music/folders` | `path?` | Without `path` the library roots; with it, its sub-folders that hold music and its tracks |
+| `GET` | `/api/music/search` | `q, limit?` | `{ tracks, albums, artists }` |
 
-The window polls this to update the track title; a change raises a
-GNOME-style **"Now playing"** notification (see
-[notifications](../../../PLUGINS.md)). The route is defined with a `RouteSpec`
-and resolved through `Plugin::route_handler("nowplaying")`; the handler runs on
-the plugin-owned runtime via `bridged_route`.
+A track is `{ id, title, artist, album, album_artist, genre, year, track_no,
+disc_no, duration_ms, bitrate, ext, cover_url, play_count, last_played,
+favorite, path, folder, folder_display, stream_url, found }`. Display fields
+prefer the file's tags and fall back to what the online lookup found; `found`
+holds the lookup's own values (for "Save found tags").
 
-## Notes
+## Audio and covers
 
-- The window calls no external API itself: the station grid and the artwork
-  go through the routes above, so the window and the AI search the same way.
-  The shell CSP still admits Radio Browser, MusicBrainz and the Cover Art
-  Archive in `connect-src` for Radio windows before 0.1.3 (plugins update
-  apart from the shell) — `web/js/tests/cspRadioHosts.test.mjs`.
-- The Audio element itself lives in the browser; the route only reports
-  metadata. Its stream URLs are external `http(s)` (many stations are plain
-  HTTP), which is why the shell's `media-src` admits both schemes.
-- `?url=` is guarded before any request: only public `http(s)` hosts are
-  accepted, every resolved address must be globally routable, and the checked
-  addresses are **pinned** on the HTTP client — a DNS answer that rebinds to a
-  private address between the check and the fetch cannot reach it.
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/music/stream/:id` | The track's audio with its content type. `Range: bytes=a-b` answers `206` with `Content-Range` (at most 2 MB a response), an unsatisfiable range `416`; without a range a file up to 64 MB comes whole. `Accept-Ranges: bytes` always |
+| `GET` | `/api/music/cover/:key` | A cover from the cache (`{home}/.cache/liteaura-music/covers`), by content hash; long cache lifetime |
+
+## Favourites, history, playlists
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| `POST` | `/api/music/favorites` | `{ track_ids or track_id, on? }` | `{ changed, favorite }` |
+| `GET` | `/api/music/recent` | | `{ tracks }` recently played, newest first |
+| `POST` | `/api/music/played` | `{ track_id }` | Counts a play (the window sends it after 30 s or half the track) |
+| `GET` | `/api/music/playlists` | | `{ playlists: [{ id, name, tracks, duration_ms, cover_url, updated_at }] }` |
+| `POST` | `/api/music/playlists` | `{ name, track_ids? }` | `{ id }` |
+| `GET` | `/api/music/playlists/:id` | | `{ id, name, tracks }` |
+| `PUT` | `/api/music/playlists/:id` | `{ name?, track_ids? }` | Renames, or replaces the order |
+| `DELETE` | `/api/music/playlists/:id` | | `{ deleted }` |
+| `POST` | `/api/music/playlists/:id/tracks` | `{ track_ids, position? }` | `{ added }` |
+| `POST` | `/api/music/playlists/:id/remove` | `{ positions? , track_ids? }` | `{ removed }` |
+
+## Lookups and tags
+
+| Method | Path | Body | Answer |
+|---|---|---|---|
+| `POST` | `/api/music/lookup` | `{ track_ids or track_id, album?, artist? }` | Looks the tracks up on MusicBrainz now (cached answers count). `{ report: { asked, found, covers, tracks, busy }, tracks }` |
+| `POST` | `/api/music/tags` | `{ track_id, apply_found?, title?, artist?, album?, album_artist?, genre?, year?, track_no?, disc_no? }` | Writes the tags into the file. Only on the user's explicit request |
+
+## Now playing
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/music/state` | What the window last reported, with the position advanced while it plays; `kind: "none"` after six hours without a report |
+| `POST` | `/api/music/state` | `{ kind (track, station, none), playing, track_id, title, artist, album, station, stationuuid, cover_url, position_s, duration_s, volume, muted, shuffle, repeat, queue_length, queue_index }` |
+
+## Radio
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/music/radio/search?q=&limit=` | Stations from Radio Browser (votes ranking, broken streams hidden), each with `favorite`. An empty `q` lists the most voted |
+| `GET` | `/api/music/radio/nowplaying?url=` | The ICY title of a stream. `url` is guarded: public `http(s)` hosts only, every resolved address globally routable and pinned on the client |
+| `GET` | `/api/music/radio/artwork?title=` | `{ artist, title, artwork }`: the ICY title split and the cover from MusicBrainz and the Cover Art Archive |
+| `GET` | `/api/music/radio/stations?list=favorites\|recent` | The user's favourite or recently played stations |
+| `POST` | `/api/music/radio/played` | `{ stationuuid, name, stream_url, favicon, tags, country, codec, bitrate }`: joins the recent list |
+| `POST` | `/api/music/radio/favorite` | `{ station, on? }` |
+
+The window calls no external service itself: Radio Browser, MusicBrainz and
+the Cover Art Archive are reached by the plugin, which sends the User-Agent
+MusicBrainz asks for. Station streams play straight from the station, which is
+why the shell's `media-src` admits `http:` and `https:`
+(`web/js/tests/cspRadioHosts.test.mjs`).

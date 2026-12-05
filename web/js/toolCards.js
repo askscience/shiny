@@ -42,7 +42,9 @@ const FAMILIES = [
   ['check_', 'builder'],
   ['rust_', 'builder'],
   ['py_', 'builder'],
-  ['radio_', 'radio'],
+  // Music took over from Radio: old `radio_*` records draw as music cards.
+  ['music_', 'music'],
+  ['radio_', 'music'],
   ['calendar_', 'calendar'],
   ['mail_', 'mail'],
   ['file_', 'files'],
@@ -66,7 +68,7 @@ const FAMILIES = [
 
 /** The window a tool belongs to, when the record does not name its plugin. */
 const PLUGIN_BY_PREFIX = [
-  ['radio_', 'radio'], ['calendar_', 'calendar'], ['mail_', 'mail'], ['file_', 'files'],
+  ['music_', 'music'], ['radio_', 'radio'], ['calendar_', 'calendar'], ['mail_', 'mail'], ['file_', 'files'],
   ['calculator_', 'calculator'], ['terminal_', 'terminal'], ['browser_', 'browser'],
   ['youtube_', 'youtube'], ['image_', 'image'], ['doc_', 'word'], ['slide_', 'impress'],
   ['pdf_', 'pdf'], ['calc_', 'calc'], ['studio_', 'studio'], ['updates_', 'updates'],
@@ -205,8 +207,19 @@ function shortWhen(value) {
 
 /* ── card anatomy ───────────────────────────────────────────── */
 
+/** Windows that were replaced: an old record opens the successor unless
+ *  the old plugin is still installed and active. */
+const SUCCESSOR_WINDOW = { radio: 'music' };
+
 function focusPlugin(name, extra = {}) {
-  window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name, ...extra } }));
+  const emit = (target) => window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: target, ...extra } }));
+  if (!SUCCESSOR_WINDOW[name]) {
+    emit(name);
+    return;
+  }
+  import('./activePlugins.js')
+    .then((m) => emit(m.isPluginActive(name) ? name : SUCCESSOR_WINDOW[name]))
+    .catch(() => emit(SUCCESSOR_WINDOW[name]));
 }
 
 function openUrl(url) {
@@ -322,30 +335,50 @@ function add(card, ...nodes) {
 
 /* ── family renderers ───────────────────────────────────────── */
 
-function radioCard(record, d, name) {
-  const family = t('chat.toolCard.family.radio', null, 'Radio');
-  if (name === 'radio_stop') {
-    return shell(record, 'radio', [family, t('chat.toolCard.stopped', null, 'Stopped')]);
+function musicCard(record, d, name, p) {
+  const family = t('chat.toolCard.family.music', null, 'Music');
+  if (name === 'music_stop' || name === 'radio_stop') {
+    return shell(record, 'music', [family, t('chat.toolCard.stopped', null, 'Stopped')]);
   }
-  if (name === 'radio_play') {
-    const card = shell(record, 'radio', [family, t('chat.toolCard.nowPlaying', null, 'Now playing')]);
+  if (name === 'music_radio_play' || name === 'radio_play') {
+    const card = shell(record, 'music', [family, t('chat.toolCard.nowPlaying', null, 'Now playing')]);
     const np = el('div', 'tool-card-now');
-    np.append(icon('apps/radio', { size: 22, className: 'tool-card-cover' }));
+    np.append(icon('ui/broadcast', { size: 22, className: 'tool-card-cover' }));
     const main = el('div', 'tool-card-now-main');
-    main.append(el('b', null, str(d.station) || t('chat.toolCard.family.radio', null, 'Radio')));
+    main.append(el('b', null, str(d.station) || t('chat.toolCard.family.music', null, 'Music')));
     main.append(el('span', null, t('chat.toolCard.live', null, 'Live')));
     np.append(main);
     return add(card, np);
   }
-  const stations = list(d.stations);
-  const count = num(d.count) ?? stations.length;
-  const card = shell(record, 'radio', [family, tp('chat.toolCard.stations', count, null, `${count} stations`)]);
-  rows(card, stations, 4, (s) => row({
-    iconName: 'apps/radio',
-    title: str(s.name),
-    meta: [str(s.country), oneLine(s.tags, 40), s.bitrate ? `${s.bitrate} kbps` : ''].filter(Boolean).join(' · '),
-  }));
-  return card;
+  if (name === 'music_radio_search' || name === 'music_radio_stations' || name === 'radio_search') {
+    const stations = list(d.stations);
+    const count = num(d.count) ?? stations.length;
+    const card = shell(record, 'music', [family, tp('chat.toolCard.stations', count, null, `${count} stations`)]);
+    rows(card, stations, 4, (s) => row({
+      iconName: 'ui/broadcast',
+      title: str(s.name),
+      meta: [str(s.country), oneLine(s.tags, 40), s.bitrate ? `${s.bitrate} kbps` : ''].filter(Boolean).join(' · '),
+    }));
+    return card;
+  }
+  if (name === 'music_play' || name === 'music_queue' || name === 'music_search') {
+    const tracks = list(d.tracks);
+    const count = num(d.count) ?? tracks.length;
+    const what = name === 'music_queue'
+      ? t('chat.toolCard.queued', null, 'Added to the queue')
+      : name === 'music_play'
+        ? t('chat.toolCard.nowPlaying', null, 'Now playing')
+        : tp('chat.toolCard.tracks', count, null, `${count} tracks`);
+    const card = shell(record, 'music', [family, what]);
+    if (name !== 'music_search' && str(d.label)) card.append(meta(str(d.label)));
+    rows(card, tracks, 4, (tr) => row({
+      iconName: 'ui/music',
+      title: str(tr.title),
+      meta: [str(tr.artist), str(tr.album)].filter(Boolean).join(' · '),
+    }));
+    return card;
+  }
+  return genericCard(record, d, p, family);
 }
 
 function eventTime(e) {
@@ -995,7 +1028,7 @@ function buildToolCard(raw) {
   if (weather) return weatherCard(record, d, weather);
 
   switch (toolCardFamily(name)) {
-    case 'radio': return radioCard(record, d, name);
+    case 'music': return musicCard(record, d, name, p);
     case 'calendar': return calendarCard(record, d, name);
     case 'mail': return mailCard(record, d, name, p);
     case 'files': return filesCard(record, d, name);

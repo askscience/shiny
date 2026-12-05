@@ -1,30 +1,55 @@
-# Radio — architecture
+# Music: architecture
 
-```
-plugins/radio/
-├── plugin.toml
-├── skills/radio.md
-├── src/
-│   ├── lib.rs              module wiring
-│   ├── plugin.rs           manifest, tool + route registration, entry
-│   ├── radio_browser.rs    Radio Browser API client
-│   ├── routes.rs           /api/radio/nowplaying (ICY), /search, /artwork
-│   ├── artwork.rs          MusicBrainz → Cover Art Archive, cached
-│   └── tools/mod.rs        radio_search / radio_play / radio_stop
-└── web/
-    ├── plugin.js           the Radio window (singleton <audio>)
-    └── icon.svg
-```
+A process plugin (`runtime = "process"`, binary `shiny-plugin-music`, stopped
+after ten idle minutes). The window plays; the plugin indexes, serves bytes,
+remembers and looks things up.
 
-Self-contained: tools, the single `RouteSpec`, and the window all live in the
-plugin folder. No database, no tables — station selection is stateless and the
-window keeps the audio element.
+## Data
 
-`radio_browser.rs` queries the public Radio Browser API (stations ranked by
-votes). `routes.rs` fetches ICY `StreamTitle` metadata for the currently tuned
-stream so the window can update without embedding the stream in the server.
+Per user, in the plugin's database (`migrations/001_init.sql`):
 
-## Related
+| Table | Holds |
+|---|---|
+| `music_folders` | The library folders a user chose (none: the defaults) |
+| `music_settings` | `online_lookup`, `last_scan`, `folders_custom` |
+| `music_tracks` | One row a file: path, size and mtime (for incremental scans), tags, duration, bitrate, cover key, what the lookup found (`mb_*`), play count, last played |
+| `music_favorites` | Starred tracks |
+| `music_plays` | Play history (the newest 2000 a user) |
+| `music_playlists`, `music_playlist_items` | Playlists and their ordered tracks |
+| `music_lookups` | MusicBrainz answers, so a release or recording is asked once |
+| `music_stations` | Radio stations played or starred |
 
-[README](README.md) · [tools](tools.md) · [routes](routes.md) ·
-[window](window.md) · [plugin system](../../../docs/plugins/README.md).
+On disk, under the user's home: covers in
+`.cache/liteaura-music/covers/<sha256>.<ext>` (embedded art, a `cover.jpg`
+style image next to the files, or the Cover Art Archive).
+
+## Scan
+
+`library::scan` walks the folders (hidden entries skipped, symlinked folders
+not followed, symlinked files read), compares size and mtime with the index and reads only new or
+changed files, in blocking batches of 48 inside one transaction each. Removed
+files leave the index. After a scan, `enrich::fill_missing` looks up at most
+40 albums or recordings that lack details, one MusicBrainz request a second
+(`artwork::musicbrainz_turn`), and stores the answers in `mb_*` columns:
+the file's own tags always win in the display, and a file is written only by
+`music_write_tags` or `POST /api/music/tags`.
+
+## Playback
+
+The window owns two `<audio>` elements: one plays, the other preloads the next
+track twenty seconds before the end and takes over at `ended`. Tracks stream
+from `/api/music/stream/:id` (HTTP ranges, so the browser seeks), stations
+from their own URL. The window reports its state to `POST /api/music/state`
+(kept in memory for six hours) so `music_now_playing` and `music_control`
+know what plays, and fires `music:nowplaying` for the desktop.
+
+## Radio
+
+`radio_browser.rs` is the Radio Browser client (the same for the window's grid
+and the assistant's search); `radio_routes.rs` adds the ICY title reader (with
+the SSRF guard), the artwork lookup and the user's station lists.
+
+## Replacing radio
+
+`plugin.toml` says `replaces = ["radio"]`; the host side is described in
+[process plugins](../../../docs/plugins/process-plugins.md#replacing-a-plugin).

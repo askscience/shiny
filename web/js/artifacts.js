@@ -51,10 +51,21 @@ function applyMapForArtifact(artifact) {
  * transport, the live page — so an artifact sheet duplicates it. Keep this in
  * step with the windows that handle their own `artifact:saved` event.
  */
-const SELF_REPRESENTING = new Set(['radio', 'youtube', 'browser']);
+const SELF_REPRESENTING = new Set(['music', 'radio', 'youtube', 'browser']);
 
 /** The same idea for a card whose *type* identifies the window. */
-const SELF_REPRESENTING_TYPES = new Set(['radio_station', 'youtube_video', 'browser_page']);
+const SELF_REPRESENTING_TYPES = new Set([
+  'music_station', 'music_selection', 'radio_station', 'youtube_video', 'browser_page',
+]);
+
+/** The window an artifact's plugin name or type opens. Music replaced Radio:
+ *  an old Radio card opens Music unless Radio itself is still active. */
+function windowForArtifact(artifact) {
+  const radio = artifact?.type === 'radio_station' || artifact?.plugin === 'radio';
+  if (radio) return isPluginActive('radio') ? 'radio' : 'music';
+  if (artifact?.type === 'music_station' || artifact?.type === 'music_selection') return 'music';
+  return artifact?.plugin;
+}
 
 export function renderArtifact(artifact, { focus = true } = {}) {
   const normalized = normalizeArtifact(artifact);
@@ -71,7 +82,7 @@ export function renderArtifact(artifact, { focus = true } = {}) {
       || SELF_REPRESENTING_TYPES.has(normalized.type);
     if (selfRepresenting) {
       window.dispatchEvent(
-        new CustomEvent('plugin:focus', { detail: { name: normalized.plugin } }),
+        new CustomEvent('plugin:focus', { detail: { name: windowForArtifact(normalized) } }),
       );
     } else {
       // Plugin output is contained inside its own window — the tile sheet.
@@ -111,8 +122,9 @@ export async function openSavedArtifact(id) {
 
   try {
     const artifact = await getArtifact(id);
-    if (artifact.type === 'radio_station' || artifact.plugin === 'radio') {
-      window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: 'radio' } }));
+    const player = windowForArtifact(artifact);
+    if (player === 'music' || player === 'radio') {
+      window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: player } }));
       return;
     }
     if (artifact.type === 'youtube_video' || artifact.plugin === 'youtube') {

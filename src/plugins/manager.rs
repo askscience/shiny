@@ -284,6 +284,15 @@ impl PluginManager {
         self.inner.loader.category_for(name)
     }
 
+    /// The plugins one installed plugin replaces (`replaces` in its
+    /// `plugin.toml`), read from the copy on disk.
+    pub fn replaces_for(&self, name: &str) -> Vec<String> {
+        self.plugin_dir_for(name)
+            .and_then(|dir| std::fs::read_to_string(dir.join("plugin.toml")).ok())
+            .map(|text| crate::plugins::loader::parse_replaces(&text))
+            .unwrap_or_default()
+    }
+
     /// Capabilities for one installed plugin (declared in its `plugin.toml`).
     pub fn capabilities_for(&self, name: &str) -> Vec<String> {
         self.inner.loader.capabilities_for(name)

@@ -4,6 +4,10 @@
 
 ### Added
 
+- **A catalogue plugin can take over from another** (`replaces` in
+  `plugin.toml`): the server installs the successor where the old plugin is
+  installed, carries each user's activation over and removes the old one.
+  Older servers ignore the field. Music uses it to replace Radio.
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
   - **Calc**: several sheets per workbook with formulas across sheets
@@ -71,6 +75,13 @@
     favourite folders to the sidebar.
 - **New plugins in development** (in the repository with `publish = false`,
   not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
+  - **Music replaces Radio**: one player for your own music library and
+    internet radio. It scans `~/Music` and folders you choose and reads tags
+    and covers from the files; missing details and covers come from
+    MusicBrainz without touching the files. Albums, artists, songs, genres,
+    folders, a queue with shuffle and repeat, playlists, favourites, recently
+    played, near-gapless playback and media keys. Radio keeps everything and
+    adds favourite and recent stations. Tools `music_*`.
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
     Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
     and battery, with live charts. A Processes view with search, sorting and

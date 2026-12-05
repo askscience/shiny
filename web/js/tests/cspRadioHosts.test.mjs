@@ -1,7 +1,8 @@
 /**
- * The Radio window and the shell's Content-Security-Policy.
+ * The Music window's radio and the shell's Content-Security-Policy.
  *
- * `plugins/radio/web/plugin.js` reaches the station directory (Radio Browser)
+ * `plugins/music/web/plugin.js` (which replaced the Radio plugin) reaches the
+ * station directory (Radio Browser)
  * and the now-playing artwork (MusicBrainz, Cover Art Archive) only through
  * its plugin's routes — the plugin sends the User-Agent those services ask
  * for — while its `<audio>` element opens each station's real stream URL,
@@ -28,8 +29,8 @@ function check(name, condition, detail) {
 }
 
 const apiMod = readFileSync(join(root, 'src/api/mod.rs'), 'utf8');
-const pluginJs = readFileSync(join(root, 'plugins/radio/web/plugin.js'), 'utf8');
-const pluginRs = readFileSync(join(root, 'plugins/radio/src/radio_browser.rs'), 'utf8');
+const pluginJs = readFileSync(join(root, 'plugins/music/web/plugin.js'), 'utf8');
+const pluginRs = readFileSync(join(root, 'plugins/music/src/radio_browser.rs'), 'utf8');
 
 // Strip the Rust line-continuation escapes (`\` + newline) before parsing.
 const policy = (/const CONTENT_SECURITY_POLICY: &str = "([\s\S]*?)";/.exec(apiMod)?.[1] ?? '')
@@ -62,7 +63,7 @@ const mediaSrc = directives.get('media-src') ?? [];
 for (const host of ['radio-browser.info', 'musicbrainz.org', 'coverartarchive.org']) {
   check(`the window does not fetch ${host} itself`, !pluginJs.includes(host));
 }
-for (const route of ['/api/radio/search', '/api/radio/artwork', '/api/radio/nowplaying']) {
+for (const route of ['/api/music/radio/search', '/api/music/radio/artwork', '/api/music/radio/nowplaying']) {
   check(`the window uses ${route}`, pluginJs.includes(route));
 }
 check('the plugin knows the Radio Browser hosts', /https:\/\/[a-z0-9.]*api\.radio-browser\.info/.test(pluginRs));
@@ -93,4 +94,4 @@ if (failures) {
   process.exit(1);
 }
 
-console.log('\nthe Radio window goes through its plugin, and its streams are allowed by the CSP');
+console.log('\nthe Music window\'s radio goes through its plugin, and its streams are allowed by the CSP');

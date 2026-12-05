@@ -23,6 +23,13 @@
 //! are installed once, and installed catalogue plugins are updated when the
 //! catalogue has a newer version. A default the user removed is not brought
 //! back.
+//!
+//! A plugin can take over from another one (`replaces = ["radio"]` in its
+//! `plugin.toml`, listed in the index entry): where the replacement is
+//! offered, the plugin it replaces is no longer offered; a server that has
+//! the old plugin installs the new one, carries every user's activation over
+//! ([`carry_activation`]) and uninstalls the old one ([`Catalog::install`]).
+//! Servers that predate the field ignore it and keep the old plugin.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -141,6 +148,10 @@ pub struct Entry {
     /// `plugin.toml`); absent when any server speaking its protocol will do.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_host: Option<String>,
+    /// Plugins this one takes over from (`replaces` in its `plugin.toml`):
+    /// installing it carries their activation over and uninstalls them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub replaces: Vec<String>,
 }
 
 impl Entry {
@@ -180,6 +191,16 @@ impl Index {
     }
 
     fn offers_for(&self, host_version: &str) -> Vec<&Entry> {
+        let best = self.newest_for(host_version);
+        // A plugin another offered plugin replaces is not offered any more.
+        let replaced: BTreeSet<&str> = best
+            .iter()
+            .flat_map(|e| e.replaces.iter().map(String::as_str).filter(move |r| *r != e.name))
+            .collect();
+        best.into_iter().filter(|e| !replaced.contains(e.name.as_str())).collect()
+    }
+
+    fn newest_for(&self, host_version: &str) -> Vec<&Entry> {
         let mut best: Vec<&Entry> = Vec::new();
         for entry in self
             .plugins
@@ -216,6 +237,80 @@ fn newer(candidate: &str, installed: &str) -> bool {
         (Ok(c), Ok(i)) => c > i,
         _ => false,
     }
+}
+
+/// What the background maintenance does with one offered entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Decision {
+    Skip,
+    /// Install or update it.
+    Install,
+    /// It is installed and current, but plugins it replaces are still
+    /// installed: finish the takeover.
+    Retire,
+}
+
+/// The plugins `entry` replaces that are installed here.
+fn replaced_installed<'a>(entry: &'a Entry, installed: &HashMap<String, String>) -> Vec<&'a str> {
+    entry
+        .replaces
+        .iter()
+        .map(String::as_str)
+        .filter(|r| *r != entry.name && installed.contains_key(*r))
+        .collect()
+}
+
+/// Decide what maintenance does with `entry`, given what is installed, the
+/// system's default list and the defaults this account already had once.
+fn decide(
+    entry: &Entry,
+    installed: &HashMap<String, String>,
+    defaults: &BTreeSet<String>,
+    seeded: &BTreeSet<String>,
+) -> Decision {
+    let replaced = replaced_installed(entry, installed);
+    match installed.get(&entry.name) {
+        // Installed: keep it current (a system copy is the package's
+        // business, but a newer catalogue build may override it).
+        Some(version) if newer(&entry.version, version) => Decision::Install,
+        Some(_) if !replaced.is_empty() => Decision::Retire,
+        Some(_) => Decision::Skip,
+        // Takes over from a plugin this server has.
+        None if !replaced.is_empty() => Decision::Install,
+        None => {
+            // A predecessor the user removed: its successor stays away too.
+            let removed_predecessor = entry
+                .replaces
+                .iter()
+                .any(|r| seeded.contains(r) && !installed.contains_key(r));
+            if removed_predecessor || seeded.contains(&entry.name) {
+                return Decision::Skip;
+            }
+            // A default this account never had, or the successor of one (an
+            // older default list may still name the plugin it replaces).
+            let default = defaults.contains(&entry.name)
+                || entry.replaces.iter().any(|r| defaults.contains(r));
+            if default {
+                Decision::Install
+            } else {
+                Decision::Skip
+            }
+        }
+    }
+}
+
+/// Give `new` the activation state every user had for `old`: a user's own
+/// row for `new` (a choice made already) wins.
+pub async fn carry_activation(pool: &sqlx::SqlitePool, old: &str, new: &str) -> Result<u64, sqlx::Error> {
+    let done = sqlx::query(
+        "INSERT OR IGNORE INTO user_plugin_states (user_id, plugin_name, enabled, updated_at) \
+         SELECT user_id, ?2, enabled, datetime('now') FROM user_plugin_states WHERE plugin_name = ?1",
+    )
+    .bind(old)
+    .bind(new)
+    .execute(pool)
+    .await?;
+    Ok(done.rows_affected())
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -453,6 +548,7 @@ impl Catalog {
                     "installed_version": installed_version,
                     "update_available": update_available,
                     "system": system,
+                    "replaces": entry.replaces,
                     "state": if s.state.is_empty() { "idle".to_string() } else { s.state },
                     "progress": s.progress,
                     "error": s.error,
@@ -558,8 +654,65 @@ impl Catalog {
                 entry.version
             ),
         );
+        self.retire_replaced(state, entry).await;
         self.inner.status.lock().remove(&entry.name);
         Ok(installed)
+    }
+
+    /// Finish a takeover: for each installed plugin `entry` replaces, carry
+    /// every user's activation over to `entry`, then uninstall it. Its
+    /// database tables stay (an uninstall never drops them), so the new
+    /// plugin's migrations can read them. A system copy cannot be removed
+    /// and is left alone.
+    async fn retire_replaced(&self, state: &AppState, entry: &Entry) {
+        let plugins_dir = PathBuf::from(&state.config.plugins_dir);
+        if !state.plugins.is_installed(&entry.name) {
+            return;
+        }
+        let mut seeded = read_seeded(&plugins_dir);
+        // The index entry's list, and the installed manifest's own.
+        let mut olds: Vec<String> = entry.replaces.clone();
+        for r in state.plugins.replaces_for(&entry.name) {
+            if !olds.contains(&r) {
+                olds.push(r);
+            }
+        }
+        for old in olds.iter().filter(|r| **r != entry.name) {
+            if crate::plugins::loader::validate_plugin_name(old).is_err() || !state.plugins.is_installed(old) {
+                continue;
+            }
+            match carry_activation(state.plugins.pool(), old, &entry.name).await {
+                Ok(n) => log_event(
+                    &plugins_dir,
+                    &format!("catalog-replace-activation old={old} new={} users={n}", entry.name),
+                ),
+                Err(error) => {
+                    log_event(
+                        &plugins_dir,
+                        &format!("catalog-replace-failed old={old} new={} {error}", entry.name),
+                    );
+                    continue;
+                }
+            }
+            if state.plugins.is_system_only(old) {
+                log_event(&plugins_dir, &format!("catalog-replace-kept-system old={old} new={}", entry.name));
+                continue;
+            }
+            match crate::plugins::admin_api::uninstall_plugin(state, old).await {
+                Ok(_) => {
+                    // Counted as had: an older default list naming it must
+                    // not bring it back.
+                    seeded.insert(old.clone());
+                    log_event(&plugins_dir, &format!("catalog-replace-ok old={old} new={}", entry.name));
+                }
+                Err(error) => log_event(
+                    &plugins_dir,
+                    &format!("catalog-replace-failed old={old} new={} {error}", entry.name),
+                ),
+            }
+        }
+        seeded.insert(entry.name.clone());
+        write_seeded(&plugins_dir, &seeded);
     }
 
     /// Install missing defaults once and update what is behind. Returns what
@@ -580,19 +733,23 @@ impl Catalog {
             if self.busy(&entry.name) {
                 continue;
             }
-            let wanted = match installed.get(&entry.name) {
-                // Installed: keep it current (a system copy is the package's
-                // business, but a newer catalogue build may override it).
-                Some(version) => newer(&entry.version, version),
-                // A default this account never had: once.
-                None => defaults.contains(&entry.name) && !seeded.contains(&entry.name),
-            };
-            if !wanted {
-                continue;
+            match decide(entry, &installed, &defaults, &seeded) {
+                Decision::Skip => continue,
+                Decision::Retire => {
+                    self.retire_replaced(state, entry).await;
+                    seeded = read_seeded(&plugins_dir);
+                    done.push(entry.name.clone());
+                    continue;
+                }
+                Decision::Install => {}
             }
             match self.install(state, entry).await {
                 Ok(name) => {
+                    // `install` may have retired replaced plugins and
+                    // recorded them; keep its record.
+                    seeded.extend(read_seeded(&plugins_dir));
                     seeded.insert(name.clone());
+                    seeded.extend(entry.replaces.iter().cloned());
                     done.push(name);
                 }
                 Err(error) => {
@@ -810,6 +967,7 @@ mod tests {
             size: 0,
             sha256: String::new(),
             min_host: None,
+            replaces: Vec::new(),
         };
         assert!(entry(host_arch(), proto::PROTOCOL_MIN, proto::PROTOCOL_MAX).compatible());
         assert!(!entry("sparc", proto::PROTOCOL_MIN, proto::PROTOCOL_MAX).compatible());
@@ -843,7 +1001,133 @@ mod tests {
             size: 0,
             sha256: String::new(),
             min_host: min_host.map(str::to_string),
+            replaces: Vec::new(),
         }
+    }
+
+    fn replacing(name: &str, version: &str, min_host: Option<&str>, old: &[&str]) -> Entry {
+        let mut e = offer(name, version, min_host);
+        e.replaces = old.iter().map(|s| s.to_string()).collect();
+        e
+    }
+
+    fn names(list: &[&str]) -> BTreeSet<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    fn installed(list: &[(&str, &str)]) -> HashMap<String, String> {
+        list.iter().map(|(n, v)| (n.to_string(), v.to_string())).collect()
+    }
+
+    #[test]
+    fn a_replaced_plugin_is_not_offered_where_its_successor_is() {
+        let index = Index {
+            format: 2,
+            release: String::new(),
+            plugins: vec![
+                offer("radio", "0.1.3", None),
+                replacing("music", "0.2.0", Some("0.4.0"), &["radio"]),
+                offer("word", "0.1.0", None),
+            ],
+        };
+        let offered = |host: &str| -> Vec<String> {
+            index.offers_for(host).into_iter().map(|e| e.name.clone()).collect()
+        };
+        // A server too old for the successor keeps the old plugin.
+        assert_eq!(offered("0.3.9"), vec!["radio", "word"]);
+        assert_eq!(offered("0.4.0"), vec!["music", "word"]);
+        // A plugin naming itself replaces nothing.
+        let selfish = Index { format: 2, release: String::new(), plugins: vec![replacing("x", "1.0.0", None, &["x"])] };
+        assert_eq!(selfish.offers_for("0.4.0").len(), 1);
+    }
+
+    #[test]
+    fn an_index_entry_reads_and_writes_replaces_additively() {
+        let index: Index = serde_json::from_str(
+            r#"{"format":2,"release":"0.4.0","plugins":[{"name":"music","version":"0.2.0",
+                "arch":"amd64","protocol":{"min":1,"max":1},"url":"u","size":1,"sha256":"s",
+                "replaces":["radio"]}]}"#,
+        )
+        .unwrap();
+        assert_eq!(index.plugins[0].replaces, vec!["radio".to_string()]);
+        // An entry without it serializes as before (older readers see no new key).
+        let plain = serde_json::to_value(offer("word", "0.1.0", None)).unwrap();
+        assert!(plain.get("replaces").is_none());
+    }
+
+    #[test]
+    fn maintenance_takes_over_from_a_replaced_plugin() {
+        let music = replacing("music", "0.2.0", None, &["radio"]);
+        let none = BTreeSet::new();
+        // Radio installed: install music (which retires radio).
+        assert_eq!(decide(&music, &installed(&[("radio", "0.1.3")]), &none, &none), Decision::Install);
+        // Both installed (a takeover cut short): finish it.
+        assert_eq!(
+            decide(&music, &installed(&[("radio", "0.1.3"), ("music", "0.2.0")]), &none, &none),
+            Decision::Retire
+        );
+        // Both installed and music behind: update it (the update retires radio).
+        assert_eq!(
+            decide(&music, &installed(&[("radio", "0.1.3"), ("music", "0.1.0")]), &none, &none),
+            Decision::Install
+        );
+        // Takeover done: nothing to do.
+        assert_eq!(decide(&music, &installed(&[("music", "0.2.0")]), &none, &none), Decision::Skip);
+        // A new account whose default list still names radio gets music.
+        assert_eq!(decide(&music, &installed(&[]), &names(&["radio"]), &none), Decision::Install);
+        assert_eq!(decide(&music, &installed(&[]), &names(&["music"]), &none), Decision::Install);
+        // The user removed radio once: music does not arrive on its own.
+        assert_eq!(decide(&music, &installed(&[]), &names(&["radio"]), &names(&["radio"])), Decision::Skip);
+        assert_eq!(decide(&music, &installed(&[]), &names(&["music"]), &names(&["radio"])), Decision::Skip);
+        // Not a default and nothing to replace: left to the user.
+        assert_eq!(decide(&music, &installed(&[("word", "1.0.0")]), &none, &none), Decision::Skip);
+        // A plain plugin behaves as before.
+        let word = offer("word", "0.2.0", None);
+        assert_eq!(decide(&word, &installed(&[("word", "0.1.0")]), &none, &none), Decision::Install);
+        assert_eq!(decide(&word, &installed(&[]), &names(&["word"]), &none), Decision::Install);
+        assert_eq!(decide(&word, &installed(&[]), &names(&["word"]), &names(&["word"])), Decision::Skip);
+    }
+
+    #[tokio::test]
+    async fn activation_is_carried_to_the_successor() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        sqlx::query(
+            "CREATE TABLE user_plugin_states (user_id TEXT NOT NULL, plugin_name TEXT NOT NULL, \
+             enabled INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL DEFAULT (datetime('now')), \
+             PRIMARY KEY (user_id, plugin_name))",
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+        for (user, plugin, enabled) in [("ann", "radio", 1), ("bob", "radio", 0), ("cy", "radio", 1), ("cy", "music", 0)] {
+            sqlx::query("INSERT INTO user_plugin_states (user_id, plugin_name, enabled) VALUES (?1, ?2, ?3)")
+                .bind(user)
+                .bind(plugin)
+                .bind(enabled)
+                .execute(&pool)
+                .await
+                .unwrap();
+        }
+        assert_eq!(carry_activation(&pool, "radio", "music").await.unwrap(), 2);
+        let state = |user: &'static str| {
+            let pool = pool.clone();
+            async move {
+                sqlx::query_scalar::<_, i64>(
+                    "SELECT enabled FROM user_plugin_states WHERE user_id = ?1 AND plugin_name = 'music'",
+                )
+                .bind(user)
+                .fetch_one(&pool)
+                .await
+                .unwrap()
+            }
+        };
+        assert_eq!(state("ann").await, 1);
+        assert_eq!(state("bob").await, 0, "an explicit off stays off");
+        assert_eq!(state("cy").await, 0, "a choice already made for the successor wins");
     }
 
     #[test]

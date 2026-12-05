@@ -39,6 +39,7 @@ const BY_PREFIX = [
   ['file_', 'ui/folder'],
   ['pdf_', 'apps/pdf'],
   ['studio_', 'apps/studio'],
+  ['music_radio_', 'ui/broadcast'],
   ['radio_', 'apps/radio'],
   ['youtube_', 'apps/youtube'],
   ['music_', 'ui/music'],

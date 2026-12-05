@@ -17,6 +17,11 @@ A catalogue may hold several versions of one plugin: a version can need a
 newer server (`min_host`), and servers that were not updated keep the last
 version made for them. `merge` keeps, per plugin and architecture, each
 version that is the newest one some server can run and drops the rest.
+
+A plugin may take over from another (`replaces = ["radio"]` in its
+plugin.toml, copied into its index entry): servers that understand it stop
+offering the replaced plugin and move its users over; older servers ignore
+the field. The replaced plugin's entries stay in the catalogue for them.
 """
 import json
 import pathlib
@@ -40,6 +45,19 @@ def min_host_key(entry):
     """The oldest server an entry runs on; none stated means any."""
     text = str(entry.get("min_host") or "").strip()
     return version_key(text) if text else (0, 0, 0)
+
+
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def check_replaces(name, manifest):
+    """`replaces` must be a list of other plugins' names."""
+    replaces = manifest.get("replaces", [])
+    if not isinstance(replaces, list) or not all(isinstance(r, str) and NAME.fullmatch(r) for r in replaces):
+        raise ValueError(f"{name}: replaces must be a list of plugin names, got {replaces!r}")
+    if name in replaces:
+        raise ValueError(f"{name}: a plugin cannot replace itself")
+    return replaces
 
 
 def load_index(path):
@@ -76,6 +94,7 @@ def pending(index, plugins, arch):
     for name, manifest in plugins.items():
         version = version_key(manifest["version"])
         min_host_key(manifest)  # a malformed min_host fails here, not on users
+        check_replaces(name, manifest)
         published = [
             version_key(entry["version"])
             for entry in index["plugins"]

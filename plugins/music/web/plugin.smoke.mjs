@@ -1,0 +1,381 @@
+/**
+ * Music-window smoke test.
+ *
+ * There is no headless browser here, so this runs the real window
+ * (`plugins/music/web/plugin.js`) against a small DOM shim with stubbed core
+ * imports and a fake plugin API: mount it, then drive it the way the
+ * assistant and the user do. It checks the seams a Rust test cannot reach:
+ * the agent actions become playback (`music_play`, `music_queue`,
+ * `music_control`, `music_stop`, `music_radio_play`), an action delivered
+ * twice plays once, old Radio cards still play once Radio is gone, the
+ * Radio window's last station is carried over once, and the window reports
+ * what plays.
+ *
+ * Run:  node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
+ */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import vm from 'node:vm';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const source = readFileSync(join(here, 'plugin.js'), 'utf8');
+
+/* ── DOM shim ─────────────────────────────────────────────────── */
+
+function matchesSimple(el, part) {
+  const tag = part.match(/^[a-zA-Z]+/);
+  if (tag && el.tagName !== tag[0].toUpperCase()) return false;
+  const own = String(el.className || '').split(/\s+/);
+  for (const cls of part.matchAll(/\.([\w-]+)/g)) if (!own.includes(cls[1])) return false;
+  for (const attr of part.matchAll(/\[([\w-]+)\]/g)) if (el.attrs[attr[1]] === undefined) return false;
+  return true;
+}
+const matches = (el, sel) => String(sel).split(',').some((p) => matchesSimple(el, p.trim()));
+function descendants(el, out = []) {
+  for (const kid of el.children || []) { out.push(kid); descendants(kid, out); }
+  return out;
+}
+
+function makeElement(tag) {
+  const el = {
+    tagName: String(tag).toUpperCase(),
+    children: [],
+    attrs: {},
+    style: { setProperty() {}, removeProperty() {} },
+    className: '',
+    hidden: false,
+    disabled: false,
+    title: '',
+    value: '',
+    tabIndex: 0,
+    scrollTop: 0,
+    scrollWidth: 100,
+    clientWidth: 100,
+    paused: true,
+    muted: false,
+    volume: 1,
+    currentTime: 0,
+    duration: NaN,
+    _listeners: {},
+    _parent: null,
+    append(...kids) { for (const k of kids) { if (k) { k._parent = el; el.children.push(k); } } },
+    appendChild(k) { k._parent = el; el.children.push(k); return k; },
+    remove() { if (el._parent) el._parent.children = el._parent.children.filter((c) => c !== el); el._parent = null; },
+    setAttribute(n, v) { el.attrs[n] = String(v); },
+    getAttribute(n) { return el.attrs[n] ?? null; },
+    removeAttribute(n) { delete el.attrs[n]; },
+    querySelector(s) { return descendants(el).find((n) => matches(n, s)) || null; },
+    querySelectorAll(s) { return descendants(el).filter((n) => matches(n, s)); },
+    matches(s) { return matches(el, s); },
+    getBoundingClientRect() { return { left: 0, top: 0, right: 100, bottom: 30, width: 100, height: 30 }; },
+    addEventListener(type, fn) { (el._listeners[type] ||= []).push(fn); },
+    removeEventListener(type, fn) { el._listeners[type] = (el._listeners[type] || []).filter((f) => f !== fn); },
+    dispatch(type, extra = {}) {
+      const ev = { type, target: el, currentTarget: el, preventDefault() {}, stopPropagation() {}, ...extra };
+      for (const fn of [...(el._listeners[type] || [])]) fn(ev);
+    },
+    focus() {},
+    load() {},
+    play() { el.paused = false; el.dispatch('play'); return Promise.resolve(); },
+    pause() { if (!el.paused) { el.paused = true; el.dispatch('pause'); } },
+  };
+  let text = '';
+  Object.defineProperty(el, 'textContent', {
+    get() { return text; },
+    set(v) { text = String(v ?? ''); el.children = []; },
+  });
+  Object.defineProperty(el, 'isConnected', { get: () => true });
+  el.classList = {
+    _r: () => String(el.className || '').split(/\s+/).filter(Boolean),
+    add(...c) { el.className = [...new Set([...this._r(), ...c])].join(' '); },
+    remove(...c) { el.className = this._r().filter((x) => !c.includes(x)).join(' '); },
+    toggle(c, on) { const want = on === undefined ? !this.contains(c) : !!on; if (want) this.add(c); else this.remove(c); return want; },
+    contains(c) { return this._r().includes(c); },
+  };
+  el.dataset = new Proxy({}, {
+    set(_t, k, v) { el.attrs[`data-${String(k).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`] = String(v); return true; },
+    get(_t, k) { return el.attrs[`data-${String(k).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`]; },
+  });
+  return el;
+}
+
+const head = makeElement('head');
+const documentStub = {
+  head,
+  body: makeElement('body'),
+  hidden: false,
+  documentElement: makeElement('html'),
+  createElement: makeElement,
+  getElementById: (id) => head.children.find((c) => c.id === id) || null,
+};
+
+const storage = new Map();
+const localStorageStub = {
+  getItem: (k) => (storage.has(k) ? storage.get(k) : null),
+  setItem: (k, v) => { storage.set(k, String(v)); },
+  removeItem: (k) => { storage.delete(k); },
+};
+
+const windowListeners = {};
+const dispatched = [];
+const windowStub = {
+  addEventListener: (type, fn) => { (windowListeners[type] ||= []).push(fn); },
+  removeEventListener: (type, fn) => { windowListeners[type] = (windowListeners[type] || []).filter((f) => f !== fn); },
+  dispatchEvent: (ev) => { dispatched.push(ev); for (const fn of [...(windowListeners[ev.type] || [])]) fn(ev); },
+  setTimeout: (fn) => { queueMicrotask(fn); return 1; },
+  clearTimeout: () => {},
+  setInterval: () => 1,
+  clearInterval: () => {},
+};
+const fire = (type, detail) => windowStub.dispatchEvent({ type, detail });
+
+class CustomEventStub { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } }
+
+/* ── Fake plugin API ──────────────────────────────────────────── */
+
+const TRACKS = ['a', 'b', 'c', 'd'].map((id, i) => ({
+  id, title: `Song ${id.toUpperCase()}`, artist: 'Miles', album: 'Blue', album_artist: 'Miles',
+  track_no: i + 1, duration_ms: 200000, stream_url: `/api/music/stream/${id}`, cover_url: null, favorite: false,
+}));
+const calls = { fetches: [], posts: [], toasts: [], menus: [] };
+
+const apiFetch = async (url, opts = {}) => {
+  const method = opts.method || 'GET';
+  if (method !== 'GET') {
+    calls.posts.push({ url, method, body: opts.body ? JSON.parse(opts.body) : null });
+    return { success: true, data: { ok: true } };
+  }
+  calls.fetches.push(url);
+  const u = new URL(url, 'http://x');
+  if (u.pathname === '/api/music/library') {
+    return { data: { summary: { tracks: 4, albums: 1, artists: 1, duration_ms: 800000 }, scan: { running: false } } };
+  }
+  if (u.pathname === '/api/music/albums') return { data: { albums: [{ name: 'Blue', artist: 'Miles', tracks: 4 }] } };
+  if (u.pathname === '/api/music/tracks') {
+    const ids = (u.searchParams.get('ids') || '').split(',').filter(Boolean);
+    return { data: { tracks: ids.length ? TRACKS.filter((t) => ids.includes(t.id)) : TRACKS } };
+  }
+  if (u.pathname === '/api/music/radio/search') {
+    return { data: { stations: [{ stationuuid: 's1', name: 'Jazz FM', url_resolved: 'https://jazz.example/stream', favicon: '' }] } };
+  }
+  if (u.pathname === '/api/music/radio/nowplaying') return { data: { title: null } };
+  return { data: {} };
+};
+
+/* ── Core stubs ───────────────────────────────────────────────── */
+
+const iconEl = (name) => { const el = makeElement('span'); el.className = 'ui-icon'; el.attrs['data-icon'] = name; return el; };
+const iconButton = ({ icon, label, onClick, className } = {}) => {
+  const el = makeElement('button');
+  el.className = `ui-btn ui-btn--icon ${className || ''}`;
+  if (icon) el.appendChild(iconEl(icon));
+  if (label) { el.title = label; el.setAttribute('aria-label', label); }
+  if (onClick) el.addEventListener('click', onClick);
+  return el;
+};
+const stubs = {
+  icon: (name) => iconEl(name),
+  iconButton,
+  toolButton: (icon, label, onClick) => iconButton({ icon, label, onClick, className: 'ui-tool' }),
+  mediaCard: ({ title, onClick, className } = {}) => {
+    const el = makeElement('div');
+    el.className = `ui-media-card ${className || ''}`;
+    el.textContent = title;
+    el.addEventListener('click', onClick);
+    return el;
+  },
+  searchBar: () => {
+    const wrap = makeElement('div');
+    wrap.className = 'ui-search';
+    wrap.input = makeElement('input');
+    wrap.appendChild(wrap.input);
+    return wrap;
+  },
+  segmented: ({ options, value, onChange }) => {
+    const el = makeElement('div');
+    el.className = 'ui-segmented';
+    let v = value;
+    el.options = options;
+    el.setValue = (next, { silent } = {}) => { const ch = next !== v; v = next; if (ch && !silent) onChange?.(next); };
+    Object.defineProperty(el, 'value', { get: () => v });
+    return el;
+  },
+  slider: ({ value, onInput } = {}) => {
+    const el = makeElement('input');
+    el.className = 'ui-slider';
+    el.value = String(value ?? 0);
+    if (onInput) el.addEventListener('input', () => onInput(Number(el.value)));
+    return el;
+  },
+  paneStack: (root) => ({ shown: [], show(id) { this.shown.push(id); }, back() {}, destroy() {} }),
+  emptyState: ({ title } = {}) => { const el = makeElement('div'); el.className = 'ui-empty'; el.textContent = title || ''; return el; },
+  spinner: () => { const el = makeElement('div'); el.className = 'ui-spinner'; return el; },
+  toast: (msg, opts) => { calls.toasts.push({ msg, opts }); },
+  notify: () => {},
+  setTileGlowFromUrl: async () => {},
+  listReveal: async () => {},
+  decodeText: (el, text) => { el.textContent = text; },
+  toggleRow: () => { const el = makeElement('div'); el.className = 'ui-toggle-row'; return el; },
+  input: () => makeElement('input'),
+  confirmDialog: async () => true,
+  promptDialog: async () => 'Mix',
+  apiFetch,
+  t: (key, params, fallback) => (fallback ?? key),
+  tp: (key, n, params, fallback) => (fallback ?? key),
+  openContextMenu: (entries) => { calls.menus.push(entries); },
+  isPluginActive: (name) => radioActive && name === 'radio',
+};
+let radioActive = false;
+
+const moduleSource = source.replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '');
+const context = vm.createContext({
+  console,
+  document: documentStub,
+  window: windowStub,
+  localStorage: localStorageStub,
+  navigator: {},
+  Audio: function Audio() { return makeElement('audio'); },
+  CustomEvent: CustomEventStub,
+  requestAnimationFrame: () => 1,
+  cancelAnimationFrame: () => {},
+  queueMicrotask,
+  JSON, String, Number, Array, Object, Math, RegExp, parseInt, parseFloat, Error, Promise, Set, Map, WeakSet, Date, URL,
+  encodeURIComponent,
+  ...stubs,
+});
+
+let failures = 0;
+function check(name, ok, extra = '') {
+  if (ok) console.log(`ok   ${name}`);
+  else { failures += 1; console.log(`FAIL ${name} ${extra}`); }
+}
+const settle = async () => { for (let i = 0; i < 12; i += 1) await new Promise((r) => setImmediate(r)); };
+
+/* ── The Radio window's last station, before the module loads ─── */
+storage.set('radio.now_playing', JSON.stringify({ name: 'Old FM', streamUrl: 'https://old.example/stream', stationuuid: 'old' }));
+
+const mod = new vm.SourceTextModule(moduleSource, { context });
+await mod.link(() => { throw new Error('unexpected import'); });
+await mod.evaluate();
+const api = mod.namespace;
+const surface = api.default;
+
+check('module exports the window surface', surface.name === 'music' && typeof surface.mount === 'function');
+
+surface.wireEvents();
+const tile = surface.mount();
+await settle();
+
+check('the window is a music tile', tile.className.includes('music-tile'));
+check('the window bar is marked for the shell', !!tile.querySelector('[data-window-bar]'));
+check('the stylesheet is loaded from the plugin', head.children.some((c) => c.href === '/plugins/music/plugin.css'));
+check('the library status is read', calls.fetches.includes('/api/music/library'));
+check('a player bar is drawn', !!tile.querySelector('.music-player'));
+
+const station = JSON.parse(storage.get('music.station') || 'null');
+check('the Radio station is carried over once', station?.streamUrl === 'https://old.example/stream');
+check('the old Radio key is dropped once Radio is gone', !storage.has('radio.now_playing'));
+check('the carried station waits in the player', api._playerState().kind === 'station');
+
+/* ── music_play ───────────────────────────────────────────────── */
+const play = { action: 'music_play', result: 'ok', data: { track_ids: ['a', 'b', 'c'], start: 0, shuffle: false } };
+fire('agent:actions', [play]);
+await settle();
+let st = api._playerState();
+check('music_play fills the queue in order', st.queue.join(',') === 'a,b,c', st.queue.join(','));
+check('music_play starts the first track', st.kind === 'track' && st.index === 0 && st.playing);
+check('the window reports what plays', calls.posts.some((p) => p.url === '/api/music/state' && p.body.track_id === 'a'));
+check('the report also goes out as an event', dispatched.some((e) => e.type === 'music:nowplaying' && e.detail.kind === 'track'));
+
+fire('agent:actions', [play]);
+await settle();
+check('the same action delivered twice plays once', api._playerState().queue.length === 3);
+
+/* ── music_control ────────────────────────────────────────────── */
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'next' } }]);
+await settle();
+check('next moves on', api._playerState().index === 1);
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'volume', value: 30 } }]);
+await settle();
+check('volume is set from 0 to 100', Math.abs(api._playerState().volume - 0.3) < 1e-9);
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'volume', value: '+10' } }]);
+await settle();
+check('relative volume adds', Math.abs(api._playerState().volume - 0.4) < 1e-9);
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'repeat', value: 'one' } }]);
+await settle();
+check('repeat takes one', api._playerState().repeat === 'one');
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'pause' } }]);
+await settle();
+check('pause pauses', api._playerState().playing === false);
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'resume' } }]);
+await settle();
+check('resume plays again', api._playerState().playing === true);
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'repeat', value: 'off' } }]);
+
+/* ── music_queue ──────────────────────────────────────────────── */
+fire('agent:actions', [{ action: 'music_queue', result: 'ok', data: { track_ids: ['d'], position: 'next' } }]);
+await settle();
+st = api._playerState();
+check('music_queue next goes after the current track', st.queue.join(',') === 'a,b,d,c', st.queue.join(','));
+
+/* ── Played counts ────────────────────────────────────────────── */
+check('a play is not counted before 30 seconds', !calls.posts.some((p) => p.url === '/api/music/played'));
+
+/* ── Radio ────────────────────────────────────────────────────── */
+fire('agent:actions', [{
+  action: 'music_radio_play', result: 'ok',
+  data: { station: 'Jazz FM', stationuuid: 's1', stream_url: 'https://jazz.example/stream', favicon: '' },
+}]);
+await settle();
+st = api._playerState();
+check('music_radio_play tunes in', st.kind === 'station' && st.station?.streamUrl === 'https://jazz.example/stream');
+check('a played station joins the recent list', calls.posts.some((p) => p.url === '/api/music/radio/played' && p.body.stationuuid === 's1'));
+
+fire('agent:actions', [{ action: 'music_stop', result: 'ok', data: { stopped: true } }]);
+await settle();
+st = api._playerState();
+check('music_stop stops the station', !st.playing && st.station === null);
+check('the queue survives a stopped station', st.kind === 'track' && st.queue.length === 4);
+
+/* ── Old Radio cards ──────────────────────────────────────────── */
+radioActive = true;
+fire('artifact:action', { action: { tool: 'radio_play', params: { stream_url: 'https://legacy.example/s', name: 'Legacy' } }, artifact: { title: 'Legacy' } });
+await settle();
+check('an old Radio card is left to Radio while it is installed', api._playerState().station === null);
+radioActive = false;
+fire('artifact:action', { action: { tool: 'radio_play', params: { stream_url: 'https://legacy.example/s', name: 'Legacy' } }, artifact: { title: 'Legacy' } });
+await settle();
+check('an old Radio card plays here once Radio is gone', api._playerState().station?.streamUrl === 'https://legacy.example/s');
+fire('artifact:action', { action: { tool: 'radio_stop', params: {} }, artifact: {} });
+await settle();
+check('an old Radio stop card stops', api._playerState().station === null);
+
+/* ── A music card replays its tracks ──────────────────────────── */
+fire('artifact:action', { action: { tool: 'music_play', params: { track_ids: ['c', 'a'], shuffle: false } }, artifact: {} });
+await settle();
+check('a music card plays its tracks', api._playerState().queue.join(',') === 'c,a');
+
+/* ── The Radio section searches the directory ─────────────────── */
+const seg = tile.querySelector('.music-sections');
+seg.setValue('radio');
+await settle();
+check('the Radio section lists stations', calls.fetches.some((u) => u.startsWith('/api/music/radio/search')));
+check('station cards are drawn', tile.querySelectorAll('.music-cell').length === 1);
+tile.querySelectorAll('.music-cell')[0].dispatch('click');
+await settle();
+check('a station card plays', api._playerState().station?.stationuuid === 's1');
+
+/* ── Window menu and unmount ──────────────────────────────────── */
+const menu = surface.contextMenu();
+check('the window menu offers play or pause', menu[0].type === 'item' && typeof menu[0].onClick === 'function');
+surface.unmount();
+await settle();
+check('closing the window silences it', api._playerState().playing === false);
+check('closing the window keeps the station', JSON.parse(storage.get('music.station') || 'null')?.stationuuid === 's1');
+
+if (failures) {
+  console.log(`\n${failures} check(s) failed`);
+  process.exit(1);
+}
+console.log('\nmusic window smoke test passed');

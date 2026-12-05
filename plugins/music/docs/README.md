@@ -1,149 +1,122 @@
-# radio — internet radio
+# music: your music library and internet radio
 
 > Part of the Shiny plugin set · [Plugins overview](../../../docs/plugins/README.md)
 
-`radio` tunes internet radio through the public **Radio Browser** directory and
-plays stations in a dedicated Radio window. The AI can search stations and start
-playback by name or genre; the window also has its own search grid and a
-now-playing hero whose track titles come from a server-side **ICY metadata
-proxy** (browsers cannot read Shoutcast/Icecast metadata directly).
+`music` is one player for two things: the user's own music files (a library
+indexed from `~/Music` and any folders they add) and internet radio through the
+public **Radio Browser** directory. It replaces the `radio` plugin: every radio
+feature is still here, in the window's Radio section and as `music_radio_*`
+tools.
 
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0` |
-| **API level** | `1` |
-| **Author** | `shiny` |
-| **Rust crate** | `shiny-radio-plugin` → `libshiny_radio_plugin.so` |
-| **Agent tools** | 3 — [`radio_search`](./tools.md#radio_search), [`radio_play`](./tools.md#radio_play), [`radio_stop`](./tools.md#radio_stop) |
-| **REST routes** | 3 — [`nowplaying`, `search`, `artwork`](./routes.md) |
-| **Window surface** | yes — [`web/plugin.js`](./window.md) (`surface: true`) |
-| **Database tables** | none |
-| **Runtime dependencies** | `shiny-plugin-sdk`, `reqwest` (rustls), `axum`, `futures`, `tokio`, `uuid`, `serde`, `semver` |
+| **Version** | `0.1.0` (unpublished: `publish = false`) |
+| **Runtime** | `process` (`shiny-plugin-music`) |
+| **Rust crate** | `shiny-music-plugin` |
+| **Replaces** | `radio` (`replaces = ["radio"]`) |
+| **Agent tools** | 18, see [tools.md](./tools.md) |
+| **REST routes** | 35 under `/api/music`, see [routes.md](./routes.md) |
+| **Window surface** | yes, see [window.md](./window.md) |
+| **Database tables** | 9, see [architecture.md](./architecture.md) |
+| **Dependencies** | `shiny-plugin-sdk`, `lofty` (tags), `reqwest` (rustls), `axum`, `tokio`, `futures`, `sha2`, `hex`, `serde`, `uuid` |
 
-## Manifest
+## What it does
 
-`plugins/radio/plugin.toml` (installer) and the runtime `Manifest`
-(`src/plugin.rs:20`) agree on these values:
+- **Library.** Scans the music folders (default: the XDG music directory and
+  `~/Music`; the user can set several, in the home or under `/media`, `/mnt`),
+  incrementally: only new or changed files are read again. Tags come from the
+  files through `lofty` (ID3v1/v2, Vorbis comments, FLAC, MP4, Opus, WAV),
+  with embedded covers, durations and bitrates. A file without tags gets a
+  title and artist guessed from its name.
+- **Online details.** Missing titles, albums, years and covers are looked up
+  on MusicBrainz and the Cover Art Archive after a scan (rate limited to one
+  request a second, with the User-Agent MusicBrainz asks for; answers and
+  covers are cached on disk). What is found is shown next to the file's own
+  tags and never written into a file unless the user asks
+  (`music_write_tags`, or "Save found tags to the file" in the window).
+  The user can turn lookups off.
+- **Browsing.** Albums (cover grid), artists, songs, genres, folders,
+  playlists, favourites and recently played, plus search over titles,
+  artists and albums.
+- **Playback.** Play, pause, seek, next, previous, shuffle, repeat (all, one),
+  volume, mute and a queue (play next, add to the queue, reorder, remove).
+  The next track is preloaded so albums run on without a gap. Media keys and
+  the OS media controls work through `mediaSession`. Audio is served by track
+  id with HTTP ranges, so seeking works on large files.
+- **Playlists, favourites, history.** Create, rename, add, remove, reorder and
+  delete playlists; star tracks; every play counts (after 30 seconds or half
+  the track) and joins the recently played list.
+- **Radio.** Search stations, play them, favourite stations and the stations
+  played lately, with ICY track titles and cover art for the song on air.
+- **Now playing.** The window reports what plays to `POST /api/music/state`
+  (the assistant reads it through `music_now_playing`) and as the
+  `music:nowplaying` window event the desktop can show.
 
-| Field | Value |
+## Files
+
+| Path | What |
 |---|---|
-| `name` | `radio` |
-| `version` | `0.1.0` |
-| `api_level` | `1` |
-| `entry_symbol` | `shiny_plugin_entry` |
-| `description` | `Internet radio via Radio Browser — search stations and play them in the Radio window` |
-| `summary` | `Internet radio: search and play stations (Radio Browser)` |
-| `author` | `shiny` |
-| `skills_dir` | `skills` |
-| `web_dir` | `web` |
-| `category` | `Media` |
-| `migrations_dir` | *(absent in TOML; runtime default `migrations` — no `migrations/` dir ships)* |
+| `plugin.toml` | Installer manifest (`replaces = ["radio"]`) |
+| `migrations/001_init.sql` | The plugin's tables |
+| `src/plugin.rs` | Manifest, persona, skill, routes and tools |
+| `src/paths.rs` | Home, cache and library folder rules |
+| `src/tags.rs` | Tag reading and writing (`lofty`), file name guesses, test fixtures |
+| `src/library.rs` | Scan, index queries, browse and search |
+| `src/enrich.rs` | MusicBrainz and Cover Art Archive lookups for missing details |
+| `src/artwork.rs` | MusicBrainz client, rate limit, User-Agent |
+| `src/covers.rs` | Cover cache on disk |
+| `src/stream.rs` | Range requests for audio |
+| `src/store.rs` | Favourites, plays, playlists, radio stations |
+| `src/state.rs` | The window's now-playing report |
+| `src/routes.rs`, `src/radio_routes.rs` | REST routes |
+| `src/radio_browser.rs` | Radio Browser client |
+| `src/tools/` | Agent tools (`library.rs`, `radio.rs`) |
+| `skills/music.md` | The assistant's skill |
+| `web/plugin.js`, `web/plugin.css` | The window |
+| `web/i18n/*.json` | Window strings in every language |
 
-No `migrations/` directory is present, so the plugin owns **no tables**.
+## Tests
 
-## What it adds
-
-At `Plugin::register` (`src/plugin.rs:40`):
-
-```rust
-builder
-    .persona(PERSONA)                       // "a radio tuner AI; offer stations by name or genre"
-    .skills(include_str!("../skills/radio.md"))
-    .context_line("Radio: enabled — the Radio window can tune internet radio stations.");
-builder.route(RouteSpec { method: Get, path: "/api/radio/nowplaying", auth: "auth", handler_tag: "nowplaying" });
-// + radio_search, radio_play, radio_stop, each wrapped in bridged(...)
+```sh
+cargo test -p shiny-music-plugin
+node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
 ```
 
-| Contribution | Value |
-|---|---|
-| **Persona** | `a radio tuner AI; offer stations by name or genre` |
-| **Skills markdown** | `plugins/radio/skills/radio.md` |
-| **Context line** | `Radio: enabled — the Radio window can tune internet radio stations.` |
-| **Routes** | `GET /api/radio/nowplaying` |
-| **Tools** | `radio_search`, `radio_play`, `radio_stop` |
-| **Crons** | none |
+The Rust tests build MP3, FLAC and WAV fixtures in a temporary folder (no
+audio files in the repository) and cover tag reading and writing, the
+incremental scan, range responses, playlists, lookups and the tool selections.
+The smoke test drives the real window against a DOM shim: agent actions,
+duplicate delivery, old Radio cards and the carry-over of the Radio window's
+last station.
 
-## External services
+## Replacing radio
 
-| Service | Used for | Code |
-|---|---|---|
-| Radio Browser JSON API (`de1/de2/fi1.api.radio-browser.info`) | station search, by-uuid lookup, click registration, top-voted list | `src/radio_browser.rs` |
-| MusicBrainz `/ws/2/recording` | match a now-playing track to a release for artwork | `web/plugin.js` (browser-direct) |
-| Cover Art Archive `/release/<id>` | cover thumbnail for the matched release | `web/plugin.js` (browser-direct) |
-| The station's own stream | ICY metadata parsing (server-side) | `src/routes.rs` |
+The `radio` plugin had no tables: its only state was the last station picked
+by hand, in the browser's `localStorage` (`radio.now_playing`). The Music
+window copies that station once (`music.radioMigrated` marks it done) and
+drops the old key when Radio is no longer active.
 
-The Rust client tries the three API hosts in order and returns the first
-successful response (`src/radio_browser.rs:80`). It sends a descriptive
-`User-Agent` as the Radio Browser docs request and calls `/json/url/{uuid}` on
-play so station popularity stats stay accurate.
+Servers that understand `replaces` (see
+[process plugins](../../../docs/plugins/process-plugins.md#replacing-a-plugin))
+install `music` where `radio` is installed, carry each user's activation over
+and uninstall `radio`. Older servers ignore the field and keep `radio`, whose
+catalogue entry stays for them.
 
-## Source map
+Old chat records keep working: `radio_*` tool cards draw as music cards, and
+an old Radio card's Play button plays in the Music window once Radio is gone.
 
-| File | Purpose |
-|---|---|
-| `plugins/radio/plugin.toml` | Installer manifest, category `Media` |
-| `plugins/radio/Cargo.toml` | `cdylib`/`rlib` crate |
-| `plugins/radio/src/lib.rs` | Module root; re-exports `RadioPlugin` |
-| `plugins/radio/src/plugin.rs` | `Manifest`, `register`, `route_handler`, C entry symbol |
-| `plugins/radio/src/tools/mod.rs` | `RadioSearch`, `RadioPlay`, `RadioStop`, station JSON + artifact builder |
-| `plugins/radio/src/routes.rs` | `GET /api/radio/nowplaying` + SSRF guard + ICY parser |
-| `plugins/radio/src/radio_browser.rs` | Radio Browser HTTP client (`search`, `by_uuid`, `register_click`) |
-| `plugins/radio/skills/radio.md` | LLM-facing skill markdown |
-| `plugins/radio/web/plugin.js` | Radio window surface (hero, grid, `<audio>`, artwork) |
-| `plugins/radio/web/icon.svg` | Plugin icon |
+## Shipping
 
-## Build, package, install
+The plugin is in development and not offered (`publish = false`). To ship it:
 
-```bash
-cargo build --release -p shiny-radio-plugin
-# → target/release/libshiny_radio_plugin.so
-
-mkdir -p /tmp/pkg/radio/{skills,web}
-cp plugins/radio/plugin.toml     /tmp/pkg/radio/
-cp plugins/radio/skills/radio.md /tmp/pkg/radio/skills/
-cp plugins/radio/web/*           /tmp/pkg/radio/web/
-cp target/release/libshiny_radio_plugin.so /tmp/pkg/radio/
-( cd /tmp/pkg && zip -r radio.zip radio )
-
-curl -X POST http://localhost:8080/api/plugins/install \
-  -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -F "file=@/tmp/pkg/radio.zip"
-```
-
-`GET /api/plugins` then reports `surface: true` because `web/plugin.js` exists.
-
-## Dev notes
-
-- **Radio Browser hosts** are hard-coded in both `src/radio_browser.rs:13` and
-  `web/plugin.js:28`; the frontend searches browser-direct for the grid, while
-  the agent tools go through Rust. Keep the two lists in sync.
-- **Now-playing** is only available server-side; the window polls
-  `/api/radio/nowplaying` every 20 s while playing.
-- **No persistence** beyond the browser `localStorage` now-playing key — the
-  plugin writes no DB rows.
-- **SSRF:** `/api/radio/nowplaying` accepts a user-supplied URL and must keep
-  the public-host validation in `src/routes.rs` before making any request.
-
-## Tools summary
-
-| Tool | Aliases | Step label | Params |
-|---|---|---|---|
-| `radio_search` | — | `Searching radio stations…` | `{ query?, tag?, country?, language?, limit? }` |
-| `radio_play` | `play_radio`, `listen_radio` | `Tuning the radio…` | `{ query?, tag?, stationuuid? }` |
-| `radio_stop` | `stop_radio` | `Stopping the radio…` | `{}` |
-
-Full params, returns and errors in **[tools.md](./tools.md)**.
-
-## Routes summary
-
-| Method | Path | Auth | Handler tag |
-|---|---|---|---|
-| `GET` | `/api/radio/nowplaying?url=…` | `auth` | `nowplaying` |
-
-Details, request/response shape and the SSRF guard in **[routes.md](./routes.md)**.
-
-## Window
-
-The Radio window surface (`hero`, station grid, singleton `<audio>`, artwork,
-events) is documented in **[window.md](./window.md)**.
+1. Remove the `publish = false` line from `plugin.toml` (the version stays
+   `0.1.0`, its first publication).
+2. In `packaging/default-plugins`, replace `radio` with `music`.
+3. Set `min_host` for `music` to the first server release that has the
+   replacement logic (`replaces` in `src/plugins/catalog.rs`) and the
+   `music_*` tool cards (`web/js/toolCards.js`, `web/js/artifacts.js`): an
+   older server would install `music` next to `radio` and draw its tool calls
+   as generic cards.
+4. Publish with `scripts/plugin-catalog.py` as usual; keep the published
+   `radio` entry for servers older than that release.

@@ -161,6 +161,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/record.svg) | `ui/record` | `— in-house` |
 | ![](ui/redo.svg) | `ui/redo` | `— in-house` |
 | ![](ui/refresh.svg) | `ui/refresh` | `— in-house` |
+| ![](ui/repeat-one.svg) | `ui/repeat-one` | `— in-house` |
 | ![](ui/reply.svg) | `ui/reply` | `— in-house` |
 | ![](ui/rotate-left.svg) | `ui/rotate-left` | `— in-house` |
 | ![](ui/rotate-right.svg) | `ui/rotate-right` | `— in-house` |
@@ -175,6 +176,9 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/shape.svg) | `ui/shape` | `— in-house` |
 | ![](ui/sharpen.svg) | `ui/sharpen` | `— in-house` |
 | ![](ui/shield.svg) | `ui/shield` | `— in-house` |
+| ![](ui/shuffle.svg) | `ui/shuffle` | `— in-house` |
+| ![](ui/skip-next.svg) | `ui/skip-next` | `— in-house` |
+| ![](ui/skip-previous.svg) | `ui/skip-previous` | `— in-house` |
 | ![](ui/solarize.svg) | `ui/solarize` | `— in-house` |
 | ![](ui/sponge.svg) | `ui/sponge` | `— in-house` |
 | ![](ui/star.svg) | `ui/star` | `— in-house` |

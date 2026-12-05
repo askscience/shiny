@@ -1,572 +1,2347 @@
 import {
-  mediaCard, icon, button, searchBar, spinner, emptyState, notify, toast,
-  setTileGlowFromUrl, listReveal, decodeText,
+  mediaCard, icon, iconButton, toolButton, searchBar, segmented, slider, paneStack,
+  emptyState, spinner, toast, notify, setTileGlowFromUrl, listReveal, decodeText,
+  toggleRow, input, confirmDialog, promptDialog,
 } from '../../ui/index.js';
 /**
- * radio.js — the Radio plugin's window (compact, editorial, artwork-driven).
+ * The Music plugin's window: one player for the user's own music library and
+ * for internet radio.
  *
- * Layout: a compact now-playing bar that doubles as the window bar (small
- * album artwork from Cover Art Archive + MusicBrainz, a tight display title,
- * a mono meta line, an ink play pill and a grey stop pill) on top of a grid
- * of station artwork from the Radio Browser directory, each captioned in mono
- * below. The artwork is mirrored as a blurred ambient glow behind the surface.
+ * Layout: the window bar carries the Library | Radio switch, the search field
+ * and the library tools (rescan, folders). Below it a paneStack holds the
+ * navigation rail (Albums, Artists, Songs, Genres, Folders, Playlists,
+ * Favourites, Recent; or Discover, Favourites, Recent for the radio) and the
+ * content pane (cover grids, track lists, a detail page). The player bar at
+ * the bottom drives one `<audio>` element for both tracks and stations, with
+ * a second one preloading the next track so albums run on without a gap.
+ * A queue panel slides over the content from the player bar.
  *
- * The window talks only to its plugin: the station grid comes from
- * /api/radio/search (Radio Browser through the same client as the AI's
- * `radio_search`), track titles from /api/radio/nowplaying (ICY metadata,
- * which browsers can't read) and the artwork from /api/radio/artwork
- * (MusicBrainz → Cover Art Archive, with the User-Agent MusicBrainz asks
- * for). Only the stream itself is played straight from the station.
+ * Everything comes from the plugin's own routes under /api/music: the
+ * library index, the audio (served by id with HTTP ranges), covers, play
+ * history, playlists, favourites, the radio directory (Radio Browser), ICY
+ * titles and MusicBrainz artwork. The window reports what plays to
+ * POST /api/music/state (for the assistant and the desktop) and as the
+ * `music:nowplaying` window event, and to the OS through mediaSession.
  *
- * AI wiring:
- * - `radio_play` tool artifacts (type `radio_station`) arrive via
- *   `artifact:saved` and autoplay from the action params' stream_url.
- * - `radio_stop` arrives via the `agent:actions` event and halts playback.
- * - Play/Stop buttons on artifact cards dispatch `artifact:action`; this
- *   module handles both radio actions there too.
+ * AI wiring: the plugin's tools return what to play and the window acts on
+ * the `agent:actions` event (`music_play`, `music_queue`, `music_control`,
+ * `music_stop`, `music_radio_play`, and refreshes after the library tools).
+ * Artifact cards (`music_selection`, `music_station`) replay through
+ * `artifact:action`. Old Radio cards (`radio_play`, `radio_stop`) still work
+ * here once the Radio plugin is gone.
  */
 
-import { getToken } from '../../js/api.js';
-import { t } from '../../js/i18n.js';
+import { apiFetch } from '../../js/api.js';
+import { t, tp } from '../../js/i18n.js';
+import { openContextMenu } from '../../js/contextMenu.js';
+import { isPluginActive } from '../../js/activePlugins.js';
 
-export const RADIO_PLUGIN = 'radio';
+export const MUSIC_PLUGIN = 'music';
 
-const NOW_PLAYING_KEY = 'radio.now_playing';
-const POLL_MS = 20000;
+const STORE = {
+  volume: 'music.volume',
+  muted: 'music.muted',
+  shuffle: 'music.shuffle',
+  repeat: 'music.repeat',
+  queue: 'music.queue',
+  station: 'music.station',
+  section: 'music.section',
+  libView: 'music.libView',
+  radioView: 'music.radioView',
+  migrated: 'music.radioMigrated',
+};
+/** Where the Radio plugin kept the last station picked by hand. */
+const LEGACY_STATION_KEY = 'radio.now_playing';
 
-let tileEl = null;
-let gridEl = null;
+const ICY_POLL_MS = 20000;
+const SCAN_POLL_MS = 1500;
+const REPORT_MS = 15000;
+const PRELOAD_S = 20;
+const COUNT_AFTER_S = 30;
+const IDS_PER_FETCH = 120;
 
-/* Hero pieces */
-let artEl = null;
-let trackTitleEl = null;
-let trackSubEl = null;
-let toggleBtn = null;
-let stopBtn = null;
+const LIB_VIEWS = [
+  { id: 'albums', icon: 'ui/grid', key: 'albums', fb: 'Albums' },
+  { id: 'artists', icon: 'ui/user', key: 'artists', fb: 'Artists' },
+  { id: 'songs', icon: 'ui/music', key: 'songs', fb: 'Songs' },
+  { id: 'genres', icon: 'ui/list', key: 'genres', fb: 'Genres' },
+  { id: 'folders', icon: 'ui/folder', key: 'folders', fb: 'Folders' },
+  { id: 'playlists', icon: 'ui/list-ordered', key: 'playlists', fb: 'Playlists' },
+  { id: 'favorites', icon: 'ui/star', key: 'favorites', fb: 'Favourites' },
+  { id: 'recent', icon: 'ui/history', key: 'recent', fb: 'Recently played' },
+];
+const RADIO_VIEWS = [
+  { id: 'discover', icon: 'ui/broadcast', key: 'discover', fb: 'Discover' },
+  { id: 'favorites', icon: 'ui/star', key: 'favorites', fb: 'Favourites' },
+  { id: 'recent', icon: 'ui/history', key: 'recent', fb: 'Recently played' },
+];
 
-const audio = new Audio();
-audio.preload = 'none';
+const m = (key, params, fallback) => t(`plugin.music.${key}`, params, fallback);
 
-let current = null;         // station { name, streamUrl, favicon, stationuuid, tags, country, bitrate }
-let playing = false;
-let nowPlaying = null;      // { title, artist }
-let artworkUrl = null;      // resolved image URL for the current track/station
-let glowSrc = null;         // artwork currently used for the window background
-let pollTimer = null;
-let titleFrame = 0;         // pending marquee measurement
-let lastTitle = null;       // hero title last rendered (decode only on change)
+/* ── Storage and API ────────────────────────────────────────── */
 
-const artworkCache = new Map(); // "artist|title" -> image URL | null
-
-/* ── Playback ───────────────────────────────────────────────── */
-
-function readNowPlaying() {
-  try { return JSON.parse(localStorage.getItem(NOW_PLAYING_KEY)) || null; }
-  catch (_) { return null; }
-}
-
-function writeNowPlaying(station) {
-  if (station) localStorage.setItem(NOW_PLAYING_KEY, JSON.stringify(station));
-  else localStorage.removeItem(NOW_PLAYING_KEY);
-}
-
-function playStation(station, { announce = true } = {}) {
-  if (!station?.streamUrl) return;
-  current = station;
-  writeNowPlaying(station);
-  audio.src = station.streamUrl;
-  playing = false;
-  nowPlaying = null;
-  artworkUrl = null;
-  renderHero();
-  audio.play().then(() => {
-    playing = true;
-    renderHero();
-    startPolling();
-    if (announce) {
-      notify({
-        app: 'Radio',
-        title: t('plugin.radio.notify.nowPlaying', null, 'Now playing'),
-        body: station.name,
-        icon: 'ui/play',
-        plugin: RADIO_PLUGIN,
-        urgency: 'low',
-      });
-    }
-  }).catch(() => {
-    playing = false;
-    renderHero();
-    toast(
-      t('plugin.radio.toast.streamRefused', null, 'Stream refused to play — try another station'),
-      { type: 'error' },
-    );
-  });
-}
-
-function togglePlayback() {
-  if (!current) return;
-  if (playing) {
-    audio.pause();
-    playing = false;
-    stopPolling();
-    renderHero();
-  } else {
-    audio.play().then(() => {
-      playing = true;
-      renderHero();
-      startPolling();
-    }).catch(() => {
-      playing = false;
-      renderHero();
-      toast(
-        t('plugin.radio.toast.streamRefused', null, 'Stream refused to play — try another station'),
-        { type: 'error' },
-      );
-    });
-  }
-}
-
-function stopPlayback() {
-  audio.pause();
-  audio.removeAttribute('src');
-  audio.load();
-  playing = false;
-  current = null;
-  nowPlaying = null;
-  artworkUrl = null;
-  stopPolling();
-  writeNowPlaying(null);
-  renderHero();
-}
-
-/* ── Now-playing metadata (core ICY proxy) ──────────────────── */
-
-function startPolling() {
-  stopPolling();
-  void pollNowPlaying();
-  pollTimer = window.setInterval(() => void pollNowPlaying(), POLL_MS);
-}
-
-function stopPolling() {
-  if (pollTimer) window.clearInterval(pollTimer);
-  pollTimer = null;
-}
-
-async function pollNowPlaying() {
-  if (document.hidden || !playing || !current?.streamUrl) return;
+function load(key, fallback) {
   try {
-    const res = await fetch(
-      `/api/radio/nowplaying?url=${encodeURIComponent(current.streamUrl)}`,
-      { headers: { Authorization: `Bearer ${getToken()}` } },
-    );
-    if (!res.ok) return;
-    const json = await res.json();
-    const title = json?.data?.title?.trim();
-    if (title && title !== nowPlaying?.raw) {
-      const previous = nowPlaying?.raw || null;
-      nowPlaying = { raw: title, artist: null, title };
-      artworkUrl = null;
-      renderHero();
-      void resolveArtwork();
-      // A real track change (not the first detection after starting playback).
-      if (previous) {
-        notify({
-          app: 'Radio',
-          title: t('plugin.radio.notify.nowPlaying', null, 'Now playing'),
-          body: nowPlaying.artist ? `${nowPlaying.artist} — ${nowPlaying.title}` : nowPlaying.title,
-          icon: 'ui/play',
-          plugin: RADIO_PLUGIN,
-          urgency: 'low',
-        });
-      }
-    }
-  } catch (_) { /* transient — next poll retries */ }
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (_) { return fallback; }
 }
 
-/** The plugin's GET, with the session token. */
-async function pluginGet(path) {
-  const res = await fetch(path, { headers: { Authorization: `Bearer ${getToken()}` } });
-  if (!res.ok) throw new Error(`${res.status}`);
-  return (await res.json())?.data;
-}
-
-/* ── Artwork: the plugin splits "Artist — Title" and looks the cover up
-   (MusicBrainz → Cover Art Archive, with the User-Agent MusicBrainz asks
-   for, which a page cannot send). ─────────────────────────────────── */
-
-async function resolveArtwork() {
-  if (!nowPlaying?.raw) return;
-  const key = nowPlaying.raw.toLowerCase();
-  if (artworkCache.has(key)) {
-    const hit = artworkCache.get(key);
-    nowPlaying = { ...nowPlaying, artist: hit.artist, title: hit.title };
-    artworkUrl = hit.artwork;
-    renderHero();
-    return;
-  }
-  const raw = nowPlaying.raw;
+function save(key, value) {
   try {
-    const data = await pluginGet(`/api/radio/artwork?title=${encodeURIComponent(raw)}`);
-    const hit = { artist: data?.artist || null, title: data?.title || raw, artwork: data?.artwork || null };
-    artworkCache.set(key, hit);
-    if (nowPlaying?.raw !== raw) return; // the track changed meanwhile
-    nowPlaying = { ...nowPlaying, artist: hit.artist, title: hit.title };
-    artworkUrl = hit.artwork;
-    renderHero();
-  } catch (_) { /* no artwork this time */ }
+    if (value === null || value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch (_) { /* private mode or full: settings stay in memory */ }
 }
 
-/* ── Stations: Radio Browser through the plugin (the AI's search) ── */
-
-async function searchStations(text) {
-  const data = await pluginGet(`/api/radio/search?q=${encodeURIComponent(text.trim())}&limit=24`);
-  return data?.stations || [];
+async function get(path) {
+  const res = await apiFetch(path);
+  return res?.data ?? res;
 }
 
-function toStation(raw) {
+async function send(path, body = {}, method = 'POST') {
+  const res = await apiFetch(path, { method, body: JSON.stringify(body) });
+  return res?.data ?? res;
+}
+
+const qs = (params) => Object.entries(params)
+  .filter(([, v]) => v !== undefined && v !== null && v !== '')
+  .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+  .join('&');
+
+/** Tracks by id, in the given order (the route takes a bounded id list). */
+async function fetchTracks(ids) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += IDS_PER_FETCH) {
+    const chunk = ids.slice(i, i + IDS_PER_FETCH);
+    const data = await get(`/api/music/tracks?${qs({ ids: chunk.join(','), limit: chunk.length })}`);
+    const byId = new Map((data?.tracks || []).map((tr) => [tr.id, tr]));
+    for (const id of chunk) if (byId.has(id)) out.push(byId.get(id));
+  }
+  return out;
+}
+
+/* ── Formatting ─────────────────────────────────────────────── */
+
+function clock(seconds) {
+  const s = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = Math.floor(s / 3600);
+  const mm = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(mm).padStart(2, '0')}:${ss}` : `${mm}:${ss}`;
+}
+
+function longDuration(ms) {
+  const minutes = Math.round((Number(ms) || 0) / 60000);
+  if (minutes < 60) return m('meta.minutes', { n: minutes }, `${minutes} min`);
+  const hours = Math.floor(minutes / 60);
+  return m('meta.hours', { h: hours, n: minutes % 60 }, `${hours} h ${minutes % 60} min`);
+}
+
+const trackCount = (n) => tp('plugin.music.meta.tracks', n, { n }, `${n} tracks`);
+const albumCount = (n) => tp('plugin.music.meta.albums', n, { n }, `${n} albums`);
+const unknownArtist = () => m('unknown.artist', null, 'Unknown artist');
+const unknownAlbum = () => m('unknown.album', null, 'Unknown album');
+
+function trackSub(tr) {
+  return [tr.artist || unknownArtist(), tr.album].filter(Boolean).join(' · ');
+}
+
+function stationFrom(raw = {}) {
   return {
-    stationuuid: raw.stationuuid,
-    name: raw.name,
-    streamUrl: raw.url_resolved || raw.url,
+    stationuuid: raw.stationuuid || '',
+    name: raw.name || raw.station || m('fallback.station', null, 'Station'),
+    streamUrl: raw.streamUrl || raw.stream_url || raw.url_resolved || raw.url || '',
     favicon: raw.favicon || '',
-    country: raw.country || '',
     tags: raw.tags || '',
-    bitrate: raw.bitrate || 0,
+    country: raw.country || '',
     codec: raw.codec || '',
+    bitrate: Number(raw.bitrate) || 0,
+    favorite: !!raw.favorite,
   };
 }
 
-/* ── Hero ───────────────────────────────────────────────────── */
-
-function heroTitle() {
-  if (nowPlaying?.title) return nowPlaying.title;
-  if (current) return current.name;
-  // Idle: the bar is the window bar, so it names the window.
-  return t('plugin.radio.title', null, 'Radio');
+function stationInfo(s) {
+  return {
+    stationuuid: s.stationuuid, name: s.name, stream_url: s.streamUrl, favicon: s.favicon,
+    tags: s.tags, country: s.country, codec: s.codec, bitrate: s.bitrate,
+  };
 }
 
-function heroSubtitle() {
-  if (nowPlaying?.artist) {
-    const parts = [nowPlaying.artist, current?.name].filter(Boolean);
-    return [...new Set(parts)].join(' · ');
+/* ── Player state ───────────────────────────────────────────── */
+
+const player = {
+  kind: 'none',            // 'track' | 'station' | 'none'
+  queue: [],               // tracks
+  original: null,          // the queue's order before shuffling
+  index: -1,
+  station: null,
+  playing: false,
+  shuffle: !!load(STORE.shuffle, false),
+  repeat: ['off', 'all', 'one'].includes(load(STORE.repeat, 'off')) ? load(STORE.repeat, 'off') : 'off',
+  volume: Math.min(1, Math.max(0, Number(load(STORE.volume, 0.8)) || 0)),
+  muted: !!load(STORE.muted, false),
+  counted: false,          // this play went into the history
+  resumeAt: 0,             // position to seek to on the next start
+  icy: null,               // { raw, title, artist } from the station
+  icyArt: null,
+  errors: 0,
+};
+
+let audio = null;
+let spare = null;
+let icyTimer = null;
+let reportTimer = null;
+let reportPending = 0;
+let queueSaveTimer = 0;
+const icyArtCache = new Map();
+/** Agent action records already acted on (they can be delivered twice). */
+const handledActions = new WeakSet();
+
+function makeAudio() {
+  const a = new Audio();
+  a.preload = 'auto';
+  a.addEventListener('timeupdate', () => { if (a === audio) onTimeUpdate(); });
+  a.addEventListener('loadedmetadata', () => {
+    if (a !== audio) return;
+    if (player.resumeAt > 0) {
+      try { a.currentTime = player.resumeAt; } catch (_) { /* not seekable yet */ }
+      player.resumeAt = 0;
+    }
+    renderProgress();
+  });
+  a.addEventListener('ended', () => { if (a === audio) onEnded(); });
+  a.addEventListener('play', () => { if (a === audio) setPlaying(true); });
+  a.addEventListener('pause', () => { if (a === audio) setPlaying(false); });
+  a.addEventListener('error', () => { if (a === audio && a.getAttribute?.('src')) onAudioError(); });
+  return a;
+}
+
+function ensureAudio() {
+  if (!audio) { audio = makeAudio(); spare = makeAudio(); spare.preload = 'auto'; }
+  applyVolume();
+}
+
+function applyVolume() {
+  for (const a of [audio, spare]) {
+    if (!a) continue;
+    a.volume = player.volume;
+    a.muted = player.muted;
   }
-  if (!current) return t('plugin.radio.status.pickStation', null, 'Pick a station');
-  const tag = (current.tags || '').split(',').map((t) => t.trim()).filter(Boolean)[0];
-  const rate = current.bitrate ? t('plugin.radio.status.kbps', { n: current.bitrate }, `${current.bitrate} kbps`) : '';
-  return [tag, current.country, rate].filter(Boolean).join(' · ') || t('plugin.radio.status.streaming', null, 'Streaming');
 }
 
-function heroArt() {
-  if (artworkUrl) return artworkUrl;
-  if (current?.favicon) return current.favicon;
+function currentTrack() {
+  return player.kind === 'track' ? player.queue[player.index] || null : null;
+}
+
+function setPlaying(on) {
+  if (player.playing === on) return;
+  player.playing = on;
+  if (on) player.errors = 0;
+  renderPlayer();
+  scheduleReport();
+  if (player.kind === 'station') {
+    if (on) startIcy(); else stopIcy();
+  }
+}
+
+function startAudio(a) {
+  return Promise.resolve(a.play()).catch((e) => {
+    if (e?.name === 'AbortError') return;
+    setPlaying(false);
+    if (player.kind === 'station') {
+      toast(m('toast.streamRefused', null, 'This station did not start. Try another one.'), { type: 'error' });
+    }
+  });
+}
+
+function playIndex(i, { position = 0 } = {}) {
+  const tr = player.queue[i];
+  if (!tr) return;
+  ensureAudio();
+  stopIcy();
+  player.kind = 'track';
+  player.station = null;
+  player.icy = null;
+  player.index = i;
+  player.counted = false;
+  player.resumeAt = position;
+  if (spare.dataset.trackId === tr.id && spare.getAttribute('src')) {
+    const used = audio;
+    audio = spare;
+    spare = used;
+    if (position > 0) { try { audio.currentTime = position; } catch (_) { /* seeks on metadata */ } }
+  } else {
+    audio.setAttribute('src', tr.stream_url || `/api/music/stream/${encodeURIComponent(tr.id)}`);
+    audio.dataset.trackId = tr.id;
+  }
+  clearSpare();
+  void startAudio(audio);
+  saveQueueSoon();
+  renderPlayer();
+  renderQueue();
+  markCurrent();
+  scheduleReport();
+}
+
+function clearSpare() {
+  if (!spare) return;
+  spare.pause();
+  spare.removeAttribute('src');
+  spare.dataset.trackId = '';
+  try { spare.load(); } catch (_) { /* nothing loaded */ }
+}
+
+function nextIndex(manual) {
+  if (!player.queue.length) return -1;
+  if (player.repeat === 'one' && !manual) return player.index;
+  const i = player.index + 1;
+  if (i < player.queue.length) return i;
+  return player.repeat === 'all' || (manual && player.repeat === 'one') ? 0 : -1;
+}
+
+function next(manual = true) {
+  if (player.kind !== 'track') return;
+  const i = nextIndex(manual);
+  if (i < 0) {
+    audio?.pause();
+    if (audio) audio.currentTime = 0;
+    setPlaying(false);
+    return;
+  }
+  if (i === player.index) {
+    audio.currentTime = 0;
+    player.counted = false;
+    void startAudio(audio);
+    return;
+  }
+  playIndex(i);
+}
+
+function previous() {
+  if (player.kind !== 'track') return;
+  if (audio && audio.currentTime > 4) { audio.currentTime = 0; return; }
+  let i = player.index - 1;
+  if (i < 0) i = player.repeat === 'all' ? player.queue.length - 1 : 0;
+  playIndex(i);
+}
+
+function onEnded() {
+  if (player.kind === 'track') next(false);
+}
+
+function onAudioError() {
+  if (player.kind === 'station') {
+    setPlaying(false);
+    toast(m('toast.streamRefused', null, 'This station did not start. Try another one.'), { type: 'error' });
+    return;
+  }
+  player.errors += 1;
+  toast(m('toast.trackFailed', null, 'This track could not be played'), { type: 'error' });
+  if (player.errors < 3 && player.queue.length > 1) next(true);
+  else setPlaying(false);
+}
+
+function onTimeUpdate() {
+  renderProgress();
+  const tr = currentTrack();
+  if (!tr || !audio) return;
+  const pos = audio.currentTime || 0;
+  const dur = audio.duration || tr.duration_ms / 1000 || 0;
+  if (!player.counted && (pos >= COUNT_AFTER_S || (dur > 0 && pos >= dur / 2))) {
+    player.counted = true;
+    tr.play_count = (tr.play_count || 0) + 1;
+    void send('/api/music/played', { track_id: tr.id }).catch(() => {});
+  }
+  if (dur > 0 && dur - pos < PRELOAD_S) preloadNext();
+  if (Math.floor(pos) % 5 === 0) saveQueueSoon();
+}
+
+function preloadNext() {
+  const i = nextIndex(false);
+  if (i < 0 || i === player.index || !spare) return;
+  const tr = player.queue[i];
+  if (!tr || spare.dataset.trackId === tr.id) return;
+  spare.setAttribute('src', tr.stream_url || `/api/music/stream/${encodeURIComponent(tr.id)}`);
+  spare.dataset.trackId = tr.id;
+  try { spare.load(); } catch (_) { /* the browser loads on play */ }
+}
+
+function togglePlay() {
+  ensureAudio();
+  if (player.kind === 'station' && player.station) {
+    if (player.playing) audio.pause();
+    else if (audio.getAttribute('src')) void startAudio(audio);
+    else playStation(player.station, { announce: false });
+    return;
+  }
+  if (player.kind === 'track' && currentTrack()) {
+    if (player.playing) audio.pause();
+    else if (audio.getAttribute('src') && audio.dataset.trackId === currentTrack().id) void startAudio(audio);
+    else playIndex(player.index, { position: player.resumeAt });
+    return;
+  }
+  if (player.queue.length) playIndex(0);
+}
+
+function pause() { if (player.playing) audio?.pause(); }
+function resume() { if (!player.playing) togglePlay(); }
+
+function stop() {
+  stopIcy();
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.dataset.trackId = '';
+    try { audio.load(); } catch (_) { /* nothing loaded */ }
+  }
+  clearSpare();
+  player.playing = false;
+  if (player.kind === 'station') {
+    player.station = null;
+    player.icy = null;
+    save(STORE.station, null);
+    player.kind = player.queue.length ? 'track' : 'none';
+    if (player.index < 0 && player.queue.length) player.index = 0;
+  }
+  player.resumeAt = 0;
+  renderPlayer();
+  markCurrent();
+  scheduleReport();
+}
+
+/** The window closes: silence, but keep the queue and the station for the
+ *  next time it opens. */
+function halt() {
+  stopIcy();
+  if (player.kind === 'track' && audio) {
+    player.resumeAt = Math.floor(audio.currentTime || 0);
+    saveQueueSoon();
+  }
+  if (audio) {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.dataset.trackId = '';
+    try { audio.load(); } catch (_) { /* nothing loaded */ }
+  }
+  clearSpare();
+  player.playing = false;
+}
+
+function seekTo(seconds) {
+  if (!audio || player.kind !== 'track') return;
+  const dur = audio.duration || (currentTrack()?.duration_ms || 0) / 1000;
+  const target = Math.max(0, dur ? Math.min(dur - 0.25, seconds) : seconds);
+  try { audio.currentTime = target; } catch (_) { player.resumeAt = target; }
+  renderProgress();
+  scheduleReport();
+}
+
+function setVolume(v) {
+  player.volume = Math.min(1, Math.max(0, v));
+  if (player.volume > 0 && player.muted) player.muted = false;
+  save(STORE.volume, player.volume);
+  save(STORE.muted, player.muted);
+  applyVolume();
+  renderVolume();
+  scheduleReport();
+}
+
+function setMuted(on) {
+  player.muted = !!on;
+  save(STORE.muted, player.muted);
+  applyVolume();
+  renderVolume();
+  scheduleReport();
+}
+
+function shuffled(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function setShuffle(on) {
+  on = !!on;
+  if (on === player.shuffle) return;
+  player.shuffle = on;
+  save(STORE.shuffle, on);
+  const cur = player.queue[player.index];
+  if (on) {
+    player.original = player.queue.slice();
+    const rest = player.queue.filter((_, i) => i !== player.index);
+    player.queue = cur ? [cur, ...shuffled(rest)] : shuffled(rest);
+    player.index = cur ? 0 : -1;
+  } else if (player.original) {
+    const present = new Set(player.queue.map((tr) => tr.id));
+    player.queue = player.original.filter((tr) => present.has(tr.id));
+    player.index = cur ? player.queue.findIndex((tr) => tr.id === cur.id) : -1;
+    player.original = null;
+  }
+  clearSpare();
+  saveQueueSoon();
+  renderPlayer();
+  renderQueue();
+  scheduleReport();
+}
+
+function setRepeat(mode) {
+  player.repeat = ['off', 'all', 'one'].includes(mode) ? mode : 'off';
+  save(STORE.repeat, player.repeat);
+  clearSpare();
+  renderPlayer();
+  scheduleReport();
+}
+
+function cycleRepeat() {
+  setRepeat({ off: 'all', all: 'one', one: 'off' }[player.repeat]);
+}
+
+/** Replace the queue and start playing. */
+function playTracks(tracks, { start = 0, shuffle = null } = {}) {
+  if (!tracks?.length) return;
+  const list = tracks.slice();
+  const wantShuffle = shuffle === null ? player.shuffle : !!shuffle;
+  player.shuffle = wantShuffle;
+  save(STORE.shuffle, wantShuffle);
+  if (wantShuffle) {
+    // A chosen start track plays first; the rest follow in random order.
+    const pick = shuffle === true && start === 0 ? Math.floor(Math.random() * list.length) : start;
+    const first = list[Math.min(pick, list.length - 1)];
+    player.original = list;
+    player.queue = [first, ...shuffled(list.filter((tr) => tr !== first))];
+    playIndex(0);
+  } else {
+    player.original = null;
+    player.queue = list;
+    playIndex(Math.min(Math.max(0, start), list.length - 1));
+  }
+}
+
+/** Add tracks after the current one (`next`) or at the end. */
+function enqueue(tracks, position = 'end') {
+  if (!tracks?.length) return;
+  if (player.kind !== 'track' || !player.queue.length) {
+    const wasEmpty = !player.queue.length;
+    player.queue = player.queue.concat(tracks);
+    player.original = player.original ? player.original.concat(tracks) : null;
+    if (wasEmpty && player.kind !== 'station') {
+      player.kind = 'track';
+      playIndex(0);
+      return;
+    }
+  } else if (position === 'next') {
+    player.queue.splice(player.index + 1, 0, ...tracks);
+    if (player.original) player.original.push(...tracks);
+  } else {
+    player.queue.push(...tracks);
+    if (player.original) player.original.push(...tracks);
+  }
+  clearSpare();
+  saveQueueSoon();
+  renderQueue();
+  renderPlayer();
+  scheduleReport();
+  toast(position === 'next'
+    ? m('toast.playNext', null, 'Plays next')
+    : m('toast.queued', { n: tracks.length }, `Added to the queue: ${tracks.length}`));
+}
+
+function removeFromQueue(i) {
+  if (i < 0 || i >= player.queue.length) return;
+  const [gone] = player.queue.splice(i, 1);
+  if (player.original) player.original = player.original.filter((tr) => tr !== gone);
+  if (i < player.index) player.index -= 1;
+  else if (i === player.index) {
+    if (!player.queue.length) { player.index = -1; stop(); player.kind = 'none'; }
+    else if (player.playing) playIndex(Math.min(i, player.queue.length - 1));
+    else player.index = Math.min(i, player.queue.length - 1);
+  }
+  clearSpare();
+  saveQueueSoon();
+  renderQueue();
+  renderPlayer();
+}
+
+function moveInQueue(from, to) {
+  if (from === to || from < 0 || to < 0 || from >= player.queue.length || to >= player.queue.length) return;
+  const cur = player.queue[player.index];
+  const [item] = player.queue.splice(from, 1);
+  player.queue.splice(to, 0, item);
+  player.index = cur ? player.queue.indexOf(cur) : -1;
+  clearSpare();
+  saveQueueSoon();
+  renderQueue();
+}
+
+function clearQueue() {
+  const cur = currentTrack();
+  if (cur && player.playing) {
+    player.queue = [cur];
+    player.original = null;
+    player.index = 0;
+  } else {
+    if (player.kind === 'track') stop();
+    player.queue = [];
+    player.original = null;
+    player.index = -1;
+    if (player.kind === 'track') player.kind = 'none';
+  }
+  clearSpare();
+  saveQueueSoon();
+  renderQueue();
+  renderPlayer();
+}
+
+function saveQueueSoon() {
+  window.clearTimeout(queueSaveTimer);
+  queueSaveTimer = window.setTimeout(() => {
+    save(STORE.queue, {
+      ids: player.queue.slice(0, 1000).map((tr) => tr.id),
+      index: player.index,
+      position: player.kind === 'track' && audio && audio.dataset.trackId && audio.dataset.trackId === currentTrack()?.id
+        ? Math.floor(audio.currentTime || 0) : Math.floor(player.resumeAt || 0),
+    });
+  }, 400);
+}
+
+async function restoreQueue() {
+  const saved = load(STORE.queue, null);
+  if (!saved?.ids?.length || player.queue.length) return;
+  try {
+    const tracks = await fetchTracks(saved.ids);
+    if (!tracks.length || player.queue.length) return;
+    player.queue = tracks;
+    player.index = Math.min(Math.max(0, saved.index || 0), tracks.length - 1);
+    player.resumeAt = Number(saved.position) || 0;
+    if (player.kind === 'none') player.kind = 'track';
+    renderPlayer();
+    renderQueue();
+  } catch (_) { /* the library may be gone: start empty */ }
+}
+
+/* ── Radio playback ─────────────────────────────────────────── */
+
+function playStation(station, { announce = true } = {}) {
+  if (!station?.streamUrl) return;
+  ensureAudio();
+  if (player.kind === 'track' && audio) saveQueueSoon();
+  clearSpare();
+  player.kind = 'station';
+  player.station = station;
+  player.icy = null;
+  player.icyArt = null;
+  player.resumeAt = 0;
+  save(STORE.station, station);
+  audio.setAttribute('src', station.streamUrl);
+  audio.dataset.trackId = '';
+  renderPlayer();
+  markCurrent();
+  scheduleReport();
+  void send('/api/music/radio/played', stationInfo(station)).catch(() => {});
+  void startAudio(audio).then(() => {
+    if (announce && player.playing) {
+      notify({
+        app: m('title', null, 'Music'),
+        title: m('notify.nowPlaying', null, 'Now playing'),
+        body: station.name,
+        icon: 'ui/broadcast',
+        plugin: MUSIC_PLUGIN,
+        urgency: 'low',
+      });
+    }
+  });
+}
+
+function startIcy() {
+  stopIcy();
+  void pollIcy();
+  icyTimer = window.setInterval(() => void pollIcy(), ICY_POLL_MS);
+}
+
+function stopIcy() {
+  if (icyTimer) window.clearInterval(icyTimer);
+  icyTimer = null;
+}
+
+async function pollIcy() {
+  const station = player.station;
+  if (document.hidden || !player.playing || !station?.streamUrl) return;
+  try {
+    const data = await get(`/api/music/radio/nowplaying?url=${encodeURIComponent(station.streamUrl)}`);
+    const raw = data?.title?.trim();
+    if (!raw || raw === player.icy?.raw || player.station !== station) return;
+    player.icy = { raw, title: raw, artist: null };
+    player.icyArt = null;
+    renderPlayer();
+    scheduleReport();
+    const key = raw.toLowerCase();
+    let hit = icyArtCache.get(key);
+    if (!hit) {
+      const art = await get(`/api/music/radio/artwork?title=${encodeURIComponent(raw)}`);
+      hit = { artist: art?.artist || null, title: art?.title || raw, artwork: art?.artwork || null };
+      icyArtCache.set(key, hit);
+    }
+    if (player.icy?.raw !== raw) return;
+    player.icy = { raw, title: hit.title, artist: hit.artist };
+    player.icyArt = hit.artwork;
+    renderPlayer();
+    scheduleReport();
+  } catch (_) { /* the next poll tries again */ }
+}
+
+/* ── Favourites ─────────────────────────────────────────────── */
+
+async function setTrackFavorite(tracks, on) {
+  const ids = tracks.map((tr) => tr.id);
+  try {
+    await send('/api/music/favorites', { track_ids: ids, on });
+    for (const tr of [...tracks, ...player.queue]) if (ids.includes(tr.id)) tr.favorite = on;
+    renderPlayer();
+    if (ui.section === 'library' && ui.libView === 'favorites' && !ui.detail) void renderContent();
+    else markFavorites(ids, on);
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function setStationFavorite(station, on) {
+  try {
+    await send('/api/music/radio/favorite', { station: stationInfo(station), on });
+    station.favorite = on;
+    if (player.station?.stationuuid === station.stationuuid) player.station.favorite = on;
+    save(STORE.station, player.station);
+    renderPlayer();
+    if (ui.section === 'radio' && ui.radioView === 'favorites') void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+/* ── Now-playing report (assistant, desktop, OS) ────────────── */
+
+function nowPlayingState() {
+  const tr = currentTrack();
+  const st = player.kind === 'station' ? player.station : null;
+  return {
+    kind: tr ? 'track' : st ? 'station' : 'none',
+    playing: player.playing,
+    track_id: tr?.id || null,
+    title: tr ? tr.title : st ? (player.icy?.title || null) : null,
+    artist: tr ? tr.artist : st ? (player.icy?.artist || null) : null,
+    album: tr ? tr.album : null,
+    station: st?.name || null,
+    stationuuid: st?.stationuuid || null,
+    cover_url: tr ? tr.cover_url || null : (player.icyArt || st?.favicon || null),
+    position_s: tr && audio ? Math.floor(audio.currentTime || player.resumeAt || 0) : null,
+    duration_s: tr ? Math.round((audio?.duration || tr.duration_ms / 1000) || 0) : null,
+    volume: Math.round(player.volume * 100),
+    muted: player.muted,
+    shuffle: player.shuffle,
+    repeat: player.repeat,
+    queue_length: player.queue.length,
+    queue_index: player.index,
+  };
+}
+
+function scheduleReport() {
+  if (reportPending) return;
+  reportPending = window.setTimeout(() => {
+    reportPending = 0;
+    const state = nowPlayingState();
+    window.dispatchEvent(new CustomEvent('music:nowplaying', { detail: state }));
+    void send('/api/music/state', state).catch(() => {});
+    updateMediaSession(state);
+  }, 600);
+}
+
+function updateMediaSession(state) {
+  const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
+  if (!ms) return;
+  try {
+    if (state.kind === 'none') {
+      ms.metadata = null;
+      ms.playbackState = 'none';
+      return;
+    }
+    const art = state.cover_url ? [{ src: state.cover_url, sizes: '512x512' }] : [];
+    if (typeof MediaMetadata !== 'undefined') {
+      ms.metadata = new MediaMetadata({
+        title: state.title || state.station || m('title', null, 'Music'),
+        artist: state.artist || (state.kind === 'station' ? state.station || '' : ''),
+        album: state.album || '',
+        artwork: art,
+      });
+    }
+    ms.playbackState = state.playing ? 'playing' : 'paused';
+    if (state.kind === 'track' && state.duration_s && ms.setPositionState) {
+      ms.setPositionState({
+        duration: state.duration_s,
+        position: Math.min(state.position_s || 0, state.duration_s),
+        playbackRate: 1,
+      });
+    }
+  } catch (_) { /* partial mediaSession support */ }
+}
+
+function wireMediaSession() {
+  const ms = typeof navigator !== 'undefined' ? navigator.mediaSession : null;
+  if (!ms?.setActionHandler) return;
+  const handlers = {
+    play: () => resume(),
+    pause: () => pause(),
+    stop: () => stop(),
+    previoustrack: () => previous(),
+    nexttrack: () => next(true),
+    seekto: (d) => { if (typeof d?.seekTime === 'number') seekTo(d.seekTime); },
+    seekbackward: (d) => seekTo((audio?.currentTime || 0) - (d?.seekOffset || 10)),
+    seekforward: (d) => seekTo((audio?.currentTime || 0) + (d?.seekOffset || 10)),
+  };
+  for (const [name, fn] of Object.entries(handlers)) {
+    try { ms.setActionHandler(name, fn); } catch (_) { /* action not supported */ }
+  }
+}
+
+/* ── Window state ───────────────────────────────────────────── */
+
+const ui = {
+  section: load(STORE.section, 'library') === 'radio' ? 'radio' : 'library',
+  libView: LIB_VIEWS.some((v) => v.id === load(STORE.libView, '')) ? load(STORE.libView, 'albums') : 'albums',
+  radioView: RADIO_VIEWS.some((v) => v.id === load(STORE.radioView, '')) ? load(STORE.radioView, 'discover') : 'discover',
+  detail: null,            // { kind: 'album'|'artist'|'genre'|'playlist'|'folder'|'settings', ... }
+  trail: [],               // details to go back to
+  query: '',
+  renderToken: 0,
+  summary: null,
+  scan: null,
+  playlists: [],
+};
+
+let tileEl = null;
+let navEl = null;
+let contentEl = null;
+let headTitleEl = null;
+let headSubEl = null;
+let headActionsEl = null;
+let backBtn = null;
+let scrollEl = null;
+let panes = null;
+let sectionSwitch = null;
+let search = null;
+let rescanBtn = null;
+let settingsBtn = null;
+let queueEl = null;
+let queueListEl = null;
+let scanTimer = null;
+let searchTimer = 0;
+let titleFrame = 0;
+
+const P = {};              // player bar parts
+let lastTitle = null;
+let glowSrc = undefined;
+let seeking = false;
+
+/* ── Player bar ─────────────────────────────────────────────── */
+
+function buildPlayer() {
+  const bar = document.createElement('div');
+  bar.className = 'music-player';
+
+  P.art = document.createElement('div');
+  P.art.className = 'music-player-art is-empty';
+  P.art.addEventListener('click', () => {
+    const tr = currentTrack();
+    if (tr?.album) openDetail({ kind: 'album', name: tr.album, artist: tr.album_artist || tr.artist || '' });
+  });
+
+  const text = document.createElement('div');
+  text.className = 'music-player-text';
+  P.title = document.createElement('div');
+  P.title.className = 'music-player-title';
+  P.sub = document.createElement('div');
+  P.sub.className = 'music-player-sub';
+  text.append(P.title, P.sub);
+
+  P.fav = toolButton('ui/star', m('action.favorite', null, 'Favourite'), () => {
+    const tr = currentTrack();
+    if (tr) void setTrackFavorite([tr], !tr.favorite);
+    else if (player.kind === 'station' && player.station) void setStationFavorite(player.station, !player.station.favorite);
+  });
+  P.fav.classList.add('music-fav');
+
+  const now = document.createElement('div');
+  now.className = 'music-player-now';
+  now.append(P.art, text, P.fav);
+
+  P.shuffle = toolButton('ui/shuffle', m('action.shuffle', null, 'Shuffle'), () => setShuffle(!player.shuffle));
+  P.prev = toolButton('ui/skip-previous', m('action.previous', null, 'Previous'), () => previous());
+  P.play = iconButton({ icon: 'ui/play', label: m('action.play', null, 'Play'), variant: 'primary', className: 'music-play', onClick: () => togglePlay() });
+  P.next = toolButton('ui/skip-next', m('action.next', null, 'Next'), () => next(true));
+  P.repeat = toolButton('ui/loop', m('action.repeat', null, 'Repeat'), () => cycleRepeat());
+  P.stop = toolButton('ui/stop', m('action.stop', null, 'Stop'), () => stop());
+  const transport = document.createElement('div');
+  transport.className = 'music-transport';
+  transport.append(P.shuffle, P.prev, P.play, P.next, P.repeat, P.stop);
+
+  P.pos = document.createElement('span');
+  P.pos.className = 'music-time';
+  P.dur = document.createElement('span');
+  P.dur.className = 'music-time';
+  P.seek = slider({ min: 0, max: 1000, step: 1, value: 0 });
+  P.seek.classList.add('music-seek');
+  P.seek.setAttribute('aria-label', m('action.seek', null, 'Position'));
+  P.seek.addEventListener('input', () => {
+    seeking = true;
+    const dur = trackDuration();
+    P.pos.textContent = clock((Number(P.seek.value) / 1000) * dur);
+  });
+  P.seek.addEventListener('change', () => {
+    seeking = false;
+    seekTo((Number(P.seek.value) / 1000) * trackDuration());
+  });
+  P.live = document.createElement('span');
+  P.live.className = 'music-live';
+  P.live.textContent = m('status.live', null, 'Live');
+  const progress = document.createElement('div');
+  progress.className = 'music-progress';
+  progress.append(P.pos, P.seek, P.dur, P.live);
+
+  const centre = document.createElement('div');
+  centre.className = 'music-player-centre';
+  centre.append(transport, progress);
+
+  P.mute = toolButton('hud/volume-2', m('action.mute', null, 'Mute'), () => setMuted(!player.muted));
+  P.volume = slider({ min: 0, max: 100, step: 1, value: Math.round(player.volume * 100), onInput: (v) => setVolume(v / 100) });
+  P.volume.classList.add('music-volume');
+  P.volume.setAttribute('aria-label', m('action.volume', null, 'Volume'));
+  P.queue = toolButton('ui/list-ordered', m('action.queue', null, 'Queue'), () => toggleQueue());
+  const side = document.createElement('div');
+  side.className = 'music-player-side';
+  side.append(P.mute, P.volume, P.queue);
+
+  bar.append(now, centre, side);
+  return bar;
+}
+
+function trackDuration() {
+  const tr = currentTrack();
+  const d = audio?.duration;
+  return Number.isFinite(d) && d > 0 ? d : (tr?.duration_ms || 0) / 1000;
+}
+
+function renderProgress() {
+  if (!P.seek) return;
+  const isTrack = player.kind === 'track' && !!currentTrack();
+  const dur = trackDuration();
+  const pos = audio && audio.dataset.trackId === currentTrack()?.id ? (audio.currentTime || 0) : player.resumeAt;
+  if (!seeking) {
+    P.seek.value = String(dur > 0 ? Math.round((pos / dur) * 1000) : 0);
+    P.pos.textContent = isTrack ? clock(pos) : '';
+  }
+  P.dur.textContent = isTrack ? clock(dur) : '';
+  P.seek.disabled = !isTrack;
+}
+
+function renderVolume() {
+  if (!P.mute) return;
+  const v = player.muted ? 0 : player.volume;
+  const name = player.muted ? 'hud/volume-muted' : v === 0 ? 'hud/volume-0' : v < 0.34 ? 'hud/volume-1' : v < 0.67 ? 'hud/volume-2' : 'hud/volume-3';
+  setButtonIcon(P.mute, name);
+  const label = player.muted ? m('action.unmute', null, 'Unmute') : m('action.mute', null, 'Mute');
+  P.mute.title = label;
+  P.mute.setAttribute('aria-label', label);
+  P.volume.value = String(Math.round(player.volume * 100));
+}
+
+function setButtonIcon(btn, name) {
+  const current = btn.querySelector('.ui-icon');
+  if (current?.dataset?.iconName === name) return;
+  btn.querySelectorAll('.ui-icon').forEach((el) => el.remove());
+  btn.insertBefore?.(icon(name, { size: 16 }), btn.firstChild) ?? btn.appendChild(icon(name, { size: 16 }));
+}
+
+function playerTitle() {
+  const tr = currentTrack();
+  if (tr) return tr.title;
+  if (player.kind === 'station' && player.station) return player.icy?.title || player.station.name;
+  return m('status.idle', null, 'Nothing playing');
+}
+
+function playerSub() {
+  const tr = currentTrack();
+  if (tr) return trackSub(tr);
+  const st = player.kind === 'station' ? player.station : null;
+  if (!st) return '';
+  if (player.icy?.artist) return [player.icy.artist, st.name].filter(Boolean).join(' · ');
+  if (player.icy?.title) return st.name;
+  const tag = (st.tags || '').split(',').map((x) => x.trim()).filter(Boolean)[0];
+  const rate = st.bitrate ? m('status.kbps', { n: st.bitrate }, `${st.bitrate} kbps`) : '';
+  return [tag, st.country, rate].filter(Boolean).join(' · ');
+}
+
+function playerArt() {
+  const tr = currentTrack();
+  if (tr) return tr.cover_url || null;
+  if (player.kind === 'station' && player.station) return player.icyArt || player.station.favicon || null;
   return null;
 }
 
-function renderHero() {
-  if (!tileEl || !trackTitleEl) return;
-  const hasStation = !!current;
-  tileEl.classList.toggle('radio-tile--active', hasStation);
-  tileEl.classList.toggle('radio-tile--live', hasStation && playing);
+function renderPlayer() {
+  if (!tileEl || !P.title) return;
+  const tr = currentTrack();
+  const isStation = player.kind === 'station' && !!player.station;
+  const active = !!tr || isStation;
+  tileEl.classList.toggle('music-tile--active', active);
+  tileEl.classList.toggle('music-tile--live', isStation && player.playing);
+  tileEl.classList.toggle('music-tile--station', isStation);
 
-  const titleText = heroTitle();
-  // A new ICY track (or station) decodes in; re-renders of the same title
-  // (play/pause, artwork arriving) leave it alone.
-  if (titleText !== lastTitle) {
-    if (lastTitle !== null && (nowPlaying?.title || current)) decodeText(trackTitleEl, titleText);
-    else trackTitleEl.textContent = titleText;
-    lastTitle = titleText;
+  const title = playerTitle();
+  if (title !== lastTitle) {
+    if (lastTitle !== null && active) decodeText(P.title, title);
+    else P.title.textContent = title;
+    lastTitle = title;
   }
-  trackTitleEl.title = titleText;
-  // Long titles scroll on a marquee loop instead of truncating. Measured on
-  // the next frame — by then the window may have been unmounted.
+  P.title.title = title;
   cancelAnimationFrame(titleFrame);
-  const titleNode = trackTitleEl;
+  const node = P.title;
   titleFrame = requestAnimationFrame(() => {
     titleFrame = 0;
-    if (!titleNode.isConnected) return;
-    titleNode.textContent = titleText;
-    const over = titleNode.scrollWidth - titleNode.clientWidth;
-    titleNode.classList.toggle('radio-hero-title--scroll', over > 8);
-    if (over > 8) titleNode.style.setProperty('--scroll-dist', `${-(over + 28)}px`);
+    if (!node.isConnected) return;
+    node.textContent = title;
+    const over = node.scrollWidth - node.clientWidth;
+    node.classList.toggle('is-scrolling', over > 8);
+    if (over > 8) node.style.setProperty('--scroll-dist', `${-(over + 28)}px`);
   });
-  trackSubEl.textContent = heroSubtitle();
+  P.sub.textContent = playerSub();
 
-  const art = heroArt();
-  artEl.classList.toggle('radio-hero-art--empty', !art);
-  artEl.innerHTML = '';
+  const art = playerArt();
+  P.art.textContent = '';
+  P.art.classList.toggle('is-empty', !art);
   if (art) {
     const img = document.createElement('img');
     img.src = art;
     img.alt = '';
-    img.loading = 'lazy';
-    img.onerror = () => {
-      artEl.classList.add('radio-hero-art--empty');
-      artEl.innerHTML = '';
-    };
-    artEl.appendChild(img);
+    img.onerror = () => { P.art.classList.add('is-empty'); img.remove(); };
+    P.art.appendChild(img);
   } else {
-    artEl.innerHTML = '';
+    P.art.appendChild(icon(isStation ? 'ui/broadcast' : 'ui/music', { size: 18 }));
   }
-
-  // Ambient glow mirrors the artwork (Tier 1), lightly blurred; with no
-  // artwork it falls back to the window's Tier 0 colour glow. Only reload when
-  // the artwork actually changes — renderHero runs on every play/pause.
   if (art !== glowSrc) {
     glowSrc = art;
     void setTileGlowFromUrl(tileEl, art, { size: 320, blur: 7 });
   }
 
-  toggleBtn.disabled = !hasStation;
-  toggleBtn.textContent = '';
-  toggleBtn.appendChild(icon(playing ? 'ui/pause' : 'ui/play', { size: 16 }));
-  toggleBtn.title = playing
-    ? t('plugin.radio.menu.pause', null, 'Pause')
-    : t('plugin.radio.menu.play', null, 'Play');
-  toggleBtn.setAttribute('aria-label', toggleBtn.title);
+  setButtonIcon(P.play, player.playing ? 'ui/pause' : 'ui/play');
+  const playLabel = player.playing ? m('action.pause', null, 'Pause') : m('action.play', null, 'Play');
+  P.play.title = playLabel;
+  P.play.setAttribute('aria-label', playLabel);
+  P.play.disabled = !active && !player.queue.length;
 
-  stopBtn.disabled = !hasStation;
-  stopBtn.title = t('plugin.radio.menu.stop', null, 'Stop');
-  stopBtn.setAttribute('aria-label', stopBtn.title);
+  const fav = tr ? !!tr.favorite : isStation ? !!player.station.favorite : false;
+  P.fav.disabled = !active;
+  P.fav.classList.toggle('is-on', fav);
+  P.fav.setAttribute('aria-pressed', String(fav));
+  const favLabel = fav ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite');
+  P.fav.title = favLabel;
+  P.fav.setAttribute('aria-label', favLabel);
 
-  renderGridCurrent();
+  P.prev.disabled = !tr;
+  P.next.disabled = !tr;
+  P.shuffle.disabled = isStation;
+  P.repeat.disabled = isStation;
+  P.stop.disabled = !active;
+  P.shuffle.classList.toggle('is-on', player.shuffle);
+  P.shuffle.setAttribute('aria-pressed', String(player.shuffle));
+  P.repeat.classList.toggle('is-on', player.repeat !== 'off');
+  setButtonIcon(P.repeat, player.repeat === 'one' ? 'ui/repeat-one' : 'ui/loop');
+  const repeatLabel = {
+    off: m('action.repeat', null, 'Repeat'),
+    all: m('action.repeatAll', null, 'Repeat all'),
+    one: m('action.repeatOne', null, 'Repeat this track'),
+  }[player.repeat];
+  P.repeat.title = repeatLabel;
+  P.repeat.setAttribute('aria-label', repeatLabel);
+  P.queue.classList.toggle('is-on', !!queueEl && !queueEl.hidden);
+  renderProgress();
+  renderVolume();
 }
 
-/* ── Station grid ───────────────────────────────────────────── */
+/* ── Queue panel ────────────────────────────────────────────── */
 
-function renderGridCurrent() {
-  if (!gridEl) return;
-  gridEl.querySelectorAll('.radio-cell').forEach((cell) => {
-    const on = current?.stationuuid && cell.dataset.stationuuid === current.stationuuid;
-    cell.classList.toggle('radio-cell--current', !!on && playing);
+function buildQueue() {
+  queueEl = document.createElement('aside');
+  queueEl.className = 'music-queue';
+  queueEl.hidden = true;
+  const head = document.createElement('div');
+  head.className = 'music-queue-head';
+  const title = document.createElement('div');
+  title.className = 'music-queue-title';
+  title.textContent = m('queue.title', null, 'Queue');
+  head.append(
+    title,
+    toolButton('ui/trash', m('queue.clear', null, 'Clear the queue'), () => clearQueue()),
+    toolButton('ui/close', m('action.close', null, 'Close'), () => toggleQueue(false)),
+  );
+  queueListEl = document.createElement('div');
+  queueListEl.className = 'music-queue-list';
+  queueEl.append(head, queueListEl);
+  return queueEl;
+}
+
+function toggleQueue(on) {
+  if (!queueEl) return;
+  queueEl.hidden = on === undefined ? !queueEl.hidden : !on;
+  if (!queueEl.hidden) renderQueue();
+  renderPlayer();
+}
+
+let dragFrom = -1;
+
+function renderQueue() {
+  if (!queueListEl || queueEl.hidden) return;
+  queueListEl.textContent = '';
+  if (!player.queue.length) {
+    queueListEl.appendChild(emptyState({ icon: 'ui/list-ordered', title: m('queue.empty', null, 'The queue is empty') }));
+    return;
+  }
+  player.queue.forEach((tr, i) => {
+    const row = document.createElement('div');
+    row.className = 'music-queue-row';
+    row.classList.toggle('is-current', i === player.index && player.kind === 'track');
+    row.draggable = true;
+    row.dataset.index = String(i);
+    const grip = icon('ui/grip', { size: 14 });
+    grip.classList.add('music-grip');
+    const main = document.createElement('div');
+    main.className = 'music-row-main';
+    const name = document.createElement('div');
+    name.className = 'music-row-title';
+    name.textContent = tr.title;
+    const sub = document.createElement('div');
+    sub.className = 'music-row-sub';
+    sub.textContent = tr.artist || unknownArtist();
+    main.append(name, sub);
+    const remove = toolButton('ui/close', m('queue.remove', null, 'Remove from the queue'), (e) => {
+      e?.stopPropagation?.();
+      removeFromQueue(i);
+    });
+    row.append(grip, main, remove);
+    row.addEventListener('click', () => playIndex(i));
+    row.addEventListener('dragstart', (e) => { dragFrom = i; e.dataTransfer?.setData?.('text/plain', String(i)); });
+    row.addEventListener('dragover', (e) => { e.preventDefault(); row.classList.add('is-drop'); });
+    row.addEventListener('dragleave', () => row.classList.remove('is-drop'));
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('is-drop');
+      if (dragFrom >= 0) moveInQueue(dragFrom, i);
+      dragFrom = -1;
+    });
+    row.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      openContextMenu([
+        { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playIndex(i) },
+        { type: 'item', label: m('queue.moveUp', null, 'Move up'), icon: 'ui/arrow-up', disabled: i === 0, onClick: () => moveInQueue(i, i - 1) },
+        { type: 'item', label: m('queue.moveDown', null, 'Move down'), icon: 'ui/chevron-down', disabled: i === player.queue.length - 1, onClick: () => moveInQueue(i, i + 1) },
+        { type: 'separator' },
+        { type: 'item', label: m('queue.remove', null, 'Remove from the queue'), icon: 'ui/close', onClick: () => removeFromQueue(i) },
+      ], e.clientX, e.clientY);
+    });
+    queueListEl.appendChild(row);
   });
 }
 
-function stationCell(s, idx) {
-  const cell = mediaCard({ title: s.name, src: s.favicon, position: idx + 1,
-    className: 'radio-cell', prefix: 'radio-cell', onClick: () => playStation(s) });
-  cell.dataset.stationuuid = s.stationuuid || '';
-  cell.classList.toggle('radio-cell--current', current?.stationuuid === s.stationuuid && playing);
+/* ── Content: shared pieces ─────────────────────────────────── */
+
+function setHead(title, sub = '', actions = []) {
+  headTitleEl.textContent = title;
+  headSubEl.textContent = sub;
+  headSubEl.hidden = !sub;
+  headActionsEl.textContent = '';
+  headActionsEl.append(...actions.filter(Boolean));
+  backBtn.hidden = !ui.detail;
+}
+
+function statusBox(node) {
+  const wrap = document.createElement('div');
+  wrap.className = 'music-status';
+  wrap.appendChild(node);
+  return wrap;
+}
+
+function failBox(e) {
+  return statusBox(emptyState({
+    icon: 'ui/warning',
+    title: m('error.load', null, 'Could not load this'),
+    body: e?.message || m('error.tryAgain', null, 'Try again in a moment'),
+  }));
+}
+
+function grid(items, cell) {
+  const el = document.createElement('div');
+  el.className = 'music-grid';
+  const cells = items.map(cell);
+  el.append(...cells);
+  void listReveal(cells);
+  return el;
+}
+
+function coverCell({ title, subtitle, src, position, onClick, onMenu, current = false }) {
+  const cell = mediaCard({ title, subtitle, src, position, className: 'music-cell', prefix: 'music-cell', onClick });
+  cell.classList.toggle('is-current', current);
+  if (onMenu) cell.addEventListener('contextmenu', (e) => { e.preventDefault(); onMenu(e); });
   return cell;
 }
 
-function renderGrid(stations, term) {
-  if (!gridEl) return;
-  gridEl.innerHTML = '';
-  if (!stations?.length) {
-    const wrap = document.createElement('div');
-    wrap.className = 'radio-grid-status';
-    wrap.appendChild(term
-      ? emptyState({
-        icon: 'ui/search',
-        title: t('plugin.radio.empty.noStations', null, 'No stations found'),
-        body: t('plugin.radio.empty.noMatch', { term }, `Nothing matched “${term}”.`),
-      })
-      : spinner());
-    gridEl.appendChild(wrap);
-    return;
-  }
-  const cells = stations.map((raw, i) => stationCell(toStation(raw), i));
-  gridEl.append(...cells);
-  void listReveal(cells);
+function playButtons(getTracks) {
+  const play = toolButton('ui/play', m('action.playAll', null, 'Play all'), async () => {
+    const tracks = await getTracks();
+    if (tracks.length) playTracks(tracks, { shuffle: false });
+  });
+  const mix = toolButton('ui/shuffle', m('action.shuffleAll', null, 'Shuffle all'), async () => {
+    const tracks = await getTracks();
+    if (tracks.length) playTracks(tracks, { shuffle: true });
+  });
+  return [play, mix];
 }
 
-async function runSearch(text) {
-  renderGrid(null, null);
+/** A track list. `opts.playlist` adds reordering and removal. */
+function trackList(tracks, opts = {}) {
+  const el = document.createElement('div');
+  el.className = 'music-tracks';
+  el.setAttribute('role', 'list');
+  tracks.forEach((tr, i) => {
+    const row = document.createElement('div');
+    row.className = 'music-track';
+    row.setAttribute('role', 'listitem');
+    row.tabIndex = 0;
+    row.dataset.trackId = tr.id;
+    row.classList.toggle('is-current', currentTrack()?.id === tr.id);
+    const num = document.createElement('span');
+    num.className = 'music-track-num';
+    num.textContent = opts.albumOrder && tr.track_no ? String(tr.track_no) : String(i + 1);
+    const main = document.createElement('div');
+    main.className = 'music-row-main';
+    const name = document.createElement('div');
+    name.className = 'music-row-title';
+    name.textContent = tr.title;
+    const sub = document.createElement('div');
+    sub.className = 'music-row-sub';
+    sub.textContent = opts.albumOrder ? (tr.artist || unknownArtist()) : trackSub(tr);
+    main.append(name, sub);
+    const dur = document.createElement('span');
+    dur.className = 'music-track-dur';
+    dur.textContent = tr.duration_ms ? clock(tr.duration_ms / 1000) : '';
+    const fav = toolButton('ui/star', tr.favorite ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite'), (e) => {
+      e?.stopPropagation?.();
+      void setTrackFavorite([tr], !tr.favorite);
+    });
+    fav.classList.add('music-fav');
+    fav.classList.toggle('is-on', !!tr.favorite);
+    const more = toolButton('ui/more', m('action.more', null, 'More'), (e) => {
+      e?.stopPropagation?.();
+      const r = more.getBoundingClientRect();
+      trackMenu(tr, tracks, i, opts, r.left, r.bottom);
+    });
+    row.append(num, main, dur, fav, more);
+    const play = () => playTracks(tracks, { start: i, shuffle: false });
+    row.addEventListener('click', play);
+    row.addEventListener('keydown', (e) => {
+      if (e.target !== row) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+    });
+    row.addEventListener('contextmenu', (e) => { e.preventDefault(); trackMenu(tr, tracks, i, opts, e.clientX, e.clientY); });
+    el.appendChild(row);
+  });
+  return el;
+}
+
+function markCurrent() {
+  if (!contentEl) return;
+  const id = currentTrack()?.id;
+  contentEl.querySelectorAll('.music-track').forEach((row) => row.classList.toggle('is-current', !!id && row.dataset.trackId === id));
+  const uuid = player.kind === 'station' ? player.station?.stationuuid : null;
+  contentEl.querySelectorAll('.music-cell').forEach((cell) => {
+    if (cell.dataset.stationuuid === undefined) return;
+    cell.classList.toggle('is-current', !!uuid && cell.dataset.stationuuid === uuid);
+  });
+}
+
+function markFavorites(ids, on) {
+  if (!contentEl) return;
+  contentEl.querySelectorAll('.music-track').forEach((row) => {
+    if (!ids.includes(row.dataset.trackId)) return;
+    row.querySelector('.music-fav')?.classList.toggle('is-on', on);
+  });
+}
+
+async function playlistMenuItems(tracks) {
+  let lists = ui.playlists;
+  try { lists = (await get('/api/music/playlists'))?.playlists || []; ui.playlists = lists; } catch (_) { /* keep the last list */ }
+  const items = lists.map((p) => ({
+    type: 'item', label: p.name, icon: 'ui/list-ordered',
+    onClick: () => void addToPlaylist(p, tracks),
+  }));
+  if (items.length) items.push({ type: 'separator' });
+  items.push({ type: 'item', label: m('playlist.new', null, 'New playlist'), icon: 'ui/plus', onClick: () => void createPlaylist(tracks) });
+  return items;
+}
+
+async function addToPlaylist(p, tracks) {
   try {
-    renderGrid(await searchStations(text), text);
+    await send(`/api/music/playlists/${encodeURIComponent(p.id)}/tracks`, { track_ids: tracks.map((tr) => tr.id) });
+    toast(m('toast.addedTo', { name: p.name }, `Added to ${p.name}`));
+    if (ui.detail?.kind === 'playlist' && ui.detail.id === p.id) void renderContent();
   } catch (e) {
-    if (!gridEl) return;
-    gridEl.innerHTML = '';
-    const wrap = document.createElement('div');
-    wrap.className = 'radio-grid-status';
-    wrap.appendChild(emptyState({
-      icon: 'ui/warning',
-      title: t('plugin.radio.error.unreachable', null, 'Radio Browser unreachable'),
-      body: e.message || t('plugin.radio.error.tryAgain', null, 'Try again in a moment'),
-    }));
-    gridEl.appendChild(wrap);
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
   }
 }
 
-/* ── Artifact cards (AI actions) ────────────────────────────── */
+async function createPlaylist(tracks = []) {
+  const name = (await promptDialog(m('playlist.namePrompt', null, 'Playlist name'), ''))?.trim();
+  if (!name) return null;
+  try {
+    const res = await send('/api/music/playlists', { name, track_ids: tracks.map((tr) => tr.id) });
+    toast(m('toast.playlistCreated', { name }, `Playlist ${name} created`));
+    if (ui.section === 'library' && ui.libView === 'playlists') void renderContent();
+    return res?.id || null;
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+    return null;
+  }
+}
 
-function streamFromArtifact(artifact) {
-  const action = artifact?.actions?.find((a) => a.tool === 'radio_play');
-  const p = action?.params;
-  if (!p?.stream_url) return null;
-  return toStation({
+async function trackMenu(tr, tracks, i, opts, x, y) {
+  const entries = [
+    { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playTracks(tracks, { start: i, shuffle: false }) },
+    { type: 'item', label: m('action.playNext', null, 'Play next'), icon: 'ui/forward', onClick: () => enqueue([tr], 'next') },
+    { type: 'item', label: m('action.addToQueue', null, 'Add to queue'), icon: 'ui/list-ordered', onClick: () => enqueue([tr], 'end') },
+    { type: 'submenu', label: m('action.addToPlaylist', null, 'Add to playlist'), icon: 'ui/plus', items: await playlistMenuItems([tr]) },
+    {
+      type: 'item',
+      label: tr.favorite ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite'),
+      icon: 'ui/star',
+      onClick: () => void setTrackFavorite([tr], !tr.favorite),
+    },
+    { type: 'separator' },
+  ];
+  if (tr.album) entries.push({ type: 'item', label: m('action.goToAlbum', null, 'Go to album'), icon: 'ui/grid', onClick: () => openDetail({ kind: 'album', name: tr.album, artist: tr.album_artist || tr.artist || '' }) });
+  if (tr.artist) entries.push({ type: 'item', label: m('action.goToArtist', null, 'Go to artist'), icon: 'ui/user', onClick: () => openDetail({ kind: 'artist', name: tr.album_artist || tr.artist }) });
+  entries.push({ type: 'item', label: m('action.lookup', null, 'Look up online'), icon: 'ui/search', onClick: () => void lookup({ track_ids: [tr.id] }) });
+  if (tr.found) {
+    entries.push({ type: 'item', label: m('action.saveTags', null, 'Save found tags to the file'), icon: 'ui/check', onClick: () => void saveFoundTags(tr) });
+  }
+  if (opts.playlist) {
+    entries.push(
+      { type: 'separator' },
+      { type: 'item', label: m('queue.moveUp', null, 'Move up'), icon: 'ui/arrow-up', disabled: i === 0, onClick: () => void movePlaylistItem(opts.playlist, tracks, i, i - 1) },
+      { type: 'item', label: m('queue.moveDown', null, 'Move down'), icon: 'ui/chevron-down', disabled: i === tracks.length - 1, onClick: () => void movePlaylistItem(opts.playlist, tracks, i, i + 1) },
+      { type: 'item', label: m('playlist.removeTrack', null, 'Remove from playlist'), icon: 'ui/close', onClick: () => void removePlaylistItem(opts.playlist, i) },
+    );
+  }
+  openContextMenu(entries, x, y);
+}
+
+async function lookup(body) {
+  toast(m('toast.lookingUp', null, 'Looking it up on MusicBrainz'));
+  try {
+    const res = await send('/api/music/lookup', body);
+    const rep = res?.report || {};
+    if (rep.busy) toast(m('toast.lookupBusy', null, 'A lookup is already running'));
+    else if (rep.found) toast(m('toast.found', { n: rep.found }, `Details found: ${rep.found}`));
+    else toast(m('toast.notFound', null, 'Nothing found'));
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function saveFoundTags(tr) {
+  const ok = await confirmDialog(m('tags.confirm', { title: tr.title }, `Write the found tags into the file of ${tr.title}?`));
+  if (!ok) return;
+  try {
+    await send('/api/music/tags', { track_id: tr.id, apply_found: true });
+    toast(m('toast.tagsSaved', null, 'Tags saved'));
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function movePlaylistItem(p, tracks, from, to) {
+  const ids = tracks.map((tr) => tr.id);
+  const [id] = ids.splice(from, 1);
+  ids.splice(to, 0, id);
+  try {
+    await send(`/api/music/playlists/${encodeURIComponent(p.id)}`, { track_ids: ids }, 'PUT');
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function removePlaylistItem(p, position) {
+  try {
+    await send(`/api/music/playlists/${encodeURIComponent(p.id)}/remove`, { positions: [position] });
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+/* ── Navigation ─────────────────────────────────────────────── */
+
+function views() {
+  return ui.section === 'radio' ? RADIO_VIEWS : LIB_VIEWS;
+}
+
+function currentView() {
+  return ui.section === 'radio' ? ui.radioView : ui.libView;
+}
+
+function viewLabel(v) {
+  return m(`view.${v.key}`, null, v.fb);
+}
+
+function renderNav() {
+  if (!navEl) return;
+  navEl.textContent = '';
+  const active = currentView();
+  for (const v of views()) {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'music-nav-item';
+    item.classList.toggle('is-active', v.id === active && !ui.detail && !ui.query);
+    item.setAttribute('aria-current', String(v.id === active));
+    item.append(icon(v.icon, { size: 16 }));
+    const label = document.createElement('span');
+    label.textContent = viewLabel(v);
+    item.appendChild(label);
+    item.addEventListener('click', () => selectView(v.id));
+    navEl.appendChild(item);
+  }
+}
+
+function selectView(id) {
+  if (ui.section === 'radio') { ui.radioView = id; save(STORE.radioView, id); }
+  else { ui.libView = id; save(STORE.libView, id); }
+  ui.detail = null;
+  ui.trail = [];
+  if (ui.query && search) {
+    ui.query = '';
+    search.input.value = '';
+  }
+  renderNav();
+  void renderContent();
+  panes?.show('content');
+}
+
+function setSection(section) {
+  ui.section = section === 'radio' ? 'radio' : 'library';
+  save(STORE.section, ui.section);
+  ui.detail = null;
+  ui.trail = [];
+  ui.query = '';
+  if (search) {
+    search.input.value = '';
+    search.input.placeholder = ui.section === 'radio'
+      ? m('search.radio', null, 'Stations or genres')
+      : m('search.library', null, 'Songs, albums, artists');
+  }
+  sectionSwitch?.setValue(ui.section, { silent: true });
+  if (rescanBtn) rescanBtn.hidden = ui.section !== 'library';
+  if (settingsBtn) settingsBtn.hidden = ui.section !== 'library';
+  tileEl?.classList.toggle('music-tile--radio', ui.section === 'radio');
+  renderNav();
+  void renderContent();
+}
+
+function openDetail(detail) {
+  if (ui.section !== 'library') {
+    ui.section = 'library';
+    save(STORE.section, 'library');
+    sectionSwitch?.setValue('library', { silent: true });
+    tileEl?.classList.remove('music-tile--radio');
+    if (rescanBtn) rescanBtn.hidden = false;
+    if (settingsBtn) settingsBtn.hidden = false;
+  }
+  if (ui.detail) ui.trail.push(ui.detail);
+  ui.detail = detail;
+  renderNav();
+  void renderContent();
+  panes?.show('content');
+}
+
+function goBack() {
+  ui.detail = ui.trail.pop() || null;
+  renderNav();
+  void renderContent();
+}
+
+/* ── Content rendering ──────────────────────────────────────── */
+
+async function renderContent() {
+  if (!scrollEl) return;
+  const token = ++ui.renderToken;
+  const stale = () => token !== ui.renderToken || !scrollEl;
+  scrollEl.textContent = '';
+  scrollEl.appendChild(statusBox(spinner()));
+  try {
+    let node;
+    if (ui.section === 'radio') node = await renderRadio(stale);
+    else if (ui.detail) node = await renderDetail(ui.detail, stale);
+    else if (ui.query) node = await renderSearch(stale);
+    else node = await renderLibraryView(stale);
+    if (stale()) return;
+    scrollEl.textContent = '';
+    if (node) scrollEl.appendChild(node);
+    scrollEl.scrollTop = 0;
+  } catch (e) {
+    if (stale()) return;
+    scrollEl.textContent = '';
+    scrollEl.appendChild(failBox(e));
+  }
+}
+
+function libraryMeta() {
+  const s = ui.scan;
+  if (s?.running) {
+    return s.total
+      ? m('scan.progress', { done: s.done, total: s.total }, `Scanning ${s.done} of ${s.total}`)
+      : m('scan.running', null, 'Scanning');
+  }
+  const sum = ui.summary;
+  if (!sum) return '';
+  return [trackCount(sum.tracks || 0), albumCount(sum.albums || 0), sum.duration_ms ? longDuration(sum.duration_ms) : '']
+    .filter(Boolean).join(' · ');
+}
+
+function emptyLibrary() {
+  const wrap = document.createElement('div');
+  wrap.className = 'music-status';
+  const scanning = ui.scan?.running;
+  wrap.appendChild(emptyState({
+    icon: scanning ? 'ui/refresh' : 'ui/music',
+    title: scanning ? m('scan.running', null, 'Scanning') : m('empty.library', null, 'No music yet'),
+    body: scanning ? libraryMeta() : m('empty.libraryHint', null, 'Put music in your Music folder or add a folder, then rescan.'),
+  }));
+  if (!scanning) {
+    const actions = document.createElement('div');
+    actions.className = 'music-status-actions';
+    actions.append(
+      toolButton('ui/refresh', m('action.rescan', null, 'Rescan'), () => void startScan(false)),
+      toolButton('ui/folder', m('settings.title', null, 'Music folders'), () => openDetail({ kind: 'settings' })),
+    );
+    wrap.appendChild(actions);
+  }
+  return wrap;
+}
+
+async function renderLibraryView(stale) {
+  const v = LIB_VIEWS.find((x) => x.id === ui.libView) || LIB_VIEWS[0];
+  setHead(viewLabel(v), libraryMeta());
+  if (ui.summary && !ui.summary.tracks && v.id !== 'playlists') return emptyLibrary();
+  switch (v.id) {
+    case 'albums': {
+      const data = await get('/api/music/albums');
+      if (stale()) return null;
+      const albums = data?.albums || [];
+      if (!albums.length) return emptyLibrary();
+      return grid(albums, (a, i) => coverCell({
+        title: a.name, subtitle: a.artist || unknownArtist(), src: a.cover_url, position: i + 1,
+        onClick: () => openDetail({ kind: 'album', name: a.name, artist: a.artist }),
+        onMenu: (e) => albumMenu(a, e.clientX, e.clientY),
+      }));
+    }
+    case 'artists': {
+      const data = await get('/api/music/artists');
+      if (stale()) return null;
+      const artists = data?.artists || [];
+      if (!artists.length) return emptyLibrary();
+      return grid(artists, (a, i) => coverCell({
+        title: a.name || unknownArtist(), subtitle: albumCount(a.albums || 0), src: a.cover_url, position: i + 1,
+        onClick: () => openDetail({ kind: 'artist', name: a.name }),
+      }));
+    }
+    case 'songs': {
+      const data = await get('/api/music/tracks?sort=title&limit=5000');
+      if (stale()) return null;
+      const tracks = data?.tracks || [];
+      setHead(viewLabel(v), libraryMeta(), playButtons(async () => tracks));
+      return tracks.length ? trackList(tracks) : emptyLibrary();
+    }
+    case 'genres': {
+      const data = await get('/api/music/genres');
+      if (stale()) return null;
+      const genres = data?.genres || [];
+      if (!genres.length) return statusBox(emptyState({ icon: 'ui/list', title: m('empty.genres', null, 'No genres in the tags') }));
+      return grid(genres, (g, i) => coverCell({
+        title: g.name, subtitle: trackCount(g.tracks || 0), src: g.cover_url, position: i + 1,
+        onClick: () => openDetail({ kind: 'genre', name: g.name }),
+      }));
+    }
+    case 'folders':
+      return renderFolder(null, stale);
+    case 'playlists': {
+      const data = await get('/api/music/playlists');
+      if (stale()) return null;
+      const lists = data?.playlists || [];
+      ui.playlists = lists;
+      setHead(viewLabel(v), tp('plugin.music.meta.playlists', lists.length, { n: lists.length }, `${lists.length} playlists`), [
+        toolButton('ui/plus', m('playlist.new', null, 'New playlist'), async () => {
+          const id = await createPlaylist([]);
+          if (id) openDetail({ kind: 'playlist', id });
+        }),
+      ]);
+      if (!lists.length) return statusBox(emptyState({ icon: 'ui/list-ordered', title: m('empty.playlists', null, 'No playlists yet'), body: m('empty.playlistsHint', null, 'Create one here, or add songs from their menu.') }));
+      return grid(lists, (p, i) => coverCell({
+        title: p.name, subtitle: trackCount(p.tracks || 0), src: p.cover_url, position: i + 1,
+        onClick: () => openDetail({ kind: 'playlist', id: p.id }),
+        onMenu: (e) => playlistMenu(p, e.clientX, e.clientY),
+      }));
+    }
+    case 'favorites': {
+      const data = await get('/api/music/tracks?favorites=true&sort=title&limit=5000');
+      if (stale()) return null;
+      const tracks = data?.tracks || [];
+      setHead(viewLabel(v), trackCount(tracks.length), playButtons(async () => tracks));
+      if (!tracks.length) return statusBox(emptyState({ icon: 'ui/star', title: m('empty.favorites', null, 'No favourites yet'), body: m('empty.favoritesHint', null, 'Tap the star next to a song.') }));
+      return trackList(tracks);
+    }
+    case 'recent': {
+      const data = await get('/api/music/recent');
+      if (stale()) return null;
+      const tracks = data?.tracks || [];
+      setHead(viewLabel(v), trackCount(tracks.length), playButtons(async () => tracks));
+      if (!tracks.length) return statusBox(emptyState({ icon: 'ui/history', title: m('empty.recent', null, 'Nothing played yet') }));
+      return trackList(tracks);
+    }
+    default:
+      return null;
+  }
+}
+
+function albumMenu(a, x, y) {
+  const tracks = () => get(`/api/music/album?${qs({ name: a.name, artist: a.artist })}`).then((d) => d?.tracks || []);
+  openContextMenu([
+    { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: async () => playTracks(await tracks(), { shuffle: false }) },
+    { type: 'item', label: m('action.shuffle', null, 'Shuffle'), icon: 'ui/shuffle', onClick: async () => playTracks(await tracks(), { shuffle: true }) },
+    { type: 'item', label: m('action.playNext', null, 'Play next'), icon: 'ui/forward', onClick: async () => enqueue(await tracks(), 'next') },
+    { type: 'item', label: m('action.addToQueue', null, 'Add to queue'), icon: 'ui/list-ordered', onClick: async () => enqueue(await tracks(), 'end') },
+    { type: 'separator' },
+    { type: 'item', label: m('action.lookup', null, 'Look up online'), icon: 'ui/search', onClick: () => void lookup({ album: a.name, artist: a.artist }) },
+  ], x, y);
+}
+
+function playlistMenu(p, x, y) {
+  openContextMenu([
+    { type: 'item', label: m('playlist.rename', null, 'Rename'), icon: 'ui/pencil', onClick: () => void renamePlaylist(p) },
+    { type: 'item', label: m('playlist.delete', null, 'Delete playlist'), icon: 'ui/trash', onClick: () => void deletePlaylist(p) },
+  ], x, y);
+}
+
+async function renamePlaylist(p) {
+  const name = (await promptDialog(m('playlist.namePrompt', null, 'Playlist name'), p.name))?.trim();
+  if (!name || name === p.name) return;
+  try {
+    await send(`/api/music/playlists/${encodeURIComponent(p.id)}`, { name }, 'PUT');
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+async function deletePlaylist(p) {
+  const ok = await confirmDialog(m('playlist.deleteConfirm', { name: p.name }, `Delete the playlist ${p.name}? The songs stay in your library.`));
+  if (!ok) return;
+  try {
+    await apiFetch(`/api/music/playlists/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+    if (ui.detail?.kind === 'playlist' && ui.detail.id === p.id) { ui.detail = ui.trail.pop() || null; renderNav(); }
+    void renderContent();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+function detailHero({ src, title, meta }) {
+  const hero = document.createElement('div');
+  hero.className = 'music-hero';
+  const art = document.createElement('div');
+  art.className = 'music-hero-art';
+  if (src) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.onerror = () => img.remove();
+    art.appendChild(img);
+  } else {
+    art.appendChild(icon('ui/music', { size: 28 }));
+  }
+  const text = document.createElement('div');
+  text.className = 'music-hero-text';
+  const h = document.createElement('div');
+  h.className = 'music-hero-title';
+  h.textContent = title;
+  const sub = document.createElement('div');
+  sub.className = 'music-hero-meta';
+  sub.textContent = meta;
+  text.append(h, sub);
+  hero.append(art, text);
+  return hero;
+}
+
+async function renderDetail(d, stale) {
+  switch (d.kind) {
+    case 'album': {
+      const data = await get(`/api/music/album?${qs({ name: d.name, artist: d.artist })}`);
+      if (stale()) return null;
+      const tracks = data?.tracks || [];
+      const total = tracks.reduce((s, tr) => s + (tr.duration_ms || 0), 0);
+      const year = tracks.find((tr) => tr.year)?.year;
+      setHead(d.name || unknownAlbum(), d.artist || '', [
+        ...playButtons(async () => tracks),
+        toolButton('ui/more', m('action.more', null, 'More'), (e) => {
+          const r = e?.currentTarget?.getBoundingClientRect?.() || { left: 0, bottom: 0 };
+          albumMenu({ name: d.name, artist: d.artist }, r.left, r.bottom);
+        }),
+      ]);
+      const wrap = document.createElement('div');
+      wrap.append(
+        detailHero({
+          src: tracks.find((tr) => tr.cover_url)?.cover_url,
+          title: d.name || unknownAlbum(),
+          meta: [d.artist, year || '', trackCount(tracks.length), longDuration(total)].filter(Boolean).join(' · '),
+        }),
+        trackList(tracks, { albumOrder: true }),
+      );
+      return wrap;
+    }
+    case 'artist': {
+      const [albums, songs] = await Promise.all([
+        get(`/api/music/albums?${qs({ artist: d.name, sort: 'year' })}`),
+        get(`/api/music/tracks?${qs({ artist: d.name, sort: 'album', limit: 5000 })}`),
+      ]);
+      if (stale()) return null;
+      const tracks = songs?.tracks || [];
+      setHead(d.name || unknownArtist(), [albumCount((albums?.albums || []).length), trackCount(tracks.length)].join(' · '), playButtons(async () => tracks));
+      const wrap = document.createElement('div');
+      if (albums?.albums?.length) {
+        wrap.append(sectionTitle(m('view.albums', null, 'Albums')), grid(albums.albums, (a, i) => coverCell({
+          title: a.name, subtitle: a.year ? String(a.year) : '', src: a.cover_url, position: i + 1,
+          onClick: () => openDetail({ kind: 'album', name: a.name, artist: a.artist }),
+          onMenu: (e) => albumMenu(a, e.clientX, e.clientY),
+        })));
+      }
+      if (tracks.length) wrap.append(sectionTitle(m('view.songs', null, 'Songs')), trackList(tracks));
+      return wrap;
+    }
+    case 'genre': {
+      const [albums, songs] = await Promise.all([
+        get(`/api/music/albums?${qs({ genre: d.name })}`),
+        get(`/api/music/tracks?${qs({ genre: d.name, sort: 'artist', limit: 5000 })}`),
+      ]);
+      if (stale()) return null;
+      const tracks = songs?.tracks || [];
+      setHead(d.name, trackCount(tracks.length), playButtons(async () => tracks));
+      const wrap = document.createElement('div');
+      if (albums?.albums?.length) {
+        wrap.append(sectionTitle(m('view.albums', null, 'Albums')), grid(albums.albums, (a, i) => coverCell({
+          title: a.name, subtitle: a.artist || unknownArtist(), src: a.cover_url, position: i + 1,
+          onClick: () => openDetail({ kind: 'album', name: a.name, artist: a.artist }),
+        })));
+      }
+      if (tracks.length) wrap.append(sectionTitle(m('view.songs', null, 'Songs')), trackList(tracks));
+      return wrap;
+    }
+    case 'playlist': {
+      const data = await get(`/api/music/playlists/${encodeURIComponent(d.id)}`);
+      if (stale()) return null;
+      const tracks = data?.tracks || [];
+      const p = { id: d.id, name: data?.name || '' };
+      const total = tracks.reduce((s, tr) => s + (tr.duration_ms || 0), 0);
+      setHead(p.name, [trackCount(tracks.length), total ? longDuration(total) : ''].filter(Boolean).join(' · '), [
+        ...playButtons(async () => tracks),
+        toolButton('ui/pencil', m('playlist.rename', null, 'Rename'), () => void renamePlaylist(p)),
+        toolButton('ui/trash', m('playlist.delete', null, 'Delete playlist'), () => void deletePlaylist(p), { danger: true }),
+      ]);
+      if (!tracks.length) return statusBox(emptyState({ icon: 'ui/list-ordered', title: m('empty.playlist', null, 'This playlist is empty'), body: m('empty.playlistsHint', null, 'Create one here, or add songs from their menu.') }));
+      return trackList(tracks, { playlist: p });
+    }
+    case 'folder':
+      return renderFolder(d.path, stale);
+    case 'settings':
+      return renderSettings(stale);
+    default:
+      return null;
+  }
+}
+
+function sectionTitle(text) {
+  const el = document.createElement('div');
+  el.className = 'music-section-title';
+  el.textContent = text;
+  return el;
+}
+
+async function renderFolder(path, stale) {
+  const data = await get(`/api/music/folders${path ? `?${qs({ path })}` : ''}`);
+  if (stale()) return null;
+  const tracks = data?.tracks || [];
+  const title = path ? (data?.name || data?.display || path) : m('view.folders', null, 'Folders');
+  setHead(title, path ? (data?.display || '') : libraryMeta(), path ? [
+    toolButton('ui/play', m('action.playAll', null, 'Play all'), () => void playFolder(path, false)),
+    toolButton('ui/shuffle', m('action.shuffleAll', null, 'Shuffle all'), () => void playFolder(path, true)),
+  ] : []);
+  const wrap = document.createElement('div');
+  const folders = data?.folders || [];
+  if (folders.length) {
+    const listEl = document.createElement('div');
+    listEl.className = 'music-folders';
+    for (const f of folders) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'music-folder';
+      const name = document.createElement('span');
+      name.className = 'music-row-title';
+      name.textContent = f.name;
+      const count = document.createElement('span');
+      count.className = 'music-row-sub';
+      count.textContent = f.tracks ? trackCount(f.tracks) : '';
+      row.append(icon('ui/folder', { size: 16 }), name, count);
+      row.addEventListener('click', () => openDetail({ kind: 'folder', path: f.path }));
+      listEl.appendChild(row);
+    }
+    wrap.appendChild(listEl);
+  }
+  if (tracks.length) wrap.appendChild(trackList(tracks, { albumOrder: false }));
+  if (!folders.length && !tracks.length) return statusBox(emptyState({ icon: 'ui/folder', title: m('empty.folder', null, 'No music in this folder') }));
+  return wrap;
+}
+
+async function playFolder(path, shuffle) {
+  // The folder and everything below it, as the assistant's `folder` does.
+  const res = await apiFetch(`/api/music/folders?${qs({ path })}`);
+  const own = res?.data?.tracks || [];
+  const subs = res?.data?.folders || [];
+  let tracks = own.slice();
+  for (const f of subs) {
+    const inner = await get(`/api/music/tracks?${qs({ folder: f.path, limit: 5000 })}`).catch(() => null);
+    tracks = tracks.concat(inner?.tracks || []);
+  }
+  if (tracks.length) playTracks(tracks, { shuffle });
+}
+
+async function renderSettings(stale) {
+  const data = await get('/api/music/library/folders');
+  if (stale()) return null;
+  setHead(m('settings.title', null, 'Music folders'), libraryMeta(), [
+    toolButton('ui/refresh', m('action.rescan', null, 'Rescan'), () => void startScan(false)),
+    toolButton('ui/history', m('action.fullRescan', null, 'Read every file again'), () => void startScan(true)),
+  ]);
+  const wrap = document.createElement('div');
+  wrap.className = 'music-settings';
+  const folders = data?.folders || [];
+  const listEl = document.createElement('div');
+  listEl.className = 'music-folders';
+  const paths = folders.map((f) => f.display || f.path);
+  const saveFolders = async (next) => {
+    try {
+      await send('/api/music/library/folders', { folders: next }, 'PUT');
+      pollScan();
+      void renderContent();
+    } catch (e) {
+      toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+    }
+  };
+  for (const f of folders) {
+    const row = document.createElement('div');
+    row.className = 'music-folder';
+    const name = document.createElement('span');
+    name.className = 'music-row-title';
+    name.textContent = f.display || f.path;
+    const note = document.createElement('span');
+    note.className = 'music-row-sub';
+    note.textContent = f.exists ? '' : m('settings.missing', null, 'Not found');
+    const remove = toolButton('ui/close', m('settings.remove', null, 'Remove folder'), () => {
+      void saveFolders(paths.filter((p) => p !== (f.display || f.path)));
+    });
+    remove.disabled = folders.length <= 1 && !data?.custom;
+    row.append(icon('ui/folder', { size: 16 }), name, note, remove);
+    listEl.appendChild(row);
+  }
+  const add = document.createElement('div');
+  add.className = 'music-folder-add';
+  const field = input({ placeholder: m('settings.addPlaceholder', null, '~/Music or /media/disk/Music'), label: m('settings.add', null, 'Add folder') });
+  const addIt = () => {
+    const value = field.value.trim();
+    if (!value) return;
+    field.value = '';
+    void saveFolders([...paths, value]);
+  };
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter') addIt(); });
+  add.append(field, toolButton('ui/plus', m('settings.add', null, 'Add folder'), addIt));
+  const online = toggleRow({
+    label: m('settings.online', null, 'Fill in missing details online'),
+    hint: m('settings.onlineHint', null, 'Titles, albums and covers from MusicBrainz. Your files stay untouched.'),
+    checked: data?.online_lookup !== false,
+    onChange: (on) => void send('/api/music/library/folders', { online_lookup: on }, 'PUT').catch(() => {}),
+  });
+  wrap.append(listEl, add, online);
+  return wrap;
+}
+
+async function renderSearch(stale) {
+  const q = ui.query;
+  const data = await get(`/api/music/search?${qs({ q, limit: 60 })}`);
+  if (stale()) return null;
+  setHead(m('search.results', { q }, `Results for ${q}`), '');
+  const wrap = document.createElement('div');
+  const artists = data?.artists || [];
+  const albums = data?.albums || [];
+  const tracks = data?.tracks || [];
+  if (!artists.length && !albums.length && !tracks.length) {
+    return statusBox(emptyState({ icon: 'ui/search', title: m('empty.noMatch', { q }, `Nothing matched ${q}`) }));
+  }
+  if (artists.length) {
+    wrap.append(sectionTitle(m('view.artists', null, 'Artists')), grid(artists, (a, i) => coverCell({
+      title: a.name || unknownArtist(), subtitle: albumCount(a.albums || 0), src: a.cover_url, position: i + 1,
+      onClick: () => openDetail({ kind: 'artist', name: a.name }),
+    })));
+  }
+  if (albums.length) {
+    wrap.append(sectionTitle(m('view.albums', null, 'Albums')), grid(albums, (a, i) => coverCell({
+      title: a.name, subtitle: a.artist || unknownArtist(), src: a.cover_url, position: i + 1,
+      onClick: () => openDetail({ kind: 'album', name: a.name, artist: a.artist }),
+      onMenu: (e) => albumMenu(a, e.clientX, e.clientY),
+    })));
+  }
+  if (tracks.length) wrap.append(sectionTitle(m('view.songs', null, 'Songs')), trackList(tracks));
+  return wrap;
+}
+
+/* ── Radio views ────────────────────────────────────────────── */
+
+function stationCell(s, i) {
+  const cell = coverCell({
+    title: s.name, subtitle: '', src: s.favicon, position: i + 1,
+    current: player.kind === 'station' && player.station?.stationuuid === s.stationuuid,
+    onClick: () => playStation(s),
+    onMenu: (e) => openContextMenu([
+      { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playStation(s) },
+      {
+        type: 'item',
+        label: s.favorite ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite'),
+        icon: 'ui/star',
+        onClick: () => void setStationFavorite(s, !s.favorite),
+      },
+    ], e.clientX, e.clientY),
+  });
+  cell.dataset.stationuuid = s.stationuuid || '';
+  cell.classList.toggle('is-favorite', !!s.favorite);
+  return cell;
+}
+
+async function renderRadio(stale) {
+  const v = RADIO_VIEWS.find((x) => x.id === ui.radioView) || RADIO_VIEWS[0];
+  let stations;
+  if (ui.query || v.id === 'discover') {
+    setHead(ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(v), '');
+    try {
+      const data = await get(`/api/music/radio/search?${qs({ q: ui.query.trim(), limit: 36 })}`);
+      stations = data?.stations || [];
+    } catch (e) {
+      return statusBox(emptyState({
+        icon: 'ui/warning',
+        title: m('error.radio', null, 'The radio directory is out of reach'),
+        body: e.message || m('error.tryAgain', null, 'Try again in a moment'),
+      }));
+    }
+  } else {
+    setHead(viewLabel(v), '');
+    const data = await get(`/api/music/radio/stations?${qs({ list: v.id })}`);
+    stations = data?.stations || [];
+  }
+  if (stale()) return null;
+  if (!stations.length) {
+    if (v.id === 'favorites' && !ui.query) {
+      return statusBox(emptyState({ icon: 'ui/star', title: m('empty.stationFavorites', null, 'No favourite stations yet'), body: m('empty.stationFavoritesHint', null, 'Tap the star in the player while a station plays.') }));
+    }
+    if (v.id === 'recent' && !ui.query) return statusBox(emptyState({ icon: 'ui/history', title: m('empty.recentStations', null, 'No stations played yet') }));
+    return statusBox(emptyState({
+      icon: 'ui/search',
+      title: m('empty.noStations', null, 'No stations found'),
+      body: ui.query ? m('empty.noMatch', { q: ui.query }, `Nothing matched ${ui.query}`) : '',
+    }));
+  }
+  return grid(stations.map(stationFrom), stationCell);
+}
+
+/* ── Library status and scans ───────────────────────────────── */
+
+async function refreshStatus() {
+  try {
+    const data = await get('/api/music/library');
+    ui.summary = data?.summary || null;
+    const was = ui.scan?.running;
+    ui.scan = data?.scan || null;
+    if (ui.section === 'library' && headSubEl && !ui.detail && !ui.query) headSubEl.textContent = libraryMeta();
+    if (headSubEl) headSubEl.hidden = !headSubEl.textContent;
+    if (rescanBtn) rescanBtn.classList.toggle('is-busy', !!ui.scan?.running);
+    if (ui.scan?.running) return true;
+    if (was) void renderContent();
+    return false;
+  } catch (_) { return false; }
+}
+
+function pollScan() {
+  window.clearTimeout(scanTimer);
+  scanTimer = window.setTimeout(async () => {
+    scanTimer = null;
+    if (!tileEl) return;
+    if (await refreshStatus()) pollScan();
+  }, SCAN_POLL_MS);
+}
+
+async function startScan(full) {
+  try {
+    await send('/api/music/library/scan', { full });
+    toast(m('toast.scanStarted', null, 'Looking for new music'));
+    await refreshStatus();
+    pollScan();
+  } catch (e) {
+    toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
+  }
+}
+
+/* ── AI actions ─────────────────────────────────────────────── */
+
+function numberArg(value, current) {
+  if (typeof value === 'number') return value;
+  const s = String(value ?? '').trim();
+  const n = parseFloat(s);
+  if (!Number.isFinite(n)) return current;
+  return /^[+-]/.test(s) ? current + n : n;
+}
+
+function control(command, value) {
+  switch (command) {
+    case 'pause': pause(); break;
+    case 'resume': resume(); break;
+    case 'toggle': togglePlay(); break;
+    case 'next': next(true); break;
+    case 'previous': previous(); break;
+    case 'seek': seekTo(numberArg(value, audio?.currentTime || 0)); break;
+    case 'volume': setVolume(numberArg(value, player.volume * 100) / 100); break;
+    case 'mute': setMuted(true); break;
+    case 'unmute': setMuted(false); break;
+    case 'shuffle': setShuffle(value !== false && value !== 'false' && value !== 'off'); break;
+    case 'repeat': setRepeat(typeof value === 'string' ? value : value ? 'all' : 'off'); break;
+    default: break;
+  }
+}
+
+async function playIds(ids, { start = 0, shuffle = false } = {}) {
+  if (!ids?.length) return;
+  const tracks = await fetchTracks(ids);
+  if (tracks.length) playTracks(tracks, { start, shuffle: !!shuffle });
+}
+
+function refreshAfterTool() {
+  void refreshStatus().then((running) => { if (running) pollScan(); });
+  void renderContent();
+}
+
+async function onAgentAction(a) {
+  const d = a.data || {};
+  switch (a.action) {
+    case 'music_play':
+      await playIds(d.track_ids, { start: d.start || 0, shuffle: d.shuffle });
+      break;
+    case 'music_queue': {
+      const tracks = await fetchTracks(d.track_ids || []);
+      enqueue(tracks, d.position === 'next' ? 'next' : 'end');
+      break;
+    }
+    case 'music_control':
+      control(d.command, d.value);
+      break;
+    case 'music_stop':
+      stop();
+      break;
+    case 'music_radio_play':
+      playStation(stationFrom({ ...d, name: d.station || d.name }), { announce: false });
+      break;
+    case 'music_favorite':
+      for (const tr of player.queue) if ((d.track_ids || []).includes(tr.id)) tr.favorite = !!d.favorite;
+      renderPlayer();
+      refreshAfterTool();
+      break;
+    case 'music_radio_favorite':
+      if (player.station && d.stationuuid === player.station.stationuuid) player.station.favorite = !!d.favorite;
+      renderPlayer();
+      if (ui.section === 'radio') void renderContent();
+      break;
+    case 'music_playlist_create':
+    case 'music_playlist_edit':
+    case 'music_library':
+    case 'music_lookup':
+    case 'music_write_tags':
+      refreshAfterTool();
+      break;
+    default:
+      break;
+  }
+}
+
+function onAgentActions(e) {
+  for (const a of e.detail || []) {
+    if (!a || typeof a !== 'object' || handledActions.has(a)) continue;
+    handledActions.add(a);
+    if (a.result !== 'ok' || !String(a.action || '').startsWith('music_')) continue;
+    void onAgentAction(a).catch(() => {});
+  }
+}
+
+/** Old Radio cards still play here once the Radio plugin itself is gone. */
+function legacyRadioHandled() {
+  try { return !isPluginActive('radio'); } catch (_) { return true; }
+}
+
+function stationFromArtifact(artifact, params) {
+  const p = params || {};
+  if (!p.stream_url) return null;
+  return stationFrom({
     stationuuid: p.stationuuid,
     name: p.name || artifact?.title,
-    url_resolved: p.stream_url,
+    stream_url: p.stream_url,
     favicon: p.favicon || '',
   });
 }
 
 function onArtifactAction(e) {
   const { action, artifact } = e.detail || {};
-  if (action?.tool === 'radio_stop') {
-    stopPlayback();
-    return;
-  }
-  if (action?.tool === 'radio_play') {
-    const station = streamFromArtifact(artifact) || toStation({
-      stationuuid: action?.params?.stationuuid,
-      name: action?.params?.name || t('plugin.radio.fallback.station', null, 'Station'),
-      url_resolved: action?.params?.stream_url,
-      favicon: action?.params?.favicon || '',
-    });
+  const tool = action?.tool;
+  const legacy = (tool === 'radio_play' || tool === 'radio_stop') && legacyRadioHandled();
+  if (tool === 'music_stop' || (legacy && tool === 'radio_stop')) {
+    stop();
+  } else if (tool === 'music_radio_play' || (legacy && tool === 'radio_play')) {
+    const station = stationFromArtifact(artifact, action.params);
     if (station) playStation(station);
+  } else if (tool === 'music_play') {
+    void playIds(action.params?.track_ids || [], { shuffle: !!action.params?.shuffle });
   }
 }
 
-function onAgentActions(e) {
-  for (const action of e.detail || []) {
-    if (action?.action === 'radio_stop' && action?.result === 'ok') {
-      stopPlayback();
+/* ── Migration from the Radio plugin ────────────────────────── */
+
+/** The station last picked in the Radio window becomes the Music window's
+ *  station, once. The old key stays while Radio is still installed. */
+export function migrateRadioState() {
+  if (load(STORE.migrated, false)) return null;
+  let station = null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(LEGACY_STATION_KEY) || 'null');
+    if (raw?.streamUrl && !load(STORE.station, null)) {
+      station = stationFrom(raw);
+      save(STORE.station, station);
     }
+  } catch (_) { /* nothing usable */ }
+  save(STORE.migrated, true);
+  if (legacyRadioHandled()) {
+    try { localStorage.removeItem(LEGACY_STATION_KEY); } catch (_) { /* fine */ }
   }
-}
-
-function onArtifactSaved(e) {
-  const art = e.detail;
-  if (art?.type !== 'radio_station') return;
-  const station = streamFromArtifact(art);
-  if (station) playStation(station);
+  return station;
 }
 
 /* ── Tile lifecycle ─────────────────────────────────────────── */
 
-/** Create the Radio tile element (the plugin's window container). */
-export function mountRadioTile() {
+function ensureStylesheet() {
+  const id = 'music-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = '/plugins/music/plugin.css';
+  document.head?.appendChild(link);
+}
+
+/** Create the Music window. */
+export function mountMusicTile() {
   if (tileEl) return tileEl;
+  ensureStylesheet();
+  migrateRadioState();
 
   tileEl = document.createElement('section');
-  tileEl.className = 'tile radio-tile';
-  tileEl.dataset.plugin = RADIO_PLUGIN;
+  tileEl.className = 'tile music-tile';
+  tileEl.dataset.plugin = MUSIC_PLUGIN;
 
-  /* Hero */
-  const hero = document.createElement('div');
-  hero.className = 'radio-hero';
-  hero.dataset.windowBar = '';
-
-  artEl = document.createElement('div');
-  artEl.className = 'radio-hero-art radio-hero-art--empty';
-
-  const heroText = document.createElement('div');
-  heroText.className = 'radio-hero-text';
-  trackTitleEl = document.createElement('div');
-  trackTitleEl.className = 'radio-hero-title';
-  trackSubEl = document.createElement('div');
-  trackSubEl.className = 'radio-hero-sub';
-  heroText.append(trackTitleEl, trackSubEl);
-
-  // Transport: play/pause is the ink pill, stop the grey pill.
-  const transport = document.createElement('div');
-  transport.className = 'radio-transport';
-  toggleBtn = button({ icon: 'ui/play', iconSize: 16, variant: 'primary', size: 'sm', onClick: togglePlayback });
-  toggleBtn.classList.add('radio-t-btn', 'radio-t-btn--primary');
-  stopBtn = button({ icon: 'ui/stop', iconSize: 16, variant: 'ghost', size: 'sm', onClick: stopPlayback });
-  stopBtn.classList.add('radio-t-btn');
-  transport.append(toggleBtn, stopBtn);
-
-  hero.append(artEl, heroText, transport);
-  tileEl.appendChild(hero);
-
-  /* Search */
-  const search = searchBar({ placeholder: t('plugin.radio.search.placeholder', null, 'Stations or genres…') });
-  let searchTimer = null;
+  /* Window bar */
+  const bar = document.createElement('div');
+  bar.className = 'music-bar';
+  bar.dataset.windowBar = '';
+  sectionSwitch = segmented({
+    label: m('title', null, 'Music'),
+    options: [
+      { value: 'library', label: m('section.library', null, 'Library'), icon: 'ui/music' },
+      { value: 'radio', label: m('section.radio', null, 'Radio'), icon: 'ui/broadcast' },
+    ],
+    value: ui.section,
+    onChange: (v) => setSection(v),
+  });
+  sectionSwitch.classList.add('music-sections');
+  search = searchBar({
+    placeholder: m('search.library', null, 'Songs, albums, artists'),
+    onClear: () => { ui.query = ''; renderNav(); void renderContent(); },
+  });
+  search.classList.add('music-search');
   search.input.addEventListener('input', (e) => {
     window.clearTimeout(searchTimer);
-    searchTimer = window.setTimeout(() => void runSearch(e.target.value), 350);
+    const value = e.target.value;
+    searchTimer = window.setTimeout(() => {
+      ui.query = value.trim();
+      ui.detail = null;
+      ui.trail = [];
+      renderNav();
+      void renderContent();
+      if (ui.query) panes?.show('content');
+    }, 300);
   });
-  tileEl.appendChild(search);
+  rescanBtn = toolButton('ui/refresh', m('action.rescan', null, 'Rescan'), () => void startScan(false));
+  settingsBtn = toolButton('ui/folder', m('settings.title', null, 'Music folders'), () => openDetail({ kind: 'settings' }));
+  bar.append(sectionSwitch, search, rescanBtn, settingsBtn);
 
-  /* Grid */
-  gridEl = document.createElement('div');
-  gridEl.className = 'radio-grid';
-  tileEl.appendChild(gridEl);
+  /* Body: navigation rail and content */
+  const body = document.createElement('div');
+  body.className = 'music-body';
+  navEl = document.createElement('nav');
+  navEl.className = 'music-nav';
+  navEl.setAttribute('aria-label', m('title', null, 'Music'));
+  contentEl = document.createElement('div');
+  contentEl.className = 'music-content';
+  const head = document.createElement('div');
+  head.className = 'music-head';
+  head.dataset.paneBar = '';
+  backBtn = toolButton('ui/arrow-left', m('action.back', null, 'Back'), () => goBack());
+  backBtn.classList.add('music-back');
+  const headText = document.createElement('div');
+  headText.className = 'music-head-text';
+  headTitleEl = document.createElement('div');
+  headTitleEl.className = 'music-head-title';
+  headSubEl = document.createElement('div');
+  headSubEl.className = 'music-head-sub';
+  headText.append(headTitleEl, headSubEl);
+  headActionsEl = document.createElement('div');
+  headActionsEl.className = 'music-head-actions';
+  head.append(backBtn, headText, headActionsEl);
+  scrollEl = document.createElement('div');
+  scrollEl.className = 'music-scroll';
+  contentEl.append(head, scrollEl);
+  body.append(navEl, contentEl, buildQueue());
+  panes = paneStack(body, {
+    panes: [
+      { id: 'nav', el: navEl },
+      { id: 'content', el: contentEl },
+    ],
+  });
 
-  // Restore a manually-picked station; AI picks don't persist across reloads.
-  current = readNowPlaying();
-  renderHero();
+  tileEl.append(bar, body, buildPlayer());
 
-  void runSearch('');
+  // Restore: the last station (from the Radio window too) or the last queue.
+  const station = load(STORE.station, null);
+  if (station?.streamUrl && player.kind === 'none') {
+    player.kind = 'station';
+    player.station = stationFrom(station);
+  }
+  setSection(ui.section);
+  renderPlayer();
+  void restoreQueue();
+  void refreshStatus().then((running) => {
+    if (running) pollScan();
+    if (ui.section === 'library' && !ui.detail && !ui.query) void renderContent();
+  });
+  wireMediaSession();
+  catchUpAgentActions();
   return tileEl;
 }
 
-/** Deactivated mid-playback: stop audio, drop the window. */
-export function unmountRadioTile() {
-  stopPlayback();
+/** Actions from the same answer that opened this window (it was wired late). */
+function catchUpAgentActions() {
+  const last = window.__lastAgentActions;
+  if (Array.isArray(last) && last.length) onAgentActions({ detail: last });
+}
+
+/** Window closed or plugin turned off: stop the sound, drop the window. */
+export function unmountMusicTile() {
+  halt();
+  window.clearTimeout(scanTimer);
+  window.clearTimeout(searchTimer);
+  window.clearInterval(reportTimer);
+  reportTimer = null;
   cancelAnimationFrame(titleFrame);
   titleFrame = 0;
   lastTitle = null;
+  glowSrc = undefined;
+  panes?.destroy?.();
   tileEl?.remove();
-  // Drop references so a later mountRadioTile() builds a fresh tile
-  // instead of returning the detached old one.
   tileEl = null;
-  gridEl = null;
-  glowSrc = null;
-  artEl = null;
-  trackTitleEl = null;
-  trackSubEl = null;
-  toggleBtn = null;
-  stopBtn = null;
+  navEl = null;
+  contentEl = null;
+  scrollEl = null;
+  panes = null;
+  queueEl = null;
+  queueListEl = null;
+  sectionSwitch = null;
+  search = null;
+  for (const k of Object.keys(P)) delete P[k];
+  scheduleReport();
 }
 
-/** The tile element (or null when the radio window is not mounted). */
-export function getRadioTileElement() {
+export function getMusicTileElement() {
   return tileEl;
 }
 
-/* ── Wiring (registered once) ───────────────────────────────── */
-
 let wired = false;
-export function wireRadioEvents() {
+export function wireMusicEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('artifact:action', onArtifactAction);
-  window.addEventListener('artifact:saved', onArtifactSaved);
-  window.addEventListener('artifact:updated', onArtifactSaved);
   window.addEventListener('agent:actions', onAgentActions);
+  reportTimer = window.setInterval(() => { if (player.playing) scheduleReport(); }, REPORT_MS);
 }
 
-/** Entries core splices into this window's right-click menu (PLUGINS.md §19).
- *  Core supplies the surrounding separators + window management. */
-export function radioContextMenu() {
-  const hasStation = !!current;
+/** Entries core splices into this window's right-click menu. */
+export function musicContextMenu() {
+  const active = !!currentTrack() || (player.kind === 'station' && !!player.station);
   return [
     {
       type: 'item',
-      label: playing
-        ? t('plugin.radio.menu.pause', null, 'Pause')
-        : t('plugin.radio.menu.play', null, 'Play'),
-      icon: playing ? 'ui/pause' : 'ui/play',
-      disabled: !hasStation,
-      onClick: () => togglePlayback(),
+      label: player.playing ? m('action.pause', null, 'Pause') : m('action.play', null, 'Play'),
+      icon: player.playing ? 'ui/pause' : 'ui/play',
+      disabled: !active && !player.queue.length,
+      onClick: () => togglePlay(),
     },
-    {
-      type: 'item',
-      label: t('plugin.radio.menu.stop', null, 'Stop'),
-      icon: 'ui/stop',
-      disabled: !hasStation,
-      onClick: () => stopPlayback(),
-    },
+    { type: 'item', label: m('action.next', null, 'Next'), icon: 'ui/skip-next', disabled: !currentTrack(), onClick: () => next(true) },
+    { type: 'item', label: m('action.previous', null, 'Previous'), icon: 'ui/skip-previous', disabled: !currentTrack(), onClick: () => previous() },
+    { type: 'item', label: m('action.stop', null, 'Stop'), icon: 'ui/stop', disabled: !active, onClick: () => stop() },
     { type: 'separator' },
-    {
-      type: 'item',
-      label: t('plugin.radio.menu.refresh', null, 'Refresh stations'),
-      icon: 'ui/refresh',
-      onClick: () => void runSearch(''),
-    },
+    { type: 'item', label: m('action.queue', null, 'Queue'), icon: 'ui/list-ordered', onClick: () => toggleQueue(true) },
+    { type: 'item', label: m('action.rescan', null, 'Rescan'), icon: 'ui/refresh', onClick: () => void startScan(false) },
   ];
 }
 
+/** For tests: the player's state, read only. */
+export function _playerState() {
+  return { ...player, queue: player.queue.map((tr) => tr.id) };
+}
+
 export default {
-  name: 'radio',
-  icon: 'ui/play',
-  mount: mountRadioTile,
-  unmount: unmountRadioTile,
-  getElement: getRadioTileElement,
-  wireEvents: wireRadioEvents,
-  contextMenu: radioContextMenu,
+  name: MUSIC_PLUGIN,
+  icon: 'ui/music',
+  mount: mountMusicTile,
+  unmount: unmountMusicTile,
+  getElement: getMusicTileElement,
+  wireEvents: wireMusicEvents,
+  contextMenu: musicContextMenu,
 };

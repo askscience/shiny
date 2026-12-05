@@ -129,6 +129,30 @@ struct ManifestExtras {
     runtime: Option<String>,
 }
 
+/// The plugins a manifest says it takes over from (`replaces = ["radio"]`),
+/// trimmed, valid names only, never itself. Read on its own, like the other
+/// host hints, so the `Manifest` ABI is untouched; see `catalog.rs` for what
+/// a replacement does.
+pub(crate) fn parse_replaces(manifest_text: &str) -> Vec<String> {
+    #[derive(serde::Deserialize)]
+    struct Replaces {
+        #[serde(default)]
+        name: String,
+        #[serde(default)]
+        replaces: Vec<String>,
+    }
+    let Ok(parsed) = toml::from_str::<Replaces>(manifest_text) else {
+        return Vec::new();
+    };
+    let mut out: Vec<String> = Vec::new();
+    for r in parsed.replaces.iter().map(|r| r.trim()) {
+        if r != parsed.name && validate_plugin_name(r).is_ok() && !out.iter().any(|o| o == r) {
+            out.push(r.to_string());
+        }
+    }
+    out
+}
+
 /// Optional diagnostics only. Legacy archives remain accepted without this
 /// table; build metadata is evidence for support, never a binary-safety proof.
 #[derive(serde::Deserialize)]
@@ -850,6 +874,14 @@ fn current_target_triple() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replaces_is_read_as_a_host_hint() {
+        let text = "name = \"music\"\nversion = \"0.1.0\"\nreplaces = [\"radio\", \" radio \", \"music\", \"../x\", \"old-fm\"]\n";
+        assert_eq!(parse_replaces(text), vec!["radio".to_string(), "old-fm".to_string()]);
+        assert!(parse_replaces("name = \"word\"\nversion = \"0.1.0\"\n").is_empty());
+        assert!(parse_replaces("replaces = \"radio\"").is_empty(), "a string is not a list");
+    }
 
     /// A second load of a path goes through a fresh name, so `dlopen` maps the
     /// file as it is now (glibc returns the old library for a name it has

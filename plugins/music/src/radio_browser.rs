@@ -1,4 +1,4 @@
-//! Radio Browser API client for the radio plugin.
+//! Radio Browser API client for the Music plugin's Radio section.
 //!
 //! Radio Browser (https://www.radio-browser.info) is a community-driven
 //! directory of internet radio stations. The JSON API is public; the docs ask
@@ -69,7 +69,7 @@ impl RadioBrowserClient {
     pub fn new() -> Self {
         Self {
             client: reqwest::Client::builder()
-                .user_agent("Shiny/0.1 (shiny-radio-plugin)")
+                .user_agent(crate::artwork::USER_AGENT)
                 .timeout(std::time::Duration::from_secs(15))
                 .build()
                 .unwrap_or_default(),

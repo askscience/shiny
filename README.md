@@ -189,7 +189,7 @@ window. In the multi-user install plugins are also **installed per user**
 | `image` | Media | Layered raster editor (blend modes, filters, painting, selection). |
 | `studio` | Media | DAW-grade sequencer + synth; renders to WAV on a self-contained DSP engine. |
 | `capture` | Media | Screen, window or region recording with a webcam bubble, live streaming to YouTube, Twitch, Kick, Facebook and RTMP, and a video editor the assistant drives. |
-| `radio` | Media | Internet radio via Radio Browser. |
+| `music` | Media | Your own music library and internet radio in one player (replaces `radio`). |
 | `youtube` | Media | Search and watch videos, with a built-in recommender. |
 
 Each plugin has its own documentation in [`plugins/<name>/docs/`](plugins) (for

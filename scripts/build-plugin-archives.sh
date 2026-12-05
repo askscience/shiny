@@ -11,7 +11,8 @@
 # folder laid out by stage-plugin.sh. The catalogue lists, for each archive,
 # its size and SHA-256, the plugin protocol versions the executable speaks
 # and, when the plugin's plugin.toml has `min_host`, the oldest server it
-# works with, so a server only takes plugins it can run. The plugin workflow
+# works with, so a server only takes plugins it can run, and its `replaces`
+# list (the plugins it takes over from). The plugin workflow
 # merges this catalogue into the published one (scripts/plugin-catalog.py)
 # and signs the result with the archive key; the server checks that signature.
 #
@@ -78,6 +79,10 @@ entry = {
 # The oldest server this version works with; absent when any will do.
 if str(m.get("min_host", "")).strip():
     entry["min_host"] = str(m["min_host"]).strip()
+# Plugins this one takes over from; absent when none.
+replaces = [str(r).strip() for r in m.get("replaces", []) if str(r).strip() and str(r).strip() != m["name"]]
+if replaces:
+    entry["replaces"] = replaces
 print(json.dumps(entry))
 PY
 )")

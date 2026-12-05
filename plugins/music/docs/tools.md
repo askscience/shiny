@@ -1,25 +1,48 @@
-# Radio — agent tools
+# Music: agent tools
 
-Three tools backed by the [Radio Browser](https://www.radio-browser.info)
-directory. Registered with `bridged(..)` in [`src/plugin.rs`](../src/plugin.rs);
-contract in [`skills/radio.md`](../skills/radio.md).
+Eighteen tools, in [`src/tools/`](../src/tools/); the contract the model reads
+is [`skills/music.md`](../skills/music.md). Playback happens in the window's
+`<audio>` element: the playback tools return what to play and the window acts
+on the `agent:actions` event. `music_play` and `music_radio_play` also leave a
+card (`music_selection`, `music_station`) that brings the Music window forward
+and can play again.
 
-| Tool | Params | Returns / behaviour |
+## Library and playback
+
+| Tool | Params | Does |
 |---|---|---|
-| `radio_search` | `{ query?, tag?, country?, language?, limit? }` | Stations ranked by votes; each has a `stationuuid`. `query` matches the name; `tag`, `country`, `language` filter; `limit` 10 (max 100). |
-| `radio_play` | `{ stationuuid?, query?, tag? }` | Tunes a station and starts playback. With only `query`/`tag`, the most-voted match wins. Emits a `radio_station` artifact the window picks up and may attach a "Now playing" notification. |
-| `radio_stop` | `{}` | Stops playback. |
+| `music_play` (aliases `play_music`, `play_song`) | one of `track_ids`, `playlist`, `album` (+`artist`), `artist`, `genre`, `folder`, `favorites`, `view` (`recent`, `top`, `added`), `query`; `shuffle?`, `start?` | Replaces the queue and plays. Nothing named plays the whole library. Returns `{ label, count, track_ids (up to 1000), start, shuffle, tracks }` |
+| `music_queue` | the same selection, `position?` (`next` or `end`) | Adds to the queue |
+| `music_control` | `command` (`pause`, `resume`, `toggle`, `next`, `previous`, `seek`, `volume`, `mute`, `unmute`, `shuffle`, `repeat`), `value?` | `seek` in seconds or `"+30"`, `volume` 0 to 100 or `"+10"`, `repeat` `off`/`all`/`one` |
+| `music_stop` (alias `stop_music`) | | Stops a track or a station |
+| `music_now_playing` | | What the window reported: kind, title, artist, album or station, position, volume, shuffle, repeat, queue |
+| `music_search` | `query`, `limit?` | Tracks (with ids), albums, artists |
+| `music_browse` | `view` (`summary`, `artists`, `albums`, `songs`, `genres`, `folders`, `favorites`, `recent`, `top`, `added`), `artist?`, `album?`, `genre?`, `folder?` | Lists |
+| `music_favorite` | `track_ids?`, `on?` | Without ids, the track playing now |
+| `music_playlists` | `playlist?` | All playlists, or one playlist's tracks |
+| `music_playlist_create` | `name` + an optional selection | Creates (and fills) a playlist |
+| `music_playlist_edit` | `playlist`, `op` (`rename`, `add`, `remove`, `move`, `delete`) + `name`, a selection, `positions`, `track_ids`, `from`, `to` | Edits a playlist |
+| `music_library` | `scan?`, `full?`, `add_folders?`, `remove_folders?`, `online_lookup?` | Folders, counts, scan state; rescans and folder changes |
+| `music_lookup` | `track_ids?` or `album` + `artist?` | Looks tracks up on MusicBrainz and the Cover Art Archive now; files stay untouched |
+| `music_write_tags` | `track_id?`, tag fields or `apply_found` | Writes tags into the user's file; only when the user asked |
 
-## Guidance
+## Radio
 
-- Prefer `radio_play` directly with the user's words (a station name or a genre
-  like "jazz", "classical", "news").
-- Use `radio_search` first only when the user asks what's available.
-- The Radio window opens automatically when playback starts — no need to call
-  `show_plugin`.
+| Tool | Params | Does |
+|---|---|---|
+| `music_radio_play` (alias `tune_radio`) | `query`, `tag`, `stationuuid` or `favorite` (a favourite station's name) | Tunes in; returns the station and its `stream_url` |
+| `music_radio_search` | `query?`, `tag?`, `country?`, `language?`, `limit?` | Stations ranked by votes |
+| `music_radio_stations` | `list` (`favorites` or `recent`) | The user's stations |
+| `music_radio_favorite` | `stationuuid?`, `on?` | Without a uuid, the station playing now |
+
+The Radio plugin's tool names (`radio_play`, `radio_search`, `radio_stop`) are
+not aliases here: while both plugins are installed on an older server, the
+names would collide. Old chat records of those tools still draw as music
+cards (`web/js/toolCards.js`).
 
 ## Context
 
-The plugin adds the context line
-`Radio: enabled — the Radio window can tune internet radio stations.` and
-persona text, so the model knows playback is possible.
+Persona: "a music player and radio tuner; play the user's own music and
+internet radio stations". Context line: "Music: enabled. The Music window
+plays the user's music library (artists, albums, playlists) and internet
+radio."

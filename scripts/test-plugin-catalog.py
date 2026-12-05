@@ -59,6 +59,13 @@ class Pending(unittest.TestCase):
                 index(), {"image": {"version": "0.1.2", "min_host": "soon", "runtime": "process"}}, "amd64"
             )
 
+    def test_replaces_must_name_other_plugins(self):
+        good = {"music": {"version": "0.1.0", "runtime": "process", "replaces": ["radio"]}}
+        self.assertEqual(catalog.pending(index(), good, "amd64"), ["music"])
+        for bad in (["music"], "radio", ["../x"], [3]):
+            with self.assertRaises(ValueError):
+                catalog.pending(index(), {"music": {"version": "0.1.0", "runtime": "process", "replaces": bad}}, "amd64")
+
 
 class Merge(unittest.TestCase):
     def test_a_new_version_for_every_server_replaces_the_old_one(self):
@@ -87,6 +94,12 @@ class Merge(unittest.TestCase):
         self.assertEqual(
             [(e["arch"], e["version"]) for e in merged["plugins"]], [("amd64", "0.1.2"), ("arm64", "0.1.1")]
         )
+
+    def test_a_successor_keeps_the_plugin_it_replaces_for_older_servers(self):
+        music = dict(entry("music", "0.2.0", "0.4.0"), replaces=["radio"])
+        merged = catalog.merge(index(entry("radio", "0.1.3")), index(music))
+        self.assertEqual(listed(merged), [("music", "0.2.0"), ("radio", "0.1.3")])
+        self.assertEqual(merged["plugins"][0]["replaces"], ["radio"])
 
     def test_the_first_publication_starts_from_nothing(self):
         merged = catalog.merge(catalog.load_index("/nonexistent/index.json"), index(entry("image", "0.1.2")))

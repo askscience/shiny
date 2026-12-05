@@ -1,14 +1,17 @@
 name = "music"
 version = "0.1.0"
-# Replaces the published "radio" plugin; in development until the rename ships.
+# In development: not offered or packed until this line goes (see docs/README.md, "Shipping").
 publish = false
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
-description = "Internet radio via Radio Browser — search stations and play them in the Radio window"
-summary = "Internet radio: search and play stations (Radio Browser)"
+description = "Music: your own music library and internet radio in one player"
+summary = "Music: local library player and internet radio"
 author = "shiny"
 skills_dir = "skills"
 web_dir = "web"
-
+migrations_dir = "migrations"
 category = "Media"
+# Takes over from the published radio plugin: a server that understands this
+# installs music, carries each user's activation over and removes radio.
+replaces = ["radio"]

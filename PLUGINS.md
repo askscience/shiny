@@ -94,10 +94,10 @@ shiny/
 │   │       ├── lib.rs
 │   │       ├── plugin.rs
 │   │       ├── tools/{create_trip.rs, list_trips.rs, …}
-│   └── radio/                        # internet radio (Radio Browser) + player window
+│   └── music/                        # music library player + internet radio (Radio Browser); replaces radio
 │       ├── Cargo.toml
 │       ├── plugin.toml
-│       ├── skills/radio.md
+│       ├── skills/music.md
 │       └── src/{lib.rs, plugin.rs, radio_browser.rs, tools/mod.rs}
 │   └── word/                         # word processor (.odt documents, .docx/PDF export via WordCraft) + editor window
 │       ├── Cargo.toml
@@ -1045,7 +1045,7 @@ Before publishing a plugin:
 | `crates/shiny-plugin-sdk/` | SDK crate — depends on this only. |
 | `plugins/hello/` | Demo plugin from this doc, fully runnable. |
 | `plugins/traveler/` | The traveler domain plugin — 22 tools (trips, GPS, maps, navigation, diary, planning, artifact cards), its own OSM client, navigation builder, diary writer, and prose pipeline. |
-| `plugins/radio/` | **Self-contained** — `radio_search`/`radio_play`/`radio_stop` tools, the ICY `nowplaying` route (`RouteSpec`), and the Radio window (`web/plugin.js`) all ship in the plugin folder. The window keeps a singleton `<audio>` player; AI playback arrives as `radio_station` artifacts, stops via the `agent:actions` event. |
+| `plugins/music/` | **Self-contained**: the local library (scan, tags, covers, MusicBrainz lookups, playlists, queue) and internet radio (`music_radio_*` tools, the ICY now-playing route) with the Music window (`web/plugin.js`). It replaces the published `radio` plugin through `replaces = ["radio"]` (docs/plugins/process-plugins.md). AI playback arrives as `music_station` / `music_selection` artifacts and is controlled through the `agent:actions` event. |
 | `plugins/word/` | **Self-contained** — `doc_*` tools, its own `documents` table (`migrations/`), the `/api/documents` REST routes (`RouteSpec` + `route_handler`), and the Word window (`web/plugin.js`) all live in the plugin folder. Documents are real OpenDocument Text (`.odt`) bytes via the SDK codec (`crates/shiny-plugin-sdk/src/odt.rs`). Zero core footprint. |
 | `plugins/calc/` | **Self-contained** — `calc_*` tools, its own `spreadsheets` table, `/api/spreadsheets` routes, and the Calc window (`web/plugin.js`) all in the plugin folder. Cell grids (A1 refs) stored as a JSON map; formulas (`=SUM(A1:A3)`) evaluate live in the window; real **`.ods` import/export** via `crates/shiny-plugin-sdk/src/ods.rs`. |
 | `plugins/impress/` | **Self-contained** — `slide_*` tools, its own `presentations` table, `/api/presentations` routes, and the Impress window (`web/plugin.js`) all in the plugin folder. Decks are a JSON array of slides (six layouts, five themes, per-slide `transition` + `reveal` build); real **`.odp` import/export** via `crates/shiny-plugin-sdk/src/odp.rs`, which writes transitions as ODF `presentation:transition-style` and speaker notes; the slide look (boxes, type, colours) is `odp_spec.rs`, shared with the window so the editor shows what the file contains. |

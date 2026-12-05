@@ -1,359 +1,657 @@
-//! Radio plugin REST routes — served through the plugin's `RouteSpec`s.
-//! The "now playing" ICY metadata proxy the Radio window polls while a
-//! station plays (browsers can't read Shoutcast/Icecast metadata directly).
+//! Music plugin REST routes, served through the plugin's `RouteSpec`s: the
+//! library (status, scan, folders, browse, search), audio and cover bytes,
+//! favourites, play history, playlists, online lookups, tag writing and the
+//! now-playing state. The Radio section's routes live in `radio_routes.rs`.
 
-use std::collections::HashMap;
-use std::sync::{Arc, Mutex, OnceLock};
-use std::time::{Duration, Instant};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use axum::response::IntoResponse;
-use serde::{Deserialize, Serialize};
-use serde_json::json;
+use axum::extract::{FromRequest, Request};
+use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, RANGE};
+use axum::response::{IntoResponse, Response};
+use serde::de::DeserializeOwned;
+use serde::Deserialize;
+use serde_json::{json, Value as Json};
 
 use shiny_plugin_sdk::errors::AppError;
-use shiny_plugin_sdk::routes::{bridged_route, RouteHandler, user_id, take_query};
+use shiny_plugin_sdk::routes::{bridged_route, ok, take_path, take_query, user_id, RouteHandler, RouteSpec};
 use shiny_plugin_sdk::services::PluginCtx;
 
-const MAX_METADATA_READ: usize = 64 * 1024 + 4080;
+use crate::library::{self, AlbumFilter, TrackFilter};
+use crate::{covers, enrich, paths, state, store, stream, tags};
+
+/// Every route the plugin serves.
+pub fn route_specs() -> Vec<RouteSpec> {
+    vec![
+        // Radio
+        RouteSpec::get("/api/music/radio/search", "radio_search"),
+        RouteSpec::get("/api/music/radio/nowplaying", "radio_nowplaying"),
+        RouteSpec::get("/api/music/radio/artwork", "radio_artwork"),
+        RouteSpec::get("/api/music/radio/stations", "radio_stations"),
+        RouteSpec::post("/api/music/radio/played", "radio_played"),
+        RouteSpec::post("/api/music/radio/favorite", "radio_favorite"),
+        // Library
+        RouteSpec::get("/api/music/library", "library_status"),
+        RouteSpec::post("/api/music/library/scan", "library_scan"),
+        RouteSpec::get("/api/music/library/folders", "library_folders"),
+        RouteSpec::put("/api/music/library/folders", "library_folders_set"),
+        RouteSpec::get("/api/music/artists", "artists"),
+        RouteSpec::get("/api/music/albums", "albums"),
+        RouteSpec::get("/api/music/album", "album"),
+        RouteSpec::get("/api/music/tracks", "tracks"),
+        RouteSpec::get("/api/music/tracks/:id", "track"),
+        RouteSpec::get("/api/music/genres", "genres"),
+        RouteSpec::get("/api/music/folders", "folders"),
+        RouteSpec::get("/api/music/search", "search"),
+        RouteSpec::get("/api/music/stream/:id", "stream"),
+        RouteSpec::get("/api/music/cover/:key", "cover"),
+        RouteSpec::post("/api/music/favorites", "favorites"),
+        RouteSpec::get("/api/music/recent", "recent"),
+        RouteSpec::post("/api/music/played", "played"),
+        RouteSpec::get("/api/music/playlists", "playlists"),
+        RouteSpec::post("/api/music/playlists", "playlist_create"),
+        RouteSpec::get("/api/music/playlists/:id", "playlist"),
+        RouteSpec::put("/api/music/playlists/:id", "playlist_update"),
+        RouteSpec::delete("/api/music/playlists/:id", "playlist_delete"),
+        RouteSpec::post("/api/music/playlists/:id/tracks", "playlist_add"),
+        RouteSpec::post("/api/music/playlists/:id/remove", "playlist_remove"),
+        RouteSpec::post("/api/music/lookup", "lookup"),
+        RouteSpec::post("/api/music/tags", "tags"),
+        RouteSpec::get("/api/music/state", "state"),
+        RouteSpec::post("/api/music/state", "state_report"),
+    ]
+}
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
+    if tag.starts_with("radio_") {
+        return crate::radio_routes::handle(ctx, tag);
+    }
     let ctx = ctx.clone();
-    match tag {
-        "nowplaying" => Some(nowplaying(ctx)),
-        "search" => Some(search()),
-        "artwork" => Some(artwork()),
-        _ => None,
-    }
-}
-#[derive(Deserialize, Default)]
-#[serde(default)]
-struct SearchQuery {
-    q: String,
-    limit: Option<u32>,
-}
-
-/// The station grid: Radio Browser through the plugin's client — the same
-/// hosts, ranking (votes, broken streams hidden) and User-Agent as the AI's
-/// `radio_search`. An empty query lists the most voted stations.
-fn search() -> RouteHandler {
-    bridged_route(move |req: axum::extract::Request| async move {
-        let _uid = user_id(&req)?;
-        let (q, _) = take_query::<SearchQuery>(req).await?;
-        let term = q.q.trim().to_string();
-        let stations = crate::radio_browser::RadioBrowserClient::new()
-            .search(&crate::radio_browser::StationQuery {
-                name: Some(term.as_str()).filter(|t| !t.is_empty()),
-                limit: q.limit.unwrap_or(24).clamp(1, 100),
-                ..Default::default()
-            })
-            .await?;
-        Ok(axum::Json(json!({ "success": true, "data": { "stations": stations } })).into_response())
+    Some(match tag {
+        "library_status" => library_status(ctx),
+        "library_scan" => library_scan(ctx),
+        "library_folders" => library_folders(ctx),
+        "library_folders_set" => library_folders_set(ctx),
+        "artists" => artists(ctx),
+        "albums" => albums(ctx),
+        "album" => album(ctx),
+        "tracks" => tracks(ctx),
+        "track" => track(ctx),
+        "genres" => genres(ctx),
+        "folders" => folders(ctx),
+        "search" => search(ctx),
+        "stream" => stream_route(ctx),
+        "cover" => cover(ctx),
+        "favorites" => favorites(ctx),
+        "recent" => recent(ctx),
+        "played" => played(ctx),
+        "playlists" => playlists(ctx),
+        "playlist_create" => playlist_create(ctx),
+        "playlist" => playlist(ctx),
+        "playlist_update" => playlist_update(ctx),
+        "playlist_delete" => playlist_delete(ctx),
+        "playlist_add" => playlist_add(ctx),
+        "playlist_remove" => playlist_remove(ctx),
+        "lookup" => lookup(ctx),
+        "tags" => tags_route(ctx),
+        "state" => state_get(),
+        "state_report" => state_report(),
+        _ => return None,
     })
 }
 
-#[derive(Deserialize, Default)]
-#[serde(default)]
-struct ArtworkQuery {
-    title: String,
-}
+/* ── helpers ─────────────────────────────────────────────────── */
 
-/// The now-playing track as artist and title, and its cover art (MusicBrainz
-/// → Cover Art Archive, see `artwork.rs`).
-fn artwork() -> RouteHandler {
-    bridged_route(move |req: axum::extract::Request| async move {
-        let _uid = user_id(&req)?;
-        let (q, _) = take_query::<ArtworkQuery>(req).await?;
-        let raw: String = q.title.chars().take(300).collect();
-        let (artist, title) = crate::artwork::split_track_title(&raw);
-        let cover = crate::artwork::cover_for(artist.as_deref(), &title).await;
-        Ok(axum::Json(json!({ "success": true, "data": { "artist": artist, "title": title, "artwork": cover } })).into_response())
-    })
-}
-
-#[derive(Deserialize)]
-struct NowPlayingQuery {
-    url: String,
-}
-
-#[derive(Serialize, Clone)]
-struct NowPlayingData {
-    title: Option<String>,
-    station_name: Option<String>,
-}
-
-/// The window polls every 20 s; a slightly longer TTL turns every other poll
-/// into a cache hit and avoids a fresh DNS + TCP + TLS + ICY read each time.
-const NOW_PLAYING_TTL: Duration = Duration::from_secs(25);
-
-fn now_playing_cache() -> &'static Mutex<HashMap<String, (Instant, NowPlayingData)>> {
-    static CACHE: OnceLock<Mutex<HashMap<String, (Instant, NowPlayingData)>>> = OnceLock::new();
-    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
-}
-
-fn cached_now_playing(url: &str) -> Option<NowPlayingData> {
-    let guard = now_playing_cache().lock().ok()?;
-    let (at, data) = guard.get(url)?;
-    if at.elapsed() > NOW_PLAYING_TTL {
-        return None;
-    }
-    Some(data.clone())
-}
-
-fn store_now_playing(url: &str, data: &NowPlayingData) {
-    if let Ok(mut guard) = now_playing_cache().lock() {
-        if guard.len() >= 32 {
-            guard.retain(|_, (at, _)| at.elapsed() <= NOW_PLAYING_TTL);
-        }
-        guard.insert(url.to_string(), (Instant::now(), data.clone()));
-    }
-}
-
-fn nowplaying(_ctx: Arc<PluginCtx>) -> RouteHandler {
-    bridged_route(move |req: axum::extract::Request| {
-        async move {
-            let _uid = user_id(&req)?;
-            let (q, _) = take_query::<NowPlayingQuery>(req).await?;
-            let url = q.url.trim().to_string();
-            if let Some(data) = cached_now_playing(&url) {
-                return Ok(axum::Json(json!({ "success": true, "data": data })).into_response());
-            }
-            // Reject anything that isn't a public http(s) host — this endpoint
-            // makes a server-side GET, so it would otherwise be an SSRF
-            // vector (http://127.0.0.1, http://169.254.169.254, LAN IPs, …).
-            // The returned addresses are pinned on the HTTP client below so a
-            // rebinding DNS answer cannot swap in a private address.
-            let pin = validate_public_stream_host(&url).await?;
-
-            let data = tokio::time::timeout(
-                std::time::Duration::from_secs(8),
-                fetch_icy_metadata(&url, pin),
-            )
-            .await
-            .unwrap_or_else(|_| Ok(NowPlayingData { title: None, station_name: None }))?;
-
-            store_now_playing(&url, &data);
-            Ok(axum::Json(json!({ "success": true, "data": data })).into_response())
-        }
-    })
-}
-
-/// Require the URL to be http(s) with a host that resolves exclusively to
-/// globally-routable addresses, and return the checked `(host, addrs)` so the
-/// caller can pin them on its HTTP client. Pinning closes the DNS-rebinding
-/// TOCTOU: the name cannot re-resolve to a private address between the check
-/// and the connection.
-async fn validate_public_stream_host(
-    url: &str,
-) -> Result<Option<(String, Vec<std::net::SocketAddr>)>, AppError> {
-    let parsed = reqwest::Url::parse(url)
-        .map_err(|_| AppError::BadRequest("invalid stream url".into()))?;
-    if parsed.scheme() != "http" && parsed.scheme() != "https" {
-        return Err(AppError::BadRequest("url must be http(s)".into()));
-    }
-    let host = parsed
-        .host_str()
-        .ok_or_else(|| AppError::BadRequest("url must include a host".into()))?;
-    if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err(AppError::BadRequest("url must not include credentials".into()));
-    }
-    let port = parsed.port_or_known_default().unwrap_or(80);
-
-    let addrs: Vec<std::net::SocketAddr> = tokio::net::lookup_host((host, port))
+pub async fn json_body<T: DeserializeOwned + Default>(req: Request) -> Result<T, AppError> {
+    let bytes = axum::body::to_bytes(req.into_body(), 1024 * 1024)
         .await
-        .map_err(|_| AppError::BadRequest("could not resolve stream host".into()))?
-        .collect();
-    if addrs.is_empty() {
-        return Err(AppError::BadRequest("stream host resolved to no addresses".into()));
+        .map_err(|e| AppError::BadRequest(format!("body: {e}")))?;
+    if bytes.iter().all(|b| b.is_ascii_whitespace()) {
+        return Ok(T::default());
     }
-    if addrs.iter().any(|a| !is_global_ip(a.ip())) {
-        return Err(AppError::BadRequest("stream host is not a public address".into()));
-    }
-    Ok(Some((host.to_string(), addrs)))
+    serde_json::from_slice(&bytes).map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))
 }
 
-/// True when the address is globally routable. Rejects loopback, private,
-/// link-local, CGNAT (100.64/10), documentation, benchmarking, and reserved
-/// ranges — the SSRF surface.
-fn is_global_ip(ip: std::net::IpAddr) -> bool {
-    match ip {
-        std::net::IpAddr::V4(v4) => ipv4_is_global(v4),
-        std::net::IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
-            Some(mapped) => ipv4_is_global(mapped),
-            None => ipv6_is_global(v6),
-        },
-    }
+fn home_of(req: &Request, uid: &str) -> PathBuf {
+    paths::home_for(uid, shiny_plugin_sdk::os_home_from_request(req).as_deref())
 }
 
-fn ipv4_is_global(ip: std::net::Ipv4Addr) -> bool {
-    if ip.is_loopback()
-        || ip.is_private()
-        || ip.is_link_local()
-        || ip.is_broadcast()
-        || ip.is_multicast()
-        || ip.is_unspecified()
-    {
-        return false;
-    }
-    let o = ip.octets();
-    match o {
-        // 0.0.0.0/8 "this network"
-        [0, ..] => false,
-        // 100.64.0.0/10 shared address space (CGNAT)
-        [100, b, ..] if b & 0b1100_0000 == 0b0100_0000 => false,
-        // 192.0.0.0/24 IETF protocol assignments + 192.0.2.0/24 TEST-NET-1
-        [192, 0, 0, _] | [192, 0, 2, _] => false,
-        // 192.88.99.0/24 6to4 relay anycast (deprecated)
-        [192, 88, 99, _] => false,
-        // 198.18.0.0/15 benchmarking
-        [198, 18 | 19, _, _] => false,
-        // 198.51.100.0/24 TEST-NET-2
-        [198, 51, 100, _] => false,
-        // 203.0.113.0/24 TEST-NET-3
-        [203, 0, 113, _] => false,
-        // 240.0.0.0/4 reserved
-        [240..=255, ..] => false,
-        _ => true,
-    }
+fn tracks_json(list: &[library::Track], home: &Path) -> Json {
+    Json::Array(list.iter().map(|t| t.json(home)).collect())
 }
 
-fn ipv6_is_global(ip: std::net::Ipv6Addr) -> bool {
-    if ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() {
+/// Start a scan in the background (unless one runs) and, when it ends,
+/// the online pass for what is still missing.
+pub fn start_scan(ctx: Arc<PluginCtx>, uid: String, home: PathBuf, full: bool) -> bool {
+    if !library::begin_scan(&uid) {
         return false;
     }
-    let s = ip.segments();
-    // fe80::/10 link-local, fec0::/10 (deprecated site-local)
-    let top10 = s[0] & 0xffc0;
-    if top10 == 0xfe80 || top10 == 0xfec0 {
-        return false;
-    }
-    // fc00::/7 unique-local
-    if (s[0] & 0xfe00) == 0xfc00 {
-        return false;
-    }
-    // 2001:db8::/32 documentation
-    if s[0] == 0x2001 && s[1] == 0x0db8 {
-        return false;
-    }
+    shiny_plugin_sdk::rt::spawn(async move {
+        let db = ctx.db();
+        let _ = library::scan(db, &uid, &home, full).await;
+        if library::online_lookup(db, &uid) {
+            let _ = enrich::fill_missing(db, &uid, &home, enrich::BACKGROUND_LOOKUPS).await;
+        }
+    });
     true
 }
 
-async fn fetch_icy_metadata(
-    url: &str,
-    pin: Option<(String, Vec<std::net::SocketAddr>)>,
-) -> Result<NowPlayingData, AppError> {
-    let mut builder = reqwest::Client::builder()
-        .user_agent("Shiny/0.1 (shiny-radio)")
-        .timeout(std::time::Duration::from_secs(6));
-    if let Some((host, addrs)) = pin {
-        builder = builder.resolve_to_addrs(&host, &addrs);
-    }
-    let client = builder.build().unwrap_or_default();
-
-    let resp = client
-        .get(url)
-        .header("Icy-MetaData", "1")
-        .send()
-        .await?;
-
-    let station_name = resp
-        .headers()
-        .get("icy-name")
-        .and_then(|v| v.to_str().ok())
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
-
-    let metaint: usize = resp
-        .headers()
-        .get("icy-metaint")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(0);
-
-    let empty = || NowPlayingData { title: None, station_name: station_name.clone() };
-    if metaint == 0 {
-        return Ok(empty());
-    }
-
-    let to_read = metaint.saturating_add(4080).min(MAX_METADATA_READ);
-    let mut buf: Vec<u8> = Vec::with_capacity(to_read.min(32 * 1024));
-    let mut stream = resp.bytes_stream();
-
-    use futures::StreamExt;
-    while buf.len() < to_read {
-        let Some(chunk) = stream.next().await else { break };
-        let Ok(bytes) = chunk else { break };
-        buf.extend_from_slice(&bytes);
-        if let Some(title) = parse_stream_title(&buf, metaint) {
-            return Ok(NowPlayingData { title: Some(title), station_name });
-        }
-    }
-    Ok(empty())
-}
-
-fn parse_stream_title(buf: &[u8], metaint: usize) -> Option<String> {
-    if buf.len() <= metaint {
-        return None;
-    }
-    let len_byte = *buf.get(metaint)? as usize;
-    let len = len_byte * 16;
-    if len == 0 || buf.len() < metaint + 1 + len {
-        return None;
-    }
-    let block = &buf[metaint + 1..metaint + 1 + len];
-    let text = String::from_utf8_lossy(block);
-
-    let key = "StreamTitle='";
-    let start = text.find(key)? + key.len();
-    let end = text[start..].find("';")? + start;
-    let title = text[start..end].trim().to_string();
-    if title.is_empty() || title == "-" {
-        None
-    } else {
-        Some(title)
+fn ids_of(v: &Json) -> Vec<String> {
+    match v {
+        Json::Array(a) => a.iter().filter_map(|x| x.as_str().map(str::to_string)).take(5000).collect(),
+        Json::String(s) => s.split(',').map(str::trim).filter(|s| !s.is_empty()).map(str::to_string).collect(),
+        _ => Vec::new(),
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+/* ── library ─────────────────────────────────────────────────── */
 
-    fn v4(a: u8, b: u8, c: u8, d: u8) -> std::net::IpAddr {
-        std::net::IpAddr::V4(std::net::Ipv4Addr::new(a, b, c, d))
+fn library_status(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let db = ctx.db();
+            Ok(ok(json!({
+                "summary": library::summary(db, &uid)?,
+                "scan": library::scan_status(&uid),
+                "enriching": enrich::is_running(&uid),
+                "last_scan": library::setting(db, &uid, "last_scan"),
+                "library": library::folders_json(db, &uid, &home),
+            })))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct ScanBody {
+    full: bool,
+}
+
+fn library_scan(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let body: ScanBody = json_body(req).await?;
+            let started = start_scan(ctx.clone(), uid.clone(), home, body.full);
+            Ok(ok(json!({ "started": started, "scan": library::scan_status(&uid) })))
+        }
+    })
+}
+
+fn library_folders(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            Ok(ok(library::folders_json(ctx.db(), &uid, &home)))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct FoldersBody {
+    folders: Option<Vec<String>>,
+    online_lookup: Option<bool>,
+}
+
+fn library_folders_set(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let body: FoldersBody = json_body(req).await?;
+            let db = ctx.db();
+            if let Some(on) = body.online_lookup {
+                library::set_setting(db, &uid, "online_lookup", if on { "1" } else { "0" })?;
+            }
+            if let Some(list) = &body.folders {
+                library::set_folders(db, &uid, &home, list)?;
+                start_scan(ctx.clone(), uid.clone(), home.clone(), false);
+            }
+            Ok(ok(library::folders_json(db, &uid, &home)))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct QOnly {
+    q: Option<String>,
+    path: Option<String>,
+    name: Option<String>,
+    artist: Option<String>,
+    limit: Option<i64>,
+}
+
+fn artists(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let (q, _) = take_query::<QOnly>(req).await?;
+            Ok(ok(json!({ "artists": library::artists(ctx.db(), &uid, q.q.as_deref())? })))
+        }
+    })
+}
+
+fn albums(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let (f, _) = take_query::<AlbumFilter>(req).await?;
+            Ok(ok(json!({ "albums": library::albums(ctx.db(), &uid, &f)? })))
+        }
+    })
+}
+
+/// `GET /api/music/album?name=&artist=`: the album's tracks in order.
+fn album(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let (q, _) = take_query::<QOnly>(req).await?;
+            let name = q.name.unwrap_or_default();
+            let list = library::album_tracks(ctx.db(), &uid, &name, q.artist.as_deref())?;
+            Ok(ok(json!({ "name": name, "artist": q.artist, "tracks": tracks_json(&list, &home) })))
+        }
+    })
+}
+
+fn tracks(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let (f, _) = take_query::<TrackFilter>(req).await?;
+            let list = library::tracks(ctx.db(), &uid, &f)?;
+            Ok(ok(json!({ "tracks": tracks_json(&list, &home), "count": list.len() })))
+        }
+    })
+}
+
+fn track(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let id = take_path(&req)?;
+            let t = library::track(ctx.db(), &uid, &id)?.ok_or_else(|| AppError::NotFound("track not found".into()))?;
+            Ok(ok(t.json(&home)))
+        }
+    })
+}
+
+fn genres(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            Ok(ok(json!({ "genres": library::genres(ctx.db(), &uid)? })))
+        }
+    })
+}
+
+fn folders(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let (q, _) = take_query::<QOnly>(req).await?;
+            Ok(ok(library::folder_view(ctx.db(), &uid, &home, q.path.as_deref())?))
+        }
+    })
+}
+
+fn search(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let (q, _) = take_query::<QOnly>(req).await?;
+            let term = q.q.unwrap_or_default();
+            if term.trim().is_empty() {
+                return Ok(ok(json!({ "tracks": [], "albums": [], "artists": [] })));
+            }
+            Ok(ok(library::search(ctx.db(), &uid, &home, &term, q.limit.unwrap_or(50).clamp(1, 200))?))
+        }
+    })
+}
+
+/// The audio of one of the user's tracks. Only files in the user's own
+/// index are served, by id: the route never takes a path.
+fn stream_route(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let id = take_path(&req)?;
+            let t = library::track(ctx.db(), &uid, &id)?.ok_or_else(|| AppError::NotFound("track not found".into()))?;
+            let path = PathBuf::from(&t.path);
+            if !paths::folder_allowed(&home, &path) {
+                return Err(AppError::NotFound("track not found".into()));
+            }
+            let range = req.headers().get(RANGE).and_then(|v| v.to_str().ok()).map(str::to_string);
+            stream::serve(&path, tags::mime_for(&t.ext), range.as_deref()).await
+        }
+    })
+}
+
+fn cover(_ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| async move {
+        let uid = user_id(&req)?;
+        let home = home_of(&req, &uid);
+        let key = take_path(&req)?;
+        let path = covers::find(&paths::covers_dir(&home), &key).ok_or_else(|| AppError::NotFound("no cover".into()))?;
+        let bytes = tokio::fs::read(&path).await?;
+        Response::builder()
+            .header(CONTENT_TYPE, covers::content_type(&path))
+            // Content-addressed: a key never changes its image.
+            .header(CACHE_CONTROL, "private, max-age=31536000, immutable")
+            .body(axum::body::Body::from(bytes))
+            .map_err(|e| AppError::Internal(e.to_string()))
+    })
+}
+
+/* ── favourites, history ─────────────────────────────────────── */
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct IdsBody {
+    track_ids: Json,
+    track_id: Option<String>,
+    on: Option<bool>,
+}
+
+fn favorites(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let body: IdsBody = json_body(req).await?;
+            let mut ids = ids_of(&body.track_ids);
+            ids.extend(body.track_id);
+            let on = body.on.unwrap_or(true);
+            let n = store::set_favorite(ctx.db(), &uid, &ids, on)?;
+            Ok(ok(json!({ "changed": n, "favorite": on })))
+        }
+    })
+}
+
+fn recent(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let (q, _) = take_query::<QOnly>(req).await?;
+            let list = library::recent(ctx.db(), &uid, q.limit.unwrap_or(50))?;
+            Ok(ok(json!({ "tracks": tracks_json(&list, &home) })))
+        }
+    })
+}
+
+fn played(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let body: IdsBody = json_body(req).await?;
+            let id = body.track_id.unwrap_or_default();
+            let counted = store::record_play(ctx.db(), &uid, &id)?;
+            Ok(ok(json!({ "counted": counted })))
+        }
+    })
+}
+
+/* ── playlists ───────────────────────────────────────────────── */
+
+fn playlists(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            Ok(ok(json!({ "playlists": store::playlists(ctx.db(), &uid)? })))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct PlaylistBody {
+    name: Option<String>,
+    track_ids: Option<Json>,
+    position: Option<usize>,
+    positions: Vec<usize>,
+}
+
+fn playlist_create(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let body: PlaylistBody = json_body(req).await?;
+            let ids = body.track_ids.as_ref().map(ids_of).unwrap_or_default();
+            let id = store::create_playlist(ctx.db(), &uid, body.name.as_deref().unwrap_or(""), &ids)?;
+            Ok(ok(json!({ "id": id })))
+        }
+    })
+}
+
+fn playlist(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let id = take_path(&req)?;
+            let db = ctx.db();
+            let (id, name) = store::find_playlist(db, &uid, &id)?.ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+            let list = store::playlist_tracks(db, &uid, &id)?;
+            Ok(ok(json!({ "id": id, "name": name, "tracks": tracks_json(&list, &home) })))
+        }
+    })
+}
+
+fn playlist_update(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let id = take_path(&req)?;
+            let body: PlaylistBody = json_body(req).await?;
+            let db = ctx.db();
+            if let Some(name) = &body.name {
+                store::rename_playlist(db, &uid, &id, name)?;
+            }
+            if let Some(ids) = &body.track_ids {
+                store::set_playlist_tracks(db, &uid, &id, &ids_of(ids))?;
+            }
+            Ok(ok(json!({ "id": id })))
+        }
+    })
+}
+
+fn playlist_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let id = take_path(&req)?;
+            store::delete_playlist(ctx.db(), &uid, &id)?;
+            Ok(ok(json!({ "deleted": id })))
+        }
+    })
+}
+
+fn playlist_add(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let id = take_path(&req)?;
+            let body: PlaylistBody = json_body(req).await?;
+            let ids = body.track_ids.as_ref().map(ids_of).unwrap_or_default();
+            let n = store::add_to_playlist(ctx.db(), &uid, &id, &ids, body.position)?;
+            Ok(ok(json!({ "added": n })))
+        }
+    })
+}
+
+fn playlist_remove(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let id = take_path(&req)?;
+            let body: PlaylistBody = json_body(req).await?;
+            let ids = body.track_ids.as_ref().map(ids_of).unwrap_or_default();
+            let n = store::remove_from_playlist(ctx.db(), &uid, &id, &body.positions, &ids)?;
+            Ok(ok(json!({ "removed": n })))
+        }
+    })
+}
+
+/* ── lookup and tags ─────────────────────────────────────────── */
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct LookupBody {
+    track_ids: Json,
+    track_id: Option<String>,
+    album: Option<String>,
+    artist: Option<String>,
+}
+
+/// Look tracks (or an album) up online now, ignoring earlier answers.
+fn lookup(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let body: LookupBody = json_body(req).await?;
+            let db = ctx.db();
+            let mut ids = ids_of(&body.track_ids);
+            ids.extend(body.track_id);
+            if let Some(album) = body.album.as_deref().filter(|a| !a.trim().is_empty()) {
+                ids.extend(library::album_tracks(db, &uid, album, body.artist.as_deref())?.into_iter().map(|t| t.id));
+            }
+            if ids.is_empty() {
+                return Err(AppError::BadRequest("track_ids or album required".into()));
+            }
+            let rep = enrich::lookup_tracks(db, &uid, &home, &ids).await?;
+            let list = library::tracks(db, &uid, &TrackFilter { ids: Some(ids.join(",")), ..Default::default() })?;
+            Ok(ok(json!({ "report": rep, "tracks": tracks_json(&list, &home) })))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct TagsBody {
+    pub track_id: String,
+    /// Write what the online lookup found (the `found` fields).
+    pub apply_found: bool,
+    pub title: Option<String>,
+    pub artist: Option<String>,
+    pub album: Option<String>,
+    pub album_artist: Option<String>,
+    pub genre: Option<String>,
+    pub year: Option<i64>,
+    pub track_no: Option<i64>,
+    pub disc_no: Option<i64>,
+}
+
+/// Write tags into one of the user's files: the explicit request this
+/// plugin never makes on its own.
+pub async fn write_tags_for(
+    ctx: &PluginCtx,
+    uid: &str,
+    home: &Path,
+    body: &TagsBody,
+) -> Result<library::Track, AppError> {
+    let db = ctx.db();
+    let t = library::track(db, uid, &body.track_id)?.ok_or_else(|| AppError::NotFound("track not found".into()))?;
+    let path = PathBuf::from(&t.path);
+    if !paths::folder_allowed(home, &path) {
+        return Err(AppError::NotFound("track not found".into()));
     }
-
-    #[test]
-    fn public_ips_pass() {
-        for ip in [
-            v4(8, 8, 8, 8),          // public DNS
-            v4(104, 26, 10, 78),     // public CDN
-            v4(140, 82, 112, 4),     // public
-            "2606:4700:4700::1111".parse().unwrap(),
-        ] {
-            assert!(is_global_ip(ip), "{ip} should be global");
+    let mut edits = tags::TagEdits {
+        title: body.title.clone(),
+        artist: body.artist.clone(),
+        album: body.album.clone(),
+        album_artist: body.album_artist.clone(),
+        genre: body.genre.clone(),
+        year: body.year,
+        track_no: body.track_no,
+        disc_no: body.disc_no,
+    };
+    if body.apply_found {
+        if let Some(found) = &t.found {
+            let s = |k: &str| found.get(k).and_then(|v| v.as_str()).map(str::to_string);
+            edits.title = edits.title.or(s("title"));
+            edits.artist = edits.artist.or(s("artist"));
+            edits.album = edits.album.or(s("album"));
+            edits.year = edits.year.or(found.get("year").and_then(|v| v.as_i64()));
         }
     }
-
-    #[test]
-    fn private_and_reserved_ips_fail() {
-        for ip in [
-            v4(127, 0, 0, 1),        // loopback
-            v4(10, 0, 0, 1),         // private
-            v4(172, 16, 0, 1),       // private
-            v4(192, 168, 1, 1),      // private
-            v4(169, 254, 169, 254),  // link-local (cloud metadata)
-            v4(100, 64, 0, 1),       // CGNAT
-            v4(192, 0, 2, 1),        // TEST-NET-1
-            v4(198, 51, 100, 1),     // TEST-NET-2
-            v4(203, 0, 113, 1),      // TEST-NET-3
-            v4(0, 0, 0, 0),          // unspecified
-            v4(255, 255, 255, 255),  // broadcast
-            "::1".parse().unwrap(),  // v6 loopback
-            "fe80::1".parse().unwrap(),   // v6 link-local
-            "fc00::1".parse().unwrap(),   // v6 unique-local
-            "::ffff:127.0.0.1".parse().unwrap(), // v4-mapped loopback
-            "2001:db8::1".parse().unwrap(),      // documentation
-        ] {
-            assert!(!is_global_ip(ip), "{ip} must NOT be treated as global");
-        }
+    if edits.is_empty() {
+        return Err(AppError::BadRequest("nothing to write".into()));
     }
+    let target = path.clone();
+    tokio::task::spawn_blocking(move || tags::write_tags(&target, &edits))
+        .await
+        .map_err(|e| AppError::Internal(e.to_string()))?
+        .map_err(|e| AppError::BadRequest(format!("could not write the tags: {e}")))?;
+    library::reread(db, uid, home, &t.id).await?;
+    library::track(db, uid, &t.id)?.ok_or_else(|| AppError::NotFound("track not found".into()))
+}
+
+fn tags_route(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let body: TagsBody = json_body(req).await?;
+            let t = write_tags_for(&ctx, &uid, &home, &body).await?;
+            Ok(ok(t.json(&home)))
+        }
+    })
+}
+
+/* ── now playing ─────────────────────────────────────────────── */
+
+fn state_get() -> RouteHandler {
+    bridged_route(move |req: Request| async move {
+        let uid = user_id(&req)?;
+        Ok(ok(state::current(&uid)))
+    })
+}
+
+fn state_report() -> RouteHandler {
+    bridged_route(move |req: Request| async move {
+        let uid = user_id(&req)?;
+        let axum::Json(v) = axum::Json::<Json>::from_request(req, &())
+            .await
+            .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
+        state::report(&uid, &v);
+        Ok(axum::Json(json!({ "success": true, "data": { "ok": true } })).into_response())
+    })
 }

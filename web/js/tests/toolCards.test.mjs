@@ -151,8 +151,8 @@ const allText = (card) => card?.textContent || '';
     action: 'radio_play', result: 'ok', plugin: 'radio',
     data: { station: 'Lo-fi FM', stationuuid: 'x', stream_url: 'https://s' },
   }));
-  check('radio_play from a stored JSON row', hasClass(card, 'tool-card--radio'));
-  check('radio_play: now playing label', label(card) === 'Radio · Now playing', label(card));
+  check('radio_play from a stored JSON row draws as a music card', hasClass(card, 'tool-card--music'));
+  check('radio_play: now playing label', label(card) === 'Music · Now playing', label(card));
   check('radio_play: station name', allText(card).includes('Lo-fi FM'));
 }
 
@@ -161,7 +161,7 @@ const allText = (card) => card?.textContent || '';
     action: 'radio_search', result: 'ok',
     data: { count: 6, stations: Array.from({ length: 6 }, (_, i) => ({ name: `S${i}`, country: 'Italy', bitrate: 128 })) },
   });
-  check('radio_search: count label', label(card) === 'Radio · 6 stations', label(card));
+  check('radio_search: count label', label(card) === 'Music · 6 stations', label(card));
   check('radio_search: 4 rows + more line',
     card.findAll('.tool-card-row').length === 4 && card.find('.tool-card-more')?.textContent === '+2 more');
   check('radio: plugin inferred from the tool prefix', !!card.find('.tool-card-open'));
@@ -169,7 +169,41 @@ const allText = (card) => card?.textContent || '';
 
 {
   const card = renderToolCard({ action: 'radio_stop', result: 'ok', data: { stopped: true } });
-  check('radio_stop: one-line card', label(card) === 'Radio · Stopped' && card.children.length === 1);
+  check('radio_stop: one-line card', label(card) === 'Music · Stopped' && card.children.length === 1);
+}
+
+{
+  const card = renderToolCard({
+    action: 'music_radio_play', result: 'ok',
+    data: { station: 'Jazz FM', stationuuid: 'x', stream_url: 'https://s' },
+  });
+  check('music_radio_play: now playing label', label(card) === 'Music · Now playing', label(card));
+  check('music_radio_play: station name', allText(card).includes('Jazz FM'));
+  check('music: plugin inferred from the tool prefix', !!card.find('.tool-card-open'));
+}
+
+{
+  const card = renderToolCard({
+    action: 'music_play', result: 'ok',
+    data: {
+      label: 'Kind of Blue by Miles Davis', count: 5, track_ids: ['1', '2', '3', '4', '5'],
+      tracks: Array.from({ length: 5 }, (_, i) => ({ id: String(i), title: `T${i}`, artist: 'Miles Davis', album: 'Kind of Blue' })),
+    },
+  });
+  check('music_play: now playing label', label(card) === 'Music · Now playing', label(card));
+  check('music_play: says what plays', allText(card).includes('Kind of Blue by Miles Davis'));
+  check('music_play: 4 rows + more line',
+    card.findAll('.tool-card-row').length === 4 && card.find('.tool-card-more')?.textContent === '+1 more');
+}
+
+{
+  const card = renderToolCard({ action: 'music_queue', result: 'ok', data: { count: 1, tracks: [{ title: 'So What' }] } });
+  check('music_queue: queued label', label(card) === 'Music · Added to the queue', label(card));
+}
+
+{
+  const card = renderToolCard({ action: 'music_control', result: 'ok', data: { command: 'pause' } });
+  check('music_control: a music card', label(card).startsWith('Music'), label(card));
 }
 
 {
