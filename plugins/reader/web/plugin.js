@@ -1,7 +1,7 @@
 import {
   button, controlButton, toolButton, searchBar, segmented, emptyState, toast, confirmDialog,
   promptDialog, largeTitle, paneStack, toolbar, menuSurface, placePopover, icon,
-  pullRefresh, selectControl, toggleRow, pushBack, spinner,
+  pullRefresh, selectControl, toggleRow, pushBack, spinner, modal, progress,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
@@ -13,7 +13,7 @@ import {
   DEFAULT_SETTINGS, HIGHLIGHT_COLORS, mergeSettings, settingsStyle, padFor, columns, pageCount, pageAt,
   locateOffset, segments, bookProgress, locateProgress, percent, nthIndex, tapZone, initials, hueFor,
 } from './model.js';
-import { createDiscover } from './discover.js';
+import { createDiscover, pdfAppInstalled } from './discover.js';
 import { createReadAloud } from './readaloud.js';
 import { openCoreWindowSection } from '../../js/tiles.js';
 
@@ -29,7 +29,14 @@ import { openCoreWindowSection } from '../../js/tiles.js';
  *             copies a file into ~/Books; the list rescans the library
  *             folders when it is stale (server side) and on pull/refresh.
  *   discover — find and download free e-books (discover.js): Project
- *             Gutenberg, Standard Ebooks and the user's OPDS catalogues.
+ *             Gutenberg, Standard Ebooks, arXiv papers and the user's OPDS
+ *             catalogues.
+ *   PDFs    — read as text once reflowed (POST /books/:id/reflow, converted
+ *             in the reader's own binary, cached). Opening one that is not
+ *             reflowed yet asks: reflow it, or open it in the PDF app (only
+ *             offered when that app is installed; otherwise Show in Files).
+ *             A reflowed PDF shows one short line saying the layout may be
+ *             imperfect and an "Open original PDF" action in the bar.
  *   reader  — the bar (title, contents, search, bookmark, appearance,
  *             assistant), the page and a footer with the chapter, the page
  *             number, the percent and a progress track that seeks. Paged
@@ -74,6 +81,8 @@ let libScroll = null;
 let hero = null;
 let gridEl = null;
 let filterSwitch = null;
+let pdfOriginalBtn = null;
+let reflowNote = null;
 let sortSelect = null;
 let books = [];
 let query = '';
@@ -292,6 +301,9 @@ function cardMenu(b) {
       onClick: () => void markFinished(b, !b.finished),
     },
   ];
+  if (b.format === 'pdf' && b.home_path) {
+    items.push({ type: 'item', label: t('plugin.reader.pdf.original', null, 'Open original PDF'), icon: 'ui/file', onClick: () => void openOriginalPdf(b) });
+  }
   if (b.home_path) {
     items.push({ type: 'item', label: t('plugin.reader.action.showInFiles', null, 'Show in Files'), icon: 'ui/folder-open', onClick: () => revealInFiles(b.home_path.split('/').slice(0, -1).join('/')) });
   }
@@ -343,19 +355,15 @@ async function importFiles(files) {
 }
 
 async function importBooks() {
-  const files = await pickFiles({ accept: '.epub,.txt,.md,.markdown,.cbz,application/epub+zip,text/plain,text/markdown', multiple: true });
+  const files = await pickFiles({ accept: '.epub,.pdf,.txt,.md,.markdown,.cbz,application/epub+zip,application/pdf,text/plain,text/markdown', multiple: true });
   if (!files?.length) return;
   const last = await importFiles(files);
-  if (files.length === 1 && last?.book_id && !last.pdf) void openBook(last);
+  if (files.length === 1 && last?.book_id) void openBook(last);
 }
 
 /* ── Opening a book ─────────────────────────────────────────── */
 
-async function openPath(path, name) {
-  if (/\.pdf$/i.test(name || path)) {
-    void openWithPlugin({ plugin: 'pdf', path, name });
-    return;
-  }
+async function openPath(path) {
   try {
     const b = await postJson('/api/reader/open-path', { path });
     if (b?.book_id) await openBook(b);
@@ -367,11 +375,6 @@ async function openPath(path, name) {
 /** Open a book (a library row or `{ book_id }`), optionally at a place. */
 async function openBook(b, { chapter = null, offset = null } = {}) {
   if (!tileEl || !b?.book_id) return;
-  if (b.format === 'pdf') {
-    if (b.home_path) void openWithPlugin({ plugin: 'pdf', path: b.home_path, name: b.file_name });
-    else toast(t('plugin.reader.toast.pdfOutside', null, 'This PDF opens in the PDF app'), { type: 'info' });
-    return;
-  }
   hidePopup();
   hideSelBar();
   if (book?.book_id !== b.book_id) readAloud?.stop();
@@ -380,10 +383,11 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
   try {
     const full = await api(`/api/reader/books/${enc(b.book_id)}`);
     if (!tileEl) return;
-    if (full.format === 'pdf') {
+    if (full.format === 'pdf' && !full.reflowed) {
       showLoading(false);
-      nav?.back?.();
-      if (full.home_path) void openWithPlugin({ plugin: 'pdf', path: full.home_path, name: full.file_name });
+      if (!book) nav?.back?.();
+      else nav?.show('reader');
+      offerReflow(full);
       return;
     }
     if (book?.book_id !== full.book_id) chapterCache.clear();
@@ -392,6 +396,7 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
     searchHits = [];
     searchQuery = '';
     barTitle.textContent = book.title || untitled();
+    syncReflowNote();
     barTitle.title = [book.title, authorsOf(book)].filter(Boolean).join(', ');
     const ch = chapter ?? book.chapter ?? 0;
     const off = offset ?? (chapter == null ? book.offset : 0) ?? 0;
@@ -406,6 +411,107 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
     showLoading(false);
     errorToast(e, 'plugin.reader.toast.openFailed', 'Could not open the book');
     if (!book) nav?.back?.();
+  }
+}
+
+/* ── PDFs: reflow or the original ───────────────────────────── */
+
+/** The original PDF in the PDF app when it is installed, else in Files. */
+async function openOriginalPdf(b) {
+  if (!b?.home_path) {
+    toast(t('plugin.reader.pdf.outside', null, 'This PDF is outside your home folder'), { type: 'info' });
+    return;
+  }
+  if (await pdfAppInstalled()) {
+    void openWithPlugin({ plugin: 'pdf', path: b.home_path, name: b.file_name });
+  } else {
+    revealInFiles(b.home_path.split('/').slice(0, -1).join('/'));
+  }
+}
+
+let reflowDialog = null;
+
+/** Ask what to do with a PDF that is not reflowed yet. */
+async function offerReflow(b) {
+  reflowDialog?.destroy?.();
+  const hasPdfApp = await pdfAppInstalled();
+  const body = el('div', 'reader-reflow-ask');
+  body.appendChild(el('p', 'reader-reflow-text', t('plugin.reader.pdf.ask', null, 'Reflow this PDF to read it as a book? The layout may be imperfect.')));
+  const prog = progress({ value: 0 });
+  const progText = el('p', 'reader-reflow-progress-text');
+  const progWrap = el('div', 'reader-reflow-progress');
+  progWrap.append(prog, progText);
+  progWrap.hidden = true;
+  body.appendChild(progWrap);
+  const actions = el('div', 'reader-reflow-actions');
+  const reflowBtn = button({
+    icon: 'ui/doc',
+    label: t('plugin.reader.pdf.reflow', null, 'Reflow'),
+    variant: 'primary',
+    onClick: () => void runReflow(b, { prog, progText, progWrap, actions }),
+  });
+  reflowBtn.dataset.keep = '';
+  actions.appendChild(reflowBtn);
+  if (b.home_path) {
+    actions.appendChild(hasPdfApp
+      ? button({ icon: 'ui/file', label: t('plugin.reader.pdf.openApp', null, 'Open in the PDF app'), variant: 'ghost', onClick: () => { reflowDialog?.close(); void openWithPlugin({ plugin: 'pdf', path: b.home_path, name: b.file_name }); } })
+      : button({ icon: 'ui/folder-open', label: t('plugin.reader.action.showInFiles', null, 'Show in Files'), variant: 'ghost', onClick: () => { reflowDialog?.close(); revealInFiles(b.home_path.split('/').slice(0, -1).join('/')); } }));
+  }
+  body.appendChild(actions);
+  reflowDialog = modal({ title: b.title || untitled(), body: [body], removeOnClose: true, onClose: () => { reflowDialog = null; } });
+  reflowDialog.el.classList.add('reader-reflow-modal');
+  reflowDialog.open();
+}
+
+async function runReflow(b, { prog, progText, progWrap, actions }) {
+  for (const x of actions.querySelectorAll('button')) x.disabled = true;
+  progWrap.hidden = false;
+  progText.textContent = t('plugin.reader.pdf.reflowing', null, 'Reflowing…');
+  const job = await reflowJob(b.book_id, (pct) => {
+    if (pct != null) { prog.set(pct); progText.textContent = `${t('plugin.reader.pdf.reflowing', null, 'Reflowing…')} ${pct}%`; }
+  });
+  if (job.state !== 'done') {
+    for (const x of actions.querySelectorAll('button')) x.disabled = false;
+    progWrap.hidden = true;
+    toast(job.error || t('plugin.reader.pdf.failed', null, 'Could not reflow this PDF'), { type: 'error' });
+    return;
+  }
+  reflowDialog?.close();
+  await openBook({ book_id: b.book_id });
+}
+
+/** Reflow a PDF on the server, following the job; resolves with it. */
+async function reflowJob(bookId, onProgress) {
+  let job;
+  try {
+    job = await api(`/api/reader/books/${enc(bookId)}/reflow`, { method: 'POST', body: '{}' });
+  } catch (e) {
+    return { state: 'error', error: e?.message };
+  }
+  for (;;) {
+    if (job.state && job.state !== 'running') return job;
+    await new Promise((r) => setTimeout(r, 400));
+    try {
+      job = await api(`/api/reader/discover/jobs/${enc(job.job_id)}`);
+    } catch (e) {
+      return { state: 'error', error: e?.message };
+    }
+    const total = Number(job.total) || 0;
+    onProgress?.(total ? Math.min(100, Math.round((Number(job.received) || 0) * 100 / total)) : null);
+  }
+}
+
+let reflowNoteHidden = '';
+
+function syncReflowNote() {
+  const on = !!(book?.format === 'pdf' && book.reflowed);
+  if (pdfOriginalBtn) pdfOriginalBtn.hidden = !on;
+  if (reflowNote) {
+    reflowNote.hidden = !on || reflowNoteHidden === book.book_id;
+    const cut = on ? book.reflow_pages : null;
+    reflowNote.querySelector('.reader-reflow-note-text').textContent = cut
+      ? t('plugin.reader.pdf.partial', { done: cut.done, total: cut.total }, `Reflowed from a PDF: only the first ${cut.done} of ${cut.total} pages. The original has the rest.`)
+      : t('plugin.reader.pdf.note', null, 'Reflowed from a PDF: the layout may be imperfect.');
   }
 }
 
@@ -1115,7 +1221,18 @@ function showNote(anchorEl, text, ch, anchor) {
 
 function onPointerDown(e) {
   if (e.pointerType === 'mouse') return;
+  // A swipe on a formula, table or figure wider than the column scrolls it
+  // (its own box scrolls sideways) instead of turning the page.
+  if (sideScroller(e.target)) { swipe = null; return; }
   swipe = { x: e.clientX, y: e.clientY, moved: false };
+}
+
+/** The nearest box inside the page that scrolls sideways and overflows. */
+function sideScroller(node) {
+  for (let n = node instanceof Element ? node : node?.parentElement; n && n !== pageEl && n !== viewportEl; n = n.parentElement) {
+    if (n.scrollWidth > n.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return n;
+  }
+  return null;
 }
 
 function onPointerUp(e) {
@@ -1626,6 +1743,7 @@ function buildLibraryPane() {
       { value: 'all', label: t('plugin.reader.filter.all', null, 'All'), icon: 'ui/grid' },
       { value: 'reading', label: t('plugin.reader.filter.reading', null, 'Reading'), icon: 'ui/eye' },
       { value: 'finished', label: t('plugin.reader.filter.finished', null, 'Finished'), icon: 'ui/check' },
+      { value: 'papers', label: t('plugin.reader.filter.papers', null, 'Papers'), icon: 'ui/scientific' },
     ],
     value: filter,
     onChange: (v) => { filter = v; writePref(FILTER_KEY, v); void loadLibrary(); },
@@ -1682,13 +1800,24 @@ function buildReaderPane() {
   ttsBtn.dataset.keep = '';
   const appearanceBtn = toolButton('ui/type', t('plugin.reader.action.appearance', null, 'Appearance'), (e) => openAppearance(e.currentTarget));
   const aiBtn = toolButton('ui/message-circle', t('plugin.reader.action.assistant', null, 'Ask the assistant'), (e) => openAssistantMenu(e.currentTarget));
-  const bar = toolbar([barTitle, spacer, contentsBtn, searchBtn, bookmarkBtn, highlightsBtn, ttsBtn, appearanceBtn, aiBtn], {
+  pdfOriginalBtn = toolButton('ui/file', t('plugin.reader.pdf.original', null, 'Open original PDF'), () => void openOriginalPdf(book));
+  pdfOriginalBtn.hidden = true;
+  const bar = toolbar([barTitle, spacer, contentsBtn, searchBtn, bookmarkBtn, highlightsBtn, ttsBtn, appearanceBtn, aiBtn, pdfOriginalBtn], {
     className: 'reader-bar',
     label: t('plugin.reader.bookActions', null, 'Book actions'),
     compact: true,
   });
   bar.dataset.paneBar = '';
   readPane.appendChild(bar);
+
+  reflowNote = el('div', 'reader-reflow-note');
+  reflowNote.appendChild(el('span', 'reader-reflow-note-text', t('plugin.reader.pdf.note', null, 'Reflowed from a PDF: the layout may be imperfect.')));
+  reflowNote.appendChild(toolButton('ui/close', t('plugin.reader.action.closePanel', null, 'Close'), () => {
+    reflowNoteHidden = book?.book_id || '';
+    reflowNote.hidden = true;
+  }));
+  reflowNote.hidden = true;
+  readPane.appendChild(reflowNote);
 
   stageEl = el('div', 'reader-stage');
   viewportEl = el('div', 'reader-viewport');
@@ -1870,7 +1999,9 @@ export function unmountReaderTile() {
   hero = null;
   tileEl?.remove();
   tileEl = null;
-  bodyEl = libPane = libScroll = gridEl = filterSwitch = sortSelect = null;
+  bodyEl = libPane = libScroll = gridEl = filterSwitch = sortSelect = pdfOriginalBtn = reflowNote = null;
+  reflowDialog?.destroy?.();
+  reflowDialog = null;
   readPane = barTitle = bookmarkBtn = stageEl = viewportEl = pageEl = cssHolder = null;
   footChapter = footPage = footPercent = trackEl = trackFill = loadingEl = null;
   panelEl = panelTabs = panelBody = null;
@@ -1893,9 +2024,9 @@ async function onAgentActions(e) {
     const d = a.data || {};
     switch (a.action) {
       case 'reader_open':
-        if (d.format === 'pdf') {
-          if (d.open_file) void openWithPlugin(d.open_file);
-          break;
+        if (d.format === 'pdf' && !d.reflowed) {
+          // The PDF app when installed; otherwise the Reader offers reflow.
+          if (d.open_file && await pdfAppInstalled()) { void openWithPlugin(d.open_file); break; }
         }
         window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: READER_PLUGIN } }));
         if (tileEl && d.book_id) {
@@ -1927,8 +2058,8 @@ async function onAgentActions(e) {
           if (tileEl && nav?.top?.() === 'library') await loadLibrary();
           break;
         }
-        if (d.format === 'pdf') {
-          if (d.open_file) void openWithPlugin(d.open_file);
+        if (d.format === 'pdf' && !d.reflowed && d.open_file && await pdfAppInstalled()) {
+          void openWithPlugin(d.open_file);
           break;
         }
         window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: READER_PLUGIN } }));

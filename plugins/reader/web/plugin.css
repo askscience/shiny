@@ -746,13 +746,15 @@
 
 /* The window bar's actions (import, Discover, look for new books) belong
    to the library: a book on screen has its own bar. */
-.reader-tile[data-pane="reader"] .reader-winbar {
+.reader-tile[data-pane="reader"] .reader-winbar,
+.reader-tile[data-pane="discover"] .reader-winbar {
   display: none;
 }
 
 /* On a phone that bar is all the window header holds (its controls are
    hidden there): the header goes too, so the book's bar is at the top. */
-html[data-phone] .reader-tile[data-pane="reader"] > .tile-header:has(> .reader-winbar) {
+html[data-phone] .reader-tile[data-pane="reader"] > .tile-header:has(> .reader-winbar),
+html[data-phone] .reader-tile[data-pane="discover"] > .tile-header:has(> .reader-winbar) {
   display: none;
 }
 
@@ -1099,4 +1101,304 @@ html[data-phone] .reader-discover-bar .reader-bar-title {
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+}
+
+/* ── arXiv papers ───────────────────────────────────────────── */
+
+.reader-grid.reader-papers {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 8px 16px;
+}
+
+.reader-paper {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: var(--radius-md, 10px);
+  background: transparent;
+  text-align: start;
+  color: inherit;
+}
+
+.reader-paper:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+
+.reader-paper-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.reader-paper-title {
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.reader-paper-authors {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-paper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.reader-paper-cat {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.reader-paper-have {
+  flex: none;
+  color: var(--accent);
+}
+
+.reader-arxiv-follow[aria-pressed='true'] {
+  color: var(--accent);
+}
+
+.reader-arxiv-follow[aria-pressed='true'] .ui-icon {
+  fill: currentColor;
+}
+
+.reader-paper-abstract {
+  max-height: 40vh;
+}
+
+.reader-paper-abstract math {
+  font-size: 1.05em;
+}
+
+/* ── Reflowed PDFs ──────────────────────────────────────────── */
+
+.reader-reflow-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 16px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.reader-reflow-note[hidden] {
+  display: none;
+}
+
+.reader-reflow-note-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-reflow-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.reader-reflow-ask p {
+  margin: 0;
+}
+
+.reader-reflow-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reader-reflow-progress[hidden] {
+  display: none;
+}
+
+.reader-reflow-progress-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.reader-reflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Wide content: formulas, tables, figures ───────────────── */
+
+/* Anything wider than the column scrolls sideways inside its own box: never
+   clipped, never wider than a column in paged mode. */
+.reader-page table {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.reader-page figure,
+.reader-page .bk-ltx_figure,
+.reader-page .bk-ltx_equationgroup {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* LaTeXML lays a displayed equation out as a table (padding cells, the
+   formula, its number): the table is the scroller, its row grows with the
+   formula and keeps the number after it. */
+.reader-page table.bk-ltx_eqn_table {
+  width: 100%;
+  margin: 0.3em 0;
+  /* Room for superscripts and fraction bars above and below the row. */
+  padding-block: 0.35em;
+  scrollbar-width: thin;
+}
+
+.reader-page table.bk-ltx_eqn_table > tbody {
+  display: table;
+  width: max-content;
+  min-width: 100%;
+}
+
+.reader-page table.bk-ltx_eqn_table td {
+  border: 0;
+  padding: 0;
+}
+
+.reader-page .bk-ltx_eqn_center_padleft,
+.reader-page .bk-ltx_eqn_center_padright {
+  width: auto;
+}
+
+.reader-page table.bk-ltx_eqn_table td.bk-ltx_align_center {
+  text-align: center;
+}
+
+.reader-page .bk-ltx_eqn_eqno {
+  padding-inline-start: 0.8em !important;
+  white-space: nowrap;
+  text-align: end;
+  color: color-mix(in srgb, var(--reader-fg) 65%, transparent);
+}
+
+/* A displayed formula outside such a table scrolls on its own. */
+.reader-page math[display='block'] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.reader-page table.bk-ltx_eqn_table math[display='block'] {
+  max-width: none;
+  overflow: visible;
+}
+
+.reader-page math {
+  font-size: 1.05em;
+}
+
+/* ── Discover: source chip, filter sheet ────────────────────── */
+
+.reader-discover-source {
+  max-width: 60vw;
+  min-width: 0;
+  gap: 4px;
+}
+
+.reader-discover-source > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-discover-chips {
+  flex-wrap: nowrap;
+}
+
+.reader-discover-filter > span:empty {
+  display: none;
+}
+
+.reader-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.reader-filters-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.reader-filters-heading {
+  margin: 4px 0 0;
+}
+
+.reader-filters-cats {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-inline: -6px;
+}
+
+.reader-filters-cat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.reader-filters-pick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px;
+  border: 0;
+  box-shadow: none;
+  border-radius: var(--radius-sm, 8px);
+  text-align: start;
+  color: inherit;
+  background: transparent;
+}
+
+.reader-filters-pick:hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.reader-filters-pick.is-active {
+  font-weight: 600;
+}
+
+.reader-filters-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

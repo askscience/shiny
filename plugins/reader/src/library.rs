@@ -214,6 +214,26 @@ pub async fn index_file(db: &Db, uid: &str, path: &Path) -> Result<BookRow, AppE
     store_parsed(db, uid, &parsed, true)
 }
 
+/// Parse a file again and store what it gives, even when its size and date
+/// did not change (a PDF whose reflowed conversion appeared). Title and
+/// authors already set on the row are kept when the file has none better.
+pub async fn refresh_file(db: &Db, uid: &str, path: &Path) -> Result<BookRow, AppError> {
+    let p = path.to_path_buf();
+    book::forget(path);
+    let parsed = tokio::task::spawn_blocking(move || parse_file(&p))
+        .await
+        .map_err(|e| AppError::Internal(format!("open: {e}")))?
+        .ok_or_else(|| AppError::BadRequest(format!("{} is not a book file the reader opens", path.display())))?;
+    let before = store::by_path(db, uid, &parsed.path)?;
+    let row = store_parsed(db, uid, &parsed, true)?;
+    if let Some(b) = before {
+        if b.identifier.starts_with("arXiv:") && (b.title != row.title || b.authors != row.authors || b.identifier != row.identifier) {
+            store::set_meta(db, uid, &row.id, &b.title, &b.authors, &b.identifier)?;
+        }
+    }
+    store::get(db, uid, &row.id)?.ok_or_else(|| AppError::NotFound("book not found".into()))
+}
+
 /// The parsed book behind a row (off the runtime thread on first open).
 pub async fn load_row(row: &BookRow) -> Result<std::sync::Arc<book::Loaded>, AppError> {
     let path = PathBuf::from(&row.path);

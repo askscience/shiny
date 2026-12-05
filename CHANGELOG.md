@@ -208,6 +208,16 @@
     with lock screen and media keys. Tool `reader_read_aloud`. While a book
     is open the library's actions leave the window bar and the title keeps
     its room on phones.
+    **arXiv**: search papers by keyword or author, browse and follow
+    categories, read an abstract and copy its BibTeX. A paper is saved from
+    arXiv's HTML version with real formulas, figures and sections into a
+    Papers shelf, works offline and can be read aloud. **PDF reflow**: a PDF
+    (an arXiv paper without HTML, or any PDF opened in the Reader) is turned
+    into a flowing book inside the Reader itself, with PdfCraft's layout
+    code built in, so the PDF plugin is not needed; the original stays one
+    tap away. Discover is one search field and one row of chips for every
+    source; wide formulas and tables scroll sideways. Tools `reader_arxiv`,
+    and `reader_open` with `reflow`.
   - **Recorder**: voice memos recorded in the window with a live waveform,
     level meter, pause and a choice of microphone. Audio is uploaded every
     second, so a crash loses at most a second. A library with search over

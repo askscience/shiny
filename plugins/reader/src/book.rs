@@ -110,6 +110,9 @@ pub struct Book {
     pub toc: Vec<TocEntry>,
     /// Archive path of the cover image (EPUB, CBZ).
     pub cover: Option<String>,
+    /// The EPUB package chapters and resources are read from when it is not
+    /// `path` itself: a reflowed PDF's cached conversion ([`crate::reflow`]).
+    pub package: Option<PathBuf>,
 }
 
 /* ── Paths inside an archive ──────────────────────────────── */
@@ -491,7 +494,7 @@ fn open_epub(path: &Path) -> Result<Book, String> {
         }
     }
 
-    Ok(Book { path: path.to_path_buf(), format: Format::Epub, meta, chapters, toc, cover })
+    Ok(Book { path: path.to_path_buf(), format: Format::Epub, meta, chapters, toc, cover, package: None })
 }
 
 fn toc_target(dir: &str, href: &str, index: &HashMap<String, usize>) -> Option<(usize, Option<String>)> {
@@ -677,7 +680,7 @@ fn open_txt(path: &Path) -> Result<Book, String> {
             chapters.push(Chapter { title, html: Some(text_paragraphs_html(&p)), ..Default::default() });
         }
     }
-    Ok(Book { path: path.to_path_buf(), format: Format::Txt, meta, chapters, toc, cover: None })
+    Ok(Book { path: path.to_path_buf(), format: Format::Txt, meta, chapters, toc, cover: None, package: None })
 }
 
 fn open_md(path: &Path) -> Result<Book, String> {
@@ -699,7 +702,7 @@ fn open_md(path: &Path) -> Result<Book, String> {
         }
         chapters.push(Chapter { title, html: Some(html_out), ..Default::default() });
     }
-    Ok(Book { path: path.to_path_buf(), format: Format::Md, meta, chapters, toc, cover: None })
+    Ok(Book { path: path.to_path_buf(), format: Format::Md, meta, chapters, toc, cover: None, package: None })
 }
 
 /// Natural order: "page2" before "page10".
@@ -765,7 +768,7 @@ fn open_cbz(path: &Path) -> Result<Book, String> {
         .enumerate()
         .map(|(i, p)| Chapter { href: p.clone(), title: format!("{}", i + 1), html: None, css: Vec::new() })
         .collect();
-    Ok(Book { path: path.to_path_buf(), format: Format::Cbz, meta, chapters, toc: Vec::new(), cover: pages.first().cloned() })
+    Ok(Book { path: path.to_path_buf(), format: Format::Cbz, meta, chapters, toc: Vec::new(), cover: pages.first().cloned(), package: None })
 }
 
 /// Parse a book file.
@@ -775,14 +778,29 @@ pub fn open(path: &Path) -> Result<Book, String> {
         Some(Format::Txt) => open_txt(path),
         Some(Format::Md) => open_md(path),
         Some(Format::Cbz) => open_cbz(path),
-        Some(Format::Pdf) => Ok(Book {
-            path: path.to_path_buf(),
-            format: Format::Pdf,
-            meta: Meta { title: title_from_path(path), ..Default::default() },
-            chapters: Vec::new(),
-            toc: Vec::new(),
-            cover: None,
-        }),
+        Some(Format::Pdf) => {
+            // A PDF read in the Reader is its reflowed conversion, when made.
+            if let Some(pkg) = crate::reflow::cached_package(path) {
+                if let Ok(mut b) = open_epub(&pkg) {
+                    b.path = path.to_path_buf();
+                    b.format = Format::Pdf;
+                    if b.meta.title.trim().is_empty() || b.meta.title == title_from_path(&pkg) {
+                        b.meta.title = title_from_path(path);
+                    }
+                    b.package = Some(pkg);
+                    return Ok(b);
+                }
+            }
+            Ok(Book {
+                path: path.to_path_buf(),
+                format: Format::Pdf,
+                meta: Meta { title: title_from_path(path), ..Default::default() },
+                chapters: Vec::new(),
+                toc: Vec::new(),
+                cover: None,
+                package: None,
+            })
+        }
         None => Err("not a book format the reader opens (EPUB, TXT, MD, CBZ)".into()),
     }
 }
@@ -823,6 +841,16 @@ impl Resolver for ChapterResolver<'_> {
 }
 
 impl Book {
+    /// The archive chapters and resources come from.
+    pub fn archive_path(&self) -> &Path {
+        self.package.as_deref().unwrap_or(&self.path)
+    }
+
+    /// A PDF shown through its reflowed conversion.
+    pub fn is_reflowed(&self) -> bool {
+        self.format == Format::Pdf && self.package.is_some()
+    }
+
     pub fn title_or_file(&self) -> String {
         if self.meta.title.trim().is_empty() { title_from_path(&self.path) } else { self.meta.title.clone() }
     }
@@ -844,7 +872,7 @@ impl Book {
             }
             return Ok(h.clone());
         }
-        let mut ar = Archive::open(&self.path)?;
+        let mut ar = Archive::open(self.archive_path())?;
         let text = ar.text(&ch.href)?;
         let names: std::collections::HashSet<String> = ar.names().into_iter().map(|n| n.to_lowercase()).collect();
         let exists = move |p: &str| names.contains(&p.to_lowercase());
@@ -856,8 +884,8 @@ impl Book {
     /// to a markdown document.
     pub fn resource(&self, path: &str) -> Result<(String, Vec<u8>), String> {
         match self.format {
-            Format::Epub | Format::Cbz => {
-                let mut ar = Archive::open(&self.path)?;
+            Format::Epub | Format::Cbz | Format::Pdf if self.format != Format::Pdf || self.package.is_some() => {
+                let mut ar = Archive::open(self.archive_path())?;
                 let bytes = ar.bytes(path)?;
                 if path.to_ascii_lowercase().ends_with(".css") {
                     return Ok(("text/css; charset=utf-8".into(), crate::css::sanitize_css(&decode_text(&bytes)).into_bytes()));
@@ -884,7 +912,7 @@ impl Book {
     /// The cover image bytes, if the book has one.
     pub fn cover_bytes(&self) -> Option<(String, Vec<u8>)> {
         let c = self.cover.as_ref()?;
-        let mut ar = Archive::open(&self.path).ok()?;
+        let mut ar = Archive::open(self.archive_path()).ok()?;
         let bytes = ar.bytes(c).ok()?;
         Some((mime_for(c).to_string(), bytes))
     }
@@ -975,6 +1003,11 @@ fn cache() -> &'static Mutex<Vec<CacheEntry>> {
 }
 
 const CACHE_SIZE: usize = 6;
+
+/// Drop a parsed book from the cache (its reflowed conversion appeared).
+pub fn forget(path: &Path) {
+    cache().lock().unwrap_or_else(|e| e.into_inner()).retain(|(p, _, _)| p != path);
+}
 
 /// The parsed book at `path`, from the cache when the file did not change.
 pub fn load(path: &Path) -> Result<Arc<Loaded>, String> {

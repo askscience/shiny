@@ -20,6 +20,8 @@
 //! When a source has no books in it, English is shown and `lang_missing` is
 //! set; when it has only a few, English books follow them.
 
+pub mod arxiv;
+pub mod arxiv_html;
 pub mod crypto;
 pub mod gutenberg;
 pub mod net;
@@ -83,6 +85,9 @@ pub struct Item {
     /// The id the source knows the book by (recorded with the download).
     #[serde(skip)]
     pub source_id: String,
+    /// arXiv papers: version, categories, links, BibTeX.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub arxiv: Option<arxiv::ArxivInfo>,
 }
 
 impl Item {
@@ -116,6 +121,14 @@ pub struct Query {
     pub page: u32,
     /// A catalogue page to open (navigation or "next").
     pub url: Option<String>,
+    /// arXiv: an author to search, the field the words are searched in
+    /// (`all`, `ti`, `abs`, `au`), a category or archive, the order
+    /// (`latest`, `relevance`) and the page size.
+    pub author: String,
+    pub field: String,
+    pub category: Option<String>,
+    pub sort: String,
+    pub limit: u32,
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -144,6 +157,16 @@ pub struct Results {
     pub via: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// arXiv: the category listed, the order, the number of matches and
+    /// the categories the user follows.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub category: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sort: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total: Option<u64>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub follows: Vec<String>,
 }
 
 /* ── Cache and the result registry ────────────────────────── */
@@ -234,6 +257,7 @@ pub fn language_first(items: &mut [Item], lang: &str) {
 pub async fn browse(db: &Db, uid: &str, q: &Query) -> Result<Results, AppError> {
     let mut res = match q.source.as_str() {
         "standard" | "standard_ebooks" | "standardebooks" => browse_standard(q).await?,
+        "arxiv" => arxiv::browse(db, uid, q).await?,
         "catalog" | "opds" => {
             let key = q.catalog.as_deref().ok_or_else(|| AppError::BadRequest("which catalogue? (catalog)".into()))?;
             let cat = store::resolve(db, uid, key)?;
@@ -788,6 +812,8 @@ pub struct Job {
     pub error: Option<String>,
     pub book: Option<Json>,
     pub already: bool,
+    /// The step running (`download`, `html`, `figures`, `pdf`, `reflow`).
+    pub stage: String,
     #[serde(skip)]
     pub finished_at: Option<Instant>,
     /// The user who started it (only they can read it).

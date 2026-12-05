@@ -28,6 +28,14 @@ futures = "0.3"
 url = "2"
 ring = "0.17"
 hex = "0.4"
+# PDF reflow (src/reflow.rs): PdfCraft (MIT OR Apache-2.0), the same pinned
+# revision as the PDF plugin, linked into this binary so reflow works without
+# the PDF app. Only the crates the page export needs (not pdfcraft-engine).
+pdfcraft-cos = { git = "https://github.com/storytold/pdfcraft", rev = "f137a289baadefbd29e0e46930899896068cc41d" }
+pdfcraft-render = { git = "https://github.com/storytold/pdfcraft", rev = "f137a289baadefbd29e0e46930899896068cc41d" }
+pdfcraft-edit = { git = "https://github.com/storytold/pdfcraft", rev = "f137a289baadefbd29e0e46930899896068cc41d" }
+pdfcraft-create = { git = "https://github.com/storytold/pdfcraft", rev = "f137a289baadefbd29e0e46930899896068cc41d" }
+pdfcraft-export = { git = "https://github.com/storytold/pdfcraft", rev = "f137a289baadefbd29e0e46930899896068cc41d" }
 
 [dev-dependencies]
 tempfile = "3"

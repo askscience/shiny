@@ -99,6 +99,11 @@ impl BookRow {
         format!("{}:{}", self.pos_chapter, self.pos_offset)
     }
 
+    /// A paper: saved from arXiv (its identifier) or kept in `Books/Papers`.
+    pub fn is_paper(&self) -> bool {
+        self.identifier.starts_with("arXiv:") || std::path::Path::new(&self.path).parent().and_then(|p| p.file_name()).is_some_and(|n| n == "Papers")
+    }
+
     pub fn file_name(&self) -> String {
         std::path::Path::new(&self.path).file_name().and_then(|s| s.to_str()).unwrap_or("").to_string()
     }
@@ -126,6 +131,7 @@ impl BookRow {
             "opened_at": self.opened_at,
             "missing": self.missing,
             "error": self.error,
+            "paper": self.is_paper(),
         })
     }
 
@@ -252,6 +258,21 @@ fn fold(s: &str) -> String {
         .collect()
 }
 
+/// Title, authors and identifier from a source that knows them better than
+/// the file (an arXiv paper saved as a PDF).
+pub fn set_meta(db: &Db, uid: &str, id: &str, title: &str, authors: &[String], identifier: &str) -> Result<(), AppError> {
+    if !title.trim().is_empty() {
+        db.execute("UPDATE reader_books SET title = ?3 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id), Value::text(title.trim())])?;
+    }
+    if !authors.is_empty() {
+        db.execute("UPDATE reader_books SET authors = ?3 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id), Value::text(authors.join("; "))])?;
+    }
+    if !identifier.is_empty() {
+        db.execute("UPDATE reader_books SET identifier = ?3 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id), Value::text(identifier)])?;
+    }
+    Ok(())
+}
+
 /// The library: visible books, filtered and sorted.
 pub fn list(db: &Db, uid: &str, q: &ListQuery) -> Result<Vec<BookRow>, AppError> {
     let mut rows: Vec<BookRow> = all_rows(db, uid)?.into_iter().filter(|b| !b.hidden && !b.missing).collect();
@@ -266,6 +287,7 @@ pub fn list(db: &Db, uid: &str, q: &ListQuery) -> Result<Vec<BookRow>, AppError>
         Some("reading") => rows.retain(|b| b.progress > 0.0 && !b.finished),
         Some("unread") => rows.retain(|b| b.progress <= 0.0 && b.opened_at.is_none()),
         Some("finished") => rows.retain(|b| b.finished),
+        Some("papers") => rows.retain(|b| b.is_paper()),
         _ => {}
     }
     let key = |b: &BookRow| fold(b.title.trim_start_matches(|c: char| !c.is_alphanumeric()));
@@ -602,7 +624,7 @@ pub mod tests {
     pub fn test_db() -> Db {
         let path = std::env::temp_dir().join(format!("reader-test-{}.db", uuid::Uuid::new_v4()));
         let db = Db::open(path.to_str().unwrap()).unwrap();
-        for sql in [include_str!("../migrations/001_init.sql"), include_str!("../migrations/002_discover.sql")] {
+        for sql in [include_str!("../migrations/001_init.sql"), include_str!("../migrations/002_discover.sql"), include_str!("../migrations/003_arxiv.sql")] {
             let no_comments: String = sql.lines().filter(|l| !l.trim_start().starts_with("--")).collect::<Vec<_>>().join("\n");
             for stmt in no_comments.split(';').map(str::trim).filter(|s| !s.is_empty()) {
                 db.execute(stmt, &[]).unwrap();
@@ -631,12 +653,21 @@ pub mod tests {
         assert_eq!(p.location(), "2:40");
         assert_eq!(current(&db, "u").unwrap().unwrap().id, a.id);
         assert_eq!(list(&db, "u", &ListQuery { filter: Some("reading".into()), ..Default::default() }).unwrap().len(), 1);
+        // Papers: in Books/Papers, or saved from arXiv (identifier).
+        let paper = add(&db, "/h/Books/Papers/x.pdf", "A Paper", "Ann");
+        let c = add(&db, "/b/c.epub", "Saved", "Bob");
+        set_meta(&db, "u", &c.id, "Saved paper", &[], "arXiv:2612.06311v1").unwrap();
+        let papers: Vec<String> = list(&db, "u", &ListQuery { filter: Some("papers".into()), ..Default::default() }).unwrap().into_iter().map(|b| b.id).collect();
+        assert_eq!(papers.len(), 2);
+        assert!(papers.contains(&paper.id) && papers.contains(&c.id));
+        assert_eq!(get(&db, "u", &c.id).unwrap().unwrap().title, "Saved paper");
+        assert!(get(&db, "u", &c.id).unwrap().unwrap().summary_json()["paper"].as_bool().unwrap());
         // A rescan keeps the position.
         let again = add(&db, "/b/a.epub", "Il nome della rosa", "Umberto Eco");
         assert_eq!(again.id, a.id);
         assert_eq!(again.pos_chapter, 2);
         assert!(remove(&db, "u", &a.id, false).unwrap());
-        assert_eq!(list(&db, "u", &ListQuery::default()).unwrap().len(), 1);
+        assert_eq!(list(&db, "u", &ListQuery::default()).unwrap().len(), 3);
         assert!(add(&db, "/b/a.epub", "x", "y").hidden, "a scan does not bring back a removed book");
     }
 

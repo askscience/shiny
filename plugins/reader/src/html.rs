@@ -335,6 +335,40 @@ const DROP: &[&str] = &[
     "frame", "link", "meta", "base", "math-annotation", "annotation-xml",
 ];
 
+/// MathML elements kept (MathML Core plus the LaTeXML output arXiv papers
+/// use). `annotation` keeps its TeX text (not rendered; read aloud uses the
+/// `alttext`); `annotation-xml` is dropped with its content (it may carry HTML).
+pub const MATH_KEEP: &[&str] = &[
+    "math", "mrow", "mi", "mo", "mn", "ms", "msup", "msub", "msubsup", "mfrac", "msqrt", "mroot",
+    "mtable", "mtr", "mtd", "mtext", "mspace", "mover", "munder", "munderover", "semantics",
+    "annotation", "mstyle", "mpadded", "mphantom", "menclose", "merror", "mmultiscripts",
+    "mprescripts", "none",
+];
+
+/// MathML presentation attributes kept (values checked by [`math_value_ok`]).
+const MATH_ATTRS: &[&str] = &[
+    "display", "mathvariant", "mathsize", "stretchy", "fence", "separator", "lspace", "rspace",
+    "accent", "accentunder", "columnalign", "rowalign", "columnspan", "rowspan", "columnlines",
+    "rowlines", "columnspacing", "rowspacing", "frame", "linethickness", "scriptlevel",
+    "displaystyle", "notation", "width", "height", "depth", "voffset", "minsize", "maxsize",
+    "movablelimits", "symmetric", "largeop", "form", "open", "close", "separators", "align",
+    "alttext", "encoding",
+];
+
+/// A MathML attribute value: no markup, no URL schemes, short. `alttext`
+/// (TeX source) may hold anything printable except angle brackets.
+fn math_value_ok(name: &str, v: &str) -> bool {
+    let l = v.to_ascii_lowercase();
+    if v.len() > 2000 || v.contains(['<', '>']) || l.contains("javascript:") || l.contains("data:") || l.contains("url(") {
+        return false;
+    }
+    match name {
+        "alttext" => true,
+        "encoding" => v.chars().all(|c| c.is_ascii_alphanumeric() || "/-+.".contains(c)),
+        _ => v.len() <= 200 && v.chars().all(|c| c.is_ascii_alphanumeric() || " .%#-+:,".contains(c)),
+    }
+}
+
 /// How the sanitizer resolves references found in a chapter.
 pub trait Resolver {
     /// URL for an image referenced as `href` from this chapter, if it exists.
@@ -427,6 +461,27 @@ pub fn sanitize(src: &str, res: &dyn Resolver) -> String {
                     i = end + 1;
                     continue;
                 }
+                if let Some(mtag) = MATH_KEEP.iter().find(|k| **k == name.as_str()).copied() {
+                    // MathML: presentation attributes only (no links, styles or handlers).
+                    out.push('<');
+                    out.push_str(mtag);
+                    push_common(&mut out, attrs);
+                    for (k, v) in attrs {
+                        if MATH_ATTRS.contains(&k.as_str()) && math_value_ok(k, v) && !(k == "encoding" && mtag != "annotation") {
+                            push_attr(&mut out, k, v);
+                        }
+                    }
+                    if *self_closing {
+                        out.push_str("></");
+                        out.push_str(mtag);
+                        out.push('>');
+                    } else {
+                        out.push('>');
+                        stack.push((mtag.to_string(), true));
+                    }
+                    i += 1;
+                    continue;
+                }
                 let tag: Option<&str> = if KEEP.contains(&name.as_str()) {
                     Some(KEEP.iter().find(|k| **k == name.as_str()).copied().unwrap_or("span"))
                 } else {
@@ -507,7 +562,7 @@ pub fn sanitize(src: &str, res: &dyn Resolver) -> String {
                     i += 1;
                     continue;
                 }
-                let target = if KEEP.contains(&name.as_str()) { name.as_str() } else { rename(name).unwrap_or(name.as_str()) };
+                let target = if KEEP.contains(&name.as_str()) || MATH_KEEP.contains(&name.as_str()) { name.as_str() } else { rename(name).unwrap_or(name.as_str()) };
                 if let Some(pos) = stack.iter().rposition(|(n, _)| n == target || n == name) {
                     while stack.len() > pos {
                         let (n, emitted) = stack.pop().unwrap();
@@ -600,8 +655,34 @@ const BLOCKS: &[&str] = &[
 /// whitespace collapsed. What the assistant reads.
 pub fn readable_text(sanitized: &str) -> String {
     let mut out = String::new();
-    for t in tokenize(sanitized) {
+    let tokens = tokenize(sanitized);
+    let mut i = 0;
+    while i < tokens.len() {
+        let t = tokens[i].clone();
+        i += 1;
         match t {
+            // A formula reads as its TeX source between dollars (`alttext`),
+            // not as the run of glyphs and the annotation.
+            Token::Start { ref name, ref attrs, self_closing } if name == "math" => {
+                let alt = attrs.iter().find(|(k, _)| k == "alttext").map(|(_, v)| collapse(v)).filter(|v| !v.is_empty());
+                let end = if self_closing { i - 1 } else { skip_element(&tokens, i - 1, "math") };
+                let text = match alt {
+                    Some(a) => a,
+                    None => collapse(&tokens[i - 1..=end.min(tokens.len() - 1)].iter().filter_map(|t| match t {
+                        Token::Text(s) => Some(decode_entities(s).into_owned()),
+                        _ => None,
+                    }).collect::<Vec<_>>().join(" ")),
+                };
+                if !text.is_empty() {
+                    if !out.is_empty() && !out.ends_with([' ', '\n']) {
+                        out.push(' ');
+                    }
+                    out.push('$');
+                    out.push_str(&text);
+                    out.push('$');
+                }
+                i = end + 1;
+            }
             Token::Text(s) => {
                 let s = decode_entities(s);
                 for (k, part) in s.split(char::is_whitespace).enumerate() {
@@ -751,5 +832,19 @@ mod tests {
     fn headings_found() {
         assert_eq!(first_heading("<h2>Chapter <i>One</i></h2><p>x</p>").as_deref(), Some("Chapter One"));
         assert_eq!(strip_tags("<p>Hello <b>world</b></p><p>again</p>"), "Hello world again");
+    }
+
+    #[test]
+    fn mathml_is_kept_and_cleaned() {
+        let src = r#"<body><p>Let <math id="m1" alttext="x^{2}" display="inline" onclick="evil()" href="javascript:bad()" style="color:red"><semantics><msup><mi mathvariant="normal" xlink:href="javascript:x()">x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">x^{2}</annotation><annotation-xml encoding="text/html"><a href="javascript:z()">bad</a></annotation-xml></semantics></math> be.</p>
+<m:math><m:mfrac linethickness="0"><m:mi>a</m:mi><m:mi>b</m:mi></m:mfrac><maction actiontype="toggle"><mi>c</mi></maction><script>alert(1)</script></m:math><math><mi mathvariant="url(javascript:x)">y</mi><none/></math></body>"#;
+        let out = sanitize(src, &R);
+        assert!(out.contains(r#"<math id="rd-m1" alttext="x^{2}" display="inline"><semantics><msup><mi mathvariant="normal">x</mi><mn>2</mn></msup><annotation encoding="application/x-tex">x^{2}</annotation></semantics></math>"#), "{out}");
+        assert!(!out.contains("javascript") && !out.contains("onclick") && !out.contains("style") && !out.contains("alert") && !out.contains("annotation-xml"), "{out}");
+        assert!(out.contains(r#"<math><mfrac linethickness="0"><mi>a</mi><mi>b</mi></mfrac><mi>c</mi></math>"#), "{out}");
+        assert!(out.contains("<math><mi>y</mi><none></none></math>"), "{out}");
+        // The assistant reads the TeX source; textContent keeps every text node.
+        assert_eq!(readable_text(&out).lines().next().unwrap(), "Let $x^{2}$ be.");
+        assert!(flat_text(&out).starts_with("Let x2x^{2} be."));
     }
 }

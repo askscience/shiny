@@ -36,6 +36,7 @@ pub fn all() -> Vec<Arc<dyn Tool>> {
         Arc::new(ReaderDownload),
         Arc::new(ReaderCatalogs),
         Arc::new(ReaderReadAloud),
+        Arc::new(ReaderArxiv),
     ]
 }
 
@@ -90,8 +91,11 @@ fn title_of(d: &Value) -> String {
 }
 
 fn not_pdf(b: &BookRow) -> Result<(), AppError> {
-    if b.format == "pdf" {
-        return Err(AppError::BadRequest(format!("\"{}\" is a PDF: open it with the PDF app (pdf tools)", b.title)));
+    if b.format == "pdf" && crate::reflow::cached_package(Path::new(&b.path)).is_none() {
+        return Err(AppError::BadRequest(format!(
+            "\"{}\" is a PDF that has not been reflowed: call reader_open with reflow: true to read it as text in the Reader (or use the PDF app)",
+            b.title
+        )));
     }
     Ok(())
 }
@@ -166,21 +170,29 @@ impl Tool for ReaderOpen {
     fn step_label(&self) -> &str { "Opening the book…" }
     fn step_ui(&self) -> Option<UiText> { ui("steps.open", "Opening the book…") }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `reader_open` — Open a book in the Reader window, optionally at a place. params: `{ book?: string (book_id or title; default the book being read), path?: string (a file in the home, e.g. \"Downloads/x.epub\"), chapter?: number (1-based) or string (chapter title), percent?: number (0-100 of the whole book), query?: string (jump to the first match of this text), location?: \"chapter:offset\" }`. Returns the book and where it opened.")
+        Some("- `reader_open` — Open a book in the Reader window, optionally at a place. A PDF opens in the PDF app unless `reflow: true`: then it is converted once (headings, paragraphs, pictures; maths and complex layouts may come out imperfectly) and read in the Reader like an e-book, with reader_read, highlights and read aloud. params: `{ book?: string (book_id or title; default the book being read), path?: string (a file in the home, e.g. \"Downloads/x.epub\"), reflow?: boolean (PDFs), chapter?: number (1-based) or string (chapter title), percent?: number (0-100 of the whole book), query?: string (jump to the first match of this text), location?: \"chapter:offset\" }`. Returns the book and where it opened.")
     }
     fn humanize(&self, _r: &str, d: &Value) -> String { format!("Opened \"{}\"", title_of(d)) }
 
     async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
         let p = req.params;
         let db = ctx.db();
-        let b = target(ctx, &req).await?;
+        let mut b = target(ctx, &req).await?;
         if b.format == "pdf" {
-            let rel = paths::home_relative(&home(&req), Path::new(&b.path));
-            return Ok(ActionOutcome::ok("reader_open", json!({
-                "book_id": b.id, "title": b.title, "format": "pdf",
-                "note": "This is a PDF: it opens in the PDF app.",
-                "open_file": rel.map(|r| json!({ "plugin": "pdf", "path": r, "name": b.file_name() })),
-            })));
+            let reflowed = crate::reflow::cached_package(Path::new(&b.path)).is_some();
+            // Default: the PDF app, unless the PDF was already reflowed.
+            let wants_reflow = p.param_bool("reflow").unwrap_or(reflowed);
+            if wants_reflow && !reflowed {
+                crate::reflow::convert_async(std::path::PathBuf::from(&b.path), &|_, _| {}).await.map_err(AppError::BadRequest)?;
+                b = library::refresh_file(db, req.user_id, Path::new(&b.path)).await?;
+            } else if !wants_reflow {
+                let rel = paths::home_relative(&home(&req), Path::new(&b.path));
+                return Ok(ActionOutcome::ok("reader_open", json!({
+                    "book_id": b.id, "title": b.title, "format": "pdf", "reflowed": false,
+                    "note": "This is a PDF: it opens in the PDF app (when installed; otherwise the Reader offers to reflow it). Call again with reflow: true to read it as text in the Reader.",
+                    "open_file": rel.map(|r| json!({ "plugin": "pdf", "path": r, "name": b.file_name() })),
+                })));
+            }
         }
         let l = library::load_with_texts(db, req.user_id, &b).await?;
         let texts = l.texts(&b.id);
@@ -238,6 +250,14 @@ impl Tool for ReaderOpen {
         v["chapters"] = json!(l.book.chapters.len());
         v["offset"] = json!(offset);
         v["here"] = json!(texts.get(chapter).map(|t| reading::excerpt_at(t, offset, 160)).unwrap_or_default());
+        if l.book.is_reflowed() {
+            v["reflowed"] = json!(true);
+            v["note"] = json!("Reflowed from a PDF: maths and complex layouts may be imperfect; the original PDF stays available.");
+            if let Some((done, total)) = crate::reflow::partial(Path::new(&b.path)) {
+                v["reflow_pages"] = json!({ "done": done, "total": total });
+                v["note"] = json!(format!("Reflowed from a PDF, only the first {done} of {total} pages (the limit): maths and complex layouts may be imperfect; the original PDF has the rest."));
+            }
+        }
         Ok(ActionOutcome::ok("reader_open", v))
     }
 }
@@ -626,7 +646,7 @@ impl Tool for ReaderDiscover {
     fn step_label(&self) -> &str { "Looking for free e-books…" }
     fn step_ui(&self) -> Option<UiText> { ui("steps.discover", "Looking for free e-books…") }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `reader_discover` — Find legally free e-books to download: Project Gutenberg (public domain, every language), Standard Ebooks (newest releases, English) and the user's own OPDS catalogues. params: `{ query?: string (title and/or author), source?: \"gutenberg\"|\"standard\"|\"catalog\" (default gutenberg), catalog?: string (catalogue name or id, with source catalog), list?: \"popular\"|\"fiction\"|\"poetry\"|\"children\"|\"adventure\"|\"mystery\"|\"scifi\"|\"drama\"|\"philosophy\"|\"history\", language?: string (two-letter code or \"all\"; default the user's language), page?: number, url?: string (a catalogue navigation link from a previous result), limit?: number (default 10) }`. Returns `items` (each `id`, `title`, `authors`, `language`, `in_library` = book_id when already downloaded), `lang_missing` (no books in that language: English shown), `navigation` (catalogue sections) and `next_page`. Download one with `reader_download`.")
+        Some("- `reader_discover` — Find legally free e-books to download: Project Gutenberg (public domain, every language), Standard Ebooks (newest releases, English) and the user's own OPDS catalogues; and scientific papers on arXiv (source \"arxiv\": `query` keywords, `field` \"all\"|\"ti\"|\"abs\"|\"au\", `author`, `category` such as \"cs.LG\", \"math\", \"quant-ph\" (see reader_arxiv categories; no query = the latest papers there, else the user's first followed category), `sort` \"latest\"|\"relevance\"; items then carry `published`, `categories`, `version`, `abstract`). params: `{ query?: string (title and/or author), source?: \"gutenberg\"|\"standard\"|\"catalog\"|\"arxiv\" (default gutenberg), author?: string, field?: string, category?: string, sort?: string, catalog?: string (catalogue name or id, with source catalog), list?: \"popular\"|\"fiction\"|\"poetry\"|\"children\"|\"adventure\"|\"mystery\"|\"scifi\"|\"drama\"|\"philosophy\"|\"history\", language?: string (two-letter code or \"all\"; default the user's language), page?: number, url?: string (a catalogue navigation link from a previous result), limit?: number (default 10) }`. Returns `items` (each `id`, `title`, `authors`, `language`, `in_library` = book_id when already downloaded), `lang_missing` (no books in that language: English shown), `navigation` (catalogue sections) and `next_page`. Download one with `reader_download`.")
     }
     fn humanize(&self, _r: &str, d: &Value) -> String {
         format!("Found {} free books", d.get("items").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0))
@@ -639,6 +659,8 @@ impl Tool for ReaderDiscover {
         let mut source = first_str(p, &["source"]).unwrap_or_else(|| if catalog.is_some() { "catalog".into() } else { "gutenberg".into() }).to_lowercase();
         if source.contains("standard") {
             source = "standard".into();
+        } else if source.contains("arxiv") || source.starts_with("paper") {
+            source = "arxiv".into();
         } else if source.contains("gutenberg") {
             source = "gutenberg".into();
         } else if source != "catalog" && source != "opds" {
@@ -648,16 +670,22 @@ impl Tool for ReaderDiscover {
             }
             source = "gutenberg".into();
         }
+        let is_arxiv = source == "arxiv";
+        let limit = p.param_u32("limit").unwrap_or(10).clamp(1, 40) as usize;
         let q = discover::Query {
             source,
             catalog,
             list: first_str(p, &["list", "topic", "shelf"]),
-            query: first_str(p, &["query", "q", "search", "title", "author"]).unwrap_or_default(),
+            query: if is_arxiv { first_str(p, &["query", "q", "search", "title", "keywords"]) } else { first_str(p, &["query", "q", "search", "title", "author"]) }.unwrap_or_default(),
             lang: discover_lang(&req),
             page: p.param_u32("page").unwrap_or(1),
             url: first_str(p, &["url"]),
+            author: if is_arxiv { first_str(p, &["author", "authors"]).unwrap_or_default() } else { String::new() },
+            field: first_str(p, &["field", "in"]).unwrap_or_default(),
+            category: first_str(p, &["category", "cat", "archive"]).map(|c| discover::arxiv::resolve_category(&c)),
+            sort: first_str(p, &["sort", "order"]).map(|s| if s.contains("relev") { "relevance".to_string() } else { "latest".to_string() }).unwrap_or_default(),
+            limit: if is_arxiv { limit as u32 } else { 0 },
         };
-        let limit = p.param_u32("limit").unwrap_or(10).clamp(1, 40) as usize;
         let res = discover::browse(db, req.user_id, &q).await?;
         let have = discover::store::downloaded_map(db, req.user_id)?;
         let items: Vec<Value> = res
@@ -665,6 +693,23 @@ impl Tool for ReaderDiscover {
             .iter()
             .take(limit)
             .map(|i| {
+                if let Some(a) = &i.arxiv {
+                    return json!({
+                        "id": i.id,
+                        "title": i.title,
+                        "authors": i.authors,
+                        "published": i.published,
+                        "updated": a.updated,
+                        "version": a.version,
+                        "categories": i.subjects,
+                        "primary_category": a.primary,
+                        "abstract": clip(&i.summary, 700),
+                        "comment": a.comment,
+                        "journal_ref": a.journal_ref,
+                        "page": i.page,
+                        "in_library": have.get(&(i.source_key(), i.source_ref())),
+                    });
+                }
                 json!({
                     "id": i.id,
                     "title": i.title,
@@ -698,6 +743,10 @@ impl Tool for ReaderDiscover {
             "note": res.note,
             "catalogs": catalogs,
             "query": q.query,
+            "category": res.category,
+            "sort": res.sort,
+            "total": res.total,
+            "follows": res.follows,
         })))
     }
 }
@@ -713,7 +762,7 @@ impl Tool for ReaderDownload {
     fn step_label(&self) -> &str { "Downloading the book…" }
     fn step_ui(&self) -> Option<UiText> { ui("steps.download", "Downloading the book…") }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `reader_download` — Download a free e-book into ~/Books, add it to the library and (by default) open it in the Reader. params: `{ id?: string (an id from reader_discover), url?: string (a book address on Project Gutenberg, Standard Ebooks or one of the user's catalogues), open?: boolean (default true) }`. A book already downloaded is not fetched again: it opens. Returns the book (`book_id`, `title`, `authors`, `path`) and `already`.")
+        Some("- `reader_download` — Download a free e-book into ~/Books, add it to the library and (by default) open it in the Reader. An arXiv paper (`id` \"arxiv:<id>\" or an arxiv.org address) is saved in ~/Books/Papers from its HTML version (sections as chapters, formulas and figures kept, readable offline) or, without one, as its PDF reflowed into text; `format: \"pdf\"` saves only the PDF (opens in the PDF app). Papers are for personal reading (licences vary). params: `{ id?: string (an id from reader_discover), url?: string (a book address on Project Gutenberg, Standard Ebooks, arXiv or one of the user's catalogues), format?: \"pdf\", open?: boolean (default true) }`. A book already downloaded is not fetched again: it opens. Returns the book (`book_id`, `title`, `authors`, `path`) and `already`.")
     }
     fn humanize(&self, _r: &str, d: &Value) -> String {
         if d.get("already").and_then(|v| v.as_bool()).unwrap_or(false) {
@@ -726,12 +775,26 @@ impl Tool for ReaderDownload {
     async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
         let p = req.params;
         let db = ctx.db();
-        let id = first_str(p, &["id", "result_id", "item"]);
+        let mut id = first_str(p, &["id", "result_id", "item"]);
         let url = first_str(p, &["url", "link", "address"]);
-        let target = discover::resolve_target(db, req.user_id, id.as_deref(), url.as_deref()).await?;
+        // A bare arXiv id ("2612.06311").
+        if let Some(i) = id.clone() {
+            if !i.contains(':') && discover::arxiv::parse_id(&i).is_some() {
+                id = Some(format!("arxiv:{i}"));
+            }
+        }
         let h = home(&req);
-        let item_id = target.item.id.clone();
-        let (row, already) = discover::download(db, req.user_id, &h, target, &|_, _| {}).await?;
+        let (row, already, item_id) = if let Some(paper) = crate::routes_discover::arxiv_target(id.as_deref(), url.as_deref()) {
+            let pdf_only = first_str(p, &["format"]).is_some_and(|f| f.eq_ignore_ascii_case("pdf"));
+            let item_id = format!("arxiv:{}", discover::arxiv::parse_id(&paper).map(|(i, _)| i).unwrap_or_default());
+            let (row, already) = discover::arxiv::save(db, req.user_id, &h, &paper, pdf_only, &|_| {}, &|_, _| {}).await?;
+            (row, already, item_id)
+        } else {
+            let target = discover::resolve_target(db, req.user_id, id.as_deref(), url.as_deref()).await?;
+            let item_id = target.item.id.clone();
+            let (row, already) = discover::download(db, req.user_id, &h, target, &|_, _| {}).await?;
+            (row, already, item_id)
+        };
         let open = p.param_bool("open").unwrap_or(true);
         let mut v = brief(&row);
         v["path"] = json!(paths::display(&h, Path::new(&row.path)));
@@ -739,7 +802,9 @@ impl Tool for ReaderDownload {
         v["already"] = json!(already);
         v["open"] = json!(open);
         v["item_id"] = json!(item_id);
-        if open && row.format == "pdf" {
+        let reflowed = row.format == "pdf" && crate::reflow::cached_package(Path::new(&row.path)).is_some();
+        v["reflowed"] = json!(reflowed);
+        if open && row.format == "pdf" && !reflowed {
             v["open_file"] = json!(paths::home_relative(&h, Path::new(&row.path)).map(|r| json!({ "plugin": "pdf", "path": r, "name": row.file_name() })));
         }
         Ok(ActionOutcome::ok("reader_download", v))
@@ -960,6 +1025,74 @@ impl Tool for ReaderReadAloud {
         out["here"] = json!(texts.get(chapter).map(|t| reading::excerpt_at(t, offset, 160)).unwrap_or_default());
         out["note"] = json!("The Reader window opens the book and reads it aloud from here with the voice chosen in Settings. If no voice is set up there, the window says so and points the user to Settings, Voice.");
         Ok(ActionOutcome::ok("reader_read_aloud", out))
+    }
+}
+
+/* ── reader_arxiv ─────────────────────────────────────────── */
+
+pub struct ReaderArxiv;
+
+#[async_trait]
+impl Tool for ReaderArxiv {
+    fn name(&self) -> &str { "reader_arxiv" }
+    fn aliases(&self) -> &[&str] { &["arxiv", "arxiv_categories", "arxiv_bibtex", "paper_bibtex"] }
+    fn step_label(&self) -> &str { "Looking at arXiv…" }
+    fn step_ui(&self) -> Option<UiText> { ui("steps.arxiv", "Looking at arXiv…") }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `reader_arxiv` — arXiv helpers (search papers with reader_discover source \"arxiv\"). params: `{ action?: \"categories\"|\"follows\"|\"follow\"|\"unfollow\"|\"bibtex\"|\"paper\", category?: string (follow/unfollow, e.g. \"cs.LG\" or \"math\"), id?: string (bibtex/paper: an arXiv id or address; default the paper being read when it came from arXiv) }`. `categories` lists the categories offered, `follows` the ones the user follows (their latest papers show in Discover), `bibtex` returns a BibTeX entry built from the metadata, `paper` the metadata (abstract, authors, version, links).")
+    }
+    fn humanize(&self, _r: &str, d: &Value) -> String {
+        match d.get("action").and_then(|v| v.as_str()).unwrap_or("") {
+            "bibtex" => "Made the BibTeX entry".into(),
+            "paper" => format!("Read the details of \"{}\"", title_of(d)),
+            "follow" | "unfollow" | "follows" => "Updated the followed categories".into(),
+            _ => "Listed the arXiv categories".into(),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        use discover::arxiv;
+        let p = req.params;
+        let db = ctx.db();
+        let action = first_str(p, &["action"]).unwrap_or_else(|| if p.get("id").is_some() { "paper".into() } else { "categories".into() }).to_lowercase();
+        match action.as_str() {
+            "follow" | "unfollow" => {
+                let c = first_str(p, &["category", "cat"]).ok_or_else(|| AppError::BadRequest("which category? (category)".into()))?;
+                let follows = arxiv::set_follow(db, req.user_id, &arxiv::resolve_category(&c), action == "follow")?;
+                Ok(ActionOutcome::ok("reader_arxiv", json!({ "action": action, "follows": follows })))
+            }
+            "follows" => Ok(ActionOutcome::ok("reader_arxiv", json!({ "action": "follows", "follows": arxiv::follows(db, req.user_id)? }))),
+            "bibtex" | "paper" | "details" => {
+                let id = match first_str(p, &["id", "paper", "url", "arxiv_id"]) {
+                    Some(i) => i,
+                    None => {
+                        let b = target(ctx, &req).await?;
+                        b.identifier.strip_prefix("arXiv:").map(str::to_string).ok_or_else(|| AppError::BadRequest(format!("\"{}\" is not an arXiv paper: give its id", b.title)))?
+                    }
+                };
+                let paper = arxiv::paper_for(id.trim_start_matches("arxiv:")).await.map_err(AppError::BadRequest)?;
+                if action == "bibtex" {
+                    return Ok(ActionOutcome::ok("reader_arxiv", json!({ "action": "bibtex", "id": paper.id, "title": paper.title, "bibtex": arxiv::bibtex(&paper) })));
+                }
+                Ok(ActionOutcome::ok("reader_arxiv", json!({
+                    "action": "paper",
+                    "id": format!("arxiv:{}", paper.id),
+                    "title": paper.title,
+                    "authors": paper.authors,
+                    "abstract": paper.summary,
+                    "published": paper.published,
+                    "updated": paper.updated,
+                    "version": paper.version,
+                    "categories": paper.categories,
+                    "comment": paper.comment,
+                    "journal_ref": paper.journal_ref,
+                    "doi": paper.doi,
+                    "page": paper.abs_url(),
+                    "pdf": paper.pdf_url(),
+                })))
+            }
+            _ => Ok(ActionOutcome::ok("reader_arxiv", json!({ "action": "categories", "categories": arxiv::categories_json(), "follows": arxiv::follows(db, req.user_id)? }))),
+        }
     }
 }
 

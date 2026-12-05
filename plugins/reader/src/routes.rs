@@ -54,6 +54,9 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "catalog_add" => crate::routes_discover::catalog_add(ctx),
         "catalog_update" => crate::routes_discover::catalog_update(ctx),
         "catalog_delete" => crate::routes_discover::catalog_delete(ctx),
+        "arxiv_meta" => crate::routes_discover::arxiv_meta(ctx),
+        "arxiv_follow" => crate::routes_discover::arxiv_follow(ctx),
+        "reflow" => crate::routes_discover::reflow(ctx),
         _ => return None,
     })
 }
@@ -89,7 +92,7 @@ pub fn book_payload(ctx: &PluginCtx, uid: &str, home: &Path, row: &BookRow, load
     v["path"] = json!(paths::display(home, Path::new(&row.path)));
     v["home_path"] = json!(paths::home_relative(home, Path::new(&row.path)));
     if let Some(l) = loaded {
-        let texts = if l.book.format == Format::Pdf { None } else { Some(l.texts(&row.id)) };
+        let texts = if l.book.format == Format::Pdf && !l.book.is_reflowed() { None } else { Some(l.texts(&row.id)) };
         v["chapter_list"] = json!(l
             .book
             .chapters
@@ -178,7 +181,7 @@ fn import(ctx: Arc<PluginCtx>) -> RouteHandler {
             let home = home_of(&req, &uid);
             let name = req.headers().get("x-file-name").and_then(|v| v.to_str().ok()).map(unpercent).unwrap_or_else(|| "book.epub".into());
             let name = paths::safe_name(&name);
-            let format = Format::from_path(Path::new(&name)).ok_or_else(|| AppError::BadRequest("the reader opens EPUB, TXT, MD and CBZ files".into()))?;
+            let format = Format::from_path(Path::new(&name)).ok_or_else(|| AppError::BadRequest("the reader opens EPUB, PDF, TXT, MD and CBZ files".into()))?;
             let bytes = axum::body::to_bytes(req.into_body(), MAX_IMPORT + 1)
                 .await
                 .map_err(|_| AppError::BadRequest("the file is too large (200 MB max)".into()))?;
@@ -261,13 +264,21 @@ fn book_get(ctx: Arc<PluginCtx>) -> RouteHandler {
             let home = home_of(&req, &uid);
             let id = take_path(&req)?;
             let r = row(&ctx, &uid, &id)?;
-            if r.format == "pdf" {
-                return Ok(ok(book_payload(&ctx, &uid, &home, &r, None)?));
+            if r.format == "pdf" && crate::reflow::cached_package(Path::new(&r.path)).is_none() {
+                // Not reflowed yet: the window offers reflow (or the PDF app).
+                let mut v = book_payload(&ctx, &uid, &home, &r, None)?;
+                v["reflowed"] = json!(false);
+                return Ok(ok(v));
             }
             let loaded = library::load_with_texts(ctx.db(), &uid, &r).await?;
             store::touch(ctx.db(), &uid, &r.id)?;
             let r = row(&ctx, &uid, &id)?;
-            Ok(ok(book_payload(&ctx, &uid, &home, &r, Some(&loaded))?))
+            let mut v = book_payload(&ctx, &uid, &home, &r, Some(&loaded))?;
+            v["reflowed"] = json!(loaded.book.is_reflowed());
+            if let Some((done, total)) = crate::reflow::partial(Path::new(&r.path)).filter(|_| loaded.book.is_reflowed()) {
+                v["reflow_pages"] = json!({ "done": done, "total": total });
+            }
+            Ok(ok(v))
         }
     })
 }

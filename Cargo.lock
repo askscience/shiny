@@ -1404,7 +1404,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c54e03a951783e8b327515db3f2a2fd0e3bed362a96b066f341ce66ed49b4ead"
 dependencies = [
  "data-encoding",
- "syn 3.0.5",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -2713,6 +2713,7 @@ source = "git+https://github.com/storytold/pdfcraft?rev=f137a289baadefbd29e0e469
 dependencies = [
  "fearless_simd",
  "hayro-ccitt",
+ "image 0.25.10",
 ]
 
 [[package]]
@@ -5229,6 +5230,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcraft-create"
+version = "0.16.1"
+source = "git+https://github.com/storytold/pdfcraft?rev=f137a289baadefbd29e0e46930899896068cc41d#f137a289baadefbd29e0e46930899896068cc41d"
+dependencies = [
+ "encoding_rs",
+ "hayro-jbig2",
+ "image 0.25.10",
+ "pdfcraft-cos",
+ "pdfcraft-filters",
+ "pdfcraft-fonts",
+ "pdfcraft-model",
+ "pdfcraft-xfa",
+ "png 0.18.1",
+ "thiserror 2.0.18",
+ "tiff 0.11.3",
+ "zune-jpeg",
+]
+
+[[package]]
 name = "pdfcraft-crypt"
 version = "0.16.1"
 source = "git+https://github.com/storytold/pdfcraft?rev=f137a289baadefbd29e0e46930899896068cc41d#f137a289baadefbd29e0e46930899896068cc41d"
@@ -5254,6 +5274,14 @@ dependencies = [
  "sha2 0.11.0",
  "thiserror 2.0.18",
  "unicode-bidi",
+]
+
+[[package]]
+name = "pdfcraft-export"
+version = "0.16.1"
+source = "git+https://github.com/storytold/pdfcraft?rev=f137a289baadefbd29e0e46930899896068cc41d#f137a289baadefbd29e0e46930899896068cc41d"
+dependencies = [
+ "flate2",
 ]
 
 [[package]]
@@ -5312,6 +5340,21 @@ dependencies = [
  "pdfcraft-fonts",
  "serde",
  "skrifa 0.44.0",
+ "thiserror 2.0.18",
+]
+
+[[package]]
+name = "pdfcraft-xfa"
+version = "0.16.1"
+source = "git+https://github.com/storytold/pdfcraft?rev=f137a289baadefbd29e0e46930899896068cc41d#f137a289baadefbd29e0e46930899896068cc41d"
+dependencies = [
+ "base64 0.23.1",
+ "image 0.25.10",
+ "pdfcraft-cos",
+ "pdfcraft-fonts",
+ "png 0.18.1",
+ "roxmltree 0.21.2",
+ "sha2 0.11.0",
  "thiserror 2.0.18",
 ]
 
@@ -6397,6 +6440,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
 
 [[package]]
+name = "roxmltree"
+version = "0.21.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9da7f59328b09405b181fee1018925fad50f157afb43c0c0f5c522c256dd5907"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "rsa"
 version = "0.9.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6960,7 +7012,7 @@ dependencies = [
  "async-trait",
  "axum",
  "chrono",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -6994,7 +7046,7 @@ dependencies = [
  "iana-time-zone",
  "reqwest 0.12.28",
  "ring",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -7052,7 +7104,7 @@ dependencies = [
  "image 0.24.9",
  "reqwest 0.12.28",
  "ring",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -7089,7 +7141,7 @@ dependencies = [
  "encoding_rs",
  "futures",
  "reqwest 0.12.28",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -7206,7 +7258,7 @@ dependencies = [
  "async-trait",
  "axum",
  "imagesize",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -7438,7 +7490,7 @@ dependencies = [
  "libsqlite3-sys",
  "multer",
  "reqwest 0.12.28",
- "roxmltree",
+ "roxmltree 0.20.0",
  "semver",
  "serde",
  "serde_json",
@@ -7460,9 +7512,14 @@ dependencies = [
  "axum",
  "futures",
  "hex",
+ "pdfcraft-cos",
+ "pdfcraft-create",
+ "pdfcraft-edit",
+ "pdfcraft-export",
+ "pdfcraft-render",
  "reqwest 0.12.28",
  "ring",
- "roxmltree",
+ "roxmltree 0.20.0",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
@@ -8318,7 +8375,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.2",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

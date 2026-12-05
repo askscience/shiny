@@ -4,34 +4,49 @@
 
 - Grid of covers (placeholder with initials and a stable hue when a book has
   none), progress bar per book, search, filter (all, reading,
-  finished) as a segmented control, sort select, import button, drop files
+  finished, papers) as a segmented control (icons), sort select, import button, drop files
   to import, pull to refresh.
-- Context menu on a book: open, mark finished or not, show in Files,
+- Import accepts PDFs too.
+- Context menu on a book: open, mark finished or not, open original PDF (PDFs), show in Files,
   remove from the library, delete the file (with confirmation).
 - The last open book reopens when the window is opened again.
 
 ## Discover
 
-- Opened from the window bar (globe) or the window's menu; a pane over the library (Back returns to it).
-- Bar: the source switcher (Project Gutenberg, Standard Ebooks, each
-  catalogue), add a catalogue (+), and for a catalogue its menu (edit name
-  and credentials, remove).
-- Search field (title or author) and the books' language: the desktop
-  language first, "All languages" too.
-- Gutenberg lists as chips: "Classics in <language>" (the popular books in
-  that language), novels, poetry, children, adventure, mystery, science
-  fiction, theatre, philosophy, history. Standard Ebooks shows its new
-  releases. A catalogue shows its sections as rows, with "catalogue start"
-  and "up one level" once inside.
+- Opened from the window bar (globe) or the window's menu; a pane over the
+  library. The library's window-bar actions are hidden while it is shown (as
+  in the book view).
+- One minimal layout for every source, on phone and desktop: the bar holds
+  Back, the source chip (a small menu: Project Gutenberg, Standard Ebooks,
+  arXiv, each catalogue, plus edit and remove for the current catalogue) and
+  + (add a catalogue); below it one search field; below it one chip row that
+  scrolls sideways and never wraps; then the results. No selects on screen.
+- The chip row starts with a filter chip (lit when filters differ from the
+  defaults) that opens a sheet: the books' language for Gutenberg; for
+  arXiv "search in" (all fields, title, author, abstract), the order (most
+  relevant, newest first) and the full category list, each with a star to
+  follow it. Then: Gutenberg's lists ("Classics in <language>", novels,
+  poetry, children, adventure, mystery, science fiction, theatre,
+  philosophy, history), Standard Ebooks' new releases, arXiv's current
+  category and followed categories, or a catalogue's start / up / where you
+  are. A catalogue shows its sections as rows.
 - A line says when the source has no books in the chosen language (English
   shown) or only a few (English follow).
-- Cards like the library's: cover (proxied), title, author, language and
-  source; a check on books already in the library. More pages load while
-  scrolling.
+- Book cards like the library's: cover (proxied), title, author, language
+  and source; a check on books already in the library. arXiv papers are
+  rows: title (three lines at most), short authors ("A, B et al."), date and
+  category. More pages load while scrolling.
 - A book opens a dialog: authors, language, source, year, downloads,
   subjects, summary, the one-line public-domain note for Gutenberg and
   Standard Ebooks, the book's page, and Download and read (progress bar,
   then the book opens) or Open when it is already in the library.
+- A paper opens a dialog: authors, date, version and update, categories,
+  the abstract with light TeX ($x^2$, Greek letters, `\mathbb`, fractions
+  as text), comment, journal and DOI, the one-line licence note (personal
+  reading only), and Read (saves when needed, then opens), Save to library,
+  Copy BibTeX, Open the PDF (the PDF app when installed, else the file is
+  shown in Files) and Open on arxiv.org. Saving shows its stage: fetching
+  the paper, saving the figures, downloading the PDF, reflowing it.
 - Add a catalogue: address, name, user name, password (sent only to that
   catalogue).
 
@@ -52,6 +67,20 @@
 - Assistant menu (via the chat): summarise this chapter, what happened so
   far, explain this page; the selection bar adds explain and translate.
 - Comics show one picture per page.
+- Formulas, tables and figures wider than the column scroll sideways in
+  their own box (never clipped, never wider than a column in paged mode); a
+  swipe on such a box scrolls it instead of turning the page.
+- Formulas (MathML from arXiv papers) are rendered by the browser; read
+  aloud says a short formula once (its TeX turned into words and symbols),
+  announces a long displayed one as "formula" and skips long inline ones.
+- **PDFs**: opening one that is not reflowed asks: Reflow (progress, then it
+  opens) or, when the PDF app is installed, Open in the PDF app, otherwise
+  Show in Files. A reflowed PDF shows one short line under the bar ("the
+  layout may be imperfect", or "only the first N of M pages" when the
+  conversion stopped at the page limit; dismissable) and an "Open original PDF" action
+  in the bar (the PDF app when installed, else Show in Files). When the
+  assistant opens a PDF and the PDF app is not installed, the Reader opens
+  it and offers to reflow it.
 
 ## Read aloud
 

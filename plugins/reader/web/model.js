@@ -234,7 +234,7 @@ export function discoverParams({ source = 'gutenberg', catalog = '', list = '', 
 export function parseSource(value) {
   const v = String(value || 'gutenberg');
   if (v.startsWith('catalog:')) return { source: 'catalog', catalog: v.slice(8) };
-  return { source: v === 'standard' ? 'standard' : 'gutenberg', catalog: '' };
+  return { source: v === 'standard' || v === 'arxiv' ? v : 'gutenberg', catalog: '' };
 }
 
 /** Whole percent of a download job, or null while the size is unknown. */
@@ -407,9 +407,11 @@ export function splitLong(text, max = TTS_MAX_CHARS) {
 function spoken(block, start, end) {
   let text = '';
   let at = start;
-  for (const [a, b] of block.skip || []) {
+  for (const [a, b, say] of block.skip || []) {
     if (b <= at || a >= end) continue;
     text += block.text.slice(at - block.start, Math.max(at, a) - block.start);
+    // A formula is said as its short spoken form, once, where it starts.
+    if (say && a >= start) text += ` ${say} `;
     at = Math.min(end, b);
   }
   text += block.text.slice(at - block.start, end - block.start);
@@ -570,3 +572,168 @@ export function meaningfulAlt(alt) {
   if (/^(image|img|picture|figure|cover|immagine|figura|copertina|bild|abbildung|imagen|figure|illustration|illustrazione|photo|foto)[\s\d_.:-]*$/i.test(a)) return false;
   return true;
 }
+
+/* ── arXiv ──────────────────────────────────────────────────── */
+
+/** arXiv categories and archives offered in Discover (names in i18n). */
+export const ARXIV_CATEGORIES = [
+  'cs.AI', 'cs.LG', 'cs.CL', 'cs.CV', 'cs.RO', 'cs.CR', 'cs.SE', 'cs.DS', 'cs.HC', 'cs',
+  'stat.ML', 'stat', 'math', 'math.CO', 'math.NT', 'math.PR', 'math.OC', 'physics',
+  'astro-ph', 'cond-mat', 'hep-th', 'quant-ph', 'gr-qc', 'q-bio', 'q-fin', 'econ', 'eess',
+];
+
+/** The i18n key part of a category (`cs.AI` → `cs_AI`, `astro-ph` → `astro_ph`). */
+export function arxivCatKey(code) {
+  return String(code || '').replace(/[.-]/g, '_');
+}
+
+/** Query string of an arXiv search or list. */
+export function arxivParams({ query = '', field = 'all', category = '', sort = '', page = 1 } = {}) {
+  const qs = new URLSearchParams();
+  qs.set('source', 'arxiv');
+  if (query.trim()) {
+    qs.set('q', query.trim());
+    if (field && field !== 'all') qs.set('field', field);
+  }
+  if (category) qs.set('category', category);
+  if (sort) qs.set('sort', sort);
+  if (page > 1) qs.set('page', String(page));
+  return qs.toString();
+}
+
+/** "Ann Lee, Bo Chen et al." */
+export function shortAuthors(authors, max = 2, etAl = 'et al.') {
+  const list = (authors || []).filter(Boolean);
+  if (list.length <= max + 1) return list.join(', ');
+  return `${list.slice(0, max).join(', ')} ${etAl}`;
+}
+
+const GREEK = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', vartheta: 'ϑ',
+  iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ',
+  phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω', Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π',
+  Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+};
+const TEX_SYMBOLS = {
+  times: '×', cdot: '·', pm: '±', mp: '∓', leq: '≤', le: '≤', geq: '≥', ge: '≥', neq: '≠', ne: '≠', approx: '≈', sim: '∼',
+  simeq: '≃', equiv: '≡', propto: '∝', infty: '∞', partial: '∂', nabla: '∇', sum: '∑', prod: '∏', int: '∫', to: '→',
+  rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', mapsto: '↦', in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪',
+  cap: '∩', forall: '∀', exists: '∃', ell: 'ℓ', hbar: 'ℏ', ldots: '…', cdots: '⋯', dots: '…', circ: '∘', star: '⋆',
+  langle: '⟨', rangle: '⟩', vert: '|', mid: '|', log: 'log', exp: 'exp', sin: 'sin', cos: 'cos', max: 'max', min: 'min',
+  lim: 'lim', sqrt: '√', quad: ' ', qquad: ' ', ',': ' ', ';': ' ', '!': '', '%': '%', '&': '&', '_': '_', '#': '#', '{': '{', '}': '}',
+};
+const BLACKBOARD = { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ', E: '𝔼', P: 'ℙ' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', n: 'ⁿ', i: 'ⁱ' };
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '+': '₊', '-': '₋' };
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** Read one TeX argument at `i` (a `{…}` group or one character): [text, next index]. */
+function texArg(src, i) {
+  while (src[i] === ' ') i += 1;
+  if (src[i] !== '{') return [src[i] || '', i + 1];
+  let depth = 0;
+  for (let j = i; j < src.length; j += 1) {
+    if (src[j] === '{') depth += 1;
+    else if (src[j] === '}') { depth -= 1; if (depth === 0) return [src.slice(i + 1, j), j + 1]; }
+  }
+  return [src.slice(i + 1), src.length];
+}
+
+/**
+ * A light rendering of TeX math (an arXiv abstract's `$…$`): Greek letters
+ * and common symbols as characters, `\frac{a}{b}` as a/b, `\mathbb{R}` as ℝ,
+ * superscripts and subscripts as `<sup>`/`<sub>` (`html`) or Unicode digits
+ * (speech). Unknown commands keep their name. Everything is escaped first.
+ */
+export function texToText(tex, { html = false } = {}) {
+  const src = String(tex || '');
+  let out = '';
+  let i = 0;
+  const wrap = (tag, inner, map) => {
+    if (html) return `<${tag}>${inner}</${tag}>`;
+    const plain = inner.replace(/<[^>]+>/g, '');
+    return [...plain].every((c) => map[c]) ? [...plain].map((c) => map[c]).join('') : (tag === 'sup' ? `^${plain}` : `_${plain}`);
+  };
+  while (i < src.length) {
+    const c = src[i];
+    if (c === '\\') {
+      const m = /^[A-Za-z]+|^./.exec(src.slice(i + 1));
+      const name = m ? m[0] : '';
+      i += 1 + name.length;
+      if (name === 'frac' || name === 'dfrac' || name === 'tfrac') {
+        const [a, j] = texArg(src, i);
+        const [b, k] = texArg(src, j);
+        i = k;
+        const A = texToText(a, { html });
+        const B = texToText(b, { html });
+        out += `${/^[\w.]+$/.test(a) ? A : `(${A})`}/${/^[\w.]+$/.test(b) ? B : `(${B})`}`;
+      } else if (name === 'mathbb') {
+        const [a, j] = texArg(src, i);
+        i = j;
+        out += [...a].map((ch) => BLACKBOARD[ch] || ch).join('');
+      } else if (/^(mathrm|mathbf|mathit|mathcal|mathsf|mathtt|text|textrm|textbf|textit|operatorname|boldsymbol|bm|emph|hat|bar|tilde|vec|widehat|overline)$/.test(name)) {
+        const [a, j] = texArg(src, i);
+        i = j;
+        out += texToText(a, { html });
+      } else if (name === 'sqrt') {
+        const [a, j] = texArg(src, i);
+        i = j;
+        out += `√(${texToText(a, { html })})`;
+      } else if (/^(left|right|big|Big|bigg|Bigg|displaystyle|limits|nolimits)$/.test(name)) {
+        // Sizing only.
+      } else if (GREEK[name]) {
+        out += GREEK[name];
+      } else if (name in TEX_SYMBOLS) {
+        out += html ? escapeHtml(TEX_SYMBOLS[name]) : TEX_SYMBOLS[name];
+      } else {
+        out += html ? escapeHtml(name) : name;
+      }
+    } else if (c === '^' || c === '_') {
+      const [a, j] = texArg(src, i + 1);
+      i = j;
+      out += wrap(c === '^' ? 'sup' : 'sub', texToText(a, { html }), c === '^' ? SUP : SUB);
+    } else if (c === '{' || c === '}') {
+      i += 1;
+    } else if (c === '~') {
+      out += ' ';
+      i += 1;
+    } else {
+      out += html ? escapeHtml(c) : c;
+      i += 1;
+    }
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** An abstract as safe HTML: text escaped, `$…$` math rendered lightly. */
+export function abstractHtml(text) {
+  const src = String(text || '').replace(/\s+/g, ' ').trim();
+  let out = '';
+  let i = 0;
+  while (i < src.length) {
+    const open = src.indexOf('$', i);
+    if (open < 0) { out += escapeHtml(src.slice(i)); break; }
+    const display = src[open + 1] === '$';
+    const close = src.indexOf(display ? '$$' : '$', open + (display ? 2 : 1));
+    if (close < 0) { out += escapeHtml(src.slice(i)); break; }
+    out += escapeHtml(src.slice(i, open));
+    const tex = src.slice(open + (display ? 2 : 1), close);
+    out += `<span class="reader-tex">${texToText(tex, { html: true })}</span>`;
+    i = close + (display ? 2 : 1);
+  }
+  return out;
+}
+
+/**
+ * What read aloud says for a formula (its TeX `alttext`): short ones as
+ * characters (x², α, 512×512), longer ones nothing (they are skipped).
+ */
+export function mathSpeech(tex, max = 24) {
+  const t = texToText(tex);
+  if (!t || t.length > max || /[\\^_{}]/.test(t)) return '';
+  return t;
+}
+

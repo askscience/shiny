@@ -134,5 +134,20 @@ check('speed choices include the settings speed', m.speedChoices(1.15).includes(
 check('format speed', m.formatSpeed(1) === '1.0×' && m.formatSpeed(1.25) === '1.25×');
 check('meaningful image descriptions', m.meaningfulAlt('A map of the old town') && !m.meaningfulAlt('cover.jpg') && !m.meaningfulAlt('image 3') && !m.meaningfulAlt('') && !m.meaningfulAlt('Copertina'));
 
+// arXiv
+check('arxiv params: latest in a category', m.arxivParams({ category: 'cs.LG', sort: 'latest' }) === 'source=arxiv&category=cs.LG&sort=latest');
+check('arxiv params: a search in titles', m.arxivParams({ query: ' diffusion ', field: 'ti', page: 2 }) === 'source=arxiv&q=diffusion&field=ti&page=2');
+check('arxiv category keys', m.arxivCatKey('cs.AI') === 'cs_AI' && m.arxivCatKey('astro-ph') === 'astro_ph');
+check('short authors', m.shortAuthors(['A', 'B', 'C', 'D']) === 'A, B et al.' && m.shortAuthors(['A', 'B', 'C']) === 'A, B, C' && m.shortAuthors([]) === '');
+check('tex: greek, symbols, sup', m.texToText('\\alpha^{2} \\leq \\beta_i') === 'α² ≤ β_i', m.texToText('\\alpha^{2} \\leq \\beta_i'));
+check('tex: frac and blackboard', m.texToText('\\frac{1}{n} \\in \\mathbb{R}', { html: true }) === '1/n ∈ ℝ');
+check('tex html escapes', m.texToText('a<b', { html: true }) === 'a&lt;b');
+const abs = m.abstractHtml('Bound $O(n^{2})$ for <script>x</script> & $$\\sum_i x_i$$ done $ open');
+check('abstract html escapes text and renders math', abs.includes('<span class="reader-tex">O(n<sup>2</sup>)</span>') && abs.includes('&lt;script&gt;') && !abs.includes('<script') && abs.includes('∑<sub>i</sub>') && abs.endsWith('done $ open'), abs);
+check('math speech short only', m.mathSpeech('512{\\times}512') === '512×512' && m.mathSpeech('x^{2}') === 'x²' && m.mathSpeech('\\sum_{i=1}^{n} \\frac{a_i}{b_i} + \\int_0^1 f(x) dx') === '');
+const mathBlocks = [{ start: 0, text: 'We use NN steps.', skip: [[7, 8, 'N'], [8, 9]] }];
+const mu = m.speechUnits(mathBlocks, 'en');
+check('a formula is said once, its glyphs and annotation not', mu.length === 1 && mu[0].text === 'We use N steps.', JSON.stringify(mu));
+
 if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nall model checks passed');

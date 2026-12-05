@@ -1,10 +1,10 @@
 # Reader plugin: agent tools
 
-The Reader app holds the user's e-books: EPUB, plain text, markdown and CBZ comics found in `~/Books` (and `Documents/Books`), plus books opened from Files or imported. PDFs in the library open in the PDF app. The Reader remembers where the user is in every book, and keeps bookmarks, highlights and notes. Its **Discover** section finds and downloads legally free e-books: Project Gutenberg (public domain, many languages), Standard Ebooks (their newest releases, English) and OPDS catalogues the user added (a Calibre server, a library).
+The Reader app holds the user's e-books: EPUB, plain text, markdown and CBZ comics found in `~/Books` (and `Documents/Books`), plus books opened from Files or imported. PDFs open in the PDF app when it is installed; the Reader can also reflow a PDF into text (`reader_open` with `reflow: true`) and then read it like an e-book. The Reader remembers where the user is in every book, and keeps bookmarks, highlights and notes. Its **Discover** section finds and downloads legally free e-books: Project Gutenberg (public domain, many languages), Standard Ebooks (their newest releases, English) and OPDS catalogues the user added (a Calibre server, a library). It also finds **scientific papers on arXiv** and saves them as books in `~/Books/Papers` (the "Papers" filter of the library).
 
 ## When to use Reader
 
-Use these tools whenever the user talks about **a book they are reading or own** (including having it read aloud, "leggimi il libro"): "summarise the chapter I'm reading", "riassumimi il capitolo che sto leggendo", "what happened so far?", "chi è questo personaggio?", "explain this passage", "open Dune", "apri il libro", "go to chapter 5", "find where they talk about the whale", "show my highlights", "esporta le mie note", "make the text bigger", "tema scuro per leggere". Also when the user wants **a book they do not have yet** and it is a classic or free: "trovami I Malavoglia e aprilo", "scarica Orgoglio e pregiudizio", "consigliami un classico", "find me something by Jules Verne", "add my Calibre server".
+Use these tools whenever the user talks about **a book they are reading or own** (including having it read aloud, "leggimi il libro"): "summarise the chapter I'm reading", "riassumimi il capitolo che sto leggendo", "what happened so far?", "chi è questo personaggio?", "explain this passage", "open Dune", "apri il libro", "go to chapter 5", "find where they talk about the whale", "show my highlights", "esporta le mie note", "make the text bigger", "tema scuro per leggere". Also when the user wants **a book they do not have yet** and it is a classic or free: "trovami I Malavoglia e aprilo", "scarica Orgoglio e pregiudizio", "consigliami un classico", "find me something by Jules Verne", "add my Calibre server". And for **research papers**: "trovami gli ultimi paper su diffusion models", "papers by Yann LeCun", "cosa c'è di nuovo in quant-ph", "riassumimi questo articolo", "spiegami la sezione 3", "copiami il BibTeX".
 
 "The book I'm reading", "this chapter", "here" mean the book the user opened last and the chapter they are on: call the tools **without `book`** and they use it. Only ask which book when `reader_read` says no book is open.
 
@@ -32,6 +32,22 @@ Use these tools whenever the user talks about **a book they are reading or own**
 - Public-domain status depends on the country (Project Gutenberg and Standard Ebooks are public domain in the United States); mention it only if the user asks.
 - Downloads go to `~/Books`, one book at a time: never download many books in a row on your own.
 
+## arXiv papers
+
+- **"Trovami gli ultimi paper su diffusion models" / "latest papers on X"**: `reader_discover` with `source: "arxiv"`, `query: "diffusion models"`, `sort: "latest"`. List four or five with title, first authors, date and one line from the `abstract` each, in the user's language. Download only what the user picks (`reader_download` with the item's `id`, `arxiv:<id>`).
+- **By author**: `source: "arxiv"`, `author: "Yann LeCun"` (or `field: "au"` with the name as `query`).
+- **"Cosa c'è di nuovo in quant-ph" / a field**: `source: "arxiv"`, `category` (a code like `cs.LG`, `math.NT`, `quant-ph`, or a name like "machine learning"; `reader_arxiv` with `action: "categories"` lists them) and no `query`: the newest papers there.
+- **Follow a field**: `reader_arxiv` with `action: "follow"`, `category`; the followed categories show as chips in Discover. `unfollow` removes one, `follows` lists them.
+- **"Riassumimi questo articolo" / "summarise this paper"**: the paper the user is reading is a book: `reader_read` with `part: "chapter"` for the section on screen, or call it per chapter (each top-level section is a chapter; the first is the title, authors and abstract). For a whole paper read the chapters in order (follow `next_start` when truncated) and then summarise: problem, method, results, limits. Formulas come as `$TeX$`.
+- **"Spiegami la sezione 3"**: `reader_read` with `chapter: 3` or the section title (`chapter: "Method"`), then explain in plain words.
+- **BibTeX / citation**: `reader_arxiv` with `action: "bibtex"` (the paper being read, or `id`). Give it in a code block.
+- **The PDF only**: `reader_download` with `format: "pdf"`; when the PDF app is not installed the file is in `~/Books/Papers`.
+- arXiv asks for gentle use: one request every 3 seconds at most (the plugin waits on its own) and small pages. Never download many papers in a row on your own. Papers are for personal reading: each has its own licence.
+
+## PDFs
+
+- A PDF in the library opens in the PDF app by default. "Leggimelo nel Reader" / "reflow this PDF" / "I want to highlight this PDF" → `reader_open` with `book` and `reflow: true`: it is converted once (cached; very long PDFs stop at 800 pages) and then works like an e-book: `reader_read`, `reader_search`, highlights and read aloud. Say in one sentence that the layout may be imperfect (tables, columns, maths).
+
 ## The JSON contract
 
 - `reader_library`: `{"action":"reader_library","params":{"query":"eco","sort":"recent"}}`
@@ -42,7 +58,10 @@ Use these tools whenever the user talks about **a book they are reading or own**
 - `reader_bookmarks`: `{"action":"reader_bookmarks","params":{"action":"add"}}`
 - `reader_settings`: `{"action":"reader_settings","params":{"theme":"sepia","size":120}}`
 - `reader_discover`: `{"action":"reader_discover","params":{"query":"malavoglia verga"}}` or `{"action":"reader_discover","params":{"list":"popular"}}`
-- `reader_download`: `{"action":"reader_download","params":{"id":"gutenberg:12345"}}`
+- `reader_download`: `{"action":"reader_download","params":{"id":"gutenberg:12345"}}` or `{"action":"reader_download","params":{"id":"arxiv:1706.03762"}}`
+- arXiv search: `{"action":"reader_discover","params":{"source":"arxiv","query":"diffusion models","sort":"latest"}}` or `{"action":"reader_discover","params":{"source":"arxiv","category":"cs.LG"}}`
+- `reader_arxiv`: `{"action":"reader_arxiv","params":{"action":"bibtex"}}` or `{"action":"reader_arxiv","params":{"action":"follow","category":"quant-ph"}}`
+- Reflow a PDF: `{"action":"reader_open","params":{"book":"thesis.pdf","reflow":true}}`
 - `reader_catalogs`: `{"action":"reader_catalogs","params":{"action":"add","url":"http://192.168.1.10:8080/opds","title":"Calibre"}}`
 - `reader_read_aloud`: `{"action":"reader_read_aloud","params":{"action":"start"}}` or `{"action":"reader_read_aloud","params":{"action":"sleep","sleep_minutes":20}}`
 

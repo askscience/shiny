@@ -6,7 +6,7 @@ import { getTtsVoice, getTtsSpeed, getEffectiveTtsEngine } from '../../js/prefer
 import { ENGINE_DEFAULT_VOICE } from '../../js/voiceShared.js';
 import {
   ttsLang, speechUnits, chunkUnits, unitAt, chunkOf, voiceAt, playbackRate, parseSpeed,
-  speedChoices, formatSpeed, meaningfulAlt, TTS_SLEEP_MINUTES,
+  speedChoices, formatSpeed, meaningfulAlt, mathSpeech, TTS_SLEEP_MINUTES,
 } from './model.js';
 
 /**
@@ -75,6 +75,7 @@ export function chapterBlocks(root) {
   let offset = 0;
   let cur = null;
   let imgIndex = -1;
+  let math = null;         // the formula being walked: its text is said as `say`, once
   const blockOf = (node) => {
     let e = node.parentElement;
     while (e && e !== root && !BLOCK_TAGS.has(e.tagName)) e = e.parentElement;
@@ -82,6 +83,13 @@ export function chapterBlocks(root) {
   };
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (n.nodeType === 1) {
+      if (String(n.tagName).toLowerCase() === 'math' && !(math && math.el.contains(n))) {
+        // A short formula is said; a displayed one too long to say is
+        // announced with one word; a long inline one is skipped.
+        const say = mathSpeech(n.getAttribute('alttext') || '')
+          || (n.getAttribute('display') === 'block' ? t('plugin.reader.tts.formula', null, 'formula') : '');
+        math = { el: n, say, first: true };
+      }
       if (n.tagName === 'IMG' || n.tagName === 'image') {
         imgIndex += 1;
         const alt = n.getAttribute('alt') || n.getAttribute('aria-label') || '';
@@ -101,6 +109,15 @@ export function chapterBlocks(root) {
       blocks.push(cur);
     }
     cur.text += n.data;
+    if (math && !math.el.contains(n)) math = null;
+    if (math) {
+      // A formula: its glyphs and TeX annotation are not read; a short
+      // formula is said once in their place (alttext), a long one skipped.
+      cur.skip.push(math.first ? [offset, offset + len, math.say] : [offset, offset + len]);
+      math.first = false;
+      offset += len;
+      continue;
+    }
     const sup = el?.closest('sup');
     if (el && (el.closest(NOTE_BODY) || el.closest(NOTE_MARK) || (sup && sup.textContent.trim().length <= 4))) {
       const last = cur.skip[cur.skip.length - 1];

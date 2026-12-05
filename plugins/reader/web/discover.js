@@ -8,8 +8,10 @@ import { openUrl } from '../../js/linkRouter.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import {
   DISCOVER_LANGS, DISCOVER_LISTS, discoverLang, discoverParams, parseSource, jobPercent, mergeItems,
-  languageName, initials, hueFor,
+  languageName, initials, hueFor, ARXIV_CATEGORIES, arxivCatKey, arxivParams, shortAuthors, abstractHtml,
 } from './model.js';
+import { openWithPlugin, revealInFiles } from '../../js/files.js';
+import { refreshPluginCatalog } from '../../js/activePlugins.js';
 
 /**
  * discover.js — the Reader's Discover pane: find and download legally free
@@ -27,6 +29,13 @@ import {
  *             the list scrolls.
  *   detail  — a dialog: summary, the public-domain note, Download (with
  *             progress) or Open, and the book's page.
+ *   arXiv   — a source of its own: search (all fields, title, author,
+ *             abstract), a category picker with the user's followed
+ *             categories as chips ("latest in …"), papers as rows (title,
+ *             authors, date, category). A paper's dialog shows the abstract
+ *             (TeX rendered lightly) and Read, Save to library, Copy BibTeX,
+ *             Open PDF and its arxiv.org page. Saving makes a book of the
+ *             paper's HTML version (or its PDF, reflowed) in ~/Books/Papers.
  *
  * Everything network-bound runs in the plugin process (`/api/reader/discover`,
  * its cover proxy and download jobs). The pane owner (plugin.js) opens a book
@@ -48,6 +57,22 @@ function el(tag, className, text) {
 }
 
 const tr = (key, params, fallback) => t(`plugin.reader.discover.${key}`, params, fallback);
+
+/** The name of an arXiv category in the UI language (the code when unknown). */
+export function arxivCategoryName(code) {
+  if (!code) return '';
+  return t(`plugin.reader.arxiv.cat.${arxivCatKey(code)}`, null, code);
+}
+
+/** Whether the PDF app is installed for this user. */
+export async function pdfAppInstalled() {
+  try {
+    const catalog = await refreshPluginCatalog();
+    return catalog.some((p) => p?.name === 'pdf');
+  } catch (_) {
+    return false;
+  }
+}
 
 function listLabel(id, lang, locale) {
   if (id === 'popular' && lang) {
@@ -81,23 +106,24 @@ export function createDiscover({ onOpenBook }) {
   let detail = null;
   let pollTimer = 0;
   let loaded = false;
+  // arXiv
+  let arxivField = 'all';
+  let arxivCategory = '';
+  let arxivSort = '';
+  let follows = [];
 
   const pane = el('div', 'reader-discover');
 
-  /* Bar */
-  const title = el('span', 'reader-bar-title', tr('title', null, 'Discover'));
+  /* Bar: Back (the pane stack's), the source chip and + */
+  const sourceChip = chip({ label: '', onClick: (e) => sourceMenu(e.currentTarget) });
+  sourceChip.classList.add('reader-discover-source');
+  sourceChip.setAttribute('aria-haspopup', 'menu');
+  sourceChip.appendChild(icon('ui/chevron-down', { size: 14 }));
   const spacer = el('span', 'reader-spacer');
-  const sourceSelect = selectControl({
-    label: tr('source.label', null, 'Source'),
-    options: [],
-    value: source,
-    onChange: (v) => { source = v; navStack = []; void reload(); syncCatalogButton(); },
-  });
-  sourceSelect.classList.add('reader-discover-source');
   const addBtn = toolButton('ui/plus', tr('catalog.add', null, 'Add a catalogue'), () => openCatalogForm(null));
   addBtn.classList.add('reader-discover-add');
-  const catalogBtn = toolButton('ui/more', tr('catalog.menu', null, 'Catalogue'), (e) => catalogMenu(e.currentTarget));
-  const bar = toolbar([title, spacer, sourceSelect, addBtn, catalogBtn], {
+  addBtn.dataset.keep = '';
+  const bar = toolbar([sourceChip, spacer, addBtn], {
     className: 'reader-bar reader-discover-bar',
     label: tr('title', null, 'Discover'),
     compact: true,
@@ -105,7 +131,7 @@ export function createDiscover({ onOpenBook }) {
   bar.dataset.paneBar = '';
   pane.appendChild(bar);
 
-  /* Scroller */
+  /* Scroller: one search field, one chip row, the results */
   const scroll = el('div', 'reader-discover-scroll');
   pane.appendChild(scroll);
 
@@ -121,14 +147,7 @@ export function createDiscover({ onOpenBook }) {
     clearLabel: t('plugin.reader.searchClear', null, 'Clear search'),
   });
   search.classList.add('reader-library-search');
-  const langSelect = selectControl({
-    label: tr('language', null, 'Language of the books'),
-    options: [],
-    value: lang || 'all',
-    onChange: (v) => { lang = v === 'all' ? '' : v; void reload(); },
-  });
-  langSelect.classList.add('reader-sort');
-  tools.append(search, langSelect);
+  tools.append(search);
   scroll.appendChild(tools);
 
   const chips = el('div', 'reader-discover-chips');
@@ -154,6 +173,7 @@ export function createDiscover({ onOpenBook }) {
   scroll.appendChild(sentinel);
 
   function sourceName(item) {
+    if (item.source === 'arxiv') return 'arXiv';
     if (item.source === 'gutenberg') return tr('source.gutenberg', null, 'Project Gutenberg');
     if (item.source === 'standard') return tr('source.standard', null, 'Standard Ebooks');
     const c = catalogs.find((x) => x.catalog_id === item.catalog_id);
@@ -171,21 +191,51 @@ export function createDiscover({ onOpenBook }) {
     return [
       { value: 'gutenberg', label: tr('source.gutenberg', null, 'Project Gutenberg') },
       { value: 'standard', label: tr('source.standard', null, 'Standard Ebooks') },
+      { value: 'arxiv', label: 'arXiv' },
       ...catalogs.map((c) => ({ value: `catalog:${c.catalog_id}`, label: c.title || c.host })),
     ];
   }
 
+  function sourceLabel() {
+    return sourceOptions().find((o) => o.value === source)?.label || 'Project Gutenberg';
+  }
+
   function syncCatalogButton() {
-    catalogBtn.hidden = !source.startsWith('catalog:');
+    sourceChip.querySelector('span').textContent = sourceLabel();
+    sourceChip.setAttribute('aria-label', `${tr('source.label', null, 'Source')}: ${sourceLabel()}`);
+    const isArxiv = source === 'arxiv';
+    grid.classList.toggle('reader-papers', isArxiv);
+    const input = search.querySelector('input');
+    if (input) input.placeholder = isArxiv ? t('plugin.reader.arxiv.search', null, 'Keywords, title or author') : tr('search', null, 'Title or author');
   }
 
   function renderSelects() {
-    sourceSelect.setOptions(sourceOptions());
-    if (![...sourceSelect.options].some((o) => o.value === source)) source = 'gutenberg';
-    sourceSelect.value = source;
-    langSelect.setOptions(langOptions());
-    langSelect.value = lang || 'all';
+    if (!sourceOptions().some((o) => o.value === source)) source = 'gutenberg';
     syncCatalogButton();
+  }
+
+  /** The sources (and, for a catalogue, its edit and remove). */
+  function sourceMenu(anchor) {
+    const r = anchor.getBoundingClientRect();
+    const entries = sourceOptions().map((o) => ({
+      type: 'item',
+      label: o.label,
+      checked: o.value === source,
+      onClick: () => {
+        if (o.value === source) return;
+        source = o.value;
+        navStack = [];
+        syncCatalogButton();
+        void reload();
+      },
+    }));
+    const c = currentCatalog();
+    if (c) {
+      entries.push({ type: 'separator' });
+      entries.push({ type: 'item', label: tr('catalog.edit', null, 'Edit the catalogue'), icon: 'ui/pencil', onClick: () => openCatalogForm(c) });
+      entries.push({ type: 'item', label: tr('catalog.remove', null, 'Remove the catalogue'), icon: 'ui/trash', danger: true, onClick: () => void removeCatalog(c) });
+    }
+    openContextMenu(entries, r.left, r.bottom + 4);
   }
 
   async function loadCatalogs() {
@@ -198,6 +248,61 @@ export function createDiscover({ onOpenBook }) {
   }
 
   /* Chips and catalogue navigation */
+
+  /* arXiv: category picker, follow, followed categories */
+
+  function categoryOptions() {
+    const loc = locale();
+    const opts = ARXIV_CATEGORIES.map((c) => ({ value: c, label: arxivCategoryName(c) }))
+      .sort((a, b) => a.label.localeCompare(b.label, loc));
+    return [{ value: '', label: t('plugin.reader.arxiv.anyCategory', null, 'Any category') }, ...opts];
+  }
+
+  async function setFollow(category, on) {
+    try {
+      const data = await api('/api/reader/arxiv/follows', { method: 'PUT', body: JSON.stringify({ category, follow: on }) });
+      follows = data?.follows || [];
+      toast(on
+        ? t('plugin.reader.arxiv.followed', { name: arxivCategoryName(category) }, `Following ${arxivCategoryName(category)}`)
+        : t('plugin.reader.arxiv.unfollowed', { name: arxivCategoryName(category) }, `No longer following ${arxivCategoryName(category)}`), { type: 'ok' });
+      renderChips();
+    } catch (e) {
+      toast(e?.message || t('plugin.reader.toast.failed', null, 'Something went wrong'), { type: 'error' });
+    }
+  }
+
+  /** Whether the filters differ from the defaults (the filter chip is lit). */
+  function filtersSet() {
+    const { source: src } = parseSource(source);
+    if (src === 'arxiv') return arxivField !== 'all' || !!arxivSort;
+    if (src === 'gutenberg') return (lang || '') !== (discoverLang(locale()) || '');
+    return false;
+  }
+
+  function filterChip() {
+    const c = chip({ icon: 'ui/filter', label: '', active: filtersSet(), onClick: () => openFilters() });
+    c.classList.add('reader-discover-filter');
+    c.setAttribute('aria-label', tr('filters', null, 'Filters'));
+    c.title = tr('filters', null, 'Filters');
+    return c;
+  }
+
+  function renderArxivChips() {
+    const searching = query.trim();
+    const current = arxivCategory || results?.category || '';
+    const shown = current && !follows.includes(current) ? [current, ...follows] : follows;
+    for (const c of shown) {
+      chips.appendChild(chip({
+        label: arxivCategoryName(c),
+        active: !searching && c === current,
+        onClick: () => {
+          arxivCategory = c;
+          if (query) { query = ''; search.querySelector('input').value = ''; }
+          void reload();
+        },
+      }));
+    }
+  }
 
   function renderChips() {
     chips.textContent = '';
@@ -212,6 +317,11 @@ export function createDiscover({ onOpenBook }) {
       return;
     }
     chips.hidden = false;
+    if (src !== 'standard') chips.appendChild(filterChip());
+    if (src === 'arxiv') {
+      renderArxivChips();
+      return;
+    }
     const ids = src === 'standard' ? ['new'] : DISCOVER_LISTS;
     for (const id of ids) {
       const active = !query.trim() && (src === 'standard' || id === list);
@@ -227,6 +337,90 @@ export function createDiscover({ onOpenBook }) {
       });
       chips.appendChild(c);
     }
+  }
+
+  /* The filter sheet: language (Gutenberg); search in, order and the
+     categories with follow stars (arXiv). */
+  let filterDlg = null;
+  function openFilters() {
+    filterDlg?.destroy?.();
+    const { source: src } = parseSource(source);
+    const body = el('div', 'reader-filters');
+    if (src === 'gutenberg') {
+      const langSelect = selectControl({
+        label: tr('language', null, 'Language of the books'),
+        options: langOptions(),
+        value: lang || 'all',
+        onChange: (v) => { lang = v === 'all' ? '' : v; void reload(); },
+      });
+      body.appendChild(field({ label: tr('language', null, 'Language of the books'), control: langSelect }));
+    }
+    if (src === 'arxiv') {
+      const row = el('div', 'reader-filters-row');
+      const fieldSelect = selectControl({
+        label: t('plugin.reader.arxiv.field', null, 'Search in'),
+        options: [
+          { value: 'all', label: t('plugin.reader.arxiv.fieldAll', null, 'All fields') },
+          { value: 'ti', label: t('plugin.reader.arxiv.fieldTitle', null, 'Title') },
+          { value: 'au', label: t('plugin.reader.arxiv.fieldAuthor', null, 'Author') },
+          { value: 'abs', label: t('plugin.reader.arxiv.fieldAbstract', null, 'Abstract') },
+        ],
+        value: arxivField,
+        onChange: (v) => { arxivField = v; if (query.trim()) void reload(); else renderChips(); },
+      });
+      const sortSelect = selectControl({
+        label: t('plugin.reader.arxiv.sort', null, 'Order'),
+        options: [
+          { value: '', label: t('plugin.reader.arxiv.sortRelevance', null, 'Most relevant') },
+          { value: 'latest', label: t('plugin.reader.arxiv.sortLatest', null, 'Newest first') },
+        ],
+        value: arxivSort || '',
+        onChange: (v) => { arxivSort = v; if (query.trim()) void reload(); else renderChips(); },
+      });
+      row.append(
+        field({ label: t('plugin.reader.arxiv.field', null, 'Search in'), control: fieldSelect }),
+        field({ label: t('plugin.reader.arxiv.sort', null, 'Order'), control: sortSelect }),
+      );
+      body.appendChild(row);
+      body.appendChild(el('p', 'ui-label reader-filters-heading', t('plugin.reader.arxiv.category', null, 'Category')));
+      const list = el('div', 'reader-filters-cats');
+      list.setAttribute('role', 'list');
+      const current = arxivCategory || results?.category || '';
+      const renderCats = () => {
+        list.textContent = '';
+        for (const o of categoryOptions().filter((x) => x.value)) {
+          const r = el('div', 'reader-filters-cat');
+          r.setAttribute('role', 'listitem');
+          const pick = controlButton();
+          pick.className = 'reader-filters-pick';
+          if (o.value === current) pick.classList.add('is-active');
+          pick.appendChild(el('span', 'reader-filters-name', o.label));
+          if (o.value === current) pick.appendChild(icon('ui/check', { size: 16 }));
+          pick.addEventListener('click', () => {
+            arxivCategory = o.value;
+            if (query) { query = ''; search.querySelector('input').value = ''; }
+            filterDlg?.close();
+            void reload();
+          });
+          const on = follows.includes(o.value);
+          const star = toolButton('ui/star', on
+            ? t('plugin.reader.arxiv.unfollow', null, 'Stop following this category')
+            : t('plugin.reader.arxiv.follow', null, 'Follow this category'), async () => {
+            await setFollow(o.value, !follows.includes(o.value));
+            renderCats();
+          });
+          star.classList.add('reader-arxiv-follow');
+          star.setAttribute('aria-pressed', on ? 'true' : 'false');
+          r.append(pick, star);
+          list.appendChild(r);
+        }
+      };
+      renderCats();
+      body.appendChild(list);
+    }
+    filterDlg = modal({ title: tr('filters', null, 'Filters'), body: [body], removeOnClose: true, onClose: () => { filterDlg = null; } });
+    filterDlg.el.classList.add('reader-filters-modal');
+    filterDlg.open();
   }
 
   function renderNav() {
@@ -256,7 +450,6 @@ export function createDiscover({ onOpenBook }) {
     } else if (results?.english_added && lang) {
       parts.push(tr('englishAdded', { language }, `Few books in ${language}: English ones follow.`));
     }
-    if (results?.source === 'standard') parts.push(tr('standardNote', null, 'Newest releases only.'));
     notice.textContent = parts.join(' ');
     notice.hidden = !parts.length;
   }
@@ -310,6 +503,46 @@ export function createDiscover({ onOpenBook }) {
     return card;
   }
 
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(`${iso.slice(0, 10)}T12:00:00Z`);
+    if (Number.isNaN(d.getTime())) return iso;
+    try {
+      return d.toLocaleDateString(locale(), { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch (_) {
+      return iso.slice(0, 10);
+    }
+  }
+
+  function paperCardFor(item) {
+    const card = controlButton();
+    card.className = 'reader-paper';
+    card.setAttribute('role', 'listitem');
+    card.dataset.id = item.id;
+    const authors = shortAuthors(item.authors, 2, t('plugin.reader.arxiv.etAl', null, 'et al.'));
+    const cat = item.arxiv?.primary || item.subjects?.[0] || '';
+    card.setAttribute('aria-label', [item.title, authors, item.in_library ? tr('inLibrary', null, 'In your library') : ''].filter(Boolean).join(', '));
+    const textBox = el('span', 'reader-paper-text');
+    textBox.appendChild(el('span', 'reader-paper-title', item.title || t('plugin.reader.untitled', null, 'Untitled')));
+    textBox.appendChild(el('span', 'reader-paper-authors', authors));
+    const meta = el('span', 'reader-paper-meta');
+    meta.appendChild(el('span', 'reader-paper-date', formatDate(item.published)));
+    if (cat) meta.appendChild(el('span', 'reader-paper-cat', arxivCategoryName(cat)));
+    textBox.appendChild(meta);
+    card.appendChild(textBox);
+    if (item.in_library) {
+      const have = el('span', 'reader-paper-have');
+      have.appendChild(icon('ui/check', { size: 16 }));
+      card.appendChild(have);
+    }
+    card.addEventListener('click', () => openPaper(item));
+    return card;
+  }
+
+  function cardOf(item) {
+    return item.source === 'arxiv' ? paperCardFor(item) : cardFor(item);
+  }
+
   function renderGrid() {
     grid.textContent = '';
     if (!items.length && !loading) {
@@ -323,7 +556,7 @@ export function createDiscover({ onOpenBook }) {
       if (!results?.navigation?.length || failed) grid.appendChild(empty);
       return;
     }
-    for (const item of items) grid.appendChild(cardFor(item));
+    for (const item of items) grid.appendChild(cardOf(item));
   }
 
   function renderAll() {
@@ -338,6 +571,9 @@ export function createDiscover({ onOpenBook }) {
 
   function request(more) {
     const { source: src, catalog } = parseSource(source);
+    if (src === 'arxiv') {
+      return arxivParams({ query, field: arxivField, category: arxivCategory, sort: query.trim() ? arxivSort : '', page: more ? (results?.next_page || page + 1) : 1 });
+    }
     const url = more ? (results?.next_url || '') : (navStack[navStack.length - 1]?.url || '');
     return discoverParams({ source: src, catalog, list, query, lang, page: more ? (results?.next_page || page + 1) : 1, url: src === 'catalog' ? url : '' });
   }
@@ -358,6 +594,7 @@ export function createDiscover({ onOpenBook }) {
       if (mySeq !== seq) return;
       results = data || {};
       items = mergeItems([], results.items);
+      if (results.source === 'arxiv') follows = results.follows || [];
     } catch (e) {
       if (mySeq !== seq) return;
       results = { error: e?.message || tr('error.body', null, 'Try again later.'), navigation: [] };
@@ -380,7 +617,7 @@ export function createDiscover({ onOpenBook }) {
       page = results.next_page || page + 1;
       results = { ...data, navigation: results.navigation };
       items = mergeItems(items, data?.items);
-      for (const item of items.slice(before)) grid.appendChild(cardFor(item));
+      for (const item of items.slice(before)) grid.appendChild(cardOf(item));
       sentinel.hidden = !(results.next_page || results.next_url) || items.length === before;
       if (items.length === before) results.next_page = results.next_url = null;
     } catch (e) {
@@ -421,7 +658,7 @@ export function createDiscover({ onOpenBook }) {
     if (!item) return;
     item.in_library = bookId;
     const old = grid.querySelector(`[data-id="${CSS.escape(itemId)}"]`);
-    if (old) old.replaceWith(cardFor(item));
+    if (old) old.replaceWith(cardOf(item));
   }
 
   function openDetail(item) {
@@ -519,22 +756,151 @@ export function createDiscover({ onOpenBook }) {
     void poll();
   }
 
+  /* arXiv paper */
+
+  const STAGE_TEXT = {
+    html: ['arxiv.stage.html', 'Fetching the paper…'],
+    figures: ['arxiv.stage.figures', 'Saving the figures…'],
+    pdf: ['arxiv.stage.pdf', 'Downloading the PDF…'],
+    reflow: ['arxiv.stage.reflow', 'Reflowing the PDF…'],
+  };
+
+  function stageText(job) {
+    const [key, fallback] = STAGE_TEXT[job?.stage] || ['discover.downloading', 'Downloading…'];
+    const base = t(`plugin.reader.${key}`, null, fallback);
+    const pct = jobPercent(job);
+    return pct != null && job?.state === 'running' ? `${base} ${pct}%` : base;
+  }
+
+  /** Run a download job, following its progress; resolves with the job. */
+  function runJob(body, { prog, progText, progWrap }) {
+    return new Promise((resolve) => {
+      progWrap.hidden = false;
+      prog.set(0);
+      progText.textContent = stageText({ stage: 'html' });
+      api('/api/reader/discover/download', { method: 'POST', body: JSON.stringify(body) }).then((job) => {
+        const poll = async () => {
+          let j;
+          try {
+            j = await api(`/api/reader/discover/jobs/${enc(job.job_id)}`);
+          } catch (e) {
+            j = { state: 'error', error: e?.message };
+          }
+          const pct = jobPercent(j);
+          if (pct != null) prog.set(pct);
+          progText.textContent = stageText(j);
+          if (j.state === 'running') {
+            pollTimer = window.setTimeout(() => void poll(), 500);
+            return;
+          }
+          pollTimer = 0;
+          resolve(j);
+        };
+        void poll();
+      }).catch((e) => resolve({ state: 'error', error: e?.message }));
+    });
+  }
+
+  function openPaper(item) {
+    detail?.destroy?.();
+    stopPoll();
+    const a = item.arxiv || {};
+    const body = el('div', 'reader-discover-detail reader-paper-detail');
+    if (item.authors?.length) body.appendChild(el('p', 'reader-discover-detail-authors', item.authors.join(', ')));
+    const cats = (item.subjects || []).map(arxivCategoryName);
+    const facts = [
+      formatDate(item.published),
+      a.version ? t('plugin.reader.arxiv.version', { v: a.version.replace(/^v/, '') }, `version ${a.version.replace(/^v/, '')}`) : '',
+      a.updated && a.updated !== item.published ? t('plugin.reader.arxiv.updated', { date: formatDate(a.updated) }, `updated ${formatDate(a.updated)}`) : '',
+    ].filter(Boolean);
+    body.appendChild(el('p', 'reader-discover-detail-facts', facts.join(' · ')));
+    if (cats.length) body.appendChild(el('p', 'reader-discover-detail-subjects', cats.join(', ')));
+    if (item.summary) {
+      const abs = el('p', 'reader-discover-detail-summary reader-paper-abstract');
+      abs.innerHTML = abstractHtml(item.summary);
+      body.appendChild(abs);
+    }
+    const extra = [a.comment, a.journal_ref, a.doi ? `DOI ${a.doi}` : ''].filter(Boolean);
+    if (extra.length) body.appendChild(el('p', 'reader-discover-detail-subjects', extra.join(' · ')));
+    body.appendChild(el('p', 'reader-discover-detail-legal', t('plugin.reader.arxiv.legal', null, 'For personal reading: each paper has its own licence, do not redistribute.')));
+    const prog = progress({ value: 0 });
+    prog.classList.add('reader-discover-progress');
+    const progText = el('p', 'reader-discover-progress-text');
+    const progWrap = el('div', 'reader-discover-progress-wrap');
+    progWrap.append(prog, progText);
+    progWrap.hidden = true;
+    body.appendChild(progWrap);
+    const ui = { prog, progText, progWrap };
+
+    const actions = el('div', 'reader-discover-detail-actions');
+    const busy = (on) => { for (const b of actions.querySelectorAll('button')) b.disabled = on; };
+    const finish = (j, open) => {
+      busy(false);
+      progWrap.hidden = true;
+      if (j.state !== 'done' || !j.book?.book_id) {
+        toast(j.error || tr('error.download', null, 'Could not download the book'), { type: 'error' });
+        return null;
+      }
+      markInLibrary(item.id, j.book.book_id);
+      item.in_library = j.book.book_id;
+      if (!open) toast(j.already ? tr('already', null, 'Already in your library') : t('plugin.reader.arxiv.saved', null, 'Saved in your library, under Papers'), { type: 'ok' });
+      return j.book;
+    };
+    const readBtn = button({
+      icon: 'ui/doc',
+      label: t('plugin.reader.arxiv.read', null, 'Read'),
+      variant: 'primary',
+      onClick: async () => {
+        if (item.in_library) { detail?.close(); onOpenBook({ book_id: item.in_library }); return; }
+        busy(true);
+        const b = finish(await runJob({ id: item.id }, ui), true);
+        if (b) { detail?.close(); onOpenBook(b); }
+      },
+    });
+    readBtn.dataset.keep = '';
+    const saveBtn = button({
+      icon: 'ui/download',
+      label: t('plugin.reader.arxiv.save', null, 'Save to library'),
+      variant: 'ghost',
+      onClick: async () => {
+        busy(true);
+        finish(await runJob({ id: item.id }, ui), false);
+      },
+    });
+    saveBtn.hidden = !!item.in_library;
+    const bibBtn = toolButton('ui/copy', t('plugin.reader.arxiv.bibtex', null, 'Copy BibTeX'), async () => {
+      try {
+        await navigator.clipboard.writeText(a.bibtex || '');
+        toast(t('plugin.reader.arxiv.bibtexCopied', null, 'BibTeX copied'), { type: 'ok' });
+      } catch (_) {
+        toast(t('plugin.reader.toast.failed', null, 'Something went wrong'), { type: 'error' });
+      }
+    });
+    const pdfBtn = toolButton('ui/file', t('plugin.reader.arxiv.openPdf', null, 'Open the PDF'), async () => {
+      busy(true);
+      const b = finish(await runJob({ id: item.id, pdf: true }, ui), true);
+      if (!b) return;
+      if (b.home_path && await pdfAppInstalled()) {
+        void openWithPlugin({ plugin: 'pdf', path: b.home_path, name: b.file_name });
+      } else if (b.home_path) {
+        revealInFiles(b.home_path.split('/').slice(0, -1).join('/'));
+        toast(t('plugin.reader.arxiv.pdfSaved', null, 'The PDF is in Books/Papers'), { type: 'info' });
+      }
+    });
+    actions.append(readBtn, saveBtn, bibBtn, pdfBtn);
+    if (item.page) actions.appendChild(toolButton('ui/link', t('plugin.reader.arxiv.page', null, 'Open on arxiv.org'), () => void openUrl(item.page)));
+    body.appendChild(actions);
+
+    detail = modal({ title: item.title || t('plugin.reader.untitled', null, 'Untitled'), body: [body], removeOnClose: true, onClose: () => { stopPoll(); detail = null; } });
+    detail.el.classList.add('reader-discover-modal');
+    detail.open();
+  }
+
   /* Catalogues */
 
   function currentCatalog() {
     const { catalog } = parseSource(source);
     return catalogs.find((c) => c.catalog_id === catalog) || null;
-  }
-
-  function catalogMenu(anchor) {
-    const c = currentCatalog();
-    if (!c) return;
-    const r = anchor.getBoundingClientRect();
-    openContextMenu([
-      { type: 'item', label: tr('catalog.edit', null, 'Edit the catalogue'), icon: 'ui/pencil', onClick: () => openCatalogForm(c) },
-      { type: 'separator' },
-      { type: 'item', label: tr('catalog.remove', null, 'Remove the catalogue'), icon: 'ui/trash', danger: true, onClick: () => void removeCatalog(c) },
-    ], r.left, r.bottom + 4);
   }
 
   async function removeCatalog(c) {
@@ -626,6 +992,7 @@ export function createDiscover({ onOpenBook }) {
       window.clearTimeout(searchTimer);
       observer?.disconnect();
       detail?.destroy?.();
+      filterDlg?.destroy?.();
       detail = null;
       pane.remove();
     },

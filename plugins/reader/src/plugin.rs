@@ -48,6 +48,9 @@ pub fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/reader/catalogs", "catalog_add"),
         RouteSpec::put("/api/reader/catalogs/:id", "catalog_update"),
         RouteSpec::delete("/api/reader/catalogs/:id", "catalog_delete"),
+        RouteSpec::get("/api/reader/arxiv", "arxiv_meta"),
+        RouteSpec::put("/api/reader/arxiv/follows", "arxiv_follow"),
+        RouteSpec::post("/api/reader/books/:id/reflow", "reflow"),
     ]
 }
 
@@ -68,7 +71,7 @@ impl Plugin for ReaderPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/reader.md"))
-            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading (reader_read_aloud reads it aloud with the desktop voice); reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues).");
+            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading (reader_read_aloud reads it aloud with the desktop voice); reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues) and arXiv papers (source \"arxiv\"; saved readable with formulas, reader_read gives their sections); reader_open with reflow reads a PDF as flowing text.");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
     }

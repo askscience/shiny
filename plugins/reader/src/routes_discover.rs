@@ -13,7 +13,7 @@ use shiny_plugin_sdk::errors::AppError;
 use shiny_plugin_sdk::routes::{bridged_route, ok, take_path, take_query, user_id, RouteHandler};
 use shiny_plugin_sdk::services::PluginCtx;
 
-use crate::discover::{self, store as cats, Query};
+use crate::discover::{self, arxiv, net, store as cats, Query};
 use crate::paths;
 
 fn home_of(req: &axum::extract::Request, uid: &str) -> std::path::PathBuf {
@@ -60,6 +60,10 @@ pub fn browse(ctx: Arc<PluginCtx>) -> RouteHandler {
         lang: Option<String>,
         page: Option<u32>,
         url: Option<String>,
+        author: Option<String>,
+        field: Option<String>,
+        category: Option<String>,
+        sort: Option<String>,
     }
     bridged_route(move |req: axum::extract::Request| {
         let ctx = ctx.clone();
@@ -75,6 +79,11 @@ pub fn browse(ctx: Arc<PluginCtx>) -> RouteHandler {
                 lang,
                 page: q.page.unwrap_or(1),
                 url: q.url,
+                author: q.author.unwrap_or_default(),
+                field: q.field.unwrap_or_default(),
+                category: q.category.filter(|c| !c.trim().is_empty()),
+                sort: q.sort.unwrap_or_default(),
+                limit: 0,
             };
             let res = discover::browse(ctx.db(), &uid, &query).await?;
             Ok(ok(discover::results_json(ctx.db(), &uid, &res)?))
@@ -116,6 +125,8 @@ pub fn download(ctx: Arc<PluginCtx>) -> RouteHandler {
     struct Body {
         id: Option<String>,
         url: Option<String>,
+        /// arXiv: the PDF only (not the HTML version, not reflowed).
+        pdf: bool,
     }
     bridged_route(move |req: axum::extract::Request| {
         let ctx = ctx.clone();
@@ -123,6 +134,9 @@ pub fn download(ctx: Arc<PluginCtx>) -> RouteHandler {
             let uid = user_id(&req)?;
             let home = home_of(&req, &uid);
             let b: Body = json_body(req).await?;
+            if let Some(paper) = arxiv_target(b.id.as_deref(), b.url.as_deref()) {
+                return start_arxiv_job(ctx.clone(), uid, home, paper, b.pdf);
+            }
             let target = discover::resolve_target(ctx.db(), &uid, b.id.as_deref(), b.url.as_deref()).await?;
             let job_id = discover::job_start(&uid, &target.item.id, &target.item.title);
             let jid = job_id.clone();
@@ -156,6 +170,153 @@ pub fn download(ctx: Arc<PluginCtx>) -> RouteHandler {
                 });
             });
             let job = discover::job(&owner, &job_id).ok_or_else(|| AppError::Internal("download job lost".into()))?;
+            Ok(ok(serde_json::to_value(job).unwrap_or(Json::Null)))
+        }
+    })
+}
+
+/// The arXiv id a download names (`arxiv:<id>` or an arxiv.org address).
+pub fn arxiv_target(id: Option<&str>, url: Option<&str>) -> Option<String> {
+    if let Some(i) = id.map(str::trim).filter(|s| !s.is_empty()) {
+        return i.strip_prefix("arxiv:").and_then(arxiv::parse_id).map(|(id, v)| format!("{id}{}", v.unwrap_or_default()));
+    }
+    let u = url.map(str::trim).filter(|s| !s.is_empty())?;
+    let parsed = net::check_url(u).ok()?;
+    if !arxiv::is_arxiv_host(&parsed) {
+        return None;
+    }
+    arxiv::parse_id(u).map(|(id, v)| format!("{id}{}", v.unwrap_or_default()))
+}
+
+fn error_text(e: AppError) -> String {
+    match e {
+        AppError::BadRequest(m) | AppError::NotFound(m) | AppError::Internal(m) => m,
+        other => other.to_string(),
+    }
+}
+
+/// Save an arXiv paper in the background; the window follows the job.
+fn start_arxiv_job(ctx: Arc<PluginCtx>, uid: String, home: std::path::PathBuf, paper: String, pdf_only: bool) -> Result<Response, AppError> {
+    let item_id = format!("arxiv:{}", arxiv::parse_id(&paper).map(|(i, _)| i).unwrap_or_default());
+    let job_id = discover::job_start(&uid, &item_id, "");
+    let jid = job_id.clone();
+    let owner = uid.clone();
+    tokio::spawn(async move {
+        let pid = jid.clone();
+        let sid = jid.clone();
+        let progress = move |received: u64, total: Option<u64>| {
+            discover::job_update(&pid, |j| {
+                j.received = received;
+                j.total = total;
+            });
+        };
+        let stage = move |s: &str| {
+            discover::job_update(&sid, |j| {
+                j.stage = s.to_string();
+                j.received = 0;
+                j.total = None;
+            });
+        };
+        let result = arxiv::save(ctx.db(), &uid, &home, &paper, pdf_only, &stage, &progress).await;
+        discover::job_update(&jid, |j| {
+            j.finished_at = Some(std::time::Instant::now());
+            match result {
+                Ok((row, already)) => {
+                    j.state = "done".into();
+                    j.already = already;
+                    j.title = row.title.clone();
+                    j.book = Some(book_json(&home, &row));
+                }
+                Err(e) => {
+                    j.state = "error".into();
+                    j.error = Some(error_text(e));
+                }
+            }
+        });
+    });
+    let job = discover::job(&owner, &job_id).ok_or_else(|| AppError::Internal("download job lost".into()))?;
+    Ok(ok(serde_json::to_value(job).unwrap_or(Json::Null)))
+}
+
+/* ── GET /api/reader/arxiv, PUT /api/reader/arxiv/follows ── */
+
+pub fn arxiv_meta(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            Ok(ok(json!({ "categories": arxiv::categories_json(), "follows": arxiv::follows(ctx.db(), &uid)? })))
+        }
+    })
+}
+
+pub fn arxiv_follow(ctx: Arc<PluginCtx>) -> RouteHandler {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Body {
+        category: String,
+        follow: Option<bool>,
+    }
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let b: Body = json_body(req).await?;
+            let follows = arxiv::set_follow(ctx.db(), &uid, &b.category, b.follow.unwrap_or(true))?;
+            Ok(ok(json!({ "follows": follows })))
+        }
+    })
+}
+
+/* ── POST /api/reader/books/:id/reflow ───────────────────── */
+
+/// Reflow a PDF of the library in the background (a job like a download).
+pub fn reflow(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let id = take_path(&req)?;
+            let row = crate::store::get(ctx.db(), &uid, &id)?.ok_or_else(|| AppError::NotFound("book not found".into()))?;
+            if row.format != "pdf" {
+                return Err(AppError::BadRequest("only PDFs are reflowed".into()));
+            }
+            let path = std::path::PathBuf::from(&row.path);
+            if !path.exists() {
+                return Err(AppError::NotFound(format!("the file {} is gone", row.file_name())));
+            }
+            let job_id = discover::job_start(&uid, &id, &row.title);
+            discover::job_update(&job_id, |j| j.stage = "reflow".into());
+            let jid = job_id.clone();
+            let owner = uid.clone();
+            tokio::spawn(async move {
+                let pid = jid.clone();
+                let progress = move |done: u64, total: Option<u64>| {
+                    discover::job_update(&pid, |j| {
+                        j.received = done;
+                        j.total = total;
+                    });
+                };
+                let result = match crate::reflow::convert_async(path.clone(), &progress).await {
+                    Ok(_) => crate::library::refresh_file(ctx.db(), &uid, &path).await,
+                    Err(e) => Err(AppError::BadRequest(e)),
+                };
+                discover::job_update(&jid, |j| {
+                    j.finished_at = Some(std::time::Instant::now());
+                    match result {
+                        Ok(row) => {
+                            j.state = "done".into();
+                            j.book = Some(book_json(&home, &row));
+                        }
+                        Err(e) => {
+                            j.state = "error".into();
+                            j.error = Some(error_text(e));
+                        }
+                    }
+                });
+            });
+            let job = discover::job(&owner, &job_id).ok_or_else(|| AppError::Internal("reflow job lost".into()))?;
             Ok(ok(serde_json::to_value(job).unwrap_or(Json::Null)))
         }
     })
