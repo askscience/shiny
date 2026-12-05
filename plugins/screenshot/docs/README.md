@@ -6,7 +6,7 @@ Image. A history keeps the recent shots. The assistant can do all of it
 (`screenshot_*` tools), but taking a screenshot always needs the user's
 confirmation on screen.
 
-Status: in development (`publish = false` in `plugin.toml`).
+Status: in the plugin catalogue.
 
 ## Features
 

@@ -15,7 +15,7 @@ PDF app.
 | Crate | `shiny-reader-plugin` |
 | Tables | `reader_books`, `reader_bookmarks`, `reader_highlights`, `reader_settings` |
 | Web surface | `web/plugin.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
-| Status | `publish = false` (in development) |
+| Status | in the plugin catalogue |
 
 ## What it adds
 

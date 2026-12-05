@@ -11,7 +11,7 @@ tools.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0` (unpublished: `publish = false`) |
+| **Version** | `0.1.0` |
 | **Runtime** | `process` (`shiny-plugin-music`) |
 | **Rust crate** | `shiny-music-plugin` |
 | **Replaces** | `radio` (`replaces = ["radio"]`) |
@@ -113,15 +113,7 @@ an old Radio card's Play button plays in the Music window once Radio is gone.
 
 ## Shipping
 
-The plugin is in development and not offered (`publish = false`). To ship it:
-
-1. Remove the `publish = false` line from `plugin.toml` (the version stays
-   `0.1.0`, its first publication).
-2. In `packaging/default-plugins`, replace `radio` with `music`.
-3. Set `min_host` for `music` to the first server release that has the
-   replacement logic (`replaces` in `src/plugins/catalog.rs`) and the
-   `music_*` tool cards (`web/js/toolCards.js`, `web/js/artifacts.js`): an
-   older server would install `music` next to `radio` and draw its tool calls
-   as generic cards.
-4. Publish with `scripts/plugin-catalog.py` as usual; keep the published
-   `radio` entry for servers older than that release.
+Published from `0.1.0` with `replaces = ["radio"]` and `min_host = "0.3.7"`,
+the first server release with the replacement logic and the `music_*` tool
+cards. `packaging/default-plugins` lists `music` instead of `radio`. The
+published `radio` entry stays in the catalogue for older servers.

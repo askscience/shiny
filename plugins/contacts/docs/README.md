@@ -9,7 +9,7 @@ birthdays with an optional reminder on the day; optional two-way CardDAV sync.
 |---|---|
 | Plugin name | `contacts` |
 | Category | `Office` |
-| Version | `0.1.0` (`publish = false`) |
+| Version | `0.1.0` |
 | Runtime | `process` (binary `shiny-plugin-contacts`, `idle_stop` 10 minutes) |
 | Crate | `shiny-contacts-plugin` |
 | Database tables | `contacts_contacts`, `contacts_accounts`, `contacts_tombstones`, `contacts_settings` |

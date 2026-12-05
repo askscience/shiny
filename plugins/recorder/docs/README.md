@@ -21,7 +21,7 @@ except starting a recording: that stays with the user.
 | Files | `~/Recordings/<title>.webm` by default (the folder is a setting) |
 | Web surface | `web/plugin.js` + `web/engine.js` + `web/model.js` + `web/plugin.css` (prefix `recorder-*`) |
 | Optional host tools | `ffmpeg`/`ffprobe` (tidy, trim, convert, decode for Whisper); the Whisper sidecar (`WHISPER_URL`, default `http://127.0.0.1:7789`) |
-| Status | `publish = false` (in development) |
+| Status | in the plugin catalogue |
 
 ## What it adds
 

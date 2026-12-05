@@ -1,7 +1,6 @@
 name = "music"
 version = "0.1.0"
-# In development: not offered or packed until this line goes (see docs/README.md, "Shipping").
-publish = false
+min_host = "0.3.7"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

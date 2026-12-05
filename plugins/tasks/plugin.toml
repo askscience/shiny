@@ -3,8 +3,6 @@ version = "0.1.0"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
-# In development: not offered by the catalogue yet (docs/plugins/process-plugins.md).
-publish = false
 description = "Tasks: to-dos with due dates and reminders"
 summary = "Tasks: to-dos with due dates and reminders"
 author = "shiny"

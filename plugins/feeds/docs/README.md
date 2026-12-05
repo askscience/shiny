@@ -15,7 +15,7 @@ with resume, speed, an Up next queue and offline downloads. `feeds_*` and
 | Crate | `shiny-feeds-plugin` |
 | Tables | `feeds_folders`, `feeds_feeds`, `feeds_items`, `feeds_gone`, `feeds_settings`, `feeds_items_fts` (FTS5) |
 | Web surface | `web/plugin.js` + `web/model.js` + `web/plugin.css` (prefix `feeds-*`), `web/hud.js` (notifications) |
-| Status | `publish = false` (in development) |
+| Status | in the plugin catalogue |
 
 ## What it adds
 

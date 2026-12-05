@@ -1,7 +1,7 @@
 # Tasks plugin
 
 To-dos with due dates, reminders, repeats and lists. A process plugin
-(`runtime = "process"`), in development (`publish = false`).
+(`runtime = "process"`), in the plugin catalogue.
 
 ## Features
 

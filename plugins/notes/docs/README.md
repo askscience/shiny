@@ -15,7 +15,7 @@ can do all of it.
 | Crate | `shiny-notes-plugin` |
 | Tables | `notes`, `notes_attachments`, `notes_fts` (FTS5) |
 | Web surface | `web/plugin.js` + `web/markdown.js` + `web/plugin.css` (prefix `notes-*`) |
-| Status | `publish = false` (in development) |
+| Status | in the plugin catalogue |
 
 ## What it adds
 

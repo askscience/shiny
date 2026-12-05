@@ -32,8 +32,11 @@
   shell keeps these keys and the Print keys from the page and hands them to
   the desktop, so Screenshot's shortcuts work there too. The key set can be
   changed by the web UI (`setShortcuts`).
-- **Plugin improvements** (in the repository; each plugin ships when its
-  version is raised).
+- **Plugin improvements**, published as Browser 0.2.9, Calc 0.1.6,
+  Calculator 0.1.4, Calendar 0.1.3, Files 0.1.4, Image 0.1.3, Impress 0.1.6,
+  Keyboard 0.1.3, Mail 0.1.5, PDF 0.3.5, Studio 0.1.5, Word 0.1.6 and
+  YouTube 0.1.3. Mail, Editor and Music need server 0.3.7 (Mail and Editor
+  changes ask for approval there).
   - **Calc**: several sheets per workbook with formulas across sheets
     (`=Data!B2`); cell formatting and number formats; sort by several
     columns, an autofilter, frozen rows and columns; column, bar, line, area
@@ -104,8 +107,8 @@
   - **Files**: compress to .zip, .tar.gz or .tar, extract archives safely
     (zip slip, size and bomb guards), browse an archive read only, and pin
     favourite folders to the sidebar.
-- **New plugins in development** (in the repository with `publish = false`,
-  not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
+- **New plugins in the catalogue** (see `plans/plugins-roadmap-2026-12.md`).
+  New accounts get Music instead of Radio.
   - **Music replaces Radio**: one player for your own music library and
     internet radio. It scans `~/Music` and folders you choose and reads tags
     and covers from the files; missing details and covers come from
