@@ -196,11 +196,47 @@ fn describe_gated(tool: &str, params: &Value) -> Option<GatedAction> {
             to.extend(string_list(params.get("cc")));
             to.extend(string_list(params.get("bcc")));
             let mut line = format!("mail_send: to {} — “{}”", brief(&to.join(", ")), text("subject"));
+            // A send that completes a draft (mail_reply writes one) names it,
+            // so the card says what goes out even without `to`.
+            let draft = text("draft_id");
+            if !draft.is_empty() {
+                line.push_str(&format!(" (draft {draft})"));
+            }
             let attachments = string_list(params.get("attachments"));
             if !attachments.is_empty() {
                 line.push_str(&format!(" — attaching {}", brief(&attachments.join(", "))));
             }
             line
+        }
+        "mail_move" | "mail_archive" | "mail_delete" => {
+            let mut ids = string_list(params.get("ids"));
+            if let Some(id) = params.get("id") {
+                match id {
+                    Value::String(one) => ids.push(one.clone()),
+                    Value::Number(n) => ids.push(n.to_string()),
+                    _ => {}
+                }
+            }
+            let what = if ids.is_empty() { "messages".to_string() } else { format!("{} message(s)", ids.len()) };
+            let folder = params.get("folder").and_then(Value::as_str).map_or_else(|| "INBOX".to_string(), brief);
+            match tool {
+                "mail_move" => format!("mail_move: move {what} from {folder} to {}", text("to")),
+                "mail_archive" => format!("mail_archive: archive {what} from {folder}"),
+                _ => format!("mail_delete: move {what} from {folder} to Trash"),
+            }
+        }
+        // The Editor writes the user's own files, like file_write. A dry run
+        // only previews the change and needs no approval.
+        "editor_write" => {
+            let size = params.get("content").and_then(Value::as_str).map_or(0, str::len);
+            format!("editor_write: write {} ({size} bytes)", text("path"))
+        }
+        "editor_patch" => {
+            if params.get("dry_run").and_then(Value::as_bool) == Some(true) {
+                return None;
+            }
+            let edits = params.get("edits").and_then(Value::as_array).map_or(1, Vec::len);
+            format!("editor_patch: apply {edits} edit(s) to {}", text("path"))
         }
         "mail_save_attachment" => {
             let dir = params
@@ -271,6 +307,22 @@ mod gate_tests {
             assert!(describe_gated(tool, &json!({})).is_some(), "{tool}");
         }
         assert!(describe_gated("file_read", &json!({ "path": "x" })).is_none());
+    }
+
+    #[test]
+    fn mail_changes_and_editor_writes_are_gated() {
+        let moved = describe_gated("mail_move", &json!({ "ids": ["4", "5"], "folder": "INBOX", "to": "Work" })).unwrap();
+        assert_eq!(moved.subject, "mail_move: move 2 message(s) from INBOX to Work");
+        let deleted = describe_gated("mail_delete", &json!({ "id": 7 })).unwrap();
+        assert_eq!(deleted.subject, "mail_delete: move 1 message(s) from INBOX to Trash");
+        assert!(describe_gated("mail_archive", &json!({})).is_some());
+        let send = describe_gated("mail_send", &json!({ "draft_id": "d1" })).unwrap();
+        assert!(send.subject.contains("draft d1"));
+        let write = describe_gated("editor_write", &json!({ "path": "notes.txt", "content": "abc" })).unwrap();
+        assert_eq!(write.subject, "editor_write: write notes.txt (3 bytes)");
+        assert!(describe_gated("editor_patch", &json!({ "path": "a.rs", "edits": [{}, {}] })).is_some());
+        assert!(describe_gated("editor_patch", &json!({ "path": "a.rs", "dry_run": true })).is_none());
+        assert!(describe_gated("editor_read", &json!({ "path": "a.rs" })).is_none());
     }
 }
 

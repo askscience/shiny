@@ -167,6 +167,14 @@
 
 ### Fixed
 
+- **The assistant asks before changing mail or files through the new
+  tools.** Moving, archiving and deleting mail (`mail_move`, `mail_archive`,
+  `mail_delete`) and writing files from the Editor (`editor_write`,
+  `editor_patch`, not a dry run) now show the approval card, like
+  `file_write` and `mail_send`; a send that completes a draft names it.
+- **Files open in their app.** Text and code files open in the Editor,
+  `.ics` in Calendar, `.vcf` in Contacts and `.epub` in Reader; without that
+  plugin installed the preview opens as before (also for Browser downloads).
 - **Fewer dashes in Settings.** The option labels and hints that used long
   dashes now read with colons, commas, parentheses or full stops, in every
   language.

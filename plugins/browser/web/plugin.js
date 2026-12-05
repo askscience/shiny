@@ -1368,7 +1368,10 @@ function openDownload(d) {
   const rel = `${dir}/${d.file}`;
   const plugin = pluginForFile ? pluginForFile(d.file) : null;
   if (plugin && openWithPlugin) {
-    void openWithPlugin({ plugin, path: rel, name: d.file });
+    // An opener that is not installed falls back to showing the file.
+    void openWithPlugin({ plugin, path: rel, name: d.file }).then((ok) => {
+      if (!ok && revealInFiles) revealInFiles(dir);
+    });
   } else if (revealInFiles) {
     revealInFiles(dir);
   }

@@ -176,6 +176,25 @@ export const FILE_OPENERS = {
   gif: 'image',
   webp: 'image',
   bmp: 'image',
+  ics: 'calendar',
+  vcf: 'contacts',
+  epub: 'reader',
+  // Text and code (the Editor plugin). When the opener is not installed,
+  // openWithPlugin fails and the caller falls back to its own preview.
+  js: 'editor', mjs: 'editor', cjs: 'editor', jsx: 'editor', ts: 'editor',
+  mts: 'editor', cts: 'editor', tsx: 'editor', json: 'editor',
+  jsonc: 'editor', json5: 'editor', webmanifest: 'editor', rs: 'editor',
+  py: 'editor', pyw: 'editor', pyi: 'editor', c: 'editor', h: 'editor',
+  cc: 'editor', cpp: 'editor', cxx: 'editor', hpp: 'editor', hh: 'editor',
+  hxx: 'editor', java: 'editor', kt: 'editor', kts: 'editor', go: 'editor',
+  sh: 'editor', bash: 'editor', zsh: 'editor', fish: 'editor', ksh: 'editor',
+  env: 'editor', sql: 'editor', toml: 'editor', ini: 'editor', cfg: 'editor',
+  conf: 'editor', desktop: 'editor', service: 'editor', yaml: 'editor',
+  yml: 'editor', css: 'editor', scss: 'editor', less: 'editor',
+  html: 'editor', htm: 'editor', xhtml: 'editor', vue: 'editor',
+  svelte: 'editor', xml: 'editor', plist: 'editor', xsl: 'editor',
+  md: 'editor', markdown: 'editor', mdx: 'editor', diff: 'editor',
+  patch: 'editor', txt: 'editor', text: 'editor', log: 'editor',
 };
 
 /** The plugin name that can open `name`, or null when none does. */
