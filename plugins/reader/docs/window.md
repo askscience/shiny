@@ -10,6 +10,32 @@
   remove from the library, delete the file (with confirmation).
 - The last open book reopens when the window is opened again.
 
+## Discover
+
+- Opened from the window bar (globe), the phone's action bar or the
+  window's menu; a pane over the library (Back returns to it).
+- Bar: the source switcher (Project Gutenberg, Standard Ebooks, each
+  catalogue), add a catalogue (+), and for a catalogue its menu (edit name
+  and credentials, remove).
+- Search field (title or author) and the books' language: the desktop
+  language first, "All languages" too.
+- Gutenberg lists as chips: "Classics in <language>" (the popular books in
+  that language), novels, poetry, children, adventure, mystery, science
+  fiction, theatre, philosophy, history. Standard Ebooks shows its new
+  releases. A catalogue shows its sections as rows, with "catalogue start"
+  and "up one level" once inside.
+- A line says when the source has no books in the chosen language (English
+  shown) or only a few (English follow).
+- Cards like the library's: cover (proxied), title, author, language and
+  source; a check on books already in the library. More pages load while
+  scrolling.
+- A book opens a dialog: authors, language, source, year, downloads,
+  subjects, summary, the one-line public-domain note for Gutenberg and
+  Standard Ebooks, the book's page, and Download and read (progress bar,
+  then the book opens) or Open when it is already in the library.
+- Add a catalogue: address, name, user name, password (sent only to that
+  catalogue).
+
 ## Reading view
 
 - Bar: back, contents, search, bookmark, highlights, appearance, assistant.
@@ -38,5 +64,5 @@
 
 ## Phone
 
-`paneStack` (library, then the book), icon-only buttons, no title bar, the
-side panel as a full pane and popovers as sheets.
+`paneStack` (library, Discover, the book), icon-only buttons, no title bar,
+the side panel as a full pane and popovers as sheets.

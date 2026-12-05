@@ -182,6 +182,13 @@
     a progress bar. Remembers the place in every book; bookmarks, highlights
     with notes and export to markdown. Tools `reader_*` can read or summarise
     the current chapter without spoilers.
+    **Discover**: find and download free e-books from Project Gutenberg,
+    Standard Ebooks' newest releases and OPDS catalogues you add (a Calibre
+    server, a library; the password is encrypted and only sent to that
+    catalogue). Books in your desktop language come first, with lists such
+    as classics, poetry or children's books in that language. Downloads go
+    to `~/Books` without overwriting, join the library with their cover and
+    open. Tools `reader_discover`, `reader_download`, `reader_catalogs`.
   - **Recorder**: voice memos recorded in the window with a live waveform,
     level meter, pause and a choice of microphone. Audio is uploaded every
     second, so a crash loses at most a second. A library with search over

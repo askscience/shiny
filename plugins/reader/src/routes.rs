@@ -46,6 +46,14 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "highlight_update" => highlight_update(ctx),
         "highlight_delete" => highlight_delete(ctx),
         "highlights_export" => highlights_export(ctx),
+        "discover" => crate::routes_discover::browse(ctx),
+        "discover_cover" => crate::routes_discover::cover(ctx),
+        "discover_download" => crate::routes_discover::download(ctx),
+        "discover_job" => crate::routes_discover::job(ctx),
+        "catalogs_list" => crate::routes_discover::catalogs_list(ctx),
+        "catalog_add" => crate::routes_discover::catalog_add(ctx),
+        "catalog_update" => crate::routes_discover::catalog_update(ctx),
+        "catalog_delete" => crate::routes_discover::catalog_delete(ctx),
         _ => return None,
     })
 }

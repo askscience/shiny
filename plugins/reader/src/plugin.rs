@@ -40,6 +40,14 @@ pub fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::get("/api/reader/books/:id/highlights/export", "highlights_export"),
         RouteSpec::put("/api/reader/highlights/:id", "highlight_update"),
         RouteSpec::delete("/api/reader/highlights/:id", "highlight_delete"),
+        RouteSpec::get("/api/reader/discover", "discover"),
+        RouteSpec::get("/api/reader/discover/cover", "discover_cover"),
+        RouteSpec::post("/api/reader/discover/download", "discover_download"),
+        RouteSpec::get("/api/reader/discover/jobs/:id", "discover_job"),
+        RouteSpec::get("/api/reader/catalogs", "catalogs_list"),
+        RouteSpec::post("/api/reader/catalogs", "catalog_add"),
+        RouteSpec::put("/api/reader/catalogs/:id", "catalog_update"),
+        RouteSpec::delete("/api/reader/catalogs/:id", "catalog_delete"),
     ]
 }
 
@@ -60,7 +68,7 @@ impl Plugin for ReaderPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/reader.md"))
-            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading.");
+            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading; reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues).");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
     }

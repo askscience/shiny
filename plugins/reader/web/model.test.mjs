@@ -63,5 +63,16 @@ check('tap zones', m.tapZone(10, 100) === 'prev' && m.tapZone(50, 100) === 'menu
 check('initials', m.initials('il nome della rosa') === 'IN' && m.initials('') === '?');
 check('stable hue', m.hueFor('Dune') === m.hueFor('Dune') && m.hueFor('Dune') < 360);
 
+// Discover
+check('discover language from locale', m.discoverLang('it-IT') === 'it' && m.discoverLang('ja') === 'en' && m.discoverLang('') === 'en');
+check('26 desktop languages', m.DISCOVER_LANGS.length === 26 && m.DISCOVER_LANGS.includes('uk'));
+check('discover params, list', m.discoverParams({ list: 'poetry', lang: 'it' }) === 'source=gutenberg&list=poetry&lang=it');
+check('discover params, search wins over list', m.discoverParams({ list: 'poetry', query: ' verga ', lang: '' }) === 'source=gutenberg&q=verga&lang=all');
+check('discover params, catalog page', m.discoverParams({ source: 'catalog', catalog: 'c1', page: 2, url: 'http://h/x?a=1' }) === 'source=catalog&catalog=c1&lang=all&page=2&url=http%3A%2F%2Fh%2Fx%3Fa%3D1');
+check('parse source', eq(m.parseSource('catalog:abc'), { source: 'catalog', catalog: 'abc' }) && m.parseSource('standard').source === 'standard' && m.parseSource('x').source === 'gutenberg');
+check('job percent', m.jobPercent({ received: 50, total: 200 }) === 25 && m.jobPercent({ received: 5 }) === null && m.jobPercent({ state: 'done' }) === 100);
+check('merge pages', eq(m.mergeItems([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }, null]).map((i) => i.id), ['a', 'b']));
+check('language names', m.languageName('it', 'en') === 'Italian' && m.languageName('it', 'it') === 'Italiano' && m.languageName('', 'en') === '' && m.languageName('it', 'it', { inSentence: true }) === 'italiano');
+
 if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nall model checks passed');

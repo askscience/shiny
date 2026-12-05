@@ -22,3 +22,16 @@ All routes are under `/api/reader`, per user, JSON unless noted.
 | GET / POST | `/books/:id/highlights` | List; add `{ chapter, start, end, quote, note?, color? }`. |
 | GET | `/books/:id/highlights/export` | Markdown text, filename in `x-reader-filename`. |
 | PUT / DELETE | `/highlights/:id` | Change `note` / `color`; delete. |
+
+## Discover
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/discover?source=&catalog=&list=&q=&lang=&page=&url=` | Browse or search a source: `source` is `gutenberg` (default), `standard` or `catalog` (with `catalog` = id); `lang` a two-letter code or `all` (default `Accept-Language`); `url` a catalogue section or `next_url`. Returns `items` (`id`, `title`, `authors`, `language`, `summary`, `subjects`, `published`, `downloads`, `page`, `cover_url`, `in_library`, `downloadable`), `navigation` (`title`, `url`, `summary`), `lists`, `list`, `lang_missing`, `english_added`, `next_page` / `next_url`, `searchable`, `via`, `note`. |
+| GET | `/discover/cover?u=&c=` | A cover through the plugin (built-in hosts, or the catalogue `c`'s origin with its credentials, or a public host it links to). `nosniff`, `default-src 'none'`, cached a day. |
+| POST | `/discover/download` | `{ id }` (a result id) or `{ url }` (a book address on a known source). Starts a download job: `{ job_id, item_id, title, state: "running", received, total }`. |
+| GET | `/discover/jobs/:id` | The job: `state` `running`, `done` (with `book`, a library row, and `already`) or `error` (with `error`). Jobs are kept 15 minutes after they end. |
+| GET | `/catalogs` | `{ catalogs }`: `catalog_id`, `title`, `url`, `host`, `username`, `has_password`, `searchable` (never the password). |
+| POST | `/catalogs` | `{ url, title?, username?, password? }`: checked (the address must answer with an OPDS / Atom feed, with the credentials), then saved; the search template is learnt from its OpenSearch description. |
+| PUT | `/catalogs/:id` | `{ title?, username?, password? }` (the address does not change). |
+| DELETE | `/catalogs/:id` | Remove a catalogue (downloaded books stay). |

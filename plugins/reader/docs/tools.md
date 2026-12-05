@@ -16,10 +16,17 @@ Every tool works on the book the user is reading when `book` is left out
 | `reader_settings` | `theme?`, `font?`, `size?`, `line_height?`, `margins?`, `layout?`, `justify?`, `publisher_styles?` | The settings (read when no params) |
 | `reader_finished` | `book`, `finished?` | The book |
 | `reader_remove` | `book`, `delete_file?`, `confirm?` | Removes from the library; deleting the file needs `confirm: true` |
+| `reader_discover` | `query?`, `source?` (`gutenberg`, `standard`, `catalog`), `catalog?`, `list?`, `language?` (default the conversation's; `all`), `page?`, `url?`, `limit?` (10, max 40) | `items` (`id`, `title`, `authors`, `language`, `summary`, `downloads`, `in_library`), `lang_missing`, `english_added`, `navigation`, `next_page`, `catalogs` |
+| `reader_download` | `id?` (from `reader_discover`) or `url?`, `open?` (default true) | The book (`book_id`, `title`, `path`), `already`, `item_id`; the window opens it |
+| `reader_catalogs` | `action?` (`list`, `add`, `rename`, `remove`), `url?`, `title?`, `username?`, `password?`, `catalog?`, `confirm?` | `catalogs` (no passwords); `remove` needs `confirm: true` |
 
 `reader_highlights` with `add` finds the `quote` in the text (whitespace
 tolerant, current chapter first), so the assistant highlights by quoting.
 `read_so_far` stops at the user's position: no spoilers.
 
+`reader_download` of a book already downloaded opens the library copy
+(`already: true`) instead of fetching it again.
+
 The skill `skills/reader.md` covers the flows (summarise the current chapter,
-what happened so far, explain this page, characters across the book).
+what happened so far, explain this page, characters across the book, "find
+I Malavoglia and open it", "recommend a classic", adding a Calibre server).

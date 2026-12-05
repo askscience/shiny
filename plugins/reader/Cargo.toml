@@ -21,6 +21,13 @@ axum = { version = "0.7", features = ["json", "query"] }
 tokio = { version = "1", features = ["full"] }
 zip = { version = "0.6", default-features = false, features = ["deflate"] }
 roxmltree = "0.20"
+# Discover: catalogue fetches and downloads (rustls, like the other plugins),
+# URL joins, and catalogue passwords encrypted at rest.
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls-native-roots"] }
+futures = "0.3"
+url = "2"
+ring = "0.17"
+hex = "0.4"
 
 [dev-dependencies]
 tempfile = "3"

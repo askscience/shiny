@@ -199,3 +199,68 @@ export function hueFor(text) {
   for (const c of String(text || '')) h = (h * 31 + c.codePointAt(0)) % 360;
   return h;
 }
+
+/* ── Discover ─────────────────────────────────────────────── */
+
+/** The desktop's languages: Discover offers its books in each of them. */
+export const DISCOVER_LANGS = [
+  'bg', 'cs', 'da', 'de', 'el', 'en', 'es', 'et', 'fi', 'fr', 'ga', 'hr', 'hu',
+  'it', 'lt', 'lv', 'mt', 'nl', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv', 'uk',
+];
+
+/** Gutenberg's ready-made lists, in the order the window shows them. */
+export const DISCOVER_LISTS = ['popular', 'fiction', 'poetry', 'children', 'adventure', 'mystery', 'scifi', 'drama', 'philosophy', 'history'];
+
+/** The books' language for a UI locale (`it-IT` → `it`), English otherwise. */
+export function discoverLang(locale) {
+  const base = String(locale || '').toLowerCase().split(/[-_.]/)[0];
+  return DISCOVER_LANGS.includes(base) ? base : 'en';
+}
+
+/** The query string of GET /api/reader/discover (empty values left out; no language = `all`). */
+export function discoverParams({ source = 'gutenberg', catalog = '', list = '', query = '', lang = '', page = 1, url = '' } = {}) {
+  const qs = new URLSearchParams();
+  qs.set('source', source);
+  if (catalog) qs.set('catalog', catalog);
+  if (query.trim()) qs.set('q', query.trim());
+  else if (list) qs.set('list', list);
+  qs.set('lang', lang || 'all');
+  if (page > 1) qs.set('page', String(page));
+  if (url) qs.set('url', url);
+  return qs.toString();
+}
+
+/** A source value of the window's switcher: `gutenberg`, `standard` or `catalog:<id>`. */
+export function parseSource(value) {
+  const v = String(value || 'gutenberg');
+  if (v.startsWith('catalog:')) return { source: 'catalog', catalog: v.slice(8) };
+  return { source: v === 'standard' ? 'standard' : 'gutenberg', catalog: '' };
+}
+
+/** Whole percent of a download job, or null while the size is unknown. */
+export function jobPercent(job) {
+  const total = Number(job?.total) || 0;
+  if (job?.state === 'done') return 100;
+  if (!total) return null;
+  return Math.max(0, Math.min(100, Math.round(((Number(job.received) || 0) / total) * 100)));
+}
+
+/** Append a page of results, skipping ids already shown. */
+export function mergeItems(shown, more) {
+  const seen = new Set(shown.map((i) => i.id));
+  return shown.concat((more || []).filter((i) => i && !seen.has(i.id) && seen.add(i.id)));
+}
+
+/**
+ * A language's name in the UI language (`it` in English: "Italian").
+ * Capitalized for lists; `inSentence` keeps the language's own casing
+ * ("italiano" in Italian) for use inside a sentence.
+ */
+export function languageName(code, locale, { inSentence = false } = {}) {
+  if (!code) return '';
+  try {
+    const name = new Intl.DisplayNames([locale || 'en'], { type: 'language' }).of(code);
+    if (name && name !== code) return inSentence ? name : name.charAt(0).toLocaleUpperCase(locale || 'en') + name.slice(1);
+  } catch (_) { /* old engine or bad code */ }
+  return String(code).toUpperCase();
+}

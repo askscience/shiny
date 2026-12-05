@@ -602,10 +602,11 @@ pub mod tests {
     pub fn test_db() -> Db {
         let path = std::env::temp_dir().join(format!("reader-test-{}.db", uuid::Uuid::new_v4()));
         let db = Db::open(path.to_str().unwrap()).unwrap();
-        let sql = include_str!("../migrations/001_init.sql");
-        let no_comments: String = sql.lines().filter(|l| !l.trim_start().starts_with("--")).collect::<Vec<_>>().join("\n");
-        for stmt in no_comments.split(';').map(str::trim).filter(|s| !s.is_empty()) {
-            db.execute(stmt, &[]).unwrap();
+        for sql in [include_str!("../migrations/001_init.sql"), include_str!("../migrations/002_discover.sql")] {
+            let no_comments: String = sql.lines().filter(|l| !l.trim_start().starts_with("--")).collect::<Vec<_>>().join("\n");
+            for stmt in no_comments.split(';').map(str::trim).filter(|s| !s.is_empty()) {
+                db.execute(stmt, &[]).unwrap();
+            }
         }
         db
     }

@@ -13,18 +13,21 @@ import {
   DEFAULT_SETTINGS, HIGHLIGHT_COLORS, mergeSettings, settingsStyle, padFor, columns, pageCount, pageAt,
   locateOffset, segments, bookProgress, locateProgress, percent, nthIndex, tapZone, initials, hueFor,
 } from './model.js';
+import { createDiscover } from './discover.js';
 
 /**
  * plugin.js — the Reader plugin's window.
  *
- * Two panes in a pane stack (ui paneStack), always one at a time: the
- * library (the floor) and the open book.
+ * Three panes in a pane stack (ui paneStack), always one at a time: the
+ * library (the floor), Discover and the open book.
  *
  *   library — a large title with the count, the search field, a Reading /
  *             All / Finished switch and the sort, then the covers in a grid
  *             (cover or a placeholder, title, author, progress). Import
  *             copies a file into ~/Books; the list rescans the library
  *             folders when it is stale (server side) and on pull/refresh.
+ *   discover — find and download free e-books (discover.js): Project
+ *             Gutenberg, Standard Ebooks and the user's OPDS catalogues.
  *   reader  — the bar (title, contents, search, bookmark, appearance,
  *             assistant), the page and a footer with the chapter, the page
  *             number, the percent and a progress track that seeks. Paged
@@ -60,6 +63,7 @@ let tileEl = null;
 let bodyEl = null;
 let nav = null;
 let actions = null;
+let discover = null;
 let releasePull = null;
 
 // Library
@@ -1443,6 +1447,13 @@ function openAssistantMenu(anchor) {
 
 /* ── Tile ───────────────────────────────────────────────────── */
 
+/** Show Discover (over the library; closes the open book first). */
+function showDiscover() {
+  if (!nav || !discover) return;
+  if (nav.top?.() === 'reader') nav.back?.();
+  if (nav.top?.() !== 'discover') nav.show('discover');
+}
+
 function buildLibraryPane() {
   libPane = el('div', 'reader-library');
   libScroll = el('div', 'reader-library-scroll');
@@ -1632,29 +1643,35 @@ export function mountReaderTile() {
   const importBtn = button({ icon: 'ui/upload', label: importLabel, variant: 'primary', size: 'sm', onClick: () => void importBooks() });
   importBtn.dataset.keep = '';
   const rescanBtn = button({ icon: 'ui/refresh', label: t('plugin.reader.action.rescan', null, 'Look for new books'), variant: 'ghost', size: 'sm', onClick: () => void loadLibrary({ rescan: true }) });
-  bar.append(importBtn, rescanBtn);
+  const discoverLabel = t('plugin.reader.discover.title', null, 'Discover');
+  const discoverBtn = button({ icon: 'ui/network', label: discoverLabel, variant: 'ghost', size: 'sm', onClick: () => showDiscover() });
+  discoverBtn.dataset.keep = '';
+  bar.append(importBtn, discoverBtn, rescanBtn);
   tileEl.appendChild(bar);
 
   bodyEl = el('div', 'reader-body');
-  bodyEl.append(buildLibraryPane(), buildReaderPane());
+  discover = createDiscover({ onOpenBook: (b) => void openBook(b) });
+  bodyEl.append(buildLibraryPane(), discover.el, buildReaderPane());
   tileEl.appendChild(bodyEl);
 
   nav = paneStack(bodyEl, {
     panes: [
       { id: 'library', el: libPane },
+      { id: 'discover', el: discover.el },
       { id: 'reader', el: readPane },
     ],
     compactWhen: () => true,
     onChange: ({ id }) => {
       hero?.sync();
-      if (actions) actions.hidden = id === 'reader';
-      if (id === 'library') {
+      if (actions) actions.hidden = id !== 'library';
+      if (id === 'library' || id === 'discover') {
         hidePopup();
         hideSelBar();
         closePanel();
         void savePosition();
         writePref(OPEN_KEY, null);
-        void loadLibrary();
+        if (id === 'library') void loadLibrary();
+        else void discover?.activate();
       } else {
         window.setTimeout(scheduleRelayout, 320);
       }
@@ -1663,6 +1680,7 @@ export function mountReaderTile() {
 
   actions = actionBar([
     toolButton('ui/upload', importLabel, () => void importBooks()),
+    toolButton('ui/network', discoverLabel, () => showDiscover()),
     toolButton('ui/refresh', t('plugin.reader.action.rescan', null, 'Look for new books'), () => void loadLibrary({ rescan: true })),
   ], { label: t('plugin.reader.actions', null, 'Library actions') });
   tileEl.appendChild(actions);
@@ -1693,6 +1711,8 @@ export function unmountReaderTile() {
   releasePull = null;
   filterSwitch?.destroy?.();
   panelTabs?.destroy?.();
+  discover?.destroy();
+  discover = null;
   nav?.destroy();
   nav = null;
   hero?.dispose();
@@ -1750,6 +1770,23 @@ async function onAgentActions(e) {
         if (tileEl && book?.book_id === d.book_id) closeBook();
         if (tileEl) await loadLibrary();
         break;
+      case 'reader_download':
+        if (tileEl) discover?.markDownloaded(d.item_id, d.book_id);
+        if (!d.open) {
+          if (tileEl && nav?.top?.() === 'library') await loadLibrary();
+          break;
+        }
+        if (d.format === 'pdf') {
+          if (d.open_file) void openWithPlugin(d.open_file);
+          break;
+        }
+        window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: READER_PLUGIN } }));
+        if (tileEl && d.book_id) await openBook({ book_id: d.book_id });
+        else if (d.book_id) writePref(OPEN_KEY, d.book_id);
+        break;
+      case 'reader_catalogs':
+        if (tileEl) await discover?.catalogsChanged();
+        break;
       case 'reader_finished':
       case 'reader_library':
         if (tileEl && nav?.top?.() !== 'reader') await loadLibrary();
@@ -1789,6 +1826,7 @@ export function wireReaderEvents() {
 export function readerContextMenu() {
   const items = [
     { type: 'item', label: t('plugin.reader.action.import', null, 'Import'), icon: 'ui/upload', onClick: () => void importBooks() },
+    { type: 'item', label: t('plugin.reader.discover.title', null, 'Discover'), icon: 'ui/network', onClick: () => showDiscover() },
     { type: 'item', label: t('plugin.reader.action.rescan', null, 'Look for new books'), icon: 'ui/refresh', onClick: () => void loadLibrary({ rescan: true }) },
   ];
   if (book) {

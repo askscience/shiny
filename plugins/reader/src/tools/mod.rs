@@ -15,7 +15,7 @@ use shiny_plugin_sdk::tools::{ParamHelpers, Tool, ToolRequest, UiText};
 
 use crate::book::{Format, Loaded};
 use crate::store::{self, BookRow, ListQuery};
-use crate::{library, paths, reading};
+use crate::{discover, library, paths, reading};
 
 /// Default and largest amount of text `reader_read` returns.
 const READ_DEFAULT: usize = 12_000;
@@ -32,6 +32,9 @@ pub fn all() -> Vec<Arc<dyn Tool>> {
         Arc::new(ReaderSettings),
         Arc::new(ReaderFinished),
         Arc::new(ReaderRemove),
+        Arc::new(ReaderDiscover),
+        Arc::new(ReaderDownload),
+        Arc::new(ReaderCatalogs),
     ]
 }
 
@@ -587,6 +590,217 @@ impl Tool for ReaderRemove {
         }
         store::remove(ctx.db(), req.user_id, &b.id, delete_file)?;
         Ok(ActionOutcome::ok("reader_remove", json!({ "book_id": b.id, "title": b.title, "removed": true, "file_deleted": delete_file })))
+    }
+}
+
+/* ── reader_discover ──────────────────────────────────────── */
+
+/// The language a Discover call uses: `language` ("all" for every one),
+/// else the conversation's language, else English.
+fn discover_lang(req: &ToolRequest<'_>) -> String {
+    if let Some(l) = first_str(req.params, &["language", "lang"]) {
+        let l = l.trim().to_lowercase();
+        if matches!(l.as_str(), "all" | "any" | "*") {
+            return String::new();
+        }
+        let code = discover::lang_code(&l);
+        if !code.is_empty() {
+            return code;
+        }
+    }
+    let code = discover::lang_code(&req.ctx.lang);
+    if code.is_empty() { "en".into() } else { code }
+}
+
+fn clip(s: &str, n: usize) -> String {
+    if s.chars().count() <= n { s.to_string() } else { format!("{}…", s.chars().take(n).collect::<String>().trim_end()) }
+}
+
+pub struct ReaderDiscover;
+
+#[async_trait]
+impl Tool for ReaderDiscover {
+    fn name(&self) -> &str { "reader_discover" }
+    fn aliases(&self) -> &[&str] { &["find_ebook", "search_free_books", "discover_books", "gutenberg_search"] }
+    fn step_label(&self) -> &str { "Looking for free e-books…" }
+    fn step_ui(&self) -> Option<UiText> { ui("steps.discover", "Looking for free e-books…") }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `reader_discover` — Find legally free e-books to download: Project Gutenberg (public domain, every language), Standard Ebooks (newest releases, English) and the user's own OPDS catalogues. params: `{ query?: string (title and/or author), source?: \"gutenberg\"|\"standard\"|\"catalog\" (default gutenberg), catalog?: string (catalogue name or id, with source catalog), list?: \"popular\"|\"fiction\"|\"poetry\"|\"children\"|\"adventure\"|\"mystery\"|\"scifi\"|\"drama\"|\"philosophy\"|\"history\", language?: string (two-letter code or \"all\"; default the user's language), page?: number, url?: string (a catalogue navigation link from a previous result), limit?: number (default 10) }`. Returns `items` (each `id`, `title`, `authors`, `language`, `in_library` = book_id when already downloaded), `lang_missing` (no books in that language: English shown), `navigation` (catalogue sections) and `next_page`. Download one with `reader_download`.")
+    }
+    fn humanize(&self, _r: &str, d: &Value) -> String {
+        format!("Found {} free books", d.get("items").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0))
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let p = req.params;
+        let db = ctx.db();
+        let catalog = first_str(p, &["catalog", "catalog_id", "catalogue"]);
+        let mut source = first_str(p, &["source"]).unwrap_or_else(|| if catalog.is_some() { "catalog".into() } else { "gutenberg".into() }).to_lowercase();
+        if source.contains("standard") {
+            source = "standard".into();
+        } else if source.contains("gutenberg") {
+            source = "gutenberg".into();
+        } else if source != "catalog" && source != "opds" {
+            // A catalogue named as the source.
+            if discover::store::resolve(db, req.user_id, &source).is_ok() {
+                return Box::pin(self.invoke(ctx, ToolRequest { params: &json!({ "catalog": source, "query": p.get("query"), "page": p.get("page"), "url": p.get("url"), "limit": p.get("limit") }), ..req })).await;
+            }
+            source = "gutenberg".into();
+        }
+        let q = discover::Query {
+            source,
+            catalog,
+            list: first_str(p, &["list", "topic", "shelf"]),
+            query: first_str(p, &["query", "q", "search", "title", "author"]).unwrap_or_default(),
+            lang: discover_lang(&req),
+            page: p.param_u32("page").unwrap_or(1),
+            url: first_str(p, &["url"]),
+        };
+        let limit = p.param_u32("limit").unwrap_or(10).clamp(1, 40) as usize;
+        let res = discover::browse(db, req.user_id, &q).await?;
+        let have = discover::store::downloaded_map(db, req.user_id)?;
+        let items: Vec<Value> = res
+            .items
+            .iter()
+            .take(limit)
+            .map(|i| {
+                json!({
+                    "id": i.id,
+                    "title": i.title,
+                    "authors": i.authors,
+                    "language": i.language,
+                    "source": i.source,
+                    "summary": clip(&i.summary, 240),
+                    "downloads": i.downloads,
+                    "in_library": have.get(&(i.source_key(), i.source_ref())),
+                    "downloadable": i.download.is_some() || i.subsection.is_some(),
+                })
+            })
+            .collect();
+        let navigation: Vec<Value> = res.navigation.iter().take(30).map(|n| json!({ "title": n.title, "url": n.url })).collect();
+        let catalogs: Vec<Value> = discover::store::list(db, req.user_id)?.iter().map(|c| json!({ "catalog_id": c.id, "title": c.title })).collect();
+        Ok(ActionOutcome::ok("reader_discover", json!({
+            "source": res.source,
+            "catalog_id": res.catalog_id,
+            "title": res.title,
+            "list": res.list,
+            "lists": res.lists,
+            "language": res.lang,
+            "lang_missing": res.lang_missing,
+            "english_added": res.english_added,
+            "items": items,
+            "more_items": res.items.len().saturating_sub(limit),
+            "navigation": navigation,
+            "next_page": res.next_page,
+            "next_url": res.next_url,
+            "searchable": res.searchable,
+            "note": res.note,
+            "catalogs": catalogs,
+            "query": q.query,
+        })))
+    }
+}
+
+/* ── reader_download ──────────────────────────────────────── */
+
+pub struct ReaderDownload;
+
+#[async_trait]
+impl Tool for ReaderDownload {
+    fn name(&self) -> &str { "reader_download" }
+    fn aliases(&self) -> &[&str] { &["download_ebook", "get_free_book", "reader_get_book"] }
+    fn step_label(&self) -> &str { "Downloading the book…" }
+    fn step_ui(&self) -> Option<UiText> { ui("steps.download", "Downloading the book…") }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `reader_download` — Download a free e-book into ~/Books, add it to the library and (by default) open it in the Reader. params: `{ id?: string (an id from reader_discover), url?: string (a book address on Project Gutenberg, Standard Ebooks or one of the user's catalogues), open?: boolean (default true) }`. A book already downloaded is not fetched again: it opens. Returns the book (`book_id`, `title`, `authors`, `path`) and `already`.")
+    }
+    fn humanize(&self, _r: &str, d: &Value) -> String {
+        if d.get("already").and_then(|v| v.as_bool()).unwrap_or(false) {
+            format!("\"{}\" was already in the library", title_of(d))
+        } else {
+            format!("Downloaded \"{}\"", title_of(d))
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let p = req.params;
+        let db = ctx.db();
+        let id = first_str(p, &["id", "result_id", "item"]);
+        let url = first_str(p, &["url", "link", "address"]);
+        let target = discover::resolve_target(db, req.user_id, id.as_deref(), url.as_deref()).await?;
+        let h = home(&req);
+        let item_id = target.item.id.clone();
+        let (row, already) = discover::download(db, req.user_id, &h, target, &|_, _| {}).await?;
+        let open = p.param_bool("open").unwrap_or(true);
+        let mut v = brief(&row);
+        v["path"] = json!(paths::display(&h, Path::new(&row.path)));
+        v["home_path"] = json!(paths::home_relative(&h, Path::new(&row.path)));
+        v["already"] = json!(already);
+        v["open"] = json!(open);
+        v["item_id"] = json!(item_id);
+        if open && row.format == "pdf" {
+            v["open_file"] = json!(paths::home_relative(&h, Path::new(&row.path)).map(|r| json!({ "plugin": "pdf", "path": r, "name": row.file_name() })));
+        }
+        Ok(ActionOutcome::ok("reader_download", v))
+    }
+}
+
+/* ── reader_catalogs ──────────────────────────────────────── */
+
+pub struct ReaderCatalogs;
+
+#[async_trait]
+impl Tool for ReaderCatalogs {
+    fn name(&self) -> &str { "reader_catalogs" }
+    fn aliases(&self) -> &[&str] { &["opds_catalogs", "reader_catalog", "ebook_catalogs"] }
+    fn step_label(&self) -> &str { "Looking at your catalogues…" }
+    fn step_ui(&self) -> Option<UiText> { ui("steps.catalogs", "Looking at your catalogues…") }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `reader_catalogs` — The user's OPDS catalogues (a Calibre server, a library). params: `{ action?: \"list\"|\"add\"|\"rename\"|\"remove\", url?: string (add), title?: string, username?: string, password?: string, catalog?: string (name or id, for rename/remove), confirm?: boolean (remove) }`. `add` checks the address answers with an OPDS feed. Returns `catalogs` (`catalog_id`, `title`, `url`, `searchable`); passwords are never returned.")
+    }
+    fn humanize(&self, _r: &str, d: &Value) -> String {
+        match d.get("action").and_then(|v| v.as_str()) {
+            Some("add") => format!("Added the catalogue \"{}\"", title_of(d)),
+            Some("remove") => "Removed the catalogue".into(),
+            _ => format!("{} catalogues", d.get("catalogs").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0)),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let p = req.params;
+        let db = ctx.db();
+        let action = first_str(p, &["action"]).unwrap_or_else(|| if p.param_str("url").is_some() { "add".into() } else { "list".into() });
+        let mut out = json!({ "action": action });
+        match action.as_str() {
+            "add" => {
+                let url = first_str(p, &["url", "address"]).ok_or_else(|| AppError::BadRequest("add needs the catalogue's url".into()))?;
+                let c = discover::add_catalog(db, req.user_id, &url, &first_str(p, &["title", "name"]).unwrap_or_default(), &p.param_str("username").unwrap_or_default(), &p.param_str("password").unwrap_or_default()).await?;
+                out["title"] = json!(c.title);
+                out["catalog"] = c.public_json();
+            }
+            "rename" | "update" => {
+                let key = first_str(p, &["catalog", "catalog_id", "id"]).ok_or_else(|| AppError::BadRequest("which catalogue? (catalog)".into()))?;
+                let c = discover::store::resolve(db, req.user_id, &key)?;
+                let title = first_str(p, &["title", "name"]);
+                let c = discover::store::update(db, req.user_id, &c.id, title.as_deref(), p.param_str("username").as_deref(), p.param_str("password").as_deref())?;
+                out["title"] = json!(c.title);
+                out["catalog"] = c.public_json();
+            }
+            "remove" | "delete" => {
+                let key = first_str(p, &["catalog", "catalog_id", "id"]).ok_or_else(|| AppError::BadRequest("which catalogue? (catalog)".into()))?;
+                let c = discover::store::resolve(db, req.user_id, &key)?;
+                if !p.param_bool("confirm").unwrap_or(false) {
+                    return Err(AppError::BadRequest(format!("removing \"{}\" needs confirm: true (ask the user first)", c.title)));
+                }
+                discover::store::remove(db, req.user_id, &c.id)?;
+                out["title"] = json!(c.title);
+                out["catalog_id"] = json!(c.id);
+            }
+            "list" => {}
+            other => return Err(AppError::BadRequest(format!("unknown action {other}: list, add, rename or remove"))),
+        }
+        out["catalogs"] = json!(discover::store::list(db, req.user_id)?.iter().map(|c| c.public_json()).collect::<Vec<_>>());
+        Ok(ActionOutcome::ok("reader_catalogs", out))
     }
 }
 

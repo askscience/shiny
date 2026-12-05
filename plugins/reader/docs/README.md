@@ -3,9 +3,10 @@
 An e-book reader for LiteAura: EPUB 2 and 3, plain text (`.txt`), markdown
 (`.md`) and CBZ comics, with a library, paginated or scrolling reading, themes,
 a table of contents, search, bookmarks, highlights with notes (exported as
-markdown) and `reader_*` tools so the assistant can open, read, summarise and
-annotate the book the user is reading. PDFs found in the library open in the
-PDF app.
+markdown), a Discover section that finds and downloads legally free e-books,
+and `reader_*` tools so the assistant can open, read, summarise and annotate
+the book the user is reading, or find and download a new one. PDFs found in
+the library open in the PDF app.
 
 | | |
 |---|---|
@@ -13,8 +14,8 @@ PDF app.
 | Runtime | `process` (`bin/shiny-plugin-reader`), idle-stopped after 10 minutes (no background work) |
 | Category | `Media` |
 | Crate | `shiny-reader-plugin` |
-| Tables | `reader_books`, `reader_bookmarks`, `reader_highlights`, `reader_settings` |
-| Web surface | `web/plugin.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
+| Tables | `reader_books`, `reader_bookmarks`, `reader_highlights`, `reader_settings`, `reader_catalogs`, `reader_downloads` |
+| Web surface | `web/plugin.js` + `web/discover.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
 | Status | in the plugin catalogue |
 
 ## What it adds
@@ -37,6 +38,72 @@ PDF app.
 - Import (button or drop) copies the file into `~/Books` with a unique name.
 - A book whose file disappeared is marked `missing`; "remove" hides it (the
   file stays) unless the user also asks to delete the file.
+
+## Discover (`src/discover/`)
+
+Find and download legally free e-books, all from the plugin process (the
+window never talks to a third-party host; covers come through
+`/api/reader/discover/cover`).
+
+| Source | How | Status (checked 2026-12-05) |
+|---|---|---|
+| Project Gutenberg | Gutendex JSON (`gutendex.com/books/`: search, `languages`, `topic`, `sort=popular`); when Gutendex fails or times out (12 s), Gutenberg's own OPDS search (`gutenberg.org/ebooks/search.opds/`, `l.<lang>` and `s.<subject>` prefixes). EPUB `https://www.gutenberg.org/ebooks/<n>.epub3.images` (the version with pictures), cover `cache/epub/<n>/pg<n>.cover.medium.jpg`. | Gutendex answers its popular lists fast but often returns 503 or times out on uncached searches (volunteer service, overloaded); the OPDS fallback covers that. `www.gutenberg.org` itself is blocked by DNS on some networks (seen on an Italian ISP, which resolves it to a block address): searches through Gutendex still work there, but covers and downloads fail with "could not reach www.gutenberg.org (offline, or blocked on this network)". The plugin does not work around such blocks. |
+| Standard Ebooks | The public Atom feed `standardebooks.org/feeds/atom/new-releases` (15 newest books, EPUB enclosures, thumbnails). A download answers with a small page whose `meta refresh` carries a download token: the plugin follows it once, on the same host. | Works. The full OPDS catalogue, the "all" Atom feed and search answer 401 (Patron accounts only): a Patron can add `https://standardebooks.org/feeds/opds` as a catalogue with their e-mail and password. |
+| LiberLiber | | Dropped: no OPDS or other machine-readable catalogue (`/opds` is 404; the RSS feed is the blog). HTML is not scraped. |
+| OPDS catalogues | OPDS 1.x Atom feeds the user adds by URL: navigation feeds (sections), acquisition feeds (EPUB first, then CBZ, TXT, MD, PDF; buy/borrow links skipped), `next` pages, search through the OpenSearch description (`rel="search"`, the Atom template is used) or a direct `{searchTerms}` template, HTTP basic auth. | A Calibre content server (`http://<host>:8080/opds`) is the typical case. |
+
+- **Language**: the window asks for the desktop language (any of the 26),
+  the assistant for the conversation's. Lists use the source's language
+  filter; when a source has no book in that language, English ones are shown
+  (`lang_missing`), when it has fewer than 8, English ones follow
+  (`english_added`). A search spans every language and sorts the asked one
+  first, then English. Standard Ebooks is English only. Catalogue results
+  are sorted the same way when entries carry `dc:language`.
+- **Lists** (Gutenberg): popular ("Classics in <language>"), fiction,
+  poetry, children, adventure, mystery, science fiction, drama, philosophy,
+  history (Gutendex `topic`).
+- **Result ids**: `gutenberg:<n>`, `standard:<author/title path>`,
+  `cat:<catalog id>:<hash of the entry id>`. The first two are
+  self-describing; catalogue ids live in an in-memory registry filled by
+  the last searches (after a restart of the process: search again).
+- **Downloads**: one book at a time, on request. Streamed into
+  `~/Books/.reader-download-<uuid>.part` (a dot file the scan skips), at
+  most 200 MB (refused early on `Content-Length`, cut while streaming
+  otherwise), checked (an EPUB/CBZ must be a ZIP, a PDF `%PDF`, never an HTML
+  page), then renamed to `Author - Title.ext` (characters unsafe on any
+  system removed, 100 + 60 characters at most, ` (2)` when the name exists:
+  nothing is overwritten) and added to the library. `reader_downloads`
+  records `(source, source_id) → book_id`, so results show "in your
+  library" and a second download opens the copy instead. The window follows
+  a job (`/discover/jobs/:id`) for its progress bar.
+- **Caching**: catalogue pages and Gutendex answers are cached 10 minutes
+  (64 entries) per process, so browsing does not hit the sources again.
+- **User-Agent**: `LiteAura-Reader/0.1 (e-book reader; one book at a time on
+  user request)`; no user data is sent.
+
+### Network policy (`src/discover/net.rs`)
+
+- Only `http` and `https`; timeouts (10 s connect, 30 s read, 12 to 25 s per
+  page, 10 minutes per download); size limits (8 MB per page, 6 MB per
+  cover, 200 MB per book); covers must be `image/*` and not SVG; the proxy
+  answers with `nosniff` and `default-src 'none'`.
+- **Built-in sources** are fetched only on `gutendex.com`,
+  `www.gutenberg.org`, `gutenberg.org` and `standardebooks.org`, through a
+  client whose DNS resolver drops loopback, private, link-local, CGNAT and
+  unique-local addresses, and whose redirects must stay public and on those
+  hosts. The cover proxy without a catalogue only fetches those hosts.
+- **User catalogues may be on the LAN**, like a feed the user subscribes to
+  in Feeds: a Calibre server at home is the main use. A catalogue whose
+  address is private (an IP literal, `localhost`, `*.local`, a bare host
+  name, or a name resolving to a private address) is fetched with a client
+  that follows redirects only on the same origin. A catalogue on a public
+  address uses the public-only client, so a public feed can never make the
+  plugin fetch a LAN address. Links to other hosts found in a catalogue are
+  fetched as public addresses, without credentials.
+- **Credentials**: stored in `reader_catalogs.password` encrypted at rest
+  (`enc:v1:`, AES-256-GCM, key `data/reader.key`, the mail and calendar
+  scheme), sent as HTTP basic auth only to the catalogue's own origin
+  (scheme, host and port), never returned by the routes or tools.
 
 ## Parsing (server side, `src/book.rs`)
 
@@ -78,9 +145,15 @@ dark), `font` (book, serif, sans, mono), `size` (70 to 200%), `line_height`
 ## Tests
 
 - `cargo test -p shiny-reader-plugin` (parsing, sanitizing, store, search,
-  routes and tools tables).
+  routes and tools tables; Discover: Gutendex JSON, OPDS navigation and
+  acquisition feeds, OpenSearch templates, Standard Ebooks' Atom and
+  refresh page, file names, the address policy, download size limits and an
+  end-to-end catalogue download against a local server, catalogue
+  passwords sealed at rest).
+- `cargo test -p shiny-reader-plugin -- --ignored live` (network: Gutendex
+  in Italian, Standard Ebooks' feed and one Standard Ebooks download).
 - `node plugins/reader/web/model.test.mjs` (page geometry, locations,
-  progress, settings).
+  progress, settings, Discover query strings, languages, job progress).
 
 ## Core integration still needed
 
