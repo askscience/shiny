@@ -138,7 +138,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       imageHint.textContent = bg.mode === 'image'
         ? (bg.url
           ? t('settings.appearance.background.photoHint', null, 'Your photo is dimmed so the interface stays readable.')
-          : t('settings.appearance.background.wallpaperHint', null, 'Built-in wallpapers. Pick one, or upload your own image — it is dimmed so the interface stays readable.'))
+          : t('settings.appearance.background.wallpaperHint', null, 'Built-in wallpapers. Pick one, or upload your own image. It is dimmed so the interface stays readable.'))
         : '';
 
       renderBackgroundPresets(presetGrid, {
@@ -211,7 +211,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
 
     const background = toggleRow({
       label: t('settings.appearance.windowBackground', null, 'Blurred window background'),
-      hint: t('settings.appearance.windowBackgroundHint', null, 'The soft blurred mirror behind a window — its photo, PDF page, artwork or the accent glow. Turn off for flat, fully opaque-looking windows.'),
+      hint: t('settings.appearance.windowBackgroundHint', null, 'The soft blurred mirror behind a window: its photo, PDF page, artwork or the accent glow. Turn off for flat, fully opaque-looking windows.'),
       checked: surface.window_background,
       onChange: (checked) => setDesktopSurface({ window_background: checked }),
     });
@@ -244,15 +244,22 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       onChange: (checked) => setImmersive({ phone_titles: checked }),
     });
     // Never, always (back at the edge), or only while a window covers the bar.
+    const hideOptions = () => [
+      { value: 'never', label: t('settings.appearance.barHide.never', null, 'Never') },
+      { value: 'auto', label: t('settings.appearance.barHide.auto', null, 'Always, back at the edge') },
+      { value: 'intelli', label: t('settings.appearance.barHide.intelli', null, 'Intellihide, when a window covers it') },
+    ];
     const barHide = select({
-      options: [
-        { value: 'never', label: t('settings.appearance.barHide.never', null, 'Never') },
-        { value: 'auto', label: t('settings.appearance.barHide.auto', null, 'Always, back at the edge') },
-        { value: 'intelli', label: t('settings.appearance.barHide.intelli', null, 'Intellihide, when a window covers it') },
-      ],
+      options: hideOptions(),
       onChange: (value) => setImmersive({ bar_hide: value }),
     });
     barHide.select.value = immersive.bar_hide;
+    // A split bar's bottom dock hides on its own terms.
+    const dockHide = select({
+      options: hideOptions(),
+      onChange: (value) => setImmersive({ dock_hide: value }),
+    });
+    dockHide.select.value = immersive.dock_hide;
     const barPosition = select({
       options: [
         { value: 'top', label: t('common.top', null, 'Top') },
@@ -260,20 +267,21 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
         { value: 'right', label: t('common.right', null, 'Right') },
         { value: 'bottom', label: t('common.bottom', null, 'Bottom') },
         { value: 'center', label: t('common.center', null, 'Center') },
-        { value: 'split', label: t('settings.appearance.barSplit', null, 'Split — status on top, apps below') },
+        { value: 'split', label: t('settings.appearance.barSplit', null, 'Split: status on top, apps below') },
       ],
       onChange: (value) => {
         setImmersive({ bar_position: value });
         syncAttached();
+        syncSplit();
       },
     });
     barPosition.select.value = immersive.bar_position;
     const barStyle = select({
       options: [
-        { value: 'rail', label: t('settings.appearance.barStyle.rail', null, 'Rail — one bar along the edge') },
-        { value: 'isles', label: t('settings.appearance.barStyle.isles', null, 'Isles — three pills along the edge') },
-        { value: 'strip', label: t('settings.appearance.barStyle.strip', null, 'Strip — a thin edge-to-edge line of type') },
-        { value: 'capsule', label: t('settings.appearance.barStyle.capsule', null, 'Capsule — compact, opens on approach') },
+        { value: 'rail', label: t('settings.appearance.barStyle.rail', null, 'Rail: one bar along the edge') },
+        { value: 'isles', label: t('settings.appearance.barStyle.isles', null, 'Isles: three pills along the edge') },
+        { value: 'strip', label: t('settings.appearance.barStyle.strip', null, 'Strip: a thin edge-to-edge line of type') },
+        { value: 'capsule', label: t('settings.appearance.barStyle.capsule', null, 'Capsule: compact, opens on approach') },
       ],
       onChange: (value) => setImmersive({ bar_style: value }),
     });
@@ -287,9 +295,21 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       },
     });
     const barSize = sliderField(
-      t('settings.appearance.topBarSize', null, 'Top bar size'),
+      t('settings.appearance.topBarSize', null, 'Dock size'),
       `${immersive.bar_scale}%`,
       barSizeControl,
+    );
+    const dockSizeControl = slider({
+      min: BAR_SCALE_MIN, max: BAR_SCALE_MAX, step: 5, value: immersive.dock_scale,
+      onInput: (value) => {
+        dockSize.value.textContent = `${Math.round(value)}%`;
+        setImmersive({ dock_scale: Number(value) });
+      },
+    });
+    const dockSize = sliderField(
+      t('settings.appearance.dockSize', null, 'Bottom dock size'),
+      `${immersive.dock_scale}%`,
+      dockSizeControl,
     );
     const autohideOrb = toggleRow({
       label: t('settings.appearance.autohideOrb', null, 'Autohide the voice bar'),
@@ -419,6 +439,27 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
     }
     syncAttached();
 
+    /* Split, the two halves are set apart: the bar's own rows name the top
+       half, and the bottom dock gets a hiding mode and a size of its own. */
+    const barHideField = field(t('settings.appearance.barHide', null, 'Hide the dock'), barHide, {
+      hint: t('settings.appearance.barHideHint', null,
+        'A hidden dock comes back when the pointer rests at its edge.'),
+    });
+    const dockHideField = field(t('settings.appearance.dockHide', null, 'Hide the bottom dock'), dockHide);
+    const barHideLabel = barHideField.querySelector('.settings-label');
+    function syncSplit() {
+      const split = barPosition.select.value === 'split';
+      barHideLabel.textContent = split
+        ? t('settings.appearance.barHideTop', null, 'Hide the top dock')
+        : t('settings.appearance.barHide', null, 'Hide the dock');
+      barSize.name.textContent = split
+        ? t('settings.appearance.topBarSizeTop', null, 'Top dock size')
+        : t('settings.appearance.topBarSize', null, 'Dock size');
+      dockHideField.classList.toggle('hidden', !split);
+      dockSize.wrap.classList.toggle('hidden', !split);
+    }
+    syncSplit();
+
     // On a phone the layout decides these (preferences.js → effectiveImmersive);
     // css/mobile.css rests them there.
     const desktopOnly = (node) => { node.classList.add('settings-desktop-only'); return node; };
@@ -426,21 +467,20 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       pageHeading(t('settings.appearance.topBarHeading', null, 'Top bar & voice bar'), 'bar'),
       barPreview(),
       phoneTitles,
-      desktopOnly(field(t('settings.appearance.barHide', null, 'Hide the dock'), barHide, {
-        hint: t('settings.appearance.barHideHint', null,
-          'A hidden dock comes back when the pointer rests at its edge. Intellihide hides each half of a split dock on its own.'),
-      })),
+      desktopOnly(barHideField),
+      desktopOnly(dockHideField),
       desktopOnly(field(t('settings.appearance.topBarStyle', null, 'Top bar style'), barStyle, {
         hint: t('settings.appearance.topBarStyleHint', null,
           'Every style works in every position, and the voice bar moves with the top bar when it is placed there.'),
       })),
       desktopOnly(field(t('settings.appearance.topBarPosition', null, 'Top bar position'), barPosition)),
       desktopOnly(barSize.wrap),
+      desktopOnly(dockSize.wrap),
       desktopOnly(autohideOrb),
       desktopOnly(field(t('settings.appearance.orbPosition', null, 'Voice bar position'), orbPosition, {
         hint: t('settings.appearance.orbPositionHint', null,
-          'In the top bar, the voice bar sits in the top bar\'s row, takes its height and rounding, '
-          + 'and moves and hides with it — even when the top bar is docked to the bottom edge. '
+          'In the dock, the voice bar sits in the dock\'s row, takes its height and rounding, '
+          + 'and moves and hides with it on whichever screen edge the dock sits. '
           + 'Width, height and the voice bar\'s own autohide apply only in the other positions.'),
       })),
       field(t('settings.appearance.orbStyle', null, 'Voice bar style'), orbStyle),
@@ -462,10 +502,10 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
   function buildLauncherControls() {
     const launcher = getLauncher();
     const labels = {
-      grid: t('settings.appearance.launcher.grid', null, 'Grid — every plugin as a big icon, search on top'),
-      sheet: t('settings.appearance.launcher.sheet', null, 'Sheet — a sheet from the top bar, plugins by category'),
-      command: t('settings.appearance.launcher.command', null, 'Command — a palette from the bar, keyboard first'),
-      mosaic: t('settings.appearance.launcher.mosaic', null, 'Mosaic — recent files as tiles above every plugin'),
+      grid: t('settings.appearance.launcher.grid', null, 'Grid: every plugin as a big icon, search on top'),
+      sheet: t('settings.appearance.launcher.sheet', null, 'Sheet: a sheet from the dock, plugins by category'),
+      command: t('settings.appearance.launcher.command', null, 'Command: a palette from the dock, keyboard first'),
+      mosaic: t('settings.appearance.launcher.mosaic', null, 'Mosaic: recent files as tiles above every plugin'),
     };
     const style = select({
       options: LAUNCHER_STYLES.map((value) => ({ value, label: labels[value] })),
@@ -474,7 +514,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
     style.select.value = launcher.style;
     const recents = toggleRow({
       label: t('settings.appearance.launcher.recents', null, 'Show recent files'),
-      hint: t('settings.appearance.launcher.recentsHint', null, 'The newest files of your home folders, with their previews — the same list as Recent in Files (needs the Files plugin).'),
+      hint: t('settings.appearance.launcher.recentsHint', null, 'The newest files of your home folders, with their previews. The same list as Recent in Files (needs the Files plugin).'),
       checked: launcher.recents,
       onChange: (checked) => setLauncher({ recents: checked }),
     });
@@ -551,10 +591,10 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
   function buildTerminalControls() {
     if (!isPluginActive('terminal')) return [];
     const labels = {
-      smear: t('settings.appearance.terminal.smear', null, 'Minimal — bare text, a block cursor that smears as it moves'),
-      glass: t('settings.appearance.terminal.glass', null, 'Glass — translucent, an accent beam that sheds sparks'),
-      paper: t('settings.appearance.terminal.paper', null, 'Paper — command marks in the margin, a highlighter trail'),
-      blocks: t('settings.appearance.terminal.blocks', null, 'Blocks — every command a card, a springy block cursor'),
+      smear: t('settings.appearance.terminal.smear', null, 'Minimal: bare text, a block cursor that smears as it moves'),
+      glass: t('settings.appearance.terminal.glass', null, 'Glass: translucent, an accent beam that sheds sparks'),
+      paper: t('settings.appearance.terminal.paper', null, 'Paper: command marks in the margin, a highlighter trail'),
+      blocks: t('settings.appearance.terminal.blocks', null, 'Blocks: every command a card, a springy block cursor'),
     };
     const style = select({
       options: TERMINAL_STYLES.map((value) => ({ value, label: labels[value] })),
@@ -687,8 +727,8 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
           ? t('settings.appearance.scale.panel', { dpi: Math.round(dpi) }, ` on this ${Math.round(dpi)}-DPI screen`)
           : '';
         scaleHint.textContent = pct
-          ? t('settings.appearance.scale.applied', { percent: pct, panel }, `Currently ${pct}%${panel}. Scales the whole desktop. Auto follows this screen's pixel density — the right default on a high-DPI screen, and it also cuts rendering cost.`)
-          : t('settings.appearance.scale.hint', null, `Scales the whole desktop. Auto follows this screen's pixel density — the right default on a high-DPI screen, and it also cuts rendering cost.`);
+          ? t('settings.appearance.scale.applied', { percent: pct, panel }, `Currently ${pct}%${panel}. Scales the whole desktop. Auto follows this screen's pixel density, the right default on a high-DPI screen, and it also cuts rendering cost.`)
+          : t('settings.appearance.scale.hint', null, `Scales the whole desktop. Auto follows this screen's pixel density, the right default on a high-DPI screen, and it also cuts rendering cost.`);
       } catch (_) {
         scaleHint.textContent = t('settings.appearance.scale.readFailed', null, 'Could not read the current scale.');
       }
@@ -727,9 +767,9 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
     });
 
     const motionLabels = {
-      kinetic: t('settings.appearance.motion.kinetic', null, 'Kinetic — curtains, masks and moving type'),
-      fluid: t('settings.appearance.motion.fluid', null, 'Fluid — springs that grow out of where you tapped'),
-      depth: t('settings.appearance.motion.depth', null, 'Depth — things arrive from depth, the rest steps back'),
+      kinetic: t('settings.appearance.motion.kinetic', null, 'Kinetic: curtains, masks and moving type'),
+      fluid: t('settings.appearance.motion.fluid', null, 'Fluid: springs that grow out of where you tapped'),
+      depth: t('settings.appearance.motion.depth', null, 'Depth: things arrive from depth, the rest steps back'),
     };
     const motion = select({
       options: MOTION_CHOICES.map((value) => ({ value, label: motionLabels[value] })),
@@ -771,7 +811,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       ...hudChipChildren,
       ...launcherChildren,
       pageHeading(t('settings.appearance.background.heading', null, 'Background'), 'background'),
-      el('p', 'settings-hint', t('settings.appearance.background.hint', null, 'The full-screen backdrop behind the desktop — the default mesh, your gradient, a photo, or a subtle animation.')),
+      el('p', 'settings-hint', t('settings.appearance.background.hint', null, 'The full-screen backdrop behind the desktop: the default mesh, your gradient, a photo, or a subtle animation.')),
       ...backgroundChildren,
     ];
   }

@@ -109,11 +109,11 @@ export function createAssistantSection({ on, cleanups, resources }) {
             ? (models.length
               ? tp('settings.assistant.modelsFound', models.length, null, `${models.length} model(s) found at the endpoint.`)
               : t('settings.assistant.endpointReachable', null, 'Endpoint reachable.'))
-            : t('settings.assistant.endpointUnreachable', null, 'Could not reach the endpoint yet — check the base URL and API key.');
+            : t('settings.assistant.endpointUnreachable', null, 'Could not reach the endpoint yet. Check the base URL and API key.');
         } else {
           openaiHint.textContent = t('settings.assistant.openaiModelHint', null, 'The exact model name your endpoint expects.');
           modelHint.textContent = !available
-            ? t('settings.assistant.ollamaOffline', null, 'Ollama is offline — using the server default model.')
+            ? t('settings.assistant.ollamaOffline', null, 'Ollama is offline, using the server default model.')
             : (!models.length
               ? t('settings.assistant.noModels', null, 'No models found in Ollama. Pull one with: ollama pull llama3.2')
               : t('settings.assistant.modelsHint', null, 'Models from your local Ollama server.'));
@@ -122,8 +122,8 @@ export function createAssistantSection({ on, cleanups, resources }) {
         if (seq !== modelRequest) return;
         model.setOptions([{ value: '', label: t('common.defaultServer', null, 'Default (server)') }]);
         modelHint.textContent = e.status === 404
-          ? t('settings.assistant.modelsUnavailable', null, 'Model list unavailable — restart the server, then reopen Settings.')
-          : t('settings.assistant.modelsLoadFailed', null, 'Could not load models — using the server default.');
+          ? t('settings.assistant.modelsUnavailable', null, 'Model list unavailable. Restart the server, then reopen Settings.')
+          : t('settings.assistant.modelsLoadFailed', null, 'Could not load models, using the server default.');
       }
     }
     void loadAiModels();

@@ -80,11 +80,11 @@ export function createFileSharingBlock({ on, resources }) {
     if (mode() === 'funnel') {
       if (!ts.installed) modeHint.textContent = tr('tsMissing', 'Tailscale is not installed. Install it from tailscale.com/download, then run “sudo tailscale up --operator=$USER” once.');
       else if (!ts.up) modeHint.textContent = tr('tsDown', 'Tailscale is installed but not connected. Run “sudo tailscale up --operator=$USER” once.');
-      else modeHint.textContent = tr('tsReady', 'Links will look like https://{host}:8443/… — reachable from anywhere, no router setup.', { host: ts.hostname || 'this-device.ts.net' });
+      else modeHint.textContent = tr('tsReady', 'Links will look like https://{host}:8443/…, reachable from anywhere, with no router setup.', { host: ts.hostname || 'this-device.ts.net' });
     } else {
       const port = state.status?.forward_port;
       modeHint.textContent = port
-        ? tr('forwardTo', 'Forward your URL to http://127.0.0.1:{port} — only download pages are served there; Gokapi’s admin and API stay private.', { port })
+        ? tr('forwardTo', 'Forward your URL to http://127.0.0.1:{port}. Only download pages are served there; Gokapi’s admin and API stay private.', { port })
         : '';
     }
     const s = state.status || {};
@@ -119,7 +119,7 @@ export function createFileSharingBlock({ on, resources }) {
     } else if (!s.enabled) {
       line = tr('off', 'Off. “Share link…” in Files asks you to turn this on first.');
     } else if (s.running) {
-      line = tr('on', 'On — links are served from {url}', { url: s.public_url || '' });
+      line = tr('on', 'On: links are served from {url}', { url: s.public_url || '' });
     } else {
       line = tr('stopped', 'On, but the sharing server is not running.');
     }

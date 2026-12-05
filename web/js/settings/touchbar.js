@@ -42,7 +42,7 @@ export function createTouchBarSection({ on, cleanups, resources }) {
           ? t('settings.touchbar.presentOff', null, 'A Touch Bar is present, but input is turned off.')
           : t('settings.touchbar.presentOn', null, 'A Touch Bar is present and its buttons are active.');
       } else if (setting === 'on') {
-        state.textContent = t('settings.touchbar.forcedOn', null, 'No Touch Bar detected, but the buttons are forced on — press Ctrl+Alt+Shift with 1–9 or the − = , . keys to try them.');
+        state.textContent = t('settings.touchbar.forcedOn', null, 'No Touch Bar detected, but the buttons are forced on. Press Ctrl+Alt+Shift with 1–9 or the − = , . keys to try them.');
       } else {
         state.textContent = t('settings.touchbar.notDetected', null, 'No Touch Bar detected on this machine. The buttons stay dormant, so a normal PC is unaffected.');
       }

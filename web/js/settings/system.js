@@ -24,7 +24,7 @@ export function createSystemSection({ on, cleanups, resources }) {
       },
     });
     const localeField = field(t('settings.system.interfaceLanguage', null, 'Interface language'), locale, {
-      hint: t('settings.system.interfaceLanguage.hint', null, 'Applies to the interface — menus, window chrome and labels — and moves the voice (speech recognition and replies) to it too when that language is available.'),
+      hint: t('settings.system.interfaceLanguage.hint', null, 'Applies to the interface (menus, window chrome and labels) and moves the voice (speech recognition and replies) to it too when that language is available.'),
     });
 
     const remember = toggleRow({
@@ -61,7 +61,7 @@ export function createSystemSection({ on, cleanups, resources }) {
         },
       });
       links.appendChild(field(t('settings.system.links', null, 'Links'), picker, {
-        hint: t('settings.system.linkHandlerHint', null, 'Links clicked anywhere — chat, mail, documents — open in this plugin.'),
+        hint: t('settings.system.linkHandlerHint', null, 'Links clicked anywhere (chat, mail, documents) open in this plugin.'),
       }));
     })();
 

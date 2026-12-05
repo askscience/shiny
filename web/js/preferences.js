@@ -599,6 +599,10 @@ export const BAR_POSITIONS = ['top', 'left', 'right', 'bottom', 'center', 'split
  */
 export const BAR_HIDES = ['never', 'auto', 'intelli'];
 
+/* A split bar's two halves are set apart: `bar_hide` / `bar_scale` drive the
+ * top half (and every other position), `dock_hide` / `dock_scale` the bottom
+ * dock. A profile from before the split settings gives the dock the bar's. */
+
 /** Where the voice bar is rendered while the bar is split: in the bottom dock,
  *  at its start. Never stored — `effectiveOrbPosition()` derives it. */
 export const ORB_IN_DOCK = 'dock';
@@ -637,6 +641,9 @@ const DEFAULT_IMMERSIVE = {
   bar_style: 'rail',
   /** Size of the top bar in percent of the theme's (and the style's) own. */
   bar_scale: 100,
+  /** The split bar's bottom dock: its own hiding mode and size. */
+  dock_hide: 'never',
+  dock_scale: 100,
   autohide_orb: false,
   orb_position: 'top-left',
   /** Width and height of the bar on its own edge. Riding the top bar it takes
@@ -671,19 +678,25 @@ export function getImmersive() {
   const width = Number(src.orb_width);
   const height = Number(src.orb_height);
   const barScale = Number(src.bar_scale);
+  const dockScale = Number(src.dock_scale);
   const d = DEFAULT_IMMERSIVE;
   // A stored mode wins; a profile from before it carries the autohide flag.
   const legacyAutohide = src.autohide_bar === undefined ? d.autohide_bar : src.autohide_bar !== false;
   const barHide = BAR_HIDES.includes(src.bar_hide) ? src.bar_hide : (legacyAutohide ? 'auto' : 'never');
+  const scale = Number.isFinite(barScale)
+    ? Math.round(clamp(barScale, BAR_SCALE_MIN, BAR_SCALE_MAX))
+    : d.bar_scale;
   return {
     phone_titles: src.phone_titles === true,
     autohide_bar: barHide !== 'never',
     bar_hide: barHide,
     bar_position: BAR_POSITIONS.includes(src.bar_position) ? src.bar_position : d.bar_position,
     bar_style: BAR_STYLES.includes(src.bar_style) ? src.bar_style : d.bar_style,
-    bar_scale: Number.isFinite(barScale)
-      ? Math.round(clamp(barScale, BAR_SCALE_MIN, BAR_SCALE_MAX))
-      : d.bar_scale,
+    bar_scale: scale,
+    dock_hide: BAR_HIDES.includes(src.dock_hide) ? src.dock_hide : barHide,
+    dock_scale: Number.isFinite(dockScale)
+      ? Math.round(clamp(dockScale, BAR_SCALE_MIN, BAR_SCALE_MAX))
+      : scale,
     autohide_orb: src.autohide_orb === undefined ? d.autohide_orb : src.autohide_orb !== false,
     orb_position: ORB_POSITIONS.includes(src.orb_position) ? src.orb_position : d.orb_position,
     orb_width: Number.isFinite(width) ? Math.round(clamp(width, 64, 400)) : d.orb_width,
@@ -740,6 +753,8 @@ export function effectiveImmersive(immersive = getImmersive()) {
     bar_scale: 100,
     autohide_bar: false,
     bar_hide: 'never',
+    dock_hide: 'never',
+    dock_scale: 100,
     autohide_orb: false,
     orb_position: 'bottom-center',
   };
@@ -769,6 +784,10 @@ export function applyImmersive() {
   root.style.setProperty('--hud-bar-scale', String(s.bar_scale / 100));
   if (s.bar_scale === 100) delete root.dataset.barScaled;
   else root.dataset.barScaled = '1';
+  // The split bar's bottom dock has a size of its own (css/fullscreen.css).
+  root.style.setProperty('--hud-dock-scale', String(s.dock_scale / 100));
+  if (s.dock_scale === 100) delete root.dataset.dockScaled;
+  else root.dataset.dockScaled = '1';
   root.dataset.orbPos = effectiveOrbPosition(s);
   root.dataset.orbAttached = orbIsAttached(s) ? '1' : '0';
   root.dataset.orbColor = s.orb_color;
@@ -780,6 +799,9 @@ export function applyImmersive() {
   root.style.setProperty('--voice-bar-height', `${s.orb_height}px`);
   root.dataset.autohideBar = s.autohide_bar ? '1' : '0';
   root.dataset.barHide = s.bar_hide;
+  // The bottom dock of a split bar hides on its own terms.
+  root.dataset.autohideDock = s.dock_hide !== 'never' ? '1' : '0';
+  root.dataset.dockHide = s.dock_hide;
   root.dataset.autohideOrb = s.autohide_orb ? '1' : '0';
   // The phone's window title bars, back by choice (css/mobile.css).
   if (s.phone_titles) root.dataset.phoneTitles = '1';

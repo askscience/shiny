@@ -28,11 +28,13 @@ export function sliderField(labelText, valueText, control) {
   const l = el('label', 'settings-label');
   control.id ||= `settings-control-${++nextControlId}`;
   l.htmlFor = control.id;
-  l.append(document.createTextNode(labelText + ' '));
+  // The name sits in its own span so a caller can rename the field later.
+  const name = el('span', 'settings-label-text', labelText);
+  l.append(name, document.createTextNode(' '));
   const value = el('span', 'settings-value', valueText);
   l.appendChild(value);
   wrap.append(l, control);
-  return { wrap, value };
+  return { wrap, value, name };
 }
 
 export function heading(text) {

@@ -270,11 +270,22 @@ function coveredBars(cfg) {
   return { top: covers(rects, header), dock: covers(rects, dock) };
 }
 
+/** The hiding mode of each half: a split bar's bottom dock has its own,
+ *  every other position is one bar with one mode. */
+function hideModes(cfg) {
+  return {
+    top: cfg.bar_hide,
+    dock: cfg.bar_position === 'split' ? cfg.dock_hide : cfg.bar_hide,
+  };
+}
+
 /** Re-check what covers the bar when windows move, open, close or resize —
- *  once per frame at most, and only while intellihide is the mode. */
+ *  once per frame at most, and only while one half uses intellihide. */
 let coverFrame = 0;
 function scheduleCoverCheck() {
-  if (coverFrame || immersiveCfg().bar_hide !== 'intelli') return;
+  if (coverFrame) return;
+  const modes = hideModes(immersiveCfg());
+  if (modes.top !== 'intelli' && modes.dock !== 'intelli') return;
   coverFrame = requestAnimationFrame(() => {
     coverFrame = 0;
     evalReveal();
@@ -396,19 +407,21 @@ function evalReveal() {
 
   // A fullscreen window hides the bar of its workspace no matter what the
   // desktop-wide autohide preference says — at every edge it can dock to.
-  // Intellihide keeps each half up while no window covers it.
+  // Otherwise each half follows its own mode (a split bar's dock has one of
+  // its own): intellihide keeps a half up while no window covers it.
   const summoned = held || nearBar;
-  let showBar = true;
-  let showDock = true;
-  if (fsActive || cfg.autohide_bar) {
-    showBar = summoned;
-    showDock = summoned;
-    if (!fsActive && cfg.bar_hide === 'intelli') {
-      const covered = coveredBars(cfg);
-      showBar = summoned || !covered.top;
-      showDock = summoned || !covered.dock;
-    }
-  }
+  const modes = hideModes(cfg);
+  const covered = !fsActive && (modes.top === 'intelli' || modes.dock === 'intelli')
+    ? coveredBars(cfg)
+    : { top: false, dock: false };
+  const shown = (mode, isCovered) => {
+    if (fsActive) return summoned;
+    if (mode === 'auto') return summoned;
+    if (mode === 'intelli') return summoned || !isCovered;
+    return true;
+  };
+  const showBar = shown(modes.top, covered.top);
+  const showDock = shown(modes.dock, covered.dock);
   // The voice bar riding the bar goes with the half that carries it.
   const orbWithBar = cfg.bar_position === 'split' ? showDock : showBar;
   setReveal(showBar, attached ? orbWithBar : (!cfg.autohide_orb || held || nearOrb), showDock);

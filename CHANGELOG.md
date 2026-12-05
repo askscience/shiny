@@ -65,9 +65,16 @@
     reward. A speaker button beside the wardrobe's turns them off.
 - **Walk, bike and car icons** in the shared icon library (`ui/walk`,
   `ui/bike`, `ui/car`).
+- **Split dock: top and bottom set apart.** With the dock split in two,
+  Settings → Appearance now has a hiding mode (never, autohide, intellihide)
+  and a size for the bottom dock of its own, next to the top dock's. A profile
+  from before keeps the same values for both halves.
 
 ### Fixed
 
+- **Fewer dashes in Settings.** The option labels and hints that used long
+  dashes now read with colons, commas, parentheses or full stops, in every
+  language.
 - **The profile picture shows on the machine's login screen.** A picture set
   in Settings → Account reached only the sign-in list of the same browser
   profile; with Linux accounts the list always showed initials. A session now

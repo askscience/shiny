@@ -1750,6 +1750,7 @@ html[data-touchbar-dock='1'] #sphere-container {
 html[data-touchbar-dock='1'] {
   --hud-header-total: max(var(--desktop-gap, 16px), env(safe-area-inset-top, 0px)) !important;
   --hud-bar-extent: 0px !important;
+  --hud-dock-total: max(var(--desktop-gap, 16px), env(safe-area-inset-bottom, 0px)) !important;
 }
 html[data-touchbar-dock='1'] body:not(.fs-active) #tile-grid {
   top: max(var(--desktop-gap, 16px), env(safe-area-inset-top)) !important;
@@ -1769,5 +1770,13 @@ html[data-autohide-bar='1']:not([data-phone='1']) body:not(.fs-active) #tile-gri
   top: max(var(--desktop-gap, 16px), env(safe-area-inset-top)) !important;
   left: max(var(--desktop-gap, 16px), env(safe-area-inset-left)) !important;
   right: max(var(--desktop-gap, 16px), env(safe-area-inset-right)) !important;
+  bottom: max(var(--desktop-gap, 16px), env(safe-area-inset-bottom)) !important;
+}
+/* A split bar's halves hide on their own terms: the bottom band follows the
+   dock's mode, not the top half's. */
+html[data-bar-pos='split'][data-autohide-bar='1'][data-autohide-dock='0']:not([data-phone='1']):not([data-touchbar-dock='1']) body:not(.fs-active) #tile-grid {
+  bottom: var(--hud-dock-total) !important;
+}
+html[data-bar-pos='split'][data-autohide-bar='0'][data-autohide-dock='1']:not([data-phone='1']):not([data-touchbar-dock='1']) body:not(.fs-active) #tile-grid {
   bottom: max(var(--desktop-gap, 16px), env(safe-area-inset-bottom)) !important;
 }

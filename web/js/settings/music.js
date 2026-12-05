@@ -83,7 +83,7 @@ export function createMusicSection({ on, cleanups, resources }) {
         return;
       }
       if (info?.ready) {
-        hint.textContent = t('settings.music.ready', { details: describe(current) }, `Ready — ${describe(current)}. Songs render locally and take several minutes.`);
+        hint.textContent = t('settings.music.ready', { details: describe(current) }, `Ready: ${describe(current)}. Songs render locally and take several minutes.`);
         download.classList.add('hidden');
         return;
       }
@@ -92,7 +92,7 @@ export function createMusicSection({ on, cleanups, resources }) {
         if (!shared.present) missing.push(shared.label);
       }
       if (!info?.present) missing.push(describe(current) || current);
-      hint.textContent = t('common.notDownloaded', { missing: missing.join(', ') }, `Not downloaded yet — ${missing.join(', ')}. The assistant asks before fetching.`);
+      hint.textContent = t('common.notDownloaded', { missing: missing.join(', ') }, `Not downloaded yet: ${missing.join(', ')}. The assistant asks before fetching.`);
       download.classList.remove('hidden');
       download.disabled = false;
     }

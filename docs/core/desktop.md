@@ -693,13 +693,22 @@ hidden state; `setImmersive()` keeps the two in step whichever one a caller
 sets, and a profile from before the mode reads its old flag as `auto`.
 `data-bar-hide` carries the mode itself.
 
+A split bar's two halves are set apart: `bar_hide` and `bar_scale` drive the
+top half (and every other position), `dock_hide` and `dock_scale` the bottom
+dock (Settings → Appearance shows "Hide the bottom dock" and "Bottom dock size"
+only while the bar is split, and names the bar's own rows after the top dock).
+A profile from before these reads the bar's values for the dock.
+`applyImmersive()` publishes them as `data-autohide-dock` / `data-dock-hide`
+and `--hud-dock-scale` / `data-dock-scaled`; `--hud-dock-total` is the dock's
+band at its own size.
+
 Intellihide is decided in `evalReveal()`: `coveredBars()` measures each half
 of the bar where it would be shown (`homeRect()` takes the slide-away
 transform back out of its children's rects, times the bar's `scale`) and
 checks it against every laid-out, non-hidden `.tile`, with a few pixels of
 slack. Each half has its own reveal class: `fs-top` for `#hud-header` and
 `fs-dock` for a split bar's `#hud-dock`, so a window under the top edge hides
-only the top half. The pointer at an edge still brings everything back, a
+only the top half, and each half follows its own mode (`hideModes()`). The pointer at an edge still brings everything back, a
 fullscreen window still hides the bar whatever the mode, and a
 `MutationObserver` on `#tile-grid` (inline geometry, classes, children —
 opening, closing, dragging and resizing a window) re-checks once per frame
@@ -719,7 +728,7 @@ the bar straight onto the page). And while a half of the bar is hidden,
 `nativeOccluders.js` keeps an `EDGE_STRIP` (4 px) hole open in every native
 page along the edge it comes back from (`hiddenBarEdges()`: the docking edge,
 both edges for `split`), so the pointer resting at the screen's edge still
-reaches the app; the watcher refreshes the mask when the reveal classes change
+reaches the app (only the edges whose half actually hides); the watcher refreshes the mask when the reveal classes change
 and when the bar's slide ends.
 
 The top bar docks at `top` (the default), `left`, `right`, `bottom`, `center`
@@ -750,12 +759,14 @@ menus, the native-view occluders and the Touch Bar mirror (which observes both
 roots) keep working. `effectiveOrbPosition()` reports `dock` for a split bar
 and `orbIsAttached()` is true, so the voice bar hides and reveals with the bar.
 The pointer at either the top or the bottom strip brings both halves back,
-autohide or a fullscreen window takes the dock away through the bottom edge,
-and intellihide hides each half on its own (`fs-top` / `fs-dock`, below).
+the dock's own mode (`dock_hide`) or a fullscreen window takes it away through
+the bottom edge, and each half hides on its own (`fs-top` / `fs-dock`, below).
+The dock scales by `dock_scale`, apart from the top half.
 While a fullscreen window's chrome is revealed, the window gives up the dock's
 band at the bottom as well as the bar's at the top, so neither covers the
 app's own toolbars. The desktop leaves both bands
-(`--hud-header-total` at the top and the bottom of `#tile-grid`), the status
+(`--hud-header-total` at the top, `--hud-dock-total` at the bottom of
+`#tile-grid`; a half that hides gives its band to the windows), the status
 dock hangs above the dock's centre, and the chat thread keeps clear of it. On a
 phone `effectiveImmersive()` forces `top`, so the split never reaches it.
 

@@ -79,21 +79,24 @@ export function hiddenBarEdges() {
   const root = document.documentElement;
   const body = document.body;
   if (!root || !body || root.dataset.phone === '1' || root.dataset.mobile === '1') return [];
-  const hides = root.dataset.autohideBar === '1' || body.classList.contains('fs-active');
-  if (!hides) return [];
+  const fsActive = body.classList.contains('fs-active');
+  const pos = root.dataset.barPos || 'top';
+  // A split bar's bottom dock hides on its own terms (`data-autohide-dock`).
+  const barHides = root.dataset.autohideBar === '1' || fsActive;
+  const dockHides = pos === 'split' && (root.dataset.autohideDock === '1' || fsActive);
+  if (!barHides && !dockHides) return [];
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const pos = root.dataset.barPos || 'top';
   const strips = [];
   const top = { left: 0, top: 0, right: w, bottom: EDGE_STRIP };
   const bottom = { left: 0, top: h - EDGE_STRIP, right: w, bottom: h };
-  if (!body.classList.contains('fs-top')) {
+  if (barHides && !body.classList.contains('fs-top')) {
     if (pos === 'left') strips.push({ left: 0, top: 0, right: EDGE_STRIP, bottom: h });
     else if (pos === 'right') strips.push({ left: w - EDGE_STRIP, top: 0, right: w, bottom: h });
     else if (pos === 'bottom') strips.push(bottom);
     else strips.push(top);
   }
-  if (pos === 'split' && !body.classList.contains('fs-dock')) strips.push(bottom);
+  if (dockHides && !body.classList.contains('fs-dock')) strips.push(bottom);
   return strips;
 }
 
@@ -156,7 +159,7 @@ export function watchNativeOccluders(onChange) {
   if (document.documentElement) {
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-bar-pos', 'data-autohide-bar'],
+      attributeFilter: ['data-bar-pos', 'data-autohide-bar', 'data-autohide-dock'],
     });
   }
   // The bar slides in and out: its rect is only final once the slide ends.

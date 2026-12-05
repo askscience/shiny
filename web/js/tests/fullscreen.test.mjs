@@ -481,7 +481,7 @@ check('moving the top bar back restores the chosen corner',
     /html\[data-bar-pos='split'\] body\.fs-active #hud-dock/.test(css)
     && /html\[data-bar-pos='split'\] body\.fs-active\.fs-dock #hud-dock/.test(css));
   check('the desktop leaves the dock\'s band at the bottom',
-    /html\[data-bar-pos='split'\] body:not\(\.fs-active\) #tile-grid \{[^}]*bottom: var\(--hud-header-total\)/.test(css));
+    /html\[data-bar-pos='split'\] body:not\(\.fs-active\) #tile-grid \{[^}]*bottom: var\(--hud-dock-total\)/.test(css));
   check('intellihide is a hiding mode of its own',
     prefs.BAR_HIDES.join() === 'never,auto,intelli');
   localStorage.setItem('desktop.immersive', JSON.stringify({ autohide_bar: true }));
@@ -494,12 +494,24 @@ check('moving the top bar back restores the chosen corner',
   prefs.setImmersive({ autohide_bar: false });
   check('the old switch and the mode always agree',
     prefs.getImmersive().bar_hide === 'never' && documentElement.dataset.autohideBar === '0');
+  localStorage.setItem('desktop.immersive', JSON.stringify({ bar_position: 'split', bar_hide: 'intelli', bar_scale: 120 }));
+  check('a profile from before the split settings gives the dock the bar\'s',
+    prefs.getImmersive().dock_hide === 'intelli' && prefs.getImmersive().dock_scale === 120);
+  prefs.setImmersive({ dock_hide: 'never', dock_scale: 90 });
+  check('the split bar\'s dock hides and sizes on its own',
+    prefs.getImmersive().bar_hide === 'intelli' && documentElement.dataset.autohideBar === '1'
+    && documentElement.dataset.autohideDock === '0' && documentElement.dataset.dockHide === 'never'
+    && documentElement.style.getPropertyValue('--hud-dock-scale') === '0.9'
+    && documentElement.style.getPropertyValue('--hud-bar-scale') === '1.2'
+    && documentElement.dataset.dockScaled === '1');
+  check('the dock scales by its own size',
+    /html\[data-dock-scaled\]\[data-bar-pos='split'\] #hud-dock \{[^}]*scale: var\(--hud-dock-scale/.test(css));
   localStorage.setItem('desktop.immersive', JSON.stringify({ bar_position: 'top', orb_position: 'bottom-right' }));
   prefs.applyImmersive();
   const fsJs = readFileSync(new URL('../fullscreen.js', import.meta.url), 'utf8');
   check('each half of the bar has its own reveal class',
     /body\.classList\.toggle\('fs-dock'/.test(fsJs)
-    && /html\[data-bar-pos='split'\]\[data-autohide-bar='1'\] body\.fs-dock #hud-dock/.test(css));
+    && /html\[data-bar-pos='split'\]\[data-autohide-dock='1'\] body\.fs-dock #hud-dock/.test(css));
   check('a pointer that leaves for an iframe or a native page stops holding the bar up',
     /document\.addEventListener\('pointerout', onPointerOut/.test(fsJs)
     && /if \(to && to\.tagName !== 'IFRAME'\) return;/.test(fsJs));

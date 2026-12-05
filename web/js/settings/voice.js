@@ -33,16 +33,16 @@ export function createVoiceSection({ on, cleanups, resources }) {
         setSttEngine(value);
         updateWhisperUI();
         if (value === 'whisper' && whisperStatus?.whisper !== 'ready') {
-          toast(t('settings.voice.whisperNotRunning', null, 'Faster Whisper is not running — voice will use Vosk'), { type: 'info' });
+          toast(t('settings.voice.whisperNotRunning', null, 'Faster Whisper is not running, voice will use Vosk'), { type: 'info' });
         }
       },
     });
-    const engineHint = el('p', 'settings-hint', t('settings.voice.sttEngineHint', null, 'Faster Whisper runs on the machine hosting PEAK\u2019D! and streams words while you speak — noticeably more accurate than Vosk. Vosk runs entirely in this browser.'));
+    const engineHint = el('p', 'settings-hint', t('settings.voice.sttEngineHint', null, 'Faster Whisper runs on the machine hosting LiteAura and streams words while you speak, noticeably more accurate than Vosk. Vosk runs entirely in this browser.'));
 
     const whisperModel = select({
       options: [
-        { value: 'tiny', label: t('settings.voice.whisper.option.tiny', null, 'Tiny — included (~75 MB)') },
-        { value: 'small', label: t('settings.voice.whisper.option.small', null, 'Small — download (~480 MB)') },
+        { value: 'tiny', label: t('settings.voice.whisper.option.tiny', null, 'Tiny, included (~75 MB)') },
+        { value: 'small', label: t('settings.voice.whisper.option.small', null, 'Small, to download (~480 MB)') },
       ],
       onChange: (value) => {
         setWhisperModel(value);
@@ -72,7 +72,7 @@ export function createVoiceSection({ on, cleanups, resources }) {
       const label = t(WHISPER_MODEL_LABEL[current], null, current);
 
       if (whisperStatus && whisperStatus.whisper !== 'ready') {
-        whisperHint.textContent = t('settings.voice.whisperMissing', null, 'Faster Whisper is not running on this machine — voice falls back to Vosk until it is started (./voice/start_whisper.sh).');
+        whisperHint.textContent = t('settings.voice.whisperMissing', null, 'Faster Whisper is not running on this machine. Voice falls back to Vosk until it is started (./voice/start_whisper.sh).');
         whisperDownload.classList.add('hidden');
         return;
       }
@@ -103,7 +103,7 @@ export function createVoiceSection({ on, cleanups, resources }) {
         whisperDownload.disabled = false;
         return;
       }
-      whisperHint.textContent = t('settings.voice.whisper.notDownloaded', { model: label }, `${label} model is not downloaded yet — voice uses Tiny until you download it.`);
+      whisperHint.textContent = t('settings.voice.whisper.notDownloaded', { model: label }, `${label} model is not downloaded yet. Voice uses Tiny until you download it.`);
       whisperDownload.classList.remove('hidden');
       whisperDownload.disabled = false;
     }
@@ -164,15 +164,15 @@ export function createVoiceSection({ on, cleanups, resources }) {
         setTtsEngine(value);
         updateTtsUI();
         if (value === 'qwen' && qwenStatus && qwenStatus.qwen !== 'ready') {
-          toast(t('settings.voice.qwenNotRunning', null, 'Qwen3-TTS is not running — Supertonic will keep speaking'), { type: 'info' });
+          toast(t('settings.voice.qwenNotRunning', null, 'Qwen3-TTS is not running, Supertonic will keep speaking'), { type: 'info' });
         }
       },
     });
 
     const qwenModel = select({
       options: [
-        { value: '0.6b-customvoice', label: t('settings.voice.qwen.option.06b', null, '0.6B CustomVoice — recommended (~605 MB)') },
-        { value: '1.7b-customvoice', label: t('settings.voice.qwen.option.17b', null, '1.7B CustomVoice — better (~1.2 GB)') },
+        { value: '0.6b-customvoice', label: t('settings.voice.qwen.option.06b', null, '0.6B CustomVoice, recommended (~605 MB)') },
+        { value: '1.7b-customvoice', label: t('settings.voice.qwen.option.17b', null, '1.7B CustomVoice, better (~1.2 GB)') },
       ],
       onChange: (value) => {
         setQwenModel(value);
@@ -244,7 +244,7 @@ export function createVoiceSection({ on, cleanups, resources }) {
         const note = current === '0.6b-customvoice' ? t('settings.voice.defaultNote', null, ' (default)') : '';
         qwenHint.textContent = qwenStatus.qwen === 'ready'
           ? t('settings.voice.qwen.ready', { model: label, note }, `${label} model ready${note}.`)
-          : t('settings.voice.qwen.readyStopped', { model: label, note }, `${label} model ready${note} — start the engine to use it.`);
+          : t('settings.voice.qwen.readyStopped', { model: label, note }, `${label} model ready${note}. Start the engine to use it.`);
         qwenDownload.classList.add('hidden');
         return;
       }
@@ -260,7 +260,7 @@ export function createVoiceSection({ on, cleanups, resources }) {
         qwenDownload.disabled = false;
         return;
       }
-      qwenHint.textContent = t('settings.voice.qwen.notDownloaded', { model: label }, `${label} model is not downloaded yet — download it to use Qwen3-TTS.`);
+      qwenHint.textContent = t('settings.voice.qwen.notDownloaded', { model: label }, `${label} model is not downloaded yet. Download it to use Qwen3-TTS.`);
       qwenDownload.classList.remove('hidden');
       qwenDownload.disabled = false;
     }

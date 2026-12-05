@@ -23,7 +23,7 @@ export function createRemoteSection({ on, cleanups, resources }) {
 
     const serverToggle = toggleRow({
       label: t('settings.remote.server', null, 'Server'),
-      hint: t('settings.remote.serverHint', null, 'Let your other devices reach this desktop over Iroh — end-to-end encrypted, no port forwarding. The link changes every time you start or stop.'),
+      hint: t('settings.remote.serverHint', null, 'Let your other devices reach this desktop over Iroh, end-to-end encrypted, with no port forwarding. The link changes every time you start or stop.'),
       checked: false,
       onChange: setEnabled,
     });
@@ -71,7 +71,7 @@ export function createRemoteSection({ on, cleanups, resources }) {
     // ── Tailscale Funnel: a normal https:// URL for any browser ──────────
     const tsToggle = toggleRow({
       label: t('settings.remote.publicUrl', null, 'Public URL (Tailscale Funnel)'),
-      hint: t('settings.remote.publicUrlHint', null, 'Serve the app at an https://…ts.net URL through Tailscale — open it in any browser, on any device, no app or port forwarding. Free; needs Tailscale installed and signed in.'),
+      hint: t('settings.remote.publicUrlHint', null, 'Serve the app at an https://…ts.net URL through Tailscale and open it in any browser, on any device, with no app or port forwarding. Free; needs Tailscale installed and signed in.'),
       checked: false,
       onChange: setTailscale,
     });
@@ -110,7 +110,7 @@ export function createRemoteSection({ on, cleanups, resources }) {
       }
       const id = state.endpointId ? `${state.endpointId.slice(0, 12)}…` : '';
       const connections = tp('settings.remote.connections', state.connections, null, `${state.connections} connection${state.connections === 1 ? '' : 's'}`);
-      let line = t('settings.remote.statusOn', { id, connections, bytes: formatBytes(state.bytes) }, `On — ${id} · ${connections} · ${formatBytes(state.bytes)}`);
+      let line = t('settings.remote.statusOn', { id, connections, bytes: formatBytes(state.bytes) }, `On: ${id} · ${connections} · ${formatBytes(state.bytes)}`);
       if (state.paired > 0) line += ` · ${tp('settings.remote.paired', state.paired, null, `${state.paired} paired device${state.paired === 1 ? '' : 's'}`)}`;
       if (state.pairing) line += ` · ${t('settings.remote.pairing', null, 'pairing for the next device…')}`;
       statusLine.textContent = line;
@@ -142,8 +142,8 @@ export function createRemoteSection({ on, cleanups, resources }) {
       const on = !!ts.funnel;
       tsToggle.toggle.setChecked(on, { silent: true });
       let line;
-      if (!ts.up) line = t('settings.remote.tailscaleDown', null, 'Installed, but not connected — run “sudo tailscale up --operator=$USER” on this machine.');
-      else if (on) line = t('settings.remote.tailscaleOn', { host: ts.hostname || t('settings.remote.thisDevice', null, 'this device') }, `On — ${ts.hostname || 'this device'}`);
+      if (!ts.up) line = t('settings.remote.tailscaleDown', null, 'Installed, but not connected. Run “sudo tailscale up --operator=$USER” on this machine.');
+      else if (on) line = t('settings.remote.tailscaleOn', { host: ts.hostname || t('settings.remote.thisDevice', null, 'this device') }, `On: ${ts.hostname || 'this device'}`);
       else line = t('settings.remote.tailscaleOff', null, 'Off. The app is reachable only locally and over Iroh.');
       if (ts.error) line += t('settings.remote.errorNote', { error: ts.error }, ` (${ts.error})`);
       tsStatus.textContent = line;
@@ -220,7 +220,7 @@ export function createRemoteSection({ on, cleanups, resources }) {
     async function pair() {
       try {
         const res = await apiFetch('/api/remote/pair', { method: 'POST', authRedirect: false });
-        toast(t('settings.remote.pairingOpen', { seconds: res?.seconds || 120 }, `Pairing open for ${res?.seconds || 120}s — connect from the new device now`));
+        toast(t('settings.remote.pairingOpen', { seconds: res?.seconds || 120 }, `Pairing open for ${res?.seconds || 120}s. Connect from the new device now.`));
         refresh();
       } catch (e) {
         toast(e.message || t('settings.remote.pairFailed', null, 'Could not start pairing'), { type: 'error' });
