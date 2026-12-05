@@ -19,7 +19,6 @@
   "plugin.files.toolbar.pathActions": "Path actions",
   "plugin.files.toolbar.label": "Files toolbar",
   "plugin.files.toolbar.done": "Done",
-  "plugin.files.toolbar.actions": "Folder actions",
   "plugin.files.search.placeholder": "Search…",
   "plugin.files.search.clear": "Clear",
   "plugin.files.empty.noResults": "No results found",

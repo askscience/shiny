@@ -83,7 +83,6 @@
   "plugin.impress.meta.category": "Office",
   "plugin.impress.toolbar.inspector": "Slide settings",
   "plugin.impress.inspector.title": "Slide",
-  "plugin.impress.actions": "Presentation actions",
   "plugin.impress.toast.tooManyObjects": "This slide has too many objects",
   "plugin.impress.toast.pictureFailed": "Could not add the picture",
   "plugin.impress.insert.generated": "AI pictures",

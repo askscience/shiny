@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "år",
   "plugin.calendar.repeat.times.one": "{count} gång",
   "plugin.calendar.repeat.times.other": "{count} gånger",
-  "plugin.calendar.actions": "Kalenderåtgärder",
   "plugin.calendar.task.due": "Förfaller",
   "plugin.calendar.task.markDone": "Markera som klar",
   "plugin.calendar.task.markOpen": "Markera som inte klar",

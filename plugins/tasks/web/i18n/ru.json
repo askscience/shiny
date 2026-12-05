@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Выполненные",
   "plugin.tasks.view.inbox": "Входящие",
   "plugin.tasks.rail.lists": "Списки",
-  "plugin.tasks.action.actions": "Действия с задачами",
   "plugin.tasks.action.addSubtask": "Добавить шаг",
   "plugin.tasks.action.close": "Закрыть",
   "plugin.tasks.action.complete": "Отметить выполненной",

@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Voltooid",
   "plugin.tasks.view.inbox": "Inbox",
   "plugin.tasks.rail.lists": "Lijsten",
-  "plugin.tasks.action.actions": "Taakacties",
   "plugin.tasks.action.addSubtask": "Stap toevoegen",
   "plugin.tasks.action.close": "Sluiten",
   "plugin.tasks.action.complete": "Markeren als klaar",

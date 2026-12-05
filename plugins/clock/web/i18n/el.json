@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Ρολόι: ξυπνητήρια, χρονόμετρα αντίστροφης μέτρησης, χρονόμετρο και παγκόσμιο ρολόι",
   "plugin.clock.meta.category": "Σύστημα",
   "plugin.clock.app": "Ρολόι",
-  "plugin.clock.actions": "Ενέργειες ρολογιού",
   "plugin.clock.view.label": "Προβολές ρολογιού",
   "plugin.clock.view.alarms": "Ξυπνητήρια",
   "plugin.clock.view.timers": "Αντίστροφες μετρήσεις",

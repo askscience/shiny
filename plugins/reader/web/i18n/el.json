@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} από {pages}",
   "plugin.reader.progress": "Πρόοδος στο βιβλίο",
   "plugin.reader.panel": "Πίνακας βιβλίου",
-  "plugin.reader.actions": "Ενέργειες βιβλιοθήκης",
   "plugin.reader.bookActions": "Ενέργειες βιβλίου",
   "plugin.reader.search": "Αναζήτηση βιβλίων",
   "plugin.reader.searchBook": "Αναζήτηση στο βιβλίο",

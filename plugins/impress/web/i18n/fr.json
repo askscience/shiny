@@ -154,6 +154,5 @@
   "plugin.impress.color.dark": "Sombre",
   "plugin.impress.color.none": "Aucune",
   "plugin.impress.toolbar.inspector": "Réglages de la diapositive",
-  "plugin.impress.inspector.title": "Diapositive",
-  "plugin.impress.actions": "Actions de la présentation"
+  "plugin.impress.inspector.title": "Diapositive"
 }

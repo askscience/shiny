@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} af {pages}",
   "plugin.reader.progress": "Fremgang i bogen",
   "plugin.reader.panel": "Bogpanel",
-  "plugin.reader.actions": "Bibliotekshandlinger",
   "plugin.reader.bookActions": "Boghandlinger",
   "plugin.reader.search": "Søg efter bøger",
   "plugin.reader.searchBook": "Søg i bogen",

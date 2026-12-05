@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Orologio: sveglie, timer, cronometro e orologio mondiale",
   "plugin.clock.meta.category": "Sistema",
   "plugin.clock.app": "Orologio",
-  "plugin.clock.actions": "Azioni dell'orologio",
   "plugin.clock.view.label": "Viste dell'orologio",
   "plugin.clock.view.alarms": "Sveglie",
   "plugin.clock.view.timers": "Timer",

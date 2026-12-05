@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} ηχογράφηση",
   "plugin.recorder.count.other": "{count} ηχογραφήσεις",
   "plugin.recorder.recorder": "Εγγραφή",
-  "plugin.recorder.actions": "Ενέργειες εγγραφής",
   "plugin.recorder.recordingActions": "Ενέργειες ηχογράφησης",
   "plugin.recorder.search": "Αναζήτηση σε ηχογραφήσεις και απομαγνητοφωνήσεις",
   "plugin.recorder.searchClear": "Καθαρισμός αναζήτησης",

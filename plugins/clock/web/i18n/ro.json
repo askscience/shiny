@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Ceas: alarme, temporizatoare, cronometru și ceas mondial",
   "plugin.clock.meta.category": "Sistem",
   "plugin.clock.app": "Ceas",
-  "plugin.clock.actions": "Acțiuni ceas",
   "plugin.clock.view.label": "Vizualizări ceas",
   "plugin.clock.view.alarms": "Alarme",
   "plugin.clock.view.timers": "Temporizatoare",

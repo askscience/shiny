@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Прибрати з черги",
   "plugin.feeds.action.unstar": "Прибрати з обраного",
   "plugin.feeds.action.unsubscribe": "Скасувати підписку",
-  "plugin.feeds.actions": "Дії зі стрічками",
   "plugin.feeds.add.address": "Адреса",
   "plugin.feeds.add.choose": "Цей сайт пропонує кілька стрічок:",
   "plugin.feeds.add.placeholder": "Адреса сайту або стрічки",

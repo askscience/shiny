@@ -139,7 +139,6 @@
   "plugin.contacts.action.exportAll": "Izvezi sve",
   "plugin.contacts.filter.label": "Filtriraj kontakte",
   "plugin.contacts.index": "Abecedno kazalo",
-  "plugin.contacts.actions": "Radnje s kontaktima",
   "plugin.contacts.refresh": "Osvježi",
   "plugin.contacts.appName": "Kontakti",
   "plugin.contacts.notify.birthdayTitle": "Rođendan danas",

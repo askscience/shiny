@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Odstrani iz čakalne vrste",
   "plugin.feeds.action.unstar": "Odstrani zvezdico",
   "plugin.feeds.action.unsubscribe": "Odjavi se",
-  "plugin.feeds.actions": "Dejanja virov",
   "plugin.feeds.add.address": "Naslov",
   "plugin.feeds.add.choose": "Ta stran ponuja več virov:",
   "plugin.feeds.add.placeholder": "Naslov strani ali vira",

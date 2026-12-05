@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} enregistrement",
   "plugin.recorder.count.other": "{count} enregistrements",
   "plugin.recorder.recorder": "Enregistreur",
-  "plugin.recorder.actions": "Actions de l'enregistreur",
   "plugin.recorder.recordingActions": "Actions de l'enregistrement",
   "plugin.recorder.search": "Rechercher dans les enregistrements et les transcriptions",
   "plugin.recorder.searchClear": "Effacer la recherche",

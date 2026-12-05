@@ -25,9 +25,12 @@ Controls come from `web/ui/index.js`, icons from the catalogue.
 
 ## Phone
 
-The toolbar is hidden; an `actionBar` holds icon-only buttons for open, save,
-find, go to line, wrap, preview and a "more" menu (new, save as, save all,
-recent, replace, font size, show in Files). The preview is a pane of the
+There is no bottom action bar. The window toolbar stays at the top with
+icon-only buttons for open, save, find, go to line, wrap, preview and a
+phone-only "more" menu (new, save as, save all, recent, replace, font size,
+show in Files); save as, recent and the zoom pair are hidden from the bar
+itself (`.editor-desktop-only`), the More button only shows on a phone
+(`.editor-phone-only`). The preview is a pane of the
 `paneStack` that slides in. There is no page overflow.
 
 ## Editing surface (`web/view.js`)

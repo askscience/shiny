@@ -7,7 +7,6 @@
   "plugin.recorder.count.other": "{count} snimaka",
   "plugin.recorder.count.few": "{count} snimke",
   "plugin.recorder.recorder": "Diktafon",
-  "plugin.recorder.actions": "Radnje diktafona",
   "plugin.recorder.recordingActions": "Radnje snimke",
   "plugin.recorder.search": "Pretraži snimke i transkripte",
   "plugin.recorder.searchClear": "Očisti pretragu",

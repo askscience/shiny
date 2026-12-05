@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Kell: äratused, taimerid, stopper ja maailmakell",
   "plugin.clock.meta.category": "Süsteem",
   "plugin.clock.app": "Kell",
-  "plugin.clock.actions": "Kella toimingud",
   "plugin.clock.view.label": "Kella vaated",
   "plugin.clock.view.alarms": "Äratused",
   "plugin.clock.view.timers": "Taimerid",

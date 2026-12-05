@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Премахване от «Следва»",
   "plugin.feeds.action.unstar": "Премахване на звездата",
   "plugin.feeds.action.unsubscribe": "Отписване",
-  "plugin.feeds.actions": "Действия с емисиите",
   "plugin.feeds.add.address": "Адрес",
   "plugin.feeds.add.choose": "Този сайт предлага няколко емисии:",
   "plugin.feeds.add.placeholder": "Адрес на сайт или емисия",

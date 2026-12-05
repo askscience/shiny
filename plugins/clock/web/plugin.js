@@ -8,15 +8,15 @@
  * stopwatch is this device's own: its state is a start time plus banked
  * time in localStorage, so it keeps running across remounts and reloads.
  *
- * Phone: the switch shows icons only, editors are modals, and the bottom
- * action bar carries the current view's main action (new alarm, new timer,
- * start/lap, add city).
+ * Phone: the switch shows icons only, editors are modals, and the window
+ * bar's add button is an icon (there is no bottom action bar; the stopwatch
+ * keeps its own Start and Lap buttons in the view).
  *
  * AI wiring: `clock_*` tool outcomes arrive via `agent:actions`; the window
  * reloads and shows the view the assistant touched.
  */
 import {
-  actionBar, button, chip, confirmDialog, emptyState, field, hairlineList, hairlineRow,
+  button, chip, confirmDialog, emptyState, field, hairlineList, hairlineRow,
   icon, input, largeTitle, modal, progress, searchBar, segmented, select, toast, toggle, toolButton,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -39,7 +39,6 @@ let tileEl = null;
 let switchEl = null;
 let addBtn = null;
 let bodyEl = null;
-let barActions = null;
 let views = {};
 let heroes = {};
 let tab = 'alarms';
@@ -156,7 +155,6 @@ function render() {
   else if (tab === 'timers') renderTimers();
   else if (tab === 'stopwatch') renderStopwatch();
   else renderWorld();
-  renderActionBar();
   syncTick();
 }
 
@@ -751,21 +749,7 @@ async function addCity(r) {
   await act(() => api('/api/clock/cities', 'POST', { tz: r.tz, name: r.name, country: r.country, lat: r.lat, lon: r.lon }));
 }
 
-/* ── Action bar (phone), ticking ─────────────────────────────── */
-
-function renderActionBar() {
-  if (!barActions) return;
-  barActions.textContent = '';
-  const add = (iconName, label, fn) => barActions.appendChild(toolButton(iconName, label, fn));
-  if (tab === 'alarms') add('ui/plus', t('plugin.clock.action.newAlarm', null, 'New alarm'), () => openAlarmEditor());
-  else if (tab === 'timers') add('ui/plus', t('plugin.clock.action.newTimer', null, 'New timer'), openTimerEditor);
-  else if (tab === 'world') add('ui/plus', t('plugin.clock.action.addCity', null, 'Add city'), openCityPicker);
-  else {
-    const running = stopwatchRunning(stopwatch);
-    add(running ? 'ui/history' : 'ui/refresh', running ? t('plugin.clock.stopwatch.lap', null, 'Lap') : t('plugin.clock.stopwatch.reset', null, 'Reset'), swSecondary);
-    add(running ? 'ui/pause' : 'ui/play', running ? t('plugin.clock.stopwatch.pause', null, 'Pause') : t('plugin.clock.stopwatch.start', null, 'Start'), swToggle);
-  }
-}
+/* ── Ticking ──────────────────────────────────────────────────── */
 
 function onTick() {
   if (!tileEl) return;
@@ -860,6 +844,7 @@ export function mountClockTile() {
   switchEl.dataset.keep = '';
   addBtn = button({ icon: 'ui/plus', label: t('plugin.clock.action.newAlarm', null, 'New alarm'), variant: 'primary', size: 'sm', onClick: onAdd });
   addBtn.classList.add('clock-add');
+  addBtn.dataset.keep = '';
   bar.append(switchEl, el('span', 'tile-bar-spacer'), addBtn);
   tileEl.appendChild(bar);
 
@@ -875,10 +860,6 @@ export function mountClockTile() {
     bodyEl.appendChild(view);
   }
   tileEl.appendChild(bodyEl);
-
-  const bottom = actionBar([], { label: t('plugin.clock.actions', null, 'Clock actions') });
-  barActions = bottom;
-  tileEl.appendChild(bottom);
 
   render();
   void load();
@@ -897,7 +878,7 @@ export function unmountClockTile() {
   switchEl?.destroy?.();
   for (const h of Object.values(heroes)) h.dispose?.();
   tileEl?.remove();
-  tileEl = switchEl = addBtn = bodyEl = barActions = swDisplay = swLaps = null;
+  tileEl = switchEl = addBtn = bodyEl = swDisplay = swLaps = null;
   views = {};
   heroes = {};
   loadToken += 1;

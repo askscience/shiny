@@ -32,10 +32,6 @@
   padding-inline: 4px;
 }
 
-html[data-phone='1'] .shot-bar-capture {
-  display: none;
-}
-
 /* ── Panes ──────────────────────────────────────────────────── */
 
 .shot-body {

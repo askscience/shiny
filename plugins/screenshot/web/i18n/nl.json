@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Schermafbeelding: het scherm vastleggen en markeren",
   "plugin.screenshot.meta.summary": "Schermafbeelding: het scherm vastleggen en markeren",
   "plugin.screenshot.meta.category": "Systeem",
-  "plugin.screenshot.capture.label": "Vastleggen",
   "plugin.screenshot.capture.full": "Hele scherm vastleggen",
   "plugin.screenshot.capture.region": "Gebied vastleggen",
   "plugin.screenshot.capture.window": "Venster vastleggen",

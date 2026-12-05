@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} / {pages}",
   "plugin.reader.progress": "Haladás a könyvben",
   "plugin.reader.panel": "Könyv panel",
-  "plugin.reader.actions": "Könyvtár műveletei",
   "plugin.reader.bookActions": "Könyv műveletei",
   "plugin.reader.search": "Könyvek keresése",
   "plugin.reader.searchBook": "Keresés a könyvben",

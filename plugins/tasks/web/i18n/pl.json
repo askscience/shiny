@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Ukończone",
   "plugin.tasks.view.inbox": "Skrzynka",
   "plugin.tasks.rail.lists": "Listy",
-  "plugin.tasks.action.actions": "Działania zadań",
   "plugin.tasks.action.addSubtask": "Dodaj krok",
   "plugin.tasks.action.close": "Zamknij",
   "plugin.tasks.action.complete": "Oznacz jako zrobione",

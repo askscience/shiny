@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Ολοκληρωμένες",
   "plugin.tasks.view.inbox": "Εισερχόμενα",
   "plugin.tasks.rail.lists": "Λίστες",
-  "plugin.tasks.action.actions": "Ενέργειες εργασιών",
   "plugin.tasks.action.addSubtask": "Προσθήκη βήματος",
   "plugin.tasks.action.close": "Κλείσιμο",
   "plugin.tasks.action.complete": "Σήμανση ως ολοκληρωμένη",

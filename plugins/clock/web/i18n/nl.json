@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Klok: wekkers, timers, stopwatch en wereldklok",
   "plugin.clock.meta.category": "Systeem",
   "plugin.clock.app": "Klok",
-  "plugin.clock.actions": "Klokacties",
   "plugin.clock.view.label": "Klokweergaven",
   "plugin.clock.view.alarms": "Wekkers",
   "plugin.clock.view.timers": "Timers",

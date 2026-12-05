@@ -24,7 +24,7 @@ Status: in the plugin catalogue.
 | Delete | Removes the shot from the history with its working files; a saved copy stays (the assistant can remove it with `delete_file`). |
 | Notification | After a capture: the thumbnail, the size, Edit and Copy. |
 | History | The 100 newest shots per user, newest first. |
-| Phone | The list and the editor in a pane stack, icon-only actions, the capture buttons in the bottom action bar. |
+| Phone | The list and the editor in a pane stack, icon-only actions, the capture buttons in the window bar (no bottom action bar). |
 
 ## Platform
 

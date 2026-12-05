@@ -1,5 +1,5 @@
 import {
-  element, toolbar, toolButton, button, segmented, searchBar, paneStack, actionBar,
+  element, toolbar, toolButton, button, segmented, searchBar, paneStack,
   confirmDialog, toast, emptyState, spinner, badge, keyValue, controlButton, icon,
 } from '../../ui/index.js';
 /**
@@ -745,7 +745,7 @@ function setView(next) {
 function setPaused(on) {
   paused = on;
   const label = paused ? t('plugin.monitor.resume', null, 'Resume') : t('plugin.monitor.pause', null, 'Pause');
-  for (const b of [pauseBtn, tileEl?.querySelector('.monitor-actionbar-pause')]) {
+  for (const b of [pauseBtn]) {
     if (!b) continue;
     b.textContent = '';
     b.append(icon(paused ? 'ui/play' : 'ui/pause', { size: 16 }));
@@ -794,7 +794,7 @@ export function mountMonitorTile() {
   tileEl = element('section', 'tile monitor-tile');
   tileEl.dataset.plugin = MONITOR_PLUGIN;
 
-  /* Window bar: the view switch, then pause. */
+  /* Window bar: the view switch, then (phone) refresh and pause. */
   viewSwitch = segmented({
     label: t('plugin.monitor.view', null, 'View'),
     value: view,
@@ -807,8 +807,12 @@ export function mountMonitorTile() {
   viewSwitch.dataset.foldable = '';
   pauseBtn = toolButton('ui/pause', t('plugin.monitor.pause', null, 'Pause'), () => setPaused(!paused));
   pauseBtn.dataset.keep = '';
+  // Phone only: Refresh sits in the bar too (a desktop has it in the
+  // window's context menu).
+  const refreshBtn = toolButton('ui/refresh', t('plugin.monitor.refresh', null, 'Refresh'), () => refreshNow());
+  refreshBtn.classList.add('monitor-phone-only');
   const spacer = element('span', 'monitor-bar-spacer');
-  barEl = toolbar([viewSwitch, spacer, pauseBtn], { className: 'monitor-bar', label: t('plugin.monitor.title', null, 'Monitor') });
+  barEl = toolbar([viewSwitch, spacer, refreshBtn, pauseBtn], { className: 'monitor-bar', label: t('plugin.monitor.title', null, 'Monitor') });
   barEl.dataset.windowBar = '';
   tileEl.append(barEl);
 
@@ -850,11 +854,6 @@ export function mountMonitorTile() {
 
   body.append(overviewEl, procsEl);
   tileEl.append(body);
-
-  const barPause = toolButton('ui/pause', t('plugin.monitor.pause', null, 'Pause'), () => setPaused(!paused));
-  barPause.classList.add('monitor-actionbar-pause');
-  const barRefresh = toolButton('ui/refresh', t('plugin.monitor.refresh', null, 'Refresh'), () => refreshNow());
-  tileEl.append(actionBar([barRefresh, barPause], { label: t('plugin.monitor.title', null, 'Monitor') }));
 
   nav = paneStack(procsEl, {
     panes: [{ id: 'list', el: listPane }, { id: 'detail', el: detailEl }],

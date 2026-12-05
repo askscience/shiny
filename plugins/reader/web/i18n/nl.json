@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} van {pages}",
   "plugin.reader.progress": "Voortgang in het boek",
   "plugin.reader.panel": "Boekpaneel",
-  "plugin.reader.actions": "Bibliotheekacties",
   "plugin.reader.bookActions": "Boekacties",
   "plugin.reader.search": "Boeken zoeken",
   "plugin.reader.searchBook": "Zoeken in het boek",

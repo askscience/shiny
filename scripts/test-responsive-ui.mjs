@@ -365,10 +365,14 @@ try{
      });
    }).slice(0,15).map(e=>`${e.className} "${e.textContent.trim().slice(0,30)}"`);
    const titleBar=!phone?[]:[...root.querySelectorAll(':scope > .tile-header:not(.tile-header--merged), :scope > .tile-header > .tile-header-controls')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none').map(e=>e.className);
-   return {over,bars,clipped,broken:[...new Set(broken)].slice(0,12),textButtons,titleBar};
+   // Phone: no bottom action bar. A window's actions live in its top
+   // toolbar (overflow in More); a row of icons pinned to the bottom is a
+   // regression. Players (media, read-aloud) are content and do not match.
+   const actionBars=!phone?[]:[...root.querySelectorAll('.ui-actionbar,[class*="actionbar"],[class*="action-bar"],[class*="bottom-bar"]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]')).map(e=>e.className);
+   return {over,bars,clipped,broken:[...new Set(broken)].slice(0,12),textButtons,titleBar,actionBars};
  });
  console.log(JSON.stringify({name,size,errors,...report}));
- if(errors.length || report.over.length || report.clipped.length || report.broken.length || fonts.length || report.textButtons.length || report.titleBar.length) failures.push({name,size,errors,over:report.over,clipped:report.clipped,broken:report.broken,fonts,textButtons:report.textButtons,titleBar:report.titleBar});
+ if(errors.length || report.over.length || report.clipped.length || report.broken.length || fonts.length || report.textButtons.length || report.titleBar.length || report.actionBars.length) failures.push({name,size,errors,over:report.over,clipped:report.clipped,broken:report.broken,fonts,textButtons:report.textButtons,titleBar:report.titleBar,actionBars:report.actionBars});
  if(process.env.SHINY_UI_SCREENSHOTS) await page.screenshot({path:`${process.env.SHINY_UI_SCREENSHOTS}/${name}-${size.width}x${size.height}${size.tileWidth ? `-tile${size.tileWidth}` : ''}-${theme}.png`});
  if(name==='settings') {
   for(const id of ['account','appearance','desktop','assistant','voice','images','music','touchbar','remote','system']) {

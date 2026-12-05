@@ -1,7 +1,7 @@
 import {
   searchBar, menuSurface, menuItem, confirmDialog, menuButton, element as h,
   toolButton, placePopover, button, emptyState, field, icon, iconButton, input,
-  listReveal, modal, notify, select, toast, paneStack, actionBar, promptDialog, autocomplete,
+  listReveal, modal, notify, select, toast, paneStack, promptDialog, autocomplete,
 } from '../../ui/index.js';
 
 /**
@@ -2511,11 +2511,6 @@ export function mountMailTile() {
 
   bodyEl = h('div', 'mail-body');
   tileEl.appendChild(bodyEl);
-
-  // The thumb's row on a phone (hidden anywhere else): compose.
-  tileEl.appendChild(actionBar([
-    toolButton('ui/pencil', t('plugin.mail.toolbar.newMessage', null, 'New message'), () => openCompose()),
-  ], { label: t('plugin.mail.actions.label', null, 'Mail actions') }));
 
   void refreshStatus().finally(() => pollChanges());
   startChangesPolling();

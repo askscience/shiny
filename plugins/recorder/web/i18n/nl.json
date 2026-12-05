@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} opname",
   "plugin.recorder.count.other": "{count} opnamen",
   "plugin.recorder.recorder": "Recorder",
-  "plugin.recorder.actions": "Recorderacties",
   "plugin.recorder.recordingActions": "Opnameacties",
   "plugin.recorder.search": "Zoeken in opnamen en transcripties",
   "plugin.recorder.searchClear": "Zoekopdracht wissen",

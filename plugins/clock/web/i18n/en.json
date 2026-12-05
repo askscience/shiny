@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Clock: alarms, timers, stopwatch and world clock",
   "plugin.clock.meta.category": "System",
   "plugin.clock.app": "Clock",
-  "plugin.clock.actions": "Clock actions",
   "plugin.clock.view.label": "Clock views",
   "plugin.clock.view.alarms": "Alarms",
   "plugin.clock.view.timers": "Timers",

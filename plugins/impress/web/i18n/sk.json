@@ -156,6 +156,5 @@
   "plugin.impress.color.dark": "Tmavá",
   "plugin.impress.color.none": "Žiadna",
   "plugin.impress.toolbar.inspector": "Nastavenia snímky",
-  "plugin.impress.inspector.title": "Snímka",
-  "plugin.impress.actions": "Akcie prezentácie"
+  "plugin.impress.inspector.title": "Snímka"
 }

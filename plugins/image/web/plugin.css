@@ -60,7 +60,7 @@
 .image-tile .image-size-pct .image-size-input { width: 68px; }
 .image-tile .image-size-unit { color: var(--muted); }
 
-/* Phone: the tool panel floats above the action bar, over the canvas. */
+/* Phone: the tool panel sits at the bottom of the window, under the canvas. */
 .image-tile > .image-toolpanel {
   flex: none;
   max-height: 45%;

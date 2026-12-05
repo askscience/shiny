@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Posnetek zaslona: zajemite in označite zaslon",
   "plugin.screenshot.meta.summary": "Posnetek zaslona: zajemite in označite zaslon",
   "plugin.screenshot.meta.category": "Sistem",
-  "plugin.screenshot.capture.label": "Zajemi",
   "plugin.screenshot.capture.full": "Zajemi cel zaslon",
   "plugin.screenshot.capture.region": "Zajemi območje",
   "plugin.screenshot.capture.window": "Zajemi okno",

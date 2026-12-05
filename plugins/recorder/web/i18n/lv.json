@@ -7,7 +7,6 @@
   "plugin.recorder.count.other": "{count} ieraksti",
   "plugin.recorder.count.zero": "{count} ierakstu",
   "plugin.recorder.recorder": "Diktofons",
-  "plugin.recorder.actions": "Diktofona darbības",
   "plugin.recorder.recordingActions": "Ieraksta darbības",
   "plugin.recorder.search": "Meklēt ierakstos un atšifrējumos",
   "plugin.recorder.searchClear": "Notīrīt meklēšanu",

@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Ura: budilke, časovniki, štoparica in svetovna ura",
   "plugin.clock.meta.category": "Sistem",
   "plugin.clock.app": "Ura",
-  "plugin.clock.actions": "Dejanja ure",
   "plugin.clock.view.label": "Pogledi ure",
   "plugin.clock.view.alarms": "Budilke",
   "plugin.clock.view.timers": "Časovniki",

@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Screenshot: cattura e annota lo schermo",
   "plugin.screenshot.meta.summary": "Screenshot: cattura e annota lo schermo",
   "plugin.screenshot.meta.category": "Sistema",
-  "plugin.screenshot.capture.label": "Cattura",
   "plugin.screenshot.capture.full": "Cattura tutto lo schermo",
   "plugin.screenshot.capture.region": "Cattura un'area",
   "plugin.screenshot.capture.window": "Cattura una finestra",

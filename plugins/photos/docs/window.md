@@ -5,7 +5,7 @@ pure helpers in `web/model.js`) is the Photos window. Its default export is
 the usual surface (`name: 'photos'`, `mount`, `unmount`, `getElement`,
 `wireEvents`, `contextMenu`). Controls come from `web/ui` (`searchBar`,
 `toolButton`, `controlButton`, `hairlineList`, `keyValue`, `toggleRow`,
-`emptyState`, `actionBar`, `modal`, `confirmDialog`, `promptDialog`,
+`emptyState`, `modal`, `confirmDialog`, `promptDialog`,
 `pushBack`, `spinner`, `toast`); icons from the catalogue. Every string is in
 `web/i18n` (26 languages).
 
@@ -80,4 +80,5 @@ applied on mount.
 Grid first, then the viewer: the rail is a strip of icon buttons, the head
 and selection bar keep icon-only buttons, cells are edge to edge, the
 viewer has no side arrows (swipe instead) and its info panel is a bottom
-sheet.
+sheet. There is no bottom action bar: search, select, look for new photos
+and settings stay in the window bar, slideshow in the head.

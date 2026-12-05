@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Завършени",
   "plugin.tasks.view.inbox": "Входящи",
   "plugin.tasks.rail.lists": "Списъци",
-  "plugin.tasks.action.actions": "Действия със задачи",
   "plugin.tasks.action.addSubtask": "Добави стъпка",
   "plugin.tasks.action.close": "Затвори",
   "plugin.tasks.action.complete": "Отбележи като готова",

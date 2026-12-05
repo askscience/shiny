@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, segmented, emptyState, toast, confirmDialog,
-  promptDialog, largeTitle, paneStack, actionBar, toolbar, menuSurface, placePopover, icon,
+  promptDialog, largeTitle, paneStack, toolbar, menuSurface, placePopover, icon,
   pullRefresh, selectControl, toggleRow, pushBack, spinner,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -65,7 +65,6 @@ const COLOR_HEX = { yellow: '#f5c518', green: '#4cc38a', blue: '#4f8ff7', pink: 
 let tileEl = null;
 let bodyEl = null;
 let nav = null;
-let actions = null;
 let discover = null;
 let releasePull = null;
 
@@ -1819,7 +1818,6 @@ export function mountReaderTile() {
       hero?.sync();
       // The window bar holds library actions: hidden while a book is open.
       if (tileEl) tileEl.dataset.pane = id;
-      if (actions) actions.hidden = id !== 'library';
       if (id === 'library' || id === 'discover') {
         readAloud?.stop();
         hidePopup();
@@ -1834,13 +1832,6 @@ export function mountReaderTile() {
       }
     },
   });
-
-  actions = actionBar([
-    toolButton('ui/upload', importLabel, () => void importBooks()),
-    toolButton('ui/network', discoverLabel, () => showDiscover()),
-    toolButton('ui/refresh', t('plugin.reader.action.rescan', null, 'Look for new books'), () => void loadLibrary({ rescan: true })),
-  ], { label: t('plugin.reader.actions', null, 'Library actions') });
-  tileEl.appendChild(actions);
 
   document.addEventListener('keydown', onKeydown);
   void loadSettings().then(() => {
@@ -1879,7 +1870,7 @@ export function unmountReaderTile() {
   hero = null;
   tileEl?.remove();
   tileEl = null;
-  bodyEl = libPane = libScroll = gridEl = filterSwitch = sortSelect = actions = null;
+  bodyEl = libPane = libScroll = gridEl = filterSwitch = sortSelect = null;
   readPane = barTitle = bookmarkBtn = stageEl = viewportEl = pageEl = cssHolder = null;
   footChapter = footPage = footPercent = trackEl = trackFill = loadingEl = null;
   panelEl = panelTabs = panelBody = null;

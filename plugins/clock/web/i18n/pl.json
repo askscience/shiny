@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Zegar: alarmy, minutniki, stoper i zegar światowy",
   "plugin.clock.meta.category": "System",
   "plugin.clock.app": "Zegar",
-  "plugin.clock.actions": "Działania zegara",
   "plugin.clock.view.label": "Widoki zegara",
   "plugin.clock.view.alarms": "Alarmy",
   "plugin.clock.view.timers": "Minutniki",

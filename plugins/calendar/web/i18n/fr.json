@@ -192,7 +192,6 @@
   "plugin.calendar.repeat.times.one": "{count} fois",
   "plugin.calendar.repeat.times.many": "{count} fois",
   "plugin.calendar.repeat.times.other": "{count} fois",
-  "plugin.calendar.actions": "Actions du calendrier",
   "plugin.calendar.task.due": "Échéance",
   "plugin.calendar.task.markDone": "Marquer comme terminée",
   "plugin.calendar.task.markOpen": "Marquer comme non terminée",

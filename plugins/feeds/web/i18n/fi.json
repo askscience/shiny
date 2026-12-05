@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Poista Seuraavaksi-jonosta",
   "plugin.feeds.action.unstar": "Poista tähti",
   "plugin.feeds.action.unsubscribe": "Lopeta tilaus",
-  "plugin.feeds.actions": "Syötteen toiminnot",
   "plugin.feeds.add.address": "Osoite",
   "plugin.feeds.add.choose": "Tällä sivustolla on useita syötteitä:",
   "plugin.feeds.add.placeholder": "Sivuston tai syötteen osoite",

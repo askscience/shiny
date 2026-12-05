@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Klocka: alarm, timer, stoppur och världsklocka",
   "plugin.clock.meta.category": "System",
   "plugin.clock.app": "Klocka",
-  "plugin.clock.actions": "Klockåtgärder",
   "plugin.clock.view.label": "Klockvyer",
   "plugin.clock.view.alarms": "Alarm",
   "plugin.clock.view.timers": "Timer",

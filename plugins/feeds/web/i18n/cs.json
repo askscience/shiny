@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Odebrat z fronty",
   "plugin.feeds.action.unstar": "Odebrat hvězdičku",
   "plugin.feeds.action.unsubscribe": "Přestat odebírat",
-  "plugin.feeds.actions": "Akce kanálů",
   "plugin.feeds.add.address": "Adresa",
   "plugin.feeds.add.choose": "Tento web nabízí několik kanálů:",
   "plugin.feeds.add.placeholder": "Adresa webu nebo kanálu",

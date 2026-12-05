@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Remove from Up next",
   "plugin.feeds.action.unstar": "Remove star",
   "plugin.feeds.action.unsubscribe": "Unsubscribe",
-  "plugin.feeds.actions": "Feeds actions",
   "plugin.feeds.add.address": "Address",
   "plugin.feeds.add.choose": "This site offers several feeds:",
   "plugin.feeds.add.placeholder": "Site or feed address",

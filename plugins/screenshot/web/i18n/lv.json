@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Ekrānuzņēmums: uzņem un anotē ekrānu",
   "plugin.screenshot.meta.summary": "Ekrānuzņēmums: uzņem un anotē ekrānu",
   "plugin.screenshot.meta.category": "Sistēma",
-  "plugin.screenshot.capture.label": "Uzņemt",
   "plugin.screenshot.capture.full": "Uzņemt visu ekrānu",
   "plugin.screenshot.capture.region": "Uzņemt apgabalu",
   "plugin.screenshot.capture.window": "Uzņemt logu",

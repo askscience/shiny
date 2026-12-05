@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "jaar",
   "plugin.calendar.repeat.times.one": "{count} keer",
   "plugin.calendar.repeat.times.other": "{count} keer",
-  "plugin.calendar.actions": "Agenda-acties",
   "plugin.calendar.task.due": "Vervalt",
   "plugin.calendar.task.markDone": "Markeren als gedaan",
   "plugin.calendar.task.markOpen": "Markeren als niet gedaan",

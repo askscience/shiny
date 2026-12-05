@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Mörk",
   "plugin.impress.color.none": "Ingen",
   "plugin.impress.toolbar.inspector": "Bildinställningar",
-  "plugin.impress.inspector.title": "Bild",
-  "plugin.impress.actions": "Presentationsåtgärder"
+  "plugin.impress.inspector.title": "Bild"
 }

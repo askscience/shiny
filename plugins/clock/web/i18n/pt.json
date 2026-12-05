@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Relógio: alarmes, temporizadores, cronómetro e relógio mundial",
   "plugin.clock.meta.category": "Sistema",
   "plugin.clock.app": "Relógio",
-  "plugin.clock.actions": "Ações do relógio",
   "plugin.clock.view.label": "Vistas do relógio",
   "plugin.clock.view.alarms": "Alarmes",
   "plugin.clock.view.timers": "Temporizadores",

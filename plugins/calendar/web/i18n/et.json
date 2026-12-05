@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "aastat",
   "plugin.calendar.repeat.times.one": "{count} kord",
   "plugin.calendar.repeat.times.other": "{count} korda",
-  "plugin.calendar.actions": "Kalendri toimingud",
   "plugin.calendar.task.due": "Tähtaeg",
   "plugin.calendar.task.markDone": "Märgi tehtuks",
   "plugin.calendar.task.markOpen": "Märgi tegemata",

@@ -19,7 +19,6 @@
   "plugin.files.toolbar.pathActions": "Azioni sul percorso",
   "plugin.files.toolbar.label": "Barra di File",
   "plugin.files.toolbar.done": "Fatto",
-  "plugin.files.toolbar.actions": "Azioni sulla cartella",
   "plugin.files.search.placeholder": "Cerca…",
   "plugin.files.search.clear": "Cancella",
   "plugin.files.empty.noResults": "Nessun risultato",

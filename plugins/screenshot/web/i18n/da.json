@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Skærmbillede: tag og kommentér billeder af skærmen",
   "plugin.screenshot.meta.summary": "Skærmbillede: tag og kommentér billeder af skærmen",
   "plugin.screenshot.meta.category": "System",
-  "plugin.screenshot.capture.label": "Tag billede",
   "plugin.screenshot.capture.full": "Tag billede af hele skærmen",
   "plugin.screenshot.capture.region": "Tag billede af et område",
   "plugin.screenshot.capture.window": "Tag billede af et vindue",

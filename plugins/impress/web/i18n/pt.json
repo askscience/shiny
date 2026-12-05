@@ -154,6 +154,5 @@
   "plugin.impress.color.dark": "Escuro",
   "plugin.impress.color.none": "Nenhuma",
   "plugin.impress.toolbar.inspector": "Definições do diapositivo",
-  "plugin.impress.inspector.title": "Diapositivo",
-  "plugin.impress.actions": "Ações da apresentação"
+  "plugin.impress.inspector.title": "Diapositivo"
 }

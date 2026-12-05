@@ -185,8 +185,6 @@
   .clock-timer-remaining { font-size: 34px; }
 }
 
-/* Phone: the bottom action bar carries the main action. */
-html[data-phone] .clock-add { display: none; }
 .clock-add[hidden],
 .clock-delete[hidden] { display: none; }
 

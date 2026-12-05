@@ -1,6 +1,6 @@
 import {
   button, checkbox, confirmDialog, controlButton, emptyState, field, icon, input, largeTitle,
-  modal, paneStack, actionBar, toolButton, searchBar, segmented, selectControl, swatches, textarea, toast,
+  modal, paneStack, toolButton, searchBar, segmented, selectControl, swatches, textarea, toast,
   toggleRow, eyebrow, listReveal,
 } from '../../ui/index.js';
 /**
@@ -1019,11 +1019,6 @@ export function mountTasksTile() {
   undoEl.setAttribute('role', 'status');
   undoEl.hidden = true;
   tileEl.appendChild(undoEl);
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', newTaskLabel, focusQuickAdd),
-    toolButton('ui/folder-plus', newListLabel, () => openListDialog()),
-  ], { label: t('plugin.tasks.action.actions', null, 'Tasks actions') }));
 
   nav = paneStack(shellEl, {
     panes: [

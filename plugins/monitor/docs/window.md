@@ -52,9 +52,9 @@ in with a Back button).
 
 ## Phone
 
-The window bar keeps the switch and Pause as icons; a bottom action bar
-carries Refresh and Pause; the processes list and its detail are one pane
-at a time.
+The window bar keeps the switch, Refresh (phone only, `.monitor-phone-only`)
+and Pause as icons; there is no bottom action bar. The processes list and
+its detail are one pane at a time.
 
 ## Polling
 

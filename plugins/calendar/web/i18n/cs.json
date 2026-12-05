@@ -206,7 +206,6 @@
   "plugin.calendar.repeat.times.few": "{count}krát",
   "plugin.calendar.repeat.times.many": "{count}krát",
   "plugin.calendar.repeat.times.other": "{count}krát",
-  "plugin.calendar.actions": "Akce kalendáře",
   "plugin.calendar.task.due": "Termín",
   "plugin.calendar.task.markDone": "Označit jako hotové",
   "plugin.calendar.task.markOpen": "Označit jako nehotové",

@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Tumma",
   "plugin.impress.color.none": "Ei mitään",
   "plugin.impress.toolbar.inspector": "Dian asetukset",
-  "plugin.impress.inspector.title": "Dia",
-  "plugin.impress.actions": "Esityksen toiminnot"
+  "plugin.impress.inspector.title": "Dia"
 }

@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, chip, emptyState, toast, confirmDialog, promptDialog,
-  largeTitle, metaLine, paneStack, actionBar, toolbar, selectControl, waveform, levelMeter, spinner,
+  largeTitle, metaLine, paneStack, toolbar, selectControl, waveform, levelMeter, spinner,
   progress, modal, field, input, toggleRow, eyebrow, icon, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch, apiRequest, getVoiceLang } from '../../js/api.js';
@@ -1381,12 +1381,6 @@ export function mountRecorderTile() {
       if (stacked && id === 'list' && audioEl && !audioEl.paused) audioEl.pause();
     },
   });
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/mic', newLabel, () => openCapture()),
-    toolButton('ui/upload', importLabel, () => void importFiles()),
-    toolButton('ui/settings', settingsLabel, () => openSettings()),
-  ], { label: t('plugin.recorder.actions', null, 'Recorder actions') }));
 
   showView('capture');
   renderCapture();

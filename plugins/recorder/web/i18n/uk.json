@@ -8,7 +8,6 @@
   "plugin.recorder.count.few": "{count} записи",
   "plugin.recorder.count.many": "{count} записів",
   "plugin.recorder.recorder": "Диктофон",
-  "plugin.recorder.actions": "Дії диктофона",
   "plugin.recorder.recordingActions": "Дії із записом",
   "plugin.recorder.search": "Пошук у записах і розшифровках",
   "plugin.recorder.searchClear": "Очистити пошук",

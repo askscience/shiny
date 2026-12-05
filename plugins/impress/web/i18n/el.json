@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Σκούρο",
   "plugin.impress.color.none": "Κανένα",
   "plugin.impress.toolbar.inspector": "Ρυθμίσεις διαφάνειας",
-  "plugin.impress.inspector.title": "Διαφάνεια",
-  "plugin.impress.actions": "Ενέργειες παρουσίασης"
+  "plugin.impress.inspector.title": "Διαφάνεια"
 }

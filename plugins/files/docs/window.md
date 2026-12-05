@@ -48,8 +48,8 @@ export default {
   quick look (Space) on an archive lists its contents read-only: folders
   open in place, Up goes back, a summary shows the item count and unpacked
   size, and an Extract button sits in its bar (`web/plugin.css`).
-- On a phone a thumb row along the bottom (`actionBar`) carries New folder
-  and Upload.
+- On a phone there is no bottom action bar: New folder and Upload are in
+  the bar's menu (the round More button), as on the desktop.
 - **Touch:** on a coarse pointer one tap opens an entry (a mouse keeps the
   double-click), a long press opens the item menu (core `contextMenu.js`),
   and **Select** — in the app menu and the item menu — enters a selection

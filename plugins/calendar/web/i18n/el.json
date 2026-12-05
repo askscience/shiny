@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "χρόνια",
   "plugin.calendar.repeat.times.one": "{count} φορά",
   "plugin.calendar.repeat.times.other": "{count} φορές",
-  "plugin.calendar.actions": "Ενέργειες ημερολογίου",
   "plugin.calendar.task.due": "Προθεσμία",
   "plugin.calendar.task.markDone": "Σήμανση ως ολοκληρωμένη",
   "plugin.calendar.task.markOpen": "Σήμανση ως μη ολοκληρωμένη",

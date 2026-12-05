@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Képernyőkép: a képernyő rögzítése és jegyzetelése",
   "plugin.screenshot.meta.summary": "Képernyőkép: a képernyő rögzítése és jegyzetelése",
   "plugin.screenshot.meta.category": "Rendszer",
-  "plugin.screenshot.capture.label": "Rögzítés",
   "plugin.screenshot.capture.full": "Teljes képernyő rögzítése",
   "plugin.screenshot.capture.region": "Terület rögzítése",
   "plugin.screenshot.capture.window": "Ablak rögzítése",

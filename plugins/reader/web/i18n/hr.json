@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} od {pages}",
   "plugin.reader.progress": "Napredak u knjizi",
   "plugin.reader.panel": "Ploča knjige",
-  "plugin.reader.actions": "Radnje knjižnice",
   "plugin.reader.bookActions": "Radnje knjige",
   "plugin.reader.search": "Traži knjige",
   "plugin.reader.searchBook": "Traži u knjizi",

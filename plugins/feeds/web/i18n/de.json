@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Aus „Als Nächstes“ entfernen",
   "plugin.feeds.action.unstar": "Stern entfernen",
   "plugin.feeds.action.unsubscribe": "Abbestellen",
-  "plugin.feeds.actions": "Feed-Aktionen",
   "plugin.feeds.add.address": "Adresse",
   "plugin.feeds.add.choose": "Diese Website bietet mehrere Feeds:",
   "plugin.feeds.add.placeholder": "Adresse der Website oder des Feeds",

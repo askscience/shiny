@@ -500,7 +500,6 @@
 
 html[data-phone='1'] .photos-viewer-nav { display: none; }
 html[data-phone='1'] .photos-cell { border-radius: 0; }
-html[data-phone='1'] .photos-bar .photos-bar-thumb { display: none; }
 html[data-phone='1'] .photos-bar .photos-search { flex-basis: 120px; }
 html[data-phone='1'] .photos-viewer-titles { display: none; }
 html[data-phone='1'] .photos-viewer-actions { max-width: none; flex: 1 1 auto; justify-content: flex-end; }

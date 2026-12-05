@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Убрать из очереди",
   "plugin.feeds.action.unstar": "Убрать из избранного",
   "plugin.feeds.action.unsubscribe": "Отписаться",
-  "plugin.feeds.actions": "Действия с лентами",
   "plugin.feeds.add.address": "Адрес",
   "plugin.feeds.add.choose": "На этом сайте несколько лент:",
   "plugin.feeds.add.placeholder": "Адрес сайта или ленты",

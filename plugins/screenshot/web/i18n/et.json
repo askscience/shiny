@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Ekraanipilt: jäädvusta ja märgista ekraani",
   "plugin.screenshot.meta.summary": "Ekraanipilt: jäädvusta ja märgista ekraani",
   "plugin.screenshot.meta.category": "Süsteem",
-  "plugin.screenshot.capture.label": "Jäädvusta",
   "plugin.screenshot.capture.full": "Jäädvusta kogu ekraan",
   "plugin.screenshot.capture.region": "Jäädvusta ala",
   "plugin.screenshot.capture.window": "Jäädvusta aken",

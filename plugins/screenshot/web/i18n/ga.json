@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Gabháil scáileáin: gabh an scáileán agus cuir nótaí air",
   "plugin.screenshot.meta.summary": "Gabháil scáileáin: gabh an scáileán agus cuir nótaí air",
   "plugin.screenshot.meta.category": "Córas",
-  "plugin.screenshot.capture.label": "Gabh",
   "plugin.screenshot.capture.full": "Gabh an scáileán ar fad",
   "plugin.screenshot.capture.region": "Gabh limistéar",
   "plugin.screenshot.capture.window": "Gabh fuinneog",

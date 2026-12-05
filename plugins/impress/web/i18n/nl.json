@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Donker",
   "plugin.impress.color.none": "Geen",
   "plugin.impress.toolbar.inspector": "Dia-instellingen",
-  "plugin.impress.inspector.title": "Dia",
-  "plugin.impress.actions": "Presentatieacties"
+  "plugin.impress.inspector.title": "Dia"
 }

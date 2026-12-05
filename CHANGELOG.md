@@ -290,6 +290,18 @@
   and a size for the bottom dock of its own, next to the top dock's. A profile
   from before keeps the same values for both halves.
 
+### Changed
+
+- **No bottom action bar on phones.** Windows no longer repeat their actions
+  in a row of icons along the bottom of a phone screen: the actions live in
+  the window's top toolbar, the rest in its More menu, and the content reaches
+  the bottom edge. Actions that were only at the bottom moved up: Image's
+  Crop, Text and Draw, Impress's Add slide, Monitor's Refresh, Clock's add
+  button and Editor's menu. Players (Music, Feeds podcasts, Reader's read
+  aloud) stay at the bottom. The shared `actionBar` component is gone, and
+  the responsive harness fails a window that shows a bottom action bar on a
+  phone.
+
 ### Fixed
 
 - **Recent files in the launcher open in Files** when the app for their type

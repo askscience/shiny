@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Dovršeno",
   "plugin.tasks.view.inbox": "Ulazno",
   "plugin.tasks.rail.lists": "Popisi",
-  "plugin.tasks.action.actions": "Radnje zadataka",
   "plugin.tasks.action.addSubtask": "Dodaj korak",
   "plugin.tasks.action.close": "Zatvori",
   "plugin.tasks.action.complete": "Označi kao gotovo",

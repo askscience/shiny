@@ -479,6 +479,8 @@
 }
 
 html[data-phone='1'] .monitor-count { display: none; }
+/* Unscoped, so the button follows the rule inside the bar's More menu too. */
+html:not([data-phone='1']) .monitor-phone-only { display: none !important; }
 
 @media (pointer: coarse) {
   .monitor-proc-line { min-height: 44px; }

@@ -1,7 +1,7 @@
 import {
   menuSurface, menuItem, confirmDialog, menuButton, toolbar, field as uiField,
   textarea as uiTextarea, element as h, input as uiInput, selectControl,
-  button, iconButton, toolButton, actionBar, paneStack,
+  button, iconButton, toolButton, paneStack,
   emptyState, toast, setTileGlow, glowGradient,
   setIcon, listReveal, cardEnter, metaLine, segmented, swatches, floating, controlButton,
 } from '../../ui/index.js';
@@ -2069,7 +2069,12 @@ export function mountImpressTile() {
   redoBtn.disabled = true;
   insertBtn = menuButton({ icon: 'ui/shape', label: t('plugin.impress.toolbar.insert', null, 'Insert'), onClick: toggleInsertMenu, className: 'impress-insert-btn' });
 
-  bar.append(deckMenuBtn, titleInput, metaEl, spacer, undoBtn, redoBtn, insertBtn, themeSelect, newBtn, presentBtn, inspectorBtn);
+  // Phone: Add slide sits in the bar (the inspector, which holds it on a
+  // wide window, is a pane there). Early in the bar so it is the last to fold.
+  const addSlideBtn = iconButton({ icon: 'ui/plus', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.ops.addSlide', null, 'Add slide'), className: 'impress-add-slide', onClick: addSlide });
+  addSlideBtn.hidden = document.documentElement.dataset.phone !== '1';
+
+  bar.append(deckMenuBtn, titleInput, metaEl, spacer, addSlideBtn, undoBtn, redoBtn, insertBtn, themeSelect, newBtn, presentBtn, inspectorBtn);
   tileEl.appendChild(bar);
 
   /* Body: strip + stage + inspector (a grid while wide, a stack while narrow) */
@@ -2100,11 +2105,6 @@ export function mountImpressTile() {
     ],
     onChange: ({ stacked }) => { if (inspectorBtn) inspectorBtn.hidden = !stacked; },
   });
-
-  /* Phone: the slide action at the thumb. */
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', t('plugin.impress.ops.addSlide', null, 'Add slide'), addSlide),
-  ], { label: t('plugin.impress.actions', null, 'Presentation actions') }));
 
   // Keyboard: left/right move slides (ignore when typing in a field). While
   // presenting, the overlay owns the keyboard (it lives on <body>).

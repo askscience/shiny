@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Verwijderen uit Volgende",
   "plugin.feeds.action.unstar": "Ster verwijderen",
   "plugin.feeds.action.unsubscribe": "Abonnement opzeggen",
-  "plugin.feeds.actions": "Feed-acties",
   "plugin.feeds.add.address": "Adres",
   "plugin.feeds.add.choose": "Deze site biedt meerdere feeds:",
   "plugin.feeds.add.placeholder": "Site- of feedadres",

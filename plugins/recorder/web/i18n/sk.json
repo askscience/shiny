@@ -8,7 +8,6 @@
   "plugin.recorder.count.few": "{count} nahrávky",
   "plugin.recorder.count.many": "{count} nahrávky",
   "plugin.recorder.recorder": "Diktafón",
-  "plugin.recorder.actions": "Akcie diktafónu",
   "plugin.recorder.recordingActions": "Akcie nahrávky",
   "plugin.recorder.search": "Hľadať v nahrávkach a prepisoch",
   "plugin.recorder.searchClear": "Vymazať hľadanie",

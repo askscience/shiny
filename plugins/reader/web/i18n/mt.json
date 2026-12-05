@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} minn {pages}",
   "plugin.reader.progress": "Progress fil-ktieb",
   "plugin.reader.panel": "Pannell tal-ktieb",
-  "plugin.reader.actions": "Azzjonijiet tal-librerija",
   "plugin.reader.bookActions": "Azzjonijiet tal-ktieb",
   "plugin.reader.search": "Fittex kotba",
   "plugin.reader.searchBook": "Fittex fil-ktieb",

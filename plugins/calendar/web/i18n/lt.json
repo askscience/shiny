@@ -206,7 +206,6 @@
   "plugin.calendar.repeat.times.few": "{count} kartus",
   "plugin.calendar.repeat.times.many": "{count} kartų",
   "plugin.calendar.repeat.times.other": "{count} kartų",
-  "plugin.calendar.actions": "Kalendoriaus veiksmai",
   "plugin.calendar.task.due": "Terminas",
   "plugin.calendar.task.markDone": "Pažymėti kaip atliktą",
   "plugin.calendar.task.markOpen": "Pažymėti kaip neatliktą",

@@ -1,7 +1,7 @@
 import {
   confirmDialog, dial, toolbar, element as el, toolButton, button, toast,
   emptyState, eyebrow, metaLine, listReveal, cardEnter, sheet, segmented,
-  swatches, select, input, textarea, modal, field, slider, actionBar, iconButton as uiIconButton,
+  swatches, select, input, textarea, modal, field, slider, iconButton as uiIconButton,
 } from '../../../ui/index.js';
 
 /**
@@ -159,6 +159,8 @@ export function buildWorkspace() {
   S.els.appMeta = appMeta;
   appHead.append(appTitle, appMeta);
   const appRight = el('div', 'image-appbar-right');
+  // Its buttons may fold into the bar's More menu (the zoom chip stays).
+  appRight.dataset.fold = '';
   const undoBtn = toolButton('ui/undo', t('plugin.image.toolbar.undo', null, 'Undo'), () => void historyStep('undo'), { className: 'image-undo' });
   const redoBtn = toolButton('ui/redo', t('plugin.image.toolbar.redo', null, 'Redo'), () => void historyStep('redo'), { className: 'image-redo' });
   S.els.historyButtons = [undoBtn, redoBtn];
@@ -173,8 +175,20 @@ export function buildWorkspace() {
   const adjustBtn = toolButton('ui/brightness', t('plugin.image.dock.adjust', null, 'Adjust'), () => openToolSheet('adjust'), { className: 'image-tools-btn image-tools-adjust' });
   looksBtn.hidden = true;
   adjustBtn.hidden = true;
-  S.els.toolButtons = [looksBtn, adjustBtn];
-  appRight.append(undoBtn, redoBtn, zoomChip, looksBtn, adjustBtn);
+  // Phone only too: the canvas tools (Crop, Text, Draw) as toggles in the
+  // window bar; the bar folds what does not fit into its More menu.
+  const modeButtons = MODES.slice(1).map(([value, icon, key, label]) => {
+    const b = toolButton(icon, t(key, null, label), () => setMode(S.mode === value ? 'adjust' : value), { className: `image-mode-btn image-mode-${value}` });
+    b.dataset.mode = value;
+    b.setAttribute('aria-pressed', 'false');
+    b.hidden = true;
+    return b;
+  });
+  S.els.modeButtons = modeButtons;
+  S.els.toolButtons = [looksBtn, adjustBtn, ...modeButtons];
+  // The phone icons lead, so the bar folds Undo / Redo (also in the main
+  // menu) before the tools; a desktop hides them and reads Undo, Redo, zoom.
+  appRight.append(looksBtn, adjustBtn, ...modeButtons, undoBtn, redoBtn, zoomChip);
   appbar.append(menuBtn, appHead, appRight);
   tile.appendChild(appbar);
 
@@ -239,18 +253,6 @@ export function buildWorkspace() {
   S.els.toolPanel = panel;
   dock.appendChild(panel);
   tile.appendChild(dock);
-
-  /* Phone: a bottom row of the canvas tools, for the thumb. */
-  const modeButtons = MODES.slice(1).map(([value, icon, key, label]) => {
-    const b = toolButton(icon, t(key, null, label), () => setMode(S.mode === value ? 'adjust' : value), { className: `image-mode-btn image-mode-${value}` });
-    b.dataset.mode = value;
-    b.setAttribute('aria-pressed', 'false');
-    return b;
-  });
-  S.els.modeButtons = modeButtons;
-  const bar = actionBar(modeButtons, { label: t('plugin.image.mode.label', null, 'Tools'), className: 'image-actionbar' });
-  S.els.actionBar = bar;
-  tile.appendChild(bar);
 
   buildToolSheet();
   syncPhoneLayout();
@@ -473,12 +475,11 @@ export function openToolSheet(tab = 'adjust') {
 
 /**
  * Move the dock body between the inline dock and the sheet, and the tool
- * panel between the dock and the bottom of the window (above the phone's
- * action bar).
+ * panel between the dock and the bottom of the window.
  */
 export function syncPhoneLayout() {
   const phone = isPhone();
-  const { dock, dockBody, sheetWrap, toolButtons, toolPanel, actionBar: bar } = S.els;
+  const { dock, dockBody, sheetWrap, toolButtons, toolPanel } = S.els;
   if (!dock || !dockBody) return;
   if (phone === S.phone && dockBody.parentElement === (phone ? sheetWrap : dock)) return;
   S.phone = phone;
@@ -488,10 +489,7 @@ export function syncPhoneLayout() {
     // in the page — and reachable — while it is not open.
     if (S.sheet?.el && !S.sheet.el.parentElement) document.body.appendChild(S.sheet.el);
     dock.hidden = true;
-    if (toolPanel && S.tile) {
-      if (bar && bar.parentElement === S.tile && S.tile.insertBefore) S.tile.insertBefore(toolPanel, bar);
-      else S.tile.appendChild(toolPanel);
-    }
+    if (toolPanel && S.tile) S.tile.appendChild(toolPanel);
   } else {
     S.sheet?.close();
     dock.appendChild(dockBody);
@@ -510,7 +508,7 @@ function syncModeUi() {
   const { dockBody, toolPanel, cropPanel, textPanel, drawPanel, modes, modeButtons } = S.els;
   const tool = S.mode !== 'adjust';
   // On a desktop the dock shows either its body or the tool panel; on a
-  // phone the body lives in the sheet and the panel above the action bar.
+  // phone the body lives in the sheet and the panel at the window's bottom.
   if (dockBody) dockBody.hidden = !S.phone && tool;
   if (toolPanel) toolPanel.hidden = !tool;
   if (cropPanel) cropPanel.hidden = S.mode !== 'crop';

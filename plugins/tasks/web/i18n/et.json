@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Tehtud",
   "plugin.tasks.view.inbox": "Postkast",
   "plugin.tasks.rail.lists": "Loendid",
-  "plugin.tasks.action.actions": "Ülesannete toimingud",
   "plugin.tasks.action.addSubtask": "Lisa samm",
   "plugin.tasks.action.close": "Sulge",
   "plugin.tasks.action.complete": "Märgi tehtuks",

@@ -220,7 +220,6 @@
   "plugin.calendar.repeat.times.few": "{count} darbiet",
   "plugin.calendar.repeat.times.many": "{count}-il darba",
   "plugin.calendar.repeat.times.other": "{count}-il darba",
-  "plugin.calendar.actions": "Azzjonijiet tal-kalendarju",
   "plugin.calendar.task.due": "Skadenza",
   "plugin.calendar.task.markDone": "Immarka bħala lesta",
   "plugin.calendar.task.markOpen": "Immarka bħala mhux lesta",

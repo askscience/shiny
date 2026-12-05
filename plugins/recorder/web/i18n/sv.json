@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} inspelning",
   "plugin.recorder.count.other": "{count} inspelningar",
   "plugin.recorder.recorder": "Inspelare",
-  "plugin.recorder.actions": "Inspelarens åtgärder",
   "plugin.recorder.recordingActions": "Inspelningens åtgärder",
   "plugin.recorder.search": "Sök i inspelningar och transkriptioner",
   "plugin.recorder.searchClear": "Rensa sökningen",

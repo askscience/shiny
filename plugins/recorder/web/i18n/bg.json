@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} запис",
   "plugin.recorder.count.other": "{count} записа",
   "plugin.recorder.recorder": "Диктофон",
-  "plugin.recorder.actions": "Действия на диктофона",
   "plugin.recorder.recordingActions": "Действия със записа",
   "plugin.recorder.search": "Търсене в записите и транскрипциите",
   "plugin.recorder.searchClear": "Изчистване на търсенето",

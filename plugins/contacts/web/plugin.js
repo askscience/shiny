@@ -1,6 +1,6 @@
 import {
   avatar, button, chip, confirmDialog, controlButton, emptyState, field, hairlineList, hairlineRow,
-  icon, input, metaLine, modal, paneStack, actionBar, promptDialog, pullRefresh, searchBar,
+  icon, input, metaLine, modal, paneStack, promptDialog, pullRefresh, searchBar,
   segmented, selectControl, slider, textarea, toast, toggleRow, toolButton, checkbox, spinner,
 } from '../../ui/index.js';
 /**
@@ -1234,11 +1234,6 @@ export function mountContactsTile() {
     },
   });
   releasePull = pullRefresh(scrollEl, () => reload());
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', newLabel, startNew),
-    toolButton('ui/search', t('plugin.contacts.search.label', null, 'Search contacts'), () => searchEl.input.focus()),
-  ], { label: t('plugin.contacts.actions', null, 'Contacts actions') }));
 
   renderFilters();
   renderList();

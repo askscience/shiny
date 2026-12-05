@@ -413,7 +413,11 @@
   .editor-tile .editor-find-count { min-width: 44px; }
 }
 
-html[data-phone='1'] .editor-tile .editor-toolbar { display: none; }
+/* Phone: the window bar stays (no bottom action bar); its rarer actions sit
+   behind the phone-only More button. Unscoped so a button folded into the
+   overflow menu follows the same rule. */
+html:not([data-phone='1']) .editor-phone-only,
+html[data-phone='1'] .editor-desktop-only { display: none !important; }
 html[data-phone='1'] .editor-tile .editor-status { padding-bottom: 6px; }
 html[data-phone='1'] .editor-tile .editor-view { --editor-pad: 8px; }
 html[data-phone='1'] .editor-tile .editor-gutter { width: calc(var(--editor-digits) * 1ch + 14px); }

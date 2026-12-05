@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} din {pages}",
   "plugin.reader.progress": "Progresul în carte",
   "plugin.reader.panel": "Panoul cărții",
-  "plugin.reader.actions": "Acțiunile bibliotecii",
   "plugin.reader.bookActions": "Acțiunile cărții",
   "plugin.reader.search": "Caută cărți",
   "plugin.reader.searchBook": "Caută în carte",

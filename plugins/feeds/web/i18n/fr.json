@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Retirer de À suivre",
   "plugin.feeds.action.unstar": "Retirer des favoris",
   "plugin.feeds.action.unsubscribe": "Se désabonner",
-  "plugin.feeds.actions": "Actions des flux",
   "plugin.feeds.add.address": "Adresse",
   "plugin.feeds.add.choose": "Ce site propose plusieurs flux :",
   "plugin.feeds.add.placeholder": "Adresse du site ou du flux",

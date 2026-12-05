@@ -85,7 +85,6 @@
   "plugin.impress.meta.category": "Ufficio",
   "plugin.impress.toolbar.inspector": "Impostazioni diapositiva",
   "plugin.impress.inspector.title": "Diapositiva",
-  "plugin.impress.actions": "Azioni presentazione",
   "plugin.impress.toast.tooManyObjects": "Questa diapositiva ha troppi oggetti",
   "plugin.impress.toast.pictureFailed": "Impossibile aggiungere l'immagine",
   "plugin.impress.insert.generated": "Immagini IA",

@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Eemalda Järgmiste hulgast",
   "plugin.feeds.action.unstar": "Eemalda täht",
   "plugin.feeds.action.unsubscribe": "Loobu tellimusest",
-  "plugin.feeds.actions": "Voo toimingud",
   "plugin.feeds.add.address": "Aadress",
   "plugin.feeds.add.choose": "See sait pakub mitut voogu:",
   "plugin.feeds.add.placeholder": "Saidi või voo aadress",

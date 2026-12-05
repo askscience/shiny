@@ -206,7 +206,6 @@
   "plugin.calendar.repeat.times.few": "{count} razy",
   "plugin.calendar.repeat.times.many": "{count} razy",
   "plugin.calendar.repeat.times.other": "{count} razy",
-  "plugin.calendar.actions": "Działania kalendarza",
   "plugin.calendar.task.due": "Termin",
   "plugin.calendar.task.markDone": "Oznacz jako wykonane",
   "plugin.calendar.task.markOpen": "Oznacz jako niewykonane",

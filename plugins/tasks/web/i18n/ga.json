@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Críochnaithe",
   "plugin.tasks.view.inbox": "Bosca isteach",
   "plugin.tasks.rail.lists": "Liostaí",
-  "plugin.tasks.action.actions": "Gníomhartha tascanna",
   "plugin.tasks.action.addSubtask": "Cuir céim leis",
   "plugin.tasks.action.close": "Dún",
   "plugin.tasks.action.complete": "Marcáil mar déanta",

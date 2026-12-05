@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Fjern fra Næste",
   "plugin.feeds.action.unstar": "Fjern stjerne",
   "plugin.feeds.action.unsubscribe": "Opsig abonnement",
-  "plugin.feeds.actions": "Feedhandlinger",
   "plugin.feeds.add.address": "Adresse",
   "plugin.feeds.add.choose": "Dette websted tilbyder flere feeds:",
   "plugin.feeds.add.placeholder": "Websted eller feedadresse",

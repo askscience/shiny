@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Kuvakaappaus: kaappaa ja merkitse näyttö",
   "plugin.screenshot.meta.summary": "Kuvakaappaus: kaappaa ja merkitse näyttö",
   "plugin.screenshot.meta.category": "Järjestelmä",
-  "plugin.screenshot.capture.label": "Kaappaa",
   "plugin.screenshot.capture.full": "Kaappaa koko näyttö",
   "plugin.screenshot.capture.region": "Kaappaa alue",
   "plugin.screenshot.capture.window": "Kaappaa ikkuna",

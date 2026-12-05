@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Тъмно",
   "plugin.impress.color.none": "Без",
   "plugin.impress.toolbar.inspector": "Настройки на слайда",
-  "plugin.impress.inspector.title": "Слайд",
-  "plugin.impress.actions": "Действия с презентацията"
+  "plugin.impress.inspector.title": "Слайд"
 }

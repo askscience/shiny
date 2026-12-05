@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} no {pages}",
   "plugin.reader.progress": "Progress grāmatā",
   "plugin.reader.panel": "Grāmatas panelis",
-  "plugin.reader.actions": "Bibliotēkas darbības",
   "plugin.reader.bookActions": "Grāmatas darbības",
   "plugin.reader.search": "Meklēt grāmatas",
   "plugin.reader.searchBook": "Meklēt grāmatā",

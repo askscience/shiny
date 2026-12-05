@@ -134,7 +134,6 @@
   "plugin.contacts.action.exportAll": "Експортирай всички",
   "plugin.contacts.filter.label": "Филтриране на контактите",
   "plugin.contacts.index": "Азбучен указател",
-  "plugin.contacts.actions": "Действия с контактите",
   "plugin.contacts.refresh": "Обнови",
   "plugin.contacts.appName": "Контакти",
   "plugin.contacts.notify.birthdayTitle": "Рожден ден днес",

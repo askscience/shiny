@@ -144,7 +144,6 @@
   "plugin.contacts.action.exportAll": "Eksportuoti visus",
   "plugin.contacts.filter.label": "Filtruoti kontaktus",
   "plugin.contacts.index": "Abėcėlinė rodyklė",
-  "plugin.contacts.actions": "Kontaktų veiksmai",
   "plugin.contacts.refresh": "Atnaujinti",
   "plugin.contacts.appName": "Kontaktai",
   "plugin.contacts.notify.birthdayTitle": "Šiandien gimtadienis",

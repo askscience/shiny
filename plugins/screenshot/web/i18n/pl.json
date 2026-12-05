@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Zrzut ekranu: przechwytuj i opisuj ekran",
   "plugin.screenshot.meta.summary": "Zrzut ekranu: przechwytuj i opisuj ekran",
   "plugin.screenshot.meta.category": "System",
-  "plugin.screenshot.capture.label": "Przechwyć",
   "plugin.screenshot.capture.full": "Przechwyć cały ekran",
   "plugin.screenshot.capture.region": "Przechwyć obszar",
   "plugin.screenshot.capture.window": "Przechwyć okno",

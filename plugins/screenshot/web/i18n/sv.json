@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Skärmbild: ta och kommentera bilder av skärmen",
   "plugin.screenshot.meta.summary": "Skärmbild: ta och kommentera bilder av skärmen",
   "plugin.screenshot.meta.category": "System",
-  "plugin.screenshot.capture.label": "Ta bild",
   "plugin.screenshot.capture.full": "Ta bild av hela skärmen",
   "plugin.screenshot.capture.region": "Ta bild av ett område",
   "plugin.screenshot.capture.window": "Ta bild av ett fönster",

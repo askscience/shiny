@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Remover de A seguir",
   "plugin.feeds.action.unstar": "Remover estrela",
   "plugin.feeds.action.unsubscribe": "Anular subscrição",
-  "plugin.feeds.actions": "Ações dos feeds",
   "plugin.feeds.add.address": "Endereço",
   "plugin.feeds.add.choose": "Este site oferece vários feeds:",
   "plugin.feeds.add.placeholder": "Endereço do site ou do feed",

@@ -1,7 +1,7 @@
 import {
   searchBar, confirmDialog, promptDialog, slider as uiSlider, toolbar, toolButton,
   controlButton, icon, setIcon, iconButton, button, emptyState, toast, notify, modal, setTileGlow,
-  setTileGlowFromUrl, glowGradient, listReveal, actionBar,
+  setTileGlowFromUrl, glowGradient, listReveal,
 } from '../../ui/index.js';
 
 /**
@@ -67,7 +67,6 @@ let navBack = null;
 let navFwd = null;
 let menuBtn = null;
 let doneBtn = null;
-let actionBarEl = null;
 /** Selection mode: taps toggle entries instead of opening them. */
 let selectMode = false;
 
@@ -970,14 +969,6 @@ function buildHeader() {
   menuBtn.setAttribute('aria-haspopup', 'menu');
 
   headerEl.append(navBack, navFwd, pathbarEl, searchWrap, actions, doneBtn, menuBtn);
-}
-
-/** The phone's thumb row: the two actions a folder is for. */
-function buildActionBar() {
-  actionBarEl = actionBar([
-    toolButton('ui/folder-plus', t('plugin.files.menu.newFolder', null, 'New folder'), () => void newFolder()),
-    toolButton('ui/upload', t('plugin.files.menu.uploadFiles', null, 'Upload files…'), pickUpload),
-  ], { label: t('plugin.files.toolbar.actions', null, 'Folder actions') });
 }
 
 /** A crumb: muted and clickable for an ancestor, plain text for the folder on screen. */
@@ -2180,7 +2171,6 @@ export function mountFilesTile() {
 
   buildHeader();
   buildSidebar();
-  buildActionBar();
 
   const main = document.createElement('div');
   main.className = 'files-main';
@@ -2199,7 +2189,7 @@ export function mountFilesTile() {
   shellEl.append(sidebarEl, main);
   // The bar first (the tile manager merges it with the title row), the thumb
   // row last (shown on a phone only).
-  tileEl.append(headerEl, shellEl, actionBarEl);
+  tileEl.append(headerEl, shellEl);
 
   contentEl.addEventListener('click', () => {
     selection.clear();
@@ -2252,7 +2242,7 @@ export function unmountFilesTile() {
   tileEl = null; shellEl = null; sidebarEl = null; placesEl = null;
   headerEl = null; pathbarEl = null; contentEl = null; statusEl = null;
   statusCountEl = null; statusSizeEl = null; searchWrap = null; searchInput = null;
-  viewBtn = null; navBack = null; navFwd = null; menuBtn = null; doneBtn = null; actionBarEl = null;
+  viewBtn = null; navBack = null; navFwd = null; menuBtn = null; doneBtn = null;
   selectMode = false; shownCount = 0; revealNext = false;
   allEntries = []; entries = []; selection.clear(); lastAnchor = null;
   history = []; forward = []; searchMode = false; query = '';

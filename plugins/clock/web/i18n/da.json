@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Ur: alarmer, timere, stopur og verdensur",
   "plugin.clock.meta.category": "System",
   "plugin.clock.app": "Ur",
-  "plugin.clock.actions": "Handlinger for ur",
   "plugin.clock.view.label": "Visninger i ur",
   "plugin.clock.view.alarms": "Alarmer",
   "plugin.clock.view.timers": "Timere",

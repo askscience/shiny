@@ -156,6 +156,5 @@
   "plugin.impress.color.dark": "Temna",
   "plugin.impress.color.none": "Brez",
   "plugin.impress.toolbar.inspector": "Nastavitve diapozitiva",
-  "plugin.impress.inspector.title": "Diapozitiv",
-  "plugin.impress.actions": "Dejanja predstavitve"
+  "plugin.impress.inspector.title": "Diapozitiv"
 }

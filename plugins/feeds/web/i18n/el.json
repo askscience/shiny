@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Αφαίρεση από το Επόμενα",
   "plugin.feeds.action.unstar": "Αφαίρεση αστεριού",
   "plugin.feeds.action.unsubscribe": "Διαγραφή εγγραφής",
-  "plugin.feeds.actions": "Ενέργειες ροών",
   "plugin.feeds.add.address": "Διεύθυνση",
   "plugin.feeds.add.choose": "Αυτός ο ιστότοπος προσφέρει πολλές ροές:",
   "plugin.feeds.add.placeholder": "Διεύθυνση ιστότοπου ή ροής",

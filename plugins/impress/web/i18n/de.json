@@ -152,6 +152,5 @@
   "plugin.impress.color.dark": "Dunkel",
   "plugin.impress.color.none": "Keine",
   "plugin.impress.toolbar.inspector": "Folieneinstellungen",
-  "plugin.impress.inspector.title": "Folie",
-  "plugin.impress.actions": "Präsentationsaktionen"
+  "plugin.impress.inspector.title": "Folie"
 }

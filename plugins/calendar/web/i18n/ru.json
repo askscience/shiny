@@ -206,7 +206,6 @@
   "plugin.calendar.repeat.times.few": "{count} раза",
   "plugin.calendar.repeat.times.many": "{count} раз",
   "plugin.calendar.repeat.times.other": "{count} раза",
-  "plugin.calendar.actions": "Действия календаря",
   "plugin.calendar.task.due": "Срок",
   "plugin.calendar.task.markDone": "Отметить как выполненную",
   "plugin.calendar.task.markOpen": "Отметить как невыполненную",

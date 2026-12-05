@@ -985,22 +985,6 @@ html[data-motion='depth'] .ui-panes.is-stacked .ui-pane:not(.is-floor) { transit
   .ui-panes.is-stacked .ui-pane:not(.is-floor) { transition: none !important; }
 }
 
-/* ── Action bar (components/actionbar.js) ──────────────────────
-   A window's bottom row of icon actions, for the thumb: only on a phone. */
-.ui-actionbar { display: none; }
-html[data-phone='1'] .ui-actionbar {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 4px;
-  min-height: 52px;
-  padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left));
-  border-top: 1px solid var(--glass-border);
-  background: var(--glass);
-}
-html[data-phone='1'] .ui-actionbar > .ui-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
-
 /* ── Pull to refresh (ui/pullRefresh.js) ───────────────────────
    A spinner tucked above a list's top edge that follows a downward pull on
    a touch screen and turns while the list reloads. */

@@ -27,7 +27,6 @@
   "plugin.calendar.event.allDay": "Tutto il giorno",
   "plugin.calendar.toolbar.today": "Oggi",
   "plugin.calendar.toolbar.newEvent": "Nuovo evento",
-  "plugin.calendar.actions": "Azioni del calendario",
   "plugin.calendar.ctx.refresh": "Aggiorna",
   "plugin.calendar.detail.edit": "Modifica",
   "plugin.calendar.detail.delete": "Elimina",

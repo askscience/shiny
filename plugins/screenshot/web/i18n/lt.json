@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Ekrano kopija: užfiksuokite ir pažymėkite ekraną",
   "plugin.screenshot.meta.summary": "Ekrano kopija: užfiksuokite ir pažymėkite ekraną",
   "plugin.screenshot.meta.category": "Sistema",
-  "plugin.screenshot.capture.label": "Užfiksuoti",
   "plugin.screenshot.capture.full": "Užfiksuoti visą ekraną",
   "plugin.screenshot.capture.region": "Užfiksuoti sritį",
   "plugin.screenshot.capture.window": "Užfiksuoti langą",

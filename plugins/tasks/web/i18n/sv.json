@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Klara",
   "plugin.tasks.view.inbox": "Inkorg",
   "plugin.tasks.rail.lists": "Listor",
-  "plugin.tasks.action.actions": "Uppgiftsåtgärder",
   "plugin.tasks.action.addSubtask": "Lägg till ett steg",
   "plugin.tasks.action.close": "Stäng",
   "plugin.tasks.action.complete": "Markera som klar",

@@ -7,7 +7,6 @@
   "plugin.recorder.count.other": "{count} de înregistrări",
   "plugin.recorder.count.few": "{count} înregistrări",
   "plugin.recorder.recorder": "Reportofon",
-  "plugin.recorder.actions": "Acțiunile reportofonului",
   "plugin.recorder.recordingActions": "Acțiunile înregistrării",
   "plugin.recorder.search": "Caută în înregistrări și transcrieri",
   "plugin.recorder.searchClear": "Șterge căutarea",

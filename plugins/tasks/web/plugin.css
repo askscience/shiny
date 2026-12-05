@@ -487,7 +487,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html[data-phone='1'] .tasks-undo { bottom: 76px; }
 
 /* ── Stacked (narrow window, phone) ─────────────────────────── */
 

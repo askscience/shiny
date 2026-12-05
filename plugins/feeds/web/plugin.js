@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, emptyState, toast, confirmDialog, promptDialog,
-  largeTitle, metaLine, eyebrow, paneStack, actionBar, icon, pullRefresh, modal, field, input,
+  largeTitle, metaLine, eyebrow, paneStack, icon, pullRefresh, modal, field, input,
   select, toggleRow, slider, spinner, listReveal,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -1689,12 +1689,6 @@ export function mountFeedsTile() {
   });
 
   tileEl.appendChild(buildPlayer());
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', addLabel, openAddDialog),
-    toolButton('ui/refresh', t('plugin.feeds.action.refresh', null, 'Refresh'), () => void refresh()),
-    toolButton('ui/check', t('plugin.feeds.action.markAllRead', null, 'Mark all as read'), () => void markAllRead()),
-    toolButton('ui/settings', t('plugin.feeds.action.settings', null, 'Settings'), openSettings),
-  ], { label: t('plugin.feeds.actions', null, 'Feeds actions') }));
 
   current = null;
   renderArticle();

@@ -25,8 +25,8 @@ or three days, a day, or 30 days depending on the view), the title
 (`.calendar-month-label`), New event (`ui/plus`), the view switch
 (`segmented`, icons `ui/grid`, `ui/arranger`, `ui/calendar`, `ui/list`,
 `data-foldable`), Today (`ui/history`) and Calendars (`ui/layers`). On a phone
-the bar folds to icons and a bottom `actionBar` holds New event, Today and
-Calendars. The chosen view is kept in `localStorage` (`calendar.view`).
+the bar folds to icons, with what does not fit (Today, Calendars) in its More
+menu; there is no bottom action bar. The chosen view is kept in `localStorage` (`calendar.view`).
 
 ## Views
 

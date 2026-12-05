@@ -410,7 +410,6 @@ const context = vm.createContext({
     node.append(...nodes);
     return { el: node, open() { calls.modals += 1; }, close() {}, destroy() {}, isOpen: () => false };
   },
-  actionBar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-actionbar ${className}`; node.append(...children); return node; },
   toolbar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-toolbar ${className}`; node.append(...children); return node; },
   controlButton: () => { const node = makeElement('button'); node.type = 'button'; return node; },
   eyebrow: (text, cls = '') => { const node = makeElement('span'); node.className = `ui-eyebrow ${cls}`; node.textContent = text; return node; },
@@ -741,7 +740,7 @@ key('y');
 await tick(40);
 check('Ctrl+Y redoes', lastOp()?.op === 'redo');
 
-/* Escape leaves the tool; the phone action bar toggles tools. */
+/* Escape leaves the tool. */
 (windowListeners.keydown || []).forEach((fn) => fn({ key: 'Escape', preventDefault() {} }));
 check('Escape returns to Adjust', ns.S.mode === 'adjust');
 
@@ -762,7 +761,7 @@ const sheetWrap = mod.namespace.S.els.sheetWrap;
 documentStub.documentElement.dataset.phone = '1';
 mod.namespace.syncPhoneLayout();
 check('on a phone the dock body lives in the sheet', dockBody.parentElement === sheetWrap && dockEl.hidden === true);
-check('the window bar shows the Looks / Adjust icons on a phone', mod.namespace.S.els.toolButtons.every((b) => b.hidden === false));
+check('the window bar shows the Looks / Adjust / tool icons on a phone', mod.namespace.S.els.toolButtons.every((b) => b.hidden === false));
 mod.namespace.openToolSheet('looks');
 check('the Looks icon opens the sheet on its looks section', calls.sheetOpens === 1 && sheetWrap.dataset.tab === 'looks', `${calls.sheetOpens} / ${sheetWrap.dataset.tab}`);
 calls.rawApply.length = 0;
@@ -774,13 +773,15 @@ mod.namespace.syncPhoneLayout();
 check('back on a desktop the dock body returns to the dock', dockBody.parentElement === dockEl && dockEl.hidden === false && !mod.namespace.S.sheet.isOpen());
 check('the window bar icons hide again on a desktop', mod.namespace.S.els.toolButtons.every((b) => b.hidden === true));
 
-/* Phone: the tool panel sits above the action bar, whose icons toggle tools. */
+/* Phone: no bottom action bar; the window bar's tool icons toggle tools and
+   the tool panel sits at the bottom of the window. */
 documentStub.documentElement.dataset.phone = '1';
 mod.namespace.syncPhoneLayout();
-const bar = findByClass(tile, 'image-actionbar')[0];
-check('a phone has an action bar with the three canvas tools', !!bar && mod.namespace.S.els.modeButtons.length === 3);
+const appbar = findByClass(tile, 'image-appbar')[0];
+check('a phone has no bottom action bar', findByClass(tile, 'image-actionbar').length === 0 && findByClass(tile, 'ui-actionbar').length === 0);
+check('the window bar carries the three canvas tools', mod.namespace.S.els.modeButtons.length === 3 && mod.namespace.S.els.modeButtons.every((b) => findByClass(appbar, 'image-mode-btn').includes(b)));
 mod.namespace.S.els.modeButtons.find((b) => b.dataset.mode === 'draw').dispatch('click', {});
-check('the Draw icon turns the tool on, its panel above the bar', mod.namespace.S.mode === 'draw' && mod.namespace.S.els.toolPanel.parentElement === tile && mod.namespace.S.els.toolPanel.hidden === false);
+check('the Draw icon turns the tool on, its panel in the window', mod.namespace.S.mode === 'draw' && mod.namespace.S.els.toolPanel.parentElement === tile && mod.namespace.S.els.toolPanel.hidden === false);
 mod.namespace.S.els.modeButtons.find((b) => b.dataset.mode === 'draw').dispatch('click', {});
 check('tapping it again turns the tool off', mod.namespace.S.mode === 'adjust' && mod.namespace.S.els.toolPanel.hidden === true);
 documentStub.documentElement.dataset.phone = '0';

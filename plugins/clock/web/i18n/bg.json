@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Часовник: аларми, таймери, хронометър и световен часовник",
   "plugin.clock.meta.category": "Системни",
   "plugin.clock.app": "Часовник",
-  "plugin.clock.actions": "Действия на часовника",
   "plugin.clock.view.label": "Изгледи на часовника",
   "plugin.clock.view.alarms": "Аларми",
   "plugin.clock.view.timers": "Таймери",

@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} iš {pages}",
   "plugin.reader.progress": "Eiga knygoje",
   "plugin.reader.panel": "Knygos skydelis",
-  "plugin.reader.actions": "Bibliotekos veiksmai",
   "plugin.reader.bookActions": "Knygos veiksmai",
   "plugin.reader.search": "Ieškoti knygų",
   "plugin.reader.searchBook": "Ieškoti knygoje",

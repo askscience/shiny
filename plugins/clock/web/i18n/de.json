@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Uhr: Wecker, Timer, Stoppuhr und Weltuhr",
   "plugin.clock.meta.category": "System",
   "plugin.clock.app": "Uhr",
-  "plugin.clock.actions": "Uhr-Aktionen",
   "plugin.clock.view.label": "Uhr-Ansichten",
   "plugin.clock.view.alarms": "Wecker",
   "plugin.clock.view.timers": "Timer",

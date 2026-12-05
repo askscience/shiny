@@ -79,8 +79,6 @@ capitals for labels and metadata, grey pill buttons with a trailing arrow.
 - **Add-account form**: the provider list and each provider's servers come
   from `GET /api/mail/status` (`presets`, the plugin's `mail.rs` PRESETS —
   the list account setup checks against); the window keeps no copy.
-- **Action bar** (`actionBar`, the window's last child): Compose, shown on a
-  phone only.
 
 ### Narrow windows and phones
 

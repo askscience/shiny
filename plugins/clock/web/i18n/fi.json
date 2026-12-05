@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Kello: herätykset, ajastimet, sekuntikello ja maailmankello",
   "plugin.clock.meta.category": "Järjestelmä",
   "plugin.clock.app": "Kello",
-  "plugin.clock.actions": "Kellon toiminnot",
   "plugin.clock.view.label": "Kellon näkymät",
   "plugin.clock.view.alarms": "Herätykset",
   "plugin.clock.view.timers": "Ajastimet",

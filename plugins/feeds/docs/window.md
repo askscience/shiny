@@ -17,8 +17,8 @@ Three panes in a `paneStack`:
 
 Wide windows show the three side by side; at 760 px or less, or on a phone,
 they stack (feeds, then items, then article) with the shared Back. On a phone
-the window's actions move to the bottom action bar (add, refresh, mark all
-read, settings).
+there is no bottom action bar: the window bar keeps add, refresh and settings
+as icons, and Mark all read stays in the items header.
 
 The window bar holds **Add a feed** (primary), Refresh and Settings.
 

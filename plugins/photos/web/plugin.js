@@ -1,5 +1,5 @@
 import {
-  actionBar, button, confirmDialog, controlButton, emptyState, field, hairlineList, hairlineRow, icon,
+  button, confirmDialog, controlButton, emptyState, field, hairlineList, hairlineRow, icon,
   keyValue, modal, promptDialog, pushBack, searchBar, spinner, toast, toggleRow, toolButton, getThemeManifest,
 } from '../../ui/index.js';
 /**
@@ -1665,11 +1665,7 @@ export function mountPhotosTile() {
   zoomInBtn = toolButton('ui/zoom-in', t('plugin.photos.zoom.in', null, 'More details (days)'), () => setLevel(M.stepLevel(level, 1)));
   selectBtn = toolButton('ui/select-all', t('plugin.photos.select.title', null, 'Select'), () => setSelecting(!selecting));
   selectBtn.setAttribute('aria-pressed', 'false');
-  // Select and scan are also in the phone's bottom action bar, so the top
-  // bar drops them there (plugin.css, `.photos-bar-thumb`).
-  selectBtn.classList.add('photos-bar-thumb');
   const scanBtn = toolButton('ui/refresh', t('plugin.photos.action.scan', null, 'Look for new photos'), () => void scanNow(false));
-  scanBtn.classList.add('photos-bar-thumb');
   bar.append(
     searchEl, zoomOutBtn, zoomInBtn, selectBtn, scanBtn,
     toolButton('ui/settings', t('plugin.photos.settings.title', null, 'Photos settings'), () => void openSettings()),
@@ -1723,13 +1719,6 @@ export function mountPhotosTile() {
   main.append(headEl, selBarEl, bodyEl);
   shell.append(railEl, main);
   tileEl.appendChild(shell);
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/search', t('plugin.photos.search.label', null, 'Search photos'), () => searchEl.input?.focus()),
-    toolButton('ui/select-all', t('plugin.photos.select.title', null, 'Select'), () => setSelecting(!selecting)),
-    toolButton('ui/present', t('plugin.photos.action.slideshow', null, 'Slideshow'), () => { if (isGridView() && items.length) openViewer(0, { slideshow: true }); }),
-    toolButton('ui/refresh', t('plugin.photos.action.scan', null, 'Look for new photos'), () => void scanNow(false)),
-  ], { label: t('plugin.photos.actions', null, 'Photos actions') }));
 
   tileEl.appendChild(buildViewer());
   wireGrid();

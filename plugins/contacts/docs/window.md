@@ -56,7 +56,8 @@ The editor appears in the detail pane. It has:
 
 - The panes stack (`paneStack`): the list first; opening a contact slides in
   the detail with a back button.
-- There is no title bar. The bottom action bar has New and Search.
+- There is no title bar and no bottom action bar: New and Search stay in the
+  window bar.
 - Pull to refresh reloads the list.
 
 ## Assistant

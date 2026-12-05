@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "Jahre",
   "plugin.calendar.repeat.times.one": "{count}-mal",
   "plugin.calendar.repeat.times.other": "{count}-mal",
-  "plugin.calendar.actions": "Kalenderaktionen",
   "plugin.calendar.task.due": "Fällig",
   "plugin.calendar.task.markDone": "Als erledigt markieren",
   "plugin.calendar.task.markOpen": "Als nicht erledigt markieren",

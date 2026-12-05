@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Usuń z kolejki",
   "plugin.feeds.action.unstar": "Usuń gwiazdkę",
   "plugin.feeds.action.unsubscribe": "Anuluj subskrypcję",
-  "plugin.feeds.actions": "Działania kanałów",
   "plugin.feeds.add.address": "Adres",
   "plugin.feeds.add.choose": "Ta strona oferuje kilka kanałów:",
   "plugin.feeds.add.placeholder": "Adres strony lub kanału",

@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Captură de ecran: capturează și adnotează ecranul",
   "plugin.screenshot.meta.summary": "Captură de ecran: capturează și adnotează ecranul",
   "plugin.screenshot.meta.category": "Sistem",
-  "plugin.screenshot.capture.label": "Capturează",
   "plugin.screenshot.capture.full": "Capturează tot ecranul",
   "plugin.screenshot.capture.region": "Capturează o zonă",
   "plugin.screenshot.capture.window": "Capturează o fereastră",

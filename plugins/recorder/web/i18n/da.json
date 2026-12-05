@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} optagelse",
   "plugin.recorder.count.other": "{count} optagelser",
   "plugin.recorder.recorder": "Optager",
-  "plugin.recorder.actions": "Optagerens handlinger",
   "plugin.recorder.recordingActions": "Optagelsens handlinger",
   "plugin.recorder.search": "Søg i optagelser og transskriptioner",
   "plugin.recorder.searchClear": "Ryd søgningen",

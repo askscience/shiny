@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Sat: alarmi, mjerači vremena, štoperica i svjetski sat",
   "plugin.clock.meta.category": "Sustav",
   "plugin.clock.app": "Sat",
-  "plugin.clock.actions": "Radnje sata",
   "plugin.clock.view.label": "Prikazi sata",
   "plugin.clock.view.alarms": "Alarmi",
   "plugin.clock.view.timers": "Mjerači vremena",

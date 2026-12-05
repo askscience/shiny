@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Odstrániť z poradia",
   "plugin.feeds.action.unstar": "Odstrániť hviezdičku",
   "plugin.feeds.action.unsubscribe": "Prestať odoberať",
-  "plugin.feeds.actions": "Akcie kanálov",
   "plugin.feeds.add.address": "Adresa",
   "plugin.feeds.add.choose": "Tento web ponúka niekoľko kanálov:",
   "plugin.feeds.add.placeholder": "Adresa webu alebo kanála",

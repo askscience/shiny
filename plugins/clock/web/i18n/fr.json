@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Horloge : alarmes, minuteurs, chronomètre et horloge mondiale",
   "plugin.clock.meta.category": "Système",
   "plugin.clock.app": "Horloge",
-  "plugin.clock.actions": "Actions de l'horloge",
   "plugin.clock.view.label": "Vues de l'horloge",
   "plugin.clock.view.alarms": "Alarmes",
   "plugin.clock.view.timers": "Minuteurs",

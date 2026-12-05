@@ -192,7 +192,6 @@
   "plugin.calendar.repeat.times.one": "{count} dată",
   "plugin.calendar.repeat.times.few": "de {count} ori",
   "plugin.calendar.repeat.times.other": "de {count} de ori",
-  "plugin.calendar.actions": "Acțiuni calendar",
   "plugin.calendar.task.due": "Scadență",
   "plugin.calendar.task.markDone": "Marchează ca finalizată",
   "plugin.calendar.task.markOpen": "Marchează ca nefinalizată",

@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Fuldført",
   "plugin.tasks.view.inbox": "Indbakke",
   "plugin.tasks.rail.lists": "Lister",
-  "plugin.tasks.action.actions": "Opgavehandlinger",
   "plugin.tasks.action.addSubtask": "Tilføj et trin",
   "plugin.tasks.action.close": "Luk",
   "plugin.tasks.action.complete": "Markér som udført",

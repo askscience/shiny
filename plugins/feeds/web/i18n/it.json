@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Rimuovi da Prossimi",
   "plugin.feeds.action.unstar": "Rimuovi dai preferiti",
   "plugin.feeds.action.unsubscribe": "Annulla iscrizione",
-  "plugin.feeds.actions": "Azioni dei feed",
   "plugin.feeds.add.address": "Indirizzo",
   "plugin.feeds.add.choose": "Questo sito offre più feed:",
   "plugin.feeds.add.placeholder": "Indirizzo del sito o del feed",

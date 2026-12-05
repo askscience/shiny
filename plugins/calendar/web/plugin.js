@@ -1,7 +1,7 @@
 import {
   confirmDialog, promptDialog, controlButton, button, emptyState, field, input, modal, select, textarea, toast,
   toggleRow, setTileGlow, glowGradient, largeTitle, metaLine, hairlineList, hairlineRow, listReveal, paneStack,
-  actionBar, toolButton, segmented, swatches, icon, chip, spinner,
+  toolButton, segmented, swatches, icon, chip, spinner,
 } from '../../ui/index.js';
 /**
  * plugin.js — the Calendar plugin's window.
@@ -1802,12 +1802,6 @@ export function mountCalendarTile() {
     panes: [{ id: 'month', el: mainEl }, { id: 'day', el: detail }],
     onChange: () => hero?.sync(),
   });
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', newLabel, () => openNew()),
-    toolButton('ui/history', t('plugin.calendar.toolbar.today', null, 'Today'), gotoToday),
-    toolButton('ui/layers', t('plugin.calendar.calendars.title', null, 'Calendars'), openCalendars),
-  ], { label: t('plugin.calendar.actions', null, 'Calendar actions') }));
 
   // The week view shows three days in a narrow window or on a phone.
   if (typeof ResizeObserver !== 'undefined') {

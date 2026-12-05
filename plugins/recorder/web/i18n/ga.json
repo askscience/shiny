@@ -9,7 +9,6 @@
   "plugin.recorder.count.few": "{count} thaifeadadh",
   "plugin.recorder.count.many": "{count} dtaifeadadh",
   "plugin.recorder.recorder": "Taifeadán",
-  "plugin.recorder.actions": "Gníomhartha an taifeadáin",
   "plugin.recorder.recordingActions": "Gníomhartha an taifeadta",
   "plugin.recorder.search": "Cuardaigh sna taifeadtaí agus sna tras-scríbhinní",
   "plugin.recorder.searchClear": "Glan an cuardach",

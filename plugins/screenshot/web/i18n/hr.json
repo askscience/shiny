@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Snimka zaslona: snimite i označite zaslon",
   "plugin.screenshot.meta.summary": "Snimka zaslona: snimite i označite zaslon",
   "plugin.screenshot.meta.category": "Sustav",
-  "plugin.screenshot.capture.label": "Snimi",
   "plugin.screenshot.capture.full": "Snimi cijeli zaslon",
   "plugin.screenshot.capture.region": "Snimi područje",
   "plugin.screenshot.capture.window": "Snimi prozor",

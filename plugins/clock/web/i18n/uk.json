@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Годинник: будильники, таймери, секундомір і світовий час",
   "plugin.clock.meta.category": "Система",
   "plugin.clock.app": "Годинник",
-  "plugin.clock.actions": "Дії годинника",
   "plugin.clock.view.label": "Розділи годинника",
   "plugin.clock.view.alarms": "Будильники",
   "plugin.clock.view.timers": "Таймери",

@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} з {pages}",
   "plugin.reader.progress": "Прогрес у книзі",
   "plugin.reader.panel": "Панель книги",
-  "plugin.reader.actions": "Дії з бібліотекою",
   "plugin.reader.bookActions": "Дії з книгою",
   "plugin.reader.search": "Пошук книг",
   "plugin.reader.searchBook": "Пошук у книзі",

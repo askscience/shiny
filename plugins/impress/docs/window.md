@@ -71,8 +71,9 @@ export default {
   above the stage, which is the floor, and the inspector slides in over it
   from the bar's properties button; its head (`[data-pane-bar]`) carries the
   shared Back, and Escape / the phone's Back close it. Adding a slide from
-  the pane returns to the stage. A phone also gets a bottom action bar with
-  **Add slide**; every pill there is an icon.
+  the pane returns to the stage. On a phone the window bar also carries
+  **Add slide** as an icon (there is no bottom action bar); every pill is an
+  icon.
 - **Present mode** advances slides, honouring `transition` (fade/slide/push/
   zoom) and `reveal: "bullets"` builds. The overlay is always dark: it derives
   its colours from `--present-bg` (`var(--black)`) and `--present-ink`; the

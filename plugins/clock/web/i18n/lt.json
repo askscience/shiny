@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Laikrodis: žadintuvai, laikmačiai, chronometras ir pasaulio laikrodis",
   "plugin.clock.meta.category": "Sistema",
   "plugin.clock.app": "Laikrodis",
-  "plugin.clock.actions": "Laikrodžio veiksmai",
   "plugin.clock.view.label": "Laikrodžio rodiniai",
   "plugin.clock.view.alarms": "Žadintuvai",
   "plugin.clock.view.timers": "Laikmačiai",

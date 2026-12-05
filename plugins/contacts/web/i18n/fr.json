@@ -139,7 +139,6 @@
   "plugin.contacts.action.exportAll": "Tout exporter",
   "plugin.contacts.filter.label": "Filtrer les contacts",
   "plugin.contacts.index": "Index alphabétique",
-  "plugin.contacts.actions": "Actions de Contacts",
   "plugin.contacts.refresh": "Actualiser",
   "plugin.contacts.appName": "Contacts",
   "plugin.contacts.notify.birthdayTitle": "Anniversaire aujourd'hui",

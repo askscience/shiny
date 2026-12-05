@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Finalizate",
   "plugin.tasks.view.inbox": "Inbox",
   "plugin.tasks.rail.lists": "Liste",
-  "plugin.tasks.action.actions": "Acțiuni pentru sarcini",
   "plugin.tasks.action.addSubtask": "Adaugă un pas",
   "plugin.tasks.action.close": "Închide",
   "plugin.tasks.action.complete": "Marchează ca făcută",

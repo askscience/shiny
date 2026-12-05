@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Bildschirmfoto: den Bildschirm aufnehmen und beschriften",
   "plugin.screenshot.meta.summary": "Bildschirmfoto: den Bildschirm aufnehmen und beschriften",
   "plugin.screenshot.meta.category": "System",
-  "plugin.screenshot.capture.label": "Aufnehmen",
   "plugin.screenshot.capture.full": "Ganzen Bildschirm aufnehmen",
   "plugin.screenshot.capture.region": "Bereich aufnehmen",
   "plugin.screenshot.capture.window": "Fenster aufnehmen",

@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Opravljeno",
   "plugin.tasks.view.inbox": "Prejeto",
   "plugin.tasks.rail.lists": "Seznami",
-  "plugin.tasks.action.actions": "Dejanja opravil",
   "plugin.tasks.action.addSubtask": "Dodaj korak",
   "plugin.tasks.action.close": "Zapri",
   "plugin.tasks.action.complete": "Označi kot opravljeno",

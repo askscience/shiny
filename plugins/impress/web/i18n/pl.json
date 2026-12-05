@@ -156,6 +156,5 @@
   "plugin.impress.color.dark": "Ciemny",
   "plugin.impress.color.none": "Brak",
   "plugin.impress.toolbar.inspector": "Ustawienia slajdu",
-  "plugin.impress.inspector.title": "Slajd",
-  "plugin.impress.actions": "Akcje prezentacji"
+  "plugin.impress.inspector.title": "Slajd"
 }

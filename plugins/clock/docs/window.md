@@ -1,8 +1,9 @@
 # Clock window
 
 The window bar holds the view switch (Alarms, Timers, Stopwatch, World clock)
-and an add button for the current view. On phones the add button and the
-view's other actions move to the bottom action bar. The last tab used is
+and an add button for the current view. On phones the add button stays in
+the window bar as an icon; there is no bottom action bar, and the stopwatch
+keeps its Start and Lap buttons in the view. The last tab used is
 remembered (`localStorage` key `clock.tab`).
 
 ## Alarms

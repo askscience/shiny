@@ -134,7 +134,6 @@
   "plugin.contacts.action.exportAll": "Ekspordi kõik",
   "plugin.contacts.filter.label": "Filtreeri kontakte",
   "plugin.contacts.index": "Tähestikuline register",
-  "plugin.contacts.actions": "Kontaktide toimingud",
   "plugin.contacts.refresh": "Värskenda",
   "plugin.contacts.appName": "Kontaktid",
   "plugin.contacts.notify.birthdayTitle": "Täna on sünnipäev",

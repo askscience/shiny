@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Ta bort från Nästa",
   "plugin.feeds.action.unstar": "Ta bort stjärna",
   "plugin.feeds.action.unsubscribe": "Avsluta prenumeration",
-  "plugin.feeds.actions": "Flödesåtgärder",
   "plugin.feeds.add.address": "Adress",
   "plugin.feeds.add.choose": "Den här webbplatsen erbjuder flera flöden:",
   "plugin.feeds.add.placeholder": "Webbplats- eller flödesadress",

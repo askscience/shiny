@@ -22,7 +22,7 @@
 
 import {
   toolButton, iconButton, toolbar, compactToolbar, tabStrip, tab as tabItem, searchBar, input, chip,
-  emptyState, listItem, toast, confirmDialog, promptDialog, paneStack, actionBar, element,
+  emptyState, listItem, toast, confirmDialog, promptDialog, paneStack, element,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { t } from '../../js/i18n.js';
@@ -858,12 +858,12 @@ function renderChrome() {
   const stacked = !!nav?.isStacked();
   bodyEl?.classList.toggle('has-preview', md && prefs.preview && !stacked);
   if (!md && nav?.open().includes('preview')) nav.back();
-  for (const btn of [buttons.preview, buttons.previewPhone]) {
+  for (const btn of [buttons.preview]) {
     if (!btn) continue;
     btn.hidden = !md;
     btn.setAttribute('aria-pressed', String(md && (stacked ? nav.open().includes('preview') : prefs.preview)));
   }
-  for (const btn of [buttons.wrap, buttons.wrapPhone]) btn?.setAttribute('aria-pressed', String(prefs.wrap));
+  for (const btn of [buttons.wrap]) btn?.setAttribute('aria-pressed', String(prefs.wrap));
   const empty = !tabs.length;
   if (emptyEl) emptyEl.hidden = !empty;
   if (buttons.save) buttons.save.disabled = empty;
@@ -952,7 +952,7 @@ function moreMenuEntries() {
     { type: 'item', label: t('plugin.editor.action.new', null, 'New file'), icon: 'ui/plus', onClick: () => newTab() },
     { type: 'item', label: t('plugin.editor.action.saveAs', null, 'Save as'), icon: 'ui/download', disabled: !tab, onClick: () => void saveTab(tab, { as: true }) },
     { type: 'item', label: t('plugin.editor.action.saveAll', null, 'Save all'), icon: 'ui/save', disabled: !tabs.some((x) => x.dirty), onClick: () => void saveAll() },
-    { type: 'item', label: t('plugin.editor.action.recent', null, 'Recent files'), icon: 'ui/history', onClick: () => void showRecent(buttons.morePhone || tileEl) },
+    { type: 'item', label: t('plugin.editor.action.recent', null, 'Recent files'), icon: 'ui/history', onClick: () => void showRecent(buttons.more || tileEl) },
     { type: 'separator' },
     { type: 'item', label: t('plugin.editor.action.replace', null, 'Replace'), icon: 'ui/pencil', disabled: !tab, onClick: () => openFind({ replace: true }) },
     { type: 'item', label: t('plugin.editor.action.fontBigger', null, 'Larger text'), icon: 'ui/zoom-in', onClick: () => zoom(1) },
@@ -1005,12 +1005,21 @@ function buildTile() {
   buttons.bigger = toolButton('ui/zoom-in', t('plugin.editor.action.fontBigger', null, 'Larger text'), () => zoom(1));
   buttons.preview = toolButton('ui/eye', t('plugin.editor.action.preview', null, 'Markdown preview'), () => togglePreview());
   for (const b of [buttons.wrap, buttons.preview]) b.classList.add('editor-pressable');
+  // A phone keeps the same bar with fewer icons: Save as, Recent and the
+  // zoom pair go behind a More button that only a phone shows.
+  for (const b of [buttons.saveAs, buttons.recent, buttons.smaller, buttons.bigger]) b.classList.add('editor-desktop-only');
+  buttons.more = toolButton('ui/more', t('plugin.editor.action.more', null, 'More'), () => {
+    const r = buttons.more.getBoundingClientRect();
+    openContextMenu(moreMenuEntries(), r.left, r.bottom + 4);
+  });
+  buttons.more.classList.add('editor-phone-only');
+  buttons.more.dataset.keep = '';
   toolbarEl = toolbar([
     buttons.open, buttons.save, buttons.saveAs, buttons.recent,
     element('span', 'editor-toolbar-gap'),
     buttons.find, buttons.goto,
     element('span', 'editor-toolbar-gap'),
-    buttons.wrap, buttons.smaller, buttons.bigger, buttons.preview,
+    buttons.wrap, buttons.smaller, buttons.bigger, buttons.preview, buttons.more,
   ], { className: 'editor-toolbar', label: t('plugin.editor.toolbar.label', null, 'Editor actions') });
   compactToolbar(toolbarEl);
 
@@ -1037,24 +1046,7 @@ function buildTile() {
 
   statusEl = element('div', 'editor-status');
 
-  buttons.previewPhone = toolButton('ui/eye', t('plugin.editor.action.preview', null, 'Markdown preview'), () => togglePreview());
-  buttons.wrapPhone = toolButton('ui/align-left', t('plugin.editor.action.wrap', null, 'Word wrap'), () => setWrap(!prefs.wrap));
-  buttons.morePhone = toolButton('ui/more', t('plugin.editor.action.more', null, 'More'), () => {
-    const r = buttons.morePhone.getBoundingClientRect();
-    openContextMenu(moreMenuEntries(), r.left, r.top - 330);
-  });
-  for (const b of [buttons.previewPhone, buttons.wrapPhone]) b.classList.add('editor-pressable');
-  const phoneBar = actionBar([
-    toolButton('ui/folder-open', t('plugin.editor.action.open', null, 'Open'), () => void openDialog()),
-    toolButton('ui/save', t('plugin.editor.action.save', null, 'Save'), () => void saveTab()),
-    toolButton('ui/search', t('plugin.editor.action.find', null, 'Find'), () => openFind()),
-    toolButton('ui/list-ordered', t('plugin.editor.action.goTo', null, 'Go to line'), () => void goToLine()),
-    buttons.wrapPhone,
-    buttons.previewPhone,
-    buttons.morePhone,
-  ], { label: t('plugin.editor.toolbar.label', null, 'Editor actions') });
-
-  tileEl.append(stripEl, toolbarEl, findEl, bannerEl, bodyEl, statusEl, phoneBar);
+  tileEl.append(stripEl, toolbarEl, findEl, bannerEl, bodyEl, statusEl);
   tileEl.addEventListener('keydown', onTileKey);
 
   nav = paneStack(bodyEl, {

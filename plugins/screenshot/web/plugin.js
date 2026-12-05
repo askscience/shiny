@@ -1,5 +1,5 @@
 import {
-  toolButton, toolbar, emptyState, toast, confirmDialog, largeTitle, paneStack, actionBar,
+  toolButton, toolbar, emptyState, toast, confirmDialog, largeTitle, paneStack,
   menuSurface, menuItem, placePopover, icon, element as h, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -427,8 +427,6 @@ export function mountScreenshotTile() {
   const bar = h('div', 'shot-bar');
   bar.dataset.windowBar = '';
   const top = captureButtons();
-  // On a phone the same buttons live in the bottom action bar (plugin.css).
-  top.forEach((b) => b.classList.add('shot-bar-capture'));
   bar.append(...top);
   tileEl.appendChild(bar);
 
@@ -447,10 +445,8 @@ export function mountScreenshotTile() {
     },
   });
 
-  const phone = captureButtons();
-  delayBtns = [top[3], phone[3]];
-  actionBtns = [...top.slice(0, 3), ...phone.slice(0, 3)];
-  tileEl.appendChild(actionBar(phone, { label: tr('capture.label', null, 'Capture') }));
+  delayBtns = [top[3]];
+  actionBtns = top.slice(0, 3);
 
   paintDelay();
   paintMeta();

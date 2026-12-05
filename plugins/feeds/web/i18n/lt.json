@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Pašalinti iš „Toliau“",
   "plugin.feeds.action.unstar": "Pašalinti žvaigždutę",
   "plugin.feeds.action.unsubscribe": "Atsisakyti prenumeratos",
-  "plugin.feeds.actions": "Srautų veiksmai",
   "plugin.feeds.add.address": "Adresas",
   "plugin.feeds.add.choose": "Ši svetainė siūlo kelis srautus:",
   "plugin.feeds.add.placeholder": "Svetainės arba srauto adresas",

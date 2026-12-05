@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Екранна снимка: заснемете и анотирайте екрана",
   "plugin.screenshot.meta.summary": "Екранна снимка: заснемете и анотирайте екрана",
   "plugin.screenshot.meta.category": "Система",
-  "plugin.screenshot.capture.label": "Заснемане",
   "plugin.screenshot.capture.full": "Заснемане на целия екран",
   "plugin.screenshot.capture.region": "Заснемане на област",
   "plugin.screenshot.capture.window": "Заснемане на прозорец",

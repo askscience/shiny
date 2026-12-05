@@ -19,7 +19,8 @@ flows live in `web/capture.js` (shared with `web/hud.js`).
 
 Wide, the panes sit side by side; at 700 px or narrower, and on a phone, the
 editor slides in over the list with the shared Back. On a phone the capture
-buttons move to the bottom action bar and every action is a round icon.
+buttons stay in the window bar (there is no bottom action bar) and every
+action is a round icon.
 
 ## Editing
 

@@ -192,7 +192,6 @@
   "plugin.calendar.repeat.times.one": "{count} put",
   "plugin.calendar.repeat.times.few": "{count} puta",
   "plugin.calendar.repeat.times.other": "{count} puta",
-  "plugin.calendar.actions": "Radnje kalendara",
   "plugin.calendar.task.due": "Rok",
   "plugin.calendar.task.markDone": "Označi kao gotovo",
   "plugin.calendar.task.markOpen": "Označi kao nedovršeno",

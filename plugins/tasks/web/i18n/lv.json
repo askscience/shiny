@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Pabeigtie",
   "plugin.tasks.view.inbox": "Iesūtne",
   "plugin.tasks.rail.lists": "Saraksti",
-  "plugin.tasks.action.actions": "Uzdevumu darbības",
   "plugin.tasks.action.addSubtask": "Pievienot soli",
   "plugin.tasks.action.close": "Aizvērt",
   "plugin.tasks.action.complete": "Atzīmēt kā izdarītu",

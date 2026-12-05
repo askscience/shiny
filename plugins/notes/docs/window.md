@@ -16,8 +16,8 @@ export default { name: 'notes', mount, unmount, getElement, wireEvents, contextM
 - **Body** (`.notes-body`): a `paneStack` with the list as the floor and the
   open note as the second pane. Wide: two columns. Narrow (700 px or less) or
   on a phone: the note slides in over the list with the shared Back (Escape,
-  Android Back, edge swipe). A bottom `actionBar` on a phone holds New note
-  and Import.
+  Android Back, edge swipe). A phone has no bottom action bar: New note and
+  Import stay in the window bar.
 - **List pane**: `largeTitle` (Notes / Archive / Trash with the note count and
   the active `#tag`) handing over to the window bar on scroll; `searchBar`
   (debounced, server FTS); the Notes | Archive | Trash `segmented` (icons

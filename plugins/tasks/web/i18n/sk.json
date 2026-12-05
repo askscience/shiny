@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Hotové",
   "plugin.tasks.view.inbox": "Schránka",
   "plugin.tasks.rail.lists": "Zoznamy",
-  "plugin.tasks.action.actions": "Akcie úloh",
   "plugin.tasks.action.addSubtask": "Pridať krok",
   "plugin.tasks.action.close": "Zavrieť",
   "plugin.tasks.action.complete": "Označiť ako hotové",

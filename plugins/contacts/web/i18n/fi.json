@@ -134,7 +134,6 @@
   "plugin.contacts.action.exportAll": "Vie kaikki",
   "plugin.contacts.filter.label": "Suodata yhteystietoja",
   "plugin.contacts.index": "Aakkosellinen hakemisto",
-  "plugin.contacts.actions": "Yhteystietojen toiminnot",
   "plugin.contacts.refresh": "Päivitä",
   "plugin.contacts.appName": "Yhteystiedot",
   "plugin.contacts.notify.birthdayTitle": "Syntymäpäivä tänään",

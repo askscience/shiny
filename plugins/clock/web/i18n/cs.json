@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Hodiny: budíky, časovače, stopky a světový čas",
   "plugin.clock.meta.category": "Systém",
   "plugin.clock.app": "Hodiny",
-  "plugin.clock.actions": "Akce hodin",
   "plugin.clock.view.label": "Zobrazení hodin",
   "plugin.clock.view.alarms": "Budíky",
   "plugin.clock.view.timers": "Časovače",

@@ -5,7 +5,7 @@
 (layout, prefix `recorder-*`). Controls come from the shared library
 (`toolbar`, `toolButton`, `button`, `searchBar`, `chip`, `selectControl`,
 `waveform`, `levelMeter`, `progress`, `emptyState`, `modal`, `field`,
-`toggleRow`, `confirmDialog`, `promptDialog`, `paneStack`, `actionBar`,
+`toggleRow`, `confirmDialog`, `promptDialog`, `paneStack`,
 `largeTitle`, `pullRefresh`); the big record and play buttons and the
 transcript times are domain controls (`controlButton`).
 
@@ -41,9 +41,9 @@ transcript times are domain controls (`controlButton`).
 Wide, the library and the detail sit side by side and the detail starts on
 the recorder, so the record button is one click away. Narrow or on a phone
 (`paneStack`), the library fills the window and the detail slides in with
-the shared Back; New recording opens the recorder. On a phone the bottom
-action bar has New recording, Import and Settings, buttons are icons, and the
-record button grows to 96 px.
+the shared Back; New recording opens the recorder. On a phone New
+recording, Import and Settings stay in the window bar as icons (there is no
+bottom action bar), and the record button grows to 96 px.
 
 ## Behaviour
 

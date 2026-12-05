@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} felvétel",
   "plugin.recorder.count.other": "{count} felvétel",
   "plugin.recorder.recorder": "Diktafon",
-  "plugin.recorder.actions": "Diktafon műveletei",
   "plugin.recorder.recordingActions": "Felvétel műveletei",
   "plugin.recorder.search": "Keresés a felvételekben és átiratokban",
   "plugin.recorder.searchClear": "Keresés törlése",

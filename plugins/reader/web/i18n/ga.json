@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} as {pages}",
   "plugin.reader.progress": "Dul chun cinn sa leabhar",
   "plugin.reader.panel": "Painéal an leabhair",
-  "plugin.reader.actions": "Gníomhartha na leabharlainne",
   "plugin.reader.bookActions": "Gníomhartha an leabhair",
   "plugin.reader.search": "Cuardaigh leabhair",
   "plugin.reader.searchBook": "Cuardaigh sa leabhar",

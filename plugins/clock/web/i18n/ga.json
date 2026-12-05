@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Clog: aláraim, amadóirí, stopuaireadóir agus clog domhanda",
   "plugin.clock.meta.category": "Córas",
   "plugin.clock.app": "Clog",
-  "plugin.clock.actions": "Gníomhartha an chloig",
   "plugin.clock.view.label": "Amhairc an chloig",
   "plugin.clock.view.alarms": "Aláraim",
   "plugin.clock.view.timers": "Amadóirí",

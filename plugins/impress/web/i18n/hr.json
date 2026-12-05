@@ -154,6 +154,5 @@
   "plugin.impress.color.dark": "Tamna",
   "plugin.impress.color.none": "Bez",
   "plugin.impress.toolbar.inspector": "Postavke slajda",
-  "plugin.impress.inspector.title": "Slajd",
-  "plugin.impress.actions": "Radnje prezentacije"
+  "plugin.impress.inspector.title": "Slajd"
 }

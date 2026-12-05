@@ -6,7 +6,6 @@
   "plugin.recorder.count.one": "{count} salvestis",
   "plugin.recorder.count.other": "{count} salvestist",
   "plugin.recorder.recorder": "Diktofon",
-  "plugin.recorder.actions": "Diktofoni toimingud",
   "plugin.recorder.recordingActions": "Salvestise toimingud",
   "plugin.recorder.search": "Otsi salvestistest ja transkriptsioonidest",
   "plugin.recorder.searchClear": "Tühjenda otsing",

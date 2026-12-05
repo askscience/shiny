@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Snímka obrazovky: zachyťte a popíšte obrazovku",
   "plugin.screenshot.meta.summary": "Snímka obrazovky: zachyťte a popíšte obrazovku",
   "plugin.screenshot.meta.category": "Systém",
-  "plugin.screenshot.capture.label": "Zachytiť",
   "plugin.screenshot.capture.full": "Zachytiť celú obrazovku",
   "plugin.screenshot.capture.region": "Zachytiť oblasť",
   "plugin.screenshot.capture.window": "Zachytiť okno",

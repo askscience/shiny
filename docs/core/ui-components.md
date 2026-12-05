@@ -29,7 +29,6 @@ not always identical.
 | Labels | `field({ label, control, hint, htmlFor })` | Associates the label with the control, including a wrapped select. Generates a control ID when needed. |
 | Numeric dials | `dial` | One control for Image adjustments and Studio parameters: pointer drag, wheel, arrow keys, Home/End, reset, ARIA values and cleanup. |
 | Pane stack | `paneStack(root, { panes, compactWhen, onChange })` | A window's panes (a list, a detail, an editor) side by side while wide, one at a time while narrow or on a phone: the floor stays, the others slide in over it with an icon-only Back in their `[data-pane-bar]`. `show(id)`, `back()`, `reset()`, `isStacked()`, `top()`, `destroy()`. See [Panes](#panes). |
-| Action bar | `actionBar(children, { label })` | A window's bottom row of icon actions for the thumb; shown only on a phone. Append it as the tile's last child. |
 | Pull to refresh | `pullRefresh(scroller, onRefresh)` | A touch screen pulls a list down past its top to reload it: a spinner follows the finger and turns until the promise settles. Returns the remover. Plugins' stage uses it; lists that poll (Mail, Updates) should. |
 | Back registry | `pushBack(handler)`, `popBack()`, `backDepth()` | One "go back" for the phone: panes, modals, sheets and floating panels register while open; `phoneShell.js` pops the newest before going home. |
 | Layout | `toolbar`, `row`, `stack`, `controlGrid`, `controlCard`, `controlGroup` | Shared arrangement; callers supply content and translated labels. `toolbar(children, { className, label, compact, fold })` supports domain layout hooks; `compact: true` folds the row like a window bar. |
@@ -237,11 +236,16 @@ rather than in each window:
 - **No title bar.** `css/mobile.css` hides a title-only `.tile-header` and
   the window controls of a merged one; the window's toolbar keeps the row.
   Close and Focus live on the switcher's cards, round, on a plate.
-- **A bottom row for the thumb** — `actionBar`, hidden anywhere else.
+- **No bottom action bar.** A window's actions live in its top toolbar, the
+  same row it shows on the desktop folded to icons; what does not fit goes
+  into the toolbar's More menu (`data-keep` only on the primary action). The
+  content reaches the bottom edge, above the shell's safe-area inset. A
+  player (media, read-aloud) is content and may sit at the bottom.
 - **Back** closes what is open on top before leaving the window.
 
 The responsive harness (below) sets `data-phone` on its phone viewports and
-fails a window that still shows a text button or a title bar there.
+fails a window that still shows a text button, a title bar or a bottom
+action bar there.
 
 ## Fonts and embedded content
 

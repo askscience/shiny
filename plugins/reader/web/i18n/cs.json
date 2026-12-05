@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} z {pages}",
   "plugin.reader.progress": "Postup v knize",
   "plugin.reader.panel": "Panel knihy",
-  "plugin.reader.actions": "Akce knihovny",
   "plugin.reader.bookActions": "Akce knihy",
   "plugin.reader.search": "Hledat knihy",
   "plugin.reader.searchBook": "Hledat v knize",

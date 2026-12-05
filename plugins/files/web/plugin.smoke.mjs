@@ -323,12 +323,6 @@ const context = vm.createContext({
     el.append(...children);
     return el;
   },
-  actionBar: (children = [], { className = '' } = {}) => {
-    const el = makeElement('div');
-    el.className = `ui-actionbar ${className}`;
-    el.append(...children);
-    return el;
-  },
   searchBar: ({ placeholder, value, onInput } = {}) => {
     const wrap = makeElement('div');
     wrap.className = 'ui-search';

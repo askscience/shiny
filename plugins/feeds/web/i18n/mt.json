@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Neħħi minn Li jmiss",
   "plugin.feeds.action.unstar": "Neħħi l-istilla",
   "plugin.feeds.action.unsubscribe": "Ikkanċella l-abbonament",
-  "plugin.feeds.actions": "Azzjonijiet tal-Feeds",
   "plugin.feeds.add.address": "Indirizz",
   "plugin.feeds.add.choose": "Dan is-sit joffri diversi feeds:",
   "plugin.feeds.add.placeholder": "Indirizz tas-sit jew tal-feed",

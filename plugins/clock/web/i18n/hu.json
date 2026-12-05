@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Óra: ébresztők, időzítők, stopper és világóra",
   "plugin.clock.meta.category": "Rendszer",
   "plugin.clock.app": "Óra",
-  "plugin.clock.actions": "Óra műveletei",
   "plugin.clock.view.label": "Óra nézetei",
   "plugin.clock.view.alarms": "Ébresztők",
   "plugin.clock.view.timers": "Időzítők",

@@ -20,7 +20,7 @@ A `paneStack` of three panes:
    reminder toggle with a date and time, and the checklist. Edits save on
    their own after a short pause.
 
-The action bar holds New list and New task. A row shows the check ring
+The window bar holds New list and New task. A row shows the check ring
 (its colour and weight follow the priority), the title, and chips for the
 due date (red when overdue), reminder, repeat, checklist progress, notes
 and list.
@@ -28,8 +28,9 @@ and list.
 ## Phone layout
 
 Under 760px the stack is compact: one pane at a time, opening on the stage.
-The back button goes from detail to stage to rail; the action bar sits at
-the bottom with icon buttons only, and there is no title bar. Moving a task
+The back button goes from detail to stage to rail; New list and New task
+stay in the window bar as icons, there is no bottom action bar and no title
+bar. Moving a task
 to another list uses the List field of the detail pane, since HTML5 drag
 and drop does not work on touch. Touch targets around the check are larger
 on coarse pointers.

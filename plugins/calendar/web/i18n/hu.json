@@ -178,7 +178,6 @@
   "plugin.calendar.repeat.unit.year.other": "év",
   "plugin.calendar.repeat.times.one": "{count} alkalom",
   "plugin.calendar.repeat.times.other": "{count} alkalom",
-  "plugin.calendar.actions": "Naptárműveletek",
   "plugin.calendar.task.due": "Határidő",
   "plugin.calendar.task.markDone": "Megjelölés késznek",
   "plugin.calendar.task.markOpen": "Megjelölés nem késznek",

@@ -3,7 +3,6 @@
   "plugin.clock.meta.summary": "Pulkstenis: modinātāji, taimeri, hronometrs un pasaules pulkstenis",
   "plugin.clock.meta.category": "Sistēma",
   "plugin.clock.app": "Pulkstenis",
-  "plugin.clock.actions": "Pulksteņa darbības",
   "plugin.clock.view.label": "Pulksteņa skati",
   "plugin.clock.view.alarms": "Modinātāji",
   "plugin.clock.view.timers": "Taimeri",

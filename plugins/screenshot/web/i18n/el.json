@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Στιγμιότυπο οθόνης: καταγραφή και σημειώσεις στην οθόνη",
   "plugin.screenshot.meta.summary": "Στιγμιότυπο οθόνης: καταγραφή και σημειώσεις στην οθόνη",
   "plugin.screenshot.meta.category": "Σύστημα",
-  "plugin.screenshot.capture.label": "Λήψη",
   "plugin.screenshot.capture.full": "Λήψη ολόκληρης της οθόνης",
   "plugin.screenshot.capture.region": "Λήψη περιοχής",
   "plugin.screenshot.capture.window": "Λήψη παραθύρου",

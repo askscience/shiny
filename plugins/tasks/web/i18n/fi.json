@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Valmiit",
   "plugin.tasks.view.inbox": "Saapuneet",
   "plugin.tasks.rail.lists": "Listat",
-  "plugin.tasks.action.actions": "Tehtävätoiminnot",
   "plugin.tasks.action.addSubtask": "Lisää vaihe",
   "plugin.tasks.action.close": "Sulje",
   "plugin.tasks.action.complete": "Merkitse tehdyksi",

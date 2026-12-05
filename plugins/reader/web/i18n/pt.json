@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} de {pages}",
   "plugin.reader.progress": "Progresso no livro",
   "plugin.reader.panel": "Painel do livro",
-  "plugin.reader.actions": "Ações da biblioteca",
   "plugin.reader.bookActions": "Ações do livro",
   "plugin.reader.search": "Pesquisar livros",
   "plugin.reader.searchBook": "Pesquisar no livro",

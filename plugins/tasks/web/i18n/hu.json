@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Kész",
   "plugin.tasks.view.inbox": "Beérkezett",
   "plugin.tasks.rail.lists": "Listák",
-  "plugin.tasks.action.actions": "Feladatműveletek",
   "plugin.tasks.action.addSubtask": "Lépés hozzáadása",
   "plugin.tasks.action.close": "Bezárás",
   "plugin.tasks.action.complete": "Megjelölés készként",

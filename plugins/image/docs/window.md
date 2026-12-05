@@ -50,11 +50,10 @@ Draw  [brush|marker|highlighter|eraser|arrow|rect|ellipse|line] ● ● ● … 
 |---|---|
 | Tile | `section.tile.image-tile[data-plugin=image]` |
 | Window bar (merged) | `.image-appbar[data-window-bar]` → `.image-appbar-head` (`.image-appbar-title`, `.ui-meta.image-appbar-meta`), `.image-appbar-right` → `.image-zoom-chip` (mono pill: `1:1` while fitting, `Fit` otherwise) |
-| Window bar tools | `.image-undo`, `.image-redo` (disabled from the history), `.image-tools-btn` (phone) |
+| Window bar tools | `.image-undo`, `.image-redo` (disabled from the history), `.image-tools-btn` and `.image-mode-btn` (Crop, Text, Draw toggles; phone only) |
 | Stage | `.image-canvas-area` (drop target, `is-drop`) → `.image-stage` → `canvas.image-view` (`is-panning`, `is-tool`) + `canvas.image-overlay` |
 | Mode switch | `.image-mode-row` → shared `segmented` (`.image-mode-switch`) |
 | Tool panel | `.image-toolpanel` → `.image-tool-section` (crop / text / draw) → `.image-tool-row`; `.image-crop-ratio`, `.image-size-input`, `.image-size-lock`, `.image-size-pct`, `.image-text-input`, `.image-text-font`, `.image-text-colors`, `.image-text-align`, `.image-draw-tools`, `.image-draw-colors` |
-| Phone tool bar | shared `actionBar` (`.image-actionbar`) with the Crop, Text and Draw icons |
 | Save a Copy | shared `modal` → format `select`, `.image-export-quality` (slider + value), `.image-export-actions` (save icon button) |
 | Empty state | `.image-empty` → core `emptyState` + `.image-empty-open` button |
 | Dock | `.image-dock` → `.image-dock-body`, `.ui-eyebrow.image-dock-eyebrow`, `.image-dock-divider` |
@@ -139,9 +138,10 @@ icons in the window bar (`.image-tools-looks`, ui/palette, and
 (`.image-dock-section[data-section]`); the same DOM returns to the inline dock
 on a desktop (`syncPhoneLayout`), so the dials keep their listeners. The
 one-clicks carry icons (magic wand, contrast, invert, grayscale, sepia; Revert
-is `ui/undo`) and show the icon alone there. The Crop, Text and Draw tools
-are icons in a bottom action bar; tapping one opens its panel just above the
-bar and tapping it again goes back. On the canvas a two-finger pinch
+is `ui/undo`) and show the icon alone there. There is no bottom action bar:
+the Crop, Text and Draw tools are toggles in the window bar too (the bar folds
+what does not fit into its More menu); tapping one opens its panel at the
+bottom of the window and tapping it again goes back. On the canvas a two-finger pinch
 zooms around the fingers (the chip's 5% to 800% range) and a double-tap toggles
 fit ↔ 1:1.
 
@@ -201,4 +201,4 @@ drag preview/commit/re-centre with arc fill, arrow-key nudges, one-clicks,
 rotate, the `agent:actions` refresh and the Files import, then the canvas
 tools: crop handle drag, ratio, straighten and apply; resize fields; text
 add, type, restyle, move and delete; a brush stroke, the eraser and an
-arrow; the undo/redo buttons and keys; Save a Copy; the phone action bar.
+arrow; the undo/redo buttons and keys; Save a Copy; the phone tool toggles in the window bar.

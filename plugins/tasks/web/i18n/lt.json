@@ -9,7 +9,6 @@
   "plugin.tasks.view.completed": "Atliktos",
   "plugin.tasks.view.inbox": "Gautieji",
   "plugin.tasks.rail.lists": "Sąrašai",
-  "plugin.tasks.action.actions": "Užduočių veiksmai",
   "plugin.tasks.action.addSubtask": "Pridėti žingsnį",
   "plugin.tasks.action.close": "Užverti",
   "plugin.tasks.action.complete": "Pažymėti atlikta",

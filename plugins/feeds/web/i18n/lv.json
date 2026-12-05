@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Noņemt no sadaļas Nākamie",
   "plugin.feeds.action.unstar": "Noņemt zvaigznīti",
   "plugin.feeds.action.unsubscribe": "Atcelt abonementu",
-  "plugin.feeds.actions": "Barotņu darbības",
   "plugin.feeds.add.address": "Adrese",
   "plugin.feeds.add.choose": "Šī vietne piedāvā vairākas barotnes:",
   "plugin.feeds.add.placeholder": "Vietnes vai barotnes adrese",

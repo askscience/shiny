@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Elimină din Următoarele",
   "plugin.feeds.action.unstar": "Elimină steaua",
   "plugin.feeds.action.unsubscribe": "Dezabonează-te",
-  "plugin.feeds.actions": "Acțiuni Fluxuri",
   "plugin.feeds.add.address": "Adresă",
   "plugin.feeds.add.choose": "Acest site oferă mai multe fluxuri:",
   "plugin.feeds.add.placeholder": "Adresa site-ului sau a fluxului",

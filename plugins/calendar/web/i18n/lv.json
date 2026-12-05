@@ -192,7 +192,6 @@
   "plugin.calendar.repeat.times.zero": "{count} reizes",
   "plugin.calendar.repeat.times.one": "{count} reizi",
   "plugin.calendar.repeat.times.other": "{count} reizes",
-  "plugin.calendar.actions": "Kalendāra darbības",
   "plugin.calendar.task.due": "Termiņš",
   "plugin.calendar.task.markDone": "Atzīmēt kā izpildītu",
   "plugin.calendar.task.markOpen": "Atzīmēt kā neizpildītu",

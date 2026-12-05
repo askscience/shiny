@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, segmented, swatches, chip, emptyState, toast,
-  confirmDialog, largeTitle, metaLine, paneStack, actionBar, toolbar, menuSurface, placePopover,
+  confirmDialog, largeTitle, metaLine, paneStack, toolbar, menuSurface, placePopover,
   listReveal, icon, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -1269,11 +1269,6 @@ export function mountNotesTile() {
       }
     },
   });
-
-  tileEl.appendChild(actionBar([
-    toolButton('ui/plus', newLabel, () => void newNote()),
-    toolButton('ui/upload', importLabel, () => void importFiles()),
-  ], { label: t('plugin.notes.actions', null, 'Notes actions') }));
 
   setCurrent(null);
   void loadList();

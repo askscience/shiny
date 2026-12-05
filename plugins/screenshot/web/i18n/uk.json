@@ -3,7 +3,6 @@
   "plugin.screenshot.meta.description": "Знімок екрана: знімайте екран і робіть позначки",
   "plugin.screenshot.meta.summary": "Знімок екрана: знімайте екран і робіть позначки",
   "plugin.screenshot.meta.category": "Система",
-  "plugin.screenshot.capture.label": "Зняти",
   "plugin.screenshot.capture.full": "Зняти весь екран",
   "plugin.screenshot.capture.region": "Зняти область",
   "plugin.screenshot.capture.window": "Зняти вікно",

@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Ukloni iz reda čekanja",
   "plugin.feeds.action.unstar": "Ukloni zvjezdicu",
   "plugin.feeds.action.unsubscribe": "Odjavi pretplatu",
-  "plugin.feeds.actions": "Radnje izvora",
   "plugin.feeds.add.address": "Adresa",
   "plugin.feeds.add.choose": "Ovo web-mjesto nudi nekoliko izvora:",
   "plugin.feeds.add.placeholder": "Adresa web-mjesta ili izvora",

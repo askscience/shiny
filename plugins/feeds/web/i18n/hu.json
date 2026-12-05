@@ -28,7 +28,6 @@
   "plugin.feeds.action.unqueue": "Eltávolítás a Következők közül",
   "plugin.feeds.action.unstar": "Csillag eltávolítása",
   "plugin.feeds.action.unsubscribe": "Leiratkozás",
-  "plugin.feeds.actions": "Csatornák műveletei",
   "plugin.feeds.add.address": "Cím",
   "plugin.feeds.add.choose": "Ez az oldal több csatornát kínál:",
   "plugin.feeds.add.placeholder": "Oldal vagy csatorna címe",

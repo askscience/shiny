@@ -12,8 +12,7 @@
 
 ## Discover
 
-- Opened from the window bar (globe), the phone's action bar or the
-  window's menu; a pane over the library (Back returns to it).
+- Opened from the window bar (globe) or the window's menu; a pane over the library (Back returns to it).
 - Bar: the source switcher (Project Gutenberg, Standard Ebooks, each
   catalogue), add a catalogue (+), and for a catalogue its menu (edit name
   and credentials, remove).

@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} / {pages}",
   "plugin.reader.progress": "Edenemine raamatus",
   "plugin.reader.panel": "Raamatu paneel",
-  "plugin.reader.actions": "Kogu toimingud",
   "plugin.reader.bookActions": "Raamatu toimingud",
   "plugin.reader.search": "Otsi raamatuid",
   "plugin.reader.searchBook": "Otsi raamatust",

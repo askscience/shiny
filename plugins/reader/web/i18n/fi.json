@@ -10,7 +10,6 @@
   "plugin.reader.pageOf": "{page} / {pages}",
   "plugin.reader.progress": "Eteneminen kirjassa",
   "plugin.reader.panel": "Kirjan paneeli",
-  "plugin.reader.actions": "Kirjaston toiminnot",
   "plugin.reader.bookActions": "Kirjan toiminnot",
   "plugin.reader.search": "Hae kirjoja",
   "plugin.reader.searchBook": "Hae kirjasta",
