@@ -1,10 +1,15 @@
-# Calendar — window surface
+# Calendar: window surface
 
-[`web/plugin.js`](../web/plugin.js), class prefix `calendar-*`.
+[`web/plugin.js`](../web/plugin.js) with layout in
+[`web/plugin.css`](../web/plugin.css) (loaded by the module, scoped to
+`calendar-*`) on top of the core month styles in `web/css/tiles.css`. Pure
+logic lives in [`web/model.js`](../web/model.js) (tested by
+`model.test.mjs`).
 
 ```js
 export default {
   name: 'calendar',
+  icon: 'ui/calendar',
   mount: mountCalendarTile,
   unmount: unmountCalendarTile,
   getElement: getCalendarTileElement,
@@ -13,60 +18,78 @@ export default {
 };
 ```
 
-## Layout
+## Bar
 
-Editorial month view (the Mail pattern; styles in the "Calendar plugin
-window" section of `web/css/tiles.css`):
+`div.calendar-bar[data-window-bar]`: previous/next (move by a month, a week
+or three days, a day, or 30 days depending on the view), the title
+(`.calendar-month-label`), New event (`ui/plus`), the view switch
+(`segmented`, icons `ui/grid`, `ui/arranger`, `ui/calendar`, `ui/list`,
+`data-foldable`), Today (`ui/history`) and Calendars (`ui/layers`). On a phone
+the bar folds to icons and a bottom `actionBar` holds New event, Today and
+Calendars. The chosen view is kept in `localStorage` (`calendar.view`).
 
-- **Bar** (`div.calendar-bar[data-window-bar]`, merged into the window
-  controls, no plate at rest): previous/next month as grey pills (`ghost`,
-  `ui/chevron-left` / `ui/chevron-right`), the bar title
-  (`.calendar-month-label`, "October 2026") that fades in with `--sc`,
-  **Today** (grey pill, `ui/calendar`) and **New event** (ink pill,
-  `ui/plus`). Compact (a window up to 700px, a phone) the two show their
-  icons alone.
-- **Body** (`div.calendar-scroll`): a `paneStack` with two panes — the
-  month (`div.calendar-month`, the floor: large title, weekday labels, day
-  grid) and the day detail (`div.calendar-detail`). Wide, both scroll
-  together as one column; narrow or on a phone, tapping a day slides the
-  detail in over the month and its head (`[data-pane-bar]`) gets the shared
-  Back — Escape, Android Back and the edge swipe pop it. On a phone a bottom
-  `actionBar` holds **New event** for the thumb.
-- The month pane opens on a `largeTitle()` —
-  the month name ("October") with a mono meta line "2026 · 8 EVENTS"
-  (`plugin.calendar.count.events`, plural). As the body scrolls, the large
-  title fades out and the bar title + hairline fade in. A month change plays
-  `decodeText` on the title (not the first render or a same-month reload).
-- **Weekday labels and day numerals** are mono. The grid is hairline-divided;
-  **today** is an ink-pill numeral, the **selected day** a grey fill
-  (`--ed-pill`) — no accent outline. Up to three events per day show as small
-  monochrome dot lines (`.calendar-chip` > `.calendar-chip-dot` +
-  `.calendar-chip-label`, `+N` in mono for the rest); in windows narrower than
-  560px only the dots remain.
-- **Day detail** (`div.calendar-detail`): the date in the display face with a
-  mono event count, then the day's events as `hairlineRow`s in a
-  `hairlineList` — mono time column (lead), title + notes, mono location
-  (meta), and Edit (`ui/pencil`) / Delete (`ui/trash`) as icon buttons. The
-  rows play `listReveal` once per loaded day
-  (a new date or a changed event list), not on every repaint.
-- Clicking a day lists its events; create/edit lives in a modal form whose
-  action row uses the shared buttons (Cancel grey pill with `ui/close`, Save
-  event ink pill with `ui/check`); the modal registers with the back stack.
-- The ambient glow uses theme tokens only (`--accent` / `--accent-2`), placed
-  by the selected day and strengthened by that day's load.
+## Views
 
-## Notifications
+The tile carries `data-view` (`month` | `week` | `day` | `agenda`); each view
+loads its span from `GET /api/calendar/range`.
 
-`mount()` starts a poll that raises a GNOME-style **"Event starting soon"**
-notification ~10 minutes before a timed event; `unmount()` stops it. Use the
-core `notify()` helper — see [notifications](../../../PLUGINS.md).
+- **Month**: the editorial grid (large title handed to the bar on scroll,
+  weekday labels in the locale's week order, mono numerals, today as an ink
+  pill). Events are coloured dot lines; multi-day ones are tinted bars across
+  their days. The selected day's events are hairline rows in the detail pane
+  (a `paneStack` pane: under the grid when wide, sliding over it when narrow
+  or on a phone). Double-click a day for a new event.
+- **Week** and **Day**: a time grid (44 px per hour, opens at 07:00) with an
+  all-day strip for all-day and day-spanning events. Overlapping events sit
+  side by side; an event crossing midnight is drawn on both days; a red line
+  marks now. Week shows seven days, or three in a window narrower than
+  620 px and on a phone. Click a free slot for a one-hour event there; click
+  a day heading in Week to open that Day.
+- **Agenda**: the coming days (60 at a time, "Show more days") as hairline
+  rows grouped by day, starting today.
+
+## Editing
+
+- **Event dialog** (`modal`, wide): title, calendar, all-day, start and end
+  (date and time; moving the start keeps the length), repeat (none, daily,
+  weekly with weekday chips, monthly on the day or on the weekday of the
+  week, yearly, with interval and an end: never, a date or a count; a rule the
+  form cannot show appears as "Custom" and is kept), reminders (chips, a
+  preset list and a custom amount with a unit), location and notes. Editing
+  shows Delete and Export as .ics. Read-only (CalDAV) calendars open
+  without Save.
+- **Drag**: a month chip onto another day moves the event (keeping its
+  length); a week/day block moves in time and across days (15-minute snap);
+  its bottom edge resizes it. With touch, drags start after a long press.
+- **Recurring events**: every change or delete (dialog or drag) asks for
+  the scope with a segmented choice: this event, this and following, all
+  events.
+
+## Calendars panel
+
+A modal with the calendars (visibility checkbox in the calendar's colour,
+a colour dot that opens `swatches`, rename, export, delete) and tools: new
+calendar, import (`pickFiles` with `.ics`), add CalDAV account, sync now.
+Each CalDAV account row shows the user, host, last sync or error, with sync,
+edit (name, password, interval) and remove.
+
+## Reminders
+
+The window does not poll. Reminders are fired by the plugin process and
+shown by `web/hud.js` (see the README).
 
 ## Integration
 
-- `wireCalendarEvents` reacts to agent actions so AI-created events appear live.
-- `calendarContextMenu()` contributes new/save/delete entries.
+- `wireCalendarEvents` reacts to `calendar_*` agent actions (focus, select
+  the touched date, reload) and registers `onOpenFromFiles('calendar')` so an
+  `.ics` opened from Files is imported.
+- `calendarContextMenu()`: new event, today, refresh, the four views,
+  calendars, import, sync now.
+- The core clock popover keeps reading `/api/calendar/events?month=`; see
+  [routes.md](routes.md).
 
 ## Development
 
-The app serves the installed copy at `data/plugins/calendar/web/`; copy or
-reinstall after editing.
+The app serves the installed copy of the plugin's `web/`; copy or reinstall
+after editing. `scripts/test-responsive-ui.mjs calendar` checks the window
+at phone and desktop sizes.

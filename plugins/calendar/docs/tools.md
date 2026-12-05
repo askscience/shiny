@@ -1,23 +1,39 @@
-# Calendar — agent tools
+# Calendar: agent tools
 
-| Tool | Params | Returns / behaviour |
+Defined in [`src/tools/mod.rs`](../src/tools/mod.rs) (`tools::all()`), each
+with aliases, a step label and a doc fragment. Every window capability has a
+tool. Text returned to the model is English.
+
+| Tool | Params | Does |
 |---|---|---|
-| `calendar_create` | `{ title, date, start_time?, end_time?, location?, description?, all_day? }` | Creates an event; returns `event_id`. `date` accepts `today`/`tomorrow`/`yesterday`; `time` is an alias for `start_time`. With `all_day:true` the times are stored empty. |
-| `calendar_list` | `{ month?, from?, to?, limit? }` | Events in a range (`from`+`to` together, else `month`; defaults to the current month; `limit` 200, max 500) with `event_id`, title, date, times, description, location, `all_day`. |
-| `calendar_get` | `{ date }` | One day's events. |
-| `calendar_update` | `{ event_id, title?, date?, start_time?, end_time?, all_day?, description?, location? }` | Changes only the fields passed; an event that is (or becomes) all-day has its times cleared. |
-| `calendar_delete` | `{ event_id, confirm: true }` | Permanently removes an event. |
+| `calendar_create` | `title`, `date`, `end_date?`, `start_time?`, `end_time?`, `all_day?`, `recurrence?`, `reminders?`, `calendar?`, `location?`, `description?` | Schedule an event (single, multi-day or recurring). |
+| `calendar_list` | `month?` \| `from?`/`to?` \| `date?`, `calendar?`, `query?`, `include_hidden?`, `limit?` | Occurrences in a period, recurring events expanded. |
+| `calendar_get` | `date` \| `event_id` | One day, or one event's stored record with its overrides. |
+| `calendar_update` | `event_id`, `occurrence_date?`, `scope?`, any event field | Change one occurrence, this and following, or all. |
+| `calendar_delete` | `event_id`, `confirm`, `occurrence_date?`, `scope?` | Delete with the same scopes. |
+| `calendar_calendars` | none | Calendars and CalDAV accounts. |
+| `calendar_calendar_create` | `name`, `color?` | New calendar. |
+| `calendar_calendar_update` | `calendar`, `new_name?`, `color?`, `hidden?` | Rename, recolour, hide or show. |
+| `calendar_calendar_delete` | `calendar`, `confirm` | Delete a calendar and its events. |
+| `calendar_import` | `path` (in the user's home) \| `ics`, `calendar?` | Import an iCalendar file; same UID updates. |
+| `calendar_export` | `event_id` \| `calendar`, `path?` | Write an .ics file (default `Documents/<name>.ics`). |
+| `calendar_account_add` | `url`, `username`, `password`, `name?`, `sync_minutes?` | Connect a CalDAV account and sync. |
+| `calendar_account_update` | `account`, `name?`, `password?`, `sync_minutes?` | Edit an account. |
+| `calendar_account_remove` | `account`, `confirm` | Disconnect (the server keeps its data). |
+| `calendar_sync` | `account?` | Sync now. |
 
-`event_id` accepts the UUID **or** the exact title (case-insensitive; the latest-dated match wins when several share it).
+Import and export paths are resolved inside the user's home (the request's
+`os_home`, else `$HOME/.shiny/home/<user>`); paths that leave it are refused.
 
 ## Rules (from [`skills/calendar.md`](../skills/calendar.md))
 
-- Always capture a title and a date; if none is implied, ask rather than
-  guessing a wrong date. "Next Monday" must be computed to a real `YYYY-MM-DD`.
-- Always pass the `event_id` when updating/deleting; never re-create to "move".
-- Never delete unless explicitly asked; always set `confirm: true`.
-- List in date order; show times as `HH:MM` (24-hour) and "all day" for all-day.
+- Always capture a title and a real date; never invent one.
+- Repeating events use `recurrence`, never copies.
+- Pass `event_id` (and `occurrence_date` for one occurrence) when changing or
+  deleting; ask which occurrences when that is unclear.
+- Deleting events, calendars or accounts needs an explicit request and
+  `confirm:true`. Passwords are never repeated back.
 
 ## Registration
 
-Wrapped with `bridged(..)` in [`src/plugin.rs`](../src/plugin.rs).
+`plugin.rs` registers `crate::tools::all()` with the plugin builder.

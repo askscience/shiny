@@ -1,11 +1,9 @@
 //! The calendar plugin as its own process (`runtime = "process"`).
+//!
+//! No `idle_stop`: the process fires reminders and runs the periodic CalDAV
+//! sync in the background (`CalendarPlugin::on_load`), so it must keep
+//! running while the server does.
 
 fn main() {
-    shiny_plugin_sdk::process::run_with(
-        shiny_calendar_plugin::CalendarPlugin::new(),
-        shiny_plugin_sdk::process::Options {
-            // No background work: the server may stop us when idle.
-            idle_stop: Some(std::time::Duration::from_secs(600)),
-        },
-    );
+    shiny_plugin_sdk::process::run(shiny_calendar_plugin::CalendarPlugin::new());
 }

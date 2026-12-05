@@ -6,6 +6,14 @@
 
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
+  - **Calendar**: recurring events (daily, weekly on chosen days, monthly,
+    yearly; interval, end date or count) editable for one occurrence, the
+    following ones or the whole series. Multi-day events, coloured calendars
+    you can rename and hide, week, day and agenda views next to the month,
+    also on phones. Drag events to another day or time and resize them.
+    Several reminders per event, fired by the plugin even with the window
+    closed. Import and export .ics, and two-way CalDAV sync (Nextcloud,
+    Fastmail, Radicale, iCloud with an app password).
   - **Image**: crop with free or fixed ratios, draggable handles and a
     straighten dial; resize by pixels or percent (Lanczos). Non-destructive
     undo and redo saved with each picture (Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y).

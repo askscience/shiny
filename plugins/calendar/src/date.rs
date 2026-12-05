@@ -101,7 +101,6 @@ pub fn normalize_time(s: &str) -> Result<String, String> {
     Ok(format!("{h:02}:{m:02}"))
 }
 
-/// First and last day of a "YYYY-MM" month, as (from, to) "YYYY-MM-DD" pairs.
 /// A date-and-time a model may send in one field: `2026-11-20T08:15`,
 /// `2026-11-20T08:15:00Z`, `2026-11-20 08:15:00+01:00`, or a bare date.
 /// Returns `(YYYY-MM-DD, HH:MM or "")`; `None` when no date leads the text.
@@ -121,6 +120,7 @@ pub fn split_datetime(s: &str) -> Option<(String, String)> {
     Some((date, time))
 }
 
+/// First and last day of a "YYYY-MM" month, as (from, to) "YYYY-MM-DD" pairs.
 pub fn month_bounds(month: &str) -> Result<(String, String), String> {
     let m = month.trim();
     let first = NaiveDate::parse_from_str(&format!("{m}-01"), "%Y-%m-%d")
@@ -142,6 +142,51 @@ pub fn event_times(all_day: bool, start: String, end: String) -> (String, String
         (String::new(), String::new())
     } else {
         (start, end)
+    }
+}
+
+/// Parse a stored "YYYY-MM-DD".
+pub fn parse_date(s: &str) -> Option<NaiveDate> {
+    NaiveDate::parse_from_str(s.trim(), "%Y-%m-%d").ok()
+}
+
+/// Format a date the way it is stored.
+pub fn fmt_date(d: NaiveDate) -> String {
+    d.format("%Y-%m-%d").to_string()
+}
+
+/// "YYYY-MM-DD" shifted by `days` (negative goes back); `None` when invalid.
+pub fn add_days(s: &str, days: i64) -> Option<String> {
+    let d = parse_date(s)?;
+    d.checked_add_signed(chrono::Duration::days(days)).map(fmt_date)
+}
+
+/// Whole days from `a` to `b` (both "YYYY-MM-DD"); 0 when either is invalid.
+pub fn days_between(a: &str, b: &str) -> i64 {
+    match (parse_date(a), parse_date(b)) {
+        (Some(a), Some(b)) => (b - a).num_days(),
+        _ => 0,
+    }
+}
+
+/// "HH:MM" to minutes since midnight.
+pub fn time_minutes(t: &str) -> Option<i64> {
+    let (h, m) = t.trim().split_once(':')?;
+    Some(h.parse::<i64>().ok()? * 60 + m.parse::<i64>().ok()?)
+}
+
+/// The local wall-clock moment as a UTC timestamp (seconds). A time that does
+/// not exist (the spring-forward gap) resolves to the next valid one.
+pub fn local_timestamp(date: NaiveDate, minutes: i64) -> Option<i64> {
+    use chrono::TimeZone;
+    let ndt = date.and_hms_opt(0, 0, 0)? + chrono::Duration::minutes(minutes);
+    match Local.from_local_datetime(&ndt) {
+        chrono::LocalResult::Single(t) => Some(t.timestamp()),
+        chrono::LocalResult::Ambiguous(a, _) => Some(a.timestamp()),
+        chrono::LocalResult::None => Local
+            .from_local_datetime(&(ndt + chrono::Duration::hours(1)))
+            .earliest()
+            .map(|t| t.timestamp()),
     }
 }
 
@@ -180,6 +225,13 @@ mod tests {
         assert_eq!(normalize_time("12:00 am").unwrap(), "00:00");
         assert_eq!(normalize_time("").unwrap(), "");
         assert!(normalize_time("25:00").is_err());
+    }
+
+    #[test]
+    fn day_math() {
+        assert_eq!(add_days("2026-12-31", 1).as_deref(), Some("2027-01-01"));
+        assert_eq!(days_between("2026-12-30", "2027-01-02"), 3);
+        assert_eq!(time_minutes("09:30"), Some(570));
     }
 
     #[test]

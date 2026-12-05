@@ -1,30 +1,99 @@
 # Calendar plugin
 
-A self-contained calendar: events in a month-grid window, five agent tools, and
-a `/api/calendar/events` REST surface.
+A calendar with recurring and multi-day events, several coloured calendars,
+reminders fired by the plugin process, ICS import/export and two-way CalDAV
+sync. Month, week, day and agenda views; fifteen agent tools.
 
 | | |
 |---|---|
 | Plugin name | `calendar` |
 | Category | `Office` |
-| Version / API level | `0.1.0` / `1` |
-| Crate | `shiny-calendar-plugin` (`libshiny_calendar_plugin.so`) |
-| Database table | `calendar_events` |
-| Web surface | `plugins/calendar/web/plugin.js` (prefix `calendar-*`) |
+| Runtime | `process` (not idle-stopped: it fires reminders and syncs) |
+| Crate | `shiny-calendar-plugin` |
+| Database tables | `calendar_events`, `calendar_calendars`, `calendar_accounts`, `calendar_tombstones`, `calendar_reminders_fired` |
+| Web surface | `web/plugin.js` (window), `web/hud.js` (reminder banners), prefix `calendar-*` |
 
 ## What it adds
 
 - The `calendar_*` tools ([tools.md](tools.md)).
-- The `/api/calendar/events` routes ([routes.md](routes.md)).
-- The Calendar window: month grid + day detail ([window.md](window.md)).
-- An **"Event starting soon"** notification ~10 minutes before a timed event.
+- The `/api/calendar/*` routes ([routes.md](routes.md)).
+- The Calendar window ([window.md](window.md)).
+- Reminder notifications, with or without the window open (below).
 
-## Event model
+## Data model
 
-An event is a single-day entry with a `YYYY-MM-DD` date and optional `HH:MM`
-start/end (24-hour), or an all-day event. `src/date.rs` normalizes friendly
-inputs ("today", "tomorrow", "9:30am") to the stored form. Every event belongs
-to the current user.
+- **Calendars** (`calendar_calendars`): name, colour, hidden flag, position.
+  Every user has a default calendar, "Personal", created on first use; older
+  events are assigned to it. A calendar may belong to a CalDAV account
+  (`account_id`, `remote_url`, `ctag`, `read_only`).
+- **Events** (`calendar_events`): `date` and `end_date` (always set; equal for
+  single-day events), `start_time`/`end_time` (HH:MM) or `all_day`, title,
+  location, notes, `reminders` (JSON list of minutes before the start), `uid`
+  and `sequence` (iCalendar identity), and for CalDAV `href`, `etag`, `dirty`.
+- **Recurrence** is stored RRULE-compatible: a series master carries `rrule`
+  (`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20270630`) and `exdates`. An
+  edited occurrence is an override row with `parent_id` and `recurrence_id`
+  (the original date), the iCalendar model. `src/rrule.rs` parses, writes and
+  expands rules at day level: FREQ DAILY/WEEKLY/MONTHLY/YEARLY, INTERVAL,
+  COUNT, UNTIL, BYDAY (with ordinals such as `2TU`, `-1FR`), BYMONTHDAY,
+  BYMONTH, BYSETPOS, WKST. Other parts (BYYEARDAY, BYWEEKNO, BYHOUR...) are
+  kept in the stored rule but ignored when expanding.
+- Edits to a series take a scope: `this` writes an override, `following`
+  ends the series the day before (UNTIL) and starts a new one with a new UID,
+  `all` changes the master (a date change shifts the series, its weekday
+  rules, exceptions and overrides by the same number of days).
+- Times are local wall-clock times. Imports convert UTC and VTIMEZONE times
+  to the local zone; exports write `TZID` times with a generated VTIMEZONE.
+
+## Reminders
+
+`src/reminders.rs`. The background loop started in `plugin.rs` `on_load`
+scans every 30 seconds, expands the occurrences that may need a reminder and
+records each due one once per (event, occurrence, lead) in
+`calendar_reminders_fired`. Hidden calendars stay quiet; all-day events
+count from 09:00. A reminder missed while the process was down is still
+delivered up to 10 minutes after the later of its fire time and the start.
+`main.rs` runs the process without `idle_stop` so the loop keeps running.
+
+Plugins have no server-side channel to push a notification to the desktop,
+so `web/hud.js` (loaded whenever the plugin is installed) collects the
+recorded reminders from `GET /api/calendar/reminders/due` every 30 seconds
+while the page is visible and shows each with `notify()` and an Open action.
+The decision of what fires and when is entirely in the process.
+
+## ICS
+
+`src/ics.rs` reads VCALENDAR files (line unfolding, VEVENT, VALARM triggers,
+RRULE/EXDATE/RECURRENCE-ID, VTIMEZONE with RRULE or RDATE onsets, cancelled
+occurrences become exdates) and writes RFC 5545 output folded at 75 octets.
+Re-importing a file updates events with the same UID instead of duplicating.
+The window imports through the shared file picker and accepts `.ics` files
+opened from Files (`onOpenFromFiles('calendar')`); exports go through
+`saveOrDownload`.
+
+## CalDAV
+
+`src/caldav.rs`, passwords encrypted with `src/crypto.rs` (AES-256-GCM, the
+same scheme as Mail; key in `data/calendar.key` or
+`SHINY_CALENDAR_KEY_FILE`).
+
+- **Discovery**: the given URL, then `/.well-known/caldav`, then
+  `current-user-principal`, then `calendar-home-set`, then the calendars in
+  it (only those that hold VEVENTs; write privilege decides `read_only`).
+- **Sync** (per calendar, on "Sync now" and every `sync_minutes`, default 15,
+  5 to 1440): local deletions become `DELETE` with `If-Match`; local changes
+  (`dirty`) become `PUT` with `If-Match` or `If-None-Match: *`; then, unless
+  the CTag is unchanged, the ETags are listed and changed resources fetched
+  with `calendar-multiget` (GET as a fallback); resources gone from the
+  server are deleted locally. Calendars gone from the server are removed.
+- **Limits**: Basic authentication only (no OAuth, so Google Calendar does
+  not work; iCloud needs an app password); no `sync-collection` tokens, so
+  each changed calendar is compared by a full ETag listing; on a conflict
+  (`412`) the server's version wins and the local edit is dropped; VTODO and
+  VJOURNAL are ignored; a `TZID` without a VTIMEZONE in the file is read as
+  local time; reminders travel as VALARMs (read on import and sync, written
+  on export and push), so other clients may alert as well; attendees and attachments are
+  not modelled and are lost when an event edited here is pushed back.
 
 ## Source layout
 
@@ -32,12 +101,25 @@ to the current user.
 plugins/calendar/
 ├── plugin.toml
 ├── skills/calendar.md
-├── migrations/001_init.sql     calendar_events
-├── src/{lib,plugin,routes,tools/mod,date}.rs
-└── web/{plugin.js,icon.svg}
+├── migrations/001_init.sql, 002_calendars_recurrence_sync.sql
+├── src/lib.rs, main.rs, plugin.rs   process entry, routes, background loop
+├── src/store.rs                     calendars, events, occurrences, scopes
+├── src/rrule.rs, date.rs            recurrence engine, date helpers
+├── src/reminders.rs                 reminder scan and delivery
+├── src/ics.rs                       iCalendar read/write
+├── src/caldav.rs, crypto.rs         CalDAV accounts and sync
+├── src/routes.rs, tools/mod.rs      REST routes, agent tools
+└── web/plugin.js, plugin.css, model.js, hud.js, i18n/
 ```
+
+## Tests
+
+`cargo test -p shiny-calendar-plugin` (rrule, store scopes, reminders, ICS
+round trips and time zones, and a two-way sync against a mock CalDAV server)
+and `node plugins/calendar/web/model.test.mjs` (the window's date, layout,
+drag and recurrence-form logic).
 
 ## Related
 
 [tools](tools.md) · [routes](routes.md) · [window](window.md) ·
-[notifications](../../../PLUGINS.md) · [plugin system](../../../docs/plugins/README.md).
+[plugin system](../../../docs/plugins/README.md).
