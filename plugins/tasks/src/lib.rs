@@ -1,24 +1,15 @@
-//! Tasks: to-dos with due dates and reminders. Scaffold: to be filled in.
+//! Tasks plugin: to-dos in lists with due dates, priorities, subtasks,
+//! repeat rules and reminders, a Tasks window and agent tools over the same
+//! data. Reminders are fired by the plugin process (`reminders.rs`) and
+//! shown by the plugin's always-loaded `web/hud.js`.
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod dates;
+pub mod input;
+pub mod parse;
+pub mod plugin;
+pub mod reminders;
+pub mod routes;
+pub mod store;
+pub mod tools;
 
-pub struct TasksPlugin;
-
-#[async_trait]
-impl Plugin for TasksPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("tasks").description("Tasks: to-dos with due dates and reminders").summary("Tasks: to-dos with due dates and reminders").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(TasksPlugin))
-}
+pub use plugin::TasksPlugin;

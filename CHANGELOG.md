@@ -28,6 +28,13 @@
     230 built-in cities and every time zone. Tools `clock_alarm`,
     `clock_timer`, `clock_world` and `clock_time_in` ("timer 10 minuti",
     "svegliami alle 7").
+  - **Tasks**: lists with colours and icons plus the Inbox; tasks with due
+    date and time, priority, checklist and repeat rules; Today, Upcoming,
+    Overdue and Completed views, completion with undo, drag to reorder or move.
+    Quick add understands English and Italian ("buy milk tomorrow 9am !high
+    #shopping"). Reminders are fired by the plugin process and shown as
+    notifications with Done and Snooze. Tools for the assistant ("ricordami
+    di…"), and `/api/tasks/due` lists tasks in a date range for the calendar.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

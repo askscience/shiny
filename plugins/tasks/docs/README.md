@@ -1,0 +1,99 @@
+# Tasks plugin
+
+To-dos with due dates, reminders, repeats and lists. A process plugin
+(`runtime = "process"`), in development (`publish = false`).
+
+## Features
+
+- **Lists.** The built-in Inbox (virtual id `inbox`, cannot be renamed or
+  deleted) plus user lists with a colour (red, orange, yellow, green, teal,
+  blue, purple, pink, gray) and a catalogue icon. Deleting a list moves its
+  tasks to the Inbox, or deletes them on request.
+- **Tasks.** Title, notes, due date and optional time, priority (none, low,
+  medium, high), a checklist of subtasks, and a repeat rule (daily, weekly,
+  monthly, yearly, every N).
+- **Completion with undo.** Completing a repeating task creates the next
+  occurrence (its due date moved on until it is no longer in the past, the
+  reminder shifted by the same step, the checklist unchecked). Undo reopens
+  the task and removes that occurrence.
+- **Smart views.** Today (due today plus overdue), Upcoming (due after
+  today), Overdue (past dates, and today's tasks whose time has passed),
+  Completed (by day of completion). Search covers titles and notes.
+- **Reminders** as desktop notifications with Done and "In 10 minutes".
+- **Quick add** in English and Italian (grammar below).
+- **Drag to reorder**, and drag onto a list to move a task.
+- **Calendar integration route** `GET /api/tasks/due` (see
+  [routes.md](routes.md)).
+- **AI tools** and a skill, see [tools.md](tools.md).
+
+## Manifest and process
+
+`plugin.toml`: `runtime = "process"`, `migrations_dir = "migrations"`,
+`skills_dir = "skills"`, `web_dir = "web"`, category Office.
+
+`src/main.rs` runs the plugin with `Options { idle_stop: None }`. The
+reminder scheduler lives in the plugin process, so an idle stop would
+silence pending reminders until the next request. With no idle stop the
+host keeps the process running and restarts it after a crash.
+
+## Storage
+
+`migrations/001_init.sql` (append-only): `tasks_lists`, `tasks_items`,
+`tasks_subtasks`, all keyed by `user_id`. Dates and times are local wall
+clock text: `YYYY-MM-DD`, `HH:MM`, and `YYYY-MM-DDTHH:MM` for `remind_at`.
+
+## Reminders
+
+1. `src/reminders.rs` starts one loop on load. It marks due reminders as
+   fired (`reminder_fired = 1`), then sleeps until the next reminder, at
+   most 15 seconds. Reminders more than 24 hours late (the machine was off)
+   are fired silently instead of flooding the desktop.
+2. `web/hud.js` is loaded by core's `pluginHud.js` on every desktop where
+   the plugin is installed, window open or not. Every 15 seconds (while the
+   page is visible) it reads `GET /api/tasks/reminders/pending`, shows each
+   reminder with `notify()`, and acknowledges them with
+   `POST /api/tasks/reminders/ack` so no other desktop shows them again.
+3. A notification's Done or "In 10 minutes" action completes or snoozes
+   the task through the routes and dispatches `tasks:changed`.
+
+Defaults: a task with a time reminds at that time; a task with only a date
+reminds only when asked (`remind`), at 09:00. An "at due" reminder follows
+the due time when it changes; changing a reminder resets its fired state.
+
+## Quick add grammar
+
+`src/parse.rs` (`parse_quick`), shared by the window, the `/parse` preview
+and the tools' `quick` parameter. Everything that is not recognised stays
+in the title.
+
+| Part | English | Italian |
+|---|---|---|
+| Day | today, tomorrow, day after tomorrow, monday, next friday, in 3 days, in 2 weeks, next week, next month, 25/12 (day first), 2026-12-25, dec 25, weekend, end of month | oggi, domani, dopodomani, lunedì, venerdì prossimo, tra 3 giorni, fra 2 settimane, la settimana prossima, 25/12, 25 dicembre, fine mese |
+| Time | at 9, 9am, 5:30pm, 17:00 | alle 9, alle 17.30 |
+| Daypart | morning, afternoon, evening, tonight, noon, midnight | mattina, pomeriggio, sera, stasera, mezzogiorno, mezzanotte |
+| Priority | `!`, `!!`, `!!!`, `!low`, `!medium`, `!high`, `!urgent` | `!bassa`, `!media`, `!alta`, `!urgente` |
+| List | `#shopping`, `#work_stuff` (underscore = space) | same |
+| Repeat | every day, daily, weekly, every 2 weeks, every monday | ogni giorno, ogni settimana, ogni 2 mesi, tutti i giorni, ogni lunedì |
+| Reminder | remind me, remind me to … | ricordami di … |
+
+A bare number is a time only after "at"/"alle" or before "am"/"pm", so
+"buy 2 apples" keeps its number.
+
+Example: `buy milk tomorrow 9am !high #shopping` gives the title "buy
+milk", due tomorrow at 09:00, high priority, in the Shopping list (created
+if missing), reminding at 09:00.
+
+## Build and test
+
+```
+cargo build -p shiny-tasks-plugin
+cargo test -p shiny-tasks-plugin
+cargo clippy -p shiny-tasks-plugin --all-targets
+node plugins/tasks/web/model.test.mjs
+```
+
+## Docs
+
+- [routes.md](routes.md): HTTP routes, including the calendar route.
+- [tools.md](tools.md): AI tools.
+- [window.md](window.md): the window, phone layout, drag and drop.
