@@ -2926,7 +2926,7 @@ window.__liteauraViewEvent = function (event) {
   // The page is native: its input never reaches the app's DOM. A navigation
   // is someone using it, so the lock screen's idle clock hears about it.
   if (event && typeof CustomEvent === 'function'
-    && ['url', 'load', 'title', 'new-window', 'context-menu', 'download'].includes(event.type)) {
+    && ['url', 'load', 'title', 'new-window', 'context-menu', 'download', 'shortcut'].includes(event.type)) {
     window.dispatchEvent(new CustomEvent('user:activity'));
   }
   if (!event || typeof event !== 'object') return;
@@ -2975,7 +2975,7 @@ window.__liteauraViewEvent = function (event) {
   } else if (event.type === 'printed') {
     onPrinted(event);
   } else if (event.type === 'shortcut' && typeof event.action === 'string') {
-    if (tab.id === activeTabId) runShortcut(event.action);
+    onPageShortcut(tab, event);
   } else if (event.type === 'context-menu') {
     openPageContextMenu(tab, event.menu);
   } else if (event.type === 'page-js' && typeof event.token === 'string') {
@@ -3441,9 +3441,49 @@ function onPrinted(event) {
   }
 }
 
+/** The actions `runShortcut` owns; the shell forwards others too. */
+const WINDOW_SHORTCUTS = new Set([
+  'find', 'find-next', 'find-previous', 'find-close', 'zoom-in', 'zoom-out', 'zoom-reset', 'print',
+]);
+
+/**
+ * A key the focused page would have eaten, forwarded by the shell's key
+ * filter: `{action, keys, key, code, ctrlKey, shiftKey, altKey, metaKey,
+ * repeat}`. The window's own actions run here, as they would for a keydown
+ * in this document (a held key only repeats zoom). Any other action (Print
+ * Screen for the Screenshot plugin) is replayed as a keydown on the document,
+ * so the listener a key typed outside the page reaches handles it the same way.
+ */
+function onPageShortcut(tab, event) {
+  const action = event.action;
+  if (WINDOW_SHORTCUTS.has(action)) {
+    if (tab.id !== activeTabId) return;
+    if (event.repeat && !action.startsWith('zoom-')) return;
+    runShortcut(action);
+    return;
+  }
+  if (typeof event.key !== 'string' || !event.key || typeof KeyboardEvent !== 'function') return;
+  document.dispatchEvent(new KeyboardEvent('keydown', {
+    key: event.key,
+    code: typeof event.code === 'string' ? event.code : '',
+    ctrlKey: event.ctrlKey === true,
+    shiftKey: event.shiftKey === true,
+    altKey: event.altKey === true,
+    metaKey: event.metaKey === true,
+    repeat: event.repeat === true,
+    bubbles: true,
+    cancelable: true,
+  }));
+}
+
 /** One window shortcut, from this document's keys or the page's (shell). */
 function runShortcut(action) {
   if (action === 'find') openFind();
+  else if (action === 'find-next' || action === 'find-previous') {
+    // Ctrl+G / Shift+Ctrl+G: step an open find, or open one.
+    if (findBar?.isOpen() && findBar.query()) findBar.step(action === 'find-previous');
+    else openFind();
+  }
   else if (action === 'zoom-in') zoomBy(1);
   else if (action === 'zoom-out') zoomBy(-1);
   else if (action === 'zoom-reset') setZoom(ZOOM_DEFAULT);

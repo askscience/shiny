@@ -132,8 +132,10 @@ const documentStub = {
   querySelectorAll: () => [],
   addEventListener: () => {},
   removeEventListener: () => {},
-  dispatchEvent: () => {},
+  dispatchEvent: (event) => { documentEvents.push(event); return true; },
 };
+/** Events the window dispatches on the document (replayed page keys). */
+const documentEvents = [];
 
 /** Capture everything the window posts to the shell's IPC bridge. */
 const ipcMessages = [];
@@ -411,6 +413,7 @@ const moduleSource = source
 
 const context = vm.createContext({
   console, document: documentStub, window: windowStub,
+  KeyboardEvent: class { constructor(type, init = {}) { Object.assign(this, init); this.type = type; } },
   apiFetch, icon, iconButton, button, paneStack, loadIconSvg, searchBar, tabStrip, tabItem, openWithPlugin, pluginForFile, revealInFiles,
   toolbar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-toolbar ${className}`; node.append(...children); return node; },
   controlButton: () => { const node = makeElement('button'); node.type = 'button'; return node; },
@@ -975,6 +978,42 @@ check(
     printCmd?.id === pageId && printCmd.path === '/home/u/Downloads/Big News.pdf', JSON.stringify(printCmd));
   windowStub.__liteauraViewEvent({ id: pageId, type: 'printed', ok: true, path: '/home/u/Downloads/Big News.pdf' });
   check('a finished print is announced', toasts.at(-1)?.includes('Big News.pdf'), toasts.at(-1));
+
+  // Keys the shell's filter forwards from a focused page.
+  windowStub.__liteauraCaps = { viewFind: true, viewZoom: true, viewPrint: true };
+  field.value = 'storm';
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'find-next' });
+  check('a forwarded Ctrl+G opens a closed find bar', !String(findBarEl.className).includes('hidden')
+    && lastView('find')?.text === 'storm');
+  const findsBefore = viewCommands().filter((c) => c.op === 'find').length;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'find-next' });
+  const next = lastView('find');
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'find-previous' });
+  const previous = lastView('find');
+  check('Ctrl+G and Shift+Ctrl+G step the open find',
+    viewCommands().filter((c) => c.op === 'find').length === findsBefore + 2
+      && next?.backwards === false && previous?.backwards === true && previous?.text === 'storm',
+    JSON.stringify([next, previous]));
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'find-close' });
+  check('a forwarded Escape closes the find bar', String(findBarEl.className).includes('hidden')
+    && lastView('find')?.text === '');
+  const printsHeld = viewCommands().filter((c) => c.op === 'print').length;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'print', repeat: true });
+  check('a held Ctrl+P does not print again', viewCommands().filter((c) => c.op === 'print').length === printsHeld);
+  const zoomsHeld = viewCommands().filter((c) => c.op === 'zoom').length;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'zoom-in', repeat: true });
+  check('a held Ctrl+Plus keeps zooming', viewCommands().filter((c) => c.op === 'zoom').length === zoomsHeld + 1);
+  // Back to the remembered 150% the AI checks below start from.
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'zoom-out' });
+  documentEvents.length = 0;
+  windowStub.__liteauraViewEvent({
+    id: pageId, type: 'shortcut', action: 'screenshot-region', keys: 'shift+print',
+    key: 'PrintScreen', code: 'PrintScreen', shiftKey: true, ctrlKey: false, altKey: false, metaKey: false,
+  });
+  const replayed = documentEvents[0];
+  check('another plugin\'s key is replayed as a keydown on the document',
+    replayed?.type === 'keydown' && replayed.key === 'PrintScreen' && replayed.shiftKey === true && replayed.bubbles === true,
+    JSON.stringify(replayed));
 
   // The AI's tools reach the window through agent:actions.
   windowStub.__liteauraCaps = { viewFind: true, viewZoom: true };

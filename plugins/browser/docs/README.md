@@ -285,7 +285,7 @@ Full detail in [`routes.md`](routes.md).
 
 - **Find in page** (Ctrl+F, the menu, the right-click menu, or `browser_find`):
   a small bar under the toolbar with the match counter, previous/next
-  (Shift+Enter / Enter) and close (Escape).
+  (Shift+Enter / Enter, or Shift+Ctrl+G / Ctrl+G) and close (Escape).
 - **Zoom** (Ctrl + `=` / `-` / `0`, the menu's zoom row, or `browser_zoom`):
   the ladder 25% to 300% (any 25% to 500% through the tool), remembered per
   site in `browser_site_zoom` (`GET`/`POST /api/browser/zoom`).
@@ -298,6 +298,8 @@ lists them in `window.__liteauraCaps` (`viewFind`, `viewZoom`, `viewPrint`), and
 page scripts through the existing `runJs` op otherwise (`window.find` plus a
 text walk for the count, CSS `zoom` for the size). Printing has no script path
 and says so until the shell supports it. Keys typed while the page itself has
-focus reach the shell, not the window: the shell has to forward them as a
-`shortcut` view event (until it does, the shortcuts work while the window's
-own chrome has focus, and the menu always works).
+focus reach the shell, not the window: the shell's key filter forwards Ctrl+F,
+Ctrl+G, Escape while finding, the zoom keys, Ctrl+P and Print Screen as a
+`shortcut` view event, which runs the same handler as a key typed in the window
+(on an older shell the shortcuts work while the window's own chrome has focus,
+and the menu always works).

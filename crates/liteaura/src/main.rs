@@ -11,6 +11,8 @@
 //!   machine; [`host`] binds it to the Qt page views.
 //! * [`display`] — interface scale files and the DPI-derived `auto` choice.
 //! * [`gestures`] — evdev three-finger swipes.
+//! * [`keys`] — the accelerators a focused page view hands to the app as
+//!   `shortcut` view events (find, zoom, print, Print Screen).
 //! * [`shim`] — the C ABI in `shim/liteaura_qt.h`.
 //! * [`youtube`] — the document-start scriptlet for YouTube's video ads, which
 //!   a filter list cannot reach.
@@ -24,6 +26,7 @@ mod filter;
 mod gestures;
 mod host;
 mod i18n;
+mod keys;
 mod shim;
 mod touchbar;
 mod youtube;
@@ -791,6 +794,9 @@ fn run(mut cfg: LiteAuraConfig) -> Result<i32, String> {
     // The Qt side's own strings (file dialogs, name filters) in the session's
     // language — the web UI follows the user's `ui.locale` preference instead.
     shim::set_strings(&i18n::shell_strings(&cfg.lang));
+    // Keys a focused Browser page must not eat (find, zoom, print, Print
+    // Screen) until the web UI registers its own set with `setShortcuts`.
+    shim::set_shortcuts(&keys::bindings_json(&keys::default_bindings()));
 
     // In-process ad filtering + the Google sign-in UA override. The engine is
     // compiled by the server; loading it never fails the shell (it just browses

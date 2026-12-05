@@ -16,7 +16,8 @@ typedef void (*liteaura_ipc_cb)(void *userdata, const char *body);
 /// View lifecycle. `id` is `main`, a child view id, or `window` (kind `move`,
 /// payload `x,y`). Kinds: `load` (`finished`/`failed`), `title`, `url`,
 /// `new-window`, `crashed`, `context-menu` (a page right-click; payload JSON
-/// `{x,y,linkUrl,editable,selection}`, position local to the view item).
+/// `{x,y,linkUrl,editable,selection}`, position local to the view item),
+/// `fullscreen`, `page-js`, `find`, `printed` and `shortcut` (see the ops below).
 typedef void (*liteaura_view_cb)(void *userdata, const char *id, const char *kind,
                               const char *payload);
 
@@ -117,6 +118,27 @@ void liteaura_qt_view_action(const char *id, const char *verb);
 /// Evaluate `script` in the view's page. The result comes back through the
 /// view callback as kind `page-js` with payload `{token, result}`.
 void liteaura_qt_view_run_js(const char *id, const char *token, const char *script);
+/// Find `text` in a page view with the engine's find (every match highlighted).
+/// The same text again steps to the next match, or the previous one with
+/// `backwards`; empty text ends the find. Each step is answered through the
+/// view callback as kind `find`, payload `{count, index}` (index is 1-based,
+/// 0 when nothing is active).
+void liteaura_qt_view_find(const char *id, const char *text, int backwards, int case_sensitive);
+/// The page's own zoom, a factor on top of the interface scale (1.0 = 100%),
+/// kept on the view across navigations.
+void liteaura_qt_view_zoom(const char *id, double factor);
+/// Print a page view to a PDF with Chromium's print pipeline (A4, or Letter
+/// where the locale measures in inches). An absolute `path` is used as is, a
+/// bare name lands in the downloads folder; an existing file is never
+/// overwritten. Answered as kind `printed`, payload `{ok, path, error?}`.
+void liteaura_qt_view_print(const char *id, const char *path);
+/// The accelerators a focused page view hands to the app instead of eating
+/// them: a JSON array of `{keys, action, when}` with canonical keys
+/// (`ctrl+alt+shift+meta+key`, see `src/keys.rs`) and `when` either `always`
+/// or `finding` (only while that view has a find in progress). Each press is
+/// reported as kind `shortcut`, payload `{action, keys, repeat}`. Safe to call
+/// before `liteaura_qt_run`.
+void liteaura_qt_set_shortcuts(const char *bindings_json);
 void liteaura_qt_view_close(const char *id);
 
 /// Ad filtering + the Google sign-in User-Agent override. Callbacks are global

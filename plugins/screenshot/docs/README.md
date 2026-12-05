@@ -77,5 +77,8 @@ See [routes.md](routes.md), [tools.md](tools.md) and [window.md](window.md).
 - Add `.shot-overlay` to `NATIVE_OCCLUDER_SELECTOR` in
   `web/js/nativeOccluders.js` so a Browser page lets the region overlay and
   the window picker through.
-- A shortcut registry for plugins would let the Print Screen keys work while
-  a native Browser page has the keyboard focus.
+- While a native Browser page has the keyboard focus, LiteAura's key filter
+  forwards Print, Shift+Print and Alt+Print as a `shortcut` view event and the
+  Browser replays it as a `keydown`, so `hud.js` handles it unchanged (older
+  shells keep the key in the page). A shortcut registry for plugins could
+  register these keys itself through the shell's `setShortcuts` op.

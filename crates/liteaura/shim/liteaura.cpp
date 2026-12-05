@@ -41,6 +41,9 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QKeySequence>
+#include <QLocale>
+#include <QSet>
 #include <QMainWindow>
 #include <QMoveEvent>
 #include <QPainter>
@@ -155,6 +158,23 @@ QHash<QString, QPointer<QQuickWebEngineDownloadRequest>> g_downloads;
 
 // Copy events from Browser-plugin child views (the app's DOM cannot see them).
 liteaura_clipboard_cb g_clipboard_cb = nullptr;
+
+/// One accelerator of the page-view key filter (`liteaura_qt_set_shortcuts`).
+struct ShortcutBinding {
+    QString action;
+    bool finding_only = false;
+};
+
+/// Canonical keys (`ctrl+alt+shift+meta+key`) -> what they are reported as.
+QHash<QString, ShortcutBinding> g_shortcuts;
+
+/// Page views with a find in progress (a non-empty find op, not yet ended):
+/// the `finding` bindings (Escape) apply only there.
+QSet<QString> g_finding;
+
+/// Page views printing to PDF right now, so a second request is answered
+/// instead of silently dropped by the engine.
+QSet<QString> g_printing;
 
 // Debug hooks (probe / LITEAURA_QT_EVAL) and their result routing.
 bool g_probe = false;
@@ -459,8 +479,13 @@ void emit_view(const QString &id, const char *kind, const QString &payload) {
 QString bootstrap_script(const QString &qwebchannel_js) {
     return qwebchannel_js + QStringLiteral(R"JS(
 (function () {
-  // What this shell can do for the app (the PDF editor checks `print`).
-  window.__liteauraCaps = Object.assign(window.__liteauraCaps || {}, { print: true });
+  // What this shell can do for the app: `print` is HTML to PDF (the PDF
+  // editor); the view* flags are the page-view ops the Browser uses for find,
+  // zoom and print, and `viewShortcuts` the key filter that forwards the keys
+  // a focused page would eat as `shortcut` view events.
+  window.__liteauraCaps = Object.assign(window.__liteauraCaps || {}, {
+    print: true, viewFind: true, viewZoom: true, viewPrint: true, viewShortcuts: true
+  });
   if (window.ipc) return;
   var queue = [];
   window.ipc = { postMessage: function (s) { queue.push(String(s)); } };
@@ -767,6 +792,18 @@ Item {
         if (view) view.triggerWebAction(WebEngineView[name]);
     }
 
+    function pageFind(id, text, flags) {
+        var view = shell.pageItem(id);
+        if (view) view.findText(text, flags);
+    }
+
+    function pagePrint(id, path, sizeId) {
+        var view = shell.pageItem(id);
+        if (!view) return false;
+        view.printToPdf(path, sizeId);
+        return true;
+    }
+
     function pageJs(id, token, script) {
         var view = shell.pageItem(id);
         if (!view) return;
@@ -860,8 +897,19 @@ WebEngineView {
     // Assigned rather than bound: Chromium keeps zoom per host and may reset
     // it on a cross-site navigation, so it is re-applied on every load too
     // (setting an unchanged value would not re-trigger a binding).
-    function applyZoom() { if (zoomFactor !== shell.pageZoom) zoomFactor = shell.pageZoom }
+    // userZoom is the page zoom the Browser asks for (the zoom view op), on
+    // top of the interface scale.
+    property real userZoom: 1.0
+    onUserZoomChanged: applyZoom()
+    function applyZoom() {
+        var wanted = shell.pageZoom * userZoom;
+        if (Math.abs(zoomFactor - wanted) > 0.0001) zoomFactor = wanted;
+    }
     Component.onCompleted: applyZoom()
+    // Find in page (the find view op) and print to PDF (the print view op)
+    // report back through the shell as view events.
+    onFindTextFinished: (result) => shell.viewFind(pageId, result.numberOfMatches, result.activeMatch)
+    onPdfPrintingFinished: (filePath, success) => shell.viewPrinted(pageId, filePath, success)
     Connections { target: shell; function onPageZoomChanged() { view.applyZoom() } }
     layer.enabled: false
     layer.effect: MultiEffect { maskEnabled: true; maskSource: shell.maskItem }
@@ -1045,6 +1093,17 @@ public:
     Q_INVOKABLE void viewFullScreen(const QString &id, bool on) {
         emit_view(id, "fullscreen", on ? QStringLiteral("on") : QStringLiteral("off"));
     }
+    /// One find step finished: how many matches, and which one is active
+    /// (1-based, 0 for none).
+    Q_INVOKABLE void viewFind(const QString &id, int count, int active) {
+        const QJsonObject result{
+            {QStringLiteral("count"), count},
+            {QStringLiteral("index"), active},
+        };
+        emit_view(id, "find", QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact)));
+    }
+    /// A print-to-PDF finished (the print view op).
+    Q_INVOKABLE void viewPrinted(const QString &id, const QString &path, bool ok);
     Q_INVOKABLE void viewCrashed(const QString &id, int status, int code) {
         emit_view(id, "crashed", QStringLiteral("%1,%2").arg(status).arg(code));
     }
@@ -1247,6 +1306,22 @@ private:
     double page_zoom_ = 1.0;
 };
 
+void Shell::viewPrinted(const QString &id, const QString &path, bool ok) {
+    g_printing.remove(id);
+    QJsonObject result{
+        {QStringLiteral("ok"), ok},
+        {QStringLiteral("path"), path},
+    };
+    if (!ok) {
+        // A failed print can leave an empty file behind.
+        QFile::remove(path);
+        result.insert(QStringLiteral("error"), QStringLiteral("printing failed"));
+    }
+    std::fprintf(stderr, "liteaura: print %s %s\n", ok ? "saved" : "failed",
+                 path.toUtf8().constData());
+    emit_view(id, "printed", QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact)));
+}
+
 Shell g_shell;
 
 /// The top-level window, reporting moves (the benchmark's dragging signal).
@@ -1258,6 +1333,134 @@ protected:
                   QStringLiteral("%1,%2").arg(position.x()).arg(position.y()));
         QMainWindow::moveEvent(event);
     }
+};
+
+/// The page view owning the focused item, or an empty string.
+QString focused_page_id() {
+    if (!g_ctx) return QString();
+    QQuickItem *item = nullptr;
+    if (auto *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow())) {
+        item = window->activeFocusItem();
+    }
+    if (!item) {
+        if (auto *widget = qobject_cast<QQuickWidget *>(QGuiApplication::focusObject())) {
+            item = widget->quickWindow() ? widget->quickWindow()->activeFocusItem() : nullptr;
+        }
+    }
+    for (QQuickItem *walk = item; walk; walk = walk->parentItem()) {
+        for (auto it = g_ctx->children.constBegin(); it != g_ctx->children.constEnd(); ++it) {
+            if (static_cast<QObject *>(walk) == it.value()) return it.key();
+        }
+    }
+    return QString();
+}
+
+/// The key name `src/keys.rs` uses for a Qt key, or empty for a modifier.
+QString shortcut_key_name(int key) {
+    if (key >= Qt::Key_A && key <= Qt::Key_Z) return QString(QChar(char16_t(u'a' + (key - Qt::Key_A))));
+    if (key >= Qt::Key_0 && key <= Qt::Key_9) return QString(QChar(char16_t(u'0' + (key - Qt::Key_0))));
+    if (key >= Qt::Key_F1 && key <= Qt::Key_F35) return QStringLiteral("f%1").arg(key - Qt::Key_F1 + 1);
+    switch (key) {
+    case Qt::Key_Plus: return QStringLiteral("plus");
+    case Qt::Key_Equal: return QStringLiteral("equal");
+    case Qt::Key_Minus:
+    case Qt::Key_Underscore: return QStringLiteral("minus");
+    case Qt::Key_Escape: return QStringLiteral("escape");
+    // Alt+Print arrives as SysReq on X11.
+    case Qt::Key_Print:
+    case Qt::Key_SysReq: return QStringLiteral("print");
+    case Qt::Key_Return:
+    case Qt::Key_Enter: return QStringLiteral("enter");
+    case Qt::Key_Tab:
+    case Qt::Key_Backtab: return QStringLiteral("tab");
+    case Qt::Key_Space: return QStringLiteral("space");
+    case Qt::Key_Backspace: return QStringLiteral("backspace");
+    case Qt::Key_Delete: return QStringLiteral("delete");
+    case Qt::Key_Home: return QStringLiteral("home");
+    case Qt::Key_End: return QStringLiteral("end");
+    case Qt::Key_PageUp: return QStringLiteral("pageup");
+    case Qt::Key_PageDown: return QStringLiteral("pagedown");
+    case Qt::Key_Left: return QStringLiteral("left");
+    case Qt::Key_Right: return QStringLiteral("right");
+    case Qt::Key_Up: return QStringLiteral("up");
+    case Qt::Key_Down: return QStringLiteral("down");
+    case Qt::Key_Control:
+    case Qt::Key_Shift:
+    case Qt::Key_Alt:
+    case Qt::Key_AltGr:
+    case Qt::Key_Meta:
+    case Qt::Key_Super_L:
+    case Qt::Key_Super_R:
+    case Qt::Key_unknown: return QString();
+    default: return QKeySequence(key).toString(QKeySequence::PortableText).toLower();
+    }
+}
+
+/// `ctrl+alt+shift+meta+key` for a key event, or empty for a bare modifier.
+QString shortcut_keys(const QKeyEvent *event) {
+    const QString name = shortcut_key_name(event->key());
+    if (name.isEmpty()) return QString();
+    const Qt::KeyboardModifiers mods = event->modifiers();
+    QString keys;
+    if (mods.testFlag(Qt::ControlModifier)) keys += QStringLiteral("ctrl+");
+    if (mods.testFlag(Qt::AltModifier)) keys += QStringLiteral("alt+");
+    if (mods.testFlag(Qt::ShiftModifier)) keys += QStringLiteral("shift+");
+    if (mods.testFlag(Qt::MetaModifier)) keys += QStringLiteral("meta+");
+    return keys + name;
+}
+
+/// The keys a focused Browser page must not eat.
+///
+/// A page is a separate web view: while it has the keyboard, the app's DOM
+/// never sees a key, so Ctrl+F, Ctrl+P, the zoom keys or Print Screen would go
+/// to the page (or nowhere). For the accelerators the app registered
+/// (`liteaura_qt_set_shortcuts`, defaults in `src/keys.rs`) the filter
+/// swallows the press, and its release, and reports it as a `shortcut` view
+/// event; the web side runs the handler a keydown in its own document would.
+/// Every other key reaches the page untouched.
+class LiteAuraKeyFilter : public QObject {
+public:
+    using QObject::QObject;
+
+protected:
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        const QEvent::Type type = event->type();
+        if (type != QEvent::KeyPress && type != QEvent::KeyRelease) {
+            return QObject::eventFilter(watched, event);
+        }
+        auto *key = static_cast<QKeyEvent *>(event);
+        if (type == QEvent::KeyRelease) {
+            // The release of a press that was handed to the app: the page
+            // never saw the press, so it must not see half a key either.
+            if (swallowed_ != 0 && key->key() == swallowed_) {
+                if (!key->isAutoRepeat()) swallowed_ = 0;
+                return true;
+            }
+            return QObject::eventFilter(watched, event);
+        }
+        if (g_shortcuts.isEmpty()) return QObject::eventFilter(watched, event);
+        const QString keys = shortcut_keys(key);
+        if (keys.isEmpty()) return QObject::eventFilter(watched, event);
+        const auto found = g_shortcuts.constFind(keys);
+        if (found == g_shortcuts.constEnd()) return QObject::eventFilter(watched, event);
+        const QString id = focused_page_id();
+        if (id.isEmpty()) return QObject::eventFilter(watched, event);
+        if (found->finding_only && !g_finding.contains(id)) {
+            return QObject::eventFilter(watched, event);
+        }
+        swallowed_ = key->key();
+        const QJsonObject payload{
+            {QStringLiteral("action"), found->action},
+            {QStringLiteral("keys"), keys},
+            {QStringLiteral("repeat"), key->isAutoRepeat()},
+        };
+        emit_view(id, "shortcut",
+                  QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Compact)));
+        return true;
+    }
+
+private:
+    int swallowed_ = 0;
 };
 
 /// Ctrl/Cmd+C pressed inside a Browser-plugin page.
@@ -1297,27 +1500,6 @@ protected:
                                   Q_ARG(QVariant, QStringLiteral("copy")),
                                   Q_ARG(QVariant, QStringLiteral("window.getSelection().toString()")));
         return true;  // handled: the engine must not process the key again
-    }
-
-private:
-    /// The page view owning the focused item, or an empty string.
-    static QString focused_page_id() {
-        if (!g_ctx) return QString();
-        QQuickItem *item = nullptr;
-        if (auto *window = qobject_cast<QQuickWindow *>(QGuiApplication::focusWindow())) {
-            item = window->activeFocusItem();
-        }
-        if (!item) {
-            if (auto *widget = qobject_cast<QQuickWidget *>(QGuiApplication::focusObject())) {
-                item = widget->quickWindow() ? widget->quickWindow()->activeFocusItem() : nullptr;
-            }
-        }
-        for (QQuickItem *walk = item; walk; walk = walk->parentItem()) {
-            for (auto it = g_ctx->children.constBegin(); it != g_ctx->children.constEnd(); ++it) {
-                if (static_cast<QObject *>(walk) == it.value()) return it.key();
-            }
-        }
-        return QString();
     }
 };
 
@@ -1623,6 +1805,9 @@ int liteaura_qt_run(const char *url, const char *data_dir, int probe, liteaura_i
     // Ctrl/Cmd+C inside a Browser page is invisible to the app; this app-wide
     // filter reports it into the clipboard history.
     app.installEventFilter(new LiteAuraClipboardFilter(&app));
+    // Find, zoom, print and Print Screen keys pressed inside a Browser page go
+    // to the app as `shortcut` view events instead of to the page.
+    app.installEventFilter(new LiteAuraKeyFilter(&app));
     // The start URL *is* the app origin for this run; child views may browse
     // anywhere, the main view may not. The app view itself is not pointed at it
     // yet: `Shell.setProfiles` does that once the profile is configured, so no
@@ -2007,9 +2192,103 @@ void liteaura_qt_view_run_js(const char *id, const char *token, const char *scri
                               Q_ARG(QVariant, QString::fromUtf8(script)));
 }
 
+// Find in a page with the engine's own find. Flags are WebEngineView's
+// FindFlags: 1 FindBackward, 2 FindCaseSensitively.
+void liteaura_qt_view_find(const char *id, const char *text, int backwards, int case_sensitive) {
+    if (!g_ctx || !id) return;
+    const QString key = QString::fromUtf8(id);
+    if (!g_ctx->children.contains(key)) return;
+    const QString query = QString::fromUtf8(text ? text : "");
+    if (query.isEmpty()) g_finding.remove(key);
+    else g_finding.insert(key);
+    const int flags = (backwards ? 1 : 0) | (case_sensitive ? 2 : 0);
+    QMetaObject::invokeMethod(g_ctx->scene_root, "pageFind", Q_ARG(QVariant, key),
+                              Q_ARG(QVariant, query), Q_ARG(QVariant, flags));
+}
+
+void liteaura_qt_view_zoom(const char *id, double factor) {
+    if (!g_ctx || !id) return;
+    if (QObject *view = g_ctx->children.value(QString::fromUtf8(id))) {
+        view->setProperty("userZoom", qBound(0.25, factor, 5.0));
+    }
+}
+
+namespace {
+
+/// Where a print lands: an absolute path keeps its folder, a bare name goes to
+/// the downloads folder; the name is made safe, ends in .pdf and never
+/// replaces an existing file.
+QString resolve_print_path(const QString &raw) {
+    const QFileInfo info(raw.trimmed());
+    QString dir;
+    if (info.isAbsolute()) {
+        dir = info.absolutePath();
+    } else {
+        dir = g_downloads_dir.isEmpty()
+            ? QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
+            : g_downloads_dir;
+    }
+    QString name = sanitize_download_name(info.fileName().isEmpty() ? QStringLiteral("page")
+                                                                     : info.fileName());
+    if (!name.endsWith(QStringLiteral(".pdf"), Qt::CaseInsensitive)) name += QStringLiteral(".pdf");
+    QDir().mkpath(dir);
+    return unique_download_path(dir, name);
+}
+
+void emit_print_failed(const QString &id, const QString &path, const QString &error) {
+    const QJsonObject result{
+        {QStringLiteral("ok"), false},
+        {QStringLiteral("path"), path},
+        {QStringLiteral("error"), error},
+    };
+    emit_view(id, "printed", QString::fromUtf8(QJsonDocument(result).toJson(QJsonDocument::Compact)));
+}
+
+}  // namespace
+
+void liteaura_qt_view_print(const char *id, const char *path) {
+    if (!g_ctx || !id) return;
+    const QString key = QString::fromUtf8(id);
+    if (!g_ctx->children.contains(key)) {
+        emit_print_failed(key, QString(), QStringLiteral("no such view"));
+        return;
+    }
+    if (g_printing.contains(key)) {
+        emit_print_failed(key, QString(), QStringLiteral("already printing"));
+        return;
+    }
+    const QString target = resolve_print_path(QString::fromUtf8(path ? path : ""));
+    const bool letter = QLocale::system().measurementSystem() == QLocale::ImperialUSSystem;
+    const int size_id = static_cast<int>(letter ? QPageSize::Letter : QPageSize::A4);
+    QVariant started;
+    QMetaObject::invokeMethod(g_ctx->scene_root, "pagePrint", Q_RETURN_ARG(QVariant, started),
+                              Q_ARG(QVariant, key), Q_ARG(QVariant, target),
+                              Q_ARG(QVariant, size_id));
+    if (!started.toBool()) {
+        emit_print_failed(key, target, QStringLiteral("could not start printing"));
+        return;
+    }
+    g_printing.insert(key);
+}
+
+void liteaura_qt_set_shortcuts(const char *bindings_json) {
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray(bindings_json ? bindings_json : ""));
+    g_shortcuts.clear();
+    for (const QJsonValue &value : doc.array()) {
+        const QJsonObject entry = value.toObject();
+        const QString keys = entry.value(QStringLiteral("keys")).toString();
+        const QString action = entry.value(QStringLiteral("action")).toString();
+        if (keys.isEmpty() || action.isEmpty()) continue;
+        g_shortcuts.insert(keys, ShortcutBinding{
+            action, entry.value(QStringLiteral("when")).toString() == QLatin1String("finding")});
+    }
+}
+
 void liteaura_qt_view_close(const char *id) {
     if (!g_ctx) return;
     const QString key = QString::fromUtf8(id);
+    g_finding.remove(key);
+    g_printing.remove(key);
     if (QObject *view = g_ctx->children.take(key)) {
         view->deleteLater();
     }

@@ -229,14 +229,16 @@ export function createFindBar({ onFind, onClose } = {}) {
 
 /**
  * The window's shortcut for a key event, or ''. Ctrl (or Cmd) + F finds,
- * + `=`/`+` zooms in, + `-` zooms out, + `0` resets, + P prints. Alt and
- * Shift+letter combos are left alone (Alt is the app's own shortcut layer).
+ * + G / Shift+G steps to the next / previous match, + `=`/`+` zooms in,
+ * + `-` zooms out, + `0` resets, + P prints. Alt and other Shift+letter
+ * combos are left alone (Alt is the app's own shortcut layer).
  */
 export function shortcutFor(event) {
   if (!event || !(event.ctrlKey || event.metaKey) || event.altKey) return '';
   const key = String(event.key || '').toLowerCase();
   const code = String(event.code || '');
   if (!event.shiftKey && (key === 'f' || code === 'KeyF')) return 'find';
+  if (key === 'g' || code === 'KeyG') return event.shiftKey ? 'find-previous' : 'find-next';
   if (!event.shiftKey && (key === 'p' || code === 'KeyP')) return 'print';
   if (key === '=' || key === '+' || code === 'Equal' || code === 'NumpadAdd') return 'zoom-in';
   if (key === '-' || key === '_' || code === 'Minus' || code === 'NumpadSubtract') return 'zoom-out';

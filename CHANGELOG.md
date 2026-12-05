@@ -13,6 +13,12 @@
   Mail's recipients.
 - **Icons for the new plugins** in every icon set (monochrome and the
   coloured Infinity light and dark).
+- **LiteAura shell: find, zoom and print inside web pages.** The Browser's
+  find (Ctrl+F, Ctrl+G), zoom (Ctrl+Plus, Ctrl+Minus, Ctrl+0) and print to
+  PDF (Ctrl+P) now work natively in pages. While a page has the focus the
+  shell keeps these keys and the Print keys from the page and hands them to
+  the desktop, so Screenshot's shortcuts work there too. The key set can be
+  changed by the web UI (`setShortcuts`).
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
   - **Calc**: several sheets per workbook with formulas across sheets

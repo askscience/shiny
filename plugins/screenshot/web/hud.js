@@ -6,8 +6,9 @@
  *   Shift + Print Screen a region, dragged over the frozen screen
  *   Alt + Print Screen   the focused window
  *
- * The keys reach the page while the LiteAura window has the keyboard (a
- * focused Browser page is a native view and keeps its keys). The desktop has
+ * The keys reach the page while the LiteAura window has the keyboard; from a
+ * focused Browser page (a native view) the shell forwards them and the Browser
+ * replays them here as a keydown. The desktop has
  * no shortcut registry for plugins, so the module listens on `window`
  * itself, in the capture phase, and only for Print Screen.
  *

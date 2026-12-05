@@ -27,6 +27,7 @@ the **Browser** plugin's tabs as real child web views at the page's true origin.
 | `filter.rs` | Loads the compiled ad-filter cache the server shares and asks the engine per request. |
 | `gestures.rs` | Reads the touchpad evdev stream and dispatches the `trackpad:gesture` lifecycle (`begin`/`update`/`end`/`cancel`); speeds the pump up to ~16 ms while a swipe is live. |
 | `host.rs` | Host shims (page/app integration). |
+| `keys.rs` | The page-view key filter's accelerators: defaults, `setShortcuts` parsing, the `shortcut` event's DOM key. |
 | `shim.rs` | Compatibility shims. |
 | `bench.rs` | Benchmarks. |
 
@@ -80,6 +81,48 @@ the session cookie landed in, i.e. the shell comes up looking signed out. The
 same ordering rule applies to `persistentCookiesPolicy` (the kiosk's auto-login
 cookie must survive a reload) and to the request interceptor, which has to exist
 before the first request.
+
+**View protocol.** The app drives the page views with `window.ipc` messages
+prefixed `liteaura:view:` (JSON, parsed in `browse.rs`) and hears back through
+`window.__liteauraViewEvent(event)`. Ops: `open`, `navigate`, `setBounds`,
+`setVisible`, `setMask`, `back`, `forward`, `reload`, `close`, `focus`, `paste`,
+`action`, `runJs`, plus the page tools below. Events: `load`, `title`, `url`,
+`new-window`, `fullscreen`, `context-menu`, `page-js`, `find`, `printed`,
+`shortcut`. The bootstrap script advertises what the shell supports in
+`window.__liteauraCaps` (`print`, `viewFind`, `viewZoom`, `viewPrint`,
+`viewShortcuts`); the Browser falls back to page scripts when a flag is missing.
+
+| Op | Fields | Answer |
+|---|---|---|
+| `find` | `id`, `text`, `backwards`, `caseSensitive` | `find` event `{count, index}` (index 1-based, 0 when none is active). The same text again steps to the next match; empty text ends the find and clears the highlight. |
+| `stopFind` | `id` | Same as `find` with empty text. |
+| `zoom` | `id`, `factor` (1.0 = 100%), or `level` (percent), or `reset: true` | None. The page zoom sits on top of the interface scale and is kept across navigations; clamped to 25% to 500%. |
+| `print` | `id`, `path` | `printed` event `{ok, path, error?}`. Chromium prints the page to a PDF (A4, Letter where the locale measures in inches). An absolute path keeps its folder, a bare name goes to the downloads folder, and an existing file is never overwritten (` (1)` is added). A print for a closed view, or a second one while the first runs, is answered with `ok: false`. |
+| `setShortcuts` | `shortcuts: [{keys, action, when?}]` (no `id`) | None. Replaces the key filter's set; without `shortcuts` the defaults come back. |
+
+**Key filter.** While a page view has the keyboard, the app's DOM never sees a
+key. An application-wide Qt event filter (`LiteAuraKeyFilter`) therefore
+intercepts the registered accelerators, swallows the press and its release, and
+sends a `shortcut` event instead: `{action, keys, key, code, ctrlKey, shiftKey,
+altKey, metaKey, repeat}` (the DOM fields let the web side replay the key).
+Every other key reaches the page. Accelerators are written like `Ctrl+Shift+G`,
+`Ctrl+Plus`, `Alt+Print`; `when: "finding"` limits one to a view with a find in
+progress. The defaults (`keys::default_bindings`):
+
+| Keys | Action |
+|---|---|
+| Ctrl+F | `find` |
+| Ctrl+G / Ctrl+Shift+G | `find-next` / `find-previous` |
+| Escape (only while finding) | `find-close` |
+| Ctrl+Plus, Ctrl+Equal (with or without Shift) | `zoom-in` |
+| Ctrl+Minus (with or without Shift) | `zoom-out` |
+| Ctrl+0 | `zoom-reset` |
+| Ctrl+P | `print` |
+| Print / Shift+Print / Alt+Print | `screenshot-full` / `screenshot-region` / `screenshot-window` |
+
+The Browser runs its own actions directly and replays any other one as a
+`keydown` on the document, so the Screenshot plugin's Print Screen listener
+handles a key typed in a page exactly like one typed anywhere else.
 
 **File dialogs.** QtWebEngine does not answer a page's classic
 `<input type=file>` by itself — the embedder has to, and the shell deliberately

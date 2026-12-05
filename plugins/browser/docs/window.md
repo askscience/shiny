@@ -268,15 +268,22 @@ map, the PDF name) and the find bar (`createFindBar`, built from `searchBar` and
 
 | Feature | Native op (when `window.__liteauraCaps` lists it) | Fallback (any shell) |
 |---|---|---|
-| Find | `viewFind`: `{op:'find', id, text, backwards, caseSensitive}`; the shell answers with a `find` view event `{matches, active}`; an empty `text` clears the highlight | `runJs` with `findScript` (`window.find` moves the selection; a text walk counts matches and places the selected one); `clearFindScript` on close |
+| Find | `viewFind`: `{op:'find', id, text, backwards, caseSensitive}`; the shell answers with a `find` view event `{count, index}` (`parseFindResult` also takes `{matches, active}`); an empty `text` clears the highlight | `runJs` with `findScript` (`window.find` moves the selection; a text walk counts matches and places the selected one); `clearFindScript` on close |
 | Zoom | `viewZoom`: `{op:'zoom', id, factor}`, sent when the site's level changes; the shell keeps it on the view (on top of the interface scale) | `runJs` with `zoomScript` (CSS `zoom` on the root element), re-applied on every finished load |
 | Print | `viewPrint`: `{op:'print', id, path}` (a PDF path in the downloads dir); the shell answers with `printed` `{ok, path?, error?}` | None: a toast says printing needs a newer LiteAura |
 
-Shortcuts (`shortcutFor`): Ctrl/Cmd+F find, + `=`/`+` zoom in, + `-` zoom out,
-+ `0` reset, + P print. They are handled in this document's capture-phase
-`keydown` while focus is inside the window, and from a `shortcut` view event
-`{action: 'find' | 'zoom-in' | 'zoom-out' | 'zoom-reset' | 'print'}` that the
-shell sends for keys pressed inside the page. The menu has *Find in page*, a
+Shortcuts (`shortcutFor`): Ctrl/Cmd+F find, + G / Shift+G next / previous
+match, + `=`/`+` zoom in, + `-` zoom out, + `0` reset, + P print. They are
+handled in this document's capture-phase `keydown` while focus is inside the
+window, and from a `shortcut` view event that the shell's key filter
+(`viewShortcuts`) sends for keys pressed inside the page (`onPageShortcut`):
+`{action: 'find' | 'find-next' | 'find-previous' | 'find-close' | 'zoom-in' |
+'zoom-out' | 'zoom-reset' | 'print', repeat}` runs `runShortcut` for the active
+tab (a held key repeats only zoom); any other action, such as the Screenshot
+plugin's `screenshot-*` for Print Screen, is replayed as a `keydown` on the
+document from the event's `key` / `code` / modifier fields, so that plugin's own
+listener handles it. The shell's protocol is in
+[kiosk-shell.md](../../../docs/deployment/kiosk-shell.md). The menu has *Find in page*, a
 zoom row (minus, the level which resets to 100%, plus) and *Print to PDF*; the
 right-click menu has Find and Print. The find bar is one of
 `browserPopovers()`, so the page is masked under it. Per-site levels load from

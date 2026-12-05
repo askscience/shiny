@@ -1,6 +1,7 @@
 //! `ViewHost` implementation on top of the Qt shim.
 
 use crate::browse::{CssRect, ViewHost};
+use crate::keys::{self, Binding};
 use crate::shim;
 
 pub struct QtHost;
@@ -54,6 +55,22 @@ impl ViewHost for QtHost {
 
     fn run_js(&mut self, id: &str, token: &str, script: &str) {
         shim::view_run_js(id, token, script);
+    }
+
+    fn find(&mut self, id: &str, text: &str, backwards: bool, case_sensitive: bool) {
+        shim::view_find(id, text, backwards, case_sensitive);
+    }
+
+    fn zoom(&mut self, id: &str, factor: f64) {
+        shim::view_zoom(id, factor);
+    }
+
+    fn print(&mut self, id: &str, path: &str) {
+        shim::view_print(id, path);
+    }
+
+    fn set_shortcuts(&mut self, bindings: &[Binding]) {
+        shim::set_shortcuts(&keys::bindings_json(bindings));
     }
 
     fn close(&mut self, id: &str) {

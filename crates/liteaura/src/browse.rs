@@ -18,6 +18,8 @@ use std::sync::Arc;
 use parking_lot::Mutex;
 use serde_json::{json, Value};
 
+use crate::keys::{self, Binding};
+
 /// Prefix that marks an IPC message as a browser-view command.
 pub const IPC_PREFIX: &str = "liteaura:view:";
 
@@ -145,12 +147,43 @@ pub enum Command {
         token: String,
         script: String,
     },
+    /// Find `text` in the page with the engine's own find (every match
+    /// highlighted, the active one scrolled to). The same text again steps to
+    /// the next match (or the previous one, `backwards`). Empty text, or the
+    /// `stopFind` op, ends the find and clears the highlight. Answered by a
+    /// `find` view event `{count, index}`.
+    Find {
+        id: String,
+        text: String,
+        backwards: bool,
+        case_sensitive: bool,
+    },
+    /// The page's own zoom, as a factor of the interface scale (1.0 = 100%).
+    /// Kept on the view across navigations.
+    Zoom {
+        id: String,
+        factor: f64,
+    },
+    /// Print the page to a PDF with Chromium's print pipeline. `path` may be
+    /// absolute or a bare name (resolved in the downloads folder); an existing
+    /// file is never overwritten. Answered by a `printed` view event
+    /// `{ok, path, error?}`.
+    Print {
+        id: String,
+        path: String,
+    },
+    /// Replace the accelerators a focused page view hands to the app as
+    /// `shortcut` view events (see [`crate::keys`]). Not tied to a view.
+    SetShortcuts(Vec<Binding>),
 }
 
 impl Command {
     fn parse(value: &Value) -> Option<Self> {
-        let id = value.get("id")?.as_str()?.to_string();
         let op = value.get("op")?.as_str()?;
+        if op == "setShortcuts" {
+            return Some(Self::SetShortcuts(keys::bindings_from_op(value)));
+        }
+        let id = value.get("id")?.as_str()?.to_string();
         let rect = CssRect::parse(value);
         Some(match op {
             "open" => Self::Open {
@@ -210,9 +243,61 @@ impl Command {
                 token: value.get("token")?.as_str()?.to_string(),
                 script: value.get("script")?.as_str()?.to_string(),
             },
+            "find" => Self::Find {
+                id,
+                text: value
+                    .get("text")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
+                backwards: flag(value, "backwards"),
+                case_sensitive: flag(value, "caseSensitive"),
+            },
+            "stopFind" => Self::Find {
+                id,
+                text: String::new(),
+                backwards: false,
+                case_sensitive: false,
+            },
+            "zoom" => Self::Zoom {
+                id,
+                factor: zoom_factor(value),
+            },
+            "print" => Self::Print {
+                id,
+                path: value
+                    .get("path")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
+            },
             _ => return None,
         })
     }
+}
+
+fn flag(value: &Value, key: &str) -> bool {
+    value.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+/// Lowest and highest page zoom, as Chromium allows them.
+pub const ZOOM_MIN: f64 = 0.25;
+pub const ZOOM_MAX: f64 = 5.0;
+
+/// The factor a `zoom` op asks for: `factor` (1.0 = 100%), else `level` in
+/// percent, else 1.0 (`reset`, or nothing usable). Clamped to what the
+/// engine accepts.
+fn zoom_factor(value: &Value) -> f64 {
+    if flag(value, "reset") {
+        return 1.0;
+    }
+    let factor = value
+        .get("factor")
+        .and_then(Value::as_f64)
+        .or_else(|| value.get("level").and_then(Value::as_f64).map(|l| l / 100.0))
+        .filter(|f| f.is_finite() && *f > 0.0)
+        .unwrap_or(1.0);
+    factor.clamp(ZOOM_MIN, ZOOM_MAX)
 }
 
 /// The queue between the page (which may only post messages) and the pump
@@ -260,7 +345,7 @@ impl ViewBus {
     /// The view events the shim reports that the plugin hears about. Every
     /// kind [`Self::view_event`] shapes must be here, or the shell drops it
     /// before it reaches `window.__liteauraViewEvent`.
-    pub const FORWARDED: [&'static str; 7] = [
+    pub const FORWARDED: [&'static str; 10] = [
         "load",
         "title",
         "url",
@@ -268,6 +353,9 @@ impl ViewBus {
         "page-js",
         "context-menu",
         "fullscreen",
+        "find",
+        "printed",
+        "shortcut",
     ];
 
     #[must_use]
@@ -293,16 +381,20 @@ impl ViewBus {
                 "type": "context-menu",
                 "menu": serde_json::from_str::<Value>(payload).unwrap_or(Value::Null),
             }),
-            // A page-script answer: `payload` is `{token, result}` as JSON.
-            // Merge it under the event envelope so the plugin sees one object.
-            "page-js" => {
+            // A key the focused page would have eaten: `{action, keys}`, plus
+            // the DOM key so the web side can replay it to its key handlers.
+            "shortcut" => keys::shortcut_event(id, payload),
+            // A page-script answer: `payload` is `{token, result}` as JSON; a
+            // find step's `{count, index}`; a print's `{ok, path, error?}`.
+            // Merged under the event envelope so the plugin sees one object.
+            "page-js" | "find" | "printed" => {
                 let parsed = serde_json::from_str::<Value>(payload).unwrap_or(Value::Null);
                 let mut event = match parsed {
                     Value::Object(map) => map,
                     _ => serde_json::Map::new(),
                 };
                 event.insert("id".into(), json!(id));
-                event.insert("type".into(), json!("page-js"));
+                event.insert("type".into(), json!(kind));
                 Value::Object(event)
             }
             other => json!({ "id": id, "type": other, "payload": payload }),
@@ -331,6 +423,10 @@ pub trait ViewHost {
     fn paste(&mut self, id: &str, text: &str);
     fn action(&mut self, id: &str, verb: &str);
     fn run_js(&mut self, id: &str, token: &str, script: &str);
+    fn find(&mut self, id: &str, text: &str, backwards: bool, case_sensitive: bool);
+    fn zoom(&mut self, id: &str, factor: f64);
+    fn print(&mut self, id: &str, path: &str);
+    fn set_shortcuts(&mut self, bindings: &[Binding]);
     fn close(&mut self, id: &str);
 }
 
@@ -453,6 +549,35 @@ impl<H: ViewHost> Views<H> {
                     self.host.run_js(&id, &token, &script);
                 }
             }
+            Command::Find {
+                id,
+                text,
+                backwards,
+                case_sensitive,
+            } => {
+                if self.live.contains(&id) {
+                    self.host.find(&id, &text, backwards, case_sensitive);
+                }
+            }
+            Command::Zoom { id, factor } => {
+                if self.live.contains(&id) {
+                    self.host.zoom(&id, factor);
+                }
+            }
+            Command::Print { id, path } => {
+                if self.live.contains(&id) {
+                    self.host.print(&id, &path);
+                } else {
+                    // The window waits for an answer; a closed tab gets one.
+                    self.bus.push_event(json!({
+                        "id": id,
+                        "type": "printed",
+                        "ok": false,
+                        "error": "no such view",
+                    }));
+                }
+            }
+            Command::SetShortcuts(bindings) => self.host.set_shortcuts(&bindings),
         }
     }
 }
@@ -563,6 +688,18 @@ mod tests {
         }
         fn run_js(&mut self, id: &str, token: &str, script: &str) {
             self.calls.push(format!("runJs {id} {token} {script}"));
+        }
+        fn find(&mut self, id: &str, text: &str, backwards: bool, case_sensitive: bool) {
+            self.calls.push(format!("find {id} {text:?} {backwards} {case_sensitive}"));
+        }
+        fn zoom(&mut self, id: &str, factor: f64) {
+            self.calls.push(format!("zoom {id} {factor}"));
+        }
+        fn print(&mut self, id: &str, path: &str) {
+            self.calls.push(format!("print {id} {path}"));
+        }
+        fn set_shortcuts(&mut self, bindings: &[Binding]) {
+            self.calls.push(format!("shortcuts {}", bindings.len()));
         }
         fn close(&mut self, id: &str) {
             self.calls.push(format!("close {id}"));
@@ -700,7 +837,10 @@ mod tests {
         // A right-click on a page and a page script's answer (the password
         // fill) are both view events: dropping either leaves the Browser
         // without its page menu or its autofill.
-        for kind in ["context-menu", "page-js", "load", "url", "title", "new-window", "fullscreen"] {
+        for kind in [
+            "context-menu", "page-js", "load", "url", "title", "new-window", "fullscreen", "find",
+            "printed", "shortcut",
+        ] {
             assert!(ViewBus::forwards(kind), "{kind} is dropped");
         }
         assert!(!ViewBus::forwards("crashed"));
@@ -728,5 +868,94 @@ mod tests {
         }
     }
 
+    #[test]
+    fn parses_find_zoom_and_print() {
+        let find: Value = serde_json::from_str(
+            r#"{"op":"find","id":"t1","text":"foo","backwards":true,"caseSensitive":false}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            Command::parse(&find).unwrap(),
+            Command::Find {
+                id: "t1".into(),
+                text: "foo".into(),
+                backwards: true,
+                case_sensitive: false,
+            }
+        );
+        let stop: Value = serde_json::from_str(r#"{"op":"stopFind","id":"t1"}"#).unwrap();
+        match Command::parse(&stop).unwrap() {
+            Command::Find { text, .. } => assert!(text.is_empty()),
+            other => panic!("wrong command: {other:?}"),
+        }
+        let zoom = |raw: &str| match Command::parse(&serde_json::from_str(raw).unwrap()).unwrap() {
+            Command::Zoom { factor, .. } => factor,
+            other => panic!("wrong command: {other:?}"),
+        };
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1","factor":1.25}"#), 1.25);
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1","level":150}"#), 1.5);
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1","factor":2,"reset":true}"#), 1.0);
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1"}"#), 1.0);
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1","factor":40}"#), ZOOM_MAX);
+        assert_eq!(zoom(r#"{"op":"zoom","id":"t1","factor":-1}"#), 1.0);
+        let print: Value =
+            serde_json::from_str(r#"{"op":"print","id":"t1","path":"/home/u/Downloads/a.pdf"}"#).unwrap();
+        assert_eq!(
+            Command::parse(&print).unwrap(),
+            Command::Print { id: "t1".into(), path: "/home/u/Downloads/a.pdf".into() }
+        );
+    }
 
+    #[test]
+    fn set_shortcuts_needs_no_view() {
+        let bus = ViewBus::new();
+        assert!(bus.handle_ipc(
+            r#"liteaura:view:{"op":"setShortcuts","shortcuts":[{"keys":"Ctrl+K","action":"palette"}]}"#
+        ));
+        assert!(bus.handle_ipc(r#"liteaura:view:{"op":"setShortcuts"}"#));
+        let mut views = Views::new(bus, RecordingHost::default());
+        views.pump(|_| {});
+        let defaults = keys::default_bindings().len();
+        assert_eq!(views.host.calls, vec!["shortcuts 1".to_string(), format!("shortcuts {defaults}")]);
+    }
+
+    #[test]
+    fn page_tools_reach_live_views_and_a_dead_print_is_answered() {
+        let bus = ViewBus::new();
+        bus.handle_ipc(r#"liteaura:view:{"op":"open","id":"t1","url":"https://a/","visible":true}"#);
+        bus.handle_ipc(r#"liteaura:view:{"op":"find","id":"t1","text":"x"}"#);
+        bus.handle_ipc(r#"liteaura:view:{"op":"zoom","id":"t1","factor":1.1}"#);
+        bus.handle_ipc(r#"liteaura:view:{"op":"print","id":"t1","path":"p.pdf"}"#);
+        bus.handle_ipc(r#"liteaura:view:{"op":"find","id":"t9","text":"x"}"#);
+        bus.handle_ipc(r#"liteaura:view:{"op":"print","id":"t9","path":"p.pdf"}"#);
+        let mut views = Views::new(bus, RecordingHost::default());
+        let mut evaluated = Vec::new();
+        views.pump(|js| evaluated.push(js.to_string()));
+        assert_eq!(
+            views.host.calls,
+            vec![
+                "create t1 https://a/ true false",
+                "find t1 \"x\" false false",
+                "zoom t1 1.1",
+                "print t1 p.pdf",
+            ]
+        );
+        assert_eq!(evaluated.len(), 1);
+        assert!(evaluated[0].contains("\"printed\""), "{}", evaluated[0]);
+        assert!(evaluated[0].contains("\"t9\""));
+    }
+
+    #[test]
+    fn find_and_printed_events_merge_their_payloads() {
+        let event = ViewBus::view_event("t1", "find", r#"{"count":4,"index":2}"#);
+        assert_eq!(event, json!({ "id": "t1", "type": "find", "count": 4, "index": 2 }));
+        let event = ViewBus::view_event("t1", "printed", r#"{"ok":true,"path":"/d/a.pdf"}"#);
+        assert_eq!(event["type"], "printed");
+        assert_eq!(event["ok"], true);
+        assert_eq!(event["path"], "/d/a.pdf");
+        let event = ViewBus::view_event("t1", "shortcut", r#"{"action":"find","keys":"ctrl+f"}"#);
+        assert_eq!(event["action"], "find");
+        assert_eq!(event["key"], "f");
+        assert_eq!(event["ctrlKey"], true);
+    }
 }

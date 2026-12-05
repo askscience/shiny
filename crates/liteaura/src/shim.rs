@@ -71,6 +71,10 @@ extern "C" {
     pub fn liteaura_qt_view_paste(id: *const c_char, text: *const c_char);
     pub fn liteaura_qt_view_action(id: *const c_char, verb: *const c_char);
     pub fn liteaura_qt_view_run_js(id: *const c_char, token: *const c_char, script: *const c_char);
+    pub fn liteaura_qt_view_find(id: *const c_char, text: *const c_char, backwards: i32, case_sensitive: i32);
+    pub fn liteaura_qt_view_zoom(id: *const c_char, factor: f64);
+    pub fn liteaura_qt_view_print(id: *const c_char, path: *const c_char);
+    pub fn liteaura_qt_set_shortcuts(bindings_json: *const c_char);
     pub fn liteaura_qt_view_close(id: *const c_char);
     pub fn liteaura_qt_set_filter_cb(cb: FilterCallback, userdata: *mut c_void);
     pub fn liteaura_qt_set_ua_cb(cb: UaCallback, userdata: *mut c_void);
@@ -262,6 +266,40 @@ pub fn view_run_js(id: &str, token: &str, script: &str) {
             script.as_ptr(),
         )
     }
+}
+
+/// Find in a page view (empty `text` ends the find); the engine answers with
+/// a `find` view event. The text is what the user typed: a stray NUL
+/// truncates instead of panicking.
+pub fn view_find(id: &str, text: &str, backwards: bool, case_sensitive: bool) {
+    let text = CString::new(text).unwrap_or_default();
+    unsafe {
+        liteaura_qt_view_find(
+            cs(id).as_ptr(),
+            text.as_ptr(),
+            i32::from(backwards),
+            i32::from(case_sensitive),
+        )
+    }
+}
+
+/// Set a page view's own zoom (a factor on top of the interface scale).
+pub fn view_zoom(id: &str, factor: f64) {
+    unsafe { liteaura_qt_view_zoom(cs(id).as_ptr(), factor) }
+}
+
+/// Print a page view to a PDF at `path`; answered by a `printed` view event.
+/// The name comes from the page title, so a stray NUL truncates.
+pub fn view_print(id: &str, path: &str) {
+    let path = CString::new(path).unwrap_or_default();
+    unsafe { liteaura_qt_view_print(cs(id).as_ptr(), path.as_ptr()) }
+}
+
+/// Replace the page-view key filter's accelerators (`keys::bindings_json`).
+/// Safe before `liteaura_qt_run`: the shim only records them.
+pub fn set_shortcuts(bindings_json: &str) {
+    let json = CString::new(bindings_json).unwrap_or_default();
+    unsafe { liteaura_qt_set_shortcuts(json.as_ptr()) }
 }
 
 pub fn view_close(id: &str) {

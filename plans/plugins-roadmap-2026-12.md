@@ -74,9 +74,9 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 - ~~Approval gate for mail move/archive/delete and Editor writes~~ (done).
 - ~~`cspRadioHosts.test.mjs` reading `plugins/radio`~~ (done).
 - ~~Responsive harness stand-in for Calc's evaluate route~~ (done).
-- A plugin shortcut registry (Screenshot's Print keys inside page views).
+- A plugin shortcut registry on top of the shell's `setShortcuts` op (the Print keys already reach Screenshot from pages).
 - Photos: HEIC needs libheif tools; Edit in Image only for photos in the home.
-- LiteAura shell (`crates/liteaura`): `find`, `zoom` and `print` view ops,
+- ~~LiteAura shell find/zoom/print~~ (done; print saves a PDF, `window.print()` from pages still needs a confirmation step; liteaura-mac unchanged). Old note: LiteAura shell (`crates/liteaura`): `find`, `zoom` and `print` view ops,
   forwarded `find`/`printed`/`shortcut` view events, a key filter on page
   views and the `viewFind`/`viewZoom`/`viewPrint` caps, so the Browser's find,
   zoom and print work natively inside pages.
