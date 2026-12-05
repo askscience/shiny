@@ -14,4 +14,22 @@ path = "src/main.rs"
 [dependencies]
 shiny-plugin-sdk = { path = "../../crates/shiny-plugin-sdk" }
 async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = "0.4"
+axum = { version = "0.7", features = ["json", "query"] }
+# Photos: decoded, cropped square and re-encoded as a small JPEG.
+image = { version = "0.24", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"] }
+base64 = "0.22"
+# Accent-insensitive search keys.
+unicode-normalization = "0.1"
+# CardDAV: HTTP (WebDAV verbs) and the multistatus XML.
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-native-roots"] }
+roxmltree = "0.20"
+# CardDAV passwords are encrypted at rest (AES-256-GCM), like Mail's.
+ring = "0.17"
+hex = "0.4"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }

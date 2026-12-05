@@ -1,0 +1,332 @@
+/**
+ * plugin.css — the Contacts window's layout.
+ *
+ * Loaded by plugin.js (`ensureStylesheet`): core does not inject a plugin's
+ * stylesheet and a new plugin does not edit core's tiles.css. Everything is
+ * scoped under `.contacts-tile`; the controls are the shared components
+ * (searchBar, toolButton, chip, hairline lists, fields), so their look,
+ * focus and motion stay the library's. This file only arranges them and
+ * draws the domain pieces (rows, letters, the index, the crop stage), with
+ * theme tokens and no colour literals.
+ */
+
+.contacts-tile {
+  --contacts-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --contacts-list: minmax(260px, 340px);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.contacts-tile,
+.contacts-tile * { box-sizing: border-box; }
+
+/* ── Window bar ─────────────────────────────────────────────── */
+
+.contacts-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 10px;
+}
+.contacts-bar .contacts-search { flex: 1 1 220px; min-width: 120px; max-width: 440px; margin-inline-end: auto; }
+.contacts-bar .ui-tool.is-active { background: var(--ed-pill); }
+
+/* ── Panes ──────────────────────────────────────────────────── */
+
+.contacts-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--contacts-list) minmax(0, 1fr);
+}
+
+.contacts-list-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--contacts-line);
+}
+.contacts-shell.is-stacked .contacts-list-pane { border-inline-end: 0; }
+
+.contacts-filters,
+.contacts-selbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.contacts-filters::-webkit-scrollbar { display: none; }
+.contacts-filters[hidden],
+.contacts-selbar[hidden] { display: none; }
+.contacts-filters .ui-chip { flex: none; white-space: nowrap; }
+.contacts-selbar-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.contacts-list-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.contacts-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 12px;
+}
+
+.contacts-loading { display: flex; justify-content: center; padding: 32px; }
+.contacts-list .ui-empty { padding: 40px 16px; }
+
+/* Letter headers stick to the top while their section scrolls by. */
+.contacts-letter {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 16px 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--glass, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.contacts-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 28px 7px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--contacts-line);
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--motion-feedback) var(--motion-ease);
+}
+.contacts-row:hover { background: var(--glass-hover); }
+.contacts-row.is-selected,
+.contacts-row[aria-pressed='true'] { background: var(--ed-pill); }
+
+.contacts-tile .contacts-avatar {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.contacts-tile .contacts-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+.contacts-row-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.contacts-row-name,
+.contacts-row-sub { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.contacts-row-name { font-size: 14px; font-weight: 500; }
+.contacts-row-sub { font-size: 12px; color: var(--text-secondary); }
+.contacts-row-star { flex: none; color: var(--accent); }
+
+.contacts-check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--muted);
+  border-radius: 50%;
+}
+.contacts-check.is-checked { border-color: var(--accent); background: var(--accent); color: var(--bg, #fff); }
+
+/* A to Z: a thin column at the list's edge. */
+.contacts-index {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-end: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 22px;
+  touch-action: none;
+}
+.contacts-index[hidden] { display: none; }
+.contacts-index-letter {
+  flex: 0 1 18px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+}
+.contacts-index-letter.is-empty { color: var(--muted); opacity: 0.5; }
+
+/* ── Detail ─────────────────────────────────────────────────── */
+
+.contacts-detail-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.contacts-detail-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--contacts-line);
+}
+.contacts-detail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.contacts-detail-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+.contacts-detail-actions .ui-tool.is-active { color: var(--accent); }
+
+.contacts-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 20px clamp(14px, 4cqi, 40px) 32px;
+}
+.contacts-detail-body > .ui-empty { margin-top: 12vh; }
+
+.contacts-hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+.contacts-hero-text { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.contacts-hero-name {
+  margin: 0;
+  font-family: var(--font-display, var(--font-body));
+  font-size: clamp(22px, 5cqi, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.contacts-hero-groups { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.contacts-section { margin-top: 18px; }
+.contacts-section-title {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contacts-row-label {
+  display: inline-block;
+  min-width: 64px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.contacts-section .ui-hairline-title { overflow-wrap: anywhere; }
+.contacts-address .ui-hairline-title { white-space: pre-line; }
+.contacts-link { color: inherit; text-decoration: underline; text-decoration-color: var(--contacts-line); }
+.contacts-notes { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.contacts-account-line { display: block; margin-top: 24px; }
+
+/* ── Editor ─────────────────────────────────────────────────── */
+
+.contacts-editor { display: flex; flex-direction: column; gap: 18px; max-width: 760px; }
+.contacts-editor-top { display: flex; gap: 20px; align-items: flex-start; }
+.contacts-photo-field { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.contacts-photo-actions { display: flex; gap: 4px; }
+.contacts-grid {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 10px 12px;
+}
+.contacts-multi { display: flex; flex-direction: column; gap: 8px; }
+.contacts-multi-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.contacts-multi-rows { display: flex; flex-direction: column; gap: 8px; }
+.contacts-multi-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.contacts-multi-row > .ui-input { flex: 1 1 auto; min-width: 0; }
+.contacts-multi-row > .contacts-label-select { flex: 0 0 auto; width: clamp(96px, 28%, 150px); }
+.contacts-address-row { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--contacts-line); }
+.contacts-address-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 8px;
+}
+.contacts-bday-row > .ui-input { flex: 0 1 220px; }
+.contacts-group-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+@container plugin-window (max-width: 560px) {
+  .contacts-editor-top { flex-direction: column; align-items: stretch; }
+  .contacts-hero { flex-direction: column; text-align: center; }
+  .contacts-hero-text { align-items: center; }
+  .contacts-hero-groups { justify-content: center; }
+}
+
+/* ── Dialogs (body-level, so scoped by their own classes) ───── */
+
+.contacts-dialog-body { display: flex; flex-direction: column; gap: 14px; min-height: 80px; }
+.contacts-dialog-body > .ui-spinner { align-self: center; margin: 24px; }
+.contacts-dupe { display: flex; flex-direction: column; gap: 6px; }
+.contacts-dupe-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.contacts-dialog-actions { justify-content: flex-end; gap: 8px; }
+.contacts-account-actions { display: inline-flex; gap: 4px; }
+.contacts-accounts .ui-hairline-row.has-error .ui-hairline-sub { color: var(--danger, var(--accent)); }
+.contacts-accounts { display: flex; flex-direction: column; gap: 12px; }
+.contacts-account-form { display: flex; flex-direction: column; gap: 12px; }
+.contacts-account-form > .ui-btn { align-self: flex-start; }
+
+.contacts-crop-stage {
+  position: relative;
+  align-self: center;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ed-pill);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.contacts-crop-stage:active { cursor: grabbing; }
+.contacts-crop-img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }

@@ -35,6 +35,13 @@
     #shopping"). Reminders are fired by the plugin process and shown as
     notifications with Done and Snooze. Tools for the assistant ("ricordami
     di…"), and `/api/tasks/due` lists tasks in a date range for the calendar.
+  - **Contacts**: an address book with photos, labelled emails, phones and
+    addresses, groups, favourites and accent-insensitive search with an A to Z
+    index. vCard 2.1/3.0/4.0 import and 3.0/4.0 export, duplicate suggestions
+    with merge, and optional two-way CardDAV sync with encrypted passwords.
+    Birthdays for the calendar with an optional reminder, a name and email
+    search route for mail, and thirteen `contacts_*` tools ("scrivi a Marco"
+    looks up the address first).
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust
