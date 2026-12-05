@@ -4,6 +4,17 @@
 
 ### Added
 
+- **New plugins in development** (in the repository with `publish = false`,
+  not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
+  - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
+    Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
+    and battery, with live charts. A Processes view with search, sorting and
+    a tree; End or Force quit after a confirmation, with a server-side guard
+    that protects LiteAura, the session, system and other users' processes.
+    It shows which local AI runtimes are running and how much video memory
+    they hold. Tools `monitor_status`, `monitor_processes` and `monitor_kill`
+    (always confirmed on screen). It reads only while the window is open or a
+    tool asks.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

@@ -8,7 +8,6 @@ publish = false
 description = "Monitor: CPU, memory, GPU and processes"
 summary = "Monitor: CPU, memory, GPU and processes"
 author = "shiny"
-migrations_dir = "migrations"
 skills_dir = "skills"
 web_dir = "web"
 category = "System"

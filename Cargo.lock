@@ -938,6 +938,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "chrono-tz"
+version = "0.10.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a6139a8597ed92cf816dfb33f5dd6cf0bb93a6adc938f11039f371bc5bcd26c3"
+dependencies = [
+ "chrono",
+ "phf 0.12.1",
+]
+
+[[package]]
 name = "chumsky"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3864,6 +3874,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "lofty"
+version = "0.25.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d47265289f8d95377487c1e253409cefaa37d95afb5bb5d515459aa374047899"
+dependencies = [
+ "byteorder",
+ "data-encoding",
+ "flate2",
+ "lofty_attr",
+ "log",
+ "ogg_pager",
+ "paste",
+]
+
+[[package]]
+name = "lofty_attr"
+version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fdbca1b60ba7cea959ffc84ac27f3dbdbacd6dfda168c7eabbc00e48654bb9fd"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.5",
+]
+
+[[package]]
 name = "log"
 version = "0.4.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4916,6 +4952,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ogg_pager"
+version = "0.7.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d36b1d6964c3ac92b7aea701057e02b6b91143d70d83b20abf75a231a3c0216"
+dependencies = [
+ "byteorder",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5320,6 +5365,15 @@ dependencies = [
 
 [[package]]
 name = "phf"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "913273894cec178f401a31ec4b656318d95473527be05c0752cc41cdc32be8b7"
+dependencies = [
+ "phf_shared 0.12.1",
+]
+
+[[package]]
+name = "phf"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c1562dc717473dbaa4c1f85a36410e03c047b2e7df7f45ee938fbef64ae7fadf"
@@ -5390,6 +5444,15 @@ name = "phf_shared"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
+dependencies = [
+ "siphasher",
+]
+
+[[package]]
+name = "phf_shared"
+version = "0.12.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "06005508882fb681fd97892ecff4b7fd0fee13ef1aa569f8695dae7ab9099981"
 dependencies = [
  "siphasher",
 ]
@@ -6881,12 +6944,15 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "chrono",
+ "roxmltree",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
  "sqlx",
  "tokio",
  "uuid",
+ "zip 0.6.6",
 ]
 
 [[package]]
@@ -6908,10 +6974,19 @@ dependencies = [
  "async-trait",
  "axum",
  "chrono",
+ "futures",
+ "hex",
+ "iana-time-zone",
+ "reqwest 0.12.28",
+ "ring",
+ "roxmltree",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
  "sqlx",
+ "tokio",
+ "tracing",
+ "url",
  "uuid",
 ]
 
@@ -6939,8 +7014,15 @@ name = "shiny-clock-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "chrono",
+ "chrono-tz",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -6948,8 +7030,20 @@ name = "shiny-contacts-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "hex",
+ "image 0.24.9",
+ "reqwest 0.12.28",
+ "ring",
+ "roxmltree",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "unicode-normalization",
+ "uuid",
 ]
 
 [[package]]
@@ -6961,8 +7055,12 @@ name = "shiny-editor-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "regex",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
 ]
 
 [[package]]
@@ -7059,12 +7157,15 @@ dependencies = [
  "async-trait",
  "axum",
  "image 0.24.9",
+ "image-webp",
  "photon-rs",
+ "rusttype",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
  "sqlx",
  "tokio",
+ "ttf-parser",
  "uuid",
 ]
 
@@ -7074,11 +7175,15 @@ version = "0.1.2"
 dependencies = [
  "async-trait",
  "axum",
+ "imagesize",
+ "roxmltree",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
  "sqlx",
+ "tokio",
  "uuid",
+ "zip 0.6.6",
 ]
 
 [[package]]
@@ -7154,6 +7259,7 @@ dependencies = [
  "chrono",
  "hex",
  "io-email",
+ "io-imap",
  "io-smtp",
  "mail-builder",
  "mail-parser",
@@ -7175,8 +7281,13 @@ name = "shiny-monitor-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "libc",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -7184,8 +7295,18 @@ name = "shiny-music-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "futures",
+ "hex",
+ "lofty",
+ "reqwest 0.12.28",
+ "serde",
  "serde_json",
+ "sha2 0.10.9",
  "shiny-plugin-sdk",
+ "tempfile",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -7193,8 +7314,13 @@ name = "shiny-notes-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "base64 0.22.1",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "uuid",
 ]
 
 [[package]]
@@ -7287,21 +7413,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shiny-radio-plugin"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "futures",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "shiny-plugin-sdk",
- "tokio",
- "uuid",
-]
-
-[[package]]
 name = "shiny-reader-plugin"
 version = "0.1.0"
 dependencies = [
@@ -7358,8 +7469,14 @@ name = "shiny-tasks-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "chrono",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tokio",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -7442,6 +7559,7 @@ dependencies = [
  "wordcraft-layout",
  "wordcraft-pdf",
  "wordcraft-render",
+ "zip 3.0.0",
 ]
 
 [[package]]
