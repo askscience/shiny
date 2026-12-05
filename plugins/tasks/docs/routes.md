@@ -87,5 +87,6 @@ unless `completed=false`; `limit` defaults to 1000.
 ```
 
 `time` is empty for tasks without a time. A client marks a task done with
-`POST /api/tasks/items/:id/complete`. The calendar plugin does not call this
-route yet.
+`POST /api/tasks/items/:id/complete`. Calendar uses both: it draws the due
+tasks in its views, ticks them off with this route, and opens a task in this
+window with `plugin:focus` (`{ name: 'tasks', task_id }`).

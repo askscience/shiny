@@ -60,11 +60,16 @@ count from 09:00. A reminder missed while the process was down is still
 delivered up to 10 minutes after the later of its fire time and the start.
 `main.rs` runs the process without `idle_stop` so the loop keeps running.
 
-Plugins have no server-side channel to push a notification to the desktop,
-so `web/hud.js` (loaded whenever the plugin is installed) collects the
-recorded reminders from `GET /api/calendar/reminders/due` every 30 seconds
-while the page is visible and shows each with `notify()` and an Open action.
-The decision of what fires and when is entirely in the process.
+`web/hud.js` (loaded whenever the plugin is installed) collects the
+recorded reminders from `GET /api/calendar/reminders/due` and shows each
+with `notify()` and an Open action. On a server with push (`plugin-notify`,
+see [process-plugins.md](../../../docs/plugins/process-plugins.md#host-calls-push-notifications))
+the loop pushes each new reminder with `host::notify` (kind `reminder`,
+dedupe key `event:<id>:<occurrence>:<lead>`); the module takes the pushed
+notice, collects at once and does not poll (it also collects when the page
+becomes visible and when the push stream reconnects). On an older server it
+polls every 30 seconds while the page is visible. The decision of what fires
+and when is entirely in the process.
 
 ## ICS
 

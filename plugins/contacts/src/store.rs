@@ -378,6 +378,22 @@ pub fn claim_birthday(db: &Db, user: &str, id: &str, year: &str) -> Result<bool,
     Ok(n > 0)
 }
 
+/// Undo [`claim_birthday`] for `year` (the announcement reached nobody), so
+/// the top bar's catch-up announces it at the next sign-in.
+pub fn release_birthday(db: &Db, user: &str, id: &str, year: &str) -> Result<(), AppError> {
+    db.execute(
+        "UPDATE contacts_contacts SET birthday_notified = '' WHERE id = ?1 AND user_id = ?2 AND birthday_notified = ?3",
+        &[Value::text(id), Value::text(user), Value::text(year)],
+    )?;
+    Ok(())
+}
+
+/// The accounts that have at least one birthday on file.
+pub fn users_with_birthdays(db: &Db) -> Result<Vec<String>, AppError> {
+    let rows = db.query("SELECT DISTINCT user_id FROM contacts_contacts WHERE birthday != ''", &[])?;
+    Ok(rows.iter().map(|r| as_text(&r[0])).collect())
+}
+
 #[cfg(test)]
 pub mod testdb {
     use super::*;

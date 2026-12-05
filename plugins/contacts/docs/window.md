@@ -63,3 +63,10 @@ The editor appears in the detail pane. It has:
 
 When a tool reads or changes a contact, the window reloads and opens it
 (`agent:actions`).
+
+## Opening a contact from elsewhere
+
+`plugin:focus` with `{ name: 'contacts', contact_id }` (Calendar's
+birthdays, a clicked birthday notification) opens that contact's detail. A
+request made before the window mounts (the event, or core's
+`window.__pendingPluginFocus`) is applied once the list has loaded.

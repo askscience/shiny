@@ -21,13 +21,36 @@ birthdays with an optional reminder on the day; optional two-way CardDAV sync.
 - The `/api/contacts/*` routes ([routes.md](routes.md)), including two meant
   for other plugins:
   - `GET /api/contacts/search?q=` gives name + email suggestions for Mail's
-    compose autocomplete (Mail does not use it yet).
+    compose autocomplete.
   - `GET /api/contacts/birthdays?from=&to=` lists birthdays in a date range
     for Calendar.
 - The Contacts window: list and detail, with a phone layout ([window.md](window.md)).
-- A "Birthday today" notification, raised by `web/hud.js`, which core loads
-  whenever the plugin is installed. It is on by default and can be turned off
-  in the settings.
+- A "Birthday today" notification ([Birthday reminders](#birthday-reminders)).
+  It is on by default and can be turned off in the settings.
+- The window opens a contact when another app asks (`plugin:focus` with
+  `{ name: 'contacts', contact_id }`, sent by Calendar and by a clicked
+  birthday notification), also when the window was closed.
+
+## Birthday reminders
+
+Each birthday is announced once a year, by whoever claims it first
+(`store::claim_birthday`):
+
+- **Servers with push** (`plugin-notify`, see
+  [process-plugins.md](../../../docs/plugins/process-plugins.md#host-calls-push-notifications)):
+  `src/announcer.rs` runs in the process from `on_load`. From 08:00 local
+  time (and again every 30 minutes while the process is up) it claims
+  today's birthdays and pushes a `reminder` notice for each with
+  `host::notify` (dedupe key `birthday:<id>:<year>`; clicking it opens the
+  contact). Core shows it. When no desktop of that user is open
+  (`delivered: 0`) it releases the claim, so the next sign-in announces it.
+  The process keeps its ten-minute idle stop: before stopping, the host asks
+  it when to start again and it answers the next 08:00 (`host::wake_at`).
+  `web/hud.js` only catches up: once 20 s after sign-in and when the push
+  stream reconnects, through `POST /api/contacts/birthdays/due`.
+- **Older servers**: the process has no one to push to and starts no loop;
+  `web/hud.js` asks `POST /api/contacts/birthdays/due` 20 s after start and
+  then every hour.
 
 ## Contact model
 
@@ -105,6 +128,7 @@ background timer, because the process stops when idle.
 | `src/ops.rs` | Operations shared by routes and tools (create, update, import, export, merge, birthdays) |
 | `src/text.rs` | Accent folding, phone keys, index letters |
 | `src/vcard.rs` | vCard parser and writer |
+| `src/announcer.rs` | Pushes today's birthdays from the process (servers with push) |
 | `src/birthdays.rs` | Birthday occurrences in a range (29 February falls on the 28th in common years) |
 | `src/dupes.rs` | Duplicate suggestions and merging |
 | `src/photo.rs` | Photo decode, square crop, resize, JPEG |

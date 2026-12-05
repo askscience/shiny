@@ -655,6 +655,23 @@ pub fn ringing(db: &Db, uid: &str) -> Result<Vec<Ring>, AppError> {
         .collect())
 }
 
+/// Every user's ringing rings, as `(user_id, ring)`, for the scheduler's
+/// push to the desktops.
+pub fn ringing_all(db: &Db) -> Result<Vec<(String, Ring)>, AppError> {
+    let rows = db.query(
+        "SELECT DISTINCT user_id FROM clock_rings WHERE state = 'ringing'",
+        &[],
+    )?;
+    let mut out = Vec::new();
+    for r in &rows {
+        let uid = as_text(&r[0]);
+        for ring in ringing(db, &uid)? {
+            out.push((uid.clone(), ring));
+        }
+    }
+    Ok(out)
+}
+
 /// Stop a ring (`dismiss`) or put its alarm off by its snooze time
 /// (`snooze`, alarms only). Unknown or already-ended rings are not an error:
 /// two screens may press Stop at once.

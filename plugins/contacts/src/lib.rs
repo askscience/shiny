@@ -3,6 +3,7 @@
 //! search; duplicate merging; vCard import/export; birthdays; optional CardDAV
 //! sync; agent tools for all of it.
 
+pub mod announcer;
 pub mod birthdays;
 pub mod carddav;
 pub mod crypto;

@@ -1171,6 +1171,26 @@ pub fn take_notifications(db: &Db, uid: &str) -> Result<Vec<Item>, AppError> {
     Ok(list)
 }
 
+/// Accounts with new items to announce (feeds with notifications on, not
+/// shown and not read), as `(user_id, marker)`: the marker changes when
+/// another such item arrives, for the refresher's push.
+pub fn pending_notifications(db: &Db) -> Result<Vec<(String, String)>, AppError> {
+    Ok(db
+        .query(
+            "SELECT i.user_id, COUNT(*), MAX(i.id) FROM feeds_items i JOIN feeds_feeds f ON f.id = i.feed_id \
+             WHERE i.notified = 0 AND i.read = 0 AND f.notify = 1 GROUP BY i.user_id",
+            &[],
+        )?
+        .iter()
+        .map(|r| {
+            (
+                shiny_plugin_sdk::util::as_text(&r[0]),
+                format!("{}:{}", shiny_plugin_sdk::util::as_int(&r[1]), shiny_plugin_sdk::util::as_text(&r[2])),
+            )
+        })
+        .collect())
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;
@@ -1334,10 +1354,14 @@ pub mod tests {
         let mut next = sample();
         next.items.insert(0, item("new", "Breaking", 0));
         record_fetch(&db, &f, &next, "", "").unwrap();
+        let pending = pending_notifications(&db).unwrap();
+        assert_eq!(pending.len(), 1);
+        assert_eq!(pending[0].0, "u1");
         let n = take_notifications(&db, "u1").unwrap();
         assert_eq!(n.len(), 1);
         assert_eq!(n[0].title, "Breaking");
         assert!(take_notifications(&db, "u1").unwrap().is_empty());
+        assert!(pending_notifications(&db).unwrap().is_empty());
         let _ = std::fs::remove_file(path);
     }
 

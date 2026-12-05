@@ -165,6 +165,7 @@ async fn serve(plugin: Arc<dyn Plugin>, options: Options, socket: &str) -> std::
         .route(proto::paths::UNLOAD, post(unload))
         .route(proto::paths::USER_REGISTERED, post(user_registered))
         .route(proto::paths::TOOL, post(tool))
+        .route(proto::paths::IDLE, post(idle))
         .layer(axum::extract::DefaultBodyLimit::max(64 * 1024 * 1024));
     let app: Router = control.fallback(route).with_state(server);
 
@@ -296,6 +297,12 @@ async fn unload(State(server): State<Arc<Server>>) -> Json<proto::Done> {
         return Json(not_ready());
     };
     Json(guarded(server.plugin.on_unload(reg.ctx.clone())).await)
+}
+
+/// The host is about to stop this idle process: say whether to keep it and
+/// when to start it again (`host::keep_awake`, `host::wake_at`).
+async fn idle() -> Json<proto::IdleReply> {
+    Json(crate::host::idle_reply())
 }
 
 async fn user_registered(

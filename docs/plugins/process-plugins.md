@@ -60,7 +60,9 @@ runtime = "process"
 `scripts/plugin-to-process.py <name> <crate::Type> [--idle]` does all three.
 `--idle` uses `process::run_with` with `idle_stop`: the server stops the
 process after ten idle minutes and starts it again on the next request. Leave
-it out when `on_load` starts background work (mail sync, a scheduler, audio).
+it out when `on_load` starts background work (mail sync, a scheduler, audio),
+or keep it and answer the server's idle question
+([Staying up, waking up](#staying-up-waking-up)).
 
 Inside the process, all plugin code (tools, routes, hooks, SQLite) runs on the
 plugin's **single** runtime thread, as it does for a library plugin
@@ -78,6 +80,8 @@ their meaning) with these variables:
 | `SHINY_PLUGIN_NAME` | the plugin's name |
 | `SHINY_PLUGIN_DIR` | its install directory |
 | `SHINY_HOST_EXE` | the server executable (to find helpers installed next to it) |
+| `SHINY_HOST_URL` | the server's API on loopback, for [host calls](#host-calls-push-notifications) |
+| `SHINY_HOST_TOKEN` | this process start's host-call token (names the plugin) |
 
 Its stdout and stderr go to the server log, prefixed with `[<name>]`.
 
@@ -103,6 +107,78 @@ Compatibility rules (written in the protocol crate, which is the promise):
 - a breaking change raises `PROTOCOL_MAX`, and the server keeps the earlier
   versions for several releases before raising `PROTOCOL_MIN`.
 
+## Host calls: push notifications
+
+A process plugin can tell the user's desktops "show this now" instead of
+leaving the event in its database for a top-bar module to poll:
+
+```rust
+use shiny_plugin_sdk::host::{self, Notice, NoticeKind};
+
+let notice = Notice::new(user_id, NoticeKind::Alarm, "Wake up")
+    .body("Alarm for 07:00")
+    .keys(Some("plugin.clock.ring.alarm"), Some("plugin.clock.ring.alarmAt"))
+    .params(serde_json::json!({ "time": "07:00" }))
+    .sound("bell")                                  // a tone id
+    .open_with(serde_json::json!({ "ring": id }))   // clicking opens the window
+    .dedupe_key(format!("ring:{id}"));              // shown once per key
+match host::notify(&notice).await {
+    Ok(receipt) if receipt.delivered > 0 => { /* on screen somewhere */ }
+    Ok(_) => { /* no desktop of that user is open: keep it for later */ }
+    Err(error) => tracing::warn!("{error}"),        // older host, refused, rate-limited
+}
+```
+
+- **Kinds**: `Alarm` and `Timer` ring until the banner is closed (the Clock's
+  tones: `classic`, `chime`, `digital`, `gentle`, `bell`), `Reminder` chimes
+  once and stays, `Info` is silent and fades.
+- **Text**: `title`/`body` are plain text; `keys` names catalogue keys under
+  `plugin.<name>.` in the plugin's `web/i18n`, with `params` and `count`
+  (plural), so the desktop shows the user's language. The plain text is the
+  fallback. No long dashes, as everywhere in user-facing text.
+- **Click**: `open_with(args)` opens the plugin's window and dispatches
+  `plugin:focus` with `{ name, ...args }`; `window.__pendingPluginFocus` holds
+  the same object for a window that mounts a moment later.
+- **Dedupe**: desktops show one notice per `dedupe_key` within ten minutes,
+  so resending after a restart is harmless.
+- **Limits**: title 200 characters, body 1000, args 4 KB, request 16 KB; a
+  burst of 20 notices per plugin, then one every three seconds.
+
+How it works: the server starts each process with `SHINY_HOST_URL` and a
+fresh `SHINY_HOST_TOKEN`; `host::notify` posts to
+[`POST /api/notify`](../api/README.md#plugin-notifications) with the token in
+`x-shiny-plugin-token`. The server names the plugin from the token (a plugin
+cannot speak as another), accepts it only from the machine itself, checks
+the notice and relays it as a `notify` event on `/api/events` to the
+desktops of `user_id`. Nothing is stored: `delivered` says how many desktops
+got it.
+
+On the page, `web/js/pluginNotify.js` first offers each notice to the
+plugin's top-bar module as a cancelable `plugin:notify` window event; a
+module that draws its own banner (the Clock, with Stop and Snooze) calls
+`preventDefault()`. Otherwise core shows it. `plugin:notify-state`
+(`{ connected }`) tells modules when the stream (re)connects, so they can
+catch up on anything pushed while it was down.
+
+**Older servers** do not set the variables: `host::available()` is false and
+`host::notify` returns an error. A plugin that must also run there keeps its
+polling top-bar module and turns the poll off only when
+`GET /api/system/version` lists `"plugin-notify"` in `data.capabilities`
+(Clock, Tasks and Contacts do this). A library plugin has no host calls.
+
+### Staying up, waking up
+
+Before an idle stop the server asks the process (`/_shiny/idle`) whether it
+may stop. The SDK answers from two switches:
+
+- `host::keep_awake(true)`: do not stop now (a timer is about to fire);
+- `host::wake_at(Some(unix_ms))`: once stopped, start the process again at
+  that time (`on_load` runs as after any start).
+
+Contacts uses `wake_at` to keep its idle stop and still announce birthdays
+at 08:00. A process built with an older SDK answers 404 and is stopped as
+before.
+
 ## Lifecycle
 
 The server's supervisor (`src/plugins/process.rs`):
@@ -111,7 +187,8 @@ The server's supervisor (`src/plugins/process.rs`):
   hello; tools and routes register from the answer;
 - restarts it after a crash (backoff 1 s, 2 s, 4 s...), replaying `on_load`;
   more than three crashes in a minute and it stays down until reinstalled;
-- stops it when idle, if the plugin asked for that;
+- stops it when idle, if the plugin asked for that and does not object
+  (`/_shiny/idle`), and starts it again at the time it named;
 - on uninstall or replacement, calls `unload`, then SIGTERM, then SIGKILL;
 - stops every plugin process before the server exits or re-executes itself.
 

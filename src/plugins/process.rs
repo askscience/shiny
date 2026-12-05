@@ -123,6 +123,10 @@ pub struct Supervisor {
     in_flight: AtomicUsize,
     last_used: Mutex<Instant>,
     idle_stop: Mutex<Option<Duration>>,
+    /// The running process's host-call token (`api::notify`).
+    host_token: Mutex<Option<String>>,
+    /// Start the process again at this time (Unix ms) after an idle stop.
+    wake_at: Mutex<Option<i64>>,
     self_ref: Weak<Supervisor>,
 }
 
@@ -154,6 +158,8 @@ impl Supervisor {
             in_flight: AtomicUsize::new(0),
             last_used: Mutex::new(Instant::now()),
             idle_stop: Mutex::new(None),
+            host_token: Mutex::new(None),
+            wake_at: Mutex::new(None),
             self_ref: weak.clone(),
         })
     }
@@ -239,6 +245,15 @@ impl Supervisor {
             .stderr(std::process::Stdio::piped())
             .kill_on_drop(true);
         command.env(proto::HOST_EXE_ENV, crate::application::reexec::exe_path());
+        // Host calls (`POST /api/notify`): a token for this start only, which
+        // names the plugin on the server side.
+        let token = crate::api::notify::issue_token(&self.name);
+        if let Some(old) = self.host_token.lock().replace(token.clone()) {
+            crate::api::notify::revoke_token(&old);
+        }
+        command
+            .env(proto::HOST_TOKEN_ENV, &token)
+            .env(proto::HOST_URL_ENV, host_url(&self.config));
         #[cfg(target_os = "linux")]
         unsafe {
             // The plugin must not outlive the server, even after a SIGKILL.
@@ -446,7 +461,73 @@ impl Supervisor {
                 .await;
         }
         self.retired.store(true, Ordering::SeqCst);
+        self.revoke_host_token();
         self.stop().await;
+    }
+
+    fn revoke_host_token(&self) {
+        if let Some(token) = self.host_token.lock().take() {
+            crate::api::notify::revoke_token(&token);
+        }
+    }
+
+    /// Ask an idle process whether it may stop (`/_shiny/idle`). A process
+    /// that does not know the call (404, older SDK) may.
+    async fn may_stop_idle(&self) -> bool {
+        let socket = self
+            .running
+            .lock()
+            .await
+            .as_ref()
+            .filter(|r| r.alive())
+            .map(|r| r.socket.clone());
+        let Some(socket) = socket else { return true };
+        match self
+            .call_at::<_, proto::IdleReply>(&socket, proto::paths::IDLE, &(), Duration::from_secs(5))
+            .await
+        {
+            Ok(reply) => {
+                *self.wake_at.lock() = reply.wake_at_ms;
+                if reply.keep {
+                    *self.last_used.lock() = Instant::now();
+                }
+                !reply.keep
+            }
+            Err(_) => {
+                *self.wake_at.lock() = None;
+                true
+            }
+        }
+    }
+
+    /// After an idle stop: start the process again when it asked to be.
+    fn schedule_wake(&self) {
+        let Some(at) = *self.wake_at.lock() else { return };
+        let weak = self.self_ref.clone();
+        tokio::spawn(async move {
+            // Sleep in short steps so a clock change or a suspend is noticed.
+            loop {
+                let Some(supervisor) = weak.upgrade() else { return };
+                if supervisor.retired.load(Ordering::SeqCst)
+                    || *supervisor.wake_at.lock() != Some(at)
+                    || supervisor.is_running()
+                {
+                    return;
+                }
+                let left = at - chrono::Utc::now().timestamp_millis();
+                if left <= 0 {
+                    *supervisor.wake_at.lock() = None;
+                    tracing::info!("plugin '{}' asked to be woken now; starting it", supervisor.name);
+                    let _flight = supervisor.begin();
+                    if let Err(error) = supervisor.socket().await {
+                        tracing::warn!("plugin '{}' wake failed: {error}", supervisor.name);
+                    }
+                    return;
+                }
+                drop(supervisor);
+                tokio::time::sleep(Duration::from_millis(left.min(30_000) as u64)).await;
+            }
+        });
     }
 
     /// Stop the process when idle for the time the plugin asked for.
@@ -469,6 +550,7 @@ impl Supervisor {
                     if idle >= limit
                         && supervisor.in_flight.load(Ordering::SeqCst) == 0
                         && supervisor.is_running()
+                        && supervisor.may_stop_idle().await
                     {
                         tracing::info!(
                             "plugin '{}' idle for {}s, stopping its process",
@@ -476,6 +558,7 @@ impl Supervisor {
                             idle.as_secs()
                         );
                         supervisor.stop().await;
+                        supervisor.schedule_wake();
                     }
                 }
                 drop(supervisor);
@@ -601,6 +684,18 @@ async fn send(
         .map_err(|e| AppError::Internal(format!("plugin request: {e}")))
 }
 
+/// The loopback URL of the server's API, for the plugin's host calls.
+fn host_url(config: &Value) -> String {
+    let port = config.get("server_port").and_then(Value::as_u64).unwrap_or(8080);
+    let host = config.get("server_host").and_then(Value::as_str).unwrap_or("127.0.0.1");
+    let host = match host {
+        "" | "0.0.0.0" | "::" | "[::]" | "localhost" => "127.0.0.1",
+        h if h.contains(':') && !h.starts_with('[') => return format!("http://[{h}]:{port}"),
+        h => h,
+    };
+    format!("http://{host}:{port}")
+}
+
 fn kill(pid: u32, signal: libc::c_int) {
     if pid > 0 {
         unsafe {
@@ -722,6 +817,7 @@ impl Drop for ProcessPlugin {
     fn drop(&mut self) {
         // The last handle is gone: make sure the process does not linger.
         self.supervisor.retired.store(true, Ordering::SeqCst);
+        self.supervisor.revoke_host_token();
         if let Ok(mut running) = self.supervisor.running.try_lock() {
             if let Some(r) = running.take() {
                 self.supervisor

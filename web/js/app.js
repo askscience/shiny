@@ -30,6 +30,7 @@ import { initHudDividers } from './hudDivider.js';
 import { initHudDock } from './hudDock.js';
 import { initHudPlugins, openPlugin } from './hudPlugins.js';
 import { initPluginHud } from './pluginHud.js';
+import { initPluginNotify } from './pluginNotify.js';
 import { initCraftStore } from './craftStore.js';
 import { initAppFileEvents } from './appSaves.js';
 import { installClipboard } from './clipboard.js';
@@ -192,6 +193,7 @@ async function initApp() {
   initHudPower(); // top-bar power menu (reboot / power off / suspend, logind)
   initHudPlugins(); // plugin icon tray in the top bar — works with zero plugins
   initPluginHud(); // optional per-plugin top-bar chips (loaded when installed)
+  initPluginNotify(); // notifications plugin processes push (alarms, reminders)
   initLiveUpdate(); // follow the server through an update (plugins, web, swap)
   initPluginConsole(); // a plugin window's errors reach the assistant that built it
   initCraftStore(); // Craft store: keeps the installed Craft apps updated

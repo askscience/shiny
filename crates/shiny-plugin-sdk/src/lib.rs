@@ -22,6 +22,7 @@ pub mod crons;
 pub mod migrations;
 pub mod plugin;
 pub mod process;
+pub mod host;
 pub mod odt;
 pub mod ods;
 pub mod odp;

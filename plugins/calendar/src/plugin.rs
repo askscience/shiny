@@ -78,11 +78,13 @@ impl Plugin for CalendarPlugin {
         }
         shiny_plugin_sdk::rt::spawn(async move {
             let mut tick: u64 = 0;
+            let mut pushed = std::collections::HashSet::new();
             loop {
                 let db = ctx.db();
                 if let Err(e) = crate::reminders::scan(db, chrono::Utc::now().timestamp()) {
                     tracing::warn!("calendar: reminder scan failed: {e}");
                 }
+                crate::reminders::push_new(db, &mut pushed).await;
                 if tick % 2 == 1 {
                     for (uid, account) in crate::caldav::due_accounts(db) {
                         if let Err(e) = crate::caldav::sync_account(db, &uid, &account).await {

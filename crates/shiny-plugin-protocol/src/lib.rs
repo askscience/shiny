@@ -50,6 +50,16 @@ pub const DIR_ENV: &str = "SHINY_PLUGIN_DIR";
 /// Environment variable carrying the server executable's path, for plugins
 /// that look for helper programs installed next to it.
 pub const HOST_EXE_ENV: &str = "SHINY_HOST_EXE";
+/// Environment variable carrying the base URL of the host's HTTP API on
+/// loopback (`http://127.0.0.1:8080`), for the calls a plugin makes to the
+/// host (`POST /api/notify`). Absent on hosts that predate host calls.
+pub const HOST_URL_ENV: &str = "SHINY_HOST_URL";
+/// Environment variable carrying this process's host-call token. The host
+/// gives every process start its own random token and names the plugin from
+/// it, so a plugin can only speak as itself. Absent on older hosts.
+pub const HOST_TOKEN_ENV: &str = "SHINY_HOST_TOKEN";
+/// Header a plugin sends its [`HOST_TOKEN_ENV`] token in.
+pub const HOST_TOKEN_HEADER: &str = "x-shiny-plugin-token";
 /// Header naming the route a forwarded request is for.
 pub const ROUTE_TAG_HEADER: &str = "x-shiny-route-tag";
 
@@ -66,6 +76,9 @@ pub mod paths {
     pub const USER_REGISTERED: &str = "/_shiny/user-registered";
     /// [`super::ToolCall`] → [`super::ToolReply`].
     pub const TOOL: &str = "/_shiny/tool";
+    /// Empty body → [`super::IdleReply`]. Asked before an idle stop; a plugin
+    /// that answers 404 (older SDKs) is stopped as before.
+    pub const IDLE: &str = "/_shiny/idle";
     /// Prefix shared by every control endpoint.
     pub const PREFIX: &str = "/_shiny/";
 }
@@ -236,6 +249,18 @@ pub struct WireError {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserRegistered {
     pub user_id: String,
+}
+
+/// Plugin → host, reply to [`paths::IDLE`]: may the idle process stop now?
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct IdleReply {
+    /// Keep running: background work is pending (a timer about to fire).
+    #[serde(default)]
+    pub keep: bool,
+    /// When stopped, start the process again at this time (Unix ms), so a
+    /// reminder due later still fires on time.
+    #[serde(default)]
+    pub wake_at_ms: Option<i64>,
 }
 
 /// Generic acknowledgement for calls that return nothing.

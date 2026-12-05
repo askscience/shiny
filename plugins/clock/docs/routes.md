@@ -53,6 +53,5 @@ The maximum is 99 hours.
 ```
 
 `next` is the next scheduled ring of any kind (an alarm, a snooze or a timer).
-`next_alarm` is the next enabled alarm or snooze, or `null`. The core HUD clock
-chip could show it (for example a small bell with "07:00") without
-duplicating anything; the core does not use it yet.
+`next_alarm` is the next enabled alarm or snooze, or `null`. The core clock
+menu (`web/js/clockMenu.js`) reads this route to show the next alarm.

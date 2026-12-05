@@ -30,6 +30,9 @@ roxmltree = "0.20"
 # CardDAV passwords are encrypted at rest (AES-256-GCM), like Mail's.
 ring = "0.17"
 hex = "0.4"
+# The birthday announcer's sleep.
+tokio = { version = "1", features = ["time"] }
+tracing = "0.1"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }

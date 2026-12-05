@@ -7,6 +7,13 @@
  * collects them from GET /api/feeds/notifications (which marks them
  * delivered) every few minutes and shows one notification per feed with a
  * Read action that opens the Feeds window on the newest article.
+ *
+ * On a server that pushes plugin notifications (`plugin-notify` in
+ * `/api/system/version`) the process pings after a refresh that brought
+ * such items: this module takes that `plugin:notify` event (core draws
+ * nothing itself), collects at once and does not poll; it also collects
+ * when the page becomes visible and when the push stream reconnects. On an
+ * older server it polls every three minutes.
  */
 import { notify } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -24,10 +31,25 @@ let busy = false;
 let wired = false;
 let skip = 0;
 let failures = 0;
+let again = false;
 
-async function poll() {
-  if (busy || document.hidden) return;
-  if (skip > 0) { skip -= 1; return; }
+/** Does this server push plugin notifications? */
+async function serverPushes() {
+  try {
+    const res = await apiFetch('/api/system/version', { authRedirect: false });
+    return Array.isArray(res?.data?.capabilities) && res.data.capabilities.includes('plugin-notify');
+  } catch (_) {
+    return false;
+  }
+}
+
+async function poll({ now = false } = {}) {
+  if (document.hidden) return;
+  if (busy) {
+    if (now) again = true; // a push landed mid-request: look once more after it
+    return;
+  }
+  if (skip > 0 && !now) { skip -= 1; return; }
   busy = true;
   try {
     const res = await apiFetch('/api/feeds/notifications', { authRedirect: false });
@@ -53,6 +75,10 @@ async function poll() {
     skip = failures;
   } finally {
     busy = false;
+    if (again) {
+      again = false;
+      void poll({ now: true });
+    }
   }
 }
 
@@ -75,13 +101,28 @@ function onVisible() {
   if (!document.hidden) void poll();
 }
 
+/** New items the process announced: collect and show them now. */
+function onPushed(e) {
+  if (e.detail?.plugin !== 'feeds') return;
+  e.preventDefault();
+  void poll({ now: true });
+}
+
+function onStream(e) {
+  if (e.detail?.connected && !first) void poll({ now: true });
+}
+
 export function install() {
   if (!wired) {
     wired = true;
     window.addEventListener('app:notification-action', onAction);
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('plugin:notify', onPushed);
+    window.addEventListener('plugin:notify-state', onStream);
   }
-  if (!timer) timer = setInterval(() => void poll(), POLL_MS);
+  void serverPushes().then((push) => {
+    if (!push && wired && !timer) timer = setInterval(() => void poll(), POLL_MS);
+  });
   if (!first) first = setTimeout(() => { first = null; void poll(); }, FIRST_MS);
 }
 
@@ -94,6 +135,8 @@ export function uninstall() {
     wired = false;
     window.removeEventListener('app:notification-action', onAction);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('plugin:notify', onPushed);
+    window.removeEventListener('plugin:notify-state', onStream);
   }
 }
 

@@ -53,6 +53,9 @@ pub async fn version(State(state): State<AppState>) -> Json<serde_json::Value> {
             "web": web_digest(&state.config.web_dir),
             "plugins": state.plugins.loaded_digests(),
             "binaryReplaced": crate::application::reexec::binary_replaced(),
+            // Features a page or a plugin window may check before relying on
+            // them (an older server simply lacks the entry).
+            "capabilities": [crate::api::notify::CAPABILITY],
         },
         "error": null,
     }))

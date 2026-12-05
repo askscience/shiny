@@ -156,31 +156,29 @@ async fn session_user_id(_pool: &SqlitePool) -> Option<String> {
     None
 }
 
-fn is_loopback<B>(req: &Request<B>) -> bool {
+pub(crate) fn is_loopback<B>(req: &Request<B>) -> bool {
     req.extensions()
         .get::<axum::extract::ConnectInfo<SocketAddr>>()
         .map(|c| c.0.ip().is_loopback())
         .unwrap_or(false)
 }
 
-pub async fn auth_middleware<B>(
-    State(state): State<AppState>,
-    req: Request<B>,
-    next: Next,
-) -> Result<Response, StatusCode>
-where
-    B: HttpBody<Data = Bytes> + Send + 'static,
-    B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-{
-    let auth_header = req
-        .headers()
+/// The signed-in account a request's credentials name: its Bearer token,
+/// then its `shiny_token` cookie, then (only for a `local` request) the kiosk's
+/// session token. Shared by the auth middleware and routes that also accept
+/// other credentials (`/api/notify` takes a plugin's host token too).
+pub async fn resolve_traveler(
+    state: &AppState,
+    headers: &axum::http::HeaderMap,
+    local: bool,
+) -> Result<Option<Traveler>, StatusCode> {
+    let auth_header = headers
         .get(AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
         .map(|v| v.to_string());
 
-    let cookie_token = req
-        .headers()
+    let cookie_token = headers
         .get(axum::http::header::COOKIE)
         .and_then(|v| v.to_str().ok())
         .and_then(extract_session_cookie);
@@ -216,7 +214,7 @@ where
                 Some(p) => state.session.matches(p).await,
                 None => false,
             };
-            if valid && is_loopback(&req) && !crate::api::remote::is_remote(req.headers()) {
+            if valid && local {
                 traveler = sqlx::query_as::<_, Traveler>("SELECT * FROM travelers WHERE id = ?1")
                     .bind(user_id)
                     .fetch_optional(&state.pool)
@@ -225,6 +223,20 @@ where
             }
         }
     }
+    Ok(traveler)
+}
+
+pub async fn auth_middleware<B>(
+    State(state): State<AppState>,
+    req: Request<B>,
+    next: Next,
+) -> Result<Response, StatusCode>
+where
+    B: HttpBody<Data = Bytes> + Send + 'static,
+    B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
+{
+    let local = is_loopback(&req) && !crate::api::remote::is_remote(req.headers());
+    let traveler = resolve_traveler(&state, req.headers(), local).await?;
 
     let traveler = traveler.ok_or(StatusCode::UNAUTHORIZED)?;
 

@@ -59,7 +59,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 
 ## Core follow-ups collected from the plugin work
 
-- A push channel for process plugins (`POST /api/notify` relayed on the
+- ~~A push channel for process plugins~~ (done; Clock, Tasks, Contacts, Calendar, Feeds migrated, polling kept for older servers; raise `min_host` when publishing them). Old note: A push channel for process plugins (`POST /api/notify` relayed on the
   `/api/events` SSE, with an optional sound), so Clock, Tasks, Calendar and
   Contacts reminders do not need to poll from `hud.js`.
 - File type openers: done for Editor, Reader (epub, cbz), Calc, Impress,

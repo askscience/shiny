@@ -8,6 +8,12 @@
  * with Done and Snooze actions, and acknowledges it so no other desktop
  * shows it again. A hidden page leaves them waiting until it is visible.
  *
+ * On a server that pushes plugin notifications (`plugin-notify` in
+ * `/api/system/version`) the process pushes each reminder when it fires:
+ * this module takes that `plugin:notify` event and collects at once, and
+ * does not poll (it also collects when the page becomes visible and when the
+ * push stream reconnects). On an older server it polls every 15 seconds.
+ *
  * A notification's action completes or snoozes the task through the
  * plugin's routes, then sends `tasks:changed` so an open Tasks window
  * reloads.
@@ -23,6 +29,16 @@ let timer = null;
 let busy = false;
 let wired = false;
 
+/** Does this server push plugin notifications? */
+async function serverPushes() {
+  try {
+    const res = await apiFetch('/api/system/version', { authRedirect: false });
+    return Array.isArray(res?.data?.capabilities) && res.data.capabilities.includes('plugin-notify');
+  } catch (_) {
+    return false;
+  }
+}
+
 function body(task) {
   const parts = [task.title];
   if (task.due_time) parts.push(t('plugin.tasks.notify.due', { time: task.due_time }, 'Due {time}'));
@@ -30,8 +46,14 @@ function body(task) {
   return parts.join(' · ');
 }
 
+let again = false;
+
 async function poll() {
-  if (busy || document.hidden) return;
+  if (document.hidden) return;
+  if (busy) {
+    again = true; // a push landed mid-request: look once more after it
+    return;
+  }
   busy = true;
   try {
     const res = await apiFetch('/api/tasks/reminders/pending', { authRedirect: false });
@@ -61,6 +83,10 @@ async function poll() {
     /* signed out or the plugin is restarting: the next poll retries */
   } finally {
     busy = false;
+    if (again) {
+      again = false;
+      void poll();
+    }
   }
 }
 
@@ -84,14 +110,29 @@ function onVisible() {
   if (!document.hidden) void poll();
 }
 
+/** A reminder the process pushed: show it with Done and Snooze now. */
+function onPushed(e) {
+  if (e.detail?.plugin !== 'tasks') return;
+  e.preventDefault();
+  void poll();
+}
+
+function onStream(e) {
+  if (e.detail?.connected) void poll();
+}
+
 export function install() {
   if (!wired) {
     wired = true;
     window.addEventListener('app:notification-action', onAction);
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('plugin:notify', onPushed);
+    window.addEventListener('plugin:notify-state', onStream);
   }
-  if (!timer) timer = setInterval(() => void poll(), POLL_MS);
   void poll();
+  void serverPushes().then((push) => {
+    if (!push && wired && !timer) timer = setInterval(() => void poll(), POLL_MS);
+  });
 }
 
 export function uninstall() {
@@ -101,6 +142,8 @@ export function uninstall() {
     wired = false;
     window.removeEventListener('app:notification-action', onAction);
     document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('plugin:notify', onPushed);
+    window.removeEventListener('plugin:notify-state', onStream);
   }
 }
 

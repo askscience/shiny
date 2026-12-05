@@ -1049,7 +1049,10 @@ export function mountTasksTile() {
   renderRail();
   renderStageChrome();
   renderDetail(null);
-  void reload();
+  void reload().then(() => {
+    const id = takePendingFocus();
+    if (id) void focusTask(id);
+  });
   refreshTimer = setInterval(() => {
     if (!document.hidden && !Object.keys(pendingPatch).length) void reload();
   }, 60000);
@@ -1093,12 +1096,59 @@ function onTasksChanged() {
   if (tileEl) void reload();
 }
 
+/* Another app asks to show one task: `plugin:focus` with
+   `{ name: 'tasks', task_id }` (Calendar, a pushed reminder). A request that
+   arrives before the window mounts waits for it. */
+let pendingFocusId = null;
+
+async function focusTask(id) {
+  if (!id) return;
+  if (!tileEl) {
+    pendingFocusId = id;
+    return;
+  }
+  pendingFocusId = null;
+  if (tasks.some((x) => x.task_id === id)) {
+    openTask(id);
+    return;
+  }
+  try {
+    const res = await apiFetch(`/api/tasks/items/${encodeURIComponent(id)}`);
+    const task = res?.data;
+    if (!task || !tileEl) return;
+    selectedId = id;
+    if (task.list_id) current = { kind: 'list', id: task.list_id };
+    renderRail();
+    renderStageChrome();
+    await loadTasks();
+    if (tileEl) openTask(id);
+  } catch (_) { /* the task is gone */ }
+}
+
+function onFocus(e) {
+  if (e.detail?.name !== 'tasks') return;
+  const id = e.detail.task_id;
+  if (typeof id === 'string' && id) void focusTask(id);
+}
+
+/** A hand-off left for a window that was not mounted yet (core's pushed
+ *  notifications set `window.__pendingPluginFocus`). */
+function takePendingFocus() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name === 'tasks' && typeof pending.task_id === 'string') {
+    window.__pendingPluginFocus = null;
+    if (Date.now() - (pending.ts || 0) < 60000) pendingFocusId = pending.task_id;
+  }
+  return pendingFocusId;
+}
+
 let wired = false;
 export function wireTasksEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('tasks:changed', onTasksChanged);
+  window.addEventListener('plugin:focus', onFocus);
 }
 
 export function tasksContextMenu() {

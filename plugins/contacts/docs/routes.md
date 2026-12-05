@@ -31,8 +31,7 @@ matches first; contacts without an email are left out.
   "count": 1 }
 ```
 
-Mail's compose box can call this to autocomplete To/Cc/Bcc. That needs a
-change in Mail; nothing in Mail uses it yet.
+Mail's compose box calls this to autocomplete To/Cc/Bcc.
 
 ## Birthdays (Calendar)
 
@@ -47,12 +46,16 @@ default 30). `from` defaults to today and accepts `today`, `tomorrow` and
 ```
 
 `age` is the age reached on `date`, or `null` when the year is unknown. A
-29 February birthday falls on 28 February in common years.
+29 February birthday falls on 28 February in common years. Calendar draws
+these next to its events; clicking one opens the contact (`plugin:focus`
+with `{ name: 'contacts', contact_id }`).
 
 `POST /api/contacts/birthdays/due` takes `{ today: "YYYY-MM-DD" }` (the
 client's local day). It returns today's birthdays that were not announced
 yet and marks them as announced for the year. When reminders are off it
-returns an empty list. `web/hud.js` uses it.
+returns an empty list. `web/hud.js` uses it: every hour on servers without
+push, and only to catch up after sign-in on servers with push, where the
+process announces birthdays itself (see [README.md](README.md#birthday-reminders)).
 
 ## Groups, duplicates, vCard
 

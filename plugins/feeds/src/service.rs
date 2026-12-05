@@ -203,11 +203,13 @@ pub fn start(ctx: Arc<PluginCtx>) {
     shiny_plugin_sdk::rt::spawn(async move {
         // Let the server finish starting before the first burst.
         tokio::time::sleep(Duration::from_secs(20)).await;
+        let mut pushed = std::collections::HashMap::new();
         loop {
             let db = ctx.db();
             match store::due_feeds(db, 40) {
                 Ok(due) if !due.is_empty() => {
                     let _ = run_parallel(db, due).await;
+                    push_new_items(db, &mut pushed).await;
                     continue;
                 }
                 Ok(_) => {}
@@ -223,6 +225,39 @@ pub fn start(ctx: Arc<PluginCtx>) {
             }
         }
     });
+}
+
+/// Tell each account's desktops that new items wait (hosts with push): one
+/// silent `info` notice per account and batch. The top-bar module takes it
+/// and collects them through `GET /api/feeds/notifications` at once; on an
+/// older host it polls.
+async fn push_new_items(db: &Db, pushed: &mut std::collections::HashMap<String, String>) {
+    use shiny_plugin_sdk::host::{self, Notice, NoticeKind};
+    if !host::available() {
+        return;
+    }
+    let pending = match store::pending_notifications(db) {
+        Ok(pending) => pending,
+        Err(e) => {
+            tracing::warn!("feeds: could not list new items: {e}");
+            return;
+        }
+    };
+    for (uid, marker) in pending {
+        if pushed.get(&uid) == Some(&marker) {
+            continue;
+        }
+        let notice = Notice::new(&uid, NoticeKind::Info, "Feeds")
+            .keys(Some("plugin.feeds.app"), None)
+            .dedupe_key(format!("new:{marker}"))
+            .open_with(json!({}));
+        match host::notify(&notice).await {
+            Ok(_) => {
+                pushed.insert(uid, marker);
+            }
+            Err(e) => tracing::warn!("feeds: could not push new items: {e}"),
+        }
+    }
 }
 
 /* ── Full text ──────────────────────────────────────────────── */

@@ -61,8 +61,16 @@ The window reloads on `agent:actions` for `tasks_*` tools, on
 `tasks:changed` (sent by `hud.js` after a notification action), and every
 60 seconds so Today and Overdue stay right.
 
+## Opening a task from elsewhere
+
+`plugin:focus` with `{ name: 'tasks', task_id }` selects that task and shows
+its detail, switching to its list when the current view does not hold it.
+A request made before the window mounts (the event, or core's
+`window.__pendingPluginFocus` from a clicked notification) is applied once
+the window has loaded.
+
 ## Reminders (hud.js)
 
 See [README.md](README.md#reminders). The module adds nothing to the top
-bar; it only polls for fired reminders, shows them with `notify()` and
-handles their actions.
+bar; it collects fired reminders (when pushed, or by polling on servers
+without push), shows them with `notify()` and handles their actions.

@@ -1243,7 +1243,11 @@ export function mountContactsTile() {
   renderFilters();
   renderList();
   renderDetail();
-  void reload().then(() => syncStale());
+  void reload().then(() => {
+    const id = takePendingFocus();
+    if (id && tileEl) void openContact(id);
+    syncStale();
+  });
   return tileEl;
 }
 
@@ -1282,11 +1286,39 @@ function onAgentActions(e) {
   });
 }
 
+/* Another app asks to show one contact: `plugin:focus` with
+   `{ name: 'contacts', contact_id }` (Calendar's birthdays, a pushed
+   birthday notice). A request that arrives before the window mounts waits
+   for it. */
+let pendingFocusId = null;
+
+function onFocus(e) {
+  if (e.detail?.name !== CONTACTS_PLUGIN) return;
+  const id = e.detail.contact_id;
+  if (typeof id !== 'string' || !id) return;
+  if (tileEl) void openContact(id);
+  else pendingFocusId = id;
+}
+
+/** A hand-off left for a window that was not mounted yet (core's pushed
+ *  notifications set `window.__pendingPluginFocus`). */
+function takePendingFocus() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name === CONTACTS_PLUGIN && typeof pending.contact_id === 'string') {
+    window.__pendingPluginFocus = null;
+    if (Date.now() - (pending.ts || 0) < 60000) pendingFocusId = pending.contact_id;
+  }
+  const id = pendingFocusId;
+  pendingFocusId = null;
+  return id;
+}
+
 let wired = false;
 export function wireContactsEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', onFocus);
 }
 
 export function contactsContextMenu() {

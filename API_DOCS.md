@@ -663,3 +663,10 @@ All errors follow a consistent JSON structure:
 `GET /api/health/live` and `GET /api/health/ready` are loopback-only diagnostics.
 See [local health and request correlation](docs/api/README.md#local-health-and-request-correlation)
 for payloads, readiness semantics and the `X-Request-Id` response header.
+
+## Plugin notifications
+
+`POST /api/notify` lets a plugin process (its host token) or a signed-in user
+push a notification to that user's open desktops; they receive it on
+`GET /api/events?topics=notify`. See
+[plugin notifications](docs/api/README.md#plugin-notifications).

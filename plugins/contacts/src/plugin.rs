@@ -39,4 +39,9 @@ impl Plugin for ContactsPlugin {
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {
         self.routes_for(tag)
     }
+
+    /// Announce today's birthdays from the process (hosts with push only).
+    async fn on_load(&self, ctx: Arc<PluginCtx>) {
+        crate::announcer::start(ctx);
+    }
 }

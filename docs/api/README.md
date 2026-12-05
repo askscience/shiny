@@ -118,3 +118,45 @@ other callers receive HTTP 403.
 
 Responses include a generated `X-Request-Id` for correlation with server tracing.
 Queries, authentication headers and request bodies are excluded from request logs.
+
+---
+
+## Plugin notifications
+
+`POST /api/notify` pushes a notification to a user's open desktops. Source:
+[`src/api/notify.rs`](../../src/api/notify.rs). The plugin side is
+`shiny_plugin_sdk::host::notify` ([process-plugins.md](../plugins/process-plugins.md#host-calls-push-notifications)).
+
+Callers:
+
+- a **plugin process**: header `x-shiny-plugin-token` with the token the
+  server gave that process start (`SHINY_HOST_TOKEN`), from the machine
+  itself (loopback, no remote marker). The plugin is named by the token;
+  a `plugin` field in the body is ignored. `user_id` is required.
+- a **signed-in user** (Bearer token or cookie): `plugin` must name an
+  installed plugin; the notice goes to the caller's own desktops only (a
+  different `user_id` is `403`).
+
+Body (at most 16 KB):
+
+| Field | Type | Notes |
+|---|---|---|
+| `user_id` | string | plugin callers: the account to notify |
+| `kind` | `alarm` \| `timer` \| `reminder` \| `info` | alarms and timers ring until closed, reminders chime once, info is silent |
+| `title` | string | up to 200 characters; required unless `title_key` is set |
+| `body` | string | up to 1000 characters |
+| `title_key`, `body_key` | string | catalogue keys under `plugin.<name>.`, shown in the user's language (the text is the fallback) |
+| `params`, `count` | object, integer | parameters and plural count for the keys |
+| `sound` | string | a tone id (`classic`, `chime`, `digital`, `gentle`, `bell`) |
+| `action` | `{ args: {...} }` | clicking opens the plugin's window with `plugin:focus` `{ name, ...args }` (args up to 4 KB) |
+| `dedupe_key` | string | a desktop shows one notice per key within ten minutes |
+
+Reply: `{ success: true, data: { delivered } }`, the number of open desktops
+the notice went to (`0`: none; it is not stored). `400` invalid notice, `401`
+unknown caller, `413` too large, `429` rate limit (a burst of 20 per source,
+then one every three seconds).
+
+Desktops receive the notice as a `notify` event on
+`GET /api/events?topics=notify` (fields above plus `id`, `plugin`, `at`).
+`GET /api/system/version` lists `"plugin-notify"` in `data.capabilities` on
+servers that have this route.

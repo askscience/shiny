@@ -31,6 +31,7 @@ pub mod keyboard_backlight;
 pub mod screen_brightness;
 pub mod remote;
 pub mod events;
+pub mod notify;
 pub mod system;
 pub mod sse;
 
@@ -867,6 +868,12 @@ pub fn build_router(state: AppState) -> Router {
 
     // Everything except web-app plugins runs under the shell's header policy.
     let shell = Router::new()
+        // Plugins (their host token) and signed-in users (their own desktops)
+        // push notifications; the handler authenticates both (notify.rs).
+        .route(
+            "/api/notify",
+            post(notify::notify).layer(axum::extract::DefaultBodyLimit::max(notify::MAX_BODY)),
+        )
         .route("/api/health/live", get(health::live))
         .route("/api/health/ready", get(health::ready))
         .route("/api/health/instance", get(health::instance))

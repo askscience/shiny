@@ -61,6 +61,12 @@ Playback belongs to the window: closing the window stops it.
 ## Notifications
 
 [`web/hud.js`](../web/hud.js) runs while the plugin is installed: 30 s after
-load and then every 3 minutes (and when the page becomes visible) it reads
+load (and when the page becomes visible) it reads
 `/api/feeds/notifications` and shows one notification per feed with a
-**Read** action that opens the window on the newest item.
+**Read** action that opens the window on the newest item. On a server with
+push (`plugin-notify`, see
+[process-plugins.md](../../../docs/plugins/process-plugins.md#host-calls-push-notifications))
+the background refresher pings each account after a refresh that brought
+such items (`host::notify`, kind `info`), and the module reads the route at
+once instead of polling; it also reads it when the push stream reconnects.
+On an older server it polls every 3 minutes.

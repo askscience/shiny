@@ -23,7 +23,10 @@ To-dos with due dates, reminders, repeats and lists. A process plugin
 - **Quick add** in English and Italian (grammar below).
 - **Drag to reorder**, and drag onto a list to move a task.
 - **Calendar integration route** `GET /api/tasks/due` (see
-  [routes.md](routes.md)).
+  [routes.md](routes.md)). The window opens a task when another app asks
+  (`plugin:focus` with `{ name: 'tasks', task_id }`, sent by Calendar and by
+  a clicked reminder), switching to the task's list, also when the window
+  was closed.
 - **AI tools** and a skill, see [tools.md](tools.md).
 
 ## Manifest and process
@@ -48,12 +51,21 @@ clock text: `YYYY-MM-DD`, `HH:MM`, and `YYYY-MM-DDTHH:MM` for `remind_at`.
    fired (`reminder_fired = 1`), then sleeps until the next reminder, at
    most 15 seconds. Reminders more than 24 hours late (the machine was off)
    are fired silently instead of flooding the desktop.
-2. `web/hud.js` is loaded by core's `pluginHud.js` on every desktop where
-   the plugin is installed, window open or not. Every 15 seconds (while the
-   page is visible) it reads `GET /api/tasks/reminders/pending`, shows each
-   reminder with `notify()`, and acknowledges them with
-   `POST /api/tasks/reminders/ack` so no other desktop shows them again.
-3. A notification's Done or "In 10 minutes" action completes or snoozes
+2. On a server with push (`plugin-notify`, see
+   [process-plugins.md](../../../docs/plugins/process-plugins.md#host-calls-push-notifications)),
+   the loop also pushes each fired, not yet shown reminder with
+   `host::notify` (kind `reminder`, dedupe key `task:<id>:<remind_at>`,
+   clicking opens the task).
+3. `web/hud.js` is loaded by core's `pluginHud.js` on every desktop where
+   the plugin is installed, window open or not. It reads
+   `GET /api/tasks/reminders/pending`, shows each reminder with `notify()`,
+   and acknowledges them with `POST /api/tasks/reminders/ack` so no other
+   desktop shows them again. With push it does that when a notice arrives
+   (it takes the `plugin:notify` event, so core draws no second banner),
+   when the page becomes visible and when the push stream reconnects, and
+   does not poll. Without push it polls every 15 seconds while the page is
+   visible.
+4. A notification's Done or "In 10 minutes" action completes or snoozes
    the task through the routes and dispatches `tasks:changed`.
 
 Defaults: a task with a time reminds at that time; a task with only a date

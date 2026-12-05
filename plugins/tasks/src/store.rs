@@ -841,6 +841,23 @@ pub fn pending_reminders(db: &Db, uid: &str) -> Result<Vec<Task>, AppError> {
     Ok(tasks)
 }
 
+/// Every user's fired reminders no desktop has shown yet, as
+/// `(user_id, task)`, for the scheduler's push.
+pub fn pending_reminders_all(db: &Db) -> Result<Vec<(String, Task)>, AppError> {
+    let rows = db.query(
+        "SELECT DISTINCT user_id FROM tasks_items WHERE reminder_fired = 1 AND reminder_shown = 0 AND completed_at = ''",
+        &[],
+    )?;
+    let mut out = Vec::new();
+    for r in &rows {
+        let uid = as_text(&r[0]);
+        for task in pending_reminders(db, &uid)? {
+            out.push((uid.clone(), task));
+        }
+    }
+    Ok(out)
+}
+
 pub fn ack_reminders(db: &Db, uid: &str, ids: &[String]) -> Result<usize, AppError> {
     let mut n = 0;
     for id in ids {
@@ -986,7 +1003,15 @@ pub(crate) mod tests {
         assert_eq!(fire_due_reminders(&db, later).unwrap(), 1);
         assert_eq!(fire_due_reminders(&db, later).unwrap(), 0);
         assert_eq!(pending_reminders(&db, "u1").unwrap().len(), 1);
+        // The scheduler's push sees it too, with its owner.
+        let all = pending_reminders_all(&db).unwrap();
+        assert_eq!(all.len(), 1);
+        assert_eq!(all[0].0, "u1");
+        let notice = crate::reminders::notice_for(&all[0].0, &all[0].1);
+        assert_eq!(notice.dedupe_key.as_deref(), Some(format!("task:{}:2026-12-05T10:30", task.id).as_str()));
+        assert_eq!(notice.action.as_ref().unwrap().args["task_id"], task.id.as_str());
         ack_reminders(&db, "u1", std::slice::from_ref(&task.id)).unwrap();
+        assert!(pending_reminders_all(&db).unwrap().is_empty());
         assert!(pending_reminders(&db, "u1").unwrap().is_empty());
         // Moving the due time moves an "at due" reminder and re-arms it.
         let moved = update_task(&db, "u1", &task.id, &input(json!({"time": "16:00"}), &db), later).unwrap();

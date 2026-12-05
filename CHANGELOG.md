@@ -4,6 +4,19 @@
 
 ### Added
 
+- **Plugins can push notifications** (`POST /api/notify`, SDK
+  `host::notify`): a process plugin shows an alarm, a timer or a reminder on
+  the user's desktops the moment it fires, instead of waiting for its top-bar
+  module to poll. The server names the plugin from a per-process token,
+  checks sizes and rate-limits each plugin; desktops get it on the `notify`
+  event topic, dedupe it by key, ring alarms and timers, and open the
+  plugin's window on click. Plugins with an idle stop can ask to be started
+  again at a given time (`host::wake_at`). Clock rings, Tasks reminders and
+  Contacts birthdays, Calendar reminders and Feeds alerts use it on servers
+  that list `plugin-notify` in
+  `/api/system/version`, and keep polling on older ones. Tasks and Contacts
+  open the task or contact another app asks for (`plugin:focus`).
+
 - **A catalogue plugin can take over from another** (`replaces` in
   `plugin.toml`): the server installs the successor where the old plugin is
   installed, carries each user's activation over and removes the old one.

@@ -28,5 +28,5 @@ All routes are declared in [`src/plugin.rs`](../src/plugin.rs) and handled in
 | GET | `/api/feeds/items/:id/file` | `Range` | The downloaded episode, served in 2 MB ranges. |
 | GET | `/api/feeds/queue` | | `{ queue }` (Up next, in order). |
 | POST | `/api/feeds/queue` | `{ op: add\|next\|remove\|move\|clear, item_id?, index? }` | `{ queue }`. |
-| GET | `/api/feeds/notifications` | | `{ items: [{item_id,feed_id,feed_title,title}] }`: new unread items of feeds with notifications on, marked delivered. Polled by `web/hud.js`. |
+| GET | `/api/feeds/notifications` | | `{ items: [{item_id,feed_id,feed_title,title}] }`: new unread items of feeds with notifications on, marked delivered. Read by `web/hud.js` (when pushed, or polled on servers without push). |
 | GET | `/api/feeds/img` | `?u=<url>` | Image proxy: http(s) only, no private hosts, `image/*` except SVG, 12 MB cap, cached a day, `nosniff`. |

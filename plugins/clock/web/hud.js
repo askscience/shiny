@@ -9,6 +9,14 @@
  * notification with Stop and Snooze (alarms) or +1 min (timers) while the
  * tone plays. Stop on any screen ends the ring everywhere on the next check.
  *
+ * On a server that pushes plugin notifications (`plugin-notify` in
+ * `/api/system/version`), the process also pushes each ring the moment it
+ * starts: this module takes that `plugin:notify` event, syncs at once and
+ * rings, and stops polling for the next due time (it still checks every few
+ * seconds while something rings, to hear Stop pressed elsewhere, and catches
+ * up whenever the stream reconnects or the page becomes visible). On an older
+ * server it polls as before.
+ *
  * It adds no top-bar chip: the core clock chip already shows the time. The
  * same route's `next_alarm` is what that chip could show (see docs/routes.md).
  */
@@ -32,6 +40,17 @@ let pollTimer = null;
 let inflight = false;
 let again = false;
 let installed = false;
+let push = false; // the server pushes rings (see the header)
+
+/** Does this server push plugin notifications? */
+async function serverPushes() {
+  try {
+    const res = await apiFetch('/api/system/version', { authRedirect: false });
+    return Array.isArray(res?.data?.capabilities) && res.data.capabilities.includes('plugin-notify');
+  } catch (_) {
+    return false;
+  }
+}
 
 function schedule(delay) {
   clearTimeout(pollTimer);
@@ -128,7 +147,7 @@ async function sync() {
     return;
   }
   inflight = true;
-  let delay = IDLE_POLL_MS;
+  let delay = push ? Infinity : IDLE_POLL_MS;
   try {
     const res = await apiFetch('/api/clock/next');
     const data = res?.data;
@@ -138,7 +157,7 @@ async function sync() {
       for (const id of [...active.keys()]) if (!ids.has(id)) stopLocal(id, { removeBanner: true });
       for (const id of [...handled]) if (!ids.has(id)) handled.delete(id);
       for (const r of ringing) if (!active.has(r.id) && !handled.has(r.id)) start(r);
-      if (Number.isFinite(data.next?.at)) delay = Math.min(delay, data.next.at - data.now + 250);
+      if (!push && Number.isFinite(data.next?.at)) delay = Math.min(delay, data.next.at - data.now + 250);
       if (ringing.length) delay = Math.min(delay, RINGING_POLL_MS);
       window.dispatchEvent(new CustomEvent('clock:next', { detail: data }));
     }
@@ -152,7 +171,18 @@ async function sync() {
     again = false;
     delay = 0;
   }
-  schedule(delay);
+  if (Number.isFinite(delay)) schedule(delay);
+}
+
+/** A ring the process pushed: ring now, with Stop and Snooze. */
+function onPushed(e) {
+  if (e.detail?.plugin !== 'clock') return;
+  e.preventDefault();
+  schedule(0);
+}
+
+function onStream(e) {
+  if (e.detail?.connected) schedule(200);
 }
 
 function onAction(e) {
@@ -190,6 +220,9 @@ export function install() {
   window.addEventListener('clock:changed', onChanged);
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', onVisible);
+  window.addEventListener('plugin:notify', onPushed);
+  window.addEventListener('plugin:notify-state', onStream);
+  void serverPushes().then((yes) => { push = yes; });
   schedule(1500);
 }
 
@@ -202,6 +235,8 @@ export function uninstall() {
   window.removeEventListener('clock:changed', onChanged);
   document.removeEventListener('visibilitychange', onVisible);
   window.removeEventListener('online', onVisible);
+  window.removeEventListener('plugin:notify', onPushed);
+  window.removeEventListener('plugin:notify-state', onStream);
 }
 
 export default { install, uninstall };

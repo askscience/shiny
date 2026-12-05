@@ -8,6 +8,12 @@
  * yet and raises one notification each. The server marks each birthday as
  * announced for the year, so several open sessions never repeat it, and it
  * answers with nothing when the user turned reminders off.
+ *
+ * On a server that pushes plugin notifications (`plugin-notify` in
+ * `/api/system/version`) the process announces birthdays itself at 08:00
+ * (src/announcer.rs) and core shows them; this module then only catches up
+ * once after sign-in, and when the push stream reconnects, with no hourly
+ * check.
  */
 import { notify } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -19,6 +25,21 @@ const CHECK_MS = 60 * 60 * 1000;
 
 let firstTimer = null;
 let timer = null;
+let wired = false;
+
+/** Does this server push plugin notifications? */
+async function serverPushes() {
+  try {
+    const res = await apiFetch('/api/system/version', { authRedirect: false });
+    return Array.isArray(res?.data?.capabilities) && res.data.capabilities.includes('plugin-notify');
+  } catch (_) {
+    return false;
+  }
+}
+
+function onStream(e) {
+  if (e.detail?.connected && !firstTimer) void check();
+}
 
 async function check() {
   try {
@@ -41,9 +62,14 @@ async function check() {
 }
 
 export function install() {
-  if (firstTimer || timer) return;
+  if (firstTimer || timer || wired) return;
+  wired = true;
   firstTimer = setTimeout(() => { firstTimer = null; void check(); }, FIRST_CHECK_MS);
-  timer = setInterval(() => void check(), CHECK_MS);
+  void serverPushes().then((push) => {
+    if (!wired) return;
+    if (push) window.addEventListener('plugin:notify-state', onStream);
+    else if (!timer) timer = setInterval(() => void check(), CHECK_MS);
+  });
 }
 
 export function uninstall() {
@@ -51,6 +77,8 @@ export function uninstall() {
   if (timer) clearInterval(timer);
   firstTimer = null;
   timer = null;
+  wired = false;
+  window.removeEventListener('plugin:notify-state', onStream);
 }
 
 export default { install, uninstall };

@@ -12,6 +12,8 @@
 //! - `audio`, `battery`, `bluetooth`, `network`: the panel snapshot, first the
 //!   current one, then every change (same payload as `/api/<panel>/status`'s
 //!   `data`, gated for remote clients the same way).
+//! - `notify`: notices plugins push for the signed-in user (`notify.rs`);
+//!   each event is one notice, nothing is sent at connect.
 //! - `craft:<app>`: the page side of that Craft app's live-control link; each
 //!   event is one vendor request, answered through
 //!   `/api/plugins/craft/control/reply`.
@@ -56,6 +58,7 @@ fn keep(value: serde_json::Value) -> serde_json::Value {
 pub async fn events(
     State(state): State<AppState>,
     headers: HeaderMap,
+    user: Option<axum::Extension<shiny_plugin_sdk::routes::UserId>>,
     Query(query): Query<EventsQuery>,
 ) -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
     let shape = if crate::api::remote::is_remote(&headers) { gate_remote } else { keep };
@@ -80,6 +83,10 @@ pub async fn events(
             "network" => {
                 snapshot_events("network", state.network.subscribe(), state.network.status(), shape)
             }
+            "notify" => match &user {
+                Some(axum::Extension(user)) => crate::api::notify::events_for(user.0.clone()),
+                None => continue,
+            },
             _ => match topic.strip_prefix("craft:") {
                 Some(app) => {
                     match crate::plugins::craft_control::page_events(&state, app, Some(topic.to_string()))

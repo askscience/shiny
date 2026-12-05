@@ -32,12 +32,21 @@ desktop rings them through the plugin's HUD module (`web/hud.js`).
    repeating one moves on to its next day. Anything more than 15 minutes late
    (for example because the machine was asleep) is recorded as `missed` and
    does not ring.
-3. `web/hud.js` is loaded for every installed plugin, whether or not the window
-   is open. It polls `GET /api/clock/next`, sleeps until the next due time, and
-   for each ring plays the chosen tone with WebAudio and shows a sticky
-   notification with Snooze (alarms), +1 min (timers) and Stop. Closing the
-   banner counts as Stop.
-4. Stop and Snooze go to `POST /api/clock/rings/:id`. A ring nobody answers
+3. On a server with push (`plugin-notify` in `/api/system/version`, see
+   [docs/plugins/process-plugins.md](../../../docs/plugins/process-plugins.md#host-calls-push-notifications)),
+   the scheduler pushes each new ring with `host::notify` the moment it starts
+   (kind `alarm` or `timer`, the ring's sound, dedupe key `ring:<id>`).
+4. `web/hud.js` is loaded for every installed plugin, whether or not the window
+   is open. It reads `GET /api/clock/next` and for each ring plays the chosen
+   tone with WebAudio and shows a sticky notification with Snooze (alarms),
+   +1 min (timers) and Stop. Closing the banner counts as Stop. With push it
+   takes the pushed notice (`plugin:notify`, so core does not draw its own
+   banner), reads the route at once, and does not poll for the next due time;
+   it still checks every 10 s while something rings (Stop on another screen)
+   and catches up when the page becomes visible or the push stream reconnects.
+   Without push it sleeps until the next due time and polls at least every
+   two minutes, as before.
+5. Stop and Snooze go to `POST /api/clock/rings/:id`. A ring nobody answers
    ends as `missed` after 30 minutes. Ring history is kept for 7 days.
 
 Alarm times use the server's local time zone. A time that falls in a

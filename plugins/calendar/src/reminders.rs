@@ -7,9 +7,10 @@
 //! `calendar_reminders_fired`, exactly once per (event, occurrence, lead).
 //! The shell's `web/hud.js` collects the undelivered rows with
 //! `GET /api/calendar/reminders/due` and shows them as notification banners,
-//! whether or not the Calendar window is open. (Plugins have no server-side
-//! push channel to the shell, so delivery to the screen is that small poll;
-//! deciding *what* fires and *when* is all here.)
+//! whether or not the Calendar window is open. On a host with push
+//! (`host::notify`) the loop also pushes each new reminder ([`push_new`]) and
+//! the module collects at once; on an older host it polls. Deciding *what*
+//! fires and *when* is all here.
 //!
 //! A reminder is due from its fire time until 10 minutes after the later of
 //! its fire time and the event's start, so one missed while the process was
@@ -138,6 +139,62 @@ pub fn take_due(db: &Db, uid: &str) -> Result<Vec<Json>, AppError> {
         .collect())
 }
 
+/// Every user's recorded, not yet delivered reminders, as
+/// `(user_id, key, title)` with `key` = `event:<id>:<occurrence>:<lead>`.
+pub fn undelivered_all(db: &Db) -> Result<Vec<(String, String, String)>, AppError> {
+    let rows = db.query(
+        "SELECT user_id, event_id, occurrence_date, minutes, title FROM calendar_reminders_fired \
+         WHERE delivered = 0 AND created_at >= datetime('now', '-1 hour') ORDER BY fire_at",
+        &[],
+    )?;
+    Ok(rows
+        .iter()
+        .map(|r| {
+            (
+                as_text(&r[0]),
+                format!("event:{}:{}:{}", as_text(&r[1]), as_text(&r[2]), as_int(&r[3])),
+                as_text(&r[4]),
+            )
+        })
+        .collect())
+}
+
+/// Push each undelivered reminder once (hosts with push). The notice says
+/// "Coming up" and the event title; the top-bar module takes it and shows
+/// its own banner with the start time and Open.
+pub async fn push_new(db: &Db, pushed: &mut std::collections::HashSet<String>) {
+    use shiny_plugin_sdk::host::{self, Notice, NoticeKind};
+    if !host::available() {
+        return;
+    }
+    let rows = match undelivered_all(db) {
+        Ok(rows) => rows,
+        Err(e) => {
+            tracing::warn!("calendar: could not list reminders: {e}");
+            return;
+        }
+    };
+    let live: std::collections::HashSet<String> = rows.iter().map(|(u, k, _)| format!("{u}:{k}")).collect();
+    pushed.retain(|k| live.contains(k));
+    for (uid, key, title) in rows {
+        let mark = format!("{uid}:{key}");
+        if pushed.contains(&mark) {
+            continue;
+        }
+        let notice = Notice::new(&uid, NoticeKind::Reminder, "Coming up")
+            .keys(Some("plugin.calendar.notify.upcoming"), None)
+            .body(title)
+            .dedupe_key(key)
+            .open_with(json!({}));
+        match host::notify(&notice).await {
+            Ok(_) => {
+                pushed.insert(mark);
+            }
+            Err(e) => tracing::warn!("calendar: could not push a reminder: {e}"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -162,9 +219,13 @@ mod tests {
         // An overridden occurrence uses its own time.
         update_event(&db, "u", &ev.id, Some("2026-12-09"), Scope::This, &Patch::from_json(&json!({"start_time":"12:00"})).unwrap()).unwrap();
         assert_eq!(scan(&db, ts("2026-12-09", "11:45")).unwrap(), 1);
+        let pending = undelivered_all(&db).unwrap();
+        assert!(!pending.is_empty());
+        assert!(pending.iter().all(|(u, k, t)| u == "u" && k.starts_with("event:") && t == "Call"));
         let due = take_due(&db, "u").unwrap();
         assert!(!due.is_empty());
         assert!(take_due(&db, "u").unwrap().is_empty());
+        assert!(undelivered_all(&db).unwrap().is_empty());
     }
 
     #[test]
@@ -179,3 +240,4 @@ mod tests {
         assert_eq!(scan(&db, ts("2026-12-10", "09:55")).unwrap(), 0);
     }
 }
+
