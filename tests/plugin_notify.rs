@@ -96,7 +96,12 @@ async fn plugin_tokens_name_the_plugin_and_notices_reach_only_their_user() {
     let alice = router.clone().oneshot(open("nt-alice")).await.unwrap();
     assert_eq!(alice.status(), StatusCode::OK);
     let mut alice = alice.into_body();
-    let mut bob = router.clone().oneshot(open("nt-bob")).await.unwrap().into_body();
+    let mut bob = router
+        .clone()
+        .oneshot(open("nt-bob"))
+        .await
+        .unwrap()
+        .into_body();
     // The streams subscribe when first polled.
     let _ = frames(&mut alice, 1, Duration::from_millis(50)).await;
     let _ = frames(&mut bob, 1, Duration::from_millis(50)).await;
@@ -124,12 +129,18 @@ async fn plugin_tokens_name_the_plugin_and_notices_reach_only_their_user() {
     assert_eq!(got[0]["title"], "Wake up");
     assert_eq!(got[0]["dedupe_key"], "ring:1");
     assert_eq!(got[0]["action"]["args"]["ring"], "1");
-    assert!(frames(&mut bob, 1, Duration::from_millis(200)).await.is_empty());
+    assert!(frames(&mut bob, 1, Duration::from_millis(200))
+        .await
+        .is_empty());
 
     // Nobody listening: accepted, delivered to no one.
     let response = router
         .clone()
-        .oneshot(post(json!({ "user_id": "nt-carol", "kind": "info", "title": "x" }), Some(&token), None))
+        .oneshot(post(
+            json!({ "user_id": "nt-carol", "kind": "info", "title": "x" }),
+            Some(&token),
+            None,
+        ))
         .await
         .unwrap();
     assert_eq!(json_body(response).await["data"]["delivered"], 0);
@@ -137,7 +148,11 @@ async fn plugin_tokens_name_the_plugin_and_notices_reach_only_their_user() {
     // A plugin must say whom it is for.
     let response = router
         .clone()
-        .oneshot(post(json!({ "kind": "info", "title": "x" }), Some(&token), None))
+        .oneshot(post(
+            json!({ "kind": "info", "title": "x" }),
+            Some(&token),
+            None,
+        ))
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
@@ -146,7 +161,11 @@ async fn plugin_tokens_name_the_plugin_and_notices_reach_only_their_user() {
     shiny::api::notify::revoke_token(&token);
     let response = router
         .clone()
-        .oneshot(post(json!({ "user_id": "nt-alice", "kind": "info", "title": "x" }), Some(&token), None))
+        .oneshot(post(
+            json!({ "user_id": "nt-alice", "kind": "info", "title": "x" }),
+            Some(&token),
+            None,
+        ))
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
@@ -160,27 +179,49 @@ async fn auth_is_required_and_plugin_tokens_are_local_only() {
     let body = json!({ "user_id": "na-user", "kind": "info", "title": "x" });
 
     // No credentials at all.
-    let response = router.clone().oneshot(post(body.clone(), None, None)).await.unwrap();
+    let response = router
+        .clone()
+        .oneshot(post(body.clone(), None, None))
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     // A made-up plugin token.
-    let response = router.clone().oneshot(post(body.clone(), Some("forged"), None)).await.unwrap();
+    let response = router
+        .clone()
+        .oneshot(post(body.clone(), Some("forged"), None))
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
 
     // A real token, but through a remote client (Iroh/Funnel marker).
     let token = shiny::api::notify::issue_token("na-plugin");
     let mut remote = post(body.clone(), Some(&token), None);
-    remote.headers_mut().insert("x-forwarded-for", "203.0.113.4".parse().unwrap());
-    assert_eq!(router.clone().oneshot(remote).await.unwrap().status(), StatusCode::UNAUTHORIZED);
+    remote
+        .headers_mut()
+        .insert("x-forwarded-for", "203.0.113.4".parse().unwrap());
+    assert_eq!(
+        router.clone().oneshot(remote).await.unwrap().status(),
+        StatusCode::UNAUTHORIZED
+    );
     // ... or from the LAN.
     let mut lan = post(body.clone(), Some(&token), None);
-    lan.extensions_mut().insert(ConnectInfo("192.0.2.10:1234".parse::<std::net::SocketAddr>().unwrap()));
-    assert_eq!(router.clone().oneshot(lan).await.unwrap().status(), StatusCode::UNAUTHORIZED);
+    lan.extensions_mut().insert(ConnectInfo(
+        "192.0.2.10:1234".parse::<std::net::SocketAddr>().unwrap(),
+    ));
+    assert_eq!(
+        router.clone().oneshot(lan).await.unwrap().status(),
+        StatusCode::UNAUTHORIZED
+    );
     shiny::api::notify::revoke_token(&token);
 
     // A signed-in user must name an installed plugin...
     let response = router
         .clone()
-        .oneshot(post(json!({ "plugin": "not-installed", "kind": "info", "title": "x" }), None, Some("na-user")))
+        .oneshot(post(
+            json!({ "plugin": "not-installed", "kind": "info", "title": "x" }),
+            None,
+            Some("na-user"),
+        ))
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
@@ -193,7 +234,9 @@ async fn sizes_and_kinds_are_checked() {
     let token = shiny::api::notify::issue_token("ns-plugin");
     let send = |body: Value| router.clone().oneshot(post(body, Some(&token), None));
 
-    let ok = send(json!({ "user_id": "u", "kind": "reminder", "title": "fine" })).await.unwrap();
+    let ok = send(json!({ "user_id": "u", "kind": "reminder", "title": "fine" }))
+        .await
+        .unwrap();
     assert_eq!(ok.status(), StatusCode::OK);
     for bad in [
         json!({ "user_id": "u", "kind": "siren", "title": "x" }),
@@ -210,7 +253,8 @@ async fn sizes_and_kinds_are_checked() {
     let huge = json!({ "user_id": "u", "kind": "info", "title": "x", "pad": "p".repeat(20_000) });
     let response = send(huge).await.unwrap();
     assert!(
-        response.status() == StatusCode::PAYLOAD_TOO_LARGE || response.status() == StatusCode::BAD_REQUEST,
+        response.status() == StatusCode::PAYLOAD_TOO_LARGE
+            || response.status() == StatusCode::BAD_REQUEST,
         "{}",
         response.status()
     );
@@ -226,13 +270,25 @@ async fn each_plugin_is_rate_limited_on_its_own() {
     let body = json!({ "user_id": "u", "kind": "info", "title": "x" });
     let burst = shiny::api::notify::BURST as usize;
     for _ in 0..burst {
-        let response = router.clone().oneshot(post(body.clone(), Some(&noisy), None)).await.unwrap();
+        let response = router
+            .clone()
+            .oneshot(post(body.clone(), Some(&noisy), None))
+            .await
+            .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
     }
-    let response = router.clone().oneshot(post(body.clone(), Some(&noisy), None)).await.unwrap();
+    let response = router
+        .clone()
+        .oneshot(post(body.clone(), Some(&noisy), None))
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
     // Another plugin's allowance is untouched.
-    let response = router.clone().oneshot(post(body, Some(&quiet), None)).await.unwrap();
+    let response = router
+        .clone()
+        .oneshot(post(body, Some(&quiet), None))
+        .await
+        .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
 }
 
