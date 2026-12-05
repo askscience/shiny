@@ -23,6 +23,16 @@ import {
  * plugin's hud.js polls the list and shares it here (`files:volumes`). A
  * drive has no Trash, so deleting there is permanent and asked first.
  *
+ * Bookmarks: folders the user pins (a folder's menu, the path menu or
+ * Ctrl+D) are listed under the standard folders, stored server-side
+ * (`/api/files/bookmarks`, src/bookmarks.rs) and follow a rename. A pinned
+ * folder that is gone is muted; its row's close button unpins it.
+ *
+ * Archives (src/archive.rs): the menus compress the selection to .zip,
+ * .tar.gz or .tar and extract a .zip / .tar / .tar.gz into a new folder
+ * beside it. Quick-look on an archive browses its contents read-only, folder
+ * by folder, with an Extract button.
+ *
  * Touch: on a coarse pointer one tap opens an entry (a mouse keeps the
  * double-click), a long press opens the item menu (core contextMenu.js), and
  * "Select" — from the menus — enters a selection mode where taps toggle
@@ -79,6 +89,8 @@ let mounted = false;
 /** Removable drives (`GET /api/files/volumes`). */
 let volumes = [];
 let volumesInfo = { can_mount: false, automount: true };
+/** Folders the user pinned to the sidebar (`GET /api/files/bookmarks`). */
+let userBookmarks = [];
 let shownCount = 0;      // entries on screen, for the status line
 let revealNext = false;  // the next render follows a folder load: reveal it
 
@@ -173,6 +185,19 @@ const apiVolumes = () => apiFetch('/api/files/volumes').then((r) => r?.data || n
 const apiVolume = (action, id) => apiFetch(`/api/files/volumes/${action}`, { method: 'POST', body: JSON.stringify({ id }) });
 const apiAutomount = (enabled) => apiFetch('/api/files/volumes/automount', { method: 'POST', body: JSON.stringify({ enabled }) });
 /** The newest files of the classic home folders, newest first. */
+const postJson = (url, body) => apiFetch(url, { method: 'POST', body: JSON.stringify(body) });
+const apiBookmarks = () => apiFetch('/api/files/bookmarks').then((r) => r?.data?.bookmarks || []);
+const apiBookmarkAdd = (path, name = '') => postJson('/api/files/bookmarks', { path, name }).then((r) => r?.data?.bookmarks || []);
+const apiBookmarkRemove = (path) => postJson('/api/files/bookmarks/remove', { path }).then((r) => r?.data?.bookmarks || []);
+const apiArchive = (path) => apiFetch(`/api/files/archive?path=${enc(path)}`).then((r) => r?.data || null);
+const apiExtract = (path) => postJson('/api/files/archive/extract', { path }).then((r) => r?.data || null);
+const apiCompress = (paths, name, format) => postJson('/api/files/archive/compress', { paths, name, format }).then((r) => r?.data || null);
+
+/** Archives the server can open (src/archive.rs). */
+export function isArchiveName(name) {
+  return /\.(zip|tar|tgz|tar\.gz)$/i.test(String(name || ''));
+}
+
 export async function apiRecent(limit = 40) {
   const res = await apiFetch(`/api/files/recent?limit=${limit}`);
   return res?.data?.entries || [];
@@ -541,6 +566,12 @@ function renderPlaces() {
   sep.className = 'files-place-sep';
   placesEl.appendChild(sep);
   BOOKMARKS.forEach(addPlace);
+  if (userBookmarks.length) {
+    const pinSep = document.createElement('div');
+    pinSep.className = 'files-place-sep';
+    placesEl.appendChild(pinSep);
+    userBookmarks.forEach(addUserBookmark);
+  }
   if (volumes.length) {
     const devSep = document.createElement('div');
     devSep.className = 'files-place-sep';
@@ -582,6 +613,232 @@ function addVolume(vol) {
     row.appendChild(eject);
   }
   placesEl.appendChild(row);
+}
+
+/* ── bookmarks ──────────────────────────────────────────────── */
+
+/** A pinned folder: the same row as a drive (open + a small end button,
+ *  styled by the core's `.files-place--volume` rules), with close to unpin. */
+function addUserBookmark(b) {
+  const active = cwd === b.path || cwd.startsWith(`${b.path}/`);
+  const row = document.createElement('div');
+  row.className = 'files-place files-place--volume files-place--bookmark'
+    + (active ? ' is-active' : '') + (b.exists === false ? ' is-unmounted' : '');
+  row.dataset.path = b.path;
+  const open = controlButton();
+  open.type = 'button';
+  open.className = 'files-place-open';
+  open.title = b.path || homeLabel;
+  const ic = document.createElement('span');
+  ic.className = 'files-place-icon';
+  void setIcon(ic, isVolumePath(b.path) ? 'ui/usb-drive' : folderIconFor(baseName(b.path)), { size: 16 });
+  const label = document.createElement('span');
+  label.className = 'files-place-label';
+  label.textContent = b.name || baseName(b.path) || homeLabel;
+  open.append(ic, label);
+  open.addEventListener('click', () => {
+    if (b.exists === false) {
+      toast(t('plugin.files.bookmark.missing', null, 'This folder is no longer there'), { type: 'error' });
+      return;
+    }
+    void navigate(b.path);
+  });
+  const unpin = iconButton({
+    icon: 'ui/close',
+    size: 'sm',
+    label: t('plugin.files.bookmark.remove', null, 'Remove from sidebar'),
+    onClick: (e) => { e.stopPropagation(); void toggleBookmark(b.path, false); },
+  });
+  unpin.classList.add('files-place-eject');
+  row.append(open, unpin);
+  row.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openContextMenu([
+      { type: 'item', label: t('plugin.files.ctx.open', null, 'Open'), icon: 'ui/expand', disabled: b.exists === false, onClick: () => void navigate(b.path) },
+      { type: 'item', label: t('plugin.files.bookmark.rename', null, 'Rename bookmark…'), icon: 'ui/pencil', onClick: () => void renameBookmark(b) },
+      { type: 'separator' },
+      { type: 'item', label: t('plugin.files.bookmark.remove', null, 'Remove from sidebar'), icon: 'ui/close', onClick: () => void toggleBookmark(b.path, false) },
+    ], e.clientX, e.clientY);
+  });
+  placesEl.appendChild(row);
+}
+
+function isBookmarked(path) {
+  return userBookmarks.some((b) => b.path === path);
+}
+
+/** Folders that can be pinned: not Recent, not inside the Trash. */
+function canBookmark(path) {
+  return typeof path === 'string' && !isRecent(path) && !isTrashPath(path);
+}
+
+async function loadBookmarks() {
+  try {
+    userBookmarks = await apiBookmarks();
+  } catch (_) {
+    userBookmarks = []; // an older server: no bookmarks
+  }
+  renderPlaces();
+}
+
+async function toggleBookmark(path, on = !isBookmarked(path)) {
+  try {
+    userBookmarks = on ? await apiBookmarkAdd(path) : await apiBookmarkRemove(path);
+    renderPlaces();
+    const name = baseName(path) || homeLabel;
+    toast(on
+      ? t('plugin.files.bookmark.added', { name }, `“${name}” added to the sidebar`)
+      : t('plugin.files.bookmark.removed', { name }, `“${name}” removed from the sidebar`));
+  } catch (e) {
+    toast(e.message || t('plugin.files.bookmark.failed', null, 'Could not change the bookmark'), { type: 'error' });
+  }
+}
+
+async function renameBookmark(b) {
+  const name = await promptDialog(t('plugin.files.bookmark.renameTitle', null, 'Bookmark name'), b.name || baseName(b.path));
+  if (!name || !name.trim()) return;
+  try {
+    userBookmarks = await apiBookmarkAdd(b.path, name.trim());
+    renderPlaces();
+  } catch (e) {
+    toast(e.message || t('plugin.files.bookmark.failed', null, 'Could not change the bookmark'), { type: 'error' });
+  }
+}
+
+/* ── archives ───────────────────────────────────────────────── */
+
+const ARCHIVE_FORMATS = [
+  { format: 'zip', label: '.zip' },
+  { format: 'tar.gz', label: '.tar.gz' },
+  { format: 'tar', label: '.tar' },
+];
+
+/** Pack entries into a new archive beside them; the name is asked first. */
+async function compressEntries(list, format = 'zip') {
+  if (!list.length) return;
+  const suggested = list.length === 1 ? list[0].name : t('plugin.files.archive.defaultName', null, 'Archive');
+  const name = await promptDialog(t('plugin.files.archive.nameTitle', null, 'Archive name'), suggested);
+  if (!name || !name.trim()) return;
+  const done = toast(t('plugin.files.archive.compressing', null, 'Compressing…'), { duration: 60000 });
+  try {
+    const out = await apiCompress(list.map((e) => e.path), name.trim(), format);
+    done?.remove?.();
+    await refresh();
+    if (out?.path) {
+      revealPath(out.path);
+      toast(t('plugin.files.archive.created', { name: baseName(out.path) }, `Created “${baseName(out.path)}”`));
+    }
+  } catch (e) {
+    done?.remove?.();
+    toast(e.message || t('plugin.files.archive.compressFailed', null, 'Could not create the archive'), { type: 'error' });
+  }
+}
+
+/** Extract an archive into a new folder beside it, then select that folder. */
+async function extractEntry(entry) {
+  const done = toast(t('plugin.files.archive.extracting', null, 'Extracting…'), { duration: 60000 });
+  try {
+    const out = await apiExtract(entry.path);
+    done?.remove?.();
+    closePreview();
+    await refresh();
+    if (out?.path) {
+      revealPath(out.path);
+      toast(t('plugin.files.archive.extracted', { name: baseName(out.path) }, `Extracted to “${baseName(out.path)}”`));
+    }
+  } catch (e) {
+    done?.remove?.();
+    toast(e.message || t('plugin.files.archive.extractFailed', null, 'Could not extract the archive'), { type: 'error' });
+  }
+}
+
+/** Select an entry of the open folder by path (after a create). */
+function revealPath(path) {
+  const found = allEntries.find((en) => en.path === path);
+  if (!found) return;
+  selection.clear();
+  selection.add(found.path);
+  lastAnchor = found.path;
+  syncSelectionDom();
+  updateStatus();
+  contentEl?.querySelector(`.files-entry[data-path="${cssEscape(found.path)}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+
+/** The archive's entries directly inside `dir` (folders first). */
+export function archiveChildren(entries, dir) {
+  const prefix = dir ? `${dir}/` : '';
+  return entries
+    .filter((e) => e.path.startsWith(prefix) && e.path.length > prefix.length && !e.path.slice(prefix.length).includes('/'))
+    .sort((a, b) => (a.dir === b.dir ? a.path.localeCompare(b.path) : a.dir ? -1 : 1));
+}
+
+/** Quick-look for an archive: its contents, browsable, read-only. */
+async function renderArchiveInto(view, entry) {
+  const box = document.createElement('div');
+  box.className = 'files-archive';
+  const bar = document.createElement('div');
+  bar.className = 'files-archive-bar';
+  const up = toolButton('ui/arrow-up', t('plugin.files.archive.up', null, 'Up one folder'), () => show(parentOf(dir)));
+  const where = document.createElement('span');
+  where.className = 'files-archive-path';
+  const extract = toolButton('ui/archive', t('plugin.files.archive.extract', null, 'Extract here'), () => void extractEntry(entry));
+  bar.append(up, where, extract);
+  const list = document.createElement('div');
+  list.className = 'files-archive-list';
+  list.setAttribute('role', 'list');
+  const summary = document.createElement('div');
+  summary.className = 'files-archive-summary';
+  box.append(bar, list, summary);
+  view.appendChild(box);
+  list.textContent = t('plugin.files.preview.loading', null, 'Loading…');
+
+  let data;
+  try {
+    data = await apiArchive(entry.path);
+  } catch (e) {
+    list.textContent = t('plugin.files.preview.cannotPreview', { message: e.message }, `Cannot preview: ${e.message}`);
+    return;
+  }
+  const all = data?.entries || [];
+  let dir = '';
+  summary.textContent = [
+    tp('plugin.files.status.items', data?.total_entries || 0, null, `${data?.total_entries || 0} items`),
+    t('plugin.files.archive.unpacked', { size: formatSize(data?.total_size || 0) }, `${formatSize(data?.total_size || 0)} unpacked`),
+    data?.truncated ? t('plugin.files.archive.truncated', null, 'only the first entries are shown') : '',
+  ].filter(Boolean).join(' · ');
+
+  function show(next) {
+    dir = next || '';
+    up.disabled = !dir;
+    where.textContent = dir ? `${entry.name} / ${dir.split('/').join(' / ')}` : entry.name;
+    list.innerHTML = '';
+    const children = archiveChildren(all, dir);
+    if (!children.length) {
+      list.appendChild(emptyState({ icon: 'ui/archive', title: t('plugin.files.archive.empty', null, 'Nothing in here') }));
+      return;
+    }
+    for (const child of children) {
+      const name = child.path.slice(dir ? dir.length + 1 : 0);
+      const row = child.dir ? controlButton() : document.createElement('div');
+      if (child.dir) row.type = 'button';
+      row.className = 'files-archive-row' + (child.dir ? ' is-dir' : '');
+      row.setAttribute('role', 'listitem');
+      const ic = document.createElement('span');
+      ic.className = 'files-archive-icon';
+      void setIcon(ic, child.dir ? 'ui/folder' : entryIcon({ kind: 'file', name, ext: (name.split('.').pop() || '').toLowerCase() }), { size: 16 });
+      const label = document.createElement('span');
+      label.className = 'files-archive-name';
+      label.textContent = name;
+      const size = document.createElement('span');
+      size.className = 'files-archive-size';
+      size.textContent = child.dir ? '' : formatSize(child.size);
+      row.append(ic, label, size);
+      if (child.dir) row.addEventListener('click', () => show(child.path));
+      list.appendChild(row);
+    }
+  }
+  show('');
 }
 
 async function openVolume(vol) {
@@ -1185,6 +1442,7 @@ function openPathMenu(anchor) {
     { type: 'item', label: t('plugin.files.menu.uploadFiles', null, 'Upload files…'), icon: 'ui/upload', onClick: pickUpload },
     { type: 'separator' },
     { type: 'item', label: t('plugin.files.menu.copyPath', null, 'Copy path'), icon: 'ui/copy', onClick: () => copyPath() },
+    { type: 'item', label: t('plugin.files.bookmark.add', null, 'Add to sidebar'), icon: 'ui/pin', checked: isBookmarked(cwd), disabled: !canBookmark(cwd), onClick: () => void toggleBookmark(cwd) },
     { type: 'item', label: t('plugin.files.menu.showHidden', null, 'Show hidden files'), icon: 'ui/eye', checked: showHidden, onClick: toggleHidden },
   ], r.left, r.bottom + 6);
 }
@@ -1245,6 +1503,7 @@ async function renameEntry(entry) {
   try {
     await apiRename(entry.path, joinPath(parentOf(entry.path), name));
     await refresh();
+    if (entry.kind === 'dir' && userBookmarks.some((b) => b.path === entry.path || b.path.startsWith(`${entry.path}/`))) void loadBookmarks();
     toast(t('plugin.files.toast.renamed', { name }, `Renamed to “${name}”`));
   } catch (e) {
     toast(e.message || t('plugin.files.toast.renameFailed', null, 'Could not rename'), { type: 'error' });
@@ -1728,6 +1987,10 @@ function buildMediaPlayer(entry, { audio = false } = {}) {
 /** Paint one file into the quick look's view. Navigation lives outside this
  *  (the side arrows), so a file only ever fills the surface. */
 async function fillPreview(view, entry) {
+  if (entry.kind !== 'dir' && isArchiveName(entry.name)) {
+    await renderArchiveInto(view, entry);
+    return;
+  }
   if (entry.is_image) {
     const img = document.createElement('img');
     img.className = 'files-preview-img';
@@ -1956,7 +2219,9 @@ export function mountFilesTile() {
   tileEl.tabIndex = 0;
 
   mounted = true;
+  ensureStylesheet();
   void refreshVolumes();
+  void loadBookmarks();
   if (pendingReveal) {
     const path = pendingReveal;
     pendingReveal = null;
@@ -1965,6 +2230,17 @@ export function mountFilesTile() {
     void load();
   }
   return tileEl;
+}
+
+/** The window's own sheet for the archive browser: see plugin.css. */
+function ensureStylesheet() {
+  const id = 'files-plugin-css';
+  if (!document.head || document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = `/plugins/${FILES_PLUGIN}/plugin.css`;
+  document.head.appendChild(link);
 }
 
 export function unmountFilesTile() {
@@ -2020,6 +2296,14 @@ function onKeyDown(e) {
       case '2': e.preventDefault(); setView('grid'); return;
       case 'f': e.preventDefault(); toggleSearch(); return;
       case 'h': e.preventDefault(); toggleHidden(); return;
+      case 'd': {
+        // GNOME's "bookmark this location": the selected folder, or the one on screen.
+        e.preventDefault();
+        const first = selectionEntries()[0];
+        const folder = first?.kind === 'dir' ? first.path : cwd;
+        if (canBookmark(folder)) void toggleBookmark(folder);
+        return;
+      }
       case 'l': e.preventDefault(); toggleSearch(); return;
       case 'n': if (e.shiftKey) { e.preventDefault(); void newFolder(); } return;
       case 'a': {
@@ -2065,7 +2349,13 @@ function onKeyDown(e) {
 
 function onAgentActions(e) {
   const actions = e.detail || [];
-  const fileActions = actions.filter((a) => /^file_/.test(a?.action || ''));
+  if (actions.some((a) => a?.action === 'file_bookmarks' && a.result === 'ok')) {
+    const data = actions.find((a) => a?.action === 'file_bookmarks').data;
+    if (Array.isArray(data?.bookmarks)) { userBookmarks = data.bookmarks; renderPlaces(); }
+    else void loadBookmarks();
+  }
+  // Bookmarks change the sidebar only; everything else opens what it touched.
+  const fileActions = actions.filter((a) => /^file_/.test(a?.action || '') && a.action !== 'file_bookmarks');
   if (!fileActions.length) return;
 
   window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: FILES_PLUGIN } }));
@@ -2143,6 +2433,29 @@ export function wireFilesEvents() {
   });
 }
 
+/** The archive and bookmark items of the entry menu (not in the Trash). */
+function archiveMenuItems(entry, targets) {
+  const items = [];
+  if (entry && entry.kind !== 'dir' && isArchiveName(entry.name)) {
+    items.push({ type: 'item', label: t('plugin.files.archive.extract', null, 'Extract here'), icon: 'ui/archive', onClick: () => void extractEntry(entry) });
+    items.push({ type: 'item', label: t('plugin.files.archive.contents', null, 'Show contents'), icon: 'ui/eye', onClick: () => void openPreview(entry) });
+  }
+  if (targets.length) {
+    items.push({
+      type: 'submenu',
+      label: t('plugin.files.archive.compress', null, 'Compress'),
+      icon: 'ui/compress',
+      items: ARCHIVE_FORMATS.map((f) => ({ type: 'item', label: f.label, onClick: () => void compressEntries(targets, f.format) })),
+    });
+  }
+  const folder = entry?.kind === 'dir' ? entry.path : (!entry ? cwd : null);
+  if (folder != null && canBookmark(folder)) {
+    items.push({ type: 'item', label: t('plugin.files.bookmark.add', null, 'Add to sidebar'), icon: 'ui/pin', checked: isBookmarked(folder), onClick: () => void toggleBookmark(folder) });
+  }
+  if (items.length) items.push({ type: 'separator' });
+  return items;
+}
+
 /** Entries core splices into this window's right-click menu (PLUGINS.md §19). */
 export function filesContextMenu(ctx) {
   const target = ctx?.target?.closest?.('.files-entry');
@@ -2169,9 +2482,11 @@ export function filesContextMenu(ctx) {
     items.push({ type: 'item', label: t('plugin.files.ctx.restore', null, 'Restore'), icon: 'ui/refresh', disabled: !targets.length, onClick: () => void restoreEntries(targets) });
     items.push({ type: 'item', label: t('plugin.files.ctx.deletePermanently', null, 'Delete permanently'), icon: 'ui/trash', danger: true, disabled: !targets.length, onClick: () => void removeEntries(targets, true) });
   } else if (isVolumePath(rel || cwd)) {
+    items.push(...archiveMenuItems(entry, targets));
     items.push({ type: 'item', label: t('plugin.files.ctx.rename', null, 'Rename…'), icon: 'ui/pencil', disabled: targets.length !== 1, onClick: () => targets.length === 1 && void renameEntry(targets[0]) });
     items.push({ type: 'item', label: t('plugin.files.ctx.deletePermanently', null, 'Delete permanently'), icon: 'ui/trash', danger: true, disabled: !targets.length, onClick: () => void removeEntries(targets, true) });
   } else {
+    items.push(...archiveMenuItems(entry, targets));
     items.push({ type: 'item', label: t('plugin.files.ctx.shareLink', null, 'Share link…'), icon: 'ui/link', disabled: targets.length !== 1, onClick: () => targets.length === 1 && void openShareDialog(targets[0]) });
     items.push({ type: 'item', label: t('plugin.files.ctx.rename', null, 'Rename…'), icon: 'ui/pencil', disabled: targets.length !== 1, onClick: () => targets.length === 1 && void renameEntry(targets[0]) });
     items.push({ type: 'item', label: t('plugin.files.ctx.moveToTrash', null, 'Move to Trash'), icon: 'ui/trash', danger: true, disabled: !targets.length, onClick: () => void removeEntries(targets, false) });

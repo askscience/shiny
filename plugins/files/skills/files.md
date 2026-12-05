@@ -54,6 +54,30 @@ The classic home folders (`Desktop`, `Documents`, `Downloads`, `Music`,
 
 Example: `{"action":"file_write","params":{"path":"Documents/todo.txt","content":"milk\n","append":true}}`
 
+### Archives
+
+- `file_compress` — `{ paths: string[] (or path), name?: string, format?: "zip" | "tar" | "tar.gz", to?: string }`
+  → `{ path, size, files, dirs }`. Default zip, written next to the first item
+  (or into the folder `to`). The name defaults to the item's own name (or
+  `Archive` for several) and never overwrites: an existing name gets a number.
+- `file_extract` — `{ path: string, to?: string }` → `{ path, files, dirs, skipped }`.
+  Extracts `.zip`, `.tar`, `.tar.gz` / `.tgz` into a NEW folder beside the
+  archive (named after it, or after its single top folder); `path` is that
+  folder. Unsafe entry paths, archives over 8 GB unpacked and zip bombs are
+  refused: report the error, do not retry. `.7z`, `.rar` and `.tar.xz` are
+  not supported.
+- `file_archive_contents` — `{ path: string }` → `{ entries, total_entries, total_size }`.
+  Look inside an archive without extracting it (first 200 entries).
+
+Example: `{"action":"file_compress","params":{"paths":["Documents/report.odt","Pictures/chart.png"],"name":"Report"}}`
+
+### Sidebar bookmarks
+
+- `file_bookmarks` — `{ action?: "list" | "add" | "remove", path?: string, name?: string }`.
+  `add` pins the folder `path` to the Files sidebar (optional label `name`),
+  `remove` unpins it, `list` (default) returns `{ bookmarks: [{ path, name, exists }] }`.
+  Use it for "add X to my favourites / sidebar".
+
 ## Share links
 
 Public download links are made from the Files window: right-click a file or

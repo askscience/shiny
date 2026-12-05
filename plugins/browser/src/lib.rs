@@ -22,6 +22,7 @@
 //! * [`downloads`] — persisted download history for the Downloads panel.
 //! * [`news`] — the related-news cards on the window's home surface, ranked
 //!   from what the user searches for.
+//! * [`zoom`] — per-site page zoom, remembered per host.
 //! * [`plugin`] — registration and the `shiny_plugin_entry` symbol.
 
 pub mod bookmarks;
@@ -40,5 +41,6 @@ pub mod sites;
 pub mod suggest;
 pub mod tools;
 pub mod vault;
+pub mod zoom;
 
 pub use plugin::BrowserPlugin;

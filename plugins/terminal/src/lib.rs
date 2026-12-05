@@ -7,6 +7,8 @@ pub mod integration;
 pub mod plugin;
 pub mod pty;
 pub mod routes;
+pub mod settings;
 pub mod tool;
+pub mod view_tools;
 
 pub use plugin::TerminalPlugin;

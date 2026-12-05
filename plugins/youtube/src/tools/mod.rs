@@ -9,6 +9,7 @@ use shiny_plugin_sdk::outcome::ActionOutcome;
 use shiny_plugin_sdk::services::PluginCtx;
 use shiny_plugin_sdk::tools::{ParamHelpers, Tool, ToolRequest};
 
+use crate::library::{self, Video};
 use crate::suggest::{self, Seed};
 use crate::youtube_client::{self, VideoResult};
 
@@ -111,7 +112,7 @@ impl Tool for YoutubePlay {
         format!("Playing {title} on YouTube")
     }
 
-    async fn invoke(&self, _ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
         if let Some(video_id) = req.params.param_str("video_id") {
             let title = req
                 .params
@@ -124,6 +125,13 @@ impl Tool for YoutubePlay {
                 req.user_id,
                 &Seed { video_id: video_id.clone(), title: title.clone(), channel: channel.clone() },
             );
+            library::record(ctx, req.user_id, library::Video {
+                video_id: video_id.clone(),
+                title: title.clone(),
+                channel: channel.clone(),
+                duration: String::new(),
+                thumbnail: thumbnail.clone(),
+            });
             return Ok(ActionOutcome::ok(
                 "youtube_play",
                 json!({
@@ -150,6 +158,7 @@ impl Tool for YoutubePlay {
             ));
         }
         let first = hits.remove(0);
+        library::record(ctx, req.user_id, library::Video::from(&first));
         suggest::remember(
             req.user_id,
             &Seed {
@@ -226,5 +235,262 @@ impl Tool for YoutubeSuggest {
             }),
         )
         .with_extra_artifacts(cards))
+    }
+}
+
+/* ── Library tools: history, queue, playlists ────────────────────
+ *
+ * They read and change the user's library directly (src/library.rs). The
+ * window hears each outcome through `agent:actions`: it refreshes the view
+ * that changed, and plays `data.play` when a call starts a video (the queue's
+ * `next`, a playlist's `play`).
+ */
+
+/// The video a call names: `video_id` (+ `title`/`channel`/`thumbnail`), or
+/// the first search hit for `query`.
+async fn video_from_params(params: &Value) -> Result<Video, AppError> {
+    if let Some(id) = params.param_str("video_id") {
+        return Video {
+            video_id: id,
+            title: params.param_str("title").unwrap_or_default(),
+            channel: params.param_str("channel").unwrap_or_default(),
+            duration: params.param_str("duration").unwrap_or_default(),
+            thumbnail: params.param_str("thumbnail").unwrap_or_default(),
+        }
+        .clean()
+        .ok_or_else(|| AppError::BadRequest("invalid video_id".into()));
+    }
+    let query = params
+        .param_str("query")
+        .or_else(|| params.param_str("q"))
+        .ok_or_else(|| AppError::BadRequest("video_id or query required".into()))?;
+    let hits = youtube_client::search(&query, 1).await?;
+    hits.first()
+        .map(Video::from)
+        .and_then(Video::clean)
+        .ok_or_else(|| AppError::BadRequest("no video matched that query".into()))
+}
+
+fn action_of(params: &Value, default: &str) -> String {
+    params.param_str("action").unwrap_or_else(|| default.to_string()).trim().to_ascii_lowercase()
+}
+
+pub struct YoutubeHistory;
+
+#[async_trait]
+impl Tool for YoutubeHistory {
+    fn name(&self) -> &str { "youtube_history" }
+    fn aliases(&self) -> &[&str] { &["youtube_watch_history"] }
+    fn step_label(&self) -> &str { "Checking YouTube history…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `youtube_history` — The user's YouTube watch history (kept on this machine). params: `{ action?: \"list\" | \"remove\" | \"clear\", limit?: number, video_id?: string }` — `list` (default) returns the most recent first; `remove` forgets one video; `clear` forgets everything (only when the user asks).")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        match data.get("action").and_then(|v| v.as_str()) {
+            Some("clear") => "Cleared the YouTube history".into(),
+            Some("remove") => "Removed a video from the YouTube history".into(),
+            _ => format!("Read {} videos from the YouTube history", data.get("count").and_then(|v| v.as_u64()).unwrap_or(0)),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let action = action_of(req.params, "list");
+        let data = match action.as_str() {
+            "list" => {
+                let limit = req.params.param_u32("limit").unwrap_or(20) as i64;
+                let history = library::history(ctx, req.user_id, limit);
+                json!({ "action": "list", "count": history.len(), "history": history })
+            }
+            "remove" => {
+                let id = req.params.param_str("video_id").or_else(|| req.params.param_str("id"))
+                    .ok_or_else(|| AppError::BadRequest("video_id required".into()))?;
+                json!({ "action": "remove", "removed": library::history_remove(ctx, req.user_id, &id) })
+            }
+            "clear" => json!({ "action": "clear", "cleared": library::history_clear(ctx, req.user_id) }),
+            other => return Err(AppError::BadRequest(format!("unknown action {other}; use list, remove or clear"))),
+        };
+        Ok(ActionOutcome::ok("youtube_history", data))
+    }
+}
+
+pub struct YoutubeQueue;
+
+#[async_trait]
+impl Tool for YoutubeQueue {
+    fn name(&self) -> &str { "youtube_queue" }
+    fn aliases(&self) -> &[&str] { &["youtube_up_next", "youtube_add_to_queue"] }
+    fn step_label(&self) -> &str { "Updating the YouTube queue…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `youtube_queue` — The YouTube window's play queue (videos that play one after another). params: `{ action?: \"list\" | \"add\" | \"next\" | \"remove\" | \"clear\", video_id?: string, title?: string, query?: string, play_next?: bool }` — `add` queues `video_id` (or the first search hit for `query`), first in line with `play_next: true`; `next` plays the next queued video now; `remove` takes `video_id` out; `list` is the default.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        match data.get("action").and_then(|v| v.as_str()) {
+            Some("add") => format!("Queued {}", data.pointer("/video/title").and_then(|v| v.as_str()).unwrap_or("a video")),
+            Some("next") => match data.pointer("/play/title").and_then(|v| v.as_str()) {
+                Some(t) => format!("Playing {t}"),
+                None => "The queue is empty".into(),
+            },
+            Some("clear") => "Cleared the queue".into(),
+            Some("remove") => "Removed a video from the queue".into(),
+            _ => format!("{} videos in the queue", data.get("count").and_then(|v| v.as_u64()).unwrap_or(0)),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let action = action_of(req.params, "list");
+        let data = match action.as_str() {
+            "list" => {
+                let queue = library::queue(ctx, req.user_id);
+                json!({ "action": "list", "count": queue.len(), "queue": queue })
+            }
+            "add" => {
+                let video = video_from_params(req.params).await?;
+                let next = req.params.param_bool("play_next").unwrap_or(false);
+                let queue = library::queue_add(ctx, req.user_id, video.clone(), next)
+                    .ok_or_else(|| AppError::BadRequest("the queue is full".into()))?;
+                json!({ "action": "add", "video": video, "count": queue.len(), "queue": queue })
+            }
+            "next" | "skip" | "play" => {
+                let next = library::queue_next(ctx, req.user_id);
+                if let Some(item) = &next {
+                    library::record(ctx, req.user_id, item.video.clone());
+                }
+                let queue = library::queue(ctx, req.user_id);
+                json!({ "action": "next", "play": next.map(|i| i.video), "count": queue.len(), "queue": queue })
+            }
+            "remove" => {
+                let id = req.params.param_str("video_id").or_else(|| req.params.param_str("id"))
+                    .ok_or_else(|| AppError::BadRequest("video_id required".into()))?;
+                let removed = library::queue_remove(ctx, req.user_id, &id);
+                let queue = library::queue(ctx, req.user_id);
+                json!({ "action": "remove", "removed": removed, "count": queue.len(), "queue": queue })
+            }
+            "clear" => json!({ "action": "clear", "cleared": library::queue_clear(ctx, req.user_id), "count": 0, "queue": [] }),
+            other => return Err(AppError::BadRequest(format!("unknown action {other}; use list, add, next, remove or clear"))),
+        };
+        Ok(ActionOutcome::ok("youtube_queue", data))
+    }
+}
+
+pub struct YoutubePlaylists;
+
+#[async_trait]
+impl Tool for YoutubePlaylists {
+    fn name(&self) -> &str { "youtube_playlists" }
+    fn aliases(&self) -> &[&str] { &["youtube_playlist"] }
+    fn step_label(&self) -> &str { "Updating YouTube playlists…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `youtube_playlists` — The user's local YouTube playlists. params: `{ action?: \"list\" | \"create\" | \"rename\" | \"delete\" | \"items\" | \"add\" | \"remove\" | \"play\", playlist?: string (name or id), name?: string, video_id?: string, title?: string, query?: string }` — `create` makes `name`; `add` puts `video_id` (or the first hit for `query`) into `playlist` (created when missing); `remove` takes `video_id` out; `items` lists a playlist; `play` replaces the queue with the playlist and starts it; `rename` sets `name`; `delete` removes the playlist (only when the user asks). `list` is the default.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let name = data.pointer("/playlist/name").and_then(|v| v.as_str()).unwrap_or("the playlist");
+        match data.get("action").and_then(|v| v.as_str()) {
+            Some("create") => format!("Created {name}"),
+            Some("add") => format!("Added to {name}"),
+            Some("remove") => format!("Removed from {name}"),
+            Some("play") => format!("Playing {name}"),
+            Some("delete") => "Deleted the playlist".into(),
+            Some("rename") => format!("Renamed to {name}"),
+            Some("items") => format!("{name}: {} videos", data.get("count").and_then(|v| v.as_u64()).unwrap_or(0)),
+            _ => format!("{} playlists", data.get("count").and_then(|v| v.as_u64()).unwrap_or(0)),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let action = action_of(req.params, "list");
+        let uid = req.user_id;
+        let which = || {
+            req.params
+                .param_str("playlist")
+                .or_else(|| req.params.param_str("playlist_id"))
+                .or_else(|| if action == "create" { None } else { req.params.param_str("name") })
+                .ok_or_else(|| AppError::BadRequest("playlist required".into()))
+        };
+        let find = |key: &str| {
+            library::find_playlist(ctx, uid, key).ok_or_else(|| AppError::NotFound(format!("no playlist named {key}")))
+        };
+        let data = match action.as_str() {
+            "list" => {
+                let lists = library::playlists(ctx, uid);
+                json!({ "action": "list", "count": lists.len(), "playlists": lists })
+            }
+            "create" => {
+                let name = req.params.param_str("name").or_else(|| req.params.param_str("playlist"))
+                    .ok_or_else(|| AppError::BadRequest("name required".into()))?;
+                let list = library::playlist_create(ctx, uid, &name)
+                    .ok_or_else(|| AppError::BadRequest("could not create the playlist".into()))?;
+                json!({ "action": "create", "playlist": list })
+            }
+            "rename" => {
+                let key = req.params.param_str("playlist").or_else(|| req.params.param_str("playlist_id"))
+                    .ok_or_else(|| AppError::BadRequest("playlist required".into()))?;
+                let name = req.params.param_str("name").ok_or_else(|| AppError::BadRequest("name required".into()))?;
+                let list = library::playlist_rename(ctx, uid, &find(&key)?.id, &name)
+                    .ok_or_else(|| AppError::BadRequest("invalid name".into()))?;
+                json!({ "action": "rename", "playlist": list })
+            }
+            "delete" => {
+                let list = find(&which()?)?;
+                json!({ "action": "delete", "deleted": library::playlist_delete(ctx, uid, &list.id), "playlist": list })
+            }
+            "items" => {
+                let list = find(&which()?)?;
+                let items = library::playlist_items(ctx, &list.id);
+                json!({ "action": "items", "playlist": list, "count": items.len(), "items": items })
+            }
+            "add" => {
+                let key = which()?;
+                // Adding to a playlist that does not exist yet creates it.
+                let list = match library::find_playlist(ctx, uid, &key) {
+                    Some(list) => list,
+                    None => library::playlist_create(ctx, uid, &key)
+                        .ok_or_else(|| AppError::BadRequest("could not create the playlist".into()))?,
+                };
+                let video = video_from_params(req.params).await?;
+                let items = library::playlist_add(ctx, &list.id, video.clone())
+                    .ok_or_else(|| AppError::BadRequest("the playlist is full".into()))?;
+                json!({ "action": "add", "playlist": list, "video": video, "count": items.len() })
+            }
+            "remove" => {
+                let list = find(&which()?)?;
+                let id = req.params.param_str("video_id").or_else(|| req.params.param_str("item_id"))
+                    .ok_or_else(|| AppError::BadRequest("video_id required".into()))?;
+                let removed = library::playlist_remove(ctx, &list.id, &id);
+                json!({ "action": "remove", "playlist": list, "removed": removed })
+            }
+            "play" => {
+                let list = find(&which()?)?;
+                let videos: Vec<Video> = library::playlist_items(ctx, &list.id).into_iter().map(|i| i.video).collect();
+                if videos.is_empty() {
+                    return Ok(ActionOutcome::error("youtube_playlists", "That playlist is empty."));
+                }
+                library::queue_replace(ctx, uid, &videos);
+                let next = library::queue_next(ctx, uid);
+                if let Some(item) = &next {
+                    library::record(ctx, uid, item.video.clone());
+                }
+                json!({ "action": "play", "playlist": list, "play": next.map(|i| i.video), "count": videos.len() })
+            }
+            other => return Err(AppError::BadRequest(format!("unknown action {other}"))),
+        };
+        Ok(ActionOutcome::ok("youtube_playlists", data))
+    }
+}
+
+#[cfg(test)]
+mod library_tool_tests {
+    use super::*;
+
+    #[test]
+    fn library_tools_are_documented() {
+        assert!(YoutubeHistory.doc_fragment().is_some());
+        assert!(YoutubeQueue.doc_fragment().is_some());
+        assert!(YoutubePlaylists.doc_fragment().is_some());
+    }
+
+    #[test]
+    fn actions_default_and_normalize() {
+        assert_eq!(action_of(&json!({}), "list"), "list");
+        assert_eq!(action_of(&json!({"action": " ADD "}), "list"), "add");
     }
 }

@@ -41,6 +41,18 @@
     CONDSTORE sync: new mail arrives without a manual sync. FTS5 search. New
     tools `mail_mark`, `mail_move`, `mail_archive`, `mail_delete`,
     `mail_reply`, `mail_drafts`, `mail_thread`.
+  - **Browser**: find in page (Ctrl+F with a match count), page zoom
+    remembered per site (Ctrl +/-/0) and print to PDF, with matching tools.
+    Native find, zoom and print inside the page need a newer LiteAura shell;
+    until then find and zoom fall back to page scripts.
+  - **Terminal**: scrollback search (Ctrl+Shift+F), font size and colour
+    palettes saved per user, and split panes (right or down, each its own
+    shell) with keyboard focus switching.
+  - **YouTube**: local watch history, a play queue that advances when a
+    video ends, and playlists, from card menus and tools.
+  - **Files**: compress to .zip, .tar.gz or .tar, extract archives safely
+    (zip slip, size and bomb guards), browse an archive read only, and pin
+    favourite folders to the sidebar.
 - **New plugins in development** (in the repository with `publish = false`,
   not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,

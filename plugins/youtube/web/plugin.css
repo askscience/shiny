@@ -1,0 +1,44 @@
+/*
+ * plugin.css: the YouTube window's library additions (history, queue,
+ * playlists). The base layout lives in web/css/tiles.css; this sheet only
+ * adds the card menu button, the grid label's actions and the player row's
+ * queue buttons. No .ui-* class is restyled.
+ */
+
+/* The card's menu: a ⋯ over the thumbnail's corner, shown on hover/focus
+   on a pointer device and always on touch. */
+.yt-cell { position: relative; }
+.yt-cell-more {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  background: var(--yt-box, rgba(0, 0, 0, 0.45));
+  border-radius: 999px;
+}
+.yt-cell:hover .yt-cell-more,
+.yt-cell:focus-within .yt-cell-more,
+.yt-cell-more:focus-visible { opacity: 1; }
+@media (hover: none) {
+  .yt-cell-more { opacity: 1; }
+}
+
+/* The library view's actions (clear, new, play, rename, delete) sit at the
+   end of the grid label row. */
+.yt-grid-label { align-items: center; }
+.yt-grid-label-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.yt-grid-label-actions.hidden { display: none; }
+
+/* Player row: add to playlist and next in queue beside Back. */
+.yt-hero-add,
+.yt-hero-next { flex: none; }
+.yt-hero-next.hidden { display: none; }

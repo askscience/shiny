@@ -21,7 +21,7 @@ news recommender, and it runs the **server half** of the shared ad-block engine
 | Plugin name | `browser` |
 | Category | `Web` |
 | Capabilities | `open-urls` — the default link handler for the whole app |
-| Version | `0.2.1` |
+| Version | `0.2.8` (`min_host = "0.3.6"`) |
 | `api_level` | `1` |
 | `entry_symbol` | `shiny_plugin_entry` |
 | Author | `shiny` |
@@ -36,8 +36,11 @@ news recommender, and it runs the **server half** of the shared ad-block engine
 
 ```toml
 name = "browser"
-version = "0.2.1"
+version = "0.2.8"
+# Page fullscreen needs the 0.3.6 shell.
+min_host = "0.3.6"
 api_level = 1
+runtime = "process"
 entry_symbol = "shiny_plugin_entry"
 description = "Browse the web inside Shiny — an adblocked window with a bookmark start page, downloads, incognito and news"
 summary = "Browser: adblock-filtered web browsing with a bookmark start page, download manager, incognito tabs and related-news cards"
@@ -60,9 +63,9 @@ and `target_triple`/`signature` = `None`.
 | Persona fragment | `"a web navigator; open pages and search the web in the browser window"` |
 | Skill markdown | `skills/browser.md`, embedded via `include_str!` and advertised to the LLM |
 | Context line | Enables `browser_open` / `browser_search` / `browser_read` and mentions the bookmark + news home surface |
-| Agent tools | `browser_open`, `browser_search`, `browser_read` (bridged via `tools::bridged`) |
-| REST routes | 30 routes under `/api/browser/*`, all `auth` |
-| Migrations | `002`–`007` creating `liteaura_history`, `browser_settings`, `browser_downloads`, `browser_bookmarks`, `browser_vault`, `browser_passwords` |
+| Agent tools | `browser_open`, `browser_search`, `browser_read`, `browser_find`, `browser_zoom`, `browser_print` (bridged via `tools::bridged`) |
+| REST routes | 37 routes under `/api/browser/*`, all `auth` |
+| Migrations | `002` to `009` creating `liteaura_history`, `browser_settings`, `browser_downloads`, `browser_bookmarks`, `browser_vault`, `browser_passwords`, `browser_site_zoom` |
 | Window surface | `web/plugin.js` + `web/plugin.css` + `web/icon.svg`, served at `/plugins/browser/` |
 | Link handler | `capabilities = ["open-urls"]` — the default target of core's `web/js/linkRouter.js`; links clicked anywhere in the app open here as new tabs (see [`window.md`](window.md)) |
 | `on_load` work | Idempotent schema repairs (`history`, `settings`, `downloads`, `bookmarks`, `vault`) and a background ad-filter load |
@@ -277,3 +280,24 @@ Full detail in [`routes.md`](routes.md).
   core HTML that must punch through a native page's mask.
 - [`../../../docs/core/desktop.md`](../../../docs/core/desktop.md) for the
   scene host for the page items.
+
+## Find in page, zoom and print
+
+- **Find in page** (Ctrl+F, the menu, the right-click menu, or `browser_find`):
+  a small bar under the toolbar with the match counter, previous/next
+  (Shift+Enter / Enter) and close (Escape).
+- **Zoom** (Ctrl + `=` / `-` / `0`, the menu's zoom row, or `browser_zoom`):
+  the ladder 25% to 300% (any 25% to 500% through the tool), remembered per
+  site in `browser_site_zoom` (`GET`/`POST /api/browser/zoom`).
+- **Print to PDF** (Ctrl+P, the menu, or `browser_print`): the page is printed
+  by Chromium into Files → Downloads.
+
+The page is a native view, so each feature has two paths (see
+[`window.md`](window.md#find-zoom-and-print)): native shell ops when the shell
+lists them in `window.__liteauraCaps` (`viewFind`, `viewZoom`, `viewPrint`), and
+page scripts through the existing `runJs` op otherwise (`window.find` plus a
+text walk for the count, CSS `zoom` for the size). Printing has no script path
+and says so until the shell supports it. Keys typed while the page itself has
+focus reach the shell, not the window: the shell has to forward them as a
+`shortcut` view event (until it does, the shortcuts work while the window's
+own chrome has focus, and the menu always works).

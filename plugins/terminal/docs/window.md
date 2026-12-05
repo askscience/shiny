@@ -43,11 +43,47 @@ export default {
   near-black sheet with xterm's ANSI defaults; other themes fall back to a dark
   surface. The palette is rebuilt (not merged) on `theme:change` — after the
   token stylesheet has loaded — and on `appearance:change`.
-- Closing a tab (its X) terminates that shell; a shell that exits closes its
-  tab; closing the last tab opens a fresh shell.
+- Closing a tab (its X) terminates its shells; a shell that exits closes its
+  pane (and its tab with its last pane); closing the last tab opens a fresh
+  shell.
+
+## Panes, search, font size and palette
+
+- **Panes.** A tab's layout is a binary tree (`web/panes.js`): a leaf is one
+  pane, a split is `{ dir: 'row' | 'col', a, b }`. *Split right* (Ctrl+Shift+E)
+  puts a new shell beside the focused pane, *Split down* (Ctrl+Shift+O) under
+  it; Ctrl+Shift+W closes the focused pane (its sibling takes the room) and
+  Ctrl+Shift+Arrow moves the focus. A click focuses a pane; the focused one
+  gets the keyboard, the status line, the search bar and an accent rule, the
+  others dim slightly. Each tab is a `.terminal-group`; panes keep core's
+  `.terminal-host` (always `is-active`) inside `.terminal-split` boxes, laid
+  out by the plugin's own `web/plugin.css`. All shells of the window count
+  against the 8 sessions per user.
+- **Search** (Ctrl+Shift+F, the menu): a bar over the status line with the
+  shared search field, the match counter (`2 of 5`), previous/next
+  (Shift+Enter / Enter) and close (Escape). It uses the vendored search addon
+  with decorations (the terminals run with `allowProposedApi`), so every match
+  is highlighted and the active one takes the accent.
+- **Font size**: Ctrl + `=` / `-` / `0` (bigger, smaller, 13 px), or the menu.
+- **Palette**: *Desktop theme* (the `--terminal-*` tokens, as before) or a
+  fixed one (Classic dark/light, Solarized dark/light, Dracula, Gruvbox, Nord).
+  A fixed palette sets the same tokens on the tile, so xterm, fx.js and the
+  host's paper all read one source.
+- Font size and palette load from `GET /api/terminal/settings` at boot and are
+  saved with `POST /api/terminal/settings`.
+- The `⋯` button at the end of the tab strip opens the same menu as a
+  right-click in the window: Copy, Paste, Search, New tab, Split right, Split
+  down, Next pane, Font size, Colours, Clear scrollback, Close pane, Close tab.
+- Plain Ctrl+letters stay the shell's (Ctrl+F is readline's forward-char,
+  Ctrl+C is copy or SIGINT as before).
+- The assistant's `terminal_find`, `terminal_pane` and `terminal_appearance`
+  arrive through `agent:actions` (`onAgentActions`).
 - The shells persist across closing/reopening the window and across page
-  reloads: the tab list and the active tab live in `sessionStorage`, and on
-  remount every session is reattached and its recent output replayed.
+  reloads: the tabs, their split layouts (session ids) and the focused shell
+  live in `sessionStorage` (`terminal.tabs`, `version: 2`; the older
+  `{ ids, active }` shape is still read), and on remount every session is
+  reattached and its recent output replayed. A session the server no longer
+  has closes its pane.
 - `terminalContextMenu()` contributes **Copy** / **Paste**, **New tab** /
   **Clear scrollback** / **Close tab**.
 

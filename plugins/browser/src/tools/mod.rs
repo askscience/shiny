@@ -231,6 +231,164 @@ impl Tool for BrowserRead {
     }
 }
 
+/* ── browser_find / browser_zoom / browser_print ────────────────
+ *
+ * These act on the page open in the window, which only the window can reach
+ * (the page is a native view drawn by the shell). The tool validates the
+ * request and returns it as data; the window hears every outcome through the
+ * `agent:actions` event and runs it on the active tab (see `onAgentActions`
+ * in web/plugin.js).
+ */
+
+pub struct BrowserFind;
+
+#[async_trait]
+impl Tool for BrowserFind {
+    fn name(&self) -> &str {
+        "browser_find"
+    }
+
+    fn aliases(&self) -> &[&str] {
+        &["find_in_page", "browser_find_in_page"]
+    }
+
+    fn step_label(&self) -> &str {
+        "Finding in the page…"
+    }
+
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `browser_find` — Highlight text in the page open in the Browser window (the window's find bar, with match count and next/previous). params: `{ query: string, backwards?: bool }`; an empty query closes the find bar. To read a page's text yourself use `browser_read`.")
+    }
+
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        match data.get("query").and_then(|v| v.as_str()).filter(|q| !q.is_empty()) {
+            Some(q) => format!("Searching the page for \"{q}\""),
+            None => "Closed the find bar".into(),
+        }
+    }
+
+    async fn invoke(&self, _ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let query = req
+            .params
+            .param_str("query")
+            .or_else(|| req.params.param_str("text"))
+            .unwrap_or_default();
+        let query: String = query.trim().chars().take(500).collect();
+        let backwards = req.params.param_bool("backwards").unwrap_or(false);
+        Ok(ActionOutcome::ok("browser_find", json!({ "query": query, "backwards": backwards })))
+    }
+}
+
+pub struct BrowserZoom;
+
+/// What a `browser_zoom` call asked for.
+#[derive(Debug, PartialEq)]
+enum ZoomLevel {
+    In,
+    Out,
+    Reset,
+    Percent(i64),
+}
+
+fn parse_zoom_level(params: &Value) -> Option<ZoomLevel> {
+    let raw = params.get("level").or_else(|| params.get("zoom"))?;
+    if let Some(n) = raw.as_f64() {
+        // 1.5 means 150%; 150 means 150%.
+        let percent = if n > 0.0 && n <= 5.0 { n * 100.0 } else { n };
+        return Some(ZoomLevel::Percent(crate::zoom::clamp(percent.round() as i64)));
+    }
+    let text = raw.as_str()?.trim().to_ascii_lowercase();
+    match text.as_str() {
+        "in" | "+" | "bigger" | "larger" => Some(ZoomLevel::In),
+        "out" | "-" | "smaller" => Some(ZoomLevel::Out),
+        "reset" | "0" | "default" | "normal" | "100" | "100%" => Some(ZoomLevel::Reset),
+        other => {
+            let n: f64 = other.trim_end_matches('%').trim().parse().ok()?;
+            let percent = if n > 0.0 && n <= 5.0 { n * 100.0 } else { n };
+            Some(ZoomLevel::Percent(crate::zoom::clamp(percent.round() as i64)))
+        }
+    }
+}
+
+#[async_trait]
+impl Tool for BrowserZoom {
+    fn name(&self) -> &str {
+        "browser_zoom"
+    }
+
+    fn aliases(&self) -> &[&str] {
+        &["zoom_page", "browser_page_zoom"]
+    }
+
+    fn step_label(&self) -> &str {
+        "Zooming the page…"
+    }
+
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `browser_zoom` — Make the page in the Browser window bigger or smaller; the level is remembered per site. params: `{ level: \"in\" | \"out\" | \"reset\" | number (percent, 25 to 500), host?: string }` — without `host` it zooms the active tab's site; with `host` it stores that site's level.")
+    }
+
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        match (data.get("host").and_then(|v| v.as_str()), data.get("zoom").and_then(|v| v.as_i64())) {
+            (Some(host), Some(z)) => format!("Set {host} to {z}%"),
+            _ => "Zoomed the page".into(),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let level = parse_zoom_level(req.params)
+            .ok_or_else(|| AppError::BadRequest("level must be \"in\", \"out\", \"reset\" or a percent".into()))?;
+        let level_json = match &level {
+            ZoomLevel::In => json!("in"),
+            ZoomLevel::Out => json!("out"),
+            ZoomLevel::Reset => json!("reset"),
+            ZoomLevel::Percent(p) => json!(p),
+        };
+        let Some(host) = req.params.param_str("host").and_then(|h| crate::zoom::host_key(&h)) else {
+            // The active tab's site: only the window knows it.
+            return Ok(ActionOutcome::ok("browser_zoom", json!({ "level": level_json })));
+        };
+        let current = crate::zoom::get(ctx, req.user_id, &host);
+        let next = match level {
+            ZoomLevel::In => crate::zoom::step(current, 1),
+            ZoomLevel::Out => crate::zoom::step(current, -1),
+            ZoomLevel::Reset => crate::zoom::DEFAULT,
+            ZoomLevel::Percent(p) => p,
+        };
+        let stored = crate::zoom::set(ctx, req.user_id, &host, next);
+        Ok(ActionOutcome::ok("browser_zoom", json!({ "level": level_json, "host": host, "zoom": stored })))
+    }
+}
+
+pub struct BrowserPrint;
+
+#[async_trait]
+impl Tool for BrowserPrint {
+    fn name(&self) -> &str {
+        "browser_print"
+    }
+
+    fn aliases(&self) -> &[&str] {
+        &["print_page", "browser_save_pdf"]
+    }
+
+    fn step_label(&self) -> &str {
+        "Printing the page…"
+    }
+
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `browser_print` — Print the page open in the Browser window to a PDF in Files → Downloads. params: `{}`.")
+    }
+
+    fn humanize(&self, _r: &str, _data: &Value) -> String {
+        "Asked the browser to print the page".into()
+    }
+
+    async fn invoke(&self, _ctx: &PluginCtx, _req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        Ok(ActionOutcome::ok("browser_print", json!({})))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -259,5 +417,21 @@ mod tests {
         assert!(BrowserOpen.doc_fragment().is_some());
         assert!(BrowserSearch.doc_fragment().is_some());
         assert!(BrowserRead.doc_fragment().is_some());
+        assert!(BrowserFind.doc_fragment().is_some());
+        assert!(BrowserZoom.doc_fragment().is_some());
+        assert!(BrowserPrint.doc_fragment().is_some());
+    }
+
+    #[test]
+    fn zoom_levels_parse() {
+        assert_eq!(parse_zoom_level(&json!({"level": "in"})), Some(ZoomLevel::In));
+        assert_eq!(parse_zoom_level(&json!({"level": "OUT"})), Some(ZoomLevel::Out));
+        assert_eq!(parse_zoom_level(&json!({"level": "reset"})), Some(ZoomLevel::Reset));
+        assert_eq!(parse_zoom_level(&json!({"level": 150})), Some(ZoomLevel::Percent(150)));
+        assert_eq!(parse_zoom_level(&json!({"level": 1.25})), Some(ZoomLevel::Percent(125)));
+        assert_eq!(parse_zoom_level(&json!({"level": "80%"})), Some(ZoomLevel::Percent(80)));
+        assert_eq!(parse_zoom_level(&json!({"level": 9000})), Some(ZoomLevel::Percent(500)));
+        assert_eq!(parse_zoom_level(&json!({"level": "huge"})), None);
+        assert_eq!(parse_zoom_level(&json!({})), None);
     }
 }

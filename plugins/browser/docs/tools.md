@@ -193,6 +193,22 @@ No artifact is attached (the page is not shown).
   rendered pages.
 - `humanize`: `Read <chars> characters from the page`.
 
+## `browser_find`, `browser_zoom`, `browser_print`
+
+These act on the page open in the window, which only the window can reach (the
+page is a native view drawn by the shell). Each tool validates the request and
+returns it as data; the window hears the outcome through core's
+`agent:actions` event and runs it on the active tab.
+
+| Tool | Params | Returned data | Window effect |
+|---|---|---|---|
+| `browser_find` | `{ query: string, backwards?: bool }` | `{ query, backwards }` | Opens the find bar with the query and highlights the first (or previous) match; an empty query closes the bar |
+| `browser_zoom` | `{ level: "in" \| "out" \| "reset" \| number, host?: string }` | `{ level }`, plus `{ host, zoom }` when `host` was given | Without `host`: steps or sets the active tab's site and remembers it. With `host`: the level is stored server-side right away and applied to open tabs of that site |
+| `browser_print` | `{}` | `{}` | Prints the active page to a PDF in Files → Downloads (needs the shell's `print` op) |
+
+A number for `level` is a percent (`150`), or a factor when it is 5 or less
+(`1.5`); it is clamped to 25 to 500.
+
 ## Related helpers
 
 | Helper | File | Purpose |

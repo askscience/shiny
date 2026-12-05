@@ -18,7 +18,7 @@ use shiny_plugin_sdk::routes::{bridged_route, RouteHandler, ok, user_id};
 use shiny_plugin_sdk::services::PluginCtx;
 
 use crate::sessions;
-use crate::{bookmarks, downloads, filter, import, settings, vault};
+use crate::{bookmarks, downloads, filter, import, settings, vault, zoom};
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
     let ctx = ctx.clone();
@@ -58,6 +58,8 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "browser_import_sources" => Some(import_sources()),
         "browser_import_profile" => Some(import_profile(ctx)),
         "browser_import_file" => Some(import_file(ctx)),
+        "browser_zoom" => Some(zoom_route(ctx)),
+        "browser_zoom_set" => Some(zoom_set(ctx)),
         _ => None,
     }
 }
@@ -1053,4 +1055,43 @@ mod tests {
         let url = Target::Search("rust".into()).into_url(None, settings::DEFAULT_SEARCH_ENGINE);
         assert_eq!(url, "https://duckduckgo.com/?q=rust");
     }
+}
+
+#[derive(Deserialize)]
+struct ZoomBody {
+    /// A page URL or a bare host; stored under its host without `www.`.
+    host: String,
+    /// Whole percent (100 = normal). Missing means "back to 100%".
+    #[serde(default)]
+    zoom: Option<i64>,
+}
+
+/// GET /api/browser/zoom — every host the user zoomed: `{ zoom: {host: percent} }`.
+fn zoom_route(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            Ok(ok(json!({
+                "zoom": zoom::list(&ctx, &uid),
+                "levels": zoom::LEVELS,
+                "default": zoom::DEFAULT,
+            })))
+        }
+    })
+}
+
+/// POST /api/browser/zoom — remember one host's level (`{host, zoom}`; 100 forgets it).
+fn zoom_set(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let body = take_json::<ZoomBody>(req).await?;
+            let host = zoom::host_key(&body.host)
+                .ok_or_else(|| AppError::BadRequest("host required".into()))?;
+            let level = zoom::set(&ctx, &uid, &host, body.zoom.unwrap_or(zoom::DEFAULT));
+            Ok(ok(json!({ "host": host, "zoom": level })))
+        }
+    })
 }

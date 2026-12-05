@@ -1,0 +1,100 @@
+/*
+ * Terminal window: layout for split panes and the search bar only.
+ *
+ * Everything else (the surface, the status line, the styles) is core's
+ * `web/css/tiles.css`. Panes reuse core's `.terminal-host`, which they always
+ * carry with `is-active` so core shows them; a whole tab shows or hides as its
+ * `.terminal-group`.
+ */
+
+.terminal-group {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: none;
+}
+
+.terminal-group.is-active {
+  display: flex;
+}
+
+.terminal-group > .terminal-host,
+.terminal-split > .terminal-host,
+.terminal-split > .terminal-split {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.terminal-split {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  gap: 1px;
+  /* The 1px gap shows this hairline between panes. */
+  background: var(--terminal-line, rgba(127, 127, 127, 0.2));
+}
+
+.terminal-split[data-dir='row'] {
+  flex-direction: row;
+}
+
+.terminal-split[data-dir='col'] {
+  flex-direction: column;
+}
+
+/* Split: the panes without the keyboard step back a little. */
+.terminal-group.is-split .terminal-host:not(.is-focused) {
+  opacity: 0.72;
+}
+
+.terminal-group.is-split .terminal-host.is-focused {
+  box-shadow: inset 0 2px 0 var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .terminal-group.is-split .terminal-host {
+    transition: opacity var(--motion-feedback, 120ms) var(--motion-ease, ease);
+  }
+}
+
+/* The search bar: one row over the status line, for the focused pane. */
+.terminal-findbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 10px;
+  border-top: 1px solid var(--terminal-line, rgba(127, 127, 127, 0.2));
+}
+
+.terminal-findbar.hidden {
+  display: none;
+}
+
+.terminal-findbar .terminal-find-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.terminal-find-count {
+  flex: 0 0 auto;
+  min-width: 4ch;
+  margin-right: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.terminal-findbar.is-empty .terminal-find-count {
+  color: var(--terminal-ansi-red, #e5534b);
+}
+
+.terminal-menu-btn {
+  flex: none;
+}

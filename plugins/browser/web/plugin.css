@@ -749,3 +749,69 @@ html[data-phone='1'] .browser-tile.browser-stacked :is(.browser-popover-list, .b
     height: 44px;
   }
 }
+
+/* ── Find in page (page-tools.js) ───────────────────────────────
+   A small bar hanging under the toolbar on the right, like the popovers; the
+   window lists it with them so the native page leaves a hole for it. */
+.browser-findbar {
+  position: absolute;
+  top: calc(var(--browser-pop-top, var(--browser-bar-height)) + 6px);
+  right: 8px;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: min(420px, calc(100% - 16px));
+  padding: 4px 4px 4px 6px;
+  border-radius: var(--radius-md, 12px);
+}
+
+.browser-findbar.hidden {
+  display: none;
+}
+
+.browser-findbar .browser-find-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.browser-find-count {
+  flex: 0 0 auto;
+  min-width: 4ch;
+  font-size: 0.8rem;
+  opacity: 0.75;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.browser-findbar.is-empty .browser-find-count {
+  color: var(--danger, #e5534b);
+  opacity: 1;
+}
+
+/* The menu's zoom row: name on the left, − level + on the right. */
+.browser-zoom-row {
+  cursor: default;
+}
+
+.browser-zoom-row .browser-zoom-name {
+  flex: 1 1 auto;
+}
+
+.browser-zoom-reset {
+  min-width: 5ch;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+html[data-phone='1'] .browser-findbar {
+  left: 8px;
+  right: 8px;
+  width: auto;
+}

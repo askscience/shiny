@@ -18,6 +18,15 @@ are removed before the page reaches the window.
   also be a search phrase (reads the results page); `max_chars` defaults to
   20000, max 100000. Returns `{ url, text, chars, truncated }`.
 
+- `browser_find` — Highlight text in the page open in the window (the find
+  bar, with a match counter). params: `{ query: string, backwards?: bool }`; an
+  empty query closes the bar. To read the page yourself, use `browser_read`.
+- `browser_zoom` — Make the page bigger or smaller; remembered per site.
+  params: `{ level: "in" | "out" | "reset" | number, host?: string }` (a number
+  is a percent, 25 to 500). Without `host` it zooms the active tab's site.
+- `browser_print` — Print the page open in the window to a PDF in
+  Files → Downloads. params: `{}`.
+
 Example: `{"action":"browser_read","params":{"url":"https://example.com","max_chars":5000}}`
 
 ### When to use which

@@ -40,6 +40,8 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "input" => input(ctx.clone()),
         "resize" => resize(ctx.clone()),
         "close" => close(ctx.clone()),
+        "settings" => settings_get(ctx.clone()),
+        "settings_set" => settings_set(ctx.clone()),
         _ => return None,
     })
 }
@@ -379,6 +381,47 @@ fn close(ctx: Arc<PluginCtx>) -> RouteHandler {
         let session = owned(&uid, &id)?;
         session.close()?;
         Ok(ok(json!({ "closed": true })))
+        }
+    })
+}
+
+/// `GET /api/terminal/settings` — the user's font size and palette.
+fn settings_get(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            check_remote(&ctx, &uid, &req)?;
+            Ok(ok(json!({
+                "settings": crate::settings::get(&ctx, &uid),
+                "palettes": crate::settings::PALETTES,
+            })))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct SettingsBody {
+    font_size: Option<i64>,
+    palette: Option<String>,
+}
+
+/// `POST /api/terminal/settings` — update `font_size` and/or `palette`.
+fn settings_set(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            check_remote(&ctx, &uid, &req)?;
+            let body: SettingsBody = json_body(req).await?;
+            if let Some(name) = body.palette.as_deref() {
+                if crate::settings::palette_name(name).is_none() {
+                    return Err(AppError::BadRequest(format!("unknown palette: {name}")));
+                }
+            }
+            let next = crate::settings::set(&ctx, &uid, body.font_size, body.palette.as_deref());
+            Ok(ok(json!({ "settings": next })))
         }
     })
 }

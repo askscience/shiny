@@ -34,10 +34,35 @@ impl Plugin for YoutubePlugin {
         builder.route(RouteSpec::get("/api/youtube/suggest", "yt_suggest"));
         builder.route(RouteSpec::get("/api/youtube/categories", "yt_categories"));
         builder.route(RouteSpec::get("/api/youtube/home", "yt_home"));
+        // The library: watch history, the play queue, local playlists.
+        for (get, path, tag) in [
+            (true, "/api/youtube/history", "yt_lib_history"),
+            (false, "/api/youtube/history", "yt_lib_history_add"),
+            (false, "/api/youtube/history/remove", "yt_lib_history_remove"),
+            (false, "/api/youtube/history/clear", "yt_lib_history_clear"),
+            (true, "/api/youtube/queue", "yt_lib_queue"),
+            (false, "/api/youtube/queue/add", "yt_lib_queue_add"),
+            (false, "/api/youtube/queue/next", "yt_lib_queue_next"),
+            (false, "/api/youtube/queue/remove", "yt_lib_queue_remove"),
+            (false, "/api/youtube/queue/clear", "yt_lib_queue_clear"),
+            (true, "/api/youtube/playlists", "yt_lib_playlists"),
+            (false, "/api/youtube/playlists", "yt_lib_playlist_create"),
+            (false, "/api/youtube/playlists/rename", "yt_lib_playlist_rename"),
+            (false, "/api/youtube/playlists/delete", "yt_lib_playlist_delete"),
+            (true, "/api/youtube/playlists/items", "yt_lib_playlist_items"),
+            (false, "/api/youtube/playlists/add", "yt_lib_playlist_add"),
+            (false, "/api/youtube/playlists/remove", "yt_lib_playlist_remove"),
+            (false, "/api/youtube/playlists/play", "yt_lib_playlist_play"),
+        ] {
+            builder.route(if get { RouteSpec::get(path, tag) } else { RouteSpec::post(path, tag) });
+        }
         builder.tools([
             Arc::new(crate::tools::YoutubeSearch) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::YoutubePlay) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
-            Arc::new(crate::tools::YoutubeSuggest) as Arc<dyn shiny_plugin_sdk::tools::Tool>,]);
+            Arc::new(crate::tools::YoutubeSuggest) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::YoutubeHistory) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::YoutubeQueue) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::YoutubePlaylists) as Arc<dyn shiny_plugin_sdk::tools::Tool>,]);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

@@ -1,0 +1,90 @@
+/*
+ * plugin.css: the Files window's archive browser (quick-look on a .zip,
+ * .tar or .tar.gz). The window's base layout lives in web/css/tiles.css;
+ * this sheet adds only the archive list. No .ui-* class is restyled.
+ */
+
+.files-archive {
+  align-self: stretch;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 720px;
+  margin: 0 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 20px 84px;
+  box-sizing: border-box;
+}
+
+.files-archive-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.files-archive-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.files-archive-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--files-line, var(--border));
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.files-archive-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid var(--files-line, var(--border));
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+  box-sizing: border-box;
+}
+.files-archive-row:last-child { border-bottom: 0; }
+.files-archive-row.is-dir { cursor: pointer; }
+.files-archive-row.is-dir:hover,
+.files-archive-row.is-dir:focus-visible { background: var(--hover, rgba(127, 127, 127, 0.12)); }
+
+.files-archive-icon { flex: none; display: inline-flex; color: var(--muted); }
+.files-archive-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.files-archive-size {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11px;
+}
+
+.files-archive-summary {
+  flex: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Phone: full width, the player-style bottom room is not needed. */
+@container plugin-window (max-width: 560px) {
+  .files-archive { padding: 12px 12px 72px; }
+}

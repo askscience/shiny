@@ -556,6 +556,22 @@ entry) in one transaction: `data`: `{ "kind": "passwords", "found": n,
 
 ---
 
+## Page zoom
+
+### GET `/api/browser/zoom`
+
+Every site the user zoomed: `{ zoom: { "<host>": <percent> }, levels: [25, 33, …, 300], default: 100 }`.
+Hosts are lowercase without `www.`.
+
+### POST `/api/browser/zoom`
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `host` | string | yes | A page URL or a bare host; stored under its host without `www.` |
+| `zoom` | integer | no | Percent, clamped to 25 to 500. Missing or 100 forgets the site |
+
+Returns `{ host, zoom }`. Rows live in `browser_site_zoom` (migration `009`).
+
 ## Cross-references
 
 - [`README.md`](README.md) · [`architecture.md`](architecture.md) · [`tools.md`](tools.md) · [`window.md`](window.md)

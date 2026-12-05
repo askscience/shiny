@@ -32,12 +32,25 @@
  *            shape. `fx.js` draws them on canvases around xterm; colours are
  *            always the theme's tokens
  *
+ *   panes  → a tab can be split side by side or top and bottom, any number of
+ *            times (a binary layout tree per tab); every pane is its own shell
+ *            (its own PTY session) and the focused pane gets the keyboard,
+ *            the status line and the search bar
+ *   search → the xterm search addon (`vendor/addon-search.js`) finds in the
+ *            focused pane's scrollback, with a match counter
+ *   size   → Ctrl +/-/0 sets the font size, and the palette is either the
+ *            desktop theme's tokens or a fixed one (`palettes.js`); both are
+ *            stored per user (`/api/terminal/settings`)
+ *
  * Closing the window does NOT kill the shells: the tab list lives in
  * `sessionStorage`, so reopening (or reloading the page) reattaches every tab
  * and replays recent output.
  */
 
-import { controlButton, iconButton, toast, decodeText, tabStrip, tab as tabItem } from '../../ui/index.js';
+import {
+  controlButton, iconButton, toolButton, searchBar, toast, decodeText, tabStrip, tab as tabItem,
+} from '../../ui/index.js';
+import { openContextMenu } from '../../js/contextMenu.js';
 import * as coreApi from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { copyText, readClipboardText } from '../../js/clipboard.js';
@@ -49,6 +62,11 @@ import * as corePrefs from '../../js/preferences.js';
 import {
   createTerminalFx, normalizeTerminalStyle, transparentBackground, commandMeta,
 } from './fx.js';
+import {
+  PALETTE_NAMES, DEFAULT_PALETTE, paletteVars, normalizePalette,
+  DEFAULT_FONT_SIZE, clampFontSize, terminalShortcut, removeLeaf, splitLeaf, leaves, layoutToStored, storedToLayout,
+  neighbourLeaf,
+} from './panes.js';
 
 const { apiFetch, getToken } = coreApi;
 
@@ -58,7 +76,8 @@ const VENDOR = `/plugins/${TERMINAL_PLUGIN}/vendor`;
 const STORAGE_KEY = 'terminal.tabs';
 const LEGACY_STORAGE_KEY = 'terminal.sessionId';
 
-/** The strip's cap — the server also caps live PTY sessions per user. */
+/** Shells per window (tabs and panes together): the server caps live PTY
+ *  sessions per user at the same number. */
 const MAX_TABS = 8;
 
 let tileEl = null;
@@ -84,13 +103,29 @@ function calmCursor() {
 let assetsPromise = null;
 
 /**
- * The window's tabs. Each owns one xterm and one PTY session on the server;
- * only the active one's host is visible. `activeTabId` always names one of
- * them while the window is mounted.
+ * The window's shells. Each pane owns one xterm and one PTY session on the
+ * server, and belongs to one tab (`pane.tabId`).
+ */
+let panes = [];
+let paneSeq = 0;
+/**
+ * The window's tabs. Each has a layout tree of its panes (`panes.js`: a leaf
+ * `{ pane }` or a split `{ dir, a, b }`) and the pane that has the focus;
+ * only the active tab is visible. `activeTabId` always names one of them
+ * while the window is mounted.
  */
 let tabs = [];
 let activeTabId = null;
 let tabSeq = 0;
+
+/** Font size (px) and palette, per user (`/api/terminal/settings`). */
+let fontSize = DEFAULT_FONT_SIZE;
+let paletteName = DEFAULT_PALETTE;
+/** The search bar (`buildFindBar`). */
+let findEl = null;
+let findInput = null;
+let findCountEl = null;
+let findOptions = { regex: false, caseSensitive: false };
 
 // One SSE response carries every tab's output (`/api/terminal/events`). A
 // browser allows only a handful of connections per origin — Chromium: six —
@@ -138,6 +173,14 @@ function ensureAssets() {
       }
       if (!window.Terminal) await loadScript(`${VENDOR}/xterm.js`);
       if (!window.FitAddon) await loadScript(`${VENDOR}/addon-fit.js`);
+      // Find in scrollback. Optional: without it the search bar stays hidden.
+      if (!window.SearchAddon) {
+        try {
+          await loadScript(`${VENDOR}/addon-search.js`);
+        } catch (_) {
+          /* no search */
+        }
+      }
       // Renderers, best first, each optional. WebGL draws the whole grid from
       // a glyph atlas in a few draw calls; canvas repaints changed cells with
       // Canvas2D `fillText`; the built-in DOM renderer rebuilds text nodes for
@@ -225,7 +268,7 @@ function terminalFont() {
 function applyTerminalTheme() {
   const theme = terminalTheme();
   const font = terminalFont();
-  for (const tab of tabs) {
+  for (const tab of panes) {
     if (!tab.term) continue;
     tab.term.options.theme = theme;
     if (tab.term.options.fontFamily !== font) {
@@ -241,7 +284,7 @@ function applyTerminalStyle(style) {
   terminalStyle = normalizeTerminalStyle(style);
   if (tileEl) tileEl.dataset.terminalStyle = terminalStyle;
   if (tabstripEl) tabstripEl.dataset.terminalStyle = terminalStyle;
-  for (const tab of tabs) {
+  for (const tab of panes) {
     if (!tab.term) continue;
     tab.fx?.setStyle(terminalStyle);
     if (tab.term.options.lineHeight !== LINE_HEIGHT[terminalStyle]) {
@@ -249,7 +292,7 @@ function applyTerminalStyle(style) {
     }
     // The new line height re-measures the cell on xterm's next render; fit
     // again after it so the grid matches the host.
-    if (tab.id === activeTabId) {
+    if (paneVisible(tab)) {
       onHostResized(tab);
       window.requestAnimationFrame(() => onHostResized(tab));
     }
@@ -308,7 +351,7 @@ function statusChip(text, cls = '') {
  */
 function renderStatus() {
   if (!statusEl) return;
-  const tab = activeTab();
+  const tab = activePane();
   if (!tab) return;
   const size = tab.term ? `${tab.term.cols}×${tab.term.rows}` : '';
   const last = tab.last ? commandMeta({ state: 'done', ...tab.last }) : '';
@@ -343,7 +386,7 @@ function renderStatus() {
 /** Update a tab's status line; only the active tab's text is on screen. */
 function updateTabStatus(tab, text) {
   tab.status = text;
-  if (tab.id === activeTabId) renderStatus();
+  if (paneFocused(tab)) renderStatus();
 }
 
 /** Show the status pill (smear) for a moment while the grid size changes. */
@@ -357,7 +400,19 @@ function flashResizing() {
 
 /* ── tile DOM ─────────────────────────────────────────────────── */
 
+/** The window's own layout sheet (split panes, search bar): see plugin.css. */
+function ensureStylesheet() {
+  const id = 'terminal-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = `/plugins/${TERMINAL_PLUGIN}/plugin.css`;
+  document.head.appendChild(link);
+}
+
 function buildTile() {
+  ensureStylesheet();
   tileEl = document.createElement('section');
   tileEl.className = 'tile terminal-tile';
   tileEl.dataset.plugin = TERMINAL_PLUGIN;
@@ -372,7 +427,8 @@ function buildTile() {
   statusMainEl.textContent = statusShown;
 
   keysEl = buildKeyRow();
-  tileEl.append(tabstripEl, keysEl, statusEl);
+  tileEl.append(tabstripEl, buildFindBar(), keysEl, statusEl);
+  applyPalette(paletteName);
   return tileEl;
 }
 
@@ -408,7 +464,7 @@ function buildKeyRow() {
       e.preventDefault();
       // Not the window's: a held arrow must not open the context menu.
       e.stopPropagation();
-      const tab = activeTab();
+      const tab = activePane();
       if (data === null) {
         ctrlArmed = !ctrlArmed;
         btn.setAttribute('aria-pressed', ctrlArmed ? 'true' : 'false');
@@ -452,9 +508,32 @@ function activeTab() {
   return tabs.find((t) => t.id === activeTabId) || null;
 }
 
-/** The tab's label: the shell's OSC title when it sets one, else its number. */
+/** The focused pane of a tab (default: the active tab). */
+function focusedPane(tab = activeTab()) {
+  if (!tab) return null;
+  return panes.find((p) => p.id === tab.focusId && p.tabId === tab.id)
+    || leaves(tab.root)[0]
+    || null;
+}
+
+/** The pane that gets the keyboard, the status line and the search bar. */
+function activePane() {
+  return focusedPane(activeTab());
+}
+
+/** A pane is on screen when its tab is the active one. */
+function paneVisible(pane) {
+  return !!pane && pane.tabId === activeTabId;
+}
+
+function paneFocused(pane) {
+  return !!pane && pane === activePane();
+}
+
+/** The tab's label: its focused shell's OSC title when it sets one, else its number. */
 function tabLabel(tab) {
-  return tab.title || t('plugin.terminal.tab.label', { n: tab.seq }, 'Terminal {n}');
+  const pane = focusedPane(tab);
+  return pane?.title || t('plugin.terminal.tab.label', { n: tab.seq }, 'Terminal {n}');
 }
 
 /** The tab strip: one button per tab, plus a new-tab action. */
@@ -462,9 +541,10 @@ function renderTabs() {
   if (!tabstripEl) return;
   const nodes = [];
   for (const tab of tabs) {
+    const pane = focusedPane(tab);
     nodes.push(tabItem({
       label: tabLabel(tab),
-      title: tab.shell ? `${tab.shell} — ${tab.cwd}` : tabLabel(tab),
+      title: pane?.shell ? `${pane.shell}: ${pane.cwd}` : tabLabel(tab),
       active: tab.id === activeTabId,
       onSelect: () => setActiveTab(tab.id),
       onClose: () => closeTab(tab.id),
@@ -480,6 +560,20 @@ function renderTabs() {
   });
   add.classList.add('terminal-newtab');
   nodes.push(add);
+  // Splits, search, font size and palette: the same entries as the window's
+  // right-click menu, opened from the bar.
+  const more = iconButton({
+    icon: 'ui/more',
+    size: 'sm',
+    label: t('plugin.terminal.menu.title', null, 'Terminal menu'),
+    onClick: (event) => {
+      const rect = more.getBoundingClientRect?.() || { left: 0, bottom: 0 };
+      openContextMenu(terminalContextMenu(), rect.left, rect.bottom);
+      event?.stopPropagation?.();
+    },
+  });
+  more.classList.add('terminal-menu-btn');
+  nodes.push(more);
   tabstripEl.replaceChildren(...nodes);
 }
 
@@ -510,8 +604,11 @@ function createTerminalFor(tab) {
     cursorWidth: 1,
     cursorInactiveStyle: 'none',
     allowTransparency: true,
+    // The search addon's match highlights and count use decorations, which
+    // xterm 5 still files under its proposed API.
+    allowProposedApi: true,
     fontFamily: terminalFont(),
-    fontSize: 13,
+    fontSize,
     lineHeight: LINE_HEIGHT[terminalStyle],
     scrollback: 5000,
     theme: terminalTheme(),
@@ -526,7 +623,24 @@ function createTerminalFor(tab) {
   tab.term = term;
   tab.fitAddon = new window.FitAddon.FitAddon();
   term.loadAddon(tab.fitAddon);
+  if (window.SearchAddon) {
+    try {
+      tab.searchAddon = new window.SearchAddon.SearchAddon();
+      term.loadAddon(tab.searchAddon);
+      tab.searchAddon.onDidChangeResults?.((r) => {
+        if (paneFocused(tab)) showFindResult(r);
+      });
+    } catch (_) {
+      tab.searchAddon = null;
+    }
+  }
   term.open(tab.hostEl);
+  // A click (or tap) in a pane focuses it: the keyboard, status and search
+  // follow. xterm's textarea takes the DOM focus either way.
+  tab.hostEl.addEventListener('pointerdown', () => focusPane(tab.id, { focusTerm: false }));
+  term.textarea?.addEventListener('focus', () => {
+    if (!paneFocused(tab)) focusPane(tab.id, { focusTerm: false });
+  });
   selectRenderer(tab);
   tab.fx = createTerminalFx({
     term,
@@ -536,15 +650,15 @@ function createTerminalFor(tab) {
     // OSC 7 from the shell integration: the status line follows `cd`.
     onCwd: (cwd) => {
       tab.cwd = cwd;
-      if (tab.id === activeTabId) renderStatus();
+      if (paneFocused(tab)) renderStatus();
     },
     onCommand: ({ code, ms }) => {
       tab.last = { code, ms };
-      if (tab.id === activeTabId) renderStatus();
+      if (paneFocused(tab)) renderStatus();
     },
   });
   term.onResize(() => {
-    if (tab.id !== activeTabId) return;
+    if (!paneFocused(tab)) return;
     renderStatus();
     flashResizing();
   });
@@ -622,12 +736,12 @@ function fit(tab) {
 }
 
 function onHostResized(tab) {
-  if (tab.id !== activeTabId) return; // hidden hosts measure 0×0
+  if (!paneVisible(tab)) return; // hidden hosts measure 0×0
   fit(tab);
   if (!tab.term || !tab.sessionId) return;
   window.clearTimeout(tab.resizeTimer);
   tab.resizeTimer = window.setTimeout(() => {
-    if (!tab.sessionId || tab.id !== activeTabId) return;
+    if (!tab.sessionId || !paneVisible(tab)) return;
     void post('/api/terminal/resize', { session: tab.sessionId, cols: tab.term.cols, rows: tab.term.rows }).catch(() => {});
   }, 150);
 }
@@ -663,6 +777,14 @@ async function flushInput(tab) {
 function onTerminalKey(tab, event) {
   if (event.type !== 'keydown') return true; // keypress repeats pass through
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return true;
+  // The window's own shortcuts (panes.js `terminalShortcut`): font size,
+  // search, splits and pane focus. Never sent to the shell.
+  const shortcut = terminalShortcut(event);
+  if (shortcut) {
+    event.preventDefault();
+    runShortcut(shortcut);
+    return false;
+  }
   const key = (event.key || '').toLowerCase();
   if (key === 'c') return copySelection(tab) ? false : true;
   if (key === 'v') {
@@ -698,17 +820,25 @@ async function pasteFromClipboard(tab) {
   tab?.term?.paste(text);
 }
 
-/* ── tabs ─────────────────────────────────────────────────────── */
+/* ── panes ────────────────────────────────────────────────────── */
 
-function createTab({ sessionId = null, activate = true } = {}) {
-  if (tabs.length >= MAX_TABS) {
-    toast(tp('plugin.terminal.toast.tabLimit', MAX_TABS), { type: 'error' });
-    return null;
-  }
-  const seq = ++tabSeq;
-  const tab = {
-    id: `t${seq}`,
+/** Shells open in the window, across every tab. */
+function canAddShell() {
+  if (panes.length < MAX_TABS) return true;
+  toast(tp('plugin.terminal.toast.tabLimit', MAX_TABS), { type: 'error' });
+  return false;
+}
+
+/**
+ * A new pane (one xterm + one PTY session) for `tab`. Its host is not placed
+ * yet: `layoutTab` puts it where the tree says.
+ */
+function createPane(tab, sessionId = null) {
+  const seq = ++paneSeq;
+  const pane = {
+    id: `p${seq}`,
     seq,
+    tabId: tab.id,
     sessionId: null,
     title: '',
     shell: '',
@@ -719,6 +849,7 @@ function createTab({ sessionId = null, activate = true } = {}) {
     fx: null,
     fitAddon: null,
     canvasAddon: null,
+    searchAddon: null,
     hostEl: null,
     observer: null,
     resizeTimer: null,
@@ -728,29 +859,172 @@ function createTab({ sessionId = null, activate = true } = {}) {
     outQueue: [],
     outBytes: 0,
     outTimer: null,
+    pendingSession: sessionId,
   };
-  tab.hostEl = document.createElement('div');
-  tab.hostEl.className = 'terminal-host';
-  tileEl.insertBefore(tab.hostEl, keysEl || statusEl);
+  pane.hostEl = document.createElement('div');
+  // `is-active` keeps core's `.terminal-host` rule showing it: visibility is
+  // the tab group's job now (`.terminal-group.is-active`).
+  pane.hostEl.className = 'terminal-host is-active';
+  pane.hostEl.dataset.pane = pane.id;
+  panes.push(pane);
+  return pane;
+}
+
+/** Open a placed pane's terminal and give it a shell. */
+function startPane(pane) {
+  if (pane.term) return;
+  createTerminalFor(pane);
+  void attachSession(pane, pane.pendingSession);
+  pane.pendingSession = null;
+}
+
+/** Build the DOM for a layout node (hosts are moved, never re-created). */
+function layoutNode(node) {
+  if (node.pane) return node.pane.hostEl;
+  const el = document.createElement('div');
+  el.className = 'terminal-split';
+  el.dataset.dir = node.dir;
+  el.append(layoutNode(node.a), layoutNode(node.b));
+  return el;
+}
+
+/** Re-place a tab's panes after its tree changed, then refit them. */
+function layoutTab(tab) {
+  if (!tab?.el) return;
+  const list = leaves(tab.root);
+  tab.el.classList.toggle('is-split', list.length > 1);
+  if (tab.root) tab.el.replaceChildren(layoutNode(tab.root));
+  else tab.el.replaceChildren();
+  const focused = focusedPane(tab);
+  for (const pane of list) pane.hostEl?.classList.toggle('is-focused', pane === focused);
+  if (tab.id === activeTabId) {
+    for (const pane of list) {
+      fit(pane);
+      onHostResized(pane);
+      pane.fx?.relayout();
+    }
+  }
+}
+
+/** Give a pane the keyboard (and the status line, the search bar). */
+function focusPane(id, { focusTerm = true } = {}) {
+  const pane = panes.find((p) => p.id === id);
+  const tab = pane && tabs.find((t) => t.id === pane.tabId);
+  if (!pane || !tab) return;
+  const changed = tab.focusId !== pane.id;
+  tab.focusId = pane.id;
+  for (const p of leaves(tab.root)) p.hostEl?.classList.toggle('is-focused', p === pane);
+  if (tab.id !== activeTabId) {
+    setActiveTab(tab.id);
+    return;
+  }
+  if (changed) {
+    renderStatus();
+    renderTabs();
+    persist();
+    if (findEl && !findEl.classList.contains('hidden')) clearFindDecorations();
+  }
+  if (focusTerm) pane.term?.focus?.();
+}
+
+/**
+ * Split the active tab's focused pane: `row` puts the new shell on the right,
+ * `col` below.
+ */
+function splitPane(dir) {
+  const tab = activeTab();
+  const target = focusedPane(tab);
+  if (!tab || !target || !canAddShell()) return null;
+  const pane = createPane(tab);
+  tab.root = splitLeaf(tab.root, target, pane, dir === 'col' ? 'col' : 'row');
+  tab.focusId = pane.id;
+  layoutTab(tab);
+  startPane(pane);
+  layoutTab(tab);
+  renderStatus();
+  renderTabs();
+  pane.term?.focus?.();
+  persist();
+  return pane;
+}
+
+/** Move the focus to the next / previous pane of the active tab. */
+function cyclePane(step) {
+  const tab = activeTab();
+  const next = tab && neighbourLeaf(tab.root, focusedPane(tab), step);
+  if (next) focusPane(next.id);
+}
+
+/**
+ * Close one pane (its X in the menu, Ctrl+Shift+W, or its shell exiting).
+ * The last pane of a tab closes the tab.
+ */
+function closePane(id, { endSession = true } = {}) {
+  const pane = panes.find((p) => p.id === id);
+  if (!pane) return;
+  const tab = tabs.find((t) => t.id === pane.tabId);
+  if (tab && leaves(tab.root).length <= 1) {
+    closeTab(tab.id);
+    return;
+  }
+  const session = pane.sessionId;
+  panes = panes.filter((p) => p !== pane);
+  if (tab) {
+    const next = neighbourLeaf(tab.root, pane, -1);
+    tab.root = removeLeaf(tab.root, pane);
+    if (tab.focusId === pane.id) tab.focusId = next?.id || leaves(tab.root)[0]?.id || null;
+  }
+  destroyPane(pane);
+  if (endSession && session) void post('/api/terminal/close', { session }).catch(() => {});
+  if (tab) {
+    layoutTab(tab);
+    if (tab.id === activeTabId) {
+      renderStatus();
+      focusedPane(tab)?.term?.focus?.();
+    }
+  }
+  renderTabs();
+  persist();
+}
+
+/* ── tabs ─────────────────────────────────────────────────────── */
+
+/**
+ * A new tab: one pane with a fresh shell (or `sessionId`), or the panes of a
+ * stored `layout` (a tree of session ids, see panes.js).
+ */
+function createTab({ sessionId = null, layout = null, focus = null, activate = true } = {}) {
+  if (!canAddShell()) return null;
+  const seq = ++tabSeq;
+  const tab = { id: `t${seq}`, seq, root: null, focusId: null, el: null };
+  tab.el = document.createElement('div');
+  tab.el.className = 'terminal-group';
+  tileEl.insertBefore(tab.el, findEl || keysEl || statusEl);
+  if (layout) {
+    tab.root = storedToLayout(layout, (id) => (panes.length < MAX_TABS ? createPane(tab, id) : null));
+  }
+  if (!tab.root) tab.root = { pane: createPane(tab, sessionId) };
+  const list = leaves(tab.root);
+  tab.focusId = (list.find((p) => p.pendingSession && p.pendingSession === focus) || list[0]).id;
   tabs.push(tab);
-  // Activate before opening the terminal: xterm measures its font from the
+  layoutTab(tab);
+  // Activate before opening the terminals: xterm measures its font from the
   // live DOM, and a terminal opened inside a `display: none` host would
   // measure 0×0 and then refuse to fit (see setActiveTab). With the tab
-  // activated first, the host is visible by the time xterm opens.
+  // activated first, the hosts are visible by the time xterm opens.
   if (activate) setActiveTab(tab.id);
-  createTerminalFor(tab);
+  for (const pane of list) startPane(pane);
   if (activate) {
-    onHostResized(tab);
-    tab.term?.focus?.();
+    layoutTab(tab);
+    focusedPane(tab)?.term?.focus?.();
   } else {
     renderTabs();
   }
-  void attachSession(tab, sessionId);
   return tab;
 }
 
-/** Tear a tab down: timers, observer, xterm, host. */
-function destroyTab(tab) {
+/** Tear a pane down: timers, observer, xterm, host. */
+function destroyPane(tab) {
   if (tab.observer) {
     tab.observer.disconnect();
     tab.observer = null;
@@ -778,6 +1052,7 @@ function destroyTab(tab) {
   tab.term = null;
   tab.fitAddon = null;
   tab.canvasAddon = null;
+  tab.searchAddon = null;
   tab.hostEl?.remove();
   tab.hostEl = null;
 }
@@ -787,13 +1062,15 @@ function closeTab(id) {
   if (idx < 0) return;
   const [tab] = tabs.splice(idx, 1);
   const wasActive = activeTabId === id;
-  const session = tab.sessionId;
-  destroyTab(tab);
-  // Best-effort: end the shell server-side. A failure here cannot stop the tab
-  // from closing.
-  if (session) {
-    void post('/api/terminal/close', { session }).catch(() => {});
+  for (const pane of leaves(tab.root)) {
+    const session = pane.sessionId;
+    panes = panes.filter((p) => p !== pane);
+    destroyPane(pane);
+    // Best-effort: end the shell server-side. A failure here cannot stop the
+    // tab from closing.
+    if (session) void post('/api/terminal/close', { session }).catch(() => {});
   }
+  tab.el?.remove();
 
   if (wasActive) {
     activeTabId = null;
@@ -818,45 +1095,251 @@ function setActiveTab(id) {
   const tab = tabs.find((t) => t.id === id) || null;
   if (!tab) return;
   activeTabId = id;
-  for (const t of tabs) t.hostEl?.classList.toggle('is-active', t.id === id);
-  const term = tab.term;
-  if (term) {
-    // A terminal opened while its host was hidden never measured its font
-    // (xterm reads 0×0 from the unlaid-out DOM) and `FitAddon` then refuses to
-    // fit it — `proposeDimensions()` bails while `cell.width` is 0. `resize`
-    // with the current size makes xterm take the measurement when its size is
-    // invalid, and only then can fit() size it to the host.
-    try {
-      term.resize(term.cols, term.rows);
-    } catch (_) {
-      /* not opened yet */
+  for (const t of tabs) t.el?.classList.toggle('is-active', t.id === id);
+  for (const pane of leaves(tab.root)) {
+    const term = pane.term;
+    if (term) {
+      // A terminal opened while its host was hidden never measured its font
+      // (xterm reads 0×0 from the unlaid-out DOM) and `FitAddon` then refuses
+      // to fit it — `proposeDimensions()` bails while `cell.width` is 0.
+      // `resize` with the current size makes xterm take the measurement when
+      // its size is invalid, and only then can fit() size it to the host.
+      try {
+        term.resize(term.cols, term.rows);
+      } catch (_) {
+        /* not opened yet */
+      }
+      fit(pane);
+      try {
+        term.refresh(0, (term.rows || 1) - 1);
+      } catch (_) {
+        /* refresh is best-effort */
+      }
     }
-    fit(tab);
-    try {
-      term.refresh(0, (term.rows || 1) - 1);
-    } catch (_) {
-      /* refresh is best-effort */
-    }
+    onHostResized(pane);
+    pane.fx?.relayout();
   }
-  onHostResized(tab);
-  tab.fx?.relayout();
   renderStatus();
   persist();
   renderTabs();
+  if (findEl && !findEl.classList.contains('hidden')) clearFindDecorations();
   // Clicking a tab (or the `+`) must leave the keyboard in the shell, like
   // every terminal app — and renderTabs() just replaced the button that held
   // focus. Focus after the rebuild so nothing steals it back.
-  term?.focus?.();
+  focusedPane(tab)?.term?.focus?.();
+}
+
+/* ── search in scrollback ─────────────────────────────────────── */
+
+/** The search decorations (the addon needs them for its match count). */
+function findDecorations() {
+  const accent = tileVar('--accent', '#8ab4ff');
+  return {
+    matchBackground: tileVar('--terminal-selection', 'rgba(255,255,255,.18)'),
+    matchBorder: 'transparent',
+    matchOverviewRuler: accent,
+    activeMatchBackground: accent,
+    activeMatchBorder: accent,
+    activeMatchColorOverviewRuler: accent,
+  };
+}
+
+function buildFindBar() {
+  findEl = document.createElement('div');
+  findEl.className = 'terminal-findbar hidden';
+  findEl.setAttribute('role', 'search');
+  findEl.setAttribute('aria-label', t('plugin.terminal.find.title', null, 'Search the scrollback'));
+  const search = searchBar({ placeholder: t('plugin.terminal.find.placeholder', null, 'Search the scrollback') });
+  search.classList?.add?.('terminal-find-field');
+  findInput = search.input;
+  findInput.setAttribute('aria-label', t('plugin.terminal.find.title', null, 'Search the scrollback'));
+  findInput.setAttribute('autocomplete', 'off');
+  findInput.setAttribute('spellcheck', 'false');
+  findCountEl = document.createElement('span');
+  findCountEl.className = 'terminal-find-count';
+  findCountEl.setAttribute('aria-live', 'polite');
+  const prev = toolButton('ui/chevron-up', t('plugin.terminal.find.previous', null, 'Previous match'), () => findStep(true));
+  const next = toolButton('ui/chevron-down', t('plugin.terminal.find.next', null, 'Next match'), () => findStep(false));
+  const close = toolButton('ui/close', t('plugin.terminal.find.close', null, 'Close search'), () => closeFind());
+  let debounce = null;
+  findInput.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => findStep(false, true), 120);
+  });
+  findInput.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      clearTimeout(debounce);
+      findStep(!!event.shiftKey);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation?.();
+      closeFind();
+    }
+  });
+  findEl.append(search, findCountEl, prev, next, close);
+  return findEl;
+}
+
+/** Open the search bar for the focused pane (optionally with a query). */
+function openFind(query, options = {}) {
+  if (!findEl || !activePane()?.searchAddon) return;
+  findOptions = { regex: !!options.regex, caseSensitive: !!options.caseSensitive };
+  findEl.classList.remove('hidden');
+  if (typeof query === 'string' && query) findInput.value = query;
+  findInput.focus?.();
+  findInput.select?.();
+  if (findInput.value) findStep(!!options.backwards, true);
+  // The bar takes a row from the terminal: refit the visible panes.
+  for (const pane of leaves(activeTab()?.root)) onHostResized(pane);
+}
+
+/** One search step in the focused pane; `fresh` restarts at the top match. */
+function findStep(backwards, fresh = false) {
+  const pane = activePane();
+  const addon = pane?.searchAddon;
+  if (!addon) return;
+  const query = findInput?.value || '';
+  if (!query) {
+    clearFindDecorations();
+    showFindResult({ resultIndex: -1, resultCount: 0 });
+    return;
+  }
+  const opts = {
+    regex: findOptions.regex,
+    caseSensitive: findOptions.caseSensitive,
+    incremental: fresh && !backwards,
+    decorations: findDecorations(),
+  };
+  let found = false;
+  try {
+    found = backwards ? addon.findPrevious(query, opts) : addon.findNext(query, opts);
+  } catch (_) {
+    found = false; // an invalid regex
+  }
+  if (!found) showFindResult({ resultIndex: -1, resultCount: 0 });
+}
+
+function showFindResult({ resultIndex = -1, resultCount = 0 } = {}) {
+  if (!findCountEl) return;
+  const query = findInput?.value || '';
+  let text = '';
+  if (query) {
+    if (!resultCount) text = t('plugin.terminal.find.none', null, 'No matches');
+    else if (resultIndex >= 0) {
+      text = t('plugin.terminal.find.count', { index: resultIndex + 1, count: resultCount }, `${resultIndex + 1} of ${resultCount}`);
+    } else {
+      text = t('plugin.terminal.find.total', { count: resultCount }, `${resultCount} matches`);
+    }
+  }
+  findCountEl.textContent = text;
+  findEl?.classList.toggle('is-empty', !!query && !resultCount);
+}
+
+function clearFindDecorations() {
+  for (const pane of panes) {
+    try {
+      pane.searchAddon?.clearDecorations();
+    } catch (_) {
+      /* best-effort */
+    }
+  }
+}
+
+function closeFind() {
+  if (!findEl || findEl.classList.contains('hidden')) return;
+  findEl.classList.add('hidden');
+  clearFindDecorations();
+  showFindResult({});
+  for (const pane of leaves(activeTab()?.root)) onHostResized(pane);
+  activePane()?.term?.focus?.();
+}
+
+/* ── font size and palette ────────────────────────────────────── */
+
+/** Apply a font size to every pane, and remember it unless `save` is false. */
+function setFontSize(size, { save = true } = {}) {
+  const next = clampFontSize(size);
+  const changed = next !== fontSize;
+  fontSize = next;
+  for (const pane of panes) {
+    if (!pane.term || pane.term.options.fontSize === next) continue;
+    pane.term.options.fontSize = next;
+    fit(pane);
+    onHostResized(pane);
+    pane.fx?.relayout();
+  }
+  if (changed && save) void saveSettings({ font_size: next });
+  if (changed) flashResizing();
+}
+
+/** Switch the palette (the tokens on the window), remember it unless told not to. */
+function setPalette(name, { save = true } = {}) {
+  const next = normalizePalette(name);
+  const changed = next !== paletteName;
+  paletteName = next;
+  applyPalette(next);
+  if (changed && save) void saveSettings({ palette: next });
+}
+
+function applyPalette(name) {
+  if (!tileEl) return;
+  for (const [prop, value] of paletteVars(name)) {
+    if (value) tileEl.style.setProperty(prop, value);
+    else tileEl.style.removeProperty(prop);
+  }
+  tileEl.dataset.palette = normalizePalette(name);
+  applyTerminalTheme();
+}
+
+async function loadSettings() {
+  try {
+    const res = await apiFetch('/api/terminal/settings');
+    const settings = res?.data?.settings;
+    if (settings) {
+      setFontSize(settings.font_size ?? DEFAULT_FONT_SIZE, { save: false });
+      setPalette(settings.palette ?? DEFAULT_PALETTE, { save: false });
+    }
+  } catch (_) {
+    /* defaults */
+  }
+}
+
+async function saveSettings(patch) {
+  try {
+    await post('/api/terminal/settings', patch);
+  } catch (_) {
+    /* kept for this session; the server copy catches up next time */
+  }
+}
+
+/** Run one window shortcut (keys, the menu, or the assistant). */
+function runShortcut(action) {
+  if (action === 'font-bigger') setFontSize(fontSize + 1);
+  else if (action === 'font-smaller') setFontSize(fontSize - 1);
+  else if (action === 'font-reset') setFontSize(DEFAULT_FONT_SIZE);
+  else if (action === 'find') openFind();
+  else if (action === 'split-right') splitPane('row');
+  else if (action === 'split-down') splitPane('col');
+  else if (action === 'close-pane') {
+    const pane = activePane();
+    if (pane) closePane(pane.id);
+  } else if (action === 'focus-next') cyclePane(1);
+  else if (action === 'focus-previous') cyclePane(-1);
 }
 
 /* ── persistence ──────────────────────────────────────────────── */
 
-/** Remember which sessions the tabs hold, so a remount reattaches them. */
+/** Remember which sessions the tabs hold (and how they are split), so a
+ *  remount reattaches them. */
 function persist() {
-  const current = activeTab();
+  const current = activePane();
   try {
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-      ids: tabs.map((t) => t.sessionId).filter(Boolean),
+      version: 2,
+      tabs: tabs
+        .map((tab) => ({ layout: layoutToStored(tab.root), focus: focusedPane(tab)?.sessionId || null }))
+        .filter((tab) => tab.layout),
       active: current?.sessionId || null,
     }));
   } catch (_) {
@@ -864,7 +1347,11 @@ function persist() {
   }
 }
 
-/** The stored tab list, migrating the pre-tabs single-session key. */
+/**
+ * The stored tab list: `{ tabs: [{ layout, focus }], active }`. The pre-split
+ * shape (`{ ids, active }`, one shell per tab) and the pre-tabs single-session
+ * key are read too.
+ */
 function readStoredTabs() {
   let stored = null;
   try {
@@ -872,30 +1359,38 @@ function readStoredTabs() {
   } catch (_) {
     stored = null;
   }
-  const ids = Array.isArray(stored?.ids)
-    ? stored.ids.filter((id) => typeof id === 'string' && id)
-    : [];
+  let list = [];
+  if (Array.isArray(stored?.tabs)) {
+    list = stored.tabs
+      .filter((tab) => tab && tab.layout)
+      .map((tab) => ({ layout: tab.layout, focus: typeof tab.focus === 'string' ? tab.focus : null }));
+  } else if (Array.isArray(stored?.ids)) {
+    list = stored.ids.filter((id) => typeof id === 'string' && id).map((id) => ({ layout: id, focus: id }));
+  }
   const active = typeof stored?.active === 'string' ? stored.active : null;
   const legacy = sessionStorage.getItem(LEGACY_STORAGE_KEY);
   if (legacy) {
     sessionStorage.removeItem(LEGACY_STORAGE_KEY);
-    if (!ids.length) return { ids: [legacy], active: legacy };
+    if (!list.length) return { tabs: [{ layout: legacy, focus: legacy }], active: legacy };
   }
-  return { ids, active };
+  return { tabs: list, active };
 }
 
 async function restoreTabs() {
-  const { ids, active } = readStoredTabs();
-  for (const id of ids) {
+  const { tabs: stored, active } = readStoredTabs();
+  for (const entry of stored) {
     if (!tileEl) return; // unmounted while restoring
-    createTab({ sessionId: id, activate: false });
+    createTab({ layout: entry.layout, focus: entry.focus, activate: false });
   }
   if (!tabs.length) {
     createTab({});
     return;
   }
-  const target = tabs.find((t) => t.sessionId === active) || tabs[0];
+  const owner = panes.find((p) => p.sessionId === active);
+  const target = (owner && tabs.find((t) => t.id === owner.tabId)) || tabs[0];
+  if (owner) target.focusId = owner.id;
   setActiveTab(target.id);
+  layoutTab(target);
 }
 
 /* ── session lifecycle ────────────────────────────────────────── */
@@ -915,16 +1410,16 @@ async function attachSession(tab, stored = null) {
       rows: dims?.rows || tab.term?.rows || 24,
     });
   } catch (err) {
-    if (!tabs.includes(tab)) return; // closed while starting
+    if (!panes.includes(tab)) return; // closed while starting
     toast(err?.message || t('plugin.terminal.toast.startFailed', null, 'Terminal: could not start a shell'), { type: 'error' });
-    if (tabs.length > 1) {
-      closeTab(tab.id);
+    if (panes.length > 1) {
+      closePane(tab.id, { endSession: false });
       return;
     }
     updateTabStatus(tab, t('plugin.terminal.status.startFailed', null, 'could not start a shell'));
     return;
   }
-  if (!tabs.includes(tab)) return;
+  if (!panes.includes(tab)) return;
   tab.sessionId = res?.data?.id || null;
   if (!tab.sessionId) {
     updateTabStatus(tab, t('plugin.terminal.status.startFailed', null, 'could not start a shell'));
@@ -979,7 +1474,7 @@ function requestStream(path, options) {
  * every other call and reports real HTTP statuses.
  */
 async function runStream(ctrl) {
-  const expect = tabs.map((t) => t.sessionId).filter(Boolean).join(',');
+  const expect = panes.map((t) => t.sessionId).filter(Boolean).join(',');
   let res;
   try {
     const query = expect ? `?expect=${encodeURIComponent(expect)}` : '';
@@ -997,7 +1492,7 @@ async function runStream(ctrl) {
   if (!res.ok || !res.body) {
     if (ctrl.signal.aborted || streamAbort !== ctrl) return;
     if (res.status === 401) {
-      const tab = activeTab();
+      const tab = activePane();
       if (tab) updateTabStatus(tab, t('plugin.terminal.status.expired', null, 'session expired — sign in again'));
       scheduleReconnect(5000);
       return;
@@ -1042,14 +1537,14 @@ async function runStream(ctrl) {
 
 function scheduleReconnect(delay = RECONNECT_DELAY) {
   if (!tileEl) return;
-  const tab = activeTab();
+  const tab = activePane();
   if (tab) updateTabStatus(tab, t('plugin.terminal.status.reconnecting', null, 'reconnecting…'));
   window.clearTimeout(reconnectTimer);
   reconnectTimer = window.setTimeout(() => {
     reconnectTimer = null;
     // The reconnected stream replays every session from the start; each tab
     // resets itself in its `ready` handler, before the replay lands.
-    for (const t of tabs) t.resyncing = true;
+    for (const t of panes) t.resyncing = true;
     connect();
   }, delay);
 }
@@ -1067,11 +1562,11 @@ function handleFrame(data) {
   if (msg.type === 'gone') {
     // A session the window restored is gone server-side (server restart, the
     // shell was killed): a tab lives only as long as its shell, so close it.
-    const tab = tabs.find((t) => t.sessionId === session);
-    if (tab) closeTab(tab.id);
+    const tab = panes.find((t) => t.sessionId === session);
+    if (tab) closePane(tab.id, { endSession: false });
     return;
   }
-  const tab = tabs.find((t) => t.sessionId === session);
+  const tab = panes.find((t) => t.sessionId === session);
   if (!tab) {
     // A new shell's `ready` can beat the POST that names its session to the
     // tab: keep it so `attachSession` can apply it (shell/cwd for the status).
@@ -1086,9 +1581,9 @@ function handleFrame(data) {
   } else if (msg.type === 'out') {
     queueOutput(tab, b64ToBytes(msg.data));
   } else if (msg.type === 'exit') {
-    // The shell is gone: a tab lives only as long as its shell. Closing the
-    // last tab opens a fresh one (see `closeTab`).
-    closeTab(tab.id);
+    // The shell is gone: a pane lives only as long as its shell. Its tab
+    // closes with its last pane, and the last tab opens a fresh one.
+    closePane(tab.id, { endSession: false });
   }
 }
 
@@ -1160,15 +1655,21 @@ async function boot() {
     return;
   }
   if (!tileEl) return; // unmounted while loading
+  await loadSettings();
+  if (!tileEl) return;
   await restoreTabs();
   if (tileEl) connect();
 }
 
 export function unmountTerminalTile() {
   stopStream();
-  for (const tab of tabs) destroyTab(tab);
+  for (const pane of panes) destroyPane(pane);
+  panes = [];
   tabs = [];
   activeTabId = null;
+  findEl = null;
+  findInput = null;
+  findCountEl = null;
   window.clearTimeout(resizeFlashTimer);
   tileEl = null;
   tabstripEl = null;
@@ -1203,12 +1704,43 @@ export function wireTerminalEvents() {
   window.addEventListener('clipboard:paste', (event) => {
     const { text, focused } = event.detail || {};
     if (focused !== TERMINAL_PLUGIN || !text) return;
-    activeTab()?.term?.paste(text);
+    activePane()?.term?.paste(text);
   });
+  /* The assistant's terminal_find / terminal_pane / terminal_appearance. */
+  window.addEventListener('agent:actions', onAgentActions);
+}
+
+/** Apply the assistant's window tools (`src/view_tools.rs`). */
+function onAgentActions(event) {
+  if (!tileEl) {
+    // Closed window: only the stored look matters, and the server has it.
+    return;
+  }
+  for (const action of event?.detail || []) {
+    if (!action || action.result !== 'ok') continue;
+    const data = action.data || {};
+    if (action.action === 'terminal_find') {
+      if (data.query) {
+        openFind(String(data.query), { backwards: !!data.backwards, regex: !!data.regex, caseSensitive: !!data.case_sensitive });
+      } else {
+        closeFind();
+      }
+    } else if (action.action === 'terminal_pane') {
+      const map = {
+        split_right: 'split-right', split_down: 'split-down', close: 'close-pane',
+        focus_next: 'focus-next', focus_previous: 'focus-previous',
+      };
+      if (map[data.action]) runShortcut(map[data.action]);
+    } else if (action.action === 'terminal_appearance') {
+      if (data.font_size != null) setFontSize(data.font_size, { save: false });
+      if (data.palette) setPalette(data.palette, { save: false });
+    }
+  }
 }
 
 export function terminalContextMenu() {
-  const tab = activeTab();
+  const tab = activePane();
+  const split = (activeTab() && leaves(activeTab().root).length > 1);
   return [
     {
       type: 'item',
@@ -1218,11 +1750,44 @@ export function terminalContextMenu() {
       onClick: () => copySelection(tab),
     },
     { type: 'item', label: t('plugin.terminal.ctx.paste', null, 'Paste'), icon: 'ui/clipboard', disabled: !tab, onClick: () => void pasteFromClipboard(tab) },
+    {
+      type: 'item',
+      label: t('plugin.terminal.find.title', null, 'Search the scrollback'),
+      icon: 'ui/search',
+      disabled: !tab?.searchAddon,
+      onClick: () => openFind(),
+    },
     { type: 'separator' },
     { type: 'item', label: t('plugin.terminal.tab.new', null, 'New tab'), icon: 'ui/plus', onClick: () => void createTab({}) },
+    { type: 'item', label: t('plugin.terminal.pane.splitRight', null, 'Split right'), icon: 'ui/grid', disabled: !tab, onClick: () => splitPane('row') },
+    { type: 'item', label: t('plugin.terminal.pane.splitDown', null, 'Split down'), icon: 'ui/layers', disabled: !tab, onClick: () => splitPane('col') },
+    { type: 'item', label: t('plugin.terminal.pane.next', null, 'Next pane'), icon: 'ui/chevron-right', disabled: !split, onClick: () => cyclePane(1) },
+    { type: 'separator' },
+    {
+      type: 'submenu',
+      label: t('plugin.terminal.font.title', { size: fontSize }, `Font size: ${fontSize}`),
+      icon: 'ui/type',
+      items: [
+        { type: 'item', label: t('plugin.terminal.font.bigger', null, 'Bigger'), icon: 'ui/zoom-in', onClick: () => setFontSize(fontSize + 1) },
+        { type: 'item', label: t('plugin.terminal.font.smaller', null, 'Smaller'), icon: 'ui/zoom-out', onClick: () => setFontSize(fontSize - 1) },
+        { type: 'item', label: t('plugin.terminal.font.reset', null, 'Default size'), checked: fontSize === DEFAULT_FONT_SIZE, onClick: () => setFontSize(DEFAULT_FONT_SIZE) },
+      ],
+    },
+    {
+      type: 'submenu',
+      label: t('plugin.terminal.palette.title', null, 'Colours'),
+      icon: 'ui/palette',
+      items: PALETTE_NAMES.map((name) => ({
+        type: 'item',
+        label: t(`plugin.terminal.palette.${name}`, null, name),
+        checked: paletteName === name,
+        onClick: () => setPalette(name),
+      })),
+    },
     { type: 'item', label: t('plugin.terminal.ctx.clearScrollback', null, 'Clear scrollback'), icon: 'ui/trash', disabled: !tab, onClick: () => tab?.term?.clear() },
     { type: 'separator' },
-    { type: 'item', label: t('plugin.terminal.ctx.closeTab', null, 'Close tab'), icon: 'ui/close', danger: true, disabled: !tab, onClick: () => { if (tab) closeTab(tab.id); } },
+    ...(split ? [{ type: 'item', label: t('plugin.terminal.pane.close', null, 'Close pane'), icon: 'ui/close', danger: true, onClick: () => closePane(tab.id) }] : []),
+    { type: 'item', label: t('plugin.terminal.ctx.closeTab', null, 'Close tab'), icon: 'ui/close', danger: true, disabled: !activeTab(), onClick: () => { const cur = activeTab(); if (cur) closeTab(cur.id); } },
   ];
 }
 

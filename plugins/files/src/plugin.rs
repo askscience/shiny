@@ -17,8 +17,8 @@ use shiny_plugin_sdk::{
 };
 
 use crate::tools::{
-    FileCopy, FileDelete, FileInfo, FileList, FileMkdir, FileMove, FileRead, FileRestore,
-    FileSearch, FileWrite,
+    FileArchiveContents, FileBookmarks, FileCompress, FileCopy, FileDelete, FileExtract, FileInfo,
+    FileList, FileMkdir, FileMove, FileRead, FileRestore, FileSearch, FileWrite,
 };
 
 shiny_plugin_sdk::ctx_plugin!(FilesPlugin);
@@ -56,6 +56,13 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/files/delete", "files_delete"),
         RouteSpec::post("/api/files/restore", "files_restore"),
         RouteSpec::post("/api/files/empty-trash", "files_empty_trash"),
+        // Archives (src/archive.rs) and sidebar bookmarks (src/bookmarks.rs).
+        RouteSpec::get("/api/files/archive", "files_archive_list"),
+        RouteSpec::post("/api/files/archive/extract", "files_archive_extract"),
+        RouteSpec::post("/api/files/archive/compress", "files_archive_compress"),
+        RouteSpec::get("/api/files/bookmarks", "files_bookmarks"),
+        RouteSpec::post("/api/files/bookmarks", "files_bookmarks_add"),
+        RouteSpec::post("/api/files/bookmarks/remove", "files_bookmarks_remove"),
         // Link sharing through the managed Gokapi server (src/share).
         RouteSpec::get("/api/files/share/status", "files_share_status"),
         RouteSpec::post("/api/files/share/install", "files_share_install"),
@@ -100,6 +107,10 @@ impl Plugin for FilesPlugin {
             Arc::new(FileRestore) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(FileSearch) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(FileInfo) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(FileCompress) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(FileExtract) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(FileArchiveContents) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(FileBookmarks) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
         ]);
     }
 
@@ -111,6 +122,7 @@ impl Plugin for FilesPlugin {
     /// must happen inside an `rt::spawn` job on the plugin runtime.
     async fn on_load(&self, ctx: Arc<PluginCtx>) {
         crate::share::store::ensure_schema(ctx.db());
+        crate::bookmarks::ensure_schema(ctx.db());
         // Mount USB sticks and SD cards as they are plugged in.
         shiny_plugin_sdk::rt::spawn(async {
             let task = tokio::spawn(crate::volumes::watch());

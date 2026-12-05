@@ -1,6 +1,6 @@
 import {
   mediaCard, controlButton, toolButton, chip, searchBar, emptyState, spinner, setTileGlow, glowUrl,
-  glowFromImageUrl, metaLine, listReveal, cardEnter, decodeText, paneStack,
+  glowFromImageUrl, metaLine, listReveal, cardEnter, decodeText, paneStack, promptDialog, confirmDialog, toast,
 } from '../../ui/index.js';
 /**
  * youtube.js — the YouTube plugin's window.
@@ -27,8 +27,18 @@ import {
  *
  * Playing a video swaps the grid to its suggestions; the back button restores
  * whatever the grid showed before (`lastResults`).
+ *
+ * The library (`/api/youtube/history|queue|playlists`, src/library.rs) adds
+ * three views to the same grid, opened from the bar: the watch history
+ * (every play is recorded; clear or remove one), the play queue (videos that
+ * play one after another: the embed reports the end of a video through the
+ * IFrame API's postMessage, and the next one starts) and local playlists
+ * (create, add, remove, play, which fills the queue). Every card has a menu
+ * (its ⋯, or a right-click) with Play next, Add to queue, Add to playlist and,
+ * in a library view, Remove.
  */
 import { apiFetch } from '../../js/api.js';
+import { openContextMenu } from '../../js/contextMenu.js';
 import { t } from '../../js/i18n.js';
 
 export const YOUTUBE_PLUGIN = 'youtube';
@@ -63,6 +73,14 @@ let tileObserver = null; // keeps the player from overflowing the window
 let bgCss = null;        // remembered, lightly-blurred window background
 let bgToken = 0;         // guards against out-of-order background loads
 let wired = false;
+
+let queue = [];          // the play queue (server copy, src/library.rs)
+let playlists = [];      // the user's playlists (for the Add to playlist menu)
+let view = null;         // library view in the grid: { kind: 'history'|'queue'|'playlists'|'playlist', id? }
+let viewSeq = 0;         // guards against out-of-order library loads
+let gridLabelActionsEl = null; // the library view's actions beside the grid label
+let nextBtn = null;      // player row: play the next queued video
+let addToListBtn = null; // player row: add the playing video to a playlist
 
 function thumbFor(videoId) {
   return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
@@ -166,7 +184,10 @@ function playVideo(v) {
     duration: v.duration || '',
     thumbnail: v.thumbnail || thumbFor(v.video_id),
   };
-  frameEl.src = `https://www.youtube.com/embed/${v.video_id}?autoplay=1&rel=0`;
+  // `enablejsapi` lets the embed tell us when the video ends (the queue
+  // plays the next one); nothing else of the IFrame API is used.
+  frameEl.src = embedUrl(v.video_id);
+  void recordWatch(current);
   setCategoriesVisible(false);
   renderHero();
   nav?.show('player');
@@ -202,15 +223,345 @@ async function loadSuggestions(v) {
   } catch (_) { /* suggestions are optional — keep the current grid */ }
 }
 
-function reset() {
+/** Stop the player and go back to the browse pane (grid left as it is). */
+function stopPlayback() {
   current = null;
   suggestSeq++; // drop any in-flight suggestions render
   if (frameEl) frameEl.src = 'about:blank';
   nav?.reset();
   renderHero();
-  // Back to whatever the grid held before playback, or the homepage.
-  if (lastResults.length) renderGrid(lastResults, null);
+}
+
+function reset() {
+  stopPlayback();
+  // Back to the library view, whatever the grid held before playback, or the homepage.
+  if (view) void showView(view);
+  else if (lastResults.length) renderGrid(lastResults, null);
   else void loadHomepage();
+}
+
+/* ── Library: history, queue, playlists ───────────────────────── */
+
+function embedUrl(videoId) {
+  const origin = encodeURIComponent(window.location?.origin || '');
+  return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1&origin=${origin}`;
+}
+
+/** A video as the library stores it (src/library.rs `Video`). */
+function libVideo(v) {
+  return {
+    video_id: v.video_id,
+    title: v.title || '',
+    channel: v.channel || '',
+    duration: v.duration || '',
+    thumbnail: v.thumbnail || thumbFor(v.video_id),
+  };
+}
+
+async function libPost(path, body) {
+  return apiFetch(path, { method: 'POST', body: JSON.stringify(body || {}) });
+}
+
+/** Every play goes into the watch history. */
+async function recordWatch(v) {
+  try {
+    await libPost('/api/youtube/history', { video: libVideo(v) });
+    if (view?.kind === 'history' && !current) void showView(view);
+  } catch (_) { /* the history is optional */ }
+}
+
+function setQueue(list) {
+  queue = Array.isArray(list) ? list : [];
+  updatePlayerActions();
+  // While a video plays the grid shows its suggestions, not the view.
+  if (view?.kind === 'queue' && !current) renderLibraryGrid(queue, view);
+}
+
+async function loadQueue() {
+  try {
+    const res = await apiFetch('/api/youtube/queue');
+    setQueue(res?.data?.queue);
+  } catch (_) { /* no queue */ }
+}
+
+async function loadPlaylists() {
+  try {
+    const res = await apiFetch('/api/youtube/playlists');
+    playlists = Array.isArray(res?.data?.playlists) ? res.data.playlists : [];
+  } catch (_) { /* keep what we had */ }
+  return playlists;
+}
+
+async function addToQueue(v, { next = false } = {}) {
+  try {
+    const res = await libPost('/api/youtube/queue/add', { video: libVideo(v), next });
+    setQueue(res?.data?.queue);
+    toast(next
+      ? t('plugin.youtube.queue.addedNext', null, 'Plays next')
+      : t('plugin.youtube.queue.added', null, 'Added to the queue'), { type: 'info', duration: 1800 });
+  } catch (e) {
+    toast(e?.message || t('plugin.youtube.queue.addFailed', null, 'Could not add to the queue'), { type: 'error' });
+  }
+}
+
+/** Play the next queued video (the end of a video, or the Next button). */
+async function playNext() {
+  try {
+    const res = await libPost('/api/youtube/queue/next', {});
+    setQueue(res?.data?.queue);
+    const next = res?.data?.next;
+    if (next?.video_id) playVideo(next);
+  } catch (_) { /* nothing queued */ }
+}
+
+/** The embed reported its state (IFrame API messages): 0 is "ended". */
+function onPlayerMessage(event) {
+  if (!frameEl || event.source !== frameEl.contentWindow) return;
+  if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(event.origin || '')) return;
+  let data = event.data;
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data); } catch (_) { return; }
+  }
+  const ended = (data?.event === 'onStateChange' && data.info === 0)
+    || (data?.event === 'infoDelivery' && data.info?.playerState === 0);
+  if (ended && current && queue.length) void playNext();
+}
+
+/** Ask the embed to report its state once it has loaded. */
+function onFrameLoad() {
+  if (!frameEl?.contentWindow || !current) return;
+  try {
+    frameEl.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'yt-window', channel: 'widget' }), 'https://www.youtube.com');
+  } catch (_) { /* not the player */ }
+}
+
+async function addToPlaylist(v, playlist) {
+  try {
+    const res = await libPost('/api/youtube/playlists/add', { id: playlist.id, video: libVideo(v) });
+    toast(t('plugin.youtube.playlist.added', { name: playlist.name }, `Added to ${playlist.name}`), { type: 'info', duration: 1800 });
+    void loadPlaylists();
+    if (view?.kind === 'playlist' && view.id === playlist.id) renderLibraryGrid(res?.data?.items || [], view);
+  } catch (e) {
+    toast(e?.message || t('plugin.youtube.playlist.addFailed', null, 'Could not add to the playlist'), { type: 'error' });
+  }
+}
+
+async function createPlaylist() {
+  const name = await promptDialog(t('plugin.youtube.playlist.namePrompt', null, 'Playlist name'), '');
+  if (!name || !name.trim()) return null;
+  try {
+    const res = await libPost('/api/youtube/playlists', { name: name.trim() });
+    await loadPlaylists();
+    return res?.data?.playlist || null;
+  } catch (e) {
+    toast(e?.message || t('plugin.youtube.playlist.createFailed', null, 'Could not create the playlist'), { type: 'error' });
+    return null;
+  }
+}
+
+async function playPlaylist(playlist) {
+  try {
+    const res = await libPost('/api/youtube/playlists/play', { id: playlist.id });
+    setQueue(res?.data?.queue);
+    const next = res?.data?.next;
+    if (next?.video_id) playVideo(next);
+    else toast(t('plugin.youtube.playlist.empty', null, 'This playlist is empty'), { type: 'info' });
+  } catch (_) { /* nothing to play */ }
+}
+
+/** The menu of one card: play, queue, playlists, and the view's Remove. */
+function cardMenuEntries(v, context = null) {
+  const lists = playlists.map((p) => ({
+    type: 'item',
+    label: p.name,
+    onClick: () => void addToPlaylist(v, p),
+  }));
+  lists.push({ type: 'separator' }, {
+    type: 'item',
+    label: t('plugin.youtube.playlist.new', null, 'New playlist…'),
+    icon: 'ui/plus',
+    onClick: async () => {
+      const created = await createPlaylist();
+      if (created) void addToPlaylist(v, created);
+    },
+  });
+  const entries = [
+    { type: 'item', label: t('plugin.youtube.menu.play', null, 'Play'), icon: 'ui/play', onClick: () => playVideo(v) },
+    { type: 'item', label: t('plugin.youtube.queue.playNext', null, 'Play next'), icon: 'ui/chevron-right', onClick: () => void addToQueue(v, { next: true }) },
+    { type: 'item', label: t('plugin.youtube.queue.add', null, 'Add to queue'), icon: 'ui/list', onClick: () => void addToQueue(v) },
+    { type: 'submenu', label: t('plugin.youtube.playlist.addTo', null, 'Add to playlist'), icon: 'ui/list-ordered', items: lists },
+  ];
+  if (context?.kind === 'history' && context.rowId) {
+    entries.push({ type: 'separator' }, {
+      type: 'item', label: t('plugin.youtube.history.remove', null, 'Remove from history'), icon: 'ui/trash', danger: true,
+      onClick: async () => {
+        await libPost('/api/youtube/history/remove', { id: context.rowId }).catch(() => null);
+        void showView(view);
+      },
+    });
+  } else if (context?.kind === 'queue' && context.rowId) {
+    entries.push({ type: 'separator' }, {
+      type: 'item', label: t('plugin.youtube.queue.remove', null, 'Remove from queue'), icon: 'ui/trash', danger: true,
+      onClick: async () => {
+        const res = await libPost('/api/youtube/queue/remove', { id: context.rowId }).catch(() => null);
+        if (res) setQueue(res?.data?.queue);
+      },
+    });
+  } else if (context?.kind === 'playlist' && context.rowId) {
+    entries.push({ type: 'separator' }, {
+      type: 'item', label: t('plugin.youtube.playlist.removeFrom', null, 'Remove from playlist'), icon: 'ui/trash', danger: true,
+      onClick: async () => {
+        const res = await libPost('/api/youtube/playlists/remove', { id: context.playlistId, item_id: context.rowId }).catch(() => null);
+        if (res && view?.kind === 'playlist') renderLibraryGrid(res?.data?.items || [], view);
+        void loadPlaylists();
+      },
+    });
+  }
+  return entries;
+}
+
+async function openCardMenu(v, context, x, y) {
+  if (!playlists.length) await loadPlaylists();
+  openContextMenu(cardMenuEntries(v, context), x, y);
+}
+
+/** The player row's queue and playlist buttons follow the state. */
+function updatePlayerActions() {
+  if (nextBtn) {
+    nextBtn.classList.toggle('hidden', !queue.length);
+    const label = t('plugin.youtube.queue.next', { count: queue.length }, `Next in queue (${queue.length})`);
+    nextBtn.title = label;
+    nextBtn.setAttribute('aria-label', label);
+  }
+}
+
+/** Open a library view in the grid (from the bar, a menu or the assistant). */
+async function showView(next) {
+  if (!tileEl || !next) return;
+  view = next;
+  const seq = ++viewSeq;
+  if (searchEl?.input) searchEl.input.value = '';
+  setCategoriesVisible(false);
+  if (current) stopPlayback();
+  renderGrid(null, null, { label: viewLabel(next) });
+  let items = [];
+  try {
+    if (next.kind === 'history') {
+      items = (await apiFetch('/api/youtube/history?limit=200'))?.data?.history || [];
+    } else if (next.kind === 'queue') {
+      items = (await apiFetch('/api/youtube/queue'))?.data?.queue || [];
+      queue = items;
+      updatePlayerActions();
+    } else if (next.kind === 'playlists') {
+      items = await loadPlaylists();
+    } else if (next.kind === 'playlist') {
+      const res = await apiFetch(`/api/youtube/playlists/items?${new URLSearchParams({ id: next.id })}`);
+      items = res?.data?.items || [];
+      if (res?.data?.playlist) next.name = res.data.playlist.name;
+    }
+  } catch (_) {
+    items = [];
+  }
+  if (seq !== viewSeq || !tileEl) return;
+  renderLibraryGrid(items, next);
+}
+
+function viewLabel(v) {
+  if (v.kind === 'history') return t('plugin.youtube.history.title', null, 'History');
+  if (v.kind === 'queue') return t('plugin.youtube.queue.title', null, 'Queue');
+  if (v.kind === 'playlists') return t('plugin.youtube.playlist.title', null, 'Playlists');
+  return v.name || t('plugin.youtube.playlist.title', null, 'Playlists');
+}
+
+/** The view's actions beside the grid label (clear, new, play, delete). */
+function libraryActions(v, items) {
+  const actions = [];
+  if (v.kind === 'history' && items.length) {
+    actions.push(toolButton('ui/trash', t('plugin.youtube.history.clear', null, 'Clear history'), async () => {
+      if (!await confirmDialog(t('plugin.youtube.history.clearConfirm', null, 'Clear the whole watch history?'))) return;
+      await libPost('/api/youtube/history/clear', {}).catch(() => null);
+      void showView(v);
+    }));
+  } else if (v.kind === 'queue' && items.length) {
+    actions.push(
+      toolButton('ui/play', t('plugin.youtube.queue.start', null, 'Play the queue'), () => void playNext()),
+      toolButton('ui/trash', t('plugin.youtube.queue.clear', null, 'Clear queue'), async () => {
+        const res = await libPost('/api/youtube/queue/clear', {}).catch(() => null);
+        if (res) setQueue([]);
+      }),
+    );
+  } else if (v.kind === 'playlists') {
+    actions.push(toolButton('ui/plus', t('plugin.youtube.playlist.new', null, 'New playlist…'), async () => {
+      if (await createPlaylist()) void showView(v);
+    }));
+  } else if (v.kind === 'playlist') {
+    if (items.length) {
+      actions.push(toolButton('ui/play', t('plugin.youtube.playlist.play', null, 'Play playlist'),
+        () => void playPlaylist({ id: v.id, name: v.name })));
+    }
+    actions.push(
+      toolButton('ui/pencil', t('plugin.youtube.playlist.rename', null, 'Rename playlist'), async () => {
+        const name = await promptDialog(t('plugin.youtube.playlist.namePrompt', null, 'Playlist name'), v.name || '');
+        if (!name || !name.trim()) return;
+        await libPost('/api/youtube/playlists/rename', { id: v.id, name: name.trim() }).catch(() => null);
+        void loadPlaylists();
+        void showView({ kind: 'playlist', id: v.id });
+      }),
+      toolButton('ui/trash', t('plugin.youtube.playlist.delete', null, 'Delete playlist'), async () => {
+        if (!await confirmDialog(t('plugin.youtube.playlist.deleteConfirm', { name: v.name || '' }, `Delete ${v.name || 'this playlist'}?`))) return;
+        await libPost('/api/youtube/playlists/delete', { id: v.id }).catch(() => null);
+        void loadPlaylists();
+        void showView({ kind: 'playlists' });
+      }),
+      toolButton('ui/arrow-left', t('plugin.youtube.playlist.back', null, 'All playlists'), () => void showView({ kind: 'playlists' })),
+    );
+  }
+  return actions;
+}
+
+/** Render a library view: video cards (history, queue, a playlist) or playlist cards. */
+function renderLibraryGrid(items, v) {
+  if (!gridEl) return;
+  const list = Array.isArray(items) ? items : [];
+  setGridLabel(viewLabel(v), list.length || null, libraryActions(v, list));
+  gridEl.classList.remove('yt-grid--shelves');
+  gridEl.innerHTML = '';
+  if (!list.length) {
+    const wrap = document.createElement('div');
+    wrap.className = 'yt-grid-status';
+    const empty = {
+      history: [t('plugin.youtube.history.emptyTitle', null, 'No history yet'), t('plugin.youtube.history.emptyBody', null, 'Videos you watch show up here.')],
+      queue: [t('plugin.youtube.queue.emptyTitle', null, 'The queue is empty'), t('plugin.youtube.queue.emptyBody', null, 'Add videos from their menu to play them one after another.')],
+      playlists: [t('plugin.youtube.playlist.noneTitle', null, 'No playlists yet'), t('plugin.youtube.playlist.noneBody', null, 'Create one, then add videos from their menu.')],
+      playlist: [t('plugin.youtube.playlist.emptyTitle', null, 'This playlist is empty'), t('plugin.youtube.playlist.emptyBody', null, 'Add videos from their menu.')],
+    }[v.kind];
+    wrap.appendChild(emptyState({ icon: v.kind === 'history' ? 'ui/history' : 'ui/list', title: empty[0], body: empty[1] }));
+    gridEl.appendChild(wrap);
+    return;
+  }
+  let cells;
+  if (v.kind === 'playlists') {
+    cells = list.map((p, i) => {
+      const cell = mediaCard({
+        title: p.name,
+        subtitle: t('plugin.youtube.playlist.count', { count: p.count }, `${p.count} videos`),
+        src: p.thumbnail || '',
+        position: i + 1,
+        className: 'yt-cell yt-cell--playlist',
+        prefix: 'yt-cell',
+        onClick: () => void showView({ kind: 'playlist', id: p.id }),
+      });
+      return cell;
+    });
+  } else {
+    cells = list.map((item, i) => videoCell(item, i, {
+      kind: v.kind,
+      rowId: item.id,
+      playlistId: v.kind === 'playlist' ? v.id : null,
+    }));
+  }
+  gridEl.append(...cells);
+  void listReveal(cells);
 }
 
 /* ── Result grid ──────────────────────────────────────────────── */
@@ -222,19 +573,34 @@ function renderGridCurrent() {
   });
 }
 
-function videoCell(v, idx) {
+function videoCell(v, idx, context = null) {
   const cell = mediaCard({ title: v.title || t('plugin.youtube.grid.untitled', null, 'Video'),
     subtitle: v.channel, src: v.thumbnail || thumbFor(v.video_id), position: idx + 1, duration: v.duration,
     className: 'yt-cell', prefix: 'yt-cell', onClick: () => playVideo(v) });
   cell.dataset.videoId = v.video_id || '';
+  // The card's menu: its ⋯ (touch and keyboard) or a right-click.
+  const more = toolButton('ui/more', t('plugin.youtube.card.menu', null, 'Video options'), (e) => {
+    e?.stopPropagation?.();
+    const r = more.getBoundingClientRect?.() || { left: 0, bottom: 0 };
+    void openCardMenu(v, context, r.left, r.bottom);
+  }, { className: 'yt-cell-more' });
+  more.addEventListener('keydown', (e) => e.stopPropagation());
+  cell.appendChild(more);
+  cell.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    void openCardMenu(v, context, e.clientX, e.clientY);
+  });
   cell.classList.toggle('yt-cell--current', current?.video_id === v.video_id);
   return cell;
 }
 
 /** Caption above the grid ("Up next", …) with a mono count; hidden when
  *  empty. A changed label decodes in. */
-function setGridLabel(label, count = null) {
+function setGridLabel(label, count = null, actions = []) {
   if (!gridLabelEl) return;
+  gridLabelActionsEl?.replaceChildren(...actions);
+  gridLabelActionsEl?.classList.toggle('hidden', !actions.length);
   const text = label || '';
   if (gridLabelTextEl.dataset.value !== text) {
     gridLabelTextEl.dataset.value = text;
@@ -281,6 +647,7 @@ function renderGrid(results, term, { label = '' } = {}) {
 }
 
 async function runSearch(text) {
+  view = null;
   const term = (text || '').trim();
   if (!term) {
     lastResults = [];
@@ -353,6 +720,7 @@ function renderCategories(cats) {
 /** The idle homepage: a shelf of videos per category, most-watched first. */
 async function loadHomepage() {
   if (!tileEl || current) return;
+  view = null;
   renderGrid(null, null, { label: t('plugin.youtube.grid.forYou', null, 'For you') }); // spinner while shelves load
   const [cats, home] = await Promise.all([
     apiFetch('/api/youtube/categories?limit=20').catch(() => null),
@@ -410,6 +778,7 @@ function renderHome(sections) {
 /** A category chip: rank videos for that topic and show them in the grid. */
 async function openCategory(name) {
   if (!name) return;
+  view = null;
   if (searchEl?.input) searchEl.input.value = name;
   setCategoriesVisible(false);
   renderGrid(null, null);
@@ -429,6 +798,10 @@ async function openCategory(name) {
 
 function onAgentActions(e) {
   for (const action of e.detail || []) {
+    if (action?.result === 'ok' && /^youtube_(queue|playlists|history)$/.test(action?.action || '')) {
+      onLibraryAction(action);
+      continue;
+    }
     if (action?.action === 'youtube_play' && action?.result === 'ok') {
       const id = action?.data?.video_id;
       if (id) {
@@ -440,6 +813,21 @@ function onAgentActions(e) {
         });
       }
     }
+  }
+}
+
+/** The assistant changed the library (src/tools/mod.rs): follow it. */
+function onLibraryAction(action) {
+  const data = action.data || {};
+  if (Array.isArray(data.queue)) setQueue(data.queue);
+  else if (action.action === 'youtube_queue' || data.action === 'play') void loadQueue();
+  if (data.play?.video_id) playVideo(data.play);
+  if (action.action === 'youtube_playlists') void loadPlaylists();
+  if (!tileEl || current || !view) return;
+  if (action.action === 'youtube_history' && view.kind === 'history' && data.action !== 'list') void showView(view);
+  if (action.action === 'youtube_playlists' && (view.kind === 'playlists' || view.kind === 'playlist')) {
+    if (data.action === 'delete' && view.kind === 'playlist' && view.id === data.playlist?.id) void showView({ kind: 'playlists' });
+    else void showView(view);
   }
 }
 
@@ -477,6 +865,19 @@ export function wireYoutubeEvents() {
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('artifact:action', onArtifactAction);
   window.addEventListener('artifact:saved', onArtifactSaved);
+  // The embed's state reports (the end of a video plays the next queued one).
+  window.addEventListener('message', onPlayerMessage);
+}
+
+/** The window's own layout sheet (library additions): see plugin.css. */
+function ensureStylesheet() {
+  const id = 'youtube-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = `/plugins/${YOUTUBE_PLUGIN}/plugin.css`;
+  document.head.appendChild(link);
 }
 
 /* ── Tile lifecycle ───────────────────────────────────────────── */
@@ -484,6 +885,7 @@ export function wireYoutubeEvents() {
 /** Create the YouTube tile element (the plugin's window container). */
 export function mountYoutubeTile() {
   if (tileEl) return tileEl;
+  ensureStylesheet();
 
   tileEl = document.createElement('section');
   tileEl.className = 'tile yt-tile';
@@ -508,8 +910,14 @@ export function mountYoutubeTile() {
     void loadHomepage();
   });
   refreshBtn = toolButton('ui/refresh', t('plugin.youtube.menu.refresh', null, 'Refresh results'),
-    () => void runSearch(searchEl?.input?.value || ''));
-  barEl.append(searchEl, homeBtn, refreshBtn);
+    () => void (view ? showView(view) : runSearch(searchEl?.input?.value || '')));
+  const historyBtn = toolButton('ui/history', t('plugin.youtube.history.title', null, 'History'),
+    () => void showView({ kind: 'history' }));
+  const queueBtn = toolButton('ui/list', t('plugin.youtube.queue.title', null, 'Queue'),
+    () => void showView({ kind: 'queue' }));
+  const listsBtn = toolButton('ui/list-ordered', t('plugin.youtube.playlist.title', null, 'Playlists'),
+    () => void showView({ kind: 'playlists' }));
+  barEl.append(searchEl, homeBtn, refreshBtn, historyBtn, queueBtn, listsBtn);
   tileEl.appendChild(barEl);
 
   /* Pane stack: the hero (player) over the browse floor. */
@@ -530,6 +938,7 @@ export function mountYoutubeTile() {
   frameEl.setAttribute('allowfullscreen', 'true');
   frameEl.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
   frameEl.setAttribute('title', t('plugin.youtube.player.title', null, 'YouTube player'));
+  frameEl.addEventListener('load', onFrameLoad);
   playerWrapEl.appendChild(frameEl);
 
   // The info row is the player pane's bar: stacked, the stack leads it with
@@ -546,7 +955,15 @@ export function mountYoutubeTile() {
   infoText.append(infoTitleEl, infoSubEl);
   const backBtn = toolButton('ui/arrow-left',
     t('plugin.youtube.hero.backLabel', null, 'Back to YouTube search'), reset, { className: 'yt-hero-back' });
-  infoEl.append(infoText, backBtn);
+  addToListBtn = toolButton('ui/plus', t('plugin.youtube.playlist.addTo', null, 'Add to playlist'), (e) => {
+    if (!current) return;
+    const r = addToListBtn.getBoundingClientRect?.() || { left: 0, bottom: 0 };
+    void openCardMenu(current, null, r.left, r.bottom);
+    e?.stopPropagation?.();
+  }, { className: 'yt-hero-add' });
+  nextBtn = toolButton('ui/chevron-right', t('plugin.youtube.queue.next', { count: 0 }, 'Next in queue'),
+    () => void playNext(), { className: 'yt-hero-next hidden' });
+  infoEl.append(infoText, addToListBtn, nextBtn, backBtn);
 
   heroEl.append(playerWrapEl, infoEl);
   shellEl.appendChild(heroEl);
@@ -568,7 +985,9 @@ export function mountYoutubeTile() {
   gridLabelTextEl.className = 'yt-grid-label-text';
   gridLabelCountEl = document.createElement('span');
   gridLabelCountEl.className = 'yt-grid-label-count';
-  gridLabelEl.append(gridLabelTextEl, gridLabelCountEl);
+  gridLabelActionsEl = document.createElement('span');
+  gridLabelActionsEl.className = 'yt-grid-label-actions hidden';
+  gridLabelEl.append(gridLabelTextEl, gridLabelCountEl, gridLabelActionsEl);
   browseEl.appendChild(gridLabelEl);
   gridEl = document.createElement('div');
   gridEl.className = 'yt-grid';
@@ -605,6 +1024,8 @@ export function mountYoutubeTile() {
   renderHero();
   renderGrid([], null);
   void loadHomepage();
+  void loadQueue();
+  void loadPlaylists();
   return tileEl;
 }
 
@@ -635,6 +1056,10 @@ export function unmountYoutubeTile() {
   gridLabelCountEl = null;
   categoriesEl = null;
   searchEl = null;
+  gridLabelActionsEl = null;
+  nextBtn = null;
+  addToListBtn = null;
+  view = null;
 }
 
 /** The tile element (or null when the YouTube window is not mounted). */
@@ -650,7 +1075,11 @@ export function youtubeContextMenu() {
     { type: 'item', label: t('plugin.youtube.menu.search', null, 'Search'), icon: 'ui/search', disabled: !searchEl, onClick: () => searchEl?.input?.focus() },
     { type: 'item', label: t('plugin.youtube.menu.home', null, 'Home'), icon: 'ui/youtube', disabled: !tileEl || playing, onClick: () => void loadHomepage() },
     { type: 'item', label: t('plugin.youtube.menu.refresh', null, 'Refresh results'), icon: 'ui/refresh', disabled: !tileEl, onClick: () => void runSearch(searchEl?.input?.value || '') },
+    { type: 'item', label: t('plugin.youtube.history.title', null, 'History'), icon: 'ui/history', disabled: !tileEl, onClick: () => void showView({ kind: 'history' }) },
+    { type: 'item', label: t('plugin.youtube.queue.title', null, 'Queue'), icon: 'ui/list', disabled: !tileEl, onClick: () => void showView({ kind: 'queue' }) },
+    { type: 'item', label: t('plugin.youtube.playlist.title', null, 'Playlists'), icon: 'ui/list-ordered', disabled: !tileEl, onClick: () => void showView({ kind: 'playlists' }) },
     { type: 'separator' },
+    { type: 'item', label: t('plugin.youtube.queue.next', { count: queue.length }, `Next in queue (${queue.length})`), icon: 'ui/chevron-right', disabled: !queue.length, onClick: () => void playNext() },
     { type: 'item', label: t('plugin.youtube.menu.back', null, 'Back'), icon: 'ui/arrow-left', disabled: !playing, onClick: () => reset() },
   ];
 }

@@ -74,6 +74,12 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "files_volumes_unmount" => volumes_action(ctx, VolumeAction::Unmount),
         "files_volumes_eject" => volumes_action(ctx, VolumeAction::Eject),
         "files_volumes_automount" => volumes_automount(ctx),
+        "files_archive_list" => archive_list(ctx),
+        "files_archive_extract" => archive_extract(ctx),
+        "files_archive_compress" => archive_compress(ctx),
+        "files_bookmarks" => bookmarks_list(ctx),
+        "files_bookmarks_add" => bookmarks_add(ctx),
+        "files_bookmarks_remove" => bookmarks_remove(ctx),
         other => return crate::share::routes::handle(&ctx, other),
     })
 }
@@ -820,7 +826,7 @@ fn mkdir(ctx: Arc<PluginCtx>) -> RouteHandler {
 
 fn rename(ctx: Arc<PluginCtx>) -> RouteHandler {
     bridged_route(move |req: Request| {
-        let _ = &ctx;
+        let ctx = ctx.clone();
         async move {
             let uid = user_id(&req)?;
             let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
@@ -841,9 +847,12 @@ fn rename(ctx: Arc<PluginCtx>) -> RouteHandler {
                 tokio::fs::create_dir_all(parent).await?;
             }
             fs_util::move_entry(&from, &to).await?;
+            let (from_rel, to_rel) = (fs_util::rel_display(&home, &from), fs_util::rel_display(&home, &to));
+            // Bookmarks follow a renamed or moved folder.
+            crate::bookmarks::moved(ctx.db(), &uid, &from_rel, &to_rel);
             Ok(ok(json!({
-                "from": fs_util::rel_display(&home, &from),
-                "to": fs_util::rel_display(&home, &to),
+                "from": from_rel,
+                "to": to_rel,
             })))
         }
     })
@@ -999,6 +1008,262 @@ fn volumes_automount(ctx: Arc<PluginCtx>) -> RouteHandler {
             let on = body.enabled.unwrap_or(true);
             crate::volumes::set_automount(on).map_err(AppError::Internal)?;
             Ok(ok(json!({ "automount": on })))
+        }
+    })
+}
+
+/* ── archives (src/archive.rs) ──────────────────────────────── */
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct ExtractBody {
+    path: Option<String>,
+    /// Folder to extract into; the archive's own folder when empty.
+    to: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct CompressBody {
+    paths: Vec<String>,
+    /// Archive file name (the extension is added when missing).
+    name: Option<String>,
+    /// `zip` (default), `tar` or `tar.gz`.
+    format: Option<String>,
+    /// Folder to write into; the first item's folder when empty.
+    to: Option<String>,
+}
+
+async fn json_body<T: DeserializeOwned + Default>(req: Request) -> Result<T, AppError> {
+    let bytes = axum::body::to_bytes(req.into_body(), 1024 * 1024)
+        .await
+        .map_err(|e| AppError::BadRequest(format!("invalid body: {e}")))?;
+    if bytes.is_empty() {
+        return Ok(T::default());
+    }
+    serde_json::from_slice(&bytes).map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))
+}
+
+/// Resolve an archive path: it must be an existing regular file.
+pub(crate) async fn archive_file(home: &Path, rel: &str) -> Result<std::path::PathBuf, AppError> {
+    if rel.trim().is_empty() {
+        return Err(AppError::BadRequest("path required".into()));
+    }
+    let path = fs_util::resolve(home, rel).await?;
+    let meta = tokio::fs::metadata(&path)
+        .await
+        .map_err(|_| AppError::NotFound("archive not found".into()))?;
+    if !meta.is_file() {
+        return Err(AppError::BadRequest("not a file".into()));
+    }
+    Ok(path)
+}
+
+/// Extract an archive into `to` (or its own folder); shared by the route and
+/// the `file_extract` tool.
+pub(crate) async fn extract_archive(home: &Path, rel: &str, to: Option<&str>) -> Result<Json, AppError> {
+    let archive = archive_file(home, rel).await?;
+    let into = match to.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => {
+            let dir = fs_util::resolve(home, t).await?;
+            tokio::fs::create_dir_all(&dir).await?;
+            dir
+        }
+        None => archive.parent().map(Path::to_path_buf).unwrap_or_else(|| home.to_path_buf()),
+    };
+    if fs_util::is_in_trash(&fs_util::rel_display(home, &into)) {
+        return Err(AppError::BadRequest("cannot extract into the trash".into()));
+    }
+    let out = crate::archive::run(move || crate::archive::extract(&archive, &into)).await?;
+    Ok(json!({
+        "path": fs_util::rel_display(home, &out.dest),
+        "files": out.files,
+        "dirs": out.dirs,
+        "bytes": out.bytes,
+        "skipped": out.skipped,
+    }))
+}
+
+/// Pack `paths` into a new archive; shared by the route and `file_compress`.
+pub(crate) async fn compress_paths(
+    home: &Path,
+    paths: &[String],
+    name: Option<&str>,
+    format: Option<&str>,
+    to: Option<&str>,
+) -> Result<Json, AppError> {
+    let format = match format.map(str::trim).filter(|f| !f.is_empty()) {
+        Some(f) => crate::archive::Format::parse(f)
+            .ok_or_else(|| AppError::BadRequest("format must be zip, tar or tar.gz".into()))?,
+        None => crate::archive::Format::Zip,
+    };
+    let mut sources = Vec::new();
+    for rel in paths.iter().map(|p| p.trim()).filter(|p| !p.is_empty()) {
+        let path = fs_util::resolve(home, rel).await?;
+        if path == home {
+            return Err(AppError::BadRequest("cannot archive the home folder itself".into()));
+        }
+        if tokio::fs::symlink_metadata(&path).await.is_err() {
+            return Err(AppError::NotFound(format!("{rel} not found")));
+        }
+        sources.push(path);
+    }
+    if sources.is_empty() {
+        return Err(AppError::BadRequest("paths required".into()));
+    }
+    let dir = match to.map(str::trim).filter(|t| !t.is_empty()) {
+        Some(t) => {
+            let dir = fs_util::resolve(home, t).await?;
+            require_dir(&dir).await?;
+            dir
+        }
+        None => sources[0].parent().map(Path::to_path_buf).unwrap_or_else(|| home.to_path_buf()),
+    };
+    let ext = format.extension();
+    let base = match name.map(str::trim).filter(|n| !n.is_empty()) {
+        Some(n) => {
+            let n = clean_name(n)?;
+            if crate::archive::Format::from_name(&n) == Some(format) { n } else { format!("{n}.{ext}") }
+        }
+        None if sources.len() == 1 => {
+            let own = sources[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+            format!("{own}.{ext}")
+        }
+        None => format!("Archive.{ext}"),
+    };
+    let out = crate::archive::run(move || {
+        let dest = crate::archive::free_path(&dir, &base);
+        crate::archive::create(&sources, &dest, format)
+    })
+    .await?;
+    Ok(json!({
+        "path": fs_util::rel_display(home, &out.path),
+        "format": format,
+        "files": out.files,
+        "dirs": out.dirs,
+        "bytes": out.bytes,
+        "size": out.size,
+        "skipped": out.skipped,
+    }))
+}
+
+/// An archive's contents (read-only), shared by the route and
+/// `file_archive_contents`.
+pub(crate) async fn list_archive(home: &Path, rel: &str) -> Result<Json, AppError> {
+    let archive = archive_file(home, rel).await?;
+    let display = fs_util::rel_display(home, &archive);
+    let listing = crate::archive::run(move || crate::archive::list(&archive)).await?;
+    Ok(json!({
+        "path": display,
+        "format": listing.format,
+        "entries": listing.entries,
+        "total_entries": listing.total_entries,
+        "total_size": listing.total_size,
+        "truncated": listing.truncated,
+    }))
+}
+
+fn archive_list(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let _ = &ctx;
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            let (q, _req) = take_query::<PathQuery>(req).await?;
+            Ok(ok(list_archive(&home, &q.path.unwrap_or_default()).await?))
+        }
+    })
+}
+
+fn archive_extract(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let _ = &ctx;
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            let body: ExtractBody = json_body(req).await?;
+            Ok(ok(extract_archive(&home, &body.path.unwrap_or_default(), body.to.as_deref()).await?))
+        }
+    })
+}
+
+fn archive_compress(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let _ = &ctx;
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            let body: CompressBody = json_body(req).await?;
+            Ok(ok(compress_paths(&home, &body.paths, body.name.as_deref(), body.format.as_deref(), body.to.as_deref()).await?))
+        }
+    })
+}
+
+/* ── bookmarks (src/bookmarks.rs) ───────────────────────────── */
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct BookmarkBody {
+    path: Option<String>,
+    name: Option<String>,
+}
+
+/// The bookmarks with an `exists` flag (a folder may have gone since).
+pub(crate) async fn bookmarks_json(ctx: &PluginCtx, uid: &str, home: &Path) -> Result<Json, AppError> {
+    let mut out = Vec::new();
+    for b in crate::bookmarks::list(ctx.db(), uid)? {
+        let exists = match fs_util::resolve(home, &b.path).await {
+            Ok(p) => tokio::fs::metadata(&p).await.map(|m| m.is_dir()).unwrap_or(false),
+            Err(_) => false,
+        };
+        out.push(json!({ "path": b.path, "name": b.name, "exists": exists }));
+    }
+    Ok(json!({ "bookmarks": out }))
+}
+
+/// Check a folder to bookmark and return its canonical API path.
+pub(crate) async fn bookmark_path(home: &Path, rel: &str) -> Result<String, AppError> {
+    let dir = fs_util::resolve(home, rel).await?;
+    require_dir(&dir).await?;
+    Ok(fs_util::rel_display(home, &dir))
+}
+
+fn bookmarks_list(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            Ok(ok(bookmarks_json(&ctx, &uid, &home).await?))
+        }
+    })
+}
+
+fn bookmarks_add(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            let body: BookmarkBody = json_body(req).await?;
+            let path = bookmark_path(&home, &body.path.unwrap_or_default()).await?;
+            crate::bookmarks::add(ctx.db(), &uid, &path, &body.name.unwrap_or_default())?;
+            Ok(ok(bookmarks_json(&ctx, &uid, &home).await?))
+        }
+    })
+}
+
+fn bookmarks_remove(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = request_home(&uid, shiny_plugin_sdk::os_home_from_request(&req)).await?;
+            let body: BookmarkBody = json_body(req).await?;
+            let path = body.path.unwrap_or_default();
+            // Removal takes the stored form as is: the folder may be gone.
+            crate::bookmarks::remove(ctx.db(), &uid, path.trim())?;
+            Ok(ok(bookmarks_json(&ctx, &uid, &home).await?))
         }
     })
 }

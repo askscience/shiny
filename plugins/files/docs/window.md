@@ -36,6 +36,18 @@ export default {
   select, hidden files, view, empty trash). While the bar is compact the
   view switcher steps into the menu and the search shrinks to its glyph
   until it is tapped.
+- **Bookmarks** (pinned folders) follow the standard folders in the
+  sidebar, in the drive-row style: the row opens the folder, its close
+  button unpins it, a right-click offers Open, Rename bookmark… and Remove.
+  A folder that is gone is muted. Pin from a folder's menu, the path menu
+  ("Add to sidebar", checked when pinned) or Ctrl+D (the selected folder or
+  the one on screen).
+- **Archives**: the entry menu has Compress (a submenu: `.zip`, `.tar.gz`,
+  `.tar`; the name is asked, defaulting to the item's name or "Archive")
+  for the selection, and Extract here / Show contents on an archive. The
+  quick look (Space) on an archive lists its contents read-only: folders
+  open in place, Up goes back, a summary shows the item count and unpacked
+  size, and an Extract button sits in its bar (`web/plugin.css`).
 - On a phone a thumb row along the bottom (`actionBar`) carries New folder
   and Upload.
 - **Touch:** on a coarse pointer one tap opens an entry (a mouse keeps the

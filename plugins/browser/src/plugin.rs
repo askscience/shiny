@@ -90,6 +90,8 @@ impl Plugin for BrowserPlugin {
             (HttpMethod::Get, "/api/browser/import/sources", "browser_import_sources"),
             (HttpMethod::Post, "/api/browser/import/profile", "browser_import_profile"),
             (HttpMethod::Post, "/api/browser/import/file", "browser_import_file"),
+            (HttpMethod::Get, "/api/browser/zoom", "browser_zoom"),
+            (HttpMethod::Post, "/api/browser/zoom", "browser_zoom_set"),
         ].map(|(method, path, tag)| RouteSpec::new(method, path, tag)));
 
         // A URL the window should be showing right now, for the UI to poll.
@@ -97,6 +99,9 @@ impl Plugin for BrowserPlugin {
             Arc::new(crate::tools::BrowserOpen) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::BrowserSearch),
             Arc::new(crate::tools::BrowserRead),
+            Arc::new(crate::tools::BrowserFind),
+            Arc::new(crate::tools::BrowserZoom),
+            Arc::new(crate::tools::BrowserPrint),
         ]);
     }
 
@@ -120,6 +125,7 @@ impl Plugin for BrowserPlugin {
         crate::downloads::ensure_schema(&ctx);
         crate::bookmarks::ensure_schema(&ctx);
         crate::vault::ensure_schema(&ctx);
+        crate::zoom::ensure_schema(&ctx);
 
         // Fetch + compile the ad-filter lists in the background so the compiled
         // engine exists for the shell's next start. Never blocks plugin load,

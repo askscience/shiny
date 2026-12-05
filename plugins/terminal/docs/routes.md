@@ -10,8 +10,10 @@ All routes are `auth`, registered in [`src/plugin.rs`](../src/plugin.rs).
 | `POST` | `/api/terminal/input` | Send keystrokes to the session. |
 | `POST` | `/api/terminal/resize` | Resize the PTY (cols/rows) when the window resizes. |
 | `POST` | `/api/terminal/close` | Terminate the session. |
+| `GET` | `/api/terminal/settings` | `{ settings: { font_size, palette }, palettes }` for the caller. |
+| `POST` | `/api/terminal/settings` | Update `font_size` (8 to 32) and/or `palette` (one of `palettes`; an unknown name is a 400). Returns `{ settings }`. |
 
-Live sessions are capped at **8 per user** and **32 process-wide**; the shell
+Every pane of every tab is one session. Live sessions are capped at **8 per user** and **32 process-wide**; the shell
 runs with a minimal environment (no server secrets).
 
 The window uses `events`, not `stream`: a browser allows only a handful of

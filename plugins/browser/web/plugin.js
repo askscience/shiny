@@ -36,6 +36,10 @@ import { createPasswordsPanel, fillScript, readScript } from './passwords.js';
 import { createLoginAssist } from './login-assist.js';
 import { createImportPanel } from './import-panel.js';
 import { createAddressSuggest } from './address-suggest.js';
+import {
+  createFindBar, findScript, clearFindScript, parseFindResult, zoomScript, zoomHost, stepZoom,
+  resolveZoomRequest, shortcutFor, printFileName, shellCaps, ZOOM_DEFAULT,
+} from './page-tools.js';
 import { openCoreWindow } from '../../js/tiles.js';
 import { fullscreenWindow } from '../../js/fullscreen.js';
 
@@ -308,7 +312,7 @@ let passwords = null;
 /** Every popover this window owns, open or not. */
 function browserPopovers() {
   return [downloadsPanel, browserMenu, historyPanel, bookmarksPanel, tabsPanel, passwordsPanel, loginOfferEl, importPanel,
-    addressSuggest?.panel]
+    addressSuggest?.panel, findBar?.element]
     .filter(Boolean);
 }
 
@@ -554,6 +558,8 @@ function setActiveTab(id) {
   updateNavButtons();
   updateBookmarkButton();
   loginAssist?.tabActivated(tab);
+  if (findBar?.isOpen()) findBar.hide();
+  updateZoomLabel();
 }
 
 /** The tab strip: one button per tab, plus a new-tab action. */
@@ -1642,6 +1648,16 @@ function buildBrowserMenu() {
     popoverSeparator(),
     news,
     popoverSeparator(),
+    menuItem('ui/search', t('plugin.browser.find.title', null, 'Find in page'), () => {
+      closeBrowserMenu();
+      openFind();
+    }),
+    buildZoomRow(),
+    menuItem('ui/doc', t('plugin.browser.print.menu', null, 'Print to PDF'), () => {
+      closeBrowserMenu();
+      printPage();
+    }),
+    popoverSeparator(),
     menuItem('ui/history', t('plugin.browser.history.title', null, 'History'), () => {
       closeBrowserMenu();
       openHistoryPanel();
@@ -2171,6 +2187,15 @@ function onBrowserPointerDown(event) {
 
 function onBrowserKeydown(event) {
   if (event.key === 'Escape') closeAllBrowserPanels();
+  // Ctrl+F / Ctrl +/-/0 / Ctrl+P while this window is the focused one. Keys
+  // typed inside the page itself reach the shell, not this document: the
+  // shell forwards them as a `shortcut` view event (see `runShortcut`).
+  if (!tileEl || !tileEl.contains?.(document.activeElement)) return;
+  const action = shortcutFor(event);
+  if (!action) return;
+  event.preventDefault();
+  event.stopPropagation?.();
+  runShortcut(action);
 }
 
 /* ── Home surface: related-news cards ─────────────────────────────
@@ -2914,6 +2939,7 @@ window.__liteauraViewEvent = function (event) {
     renderTabs();
   } else if (event.type === 'url' && typeof event.url === 'string' && event.url) {
     recordLocation(tab, event.url);
+    applyTabZoom(tab);
     // No load around it: a single-page app moved on (a login it posted itself).
     if (!tab.pageLoading) void loginAssist?.addressChanged(tab);
   } else if (event.type === 'load') {
@@ -2927,6 +2953,7 @@ window.__liteauraViewEvent = function (event) {
       tab.loaded = true;
       clearWatchdog(tab);
       recordVisit(tab);
+      applyTabZoom(tab, { reload: true });
       if (tab.id === activeTabId) {
         setStatus('');
         updateBookmarkButton();
@@ -2940,6 +2967,12 @@ window.__liteauraViewEvent = function (event) {
     openInNewTab(tab, event.url);
   } else if (event.type === 'fullscreen') {
     onPageFullscreen(tab, event.on === true);
+  } else if (event.type === 'find') {
+    if (tab.id === activeTabId) findBar?.setResult(parseFindResult(event));
+  } else if (event.type === 'printed') {
+    onPrinted(event);
+  } else if (event.type === 'shortcut' && typeof event.action === 'string') {
+    if (tab.id === activeTabId) runShortcut(event.action);
   } else if (event.type === 'context-menu') {
     openPageContextMenu(tab, event.menu);
   } else if (event.type === 'page-js' && typeof event.token === 'string') {
@@ -3180,6 +3213,20 @@ export function browserContextMenu() {
     },
     {
       type: 'item',
+      label: t('plugin.browser.find.title', null, 'Find in page'),
+      icon: 'ui/search',
+      disabled: !activeTab()?.native,
+      onClick: () => openFind(),
+    },
+    {
+      type: 'item',
+      label: t('plugin.browser.print.menu', null, 'Print to PDF'),
+      icon: 'ui/doc',
+      disabled: !activeTab()?.native,
+      onClick: () => printPage(),
+    },
+    {
+      type: 'item',
       label: t('plugin.browser.ctx.pasteAndGo', null, 'Paste and go'),
       icon: 'ui/clipboard',
       onClick: () => void pasteAndGo(),
@@ -3208,6 +3255,228 @@ export function browserContextMenu() {
   ];
 }
 
+/* ── Find in page, zoom, print ─────────────────────────────────
+ *
+ * See page-tools.js for the two paths (native shell ops when
+ * `window.__liteauraCaps` lists them, page scripts otherwise).
+ */
+
+/** The find bar (page-tools.js `createFindBar`). */
+let findBar = null;
+/** The menu's zoom readout (it also resets to 100%). */
+let zoomLabelEl = null;
+/** Remembered zoom per host (percent), from `/api/browser/zoom`. */
+let siteZoom = {};
+
+function buildFindBar() {
+  findBar = createFindBar({
+    onFind: (query, opts) => void findInPage(query, opts),
+    onClose: () => {
+      clearFind();
+      requestSync();
+      const tab = activeTab();
+      if (tab?.native) nativeSend({ op: 'focus', id: tab.id });
+    },
+  });
+  return findBar.element;
+}
+
+/** Open the find bar over the active page (optionally with a query). */
+function openFind(query) {
+  const tab = activeTab();
+  if (!findBar || !tab?.native) return;
+  closeAllBrowserPanels();
+  findBar.show(query);
+  requestSync();
+}
+
+async function findInPage(query, { backwards = false, fresh = false } = {}) {
+  const tab = activeTab();
+  if (!tab?.native || !findBar) return;
+  if (shellCaps().viewFind) {
+    // The engine highlights every match and answers with a `find` view event.
+    nativeSend({ op: 'find', id: tab.id, text: query, backwards, caseSensitive: false });
+    if (!query) findBar.setResult({ count: 0, index: 0 });
+    return;
+  }
+  const raw = await runPageJs(tab, findScript(query, { backwards, fresh }));
+  if (tab.id === activeTabId && findBar.query() === query) findBar.setResult(parseFindResult(raw));
+}
+
+function clearFind() {
+  const tab = activeTab();
+  if (!tab?.native) return;
+  if (shellCaps().viewFind) nativeSend({ op: 'find', id: tab.id, text: '' });
+  else void runPageJs(tab, clearFindScript());
+}
+
+async function loadSiteZoom() {
+  try {
+    const res = await apiFetch('/api/browser/zoom');
+    const map = res?.data?.zoom;
+    siteZoom = map && typeof map === 'object' ? { ...map } : {};
+  } catch (_) {
+    siteZoom = {};
+  }
+  for (const tab of tabs) applyTabZoom(tab);
+  updateZoomLabel();
+}
+
+/** The remembered level for a tab's site. */
+function tabZoomLevel(tab) {
+  const host = zoomHost(tab?.url);
+  return host && Number(siteZoom[host]) > 0 ? Number(siteZoom[host]) : ZOOM_DEFAULT;
+}
+
+/**
+ * Bring a tab's page to its site's level. Native zoom is sent only when it
+ * changes (the shell keeps it on the view); the CSS fallback lives in the
+ * document, so a finished load (`reload`) applies it again.
+ */
+function applyTabZoom(tab, { reload = false } = {}) {
+  if (!tab?.native || !/^https?:/i.test(tab.url || '')) return;
+  const level = tabZoomLevel(tab);
+  if (shellCaps().viewZoom) {
+    if (tab.appliedZoom !== level) {
+      tab.appliedZoom = level;
+      nativeSend({ op: 'zoom', id: tab.id, factor: level / 100 });
+    }
+  } else if (level !== ZOOM_DEFAULT || (!reload && tab.appliedZoom && tab.appliedZoom !== ZOOM_DEFAULT)) {
+    tab.appliedZoom = level;
+    void runPageJs(tab, zoomScript(level));
+  } else if (reload) {
+    tab.appliedZoom = ZOOM_DEFAULT;
+  }
+  if (tab.id === activeTabId) updateZoomLabel();
+}
+
+/** Set the active site's level, apply it and remember it. */
+function setZoom(level) {
+  const tab = activeTab();
+  const host = zoomHost(tab?.url);
+  if (!tab?.native || !host) return;
+  if (level === ZOOM_DEFAULT) delete siteZoom[host];
+  else siteZoom[host] = level;
+  for (const other of tabs) if (zoomHost(other.url) === host) applyTabZoom(other);
+  updateZoomLabel();
+  void apiFetch('/api/browser/zoom', {
+    method: 'POST',
+    body: JSON.stringify({ host, zoom: level }),
+  }).catch(() => {});
+}
+
+function zoomBy(dir) {
+  const tab = activeTab();
+  if (!tab?.native) return;
+  setZoom(stepZoom(tabZoomLevel(tab), dir));
+}
+
+function updateZoomLabel() {
+  if (!zoomLabelEl) return;
+  const level = tabZoomLevel(activeTab());
+  const text = t('plugin.browser.zoom.level', { level }, `${level}%`);
+  const label = zoomLabelEl.querySelector?.('.browser-zoom-value');
+  if (label) label.textContent = text;
+  else zoomLabelEl.textContent = text;
+}
+
+/** The menu's zoom row: smaller, the level (resets to 100%), larger. */
+function buildZoomRow() {
+  const row = document.createElement('div');
+  row.className = 'browser-menu-item browser-zoom-row';
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', t('plugin.browser.zoom.title', null, 'Zoom'));
+  const lead = icon('ui/zoom-in', { size: 15 });
+  const name = labelSpan(t('plugin.browser.zoom.title', null, 'Zoom'));
+  name.className = 'browser-zoom-name';
+  const out = iconButton({
+    icon: 'ui/minus', size: 'sm', label: t('plugin.browser.zoom.out', null, 'Zoom out'), onClick: () => zoomBy(-1),
+  });
+  zoomLabelEl = controlButton();
+  zoomLabelEl.type = 'button';
+  zoomLabelEl.className = 'browser-zoom-reset';
+  zoomLabelEl.title = t('plugin.browser.zoom.reset', null, 'Reset zoom');
+  zoomLabelEl.setAttribute('aria-label', t('plugin.browser.zoom.reset', null, 'Reset zoom'));
+  const value = labelSpan('100%');
+  value.className = 'browser-zoom-value';
+  zoomLabelEl.appendChild(value);
+  zoomLabelEl.addEventListener('click', () => setZoom(ZOOM_DEFAULT));
+  const zin = iconButton({
+    icon: 'ui/plus', size: 'sm', label: t('plugin.browser.zoom.in', null, 'Zoom in'), onClick: () => zoomBy(1),
+  });
+  row.append(lead, name, out, zoomLabelEl, zin);
+  updateZoomLabel();
+  return row;
+}
+
+/**
+ * Print the active page to a PDF in Downloads. Needs the shell's `print`
+ * op (`__liteauraCaps.viewPrint`); without it the user is told why nothing
+ * happens rather than left guessing.
+ */
+function printPage() {
+  const tab = activeTab();
+  if (!tab?.native || !/^https?:/i.test(tab.url || '')) return;
+  if (!shellCaps().viewPrint) {
+    toast(t('plugin.browser.print.unsupported', null, 'Printing needs a newer LiteAura'), { type: 'info' });
+    return;
+  }
+  const dir = String(browserSettings.downloadsDir || '').replace(/\/+$/, '');
+  const name = printFileName(tab.title, tab.url);
+  nativeSend({ op: 'print', id: tab.id, path: dir ? `${dir}/${name}` : name });
+  setStatus(t('plugin.browser.print.working', null, 'Printing…'));
+}
+
+/** The shell finished a `print`: `{ ok, path?, error? }`. */
+function onPrinted(event) {
+  setStatus('');
+  if (event.ok) {
+    const name = String(event.path || '').split('/').pop() || '';
+    toast(t('plugin.browser.print.saved', { name }, `Saved ${name} to Downloads`), { type: 'info', duration: 3000 });
+  } else {
+    toast(t('plugin.browser.print.failed', null, 'Could not print the page'), { type: 'error' });
+  }
+}
+
+/** One window shortcut, from this document's keys or the page's (shell). */
+function runShortcut(action) {
+  if (action === 'find') openFind();
+  else if (action === 'zoom-in') zoomBy(1);
+  else if (action === 'zoom-out') zoomBy(-1);
+  else if (action === 'zoom-reset') setZoom(ZOOM_DEFAULT);
+  else if (action === 'print') printPage();
+  else if (action === 'find-close') findBar?.hide();
+}
+
+/** The AI's page tools (`src/tools/mod.rs`): run them on the active tab. */
+function onAgentActions(event) {
+  for (const action of event?.detail || []) {
+    if (!action || action.result !== 'ok') continue;
+    const data = action.data || {};
+    if (action.action === 'browser_find') {
+      if (data.query) {
+        openFind(String(data.query));
+        if (data.backwards) findBar?.step(true);
+      } else {
+        findBar?.hide();
+      }
+    } else if (action.action === 'browser_zoom') {
+      if (data.host) {
+        // Stored server-side already: mirror it, and apply if it is this site.
+        if (Number(data.zoom) === ZOOM_DEFAULT) delete siteZoom[data.host];
+        else siteZoom[data.host] = Number(data.zoom);
+        for (const tab of tabs) if (zoomHost(tab.url) === data.host) applyTabZoom(tab);
+        updateZoomLabel();
+      } else {
+        const tab = activeTab();
+        if (tab?.native) setZoom(resolveZoomRequest(tabZoomLevel(tab), data.level));
+      }
+    } else if (action.action === 'browser_print') {
+      printPage();
+    }
+  }
+}
+
 /* ── Tile lifecycle ───────────────────────────────────────────── */
 
 export function mountBrowserTile() {
@@ -3231,7 +3500,7 @@ export function mountBrowserTile() {
   tileEl.append(
     tabstripEl, buildToolbar(), viewportEl,
     downloadsPanel, browserMenu, historyPanel, bookmarksPanel, tabsPanel, passwordsPanel, loginOfferEl,
-    importPanel, addressSuggest.panel,
+    importPanel, addressSuggest.panel, buildFindBar(),
   );
 
   // On a phone every panel is a full-height pane over the page, with the
@@ -3288,6 +3557,7 @@ export function mountBrowserTile() {
   void loadSettings();
   void loadDownloads();
   void loadBookmarks();
+  void loadSiteZoom();
   return tileEl;
 }
 
@@ -3356,6 +3626,8 @@ export function unmountBrowserTile() {
   for (const resolve of pageJsWaiters.values()) resolve('');
   pageJsWaiters.clear();
   bookmarksListEl = null;
+  findBar = null;
+  zoomLabelEl = null;
 }
 
 export function getBrowserTileElement() {
@@ -3366,6 +3638,8 @@ export function wireBrowserEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('artifact:saved', onArtifactSaved);
+  // `browser_find` / `browser_zoom` / `browser_print` outcomes.
+  window.addEventListener('agent:actions', onAgentActions);
   // Links clicked anywhere in the app (core hands over `url:open`).
   onOpenUrl(BROWSER_PLUGIN, openCoreUrl);
   // A pick in the top-bar Clipboard menu → paste into the focused page.

@@ -16,6 +16,10 @@ Reads are capped at 256 KB.
 | `file_restore` | `restore_file`, `undelete_file` | `{ name: string }` (or `path`) | `{ restored }` — `name` is the entry name inside `.Trash` or the `.Trash/<name>` path `file_delete` returned; restores to the home root |
 | `file_search` | `search_files`, `find_file` | `{ query: string, path?: string }` | `{ query, results, count }` — case-insensitive name contains, min 2 chars, max 100; results are entries as in `file_list`; skips `.Trash` and `.cache` |
 | `file_info` | `stat_file`, `file_details` | `{ path: string }` | `{ path, kind, size, modified, mime, is_image, is_text, is_pdf, is_office }` |
+| `file_compress` | `zip_files`, `compress_files`, `make_archive` | `{ paths: string[] (or path), name?, format?: zip\|tar\|tar.gz, to? }` | `{ path, format, files, dirs, bytes, size, skipped }`; never overwrites |
+| `file_extract` | `unzip_file`, `extract_archive`, `decompress_file` | `{ path: string, to?: string }` | `{ path, files, dirs, bytes, skipped }` (`path` = the new folder) |
+| `file_archive_contents` | `list_archive`, `zip_contents`, `archive_contents` | `{ path: string }` | `{ path, format, entries (first 200), total_entries, total_size, truncated }` |
+| `file_bookmarks` | `bookmark_folder`, `file_favorites`, `favorite_folders` | `{ action?: list\|add\|remove, path?, name? }` | `{ action, bookmarks: [{ path, name, exists }], path? }`; the window's sidebar follows |
 
 `kind` is `dir` | `file` | `symlink`. `modified` is a Unix timestamp (seconds).
 
@@ -36,6 +40,6 @@ in Downloads").
 
 ## Registration
 
-`plugins/files/src/plugin.rs` registers the ten tools with `builder.tools([...])`, which wraps each in
+`plugins/files/src/plugin.rs` registers the fourteen tools with `builder.tools([...])`, which wraps each in
 `bridged(...)` so `tokio::fs` work runs on the plugin-owned runtime. Skills markdown comes from
 `skills/files.md`.

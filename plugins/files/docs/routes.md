@@ -27,6 +27,26 @@ routes return bytes/streams directly). Registered in
 | `POST` | `/api/files/restore` | `{ name }` | Restore from `.Trash` (`name` or `.Trash/name`). |
 | `POST` | `/api/files/empty-trash` | — | Permanently delete `.Trash` contents. |
 
+### Archives and bookmarks
+
+| Method | Path | Query / body | Returns |
+|---|---|---|---|
+| `GET` | `/api/files/archive` | `?path=` | `{ path, format, entries: [{ path, dir, size, modified? }], total_entries, total_size, truncated }`: an archive's contents, read-only. Folders implied by entry paths are included; at most 5 000 entries are returned. |
+| `POST` | `/api/files/archive/extract` | `{ path, to? }` | `{ path, files, dirs, bytes, skipped }`. Into a new folder in `to` (default: the archive's folder) named after the archive, or after its single top folder; an existing name gets a number. |
+| `POST` | `/api/files/archive/compress` | `{ paths, name?, format?, to? }` | `{ path, format, files, dirs, bytes, size, skipped }`. `format` is `zip` (default), `tar` or `tar.gz`; written into `to` (default: the first item's folder) without overwriting. |
+| `GET` | `/api/files/bookmarks` | | `{ bookmarks: [{ path, name, exists }] }` in sidebar order. |
+| `POST` | `/api/files/bookmarks` | `{ path, name? }` | The list. Adds a folder (or relabels one already there); at most 100. |
+| `POST` | `/api/files/bookmarks/remove` | `{ path }` | The list. |
+
+Archive guards (`src/archive.rs`): entry names with `..`, an absolute path,
+a drive prefix or NUL reject the archive; symlinks, hard links and devices are
+skipped (counted in `skipped`); more than 100 000 entries, more than 8 GB
+unpacked, or more than 200:1 once past 256 MB is refused before anything is
+written, and the bytes really written are counted against the same limits.
+A failed extraction removes its folder. Creating skips symlinks and refuses to
+write an archive inside a folder it packs. A rename through
+`/api/files/rename` moves matching bookmarks along.
+
 ### Removable drives
 
 Every route above also takes a path on a mounted removable drive,

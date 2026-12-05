@@ -30,6 +30,10 @@ image = { version = "0.24", default-features = false, features = ["png", "jpeg",
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
 sha2 = "0.10"
 zip = { version = "0.6", default-features = false, features = ["deflate"] }
+# Archives (src/archive.rs): tar and gzip for .tar / .tar.gz next to zip.
+# Both are already in the workspace lock, so no new crates.
+tar = "0.4"
+flate2 = "1"
 getrandom = "0.2"
 libc = "0.2"
 # End-to-end registry bootstrap (src/share/e2e.rs): AES-256-GCM and base64,

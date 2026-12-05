@@ -16,7 +16,7 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "yt_suggest" => Some(yt_suggest(ctx)),
         "yt_categories" => Some(yt_categories(ctx)),
         "yt_home" => Some(yt_home(ctx)),
-        _ => None,
+        other => library_handle(&ctx, other),
     }
 }
 fn yt_search(_ctx: Arc<PluginCtx>) -> RouteHandler {
@@ -162,4 +162,138 @@ fn yt_suggest(_ctx: Arc<PluginCtx>) -> RouteHandler {
             })))
         }
     })
+}
+
+/* ── Library: history, queue, playlists (src/library.rs) ──────────── */
+
+use crate::library::{self, Video};
+
+async fn json_body<T: serde::de::DeserializeOwned>(req: axum::extract::Request) -> Result<T, AppError> {
+    let bytes = axum::body::to_bytes(req.into_body(), 256 * 1024)
+        .await
+        .map_err(|e| AppError::BadRequest(format!("could not read body: {e}")))?;
+    serde_json::from_slice(&bytes).map_err(|e| AppError::BadRequest(format!("invalid body: {e}")))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct LibraryBody {
+    /// A row id, a video id or a playlist id/name, depending on the route.
+    id: Option<String>,
+    item_id: Option<String>,
+    name: Option<String>,
+    video: Option<Video>,
+    next: Option<bool>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct LibraryQuery {
+    id: Option<String>,
+    limit: Option<i64>,
+}
+
+fn need(value: Option<String>, what: &str) -> Result<String, AppError> {
+    value
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
+        .ok_or_else(|| AppError::BadRequest(format!("{what} required")))
+}
+
+fn need_video(video: Option<Video>) -> Result<Video, AppError> {
+    video
+        .and_then(Video::clean)
+        .ok_or_else(|| AppError::BadRequest("video with a valid video_id required".into()))
+}
+
+/// Library routes, by tag. Every route answers for the signed-in user only.
+pub fn library_handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
+    let ctx = ctx.clone();
+    let tag = tag.to_string();
+    if !tag.starts_with("yt_lib_") {
+        return None;
+    }
+    Some(bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        let tag = tag.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let get = req.method() == axum::http::Method::GET;
+            let (query, req) = take_query::<LibraryQuery>(req).await?;
+            let body: LibraryBody = if get { LibraryBody::default() } else { json_body(req).await? };
+            let data = match tag.as_str() {
+                "yt_lib_history" => json!({ "history": library::history(&ctx, &uid, query.limit.unwrap_or(100)) }),
+                "yt_lib_history_add" => {
+                    // The window's suggestions request already feeds the
+                    // ranker, so only the history row is written here.
+                    let video = need_video(body.video)?;
+                    json!({ "entry": library::record(&ctx, &uid, video) })
+                }
+                "yt_lib_history_remove" => {
+                    json!({ "removed": library::history_remove(&ctx, &uid, &need(body.id, "id")?) })
+                }
+                "yt_lib_history_clear" => json!({ "cleared": library::history_clear(&ctx, &uid) }),
+                "yt_lib_queue" => json!({ "queue": library::queue(&ctx, &uid) }),
+                "yt_lib_queue_add" => {
+                    let video = need_video(body.video)?;
+                    let queue = library::queue_add(&ctx, &uid, video, body.next.unwrap_or(false))
+                        .ok_or_else(|| AppError::BadRequest("the queue is full".into()))?;
+                    json!({ "queue": queue })
+                }
+                "yt_lib_queue_next" => {
+                    let next = library::queue_next(&ctx, &uid);
+                    json!({ "next": next, "queue": library::queue(&ctx, &uid) })
+                }
+                "yt_lib_queue_remove" => {
+                    let removed = library::queue_remove(&ctx, &uid, &need(body.id, "id")?);
+                    json!({ "removed": removed, "queue": library::queue(&ctx, &uid) })
+                }
+                "yt_lib_queue_clear" => json!({ "cleared": library::queue_clear(&ctx, &uid), "queue": [] }),
+                "yt_lib_playlists" => json!({ "playlists": library::playlists(&ctx, &uid) }),
+                "yt_lib_playlist_create" => {
+                    let list = library::playlist_create(&ctx, &uid, &need(body.name, "name")?)
+                        .ok_or_else(|| AppError::BadRequest("could not create the playlist".into()))?;
+                    json!({ "playlist": list })
+                }
+                "yt_lib_playlist_rename" => {
+                    let list = library::playlist_rename(&ctx, &uid, &need(body.id, "id")?, &need(body.name, "name")?)
+                        .ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+                    json!({ "playlist": list })
+                }
+                "yt_lib_playlist_delete" => {
+                    json!({ "deleted": library::playlist_delete(&ctx, &uid, &need(body.id, "id")?) })
+                }
+                "yt_lib_playlist_items" => {
+                    let list = library::find_playlist(&ctx, &uid, &need(query.id, "id")?)
+                        .ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+                    let items = library::playlist_items(&ctx, &list.id);
+                    json!({ "playlist": list, "items": items })
+                }
+                "yt_lib_playlist_add" => {
+                    let list = library::find_playlist(&ctx, &uid, &need(body.id, "id")?)
+                        .ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+                    let items = library::playlist_add(&ctx, &list.id, need_video(body.video)?)
+                        .ok_or_else(|| AppError::BadRequest("the playlist is full".into()))?;
+                    json!({ "playlist": library::find_playlist(&ctx, &uid, &list.id), "items": items })
+                }
+                "yt_lib_playlist_remove" => {
+                    let list = library::find_playlist(&ctx, &uid, &need(body.id, "id")?)
+                        .ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+                    let removed = library::playlist_remove(&ctx, &list.id, &need(body.item_id, "item_id")?);
+                    json!({ "removed": removed, "items": library::playlist_items(&ctx, &list.id) })
+                }
+                "yt_lib_playlist_play" => {
+                    let list = library::find_playlist(&ctx, &uid, &need(body.id, "id")?)
+                        .ok_or_else(|| AppError::NotFound("playlist not found".into()))?;
+                    let videos: Vec<Video> =
+                        library::playlist_items(&ctx, &list.id).into_iter().map(|i| i.video).collect();
+                    library::queue_replace(&ctx, &uid, &videos);
+                    let next = library::queue_next(&ctx, &uid);
+                    json!({ "playlist": list, "next": next, "queue": library::queue(&ctx, &uid) })
+                }
+                _ => return Err(AppError::NotFound("unknown library route".into())),
+            };
+            Ok(ok(data))
+        }
+    }))
 }

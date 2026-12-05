@@ -74,3 +74,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
   `mail_delete`, `mail_move`, `mail_archive`; show the draft's recipients when
   `mail_send` comes with `draft_id`.
 - `web/js/tests/cspRadioHosts.test.mjs` still reads `plugins/radio/web/plugin.js`.
+- LiteAura shell (`crates/liteaura`): `find`, `zoom` and `print` view ops,
+  forwarded `find`/`printed`/`shortcut` view events, a key filter on page
+  views and the `viewFind`/`viewZoom`/`viewPrint` caps, so the Browser's find,
+  zoom and print work natively inside pages.

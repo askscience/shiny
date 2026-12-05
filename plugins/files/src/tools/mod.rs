@@ -429,3 +429,169 @@ impl Tool for FileInfo {
         Ok(ActionOutcome::ok("file_info", data))
     }
 }
+
+/* ── archives: file_compress / file_extract / file_archive_contents ── */
+
+/// `paths` as an array, or a single `path`.
+fn path_list(params: &Value) -> Vec<String> {
+    if let Some(list) = params.get("paths").and_then(|v| v.as_array()) {
+        return list.iter().filter_map(|v| v.as_str()).map(str::to_string).collect();
+    }
+    params.param_str("paths").or_else(|| params.param_str("path")).into_iter().collect()
+}
+
+pub struct FileCompress;
+
+#[async_trait]
+impl Tool for FileCompress {
+    fn name(&self) -> &str { "file_compress" }
+    fn aliases(&self) -> &[&str] { &["zip_files", "compress_files", "make_archive"] }
+    fn step_label(&self) -> &str { "Compressing…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `file_compress` — Pack files and folders into a new archive. params: `{ paths: string[] (or path), name?: string, format?: \"zip\" | \"tar\" | \"tar.gz\", to?: string }` — default zip, written next to the first item (`to` = another folder); the name defaults to the item's name (or `Archive`) and never overwrites. Symlinks are skipped. Returns the archive's `path` and `size`.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let p = data.get("path").and_then(|v| v.as_str()).unwrap_or("an archive");
+        format!("Created {p}")
+    }
+
+    async fn invoke(&self, _ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let home = home_for(&req).await?;
+        let paths = path_list(req.params);
+        let data = crate::routes::compress_paths(
+            &home,
+            &paths,
+            req.params.param_str("name").as_deref(),
+            req.params.param_str("format").as_deref(),
+            req.params.param_str("to").as_deref(),
+        )
+        .await?;
+        Ok(ActionOutcome::ok("file_compress", data))
+    }
+}
+
+pub struct FileExtract;
+
+#[async_trait]
+impl Tool for FileExtract {
+    fn name(&self) -> &str { "file_extract" }
+    fn aliases(&self) -> &[&str] { &["unzip_file", "extract_archive", "decompress_file"] }
+    fn step_label(&self) -> &str { "Extracting…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `file_extract` — Extract a .zip, .tar or .tar.gz archive. params: `{ path: string, to?: string }` — into a new folder beside the archive (named after it, or after its single top folder; `to` = extract inside another folder). Unsafe entry paths, archives over 8 GB unpacked and zip bombs are refused; links are skipped. Returns the new folder's `path` and counts.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let p = data.get("path").and_then(|v| v.as_str()).unwrap_or("a folder");
+        let n = data.get("files").and_then(|v| v.as_u64()).unwrap_or(0);
+        format!("Extracted {n} files into {p}")
+    }
+
+    async fn invoke(&self, _ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let home = home_for(&req).await?;
+        let path = req.params.require_str("path")?;
+        let data = crate::routes::extract_archive(&home, &path, req.params.param_str("to").as_deref()).await?;
+        Ok(ActionOutcome::ok("file_extract", data))
+    }
+}
+
+pub struct FileArchiveContents;
+
+#[async_trait]
+impl Tool for FileArchiveContents {
+    fn name(&self) -> &str { "file_archive_contents" }
+    fn aliases(&self) -> &[&str] { &["list_archive", "zip_contents", "archive_contents"] }
+    fn step_label(&self) -> &str { "Reading the archive…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `file_archive_contents` — List what a .zip, .tar or .tar.gz archive holds without extracting it. params: `{ path: string }` — returns `entries` (`path`, `dir`, `size`), `total_entries` and `total_size`.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let n = data.get("total_entries").and_then(|v| v.as_u64()).unwrap_or(0);
+        let p = data.get("path").and_then(|v| v.as_str()).unwrap_or("the archive");
+        format!("{p} holds {n} entries")
+    }
+
+    async fn invoke(&self, _ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let home = home_for(&req).await?;
+        let path = req.params.require_str("path")?;
+        let mut data = crate::routes::list_archive(&home, &path).await?;
+        // Keep what the model reads small: the first 200 entries.
+        if let Some(entries) = data.get_mut("entries").and_then(|v| v.as_array_mut()) {
+            if entries.len() > 200 {
+                entries.truncate(200);
+                data["truncated"] = json!(true);
+            }
+        }
+        Ok(ActionOutcome::ok("file_archive_contents", data))
+    }
+}
+
+/* ── file_bookmarks ─────────────────────────────────────────── */
+
+pub struct FileBookmarks;
+
+#[async_trait]
+impl Tool for FileBookmarks {
+    fn name(&self) -> &str { "file_bookmarks" }
+    fn aliases(&self) -> &[&str] { &["bookmark_folder", "file_favorites", "favorite_folders"] }
+    fn step_label(&self) -> &str { "Updating bookmarks…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `file_bookmarks` — The folders pinned to the Files sidebar. params: `{ action?: \"list\" | \"add\" | \"remove\", path?: string, name?: string }` — `add` pins the folder `path` (optional label `name`); `remove` unpins it; `list` is the default.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let p = data.get("path").and_then(|v| v.as_str()).unwrap_or("");
+        match data.get("action").and_then(|v| v.as_str()) {
+            Some("add") => format!("Bookmarked {p}"),
+            Some("remove") => format!("Removed the bookmark for {p}"),
+            _ => {
+                let n = data.get("bookmarks").and_then(|v| v.as_array()).map(|a| a.len()).unwrap_or(0);
+                format!("{n} bookmarked folders")
+            }
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let home = home_for(&req).await?;
+        let uid = req.traveler_id;
+        let action = req.params.param_str("action").unwrap_or_else(|| "list".into()).trim().to_ascii_lowercase();
+        let mut path_out = String::new();
+        match action.as_str() {
+            "list" => {}
+            "add" => {
+                let path = crate::routes::bookmark_path(&home, &req.params.require_str("path")?).await?;
+                crate::bookmarks::add(ctx.db(), uid, &path, &req.params.param_str("name").unwrap_or_default())?;
+                path_out = path;
+            }
+            "remove" => {
+                let raw = req.params.require_str("path")?;
+                // Accept the stored form, or a folder that still resolves.
+                let path = match crate::routes::bookmark_path(&home, &raw).await {
+                    Ok(p) => p,
+                    Err(_) => raw.trim().to_string(),
+                };
+                if !crate::bookmarks::remove(ctx.db(), uid, &path)? {
+                    crate::bookmarks::remove(ctx.db(), uid, raw.trim())?;
+                }
+                path_out = path;
+            }
+            other => return Err(AppError::BadRequest(format!("unknown action {other}; use list, add or remove"))),
+        }
+        let mut data = crate::routes::bookmarks_json(ctx, uid, &home).await?;
+        data["action"] = json!(action);
+        if !path_out.is_empty() {
+            data["path"] = json!(path_out);
+        }
+        Ok(ActionOutcome::ok("file_bookmarks", data))
+    }
+}
+
+#[cfg(test)]
+mod archive_tool_tests {
+    use super::*;
+
+    #[test]
+    fn paths_from_array_or_single() {
+        assert_eq!(path_list(&json!({"paths": ["a", "b"]})), vec!["a", "b"]);
+        assert_eq!(path_list(&json!({"path": "a"})), vec!["a"]);
+        assert!(path_list(&json!({})).is_empty());
+    }
+}

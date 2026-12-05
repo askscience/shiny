@@ -52,7 +52,28 @@ Editorial (the Dusk/Ink skin; styles in the `YouTube plugin window` block of
   shelf of 12 videos per category, loaded from `/api/youtube/home` and
   `/api/youtube/categories`; it refreshes after each search/watch.
 - `wireYoutubeEvents` listens for agent playback so an AI play starts the
-  embed; `unmountYoutubeTile` tears down the player.
+  embed, follows the library tools (`youtube_history`, `youtube_queue`,
+  `youtube_playlists`) and listens for the embed's state messages; `unmountYoutubeTile` tears down the player.
+
+## Library: history, queue, playlists
+
+- Three bar buttons open library views in the browse grid: **History**
+  (`ui/history`), **Queue** (`ui/list`) and **Playlists** (`ui/list-ordered`).
+  The grid label gets the view's icon actions on its right: clear history;
+  play or clear the queue; new playlist; and inside a playlist play, rename,
+  delete and back to all playlists. Empty views show an `emptyState`.
+- Every video card has a menu, from its `ui/more` corner button (always
+  visible on touch) or a right-click: Play, Play next, Add to queue, Add to
+  playlist (a submenu with every playlist and New playlist…), and in a library
+  view Remove from history / queue / playlist.
+- Each play is posted to `/api/youtube/history`.
+- The embed loads with `enablejsapi=1`; after it loads the window posts the
+  IFrame API `listening` message, and when the player reports state 0 (ended)
+  the next queued video plays (`/api/youtube/queue/next`). The player row
+  shows `+` (add the playing video to a playlist or the queue) and, while the
+  queue is not empty, a Next button.
+- Back from the player returns to the library view it was opened from.
+- Layout additions live in `web/plugin.css` (loaded by the window).
 
 ## Notes
 

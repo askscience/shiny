@@ -10,6 +10,7 @@ use shiny_plugin_sdk::{
 };
 
 use crate::tool::TerminalExec;
+use crate::view_tools::{TerminalAppearance, TerminalFind, TerminalPane};
 
 shiny_plugin_sdk::ctx_plugin!(TerminalPlugin);
 
@@ -27,6 +28,8 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/terminal/input", "input"),
         RouteSpec::post("/api/terminal/resize", "resize"),
         RouteSpec::post("/api/terminal/close", "close"),
+        RouteSpec::get("/api/terminal/settings", "settings"),
+        RouteSpec::post("/api/terminal/settings", "settings_set"),
     ]
 }
 
@@ -49,7 +52,10 @@ impl Plugin for TerminalPlugin {
             .context_line(
                 "Terminal: enabled — the assistant runs shell commands with terminal_exec; the user can also type in the Terminal window.",
             )
-            .tool_arc(bridged(Arc::new(TerminalExec)));
+            .tool_arc(bridged(Arc::new(TerminalExec)))
+            .tool_arc(bridged(Arc::new(TerminalFind)))
+            .tool_arc(bridged(Arc::new(TerminalPane)))
+            .tool_arc(bridged(Arc::new(TerminalAppearance)));
         builder.routes(route_specs());
     }
 

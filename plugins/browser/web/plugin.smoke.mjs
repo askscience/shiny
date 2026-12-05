@@ -175,7 +175,15 @@ const readClipboardText = async () => 'https://copied.example/';
 let serverAdblock = true;
 
 const bookmarkCalls = { add: [] };
+const zoomPosts = [];
 const apiFetch = async (path, options = {}) => {
+  if (path === '/api/browser/zoom' && (!options.method || options.method === 'GET')) {
+    return { success: true, data: { zoom: { 'remembered.example': 150 } } };
+  }
+  if (path === '/api/browser/zoom') {
+    zoomPosts.push(JSON.parse(options.body));
+    return { success: true, data: {} };
+  }
   if (path === '/api/browser/bookmarks/add') {
     const body = JSON.parse(options.body);
     bookmarkCalls.add.push(body);
@@ -329,6 +337,8 @@ const onOpenUrl = (plugin, handler) => { linkHandlers[plugin] = handler; };
 
 /** Captures core context-menu opens, so the page menu can be asserted. */
 const openedMenus = [];
+/** Toasts the window raised (print feedback). */
+const toasts = [];
 const openContextMenu = (entries, x, y) => { openedMenus.push({ entries, x, y }); };
 /** Core's window menu for a plugin (window verbs + the app's entries). */
 const pluginWindowMenu = (name) => [{ type: 'heading', label: `window:${name}` }];
@@ -419,7 +429,17 @@ const context = vm.createContext({
   createPasswordsPanel,
   createLoginAssist,
   createAddressSuggest,
-  toast: () => {},
+  toast: (message) => { toasts.push(String(message)); },
+  toolButton: (name, label, onClick) => {
+    const el = makeElement('button');
+    el.className = 'ui-btn ui-btn--ghost ui-btn--icon';
+    el.type = 'button';
+    el.setAttribute('aria-label', label);
+    el.appendChild(icon(name));
+    if (onClick) el.addEventListener('click', onClick);
+    return el;
+  },
+  NodeFilter: {},
   createImportPanel,
   rememberNativeView: () => {},
   forgetNativeView: () => {},
@@ -432,6 +452,13 @@ const context = vm.createContext({
   URL, setTimeout, clearTimeout, setInterval, clearInterval,
   JSON, String, Number, Array, Object, Math, RegExp, parseInt, parseFloat, Error, Promise, Set, Map,
 });
+
+/* page-tools.js is the window's own module: evaluate its real source into the
+   same context (imports stripped), so its functions are the ones under test. */
+const pageToolsSource = readFileSync(join(here, 'page-tools.js'), 'utf8')
+  .replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '')
+  .replace(/^export\s+/gm, '');
+vm.runInContext(pageToolsSource.replace(/^const (\w+) =/gm, 'var $1 ='), context);
 
 const mod = new vm.SourceTextModule(moduleSource, { context });
 await mod.link(() => { throw new Error('unexpected import'); });
@@ -876,6 +903,97 @@ check(
     && action?.id === activeTabId,
   JSON.stringify(action),
 );
+
+/* Find in page, zoom and print (page-tools.js). */
+{
+  addressForm.input.value = 'https://news.example.org/a';
+  addressForm.dispatch('submit', { preventDefault() {} });
+  await tick(80);
+  const pageCmd = viewCommands().filter((c) => c.op === 'open' || c.op === 'navigate').pop();
+  const pageId = pageCmd?.id;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'url', url: 'https://news.example.org/a' });
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'load', phase: 'finished' });
+  await tick(10);
+  const findBarEl = findAll(tile, (el) => String(el.className).includes('browser-findbar'))[0];
+  check('the window has a find bar, hidden', !!findBarEl && String(findBarEl.className).includes('hidden'));
+  const jsBefore = viewCommands().filter((c) => c.op === 'runJs').length;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'find' });
+  check('a forwarded Ctrl+F opens the find bar', !String(findBarEl.className).includes('hidden'));
+  const field = findAll(findBarEl, (el) => el.tagName === 'INPUT')[0];
+  field.value = 'storm';
+  field.dispatch('keydown', { key: 'Enter', preventDefault() {} });
+  await tick(5);
+  const findCmd = viewCommands().filter((c) => c.op === 'runJs').pop();
+  check('find runs window.find in the page (script fallback)',
+    viewCommands().filter((c) => c.op === 'runJs').length > jsBefore
+      && findCmd.id === pageId && findCmd.script.includes('window.find') && findCmd.script.includes('"storm"'),
+    findCmd?.script?.slice(0, 60));
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'page-js', token: findCmd.token, result: '{"found":true,"count":4,"index":2}' });
+  await tick(5);
+  const countEl = findAll(findBarEl, (el) => String(el.className).includes('browser-find-count'))[0];
+  check('the counter shows the match position', countEl?.textContent === '2 of 4', countEl?.textContent);
+
+  windowStub.__liteauraCaps = { viewFind: true, viewZoom: true };
+  field.dispatch('keydown', { key: 'Enter', shiftKey: true, preventDefault() {} });
+  const nativeFind = lastView('find');
+  check('with the shell capability, find is a native op', nativeFind?.text === 'storm' && nativeFind.backwards === true,
+    JSON.stringify(nativeFind));
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'find', matches: 7, active: 7 });
+  check('a native find event updates the counter', countEl?.textContent === '7 of 7', countEl?.textContent);
+  field.dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} });
+  check('Escape closes the find bar and clears the highlight',
+    String(findBarEl.className).includes('hidden') && lastView('find')?.text === '');
+
+  // Zoom: native op with the capability, remembered per host.
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'zoom-in' });
+  await tick(5);
+  check('Ctrl+= zooms the page natively', lastView('zoom')?.factor === 1.1, JSON.stringify(lastView('zoom')));
+  check('the level is remembered for the site', zoomPosts.at(-1)?.host === 'news.example.org' && zoomPosts.at(-1)?.zoom === 110,
+    JSON.stringify(zoomPosts.at(-1)));
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'zoom-reset' });
+  check('Ctrl+0 resets to 100%', lastView('zoom')?.factor === 1 && zoomPosts.at(-1)?.zoom === 100);
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'url', url: 'https://remembered.example/x' });
+  check('opening a remembered site applies its level', lastView('zoom')?.factor === 1.5, JSON.stringify(lastView('zoom')));
+
+  // Script fallback zoom.
+  windowStub.__liteauraCaps = {};
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'load', phase: 'finished' });
+  const zoomJs = viewCommands().filter((c) => c.op === 'runJs').pop();
+  check('without the capability, zoom is CSS zoom re-applied on load', zoomJs?.script?.includes('style.zoom="1.5"'),
+    zoomJs?.script);
+
+  // Print.
+  const printsBefore = viewCommands().filter((c) => c.op === 'print').length;
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'print' });
+  check('without the capability, print explains instead of failing silently',
+    viewCommands().filter((c) => c.op === 'print').length === printsBefore && toasts.length > 0);
+  windowStub.__liteauraCaps = { viewPrint: true };
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'title', title: 'Big: News?' });
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'print' });
+  const printCmd = lastView('print');
+  check('print asks the shell for a PDF in Downloads',
+    printCmd?.id === pageId && printCmd.path === '/home/u/Downloads/Big News.pdf', JSON.stringify(printCmd));
+  windowStub.__liteauraViewEvent({ id: pageId, type: 'printed', ok: true, path: '/home/u/Downloads/Big News.pdf' });
+  check('a finished print is announced', toasts.at(-1)?.includes('Big News.pdf'), toasts.at(-1));
+
+  // The AI's tools reach the window through agent:actions.
+  windowStub.__liteauraCaps = { viewFind: true, viewZoom: true };
+  for (const fn of windowListeners['agent:actions'] || []) {
+    fn({ detail: [{ action: 'browser_find', result: 'ok', data: { query: 'aurora' } }] });
+  }
+  check('browser_find opens the find bar with the query',
+    !String(findBarEl.className).includes('hidden') && field.value === 'aurora' && lastView('find')?.text === 'aurora');
+  for (const fn of windowListeners['agent:actions'] || []) {
+    fn({ detail: [{ action: 'browser_zoom', result: 'ok', data: { level: 'out' } }] });
+  }
+  check('browser_zoom steps the active site', zoomPosts.at(-1)?.host === 'remembered.example' && zoomPosts.at(-1)?.zoom === 125,
+    JSON.stringify(zoomPosts.at(-1)));
+  const menuLabels = findAll(tile, (el) => String(el.className).includes('browser-menu-item')).map((el) => el.children?.[1]?.textContent);
+  check('the menu offers find and print', menuLabels.includes('Find in page') && menuLabels.includes('Print to PDF'),
+    JSON.stringify(menuLabels));
+  windowStub.__liteauraCaps = undefined;
+  findBarEl && field.dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} });
+}
 
 /* Links clicked anywhere in the app: core activates this window and hands the
    URL over (`url:open`), and it opens as a new tab. The hand-off can arrive

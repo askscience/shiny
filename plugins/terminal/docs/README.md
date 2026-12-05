@@ -10,25 +10,32 @@ same user the Shiny server runs as.
 | Category | `System` |
 | Version / API level | `0.1.0` / `1` |
 | Crate | `shiny-terminal-plugin` (`libshiny_terminal_plugin.so`) |
-| Database | none |
+| Database | `terminal_settings` (migration `001`: font size and palette per user) |
 | Web surface | `plugins/terminal/web/plugin.js` (prefix `terminal-*`) |
-| Agent tools | `terminal_exec` — run a shell command in the session |
+| Agent tools | `terminal_exec` (run a shell command), `terminal_find`, `terminal_pane`, `terminal_appearance` (drive the window) |
 
 ## What it adds
 
-- A Terminal window with browser-style tabs — one persistent shell session per
-  tab, all streamed over a single SSE connection.
+- A Terminal window with browser-style tabs, each split into panes side by
+  side or top and bottom; every pane is one persistent shell session, all
+  streamed over a single SSE connection.
+- Search in the focused pane's scrollback (Ctrl+Shift+F) with a match counter,
+  font size (Ctrl +/-/0) and a colour palette (the desktop theme or a fixed
+  one), stored per user.
 - `/api/terminal/*` routes for session create/stream/input/resize/close
   ([routes.md](routes.md)).
-- Vendored xterm.js + addons (`addon-fit`, `addon-webgl`, `addon-canvas`) under
-  `web/vendor/`.
+- Vendored xterm.js 5.3.0 + addons (`addon-fit`, `addon-webgl`, `addon-canvas`,
+  `addon-search` from `xterm-addon-search@0.13.0`) under `web/vendor/`.
 
 The plugin's agent tool is `terminal_exec`: the AI types a command into a
 persistent shell of its own (never one of the window's shells, so the user's
 work is never disturbed), waits for the shell to go quiet and gets the output
 back; `timed_out: true` means the command is still running and was left alone.
 The AI can also open the window with the core `show_plugin` tool, and the user
-types there directly.
+types there directly. `terminal_find`, `terminal_pane` and
+`terminal_appearance` act on the window (search, splits and focus, font size
+and palette); they return their request as data and the window applies it from
+core's `agent:actions` event. `terminal_appearance` also stores the setting.
 
 ## Command approval
 
@@ -70,8 +77,9 @@ that as roadmap.
 plugins/terminal/
 ├── plugin.toml
 ├── skills/terminal.md
-├── src/{lib,plugin,routes,pty}.rs
-└── web/{plugin.js,icon.svg,vendor/*}
+├── migrations/001_terminal_settings.sql
+├── src/{lib,plugin,routes,pty,settings,view_tools,tool,integration}.rs
+└── web/{plugin.js,panes.js,plugin.css,fx.js,icon.svg,vendor/*}
 ```
 
 ## Related

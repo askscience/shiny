@@ -253,6 +253,9 @@ const ENTRIES = [
 const apiFetch = async (url) => {
   calls.fetches.push(url);
   if (url.startsWith('/api/files/list')) return { data: { path: '', parent: null, entries: ENTRIES } };
+  if (url.startsWith('/api/files/bookmarks')) {
+    return { data: { bookmarks: [{ path: 'Pictures', name: 'Pics', exists: true }, { path: 'Gone', name: 'Gone', exists: false }] } };
+  }
   if (url.startsWith('/api/files/read')) return { data: { content: 'hello from the shim' } };
   if (url.startsWith('/api/files/text')) return { data: { content: 'hello from the shim' } };
   if (url.startsWith('/api/files/video-info')) {
@@ -410,6 +413,20 @@ console.log('files window smoke test');
 
 check('module exports the window surface', typeof mod.namespace.mountFilesTile === 'function');
 
+/* Archives: which names open, and the folder-by-folder view of a listing. */
+const { isArchiveName, archiveChildren } = mod.namespace;
+check('archive names are recognised',
+  isArchiveName('a.zip') && isArchiveName('b.TAR.GZ') && isArchiveName('c.tgz') && isArchiveName('d.tar')
+  && !isArchiveName('e.7z') && !isArchiveName('zip'));
+const listing = [
+  { path: 'src', dir: true }, { path: 'src/main.rs', dir: false }, { path: 'src/lib', dir: true },
+  { path: 'src/lib/x.rs', dir: false }, { path: 'README.md', dir: false },
+];
+check('archive root lists folders first',
+  archiveChildren(listing, '').map((e) => e.path).join(',') === 'src,README.md');
+check('archive subfolder lists only its own children',
+  archiveChildren(listing, 'src').map((e) => e.path).join(',') === 'src/lib,src/main.rs');
+
 const tile = mod.namespace.mountFilesTile();
 mod.namespace.wireFilesEvents();
 body.appendChild(tile);
@@ -544,6 +561,13 @@ check('a click outside the surface closes the quick look', inBody('files-look').
 press(' ');
 await tick(60);
 check('Space opens it once more', !!first('files-look'));
+
+/* Bookmarks: the pinned folders sit in the sidebar; a missing one is muted. */
+const pins = inBody('files-place--bookmark');
+check('pinned folders are listed in the sidebar', pins.length === 2,
+  `got ${pins.length}`);
+check('a pinned folder that is gone is muted',
+  pins.some((p) => String(p.className).includes('is-unmounted')) && !String(pins[0]?.className).includes('is-unmounted'));
 mod.namespace.unmountFilesTile();
 await tick(60);
 check('unmount closes the quick look', inBody('files-look').length === 0);
