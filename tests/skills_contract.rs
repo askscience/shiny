@@ -27,7 +27,19 @@ fn action_examples(markdown: &str) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     let mut rest = markdown;
     while let Some(at) = rest.find("\"action\"") {
+        // `"params":{"action":"add"}` is a tool's own sub-operation, not a
+        // tool name.
+        let nested = rest[..at]
+            .trim_end()
+            .strip_suffix('{')
+            .map(str::trim_end)
+            .and_then(|s| s.strip_suffix(':'))
+            .map(str::trim_end)
+            .is_some_and(|s| s.ends_with("\"params\""));
         rest = &rest[at + "\"action\"".len()..];
+        if nested {
+            continue;
+        }
         let after_colon = rest.trim_start().strip_prefix(':').map(str::trim_start);
         if let Some(quoted) = after_colon.and_then(|s| s.strip_prefix('"')) {
             let name: String = quoted

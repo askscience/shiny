@@ -20,6 +20,7 @@ The word plugin is THE app for writing documents: letters, reports, invoices, no
 - `doc_comments` — List comment threads: `{comment_id, anchor, author, date, text, resolved, replies}`. Pass `resolved: false` to skip resolved threads.
 - `doc_comment` — `action`: `add` (default; `anchor` = exact text to comment on, `text`), `reply` (`comment_id`, `text`), `resolve`, `reopen`, `delete` (`comment_id`), `edit` (`comment_id`, `text`).
 - `doc_footnote` — `action`: `add` (default; `after` = exact text the note follows, `text`, `kind`: `footnote` default or `endnote`), `edit` / `delete` (`number` as shown, plus `kind`). Numbering is automatic.
+- `doc_import`: make a Word document from a file in the user's home (.odt, .docx, .rtf, .md, .html, .txt). `{"action":"doc_import","params":{"path":"Documents/letter.docx"}}` → `{doc_id, title}`; `path` is home-relative (for example what `pdf_to_word` returns) and the document opens in Word.
 - `doc_templates` — The templates `doc_create` accepts, with their design and skeleton.
 - `doc_export` — Save the document as a file in the user's Documents folder. `{"action":"doc_export","params":{"doc_id":"…","format":"pdf"}}` — formats: `docx` (default), `pdf`, `odt`, `md`, `html`. The design is applied. Returns `{doc_id, title, format, filename, url}`; the Word window saves the file.
 
