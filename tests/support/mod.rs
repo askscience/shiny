@@ -131,6 +131,11 @@ fn copy_dir(source: &Path, destination: &Path) {
     for entry in std::fs::read_dir(source).unwrap() {
         let entry = entry.unwrap();
         if entry.file_type().unwrap().is_dir() {
+            // Build output (a game plugin's own cargo target can be tens of
+            // gigabytes) is never part of an installed plugin.
+            if matches!(entry.file_name().to_str(), Some("target" | "node_modules")) {
+                continue;
+            }
             copy_dir(&entry.path(), &destination.join(entry.file_name()));
         } else {
             std::fs::copy(entry.path(), destination.join(entry.file_name())).unwrap();
