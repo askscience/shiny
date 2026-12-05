@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-05
+
 ### Added
 
 - **Plugins can push notifications** (`POST /api/notify`, SDK
