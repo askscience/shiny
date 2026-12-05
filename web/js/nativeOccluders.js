@@ -22,6 +22,9 @@ export const NATIVE_OCCLUDER_SELECTOR = [
   '.ui-floating:not(.hidden)',
   '.ui-toast-container',
   '.ui-notification-container',
+  // The Screenshot plugin's region and window picker covers the whole
+  // screen, native pages included.
+  '.shot-overlay',
   // Chat: the overlay itself is a transparent full-screen layer; only the
   // conversation panel is opaque and interactive.
   '#compose-mode:not(.hidden) .compose-conversation',

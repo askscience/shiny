@@ -126,6 +126,12 @@
     writes that keep line endings and encoding; files of several MB stay fast.
     Tools `editor_open`, `editor_read`, `editor_write`, `editor_patch`,
     `editor_find`, `editor_list_open`.
+  - **Screenshot**: the whole screen, a region dragged over the frozen
+    screen, or one window, with an optional 3, 5 or 10 second delay; Print,
+    Shift+Print and Alt+Print work with the window closed. A quick editor
+    (crop, arrow, rectangle, highlighter, pen, text, pixelate, undo); copy,
+    save to Pictures/Screenshots, open in Image. History of recent shots and
+    tools for the assistant (taking one always asks first). X11 sessions only.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust
