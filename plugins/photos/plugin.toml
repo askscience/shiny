@@ -1,0 +1,14 @@
+name = "photos"
+version = "0.1.0"
+api_level = 1
+runtime = "process"
+entry_symbol = "shiny_plugin_entry"
+# In development: not offered by the catalogue yet (docs/plugins/process-plugins.md).
+publish = false
+description = "Photos: your photo library by date and place"
+summary = "Photos: your photo library by date and place"
+author = "shiny"
+migrations_dir = "migrations"
+skills_dir = "skills"
+web_dir = "web"
+category = "Media"

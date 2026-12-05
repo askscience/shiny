@@ -6935,8 +6935,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "shiny-clock-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-contacts-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
 name = "shiny-dsp"
 version = "0.1.0"
+
+[[package]]
+name = "shiny-editor-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-feeds-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
 
 [[package]]
 name = "shiny-files-plugin"
@@ -7135,6 +7171,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "shiny-monitor-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-music-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-notes-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
 name = "shiny-oorbit-plugin"
 version = "0.7.8"
 dependencies = [
@@ -7176,6 +7239,15 @@ dependencies = [
  "shiny-plugin-sdk",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "shiny-photos-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
 ]
 
 [[package]]
@@ -7230,6 +7302,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "shiny-reader-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-recorder-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
+name = "shiny-screenshot-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
+]
+
+[[package]]
 name = "shiny-server-mode"
 version = "0.3.6"
 dependencies = [
@@ -7252,6 +7351,15 @@ dependencies = [
  "sqlx",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "shiny-tasks-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde_json",
+ "shiny-plugin-sdk",
 ]
 
 [[package]]
