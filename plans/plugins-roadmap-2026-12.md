@@ -55,7 +55,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 | N1 notes, N2 tasks, N3 contacts, N4 music, N9 screenshot, N10 monitor, N11 clock, N12 editor | done, `publish = false` |
 | N5 photos, N6 reader | done (079ed69), `publish = false` |
 | N8 recorder | done (0d5cbf0), `publish = false` |
-| N7 feeds | in progress |
+| N7 feeds | done (7b3c9c2), `publish = false` |
 
 ## Core follow-ups collected from the plugin work
 
