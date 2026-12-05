@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Opslaan",
   "plugin.reader.discover.catalog.failed": "Dit adres is geen catalogus",
   "plugin.reader.discover.downloads.one": "{count} download",
-  "plugin.reader.discover.downloads.other": "{count} downloads"
+  "plugin.reader.discover.downloads.other": "{count} downloads",
+
+  "plugin.reader.tts.start": "Voorlezen",
+  "plugin.reader.tts.player": "Voorleesspeler",
+  "plugin.reader.tts.previous": "Vorige zin",
+  "plugin.reader.tts.next": "Volgende zin",
+  "plugin.reader.tts.play": "Afspelen",
+  "plugin.reader.tts.pause": "Pauze",
+  "plugin.reader.tts.speed": "Snelheid",
+  "plugin.reader.tts.sleep": "Slaaptimer",
+  "plugin.reader.tts.sleepChapterOn": "Stopt aan het einde van het hoofdstuk",
+  "plugin.reader.tts.sleepLeft": "Stopt over {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minuten",
+  "plugin.reader.tts.sleepChapter": "Einde van het hoofdstuk",
+  "plugin.reader.tts.sleepOff": "Timer uit",
+  "plugin.reader.tts.close": "Stoppen met voorlezen",
+  "plugin.reader.tts.failed": "Voorlezen gestopt: de stem antwoordde niet",
+  "plugin.reader.tts.unavailable": "Voorlezen heeft een stem nodig: stel die in bij Instellingen, Stem",
+  "plugin.reader.tts.openSettings": "Steminstellingen openen",
+  "plugin.reader.steps.readAloud": "Aan het voorlezen…"
 }

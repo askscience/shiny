@@ -264,3 +264,309 @@ export function languageName(code, locale, { inSentence = false } = {}) {
   } catch (_) { /* old engine or bad code */ }
   return String(code).toUpperCase();
 }
+
+/* ── Read aloud ───────────────────────────────────────────── */
+
+/** Longest text sent to /api/tts in one request (characters). */
+export const TTS_MAX_CHARS = 240;
+/** A sentence shorter than this takes the next one along (same paragraph). */
+export const TTS_MIN_CHARS = 80;
+/** Speeds the player offers (the Settings speed is added when missing). */
+export const TTS_SPEEDS = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5, 1.75, 2];
+/** Sleep timer choices in minutes (`chapter` is the end of the chapter). */
+export const TTS_SLEEP_MINUTES = [15, 30, 60];
+
+/**
+ * Words that end with a full stop without ending the sentence, per language
+ * (lowercase, inner dots kept: `e.g`, `sig.ra`). Single letters (initials)
+ * never end a sentence either. `etc` and `ecc` are left out on purpose: they
+ * close sentences as often as not, and the next word's capital decides.
+ */
+const ABBREVIATIONS = {
+  en: ['mr', 'mrs', 'ms', 'mx', 'dr', 'prof', 'st', 'jr', 'sr', 'vs', 'e.g', 'i.e', 'no', 'nos', 'vol', 'vols', 'fig', 'figs', 'p', 'pp', 'ch', 'chap', 'cf', 'approx', 'dept', 'est', 'inc', 'ltd', 'co', 'corp', 'mt', 'rev', 'gen', 'col', 'capt', 'lt', 'sgt', 'gov', 'hon', 'messrs', 'a.m', 'p.m', 'u.s', 'u.k', 'ed', 'eds', 'jan', 'feb', 'mar', 'apr', 'jun', 'jul', 'aug', 'sep', 'sept', 'oct', 'nov', 'dec'],
+  it: ['sig', 'sigg', 'sig.ra', 'sig.na', 'sig.ri', 'dott', 'dott.ssa', 'prof', 'prof.ssa', 'avv', 'ing', 'arch', 'geom', 'rag', 'on', 'sen', 'dr', 'pag', 'pagg', 'cap', 'capp', 'vol', 'voll', 'fig', 'es', 'cfr', 'ca', 'sec', 'secc', 'n', 'nn', 'tel', 'sg', 'ss', 'mons', 'gen', 'col', 'cav', 'comm', 'egr', 'gent', 'spett', 'ill', 'mo', 'ma', 'c.so', 'v.le', 'p.za', 'ecc.mo', 'rev', 'd.c', 'a.c', 'p.es'],
+  de: ['z.b', 'usw', 'bzw', 'ca', 'dr', 'hr', 'fr', 'nr', 'str', 'vgl', 'evtl', 'ggf', 'u.a', 'd.h', 'bspw', 'inkl', 'prof', 'st', 's', 'u.s.w', 'z.t', 'o.ä'],
+  fr: ['m', 'mm', 'mme', 'mmes', 'mlle', 'mlles', 'dr', 'pr', 'st', 'ste', 'p.ex', 'cf', 'av', 'apr', 'env', 'chap', 'vol', 'fig', 'n°'],
+  es: ['sr', 'sra', 'srta', 'sres', 'dr', 'dra', 'ud', 'uds', 'vd', 'vds', 'pág', 'págs', 'vol', 'fig', 'cap', 'núm', 'p.ej', 'av', 'gral', 'lic'],
+  pt: ['sr', 'sra', 'srta', 'dr', 'dra', 'prof', 'profa', 'exa', 'exmo', 'v.exa', 'pág', 'vol', 'fig', 'cap', 'av', 'p.ex'],
+};
+const ABBR_SETS = Object.fromEntries(Object.entries(ABBREVIATIONS).map(([k, v]) => [k, new Set(v)]));
+// Titles every European language shares, so a quote in another language still reads well.
+const ABBR_COMMON = new Set(['dr', 'prof', 'st', 'mr', 'mrs', 'ms', 'vol', 'fig', 'cap', 'pag', 'p', 'pp', 'cf', 'cfr', 'e.g', 'i.e', 'z.b', 'p.ex', 'p.ej']);
+
+const TERMINATORS = '.!?…‽';
+/** Stands in for a skipped character (a footnote marker) while splitting. */
+const MASK = '\u0000';
+const CJK_TERMINATORS = '。！？';
+const CLOSERS = '"\'”’»)]›」』';
+const OPENERS = '"\'“‘«([‹¿¡—–-「『';
+
+/** The two-letter language for speech: the book's, else the UI's, else English. */
+export function ttsLang(bookLang, uiLang) {
+  for (const l of [bookLang, uiLang]) {
+    const base = String(l || '').trim().toLowerCase().split(/[-_.]/)[0];
+    if (/^[a-z]{2,3}$/.test(base)) return base;
+  }
+  return 'en';
+}
+
+/** Whether `word` (the letters before a full stop) is an abbreviation in `lang`. */
+export function isAbbreviation(word, lang = 'en') {
+  const w = String(word || '').toLowerCase().replace(/^[^\p{L}\p{N}]+/u, '');
+  if (!w) return false;
+  if (/^\p{L}$/u.test(w)) return true; // an initial: "J. R. R. Tolkien"
+  if (/^(\p{L}\.)+\p{L}$/u.test(w)) return true; // "U.S", "a.C"
+  const set = ABBR_SETS[ttsLang(lang)] || ABBR_SETS.en;
+  return set.has(w) || ABBR_COMMON.has(w);
+}
+
+/**
+ * Sentences of a paragraph as `[{ start, end }]` ranges into `text`, trimmed
+ * of the whitespace around them. A sentence ends at . ! ? … (plus closing
+ * quotes and brackets) followed by a space and a capital, a digit or an
+ * opening quote/dash, unless the word before the full stop is an
+ * abbreviation or an initial. A lowercase word after "..." continues the
+ * sentence. CJK full stops always end one.
+ */
+export function splitSentences(text, lang = 'en') {
+  const s = String(text || '');
+  const out = [];
+  let start = 0;
+  const push = (from, to) => {
+    while (from < to && /\s/.test(s[from])) from += 1;
+    while (to > from && /\s/.test(s[to - 1])) to -= 1;
+    if (to > from) out.push({ start: from, end: to });
+  };
+  for (let i = 0; i < s.length; i += 1) {
+    const c = s[i];
+    if (CJK_TERMINATORS.includes(c)) {
+      let j = i + 1;
+      while (j < s.length && (CJK_TERMINATORS.includes(s[j]) || CLOSERS.includes(s[j]) || s[j] === MASK)) j += 1;
+      push(start, j);
+      start = j;
+      i = j - 1;
+      continue;
+    }
+    if (!TERMINATORS.includes(c)) continue;
+    let j = i;
+    while (j < s.length && TERMINATORS.includes(s[j])) j += 1;
+    const single = c === '.' && j - i === 1;
+    // Closing quotes, and footnote markers masked out (MASK), sit between
+    // the stop and the space.
+    while (j < s.length && (CLOSERS.includes(s[j]) || s[j] === MASK)) j += 1;
+    if (j < s.length && !/\s/.test(s[j])) { i = j - 1; continue; }
+    let k = j;
+    while (k < s.length && /\s/.test(s[k])) k += 1;
+    if (k >= s.length) break; // the paragraph's end closes the last sentence
+    const next = s[k];
+    const startsNew = /\p{Lu}|\p{Lt}|\p{N}/u.test(next) || OPENERS.includes(next);
+    if (!startsNew) { i = j - 1; continue; }
+    if (single) {
+      // A lone full stop: the word before it may be an abbreviation.
+      let w = i;
+      while (w > start && /[\p{L}\p{N}.°]/u.test(s[w - 1])) w -= 1;
+      if (isAbbreviation(s.slice(w, i), lang)) { i = j - 1; continue; }
+    }
+    push(start, j);
+    start = k;
+    i = k - 1;
+  }
+  push(start, s.length);
+  return out;
+}
+
+/** Split a sentence longer than `max` at a comma, colon or space: `[{ start, end }]` (relative). */
+export function splitLong(text, max = TTS_MAX_CHARS) {
+  const s = String(text || '');
+  const out = [];
+  let from = 0;
+  while (s.length - from > max) {
+    const window = s.slice(from, from + max + 1);
+    let cut = -1;
+    for (const re of [/[;:]\s/g, /[,)\]»”]\s/g, /\s[-–—]\s/g, /\s/g]) {
+      let m;
+      re.lastIndex = 0;
+      while ((m = re.exec(window))) if (m.index > max * 0.35) cut = m.index + 1;
+      if (cut > 0) break;
+    }
+    if (cut <= 0) cut = max;
+    let end = from + cut;
+    while (end > from && /\s/.test(s[end - 1])) end -= 1;
+    out.push({ start: from, end });
+    from += cut;
+    while (from < s.length && /\s/.test(s[from])) from += 1;
+  }
+  if (from < s.length) out.push({ start: from, end: s.length });
+  return out;
+}
+
+/**
+ * The text of `[start, end)` of a block with its skipped ranges (footnote
+ * markers) taken out and its whitespace collapsed.
+ */
+function spoken(block, start, end) {
+  let text = '';
+  let at = start;
+  for (const [a, b] of block.skip || []) {
+    if (b <= at || a >= end) continue;
+    text += block.text.slice(at - block.start, Math.max(at, a) - block.start);
+    at = Math.min(end, b);
+  }
+  text += block.text.slice(at - block.start, end - block.start);
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Speech units of a chapter. `blocks` are its paragraphs in order:
+ * `{ start, text, skip?, alt? }`, `start` the chapter offset of the block's
+ * first character, `skip` the chapter ranges never spoken (footnote markers),
+ * `alt` an image description spoken as it is (it has no characters in the
+ * page: its unit is empty, `start === end`). Each unit is a sentence (or
+ * a slice of an overlong one): `{ start, end, text, block }` with chapter
+ * offsets, `text` what is said. Units with nothing to say are dropped.
+ */
+export function speechUnits(blocks, lang = 'en', { maxChars = TTS_MAX_CHARS } = {}) {
+  const units = [];
+  (blocks || []).forEach((block, bi) => {
+    if (!block || !block.text) return;
+    if (block.alt) {
+      const text = block.text.replace(/\s+/g, ' ').trim();
+      if (/[\p{L}\p{N}]/u.test(text)) units.push({ start: block.start, end: block.start, text: text.slice(0, maxChars), block: bi, alt: true, img: block.img ?? -1 });
+      return;
+    }
+    // Footnote markers are masked so "end.[1] Next" still ends a sentence.
+    let masked = block.text;
+    for (const [a, b] of block.skip || []) {
+      const from = Math.max(0, a - block.start);
+      const to = Math.min(masked.length, b - block.start);
+      if (to > from) masked = masked.slice(0, from) + MASK.repeat(to - from) + masked.slice(to);
+    }
+    for (const r of splitSentences(masked, lang)) {
+      const start = block.start + r.start;
+      const end = block.start + r.end;
+      const text = spoken(block, start, end);
+      if (!/[\p{L}\p{N}]/u.test(text)) continue;
+      if (text.length <= maxChars) { units.push({ start, end, text, block: bi }); continue; }
+      // Slice the page range, then speak each slice without its markers.
+      for (const part of splitLong(block.text.slice(r.start, r.end), maxChars)) {
+        const ps = start + part.start;
+        const pe = start + part.end;
+        const pt = spoken(block, ps, pe);
+        if (/[\p{L}\p{N}]/u.test(pt)) units.push({ start: ps, end: pe, text: pt.slice(0, maxChars), block: bi });
+      }
+    }
+  });
+  return units;
+}
+
+/**
+ * Group units into /api/tts requests: one sentence, or two when the first is
+ * short (under `minChars`), both in the same paragraph and together within
+ * `maxChars`. `[{ from, to, text, start, end }]`, `to` exclusive.
+ */
+export function chunkUnits(units, { maxChars = TTS_MAX_CHARS, minChars = TTS_MIN_CHARS, maxUnits = 2 } = {}) {
+  const chunks = [];
+  const list = units || [];
+  let i = 0;
+  while (i < list.length) {
+    let to = i + 1;
+    let text = list[i].text;
+    while (to < list.length && to - i < maxUnits && text.length < minChars
+      && list[to].block === list[i].block && !list[to].alt && !list[i].alt
+      && text.length + 1 + list[to].text.length <= maxChars) {
+      text = `${text} ${list[to].text}`;
+      to += 1;
+    }
+    chunks.push({ from: i, to, text, start: list[i].start, end: list[to - 1].end });
+    i = to;
+  }
+  return chunks;
+}
+
+/**
+ * The unit to read from at a chapter offset: the one holding it, else the
+ * first after it, else the last (-1 when there are none).
+ */
+export function unitAt(units, offset) {
+  const list = units || [];
+  if (!list.length) return -1;
+  const o = Math.max(0, Number(offset) || 0);
+  let lo = 0;
+  let hi = list.length - 1;
+  // First unit whose end is past the offset.
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid].end <= o && !(list[mid].alt && list[mid].start >= o)) lo = mid + 1; else hi = mid;
+  }
+  if (list[lo].end <= o && !(list[lo].alt && list[lo].start >= o)) return list.length - 1;
+  return lo;
+}
+
+/** The chunk holding unit `index` (-1 when none). */
+export function chunkOf(chunks, index) {
+  return (chunks || []).findIndex((c) => index >= c.from && index < c.to);
+}
+
+/** A unit as a saved location `chapter:offset` (its first character). */
+export function unitLocation(chapter, unit) {
+  return formatLocation(chapter, unit ? unit.start : 0);
+}
+
+/**
+ * Where the voice is inside a chunk, from the share of its audio played
+ * (`fraction`, 0..1): `{ unit, offset }`, the unit index being spoken and an
+ * estimated chapter offset, both by the share of characters (speech runs at
+ * a roughly even pace).
+ */
+export function voiceAt(chunk, units, fraction) {
+  if (!chunk) return { unit: -1, offset: 0 };
+  const f = Math.min(1, Math.max(0, Number(fraction) || 0));
+  const parts = units.slice(chunk.from, chunk.to);
+  const total = parts.reduce((n, u) => n + u.text.length + 1, 0) || 1;
+  let at = f * total;
+  for (let k = 0; k < parts.length; k += 1) {
+    const share = parts[k].text.length + 1;
+    if (at < share || k === parts.length - 1) {
+      const u = parts[k];
+      const local = Math.min(1, at / share);
+      return { unit: chunk.from + k, offset: Math.round(u.start + (u.end - u.start) * local) };
+    }
+    at -= share;
+  }
+  return { unit: chunk.from, offset: chunk.start };
+}
+
+/** The audio's playback rate for a chosen speed over the speed it was synthesized at. */
+export function playbackRate(chosen, synthesized = 1) {
+  const base = Number(synthesized) > 0 ? Number(synthesized) : 1;
+  const c = Number(chosen) > 0 ? Number(chosen) : base;
+  return Math.min(2.5, Math.max(0.5, Math.round((c / base) * 100) / 100));
+}
+
+/** Player speed from an assistant value (number or "1.2x"), clamped to 0.5-2.5; null when not a number. */
+export function parseSpeed(value) {
+  const n = Number(String(value ?? '').trim().replace(/[x×]$/i, '').replace(',', '.'));
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return Math.min(2.5, Math.max(0.5, Math.round(n * 100) / 100));
+}
+
+/** The speeds the menu lists: the presets plus the user's own when missing. */
+export function speedChoices(settingsSpeed) {
+  const s = parseSpeed(settingsSpeed) || 1;
+  return [...new Set([...TTS_SPEEDS, s])].sort((a, b) => a - b);
+}
+
+/** "1.2×" */
+export function formatSpeed(speed) {
+  const n = parseSpeed(speed) || 1;
+  return `${Number.isInteger(n) ? n.toFixed(1) : String(n)}×`;
+}
+
+/** Whether an image description is worth saying (not empty, a file name or a bare "image"). */
+export function meaningfulAlt(alt) {
+  const a = String(alt || '').replace(/\s+/g, ' ').trim();
+  if (a.length < 4 || !/\p{L}{2}/u.test(a)) return false;
+  if (/\.(jpe?g|png|gif|svg|webp|bmp|tiff?)$/i.test(a) || /^[\w-]+\.\w{2,4}$/.test(a)) return false;
+  if (/^(image|img|picture|figure|cover|immagine|figura|copertina|bild|abbildung|imagen|figure|illustration|illustrazione|photo|foto)[\s\d_.:-]*$/i.test(a)) return false;
+  return true;
+}

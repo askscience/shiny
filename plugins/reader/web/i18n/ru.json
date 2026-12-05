@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} загрузка",
   "plugin.reader.discover.downloads.few": "{count} загрузки",
   "plugin.reader.discover.downloads.many": "{count} загрузок",
-  "plugin.reader.discover.downloads.other": "{count} загрузки"
+  "plugin.reader.discover.downloads.other": "{count} загрузки",
+
+  "plugin.reader.tts.start": "Читать вслух",
+  "plugin.reader.tts.player": "Плеер чтения вслух",
+  "plugin.reader.tts.previous": "Предыдущее предложение",
+  "plugin.reader.tts.next": "Следующее предложение",
+  "plugin.reader.tts.play": "Воспроизвести",
+  "plugin.reader.tts.pause": "Пауза",
+  "plugin.reader.tts.speed": "Скорость",
+  "plugin.reader.tts.sleep": "Таймер сна",
+  "plugin.reader.tts.sleepChapterOn": "Остановится в конце главы",
+  "plugin.reader.tts.sleepLeft": "Остановится через {min} мин",
+  "plugin.reader.tts.sleepMinutes": "{min} минут",
+  "plugin.reader.tts.sleepChapter": "Конец главы",
+  "plugin.reader.tts.sleepOff": "Таймер выключен",
+  "plugin.reader.tts.close": "Прекратить чтение вслух",
+  "plugin.reader.tts.failed": "Чтение вслух остановлено: голос не ответил",
+  "plugin.reader.tts.unavailable": "Для чтения вслух нужен голос: настройте его в разделе Настройки, Голос",
+  "plugin.reader.tts.openSettings": "Открыть настройки голоса",
+  "plugin.reader.steps.readAloud": "Читаю вслух…"
 }

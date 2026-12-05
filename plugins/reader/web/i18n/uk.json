@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} завантаження",
   "plugin.reader.discover.downloads.few": "{count} завантаження",
   "plugin.reader.discover.downloads.many": "{count} завантажень",
-  "plugin.reader.discover.downloads.other": "{count} завантаження"
+  "plugin.reader.discover.downloads.other": "{count} завантаження",
+
+  "plugin.reader.tts.start": "Читати вголос",
+  "plugin.reader.tts.player": "Плеєр читання вголос",
+  "plugin.reader.tts.previous": "Попереднє речення",
+  "plugin.reader.tts.next": "Наступне речення",
+  "plugin.reader.tts.play": "Відтворити",
+  "plugin.reader.tts.pause": "Пауза",
+  "plugin.reader.tts.speed": "Швидкість",
+  "plugin.reader.tts.sleep": "Таймер сну",
+  "plugin.reader.tts.sleepChapterOn": "Зупиниться в кінці розділу",
+  "plugin.reader.tts.sleepLeft": "Зупиниться через {min} хв",
+  "plugin.reader.tts.sleepMinutes": "{min} хвилин",
+  "plugin.reader.tts.sleepChapter": "Кінець розділу",
+  "plugin.reader.tts.sleepOff": "Таймер вимкнено",
+  "plugin.reader.tts.close": "Припинити читання вголос",
+  "plugin.reader.tts.failed": "Читання вголос зупинено: голос не відповів",
+  "plugin.reader.tts.unavailable": "Для читання вголос потрібен голос: налаштуйте його в Налаштування, Голос",
+  "plugin.reader.tts.openSettings": "Відкрити налаштування голосу",
+  "plugin.reader.steps.readAloud": "Читаю вголос…"
 }

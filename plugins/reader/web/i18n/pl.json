@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} pobranie",
   "plugin.reader.discover.downloads.few": "{count} pobrania",
   "plugin.reader.discover.downloads.many": "{count} pobrań",
-  "plugin.reader.discover.downloads.other": "{count} pobrania"
+  "plugin.reader.discover.downloads.other": "{count} pobrania",
+
+  "plugin.reader.tts.start": "Czytaj na głos",
+  "plugin.reader.tts.player": "Odtwarzacz czytania na głos",
+  "plugin.reader.tts.previous": "Poprzednie zdanie",
+  "plugin.reader.tts.next": "Następne zdanie",
+  "plugin.reader.tts.play": "Odtwórz",
+  "plugin.reader.tts.pause": "Pauza",
+  "plugin.reader.tts.speed": "Prędkość",
+  "plugin.reader.tts.sleep": "Wyłącznik czasowy",
+  "plugin.reader.tts.sleepChapterOn": "Zatrzyma się na końcu rozdziału",
+  "plugin.reader.tts.sleepLeft": "Zatrzyma się za {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minut",
+  "plugin.reader.tts.sleepChapter": "Koniec rozdziału",
+  "plugin.reader.tts.sleepOff": "Wyłącznik czasowy wyłączony",
+  "plugin.reader.tts.close": "Przestań czytać na głos",
+  "plugin.reader.tts.failed": "Czytanie na głos zatrzymane: głos nie odpowiedział",
+  "plugin.reader.tts.unavailable": "Czytanie na głos wymaga głosu: skonfiguruj go w Ustawienia, Głos",
+  "plugin.reader.tts.openSettings": "Otwórz ustawienia głosu",
+  "plugin.reader.steps.readAloud": "Czytam na głos…"
 }

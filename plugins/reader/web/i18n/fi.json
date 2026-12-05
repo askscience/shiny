@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Tallenna",
   "plugin.reader.discover.catalog.failed": "Tämä osoite ei ole luettelo",
   "plugin.reader.discover.downloads.one": "{count} lataus",
-  "plugin.reader.discover.downloads.other": "{count} latausta"
+  "plugin.reader.discover.downloads.other": "{count} latausta",
+
+  "plugin.reader.tts.start": "Lue ääneen",
+  "plugin.reader.tts.player": "Ääneenluvun soitin",
+  "plugin.reader.tts.previous": "Edellinen lause",
+  "plugin.reader.tts.next": "Seuraava lause",
+  "plugin.reader.tts.play": "Toista",
+  "plugin.reader.tts.pause": "Tauko",
+  "plugin.reader.tts.speed": "Nopeus",
+  "plugin.reader.tts.sleep": "Uniajastin",
+  "plugin.reader.tts.sleepChapterOn": "Pysähtyy luvun lopussa",
+  "plugin.reader.tts.sleepLeft": "Pysähtyy {min} min kuluttua",
+  "plugin.reader.tts.sleepMinutes": "{min} minuuttia",
+  "plugin.reader.tts.sleepChapter": "Luvun loppu",
+  "plugin.reader.tts.sleepOff": "Ajastin pois",
+  "plugin.reader.tts.close": "Lopeta ääneen lukeminen",
+  "plugin.reader.tts.failed": "Ääneenluku pysähtyi: ääni ei vastannut",
+  "plugin.reader.tts.unavailable": "Ääneenluku tarvitsee äänen: määritä se kohdassa Asetukset, Ääni",
+  "plugin.reader.tts.openSettings": "Avaa ääniasetukset",
+  "plugin.reader.steps.readAloud": "Luen ääneen…"
 }

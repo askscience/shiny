@@ -4,7 +4,7 @@ An e-book reader for LiteAura: EPUB 2 and 3, plain text (`.txt`), markdown
 (`.md`) and CBZ comics, with a library, paginated or scrolling reading, themes,
 a table of contents, search, bookmarks, highlights with notes (exported as
 markdown), a Discover section that finds and downloads legally free e-books,
-and `reader_*` tools so the assistant can open, read, summarise and annotate
+read aloud with the desktop's voice (an audiobook mode), and `reader_*` tools so the assistant can open, read, summarise and annotate
 the book the user is reading, or find and download a new one. PDFs found in
 the library open in the PDF app.
 
@@ -15,7 +15,7 @@ the library open in the PDF app.
 | Category | `Media` |
 | Crate | `shiny-reader-plugin` |
 | Tables | `reader_books`, `reader_bookmarks`, `reader_highlights`, `reader_settings`, `reader_catalogs`, `reader_downloads` |
-| Web surface | `web/plugin.js` + `web/discover.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
+| Web surface | `web/plugin.js` + `web/discover.js` + `web/readaloud.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
 | Status | in the plugin catalogue |
 
 ## What it adds
@@ -38,6 +38,40 @@ the library open in the PDF app.
 - Import (button or drop) copies the file into `~/Books` with a unique name.
 - A book whose file disappeared is marked `missing`; "remove" hides it (the
   file stays) unless the user also asks to delete the file.
+
+## Read aloud (`web/readaloud.js`)
+
+The book read by the text-to-speech chosen in Settings, Voice (engine, voice
+and speed from `web/js/preferences.js`), through the core `POST /api/tts`.
+Nothing in the plugin process: the window does it all.
+
+- **Text**: the chapter's DOM is cut into paragraphs and sentences
+  (`model.js` `speechUnits`): language-aware abbreviations (English, Italian,
+  German, French, Spanish, Portuguese; initials such as "J. R. R."), a
+  lowercase word after "..." continues the sentence, footnote markers
+  (`noteref`, short `sup`) are not spoken, note bodies and page-break labels
+  are skipped, an image is described only when its `alt` is meaningful.
+  A sentence over 240 characters is split at a semicolon, comma or space.
+- **Requests**: one or two sentences per request (a short sentence takes the
+  next one of the same paragraph), at most 240 characters, the book's
+  language (else the voice/UI language). The chunk playing and the two after
+  it are fetched ahead, never more than two requests at a time; stop, pause
+  and jumps abort or skip what is not needed. The next chapter is parsed from
+  its HTML before the current one ends, so the voice goes on without a gap.
+- **Speed**: chunks are synthesized at the Settings speed; the player's
+  speed is the audio's playback rate over it (pitch kept), heard at once.
+- **Following**: the sentence is highlighted (CSS Custom Highlight API,
+  marks without it) and kept on screen: paged mode turns the page when the
+  estimated voice position (by characters over the audio's duration) leaves
+  it, scroll mode scrolls smoothly; a page the user turned by hand is left
+  alone until the next sentence. The saved position is the voice's.
+- **Availability**: `GET /api/voice/status` (cached 30 s) for the engine in
+  force; without a ready engine the button shows a hint that opens
+  Settings, Voice (`openCoreWindowSection('settings', 'voice')`).
+- **Limits**: playback lives in the window: going back to the library,
+  opening another book or closing the Reader stops it. The highlight inside
+  a two-sentence chunk is an estimate. Autoplay may be refused when the
+  assistant starts reading before any click: the player then waits on Play.
 
 ## Discover (`src/discover/`)
 

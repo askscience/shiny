@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} stiahnutie",
   "plugin.reader.discover.downloads.few": "{count} stiahnutia",
   "plugin.reader.discover.downloads.many": "{count} stiahnutia",
-  "plugin.reader.discover.downloads.other": "{count} stiahnutí"
+  "plugin.reader.discover.downloads.other": "{count} stiahnutí",
+
+  "plugin.reader.tts.start": "Čítať nahlas",
+  "plugin.reader.tts.player": "Prehrávač čítania nahlas",
+  "plugin.reader.tts.previous": "Predchádzajúca veta",
+  "plugin.reader.tts.next": "Nasledujúca veta",
+  "plugin.reader.tts.play": "Prehrať",
+  "plugin.reader.tts.pause": "Pozastaviť",
+  "plugin.reader.tts.speed": "Rýchlosť",
+  "plugin.reader.tts.sleep": "Časovač vypnutia",
+  "plugin.reader.tts.sleepChapterOn": "Zastaví sa na konci kapitoly",
+  "plugin.reader.tts.sleepLeft": "Zastaví sa o {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minút",
+  "plugin.reader.tts.sleepChapter": "Koniec kapitoly",
+  "plugin.reader.tts.sleepOff": "Časovač vypnutý",
+  "plugin.reader.tts.close": "Prestať čítať nahlas",
+  "plugin.reader.tts.failed": "Čítanie nahlas sa zastavilo: hlas neodpovedal",
+  "plugin.reader.tts.unavailable": "Čítanie nahlas potrebuje hlas: nastavte ho v Nastavenia, Hlas",
+  "plugin.reader.tts.openSettings": "Otvoriť nastavenia hlasu",
+  "plugin.reader.steps.readAloud": "Čítam nahlas…"
 }

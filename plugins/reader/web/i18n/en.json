@@ -206,5 +206,24 @@
   "plugin.reader.discover.catalog.save": "Save",
   "plugin.reader.discover.catalog.failed": "This address is not a catalogue",
   "plugin.reader.discover.downloads.one": "{count} download",
-  "plugin.reader.discover.downloads.other": "{count} downloads"
+  "plugin.reader.discover.downloads.other": "{count} downloads",
+
+  "plugin.reader.tts.start": "Read aloud",
+  "plugin.reader.tts.player": "Read aloud player",
+  "plugin.reader.tts.previous": "Previous sentence",
+  "plugin.reader.tts.next": "Next sentence",
+  "plugin.reader.tts.play": "Play",
+  "plugin.reader.tts.pause": "Pause",
+  "plugin.reader.tts.speed": "Speed",
+  "plugin.reader.tts.sleep": "Sleep timer",
+  "plugin.reader.tts.sleepChapterOn": "Stops at the end of the chapter",
+  "plugin.reader.tts.sleepLeft": "Stops in {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minutes",
+  "plugin.reader.tts.sleepChapter": "End of chapter",
+  "plugin.reader.tts.sleepOff": "Timer off",
+  "plugin.reader.tts.close": "Stop reading aloud",
+  "plugin.reader.tts.failed": "Reading aloud stopped: the voice did not answer",
+  "plugin.reader.tts.unavailable": "Reading aloud needs a voice: set one up in Settings, Voice",
+  "plugin.reader.tts.openSettings": "Open voice settings",
+  "plugin.reader.steps.readAloud": "Reading aloud…"
 }

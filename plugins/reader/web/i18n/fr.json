@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Enregistrer",
   "plugin.reader.discover.catalog.failed": "Cette adresse n'est pas un catalogue",
   "plugin.reader.discover.downloads.one": "{count} téléchargement",
-  "plugin.reader.discover.downloads.other": "{count} téléchargements"
+  "plugin.reader.discover.downloads.other": "{count} téléchargements",
+
+  "plugin.reader.tts.start": "Lire à voix haute",
+  "plugin.reader.tts.player": "Lecteur à voix haute",
+  "plugin.reader.tts.previous": "Phrase précédente",
+  "plugin.reader.tts.next": "Phrase suivante",
+  "plugin.reader.tts.play": "Lecture",
+  "plugin.reader.tts.pause": "Pause",
+  "plugin.reader.tts.speed": "Vitesse",
+  "plugin.reader.tts.sleep": "Minuterie de mise en veille",
+  "plugin.reader.tts.sleepChapterOn": "S’arrête à la fin du chapitre",
+  "plugin.reader.tts.sleepLeft": "S’arrête dans {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minutes",
+  "plugin.reader.tts.sleepChapter": "Fin du chapitre",
+  "plugin.reader.tts.sleepOff": "Minuterie désactivée",
+  "plugin.reader.tts.close": "Arrêter la lecture à voix haute",
+  "plugin.reader.tts.failed": "Lecture à voix haute interrompue : la voix n’a pas répondu",
+  "plugin.reader.tts.unavailable": "La lecture à voix haute demande une voix : configurez-la dans Paramètres, Voix",
+  "plugin.reader.tts.openSettings": "Ouvrir les réglages de la voix",
+  "plugin.reader.steps.readAloud": "Lecture à voix haute…"
 }

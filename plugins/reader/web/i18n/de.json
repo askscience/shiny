@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Speichern",
   "plugin.reader.discover.catalog.failed": "Diese Adresse ist kein Katalog",
   "plugin.reader.discover.downloads.one": "{count} Download",
-  "plugin.reader.discover.downloads.other": "{count} Downloads"
+  "plugin.reader.discover.downloads.other": "{count} Downloads",
+
+  "plugin.reader.tts.start": "Vorlesen",
+  "plugin.reader.tts.player": "Vorlese-Player",
+  "plugin.reader.tts.previous": "Vorheriger Satz",
+  "plugin.reader.tts.next": "Nächster Satz",
+  "plugin.reader.tts.play": "Abspielen",
+  "plugin.reader.tts.pause": "Pause",
+  "plugin.reader.tts.speed": "Geschwindigkeit",
+  "plugin.reader.tts.sleep": "Schlaftimer",
+  "plugin.reader.tts.sleepChapterOn": "Stoppt am Ende des Kapitels",
+  "plugin.reader.tts.sleepLeft": "Stoppt in {min} Min.",
+  "plugin.reader.tts.sleepMinutes": "{min} Minuten",
+  "plugin.reader.tts.sleepChapter": "Ende des Kapitels",
+  "plugin.reader.tts.sleepOff": "Timer aus",
+  "plugin.reader.tts.close": "Vorlesen beenden",
+  "plugin.reader.tts.failed": "Vorlesen gestoppt: Die Stimme hat nicht geantwortet",
+  "plugin.reader.tts.unavailable": "Zum Vorlesen wird eine Stimme benötigt: Richte sie unter Einstellungen, Sprache ein",
+  "plugin.reader.tts.openSettings": "Stimmeinstellungen öffnen",
+  "plugin.reader.steps.readAloud": "Lese vor…"
 }

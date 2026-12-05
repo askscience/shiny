@@ -200,6 +200,13 @@
     as classics, poetry or children's books in that language. Downloads go
     to `~/Books` without overwriting, join the library with their cover and
     open. Tools `reader_discover`, `reader_download`, `reader_catalogs`.
+    **Read aloud**: the book is read with the voice chosen in Settings, like
+    an audiobook. The sentence being read is highlighted and followed, a tap
+    jumps there, chapters run on and the saved place follows the voice. A
+    compact player has previous and next sentence, speed and a sleep timer,
+    with lock screen and media keys. Tool `reader_read_aloud`. While a book
+    is open the library's actions leave the window bar and the title keeps
+    its room on phones.
   - **Recorder**: voice memos recorded in the window with a live waveform,
     level meter, pause and a choice of microphone. Audio is uploaded every
     second, so a crash loses at most a second. A library with search over

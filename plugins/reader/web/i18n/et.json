@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Salvesta",
   "plugin.reader.discover.catalog.failed": "See aadress pole kataloog",
   "plugin.reader.discover.downloads.one": "{count} allalaadimine",
-  "plugin.reader.discover.downloads.other": "{count} allalaadimist"
+  "plugin.reader.discover.downloads.other": "{count} allalaadimist",
+
+  "plugin.reader.tts.start": "Loe ette",
+  "plugin.reader.tts.player": "Ettelugemise mängija",
+  "plugin.reader.tts.previous": "Eelmine lause",
+  "plugin.reader.tts.next": "Järgmine lause",
+  "plugin.reader.tts.play": "Esita",
+  "plugin.reader.tts.pause": "Paus",
+  "plugin.reader.tts.speed": "Kiirus",
+  "plugin.reader.tts.sleep": "Unetaimer",
+  "plugin.reader.tts.sleepChapterOn": "Peatub peatüki lõpus",
+  "plugin.reader.tts.sleepLeft": "Peatub {min} min pärast",
+  "plugin.reader.tts.sleepMinutes": "{min} minutit",
+  "plugin.reader.tts.sleepChapter": "Peatüki lõpp",
+  "plugin.reader.tts.sleepOff": "Taimer väljas",
+  "plugin.reader.tts.close": "Lõpeta ettelugemine",
+  "plugin.reader.tts.failed": "Ettelugemine peatus: hääl ei vastanud",
+  "plugin.reader.tts.unavailable": "Ettelugemiseks on vaja häält: seadista see menüüs Seaded, Hääl",
+  "plugin.reader.tts.openSettings": "Ava hääle seaded",
+  "plugin.reader.steps.readAloud": "Loen ette…"
 }

@@ -38,7 +38,8 @@
 
 ## Reading view
 
-- Bar: back, contents, search, bookmark, highlights, appearance, assistant.
+- Bar: back, contents, search, bookmark, highlights, read aloud, appearance,
+  assistant.
 - **Paged** mode uses CSS columns (two columns on wide windows) moved with
   `translateX`; **scroll** mode is a plain vertical flow.
 - Footer: chapter title, page of pages, seekable book progress track and
@@ -53,6 +54,23 @@
   far, explain this page; the selection bar adds explain and translate.
 - Comics show one picture per page.
 
+## Read aloud
+
+- The speaker button reads from the first sentence shown, with the voice
+  chosen in Settings. No voice ready: a short hint with a button that opens
+  Settings, Voice.
+- A player bar over the footer: previous sentence (restarts the sentence
+  after two seconds), play/pause, next sentence, the speed readout and menu
+  (0.8× to 2×, plus the Settings speed), the sleep timer (15, 30, 60 minutes
+  or end of chapter; it lets the sentence finish), close.
+- The sentence being read is highlighted and kept on screen (pages turn,
+  scroll mode scrolls). A tap on the text jumps the voice there. The end of
+  a chapter goes on into the next; the end of the book closes the player.
+- Lock screen and media keys (Media Session): book title, author, chapter,
+  cover; play, pause, previous and next sentence.
+- Leaving the book (library, Discover, another book, closing the window)
+  stops reading.
+
 ## Input
 
 - Keys: Left/Right, PageUp/PageDown, Space (Shift+Space back), Up/Down in
@@ -65,4 +83,10 @@
 ## Phone
 
 `paneStack` (library, Discover, the book), icon-only buttons, no title bar,
-the side panel as a full pane and popovers as sheets.
+the side panel as a full pane and popovers as sheets. The read-aloud button
+stays in the bar (`data-keep`) while other actions fold into More; the
+player is a row of icons at the bottom, the speed readout hidden. The window
+bar's library actions (import, Discover, look for new books) are hidden while
+a book is open (`data-pane="reader"` on the tile), and on a phone the empty
+header row with them; the title keeps at least 96px on a phone or a narrow
+window, so other actions fold into More first.

@@ -209,5 +209,24 @@
   "plugin.reader.discover.downloads.two": "{count} íoslódáil",
   "plugin.reader.discover.downloads.few": "{count} íoslódáil",
   "plugin.reader.discover.downloads.many": "{count} n-íoslódáil",
-  "plugin.reader.discover.downloads.other": "{count} íoslódáil"
+  "plugin.reader.discover.downloads.other": "{count} íoslódáil",
+
+  "plugin.reader.tts.start": "Léigh os ard",
+  "plugin.reader.tts.player": "Seinnteoir léite os ard",
+  "plugin.reader.tts.previous": "An abairt roimhe",
+  "plugin.reader.tts.next": "An chéad abairt eile",
+  "plugin.reader.tts.play": "Seinn",
+  "plugin.reader.tts.pause": "Sos",
+  "plugin.reader.tts.speed": "Luas",
+  "plugin.reader.tts.sleep": "Amadóir codlata",
+  "plugin.reader.tts.sleepChapterOn": "Stopann sé ag deireadh na caibidle",
+  "plugin.reader.tts.sleepLeft": "Stopann sé i gceann {min} nóim",
+  "plugin.reader.tts.sleepMinutes": "{min} nóiméad",
+  "plugin.reader.tts.sleepChapter": "Deireadh na caibidle",
+  "plugin.reader.tts.sleepOff": "Amadóir múchta",
+  "plugin.reader.tts.close": "Stop ag léamh os ard",
+  "plugin.reader.tts.failed": "Stop an léamh os ard: níor fhreagair an guth",
+  "plugin.reader.tts.unavailable": "Teastaíonn guth chun léamh os ard: socraigh é i Socruithe, Guth",
+  "plugin.reader.tts.openSettings": "Oscail socruithe an ghutha",
+  "plugin.reader.steps.readAloud": "Ag léamh os ard…"
 }

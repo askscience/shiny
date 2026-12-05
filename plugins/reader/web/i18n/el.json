@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Αποθήκευση",
   "plugin.reader.discover.catalog.failed": "Αυτή η διεύθυνση δεν είναι κατάλογος",
   "plugin.reader.discover.downloads.one": "{count} λήψη",
-  "plugin.reader.discover.downloads.other": "{count} λήψεις"
+  "plugin.reader.discover.downloads.other": "{count} λήψεις",
+
+  "plugin.reader.tts.start": "Ανάγνωση φωναχτά",
+  "plugin.reader.tts.player": "Πρόγραμμα ανάγνωσης φωναχτά",
+  "plugin.reader.tts.previous": "Προηγούμενη πρόταση",
+  "plugin.reader.tts.next": "Επόμενη πρόταση",
+  "plugin.reader.tts.play": "Αναπαραγωγή",
+  "plugin.reader.tts.pause": "Παύση",
+  "plugin.reader.tts.speed": "Ταχύτητα",
+  "plugin.reader.tts.sleep": "Χρονοδιακόπτης ύπνου",
+  "plugin.reader.tts.sleepChapterOn": "Σταματά στο τέλος του κεφαλαίου",
+  "plugin.reader.tts.sleepLeft": "Σταματά σε {min} λεπτά",
+  "plugin.reader.tts.sleepMinutes": "{min} λεπτά",
+  "plugin.reader.tts.sleepChapter": "Τέλος κεφαλαίου",
+  "plugin.reader.tts.sleepOff": "Χρονοδιακόπτης ανενεργός",
+  "plugin.reader.tts.close": "Διακοπή ανάγνωσης φωναχτά",
+  "plugin.reader.tts.failed": "Η ανάγνωση φωναχτά σταμάτησε: η φωνή δεν απάντησε",
+  "plugin.reader.tts.unavailable": "Η ανάγνωση φωναχτά χρειάζεται φωνή: ρυθμίστε τη στις Ρυθμίσεις, Φωνή",
+  "plugin.reader.tts.openSettings": "Άνοιγμα ρυθμίσεων φωνής",
+  "plugin.reader.steps.readAloud": "Διαβάζω φωναχτά…"
 }

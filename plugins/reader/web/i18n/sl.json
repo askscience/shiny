@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} prenos",
   "plugin.reader.discover.downloads.two": "{count} prenosa",
   "plugin.reader.discover.downloads.few": "{count} prenosi",
-  "plugin.reader.discover.downloads.other": "{count} prenosov"
+  "plugin.reader.discover.downloads.other": "{count} prenosov",
+
+  "plugin.reader.tts.start": "Beri na glas",
+  "plugin.reader.tts.player": "Predvajalnik branja na glas",
+  "plugin.reader.tts.previous": "Prejšnji stavek",
+  "plugin.reader.tts.next": "Naslednji stavek",
+  "plugin.reader.tts.play": "Predvajaj",
+  "plugin.reader.tts.pause": "Premor",
+  "plugin.reader.tts.speed": "Hitrost",
+  "plugin.reader.tts.sleep": "Časovnik za spanje",
+  "plugin.reader.tts.sleepChapterOn": "Ustavi se na koncu poglavja",
+  "plugin.reader.tts.sleepLeft": "Ustavi se čez {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minut",
+  "plugin.reader.tts.sleepChapter": "Konec poglavja",
+  "plugin.reader.tts.sleepOff": "Časovnik izklopljen",
+  "plugin.reader.tts.close": "Nehaj brati na glas",
+  "plugin.reader.tts.failed": "Branje na glas se je ustavilo: glas se ni odzval",
+  "plugin.reader.tts.unavailable": "Za branje na glas je potreben glas: nastavite ga v Nastavitve, Glas",
+  "plugin.reader.tts.openSettings": "Odpri nastavitve glasu",
+  "plugin.reader.steps.readAloud": "Berem na glas…"
 }

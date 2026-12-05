@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Gem",
   "plugin.reader.discover.catalog.failed": "Denne adresse er ikke et katalog",
   "plugin.reader.discover.downloads.one": "{count} download",
-  "plugin.reader.discover.downloads.other": "{count} downloads"
+  "plugin.reader.discover.downloads.other": "{count} downloads",
+
+  "plugin.reader.tts.start": "Læs højt",
+  "plugin.reader.tts.player": "Afspiller til oplæsning",
+  "plugin.reader.tts.previous": "Forrige sætning",
+  "plugin.reader.tts.next": "Næste sætning",
+  "plugin.reader.tts.play": "Afspil",
+  "plugin.reader.tts.pause": "Pause",
+  "plugin.reader.tts.speed": "Hastighed",
+  "plugin.reader.tts.sleep": "Sovetimer",
+  "plugin.reader.tts.sleepChapterOn": "Stopper ved kapitlets slutning",
+  "plugin.reader.tts.sleepLeft": "Stopper om {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minutter",
+  "plugin.reader.tts.sleepChapter": "Kapitlets slutning",
+  "plugin.reader.tts.sleepOff": "Timer slået fra",
+  "plugin.reader.tts.close": "Stop oplæsningen",
+  "plugin.reader.tts.failed": "Oplæsningen stoppede: stemmen svarede ikke",
+  "plugin.reader.tts.unavailable": "Oplæsning kræver en stemme: konfigurer den i Indstillinger, Stemme",
+  "plugin.reader.tts.openSettings": "Åbn stemmeindstillinger",
+  "plugin.reader.steps.readAloud": "Læser højt…"
 }

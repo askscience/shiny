@@ -209,5 +209,24 @@
   "plugin.reader.discover.downloads.two": "{count} tniżżiliet",
   "plugin.reader.discover.downloads.few": "{count} tniżżiliet",
   "plugin.reader.discover.downloads.many": "{count} tniżżil",
-  "plugin.reader.discover.downloads.other": "{count} tniżżil"
+  "plugin.reader.discover.downloads.other": "{count} tniżżil",
+
+  "plugin.reader.tts.start": "Aqra b’leħen għoli",
+  "plugin.reader.tts.player": "Plejer tal-qari b’leħen għoli",
+  "plugin.reader.tts.previous": "Is-sentenza ta’ qabel",
+  "plugin.reader.tts.next": "Is-sentenza li jmiss",
+  "plugin.reader.tts.play": "Ħaddem",
+  "plugin.reader.tts.pause": "Pawsa",
+  "plugin.reader.tts.speed": "Veloċità",
+  "plugin.reader.tts.sleep": "Tajmer tal-irqad",
+  "plugin.reader.tts.sleepChapterOn": "Jieqaf fit-tmiem tal-kapitlu",
+  "plugin.reader.tts.sleepLeft": "Jieqaf fi {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minuti",
+  "plugin.reader.tts.sleepChapter": "Tmiem il-kapitlu",
+  "plugin.reader.tts.sleepOff": "Tajmer mitfi",
+  "plugin.reader.tts.close": "Ieqaf aqra b’leħen għoli",
+  "plugin.reader.tts.failed": "Il-qari b’leħen għoli waqaf: il-leħen ma wieġibx",
+  "plugin.reader.tts.unavailable": "Il-qari b’leħen għoli jeħtieġ leħen: issettjah f’Issettjar, Vuċi",
+  "plugin.reader.tts.openSettings": "Iftaħ is-settings tal-leħen",
+  "plugin.reader.steps.readAloud": "Qed naqra b’leħen għoli…"
 }

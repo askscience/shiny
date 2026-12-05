@@ -68,7 +68,7 @@ impl Plugin for ReaderPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/reader.md"))
-            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading; reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues).");
+            .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading (reader_read_aloud reads it aloud with the desktop voice); reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues).");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
     }

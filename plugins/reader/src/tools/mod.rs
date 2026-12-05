@@ -35,6 +35,7 @@ pub fn all() -> Vec<Arc<dyn Tool>> {
         Arc::new(ReaderDiscover),
         Arc::new(ReaderDownload),
         Arc::new(ReaderCatalogs),
+        Arc::new(ReaderReadAloud),
     ]
 }
 
@@ -804,6 +805,164 @@ impl Tool for ReaderCatalogs {
     }
 }
 
+/* ── reader_read_aloud ────────────────────────────────────── */
+
+pub struct ReaderReadAloud;
+
+/// A player speed from a number or "1.2x", clamped like the window's.
+fn speed_param(p: &Value) -> Option<f64> {
+    let v = p.get("speed")?;
+    let n = v.as_f64().or_else(|| {
+        v.as_str().and_then(|s| s.trim().trim_end_matches(['x', 'X', '×']).replace(',', ".").trim().parse().ok())
+    })?;
+    (n.is_finite() && n > 0.0).then(|| ((n.clamp(0.5, 2.5)) * 100.0).round() / 100.0)
+}
+
+/// The sleep timer a call asks for: `Some(Some(minutes))`, `Some(None)` for
+/// the end of the chapter, `None` when not asked. "off" is reported apart.
+fn sleep_param(p: &Value) -> (Option<f64>, bool, bool) {
+    let mut minutes = p.param_f64("sleep_minutes").or_else(|| p.param_f64("minutes"));
+    let mut chapter = false;
+    let mut off = false;
+    if let Some(v) = p.get("sleep") {
+        if let Some(n) = v.as_f64() {
+            minutes = Some(n);
+        } else if let Some(s) = v.as_str() {
+            match s.trim().to_lowercase().as_str() {
+                "chapter" | "end_of_chapter" | "chapter_end" => chapter = true,
+                "off" | "none" | "cancel" | "" => off = true,
+                other => minutes = other.trim_end_matches("min").trim().parse().ok().or(minutes),
+            }
+        } else if v.as_bool() == Some(false) {
+            off = true;
+        }
+    }
+    let minutes = minutes.filter(|m| m.is_finite() && *m > 0.0).map(|m| m.min(600.0).round());
+    (minutes, chapter, off)
+}
+
+#[async_trait]
+impl Tool for ReaderReadAloud {
+    fn name(&self) -> &str { "reader_read_aloud" }
+    fn aliases(&self) -> &[&str] { &["read_aloud", "reader_tts", "reader_speak", "audiobook", "reader_audiobook", "read_book_aloud"] }
+    fn step_label(&self) -> &str { "Reading aloud…" }
+    fn step_ui(&self) -> Option<UiText> { ui("steps.readAloud", "Reading aloud…") }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `reader_read_aloud` — Read the book aloud in the Reader window with the desktop's voice (the text-to-speech chosen in Settings), highlighting each sentence, like an audiobook; or control it. params: `{ action?: \"start\"|\"stop\"|\"pause\"|\"resume\"|\"speed\"|\"sleep\" (default start), book?: string (default the book being read), chapter?: number (1-based) or string (chapter title) to start there (default: where the user is), location?: \"chapter:offset\", speed?: number (0.5-2.5, 1 = normal; default the Settings speed), sleep_minutes?: number (stop after this many minutes), sleep?: \"chapter\" (stop at the end of the chapter) or \"off\" }`. The window does the reading: the result only confirms the request.")
+    }
+    fn humanize(&self, _r: &str, d: &Value) -> String {
+        match d.get("action").and_then(|v| v.as_str()).unwrap_or("start") {
+            "stop" => "Stopped reading aloud".into(),
+            "pause" => "Paused reading aloud".into(),
+            "resume" => "Resumed reading aloud".into(),
+            "speed" => "Changed the reading speed".into(),
+            "sleep" => "Set the sleep timer".into(),
+            _ => format!("Reading \"{}\" aloud", title_of(d)),
+        }
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let p = req.params;
+        let mut action = p.param_str("action").unwrap_or_default().trim().to_lowercase();
+        let speed = speed_param(p);
+        let (minutes, sleep_chapter, sleep_off) = sleep_param(p);
+        if action.is_empty() {
+            action = if speed.is_some() && p.get("chapter").is_none() && p.get("book").is_none() {
+                "speed".into()
+            } else if (minutes.is_some() || sleep_chapter || sleep_off) && p.get("chapter").is_none() && p.get("book").is_none() {
+                "sleep".into()
+            } else {
+                "start".into()
+            };
+        }
+        let action = match action.as_str() {
+            "start" | "play" | "read" | "begin" => "start",
+            "stop" | "close" | "end" => "stop",
+            "pause" => "pause",
+            "resume" | "continue" | "unpause" => "resume",
+            "speed" | "rate" | "set_speed" => "speed",
+            "sleep" | "timer" | "sleep_timer" => "sleep",
+            other => return Err(AppError::BadRequest(format!("unknown action {other}: start, stop, pause, resume, speed or sleep"))),
+        };
+        let mut v = json!({ "action": action });
+        if let Some(s) = speed {
+            v["speed"] = json!(s);
+        }
+        if let Some(m) = minutes {
+            v["sleep_minutes"] = json!(m);
+        }
+        if sleep_chapter {
+            v["sleep"] = json!("chapter");
+        } else if sleep_off {
+            v["sleep"] = json!("off");
+        }
+        if action == "speed" && speed.is_none() {
+            return Err(AppError::BadRequest("speed needs a number (0.5-2.5, 1 = normal)".into()));
+        }
+        if action == "sleep" && minutes.is_none() && !sleep_chapter && !sleep_off {
+            return Err(AppError::BadRequest("sleep needs sleep_minutes, or sleep: \"chapter\" or \"off\"".into()));
+        }
+        if action != "start" {
+            v["note"] = json!("Sent to the Reader window; it acts only while a book is being read aloud there.");
+            return Ok(ActionOutcome::ok("reader_read_aloud", v));
+        }
+
+        let db = ctx.db();
+        let b = target(ctx, &req).await?;
+        not_pdf(&b)?;
+        if b.format == "cbz" {
+            return Err(AppError::BadRequest(format!("\"{}\" is a comic: it has no text to read aloud", b.title)));
+        }
+        let l = library::load_with_texts(db, req.user_id, &b).await?;
+        let texts = l.texts(&b.id);
+        let mut chapter = b.pos_chapter.max(0) as usize;
+        let mut offset = b.pos_offset.max(0) as usize;
+        let mut moved = false;
+        if let Some(loc) = p.param_str("location") {
+            if let Some((c, o)) = loc.split_once(':') {
+                chapter = c.trim().parse().unwrap_or(chapter);
+                offset = o.trim().parse().unwrap_or(0);
+                moved = true;
+            }
+        }
+        if let Some(c) = chapter_param(&l, p, &["chapter", "chapter_title"]) {
+            chapter = c;
+            offset = 0;
+            moved = true;
+            if let Some(title) = p.get("chapter").and_then(|v| v.as_str()) {
+                if title.trim().parse::<u64>().is_err() {
+                    if let Some((_, s, _)) = reading::find_quote(&l, &b.id, title, Some(c)).filter(|(ci, _, _)| *ci == c) {
+                        offset = s;
+                    }
+                }
+            }
+        }
+        chapter = chapter.min(l.book.chapters.len().saturating_sub(1));
+        let len = texts.get(chapter).map(|t| t.len).unwrap_or(0);
+        offset = offset.min(len);
+        let b = if moved {
+            let fraction = if len == 0 { 0.0 } else { offset as f64 / len as f64 };
+            let progress = l.progress(&b.id, chapter, fraction);
+            store::set_position(db, req.user_id, &b.id, &store::Position { chapter: chapter as i64, offset: offset as i64, fraction, progress })?
+        } else {
+            store::touch(db, req.user_id, &b.id)?;
+            b
+        };
+        let mut out = brief(&b);
+        for (k, val) in v.as_object().cloned().unwrap_or_default() {
+            out[k] = val;
+        }
+        out["chapter"] = json!(chapter);
+        out["chapter_number"] = json!(chapter + 1);
+        out["chapter_title"] = json!(l.book.chapters.get(chapter).map(|c| c.title.clone()).unwrap_or_default());
+        out["offset"] = json!(offset);
+        out["moved"] = json!(moved);
+        out["here"] = json!(texts.get(chapter).map(|t| reading::excerpt_at(t, offset, 160)).unwrap_or_default());
+        out["note"] = json!("The Reader window opens the book and reads it aloud from here with the voice chosen in Settings. If no voice is set up there, the window says so and points the user to Settings, Voice.");
+        Ok(ActionOutcome::ok("reader_read_aloud", out))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -818,5 +977,17 @@ mod tests {
             assert!(doc.contains(t.name()));
             assert!(t.step_ui().is_some());
         }
+    }
+
+    #[test]
+    fn read_aloud_params() {
+        assert_eq!(speed_param(&json!({ "speed": "1.5x" })), Some(1.5));
+        assert_eq!(speed_param(&json!({ "speed": 9 })), Some(2.5));
+        assert_eq!(speed_param(&json!({ "speed": "fast" })), None);
+        assert_eq!(sleep_param(&json!({ "sleep_minutes": 20 })), (Some(20.0), false, false));
+        assert_eq!(sleep_param(&json!({ "sleep": "chapter" })), (None, true, false));
+        assert_eq!(sleep_param(&json!({ "sleep": "off" })), (None, false, true));
+        assert_eq!(sleep_param(&json!({ "sleep": "30 min" })), (Some(30.0), false, false));
+        assert_eq!(sleep_param(&json!({})), (None, false, false));
     }
 }

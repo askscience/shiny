@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Запази",
   "plugin.reader.discover.catalog.failed": "Този адрес не е каталог",
   "plugin.reader.discover.downloads.one": "{count} изтегляне",
-  "plugin.reader.discover.downloads.other": "{count} изтегляния"
+  "plugin.reader.discover.downloads.other": "{count} изтегляния",
+
+  "plugin.reader.tts.start": "Четене на глас",
+  "plugin.reader.tts.player": "Плейър за четене на глас",
+  "plugin.reader.tts.previous": "Предишно изречение",
+  "plugin.reader.tts.next": "Следващо изречение",
+  "plugin.reader.tts.play": "Пусни",
+  "plugin.reader.tts.pause": "Пауза",
+  "plugin.reader.tts.speed": "Скорост",
+  "plugin.reader.tts.sleep": "Таймер за заспиване",
+  "plugin.reader.tts.sleepChapterOn": "Спира в края на главата",
+  "plugin.reader.tts.sleepLeft": "Спира след {min} мин",
+  "plugin.reader.tts.sleepMinutes": "{min} минути",
+  "plugin.reader.tts.sleepChapter": "Край на главата",
+  "plugin.reader.tts.sleepOff": "Таймерът е изключен",
+  "plugin.reader.tts.close": "Спри четенето на глас",
+  "plugin.reader.tts.failed": "Четенето на глас спря: гласът не отговори",
+  "plugin.reader.tts.unavailable": "За четене на глас е нужен глас: настройте го в Настройки, Глас",
+  "plugin.reader.tts.openSettings": "Отвори настройките на гласа",
+  "plugin.reader.steps.readAloud": "Чета на глас…"
 }

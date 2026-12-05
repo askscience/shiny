@@ -199,5 +199,24 @@
   "plugin.reader.discover.catalog.failed": "Šī adrese nav katalogs",
   "plugin.reader.discover.downloads.zero": "{count} lejupielāžu",
   "plugin.reader.discover.downloads.one": "{count} lejupielāde",
-  "plugin.reader.discover.downloads.other": "{count} lejupielādes"
+  "plugin.reader.discover.downloads.other": "{count} lejupielādes",
+
+  "plugin.reader.tts.start": "Lasīt skaļi",
+  "plugin.reader.tts.player": "Skaļās lasīšanas atskaņotājs",
+  "plugin.reader.tts.previous": "Iepriekšējais teikums",
+  "plugin.reader.tts.next": "Nākamais teikums",
+  "plugin.reader.tts.play": "Atskaņot",
+  "plugin.reader.tts.pause": "Pauze",
+  "plugin.reader.tts.speed": "Ātrums",
+  "plugin.reader.tts.sleep": "Miega taimeris",
+  "plugin.reader.tts.sleepChapterOn": "Apstājas nodaļas beigās",
+  "plugin.reader.tts.sleepLeft": "Apstājas pēc {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minūtes",
+  "plugin.reader.tts.sleepChapter": "Nodaļas beigas",
+  "plugin.reader.tts.sleepOff": "Taimeris izslēgts",
+  "plugin.reader.tts.close": "Beigt lasīt skaļi",
+  "plugin.reader.tts.failed": "Skaļā lasīšana apstājās: balss neatbildēja",
+  "plugin.reader.tts.unavailable": "Skaļai lasīšanai vajag balsi: iestatiet to sadaļā Iestatījumi, Balss",
+  "plugin.reader.tts.openSettings": "Atvērt balss iestatījumus",
+  "plugin.reader.steps.readAloud": "Lasu skaļi…"
 }

@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Mentés",
   "plugin.reader.discover.catalog.failed": "Ez a cím nem katalógus",
   "plugin.reader.discover.downloads.one": "{count} letöltés",
-  "plugin.reader.discover.downloads.other": "{count} letöltés"
+  "plugin.reader.discover.downloads.other": "{count} letöltés",
+
+  "plugin.reader.tts.start": "Felolvasás",
+  "plugin.reader.tts.player": "Felolvasó lejátszó",
+  "plugin.reader.tts.previous": "Előző mondat",
+  "plugin.reader.tts.next": "Következő mondat",
+  "plugin.reader.tts.play": "Lejátszás",
+  "plugin.reader.tts.pause": "Szünet",
+  "plugin.reader.tts.speed": "Sebesség",
+  "plugin.reader.tts.sleep": "Elalvási időzítő",
+  "plugin.reader.tts.sleepChapterOn": "A fejezet végén leáll",
+  "plugin.reader.tts.sleepLeft": "{min} perc múlva leáll",
+  "plugin.reader.tts.sleepMinutes": "{min} perc",
+  "plugin.reader.tts.sleepChapter": "Fejezet vége",
+  "plugin.reader.tts.sleepOff": "Időzítő kikapcsolva",
+  "plugin.reader.tts.close": "Felolvasás leállítása",
+  "plugin.reader.tts.failed": "A felolvasás leállt: a hang nem válaszolt",
+  "plugin.reader.tts.unavailable": "A felolvasáshoz hang kell: állítsd be a Beállítások, Beszéd részben",
+  "plugin.reader.tts.openSettings": "Hangbeállítások megnyitása",
+  "plugin.reader.steps.readAloud": "Felolvasok…"
 }

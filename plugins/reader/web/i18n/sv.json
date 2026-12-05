@@ -194,5 +194,24 @@
   "plugin.reader.discover.catalog.save": "Spara",
   "plugin.reader.discover.catalog.failed": "Den här adressen är ingen katalog",
   "plugin.reader.discover.downloads.one": "{count} nedladdning",
-  "plugin.reader.discover.downloads.other": "{count} nedladdningar"
+  "plugin.reader.discover.downloads.other": "{count} nedladdningar",
+
+  "plugin.reader.tts.start": "Läs högt",
+  "plugin.reader.tts.player": "Uppläsningsspelare",
+  "plugin.reader.tts.previous": "Föregående mening",
+  "plugin.reader.tts.next": "Nästa mening",
+  "plugin.reader.tts.play": "Spela",
+  "plugin.reader.tts.pause": "Paus",
+  "plugin.reader.tts.speed": "Hastighet",
+  "plugin.reader.tts.sleep": "Insomningstimer",
+  "plugin.reader.tts.sleepChapterOn": "Stannar i slutet av kapitlet",
+  "plugin.reader.tts.sleepLeft": "Stannar om {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minuter",
+  "plugin.reader.tts.sleepChapter": "Kapitlets slut",
+  "plugin.reader.tts.sleepOff": "Timer av",
+  "plugin.reader.tts.close": "Sluta läsa högt",
+  "plugin.reader.tts.failed": "Uppläsningen stoppades: rösten svarade inte",
+  "plugin.reader.tts.unavailable": "Uppläsning kräver en röst: ställ in den under Inställningar, Röst",
+  "plugin.reader.tts.openSettings": "Öppna röstinställningar",
+  "plugin.reader.steps.readAloud": "Läser högt…"
 }

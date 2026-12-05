@@ -4,7 +4,7 @@ The Reader app holds the user's e-books: EPUB, plain text, markdown and CBZ comi
 
 ## When to use Reader
 
-Use these tools whenever the user talks about **a book they are reading or own**: "summarise the chapter I'm reading", "riassumimi il capitolo che sto leggendo", "what happened so far?", "chi è questo personaggio?", "explain this passage", "open Dune", "apri il libro", "go to chapter 5", "find where they talk about the whale", "show my highlights", "esporta le mie note", "make the text bigger", "tema scuro per leggere". Also when the user wants **a book they do not have yet** and it is a classic or free: "trovami I Malavoglia e aprilo", "scarica Orgoglio e pregiudizio", "consigliami un classico", "find me something by Jules Verne", "add my Calibre server".
+Use these tools whenever the user talks about **a book they are reading or own** (including having it read aloud, "leggimi il libro"): "summarise the chapter I'm reading", "riassumimi il capitolo che sto leggendo", "what happened so far?", "chi è questo personaggio?", "explain this passage", "open Dune", "apri il libro", "go to chapter 5", "find where they talk about the whale", "show my highlights", "esporta le mie note", "make the text bigger", "tema scuro per leggere". Also when the user wants **a book they do not have yet** and it is a classic or free: "trovami I Malavoglia e aprilo", "scarica Orgoglio e pregiudizio", "consigliami un classico", "find me something by Jules Verne", "add my Calibre server".
 
 "The book I'm reading", "this chapter", "here" mean the book the user opened last and the chapter they are on: call the tools **without `book`** and they use it. Only ask which book when `reader_read` says no book is open.
 
@@ -17,6 +17,7 @@ Use these tools whenever the user talks about **a book they are reading or own**
 - **Open a book or go somewhere**: `reader_open` with `book` and one of `chapter` (number or title), `percent`, `query` (a phrase) or `location` (from a search hit or a highlight). It opens the Reader window there.
 - **Highlights and notes**: `reader_highlights` (`list`, `add` with an exact `quote` from the book and an optional `note`, `note` to change one, `delete`, `export`; `export` with `save: true` writes a markdown file to `~/Documents` and returns its `path`). `all_books: true` lists highlights of every book.
 - **Bookmarks**: `reader_bookmarks` (`list`, `add` bookmarks where the user is, `delete`).
+- **Read aloud (audiobook)**: "leggimi il libro", "read me the book", "leggi ad alta voce", "continue reading aloud from chapter 4" → `reader_read_aloud` (`action: "start"`, default from where the user is; `chapter` to start at a chapter). It uses the voice chosen in Settings; if none is ready the window says so and points to Settings, Voice: tell the user that in one sentence. "Fermati" / "stop reading" → `action: "stop"`; "pausa" → `pause`; "riprendi" → `resume`; "più veloce" / "read faster" → `action: "speed"` with `speed` about 0.2 above the current (1 = normal, 0.5-2.5); "fermati tra 20 minuti" / "stop in 20 minutes" → `action: "sleep", sleep_minutes: 20`; "alla fine del capitolo" → `sleep: "chapter"`. Start and timer can go together: `{"action":"start","sleep_minutes":30}`. Do not read the text yourself into the chat for this: the window speaks it.
 - **Appearance**: `reader_settings` (`theme` auto/light/sepia/dark, `font` book/serif/sans/mono, `size` percent, `line_height`, `margins`, `layout` paged/scroll, `justify`). "Bigger text" means raising `size` by about 10 to 20.
 - **The library**: `reader_library` (`query`, `sort`, `filter: "reading"` for books in progress); `reader_finished` marks a book read; `reader_remove` takes a book out of the library (the file stays unless the user explicitly asks to delete it: then `delete_file: true, confirm: true`).
 
@@ -43,6 +44,7 @@ Use these tools whenever the user talks about **a book they are reading or own**
 - `reader_discover`: `{"action":"reader_discover","params":{"query":"malavoglia verga"}}` or `{"action":"reader_discover","params":{"list":"popular"}}`
 - `reader_download`: `{"action":"reader_download","params":{"id":"gutenberg:12345"}}`
 - `reader_catalogs`: `{"action":"reader_catalogs","params":{"action":"add","url":"http://192.168.1.10:8080/opds","title":"Calibre"}}`
+- `reader_read_aloud`: `{"action":"reader_read_aloud","params":{"action":"start"}}` or `{"action":"reader_read_aloud","params":{"action":"sleep","sleep_minutes":20}}`
 
 `book` accepts the `book_id` from the tools or (part of) the title or author. A `location` is `chapter:offset` (0-based chapter, character offset).
 

@@ -199,5 +199,24 @@
   "plugin.reader.discover.catalog.failed": "Această adresă nu este un catalog",
   "plugin.reader.discover.downloads.one": "{count} descărcare",
   "plugin.reader.discover.downloads.few": "{count} descărcări",
-  "plugin.reader.discover.downloads.other": "{count} de descărcări"
+  "plugin.reader.discover.downloads.other": "{count} de descărcări",
+
+  "plugin.reader.tts.start": "Citește cu voce tare",
+  "plugin.reader.tts.player": "Player de citire cu voce tare",
+  "plugin.reader.tts.previous": "Propoziția anterioară",
+  "plugin.reader.tts.next": "Propoziția următoare",
+  "plugin.reader.tts.play": "Redă",
+  "plugin.reader.tts.pause": "Pauză",
+  "plugin.reader.tts.speed": "Viteză",
+  "plugin.reader.tts.sleep": "Temporizator de somn",
+  "plugin.reader.tts.sleepChapterOn": "Se oprește la sfârșitul capitolului",
+  "plugin.reader.tts.sleepLeft": "Se oprește în {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minute",
+  "plugin.reader.tts.sleepChapter": "Sfârșitul capitolului",
+  "plugin.reader.tts.sleepOff": "Temporizator oprit",
+  "plugin.reader.tts.close": "Oprește citirea cu voce tare",
+  "plugin.reader.tts.failed": "Citirea cu voce tare s-a oprit: vocea nu a răspuns",
+  "plugin.reader.tts.unavailable": "Citirea cu voce tare are nevoie de o voce: configureaz-o în Setări, Voce",
+  "plugin.reader.tts.openSettings": "Deschide setările vocii",
+  "plugin.reader.steps.readAloud": "Citesc cu voce tare…"
 }

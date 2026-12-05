@@ -204,5 +204,24 @@
   "plugin.reader.discover.downloads.one": "{count} atsisiuntimas",
   "plugin.reader.discover.downloads.few": "{count} atsisiuntimai",
   "plugin.reader.discover.downloads.many": "{count} atsisiuntimo",
-  "plugin.reader.discover.downloads.other": "{count} atsisiuntimų"
+  "plugin.reader.discover.downloads.other": "{count} atsisiuntimų",
+
+  "plugin.reader.tts.start": "Skaityti garsiai",
+  "plugin.reader.tts.player": "Garsinio skaitymo grotuvas",
+  "plugin.reader.tts.previous": "Ankstesnis sakinys",
+  "plugin.reader.tts.next": "Kitas sakinys",
+  "plugin.reader.tts.play": "Leisti",
+  "plugin.reader.tts.pause": "Pristabdyti",
+  "plugin.reader.tts.speed": "Greitis",
+  "plugin.reader.tts.sleep": "Miego laikmatis",
+  "plugin.reader.tts.sleepChapterOn": "Sustoja skyriaus pabaigoje",
+  "plugin.reader.tts.sleepLeft": "Sustoja po {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} min.",
+  "plugin.reader.tts.sleepChapter": "Skyriaus pabaiga",
+  "plugin.reader.tts.sleepOff": "Laikmatis išjungtas",
+  "plugin.reader.tts.close": "Nebeskaityti garsiai",
+  "plugin.reader.tts.failed": "Skaitymas garsiai sustojo: balsas neatsakė",
+  "plugin.reader.tts.unavailable": "Skaitymui garsiai reikia balso: nustatykite jį skiltyje Nustatymai, Balsas",
+  "plugin.reader.tts.openSettings": "Atverti balso nustatymus",
+  "plugin.reader.steps.readAloud": "Skaitau garsiai…"
 }

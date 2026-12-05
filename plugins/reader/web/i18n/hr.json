@@ -199,5 +199,24 @@
   "plugin.reader.discover.catalog.failed": "Ova adresa nije katalog",
   "plugin.reader.discover.downloads.one": "{count} preuzimanje",
   "plugin.reader.discover.downloads.few": "{count} preuzimanja",
-  "plugin.reader.discover.downloads.other": "{count} preuzimanja"
+  "plugin.reader.discover.downloads.other": "{count} preuzimanja",
+
+  "plugin.reader.tts.start": "Čitaj naglas",
+  "plugin.reader.tts.player": "Reproduktor čitanja naglas",
+  "plugin.reader.tts.previous": "Prethodna rečenica",
+  "plugin.reader.tts.next": "Sljedeća rečenica",
+  "plugin.reader.tts.play": "Reproduciraj",
+  "plugin.reader.tts.pause": "Pauza",
+  "plugin.reader.tts.speed": "Brzina",
+  "plugin.reader.tts.sleep": "Mjerač vremena za spavanje",
+  "plugin.reader.tts.sleepChapterOn": "Zaustavlja se na kraju poglavlja",
+  "plugin.reader.tts.sleepLeft": "Zaustavlja se za {min} min",
+  "plugin.reader.tts.sleepMinutes": "{min} minuta",
+  "plugin.reader.tts.sleepChapter": "Kraj poglavlja",
+  "plugin.reader.tts.sleepOff": "Mjerač vremena isključen",
+  "plugin.reader.tts.close": "Prestani čitati naglas",
+  "plugin.reader.tts.failed": "Čitanje naglas je zaustavljeno: glas nije odgovorio",
+  "plugin.reader.tts.unavailable": "Za čitanje naglas potreban je glas: postavite ga u Postavke, Glas",
+  "plugin.reader.tts.openSettings": "Otvori postavke glasa",
+  "plugin.reader.steps.readAloud": "Čitam naglas…"
 }

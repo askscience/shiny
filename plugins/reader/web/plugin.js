@@ -14,6 +14,8 @@ import {
   locateOffset, segments, bookProgress, locateProgress, percent, nthIndex, tapZone, initials, hueFor,
 } from './model.js';
 import { createDiscover } from './discover.js';
+import { createReadAloud } from './readaloud.js';
+import { openCoreWindowSection } from '../../js/tiles.js';
 
 /**
  * plugin.js — the Reader plugin's window.
@@ -36,7 +38,8 @@ import { createDiscover } from './discover.js';
  *             PageUp/Down, Space, tap zones (left/right thirds; the middle
  *             hides the chrome) and swipes turn pages. A side panel holds
  *             the table of contents, bookmarks, highlights (exportable as
- *             markdown) and search.
+ *             markdown) and search. Read aloud (readaloud.js) speaks the
+ *             book with the desktop's voice, highlighting the sentence.
  *
  * Chapters come sanitized from the server (no scripts; pictures, links and
  * the book's own CSS rewritten to plugin routes). A location is
@@ -102,6 +105,9 @@ let releasePanelBack = null;
 let popup = null;
 let popupAnchor = null;
 let selBar = null;
+let ttsBtn = null;
+let readAloud = null;
+let pendingReadAloud = null;   // a reader_read_aloud start waiting for its book
 
 let settings = { ...DEFAULT_SETTINGS };
 let book = null;            // the open book (payload of GET /books/:id)
@@ -369,6 +375,7 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
   }
   hidePopup();
   hideSelBar();
+  if (book?.book_id !== b.book_id) readAloud?.stop();
   showLoading(true);
   nav?.show('reader');
   try {
@@ -391,6 +398,11 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
     const off = offset ?? (chapter == null ? book.offset : 0) ?? 0;
     await loadChapter(Math.min(ch, chapterCount() - 1), { offset: off });
     if (panelEl && !panelEl.hidden) renderPanel();
+    if (pendingReadAloud && pendingReadAloud.book_id === book.book_id) {
+      const pending = pendingReadAloud;
+      pendingReadAloud = null;
+      await agentReadAloud(pending);
+    }
   } catch (e) {
     showLoading(false);
     errorToast(e, 'plugin.reader.toast.openFailed', 'Could not open the book');
@@ -399,6 +411,7 @@ async function openBook(b, { chapter = null, offset = null } = {}) {
 }
 
 function closeBook() {
+  readAloud?.stop();
   book = null;
   writePref(OPEN_KEY, null);
   chapterCache.clear();
@@ -472,6 +485,7 @@ async function loadChapter(i, { offset = 0, anchor = null, end = false, hit = nu
   showLoading(false);
   updateFooter();
   scheduleSave();
+  readAloud?.chapterShown(i);
   // Warm the next chapter.
   if (i + 1 < chapterCount()) void fetchChapter(i + 1).catch(() => {});
 }
@@ -775,6 +789,7 @@ async function reloadAnnotations() {
     applyHighlights();
     layout();
     showOffset(off, { save: false });
+    readAloud?.repaint();
     updateFooter();
     if (panelEl && !panelEl.hidden) renderPanel();
   } catch (_) { /* the next open refreshes */ }
@@ -808,7 +823,8 @@ function scheduleSave() {
 
 async function savePosition() {
   if (!book || !pageEl) return;
-  const offset = currentOffset();
+  // While reading aloud the saved place follows the voice.
+  const offset = readAloud?.offset() ?? currentOffset();
   const fraction = chapterFraction(offset);
   book.chapter = chapterIndex;
   book.offset = offset;
@@ -1016,6 +1032,11 @@ function onPageClick(e) {
     if (a.dataset.chapter != null) { void followLink(a); return; }
     return;
   }
+  if (readAloud?.isActive()) {
+    // While reading aloud a tap on the text moves the voice there.
+    const at = offsetAtPoint(e.clientX, e.clientY);
+    if (at != null) { readAloud.seek(at); return; }
+  }
   const mark = e.target.closest?.('mark.reader-hl');
   if (mark) {
     const h = book?.highlights?.find((x) => x.highlight_id === mark.dataset.id);
@@ -1025,6 +1046,26 @@ function onPageClick(e) {
   if (zone === 'prev') void prev();
   else if (zone === 'next') void next();
   else readPane.classList.toggle('is-immersive');
+}
+
+/** The chapter offset of the character under a point, or null off the text. */
+function offsetAtPoint(x, y) {
+  let node = null;
+  let local = 0;
+  if (document.caretPositionFromPoint) {
+    const p = document.caretPositionFromPoint(x, y);
+    node = p?.offsetNode;
+    local = p?.offset ?? 0;
+  } else if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y);
+    node = r?.startContainer;
+    local = r?.startOffset ?? 0;
+  }
+  if (!node || node.nodeType !== 3 || !pageEl?.contains(node) || !node.data.length) return null;
+  // The caret snaps to the nearest line: only a tap on the words counts.
+  const rect = charRect(node, Math.min(local, node.data.length - 1));
+  if (!rect || y < rect.top - 6 || y > rect.bottom + 6 || x < rect.left - 40 || x > rect.right + 40) return null;
+  return offsetAt(node, local);
 }
 
 async function followLink(a) {
@@ -1445,6 +1486,113 @@ function openAssistantMenu(anchor) {
   ], r.left, r.bottom + 4);
 }
 
+/* ── Read aloud ─────────────────────────────────────────────── */
+
+/** What readaloud.js may touch in the window. */
+function readAloudHost() {
+  return {
+    book: () => book,
+    chapter: () => chapterIndex,
+    chapterTitle: () => chapterTitle,
+    chapterCount,
+    page: () => pageEl,
+    viewport: () => viewportEl,
+    paged,
+    pageIndex: () => page,
+    currentOffset,
+    offsetVisible,
+    showOffset: (offset) => showOffset(offset, { save: false }),
+    pointAt,
+    loadChapter: (i, opts) => loadChapter(i, opts),
+    fetchChapter,
+    scheduleSave,
+    onChange: syncReadAloudButton,
+  };
+}
+
+function syncReadAloudButton() {
+  if (!ttsBtn || !readAloud) return;
+  const on = readAloud.isActive();
+  ttsBtn.classList.toggle('is-active', on);
+  ttsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  readPane?.classList.toggle('is-reading-aloud', on);
+}
+
+/** The read-aloud button: start at the page shown, or close the player. */
+async function toggleReadAloud(anchor) {
+  if (!book || !readAloud) return;
+  if (readAloud.isActive()) { readAloud.stop(); return; }
+  hidePopup();
+  hideSelBar();
+  const started = await readAloud.start();
+  if (!started && tileEl) showTtsHint(anchor);
+}
+
+/** No voice yet: a short hint and a way to the voice settings. */
+function showTtsHint(anchor) {
+  hidePopup();
+  if (!anchor?.isConnected) {
+    toast(t('plugin.reader.tts.unavailable', null, 'Reading aloud needs a voice: set one up in Settings, Voice'), { type: 'info' });
+    return;
+  }
+  popup = menuSurface({ className: 'reader-note reader-tts-hint', onEscape: hidePopup });
+  popup.appendChild(el('p', 'reader-note-text', t('plugin.reader.tts.unavailable', null, 'Reading aloud needs a voice: set one up in Settings, Voice')));
+  popup.appendChild(toolbar([
+    toolButton('ui/settings', t('plugin.reader.tts.openSettings', null, 'Open voice settings'), () => {
+      hidePopup();
+      void openCoreWindowSection('settings', 'voice');
+    }),
+  ], { className: 'reader-note-actions', compact: true }));
+  document.body.appendChild(popup);
+  popup.classList.remove('hidden');
+  popupAnchor = anchor;
+  placePopover(popup, anchor);
+  document.addEventListener('pointerdown', onPopupOutside, true);
+}
+
+/** `reader_read_aloud` from the assistant: start, stop, pause, resume, speed, sleep. */
+async function agentReadAloud(d) {
+  const action = d.action || 'start';
+  if (action === 'start') {
+    window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: READER_PLUGIN } }));
+    if (!tileEl || !readAloud) {
+      // The window opens a moment later: its book open starts the voice.
+      pendingReadAloud = d;
+      if (d.book_id) writePref(OPEN_KEY, d.book_id);
+      return;
+    }
+    if (d.book_id && book?.book_id !== d.book_id) {
+      pendingReadAloud = d;
+      await openBook({ book_id: d.book_id }, { chapter: d.chapter ?? null, offset: d.offset ?? null });
+      return;
+    }
+    if (!book) return;
+    if (d.moved && d.chapter != null) await goTo(d.chapter, d.offset ?? 0);
+    if (d.speed != null) readAloud.setSpeed(d.speed);
+    const started = await readAloud.start({ offset: d.moved ? (d.offset ?? 0) : null });
+    if (!started) { showTtsHint(ttsBtn); return; }
+    if (d.sleep === 'chapter') readAloud.setSleep('chapter');
+    else if (d.sleep_minutes) readAloud.setSleep(d.sleep_minutes);
+    return;
+  }
+  if (!readAloud) return;
+  switch (action) {
+    case 'stop': readAloud.stop(); break;
+    case 'pause': readAloud.pause(); break;
+    case 'resume':
+      if (readAloud.isActive()) readAloud.resume();
+      else if (book) await agentReadAloud({ ...d, action: 'start' });
+      break;
+    case 'speed': if (d.speed != null) readAloud.setSpeed(d.speed); break;
+    case 'sleep':
+      if (d.sleep === 'chapter') readAloud.setSleep('chapter');
+      else if (d.sleep === 'off') readAloud.setSleep(null);
+      else if (d.sleep_minutes) readAloud.setSleep(d.sleep_minutes);
+      break;
+    default: break;
+  }
+}
+
 /* ── Tile ───────────────────────────────────────────────────── */
 
 /** Show Discover (over the library; closes the open book first). */
@@ -1529,9 +1677,13 @@ function buildReaderPane() {
   bookmarkBtn = toolButton('ui/pin', t('plugin.reader.action.bookmark', null, 'Bookmark this page'), () => void toggleBookmark());
   bookmarkBtn.classList.add('reader-bookmark-btn');
   const highlightsBtn = toolButton('ui/highlight', t('plugin.reader.action.highlights', null, 'Highlights'), () => togglePanel('highlights'));
+  ttsBtn = toolButton('ui/volume', t('plugin.reader.tts.start', null, 'Read aloud'), (e) => void toggleReadAloud(e.currentTarget));
+  ttsBtn.classList.add('reader-tts-btn');
+  // Kept in the bar on a phone too (the others fold into More first).
+  ttsBtn.dataset.keep = '';
   const appearanceBtn = toolButton('ui/type', t('plugin.reader.action.appearance', null, 'Appearance'), (e) => openAppearance(e.currentTarget));
   const aiBtn = toolButton('ui/message-circle', t('plugin.reader.action.assistant', null, 'Ask the assistant'), (e) => openAssistantMenu(e.currentTarget));
-  const bar = toolbar([barTitle, spacer, contentsBtn, searchBtn, bookmarkBtn, highlightsBtn, appearanceBtn, aiBtn], {
+  const bar = toolbar([barTitle, spacer, contentsBtn, searchBtn, bookmarkBtn, highlightsBtn, ttsBtn, appearanceBtn, aiBtn], {
     className: 'reader-bar',
     label: t('plugin.reader.bookActions', null, 'Book actions'),
     compact: true,
@@ -1593,7 +1745,8 @@ function buildReaderPane() {
   const footText = el('div', 'reader-foot-text');
   footText.append(footChapter, footPage, footPercent);
   foot.append(trackEl, footText);
-  readPane.appendChild(foot);
+  readAloud = createReadAloud(readAloudHost());
+  readPane.append(readAloud.el, foot);
 
   viewportEl.addEventListener('click', onPageClick);
   viewportEl.addEventListener('pointerdown', onPointerDown);
@@ -1636,6 +1789,7 @@ export function mountReaderTile() {
   tileEl = document.createElement('section');
   tileEl.className = 'tile reader-tile';
   tileEl.dataset.plugin = READER_PLUGIN;
+  tileEl.dataset.pane = 'library';
 
   const bar = el('div', 'reader-winbar');
   bar.dataset.windowBar = '';
@@ -1663,8 +1817,11 @@ export function mountReaderTile() {
     compactWhen: () => true,
     onChange: ({ id }) => {
       hero?.sync();
+      // The window bar holds library actions: hidden while a book is open.
+      if (tileEl) tileEl.dataset.pane = id;
       if (actions) actions.hidden = id !== 'library';
       if (id === 'library' || id === 'discover') {
+        readAloud?.stop();
         hidePopup();
         hideSelBar();
         closePanel();
@@ -1698,6 +1855,9 @@ export function mountReaderTile() {
 export function unmountReaderTile() {
   if (book) void savePosition();
   const keepOpen = book?.book_id || null;
+  readAloud?.destroy();
+  readAloud = null;
+  ttsBtn = null;
   hidePopup();
   hideSelBar();
   closePanel();
@@ -1786,6 +1946,9 @@ async function onAgentActions(e) {
         break;
       case 'reader_catalogs':
         if (tileEl) await discover?.catalogsChanged();
+        break;
+      case 'reader_read_aloud':
+        await agentReadAloud(d);
         break;
       case 'reader_finished':
       case 'reader_library':

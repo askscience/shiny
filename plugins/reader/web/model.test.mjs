@@ -74,5 +74,65 @@ check('job percent', m.jobPercent({ received: 50, total: 200 }) === 25 && m.jobP
 check('merge pages', eq(m.mergeItems([{ id: 'a' }], [{ id: 'a' }, { id: 'b' }, null]).map((i) => i.id), ['a', 'b']));
 check('language names', m.languageName('it', 'en') === 'Italian' && m.languageName('it', 'it') === 'Italiano' && m.languageName('', 'en') === '' && m.languageName('it', 'it', { inSentence: true }) === 'italiano');
 
+// Read aloud: sentences
+const pieces = (text, lang) => m.splitSentences(text, lang).map((r) => text.slice(r.start, r.end));
+const it1 = 'Il Sig. Rossi arrivò alle 10. Disse: «Ciao!» Poi andò via... e tornò. Il dott. Bianchi e la sig.ra Neri, cfr. pag. 12. Fine.';
+check('italian sentences and abbreviations', eq(pieces(it1, 'it'), [
+  'Il Sig. Rossi arrivò alle 10.', 'Disse: «Ciao!»', 'Poi andò via... e tornò.', 'Il dott. Bianchi e la sig.ra Neri, cfr. pag. 12.', 'Fine.',
+]), JSON.stringify(pieces(it1, 'it')));
+const en1 = 'Mr. Smith met Dr. J. R. R. Tolkien in the U.S. last year. "Really?" she asked. Yes! See e.g. chapter 3. The end';
+check('english sentences, initials and abbreviations', eq(pieces(en1, 'en'), [
+  'Mr. Smith met Dr. J. R. R. Tolkien in the U.S. last year.', '"Really?" she asked.', 'Yes!', 'See e.g. chapter 3.', 'The end',
+]), JSON.stringify(pieces(en1, 'en')));
+check('italian dialogue dash starts a sentence', eq(pieces('Tacque. — Andiamo, disse lui.', 'it'), ['Tacque.', '— Andiamo, disse lui.']));
+check('lowercase after a stop continues', pieces('Era la fine. ma non del tutto.', 'en').length === 1);
+check('CJK full stops split', pieces('今日は晴れ。明日は雨。', 'ja').length === 2);
+check('whitespace trimmed, ranges point into the text', eq(m.splitSentences('  One.  Two.  ', 'en'), [{ start: 2, end: 6 }, { start: 8, end: 12 }]));
+check('empty text has no sentences', m.splitSentences('', 'en').length === 0 && m.splitSentences('   ', 'it').length === 0);
+check('abbreviation per language', m.isAbbreviation('Sig', 'it') && m.isAbbreviation('dott.ssa', 'it') && m.isAbbreviation('Mrs', 'en') && !m.isAbbreviation('casa', 'it') && m.isAbbreviation('J', 'fr'));
+check('tts language: book, then UI, then English', m.ttsLang('it-IT', 'en') === 'it' && m.ttsLang('', 'de-DE') === 'de' && m.ttsLang('', '') === 'en');
+
+// Read aloud: units and chunks
+const long = `${'parola '.repeat(12).trim()}, ${'altra '.repeat(40).trim()}.`;
+const parts = m.splitLong(long, 120);
+check('overlong sentence split under the cap', parts.length >= 2 && parts.every((p) => p.end - p.start <= 120), JSON.stringify(parts));
+check('overlong split prefers the comma', long.slice(parts[0].start, parts[0].end).endsWith(','));
+const blocks = [
+  { start: 0, text: 'Hi. A much longer second sentence that goes on for a while to pass the minimum.[1] Third one here.', skip: [[79, 82]] },
+  { start: 120, text: 'A new paragraph.' },
+  { start: 140, text: 'A map of the old town', alt: true },
+  { start: 140, text: '***' },
+];
+const units = m.speechUnits(blocks, 'en');
+check('units per sentence with chapter offsets', units.length === 5 && units[0].start === 0 && units[0].end === 3 && units[3].start === 120, JSON.stringify(units));
+check('footnote marker not spoken', units[1].text.endsWith('minimum.') && !units[1].text.includes('[1]'), units[1].text);
+check('marker kept in the page range', units[1].end === 82, String(units[1].end));
+check('image description is an empty-range unit', units[4].alt && units[4].start === units[4].end && units[4].text === 'A map of the old town');
+check('symbols only are skipped', !units.some((u) => u.text === '***'));
+const capped = m.speechUnits([{ start: 10, text: long }], 'it', { maxChars: 120 });
+check('every unit within the cap', capped.length >= 2 && capped.every((u) => u.text.length <= 120 && u.start >= 10));
+const chunks = m.chunkUnits(units);
+check('short sentence joins the next', chunks[0].from === 0 && chunks[0].to === 2 && chunks[0].text.startsWith('Hi. A much'), JSON.stringify(chunks[0]));
+check('chunks stay in their paragraph', chunks.every((c) => units.slice(c.from, c.to).every((u) => u.block === units[c.from].block)));
+check('chunks cover every unit once', chunks.reduce((n, c) => n + c.to - c.from, 0) === units.length);
+check('chunk length capped', m.chunkUnits(capped, { maxChars: 120 }).every((c) => c.text.length <= 120));
+check('at most two sentences per chunk', m.chunkUnits([{ text: 'A.', block: 0 }, { text: 'B.', block: 0 }, { text: 'C.', block: 0 }], { minChars: 80 })[0].to === 2);
+
+// Read aloud: positions
+check('unit at an offset inside it', m.unitAt(units, 50) === 1);
+check('unit at an offset between units', m.unitAt(units, 118) === 3);
+check('unit at an offset past the end is the last', m.unitAt(units, 9999) === units.length - 1);
+check('unit at with no units', m.unitAt([], 5) === -1);
+check('chunk of a unit', m.chunkOf(chunks, 1) === 0 && m.chunkOf(chunks, 2) === 1 && m.chunkOf(chunks, 99) === -1);
+check('unit location', m.unitLocation(4, units[3]) === '4:120' && m.unitLocation(0, null) === '0:0');
+const v0 = m.voiceAt(chunks[0], units, 0);
+const v1 = m.voiceAt(chunks[0], units, 0.9);
+check('voice position follows the audio share', v0.unit === 0 && v0.offset === 0 && v1.unit === 1 && v1.offset > units[1].start && v1.offset <= units[1].end, JSON.stringify(v1));
+check('playback rate from the chosen speed', m.playbackRate(1.5, 1) === 1.5 && m.playbackRate(1.2, 1.2) === 1 && m.playbackRate(9, 1) === 2.5);
+check('parse speed', m.parseSpeed('1.2x') === 1.2 && m.parseSpeed('1,5') === 1.5 && m.parseSpeed('fast') === null && m.parseSpeed(7) === 2.5);
+check('speed choices include the settings speed', m.speedChoices(1.15).includes(1.15) && m.speedChoices(1).length === m.TTS_SPEEDS.length);
+check('format speed', m.formatSpeed(1) === '1.0×' && m.formatSpeed(1.25) === '1.25×');
+check('meaningful image descriptions', m.meaningfulAlt('A map of the old town') && !m.meaningfulAlt('cover.jpg') && !m.meaningfulAlt('image 3') && !m.meaningfulAlt('') && !m.meaningfulAlt('Copertina'));
+
 if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
 console.log('\nall model checks passed');
