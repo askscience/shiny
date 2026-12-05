@@ -1965,6 +1965,26 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/music/discover/browse"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/discover/collection"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/discover/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/discover/sources"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/music/folders"
       },
       {
@@ -2045,6 +2065,21 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/music/discover/download"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/discover/jamendo/test"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/discover/resolve"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/music/favorites"
       },
       {
@@ -2105,6 +2140,11 @@
       {
         "auth": "auth",
         "method": "Put",
+        "path": "/api/music/discover/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
         "path": "/api/music/library/folders"
       },
       {
@@ -2116,6 +2156,8 @@
     "tools": [
       "music_browse",
       "music_control",
+      "music_discover",
+      "music_download",
       "music_favorite",
       "music_library",
       "music_lookup",
@@ -2689,6 +2731,11 @@
       {
         "auth": "auth",
         "method": "Delete",
+        "path": "/api/reader/catalogs/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
         "path": "/api/reader/highlights/:id"
       },
       {
@@ -2734,6 +2781,26 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/reader/catalogs"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/discover"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/discover/cover"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/discover/jobs/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/reader/library"
       },
       {
@@ -2759,6 +2826,16 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/reader/catalogs"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/discover/download"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/reader/import"
       },
       {
@@ -2779,6 +2856,11 @@
       {
         "auth": "auth",
         "method": "Put",
+        "path": "/api/reader/catalogs/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
         "path": "/api/reader/highlights/:id"
       },
       {
@@ -2794,11 +2876,18 @@
       "book_search",
       "book_text",
       "bookmark_page",
+      "discover_books",
+      "download_ebook",
+      "ebook_catalogs",
       "ebook_library",
+      "find_ebook",
       "find_in_book",
+      "get_free_book",
+      "gutenberg_search",
       "list_books",
       "mark_book_read",
       "my_books",
+      "opds_catalogs",
       "open_book",
       "read_book",
       "read_chapter",
@@ -2806,10 +2895,15 @@
       "reader_bookmark",
       "reader_bookmarks",
       "reader_books",
+      "reader_catalog",
+      "reader_catalogs",
       "reader_chapter",
       "reader_delete",
+      "reader_discover",
+      "reader_download",
       "reader_finished",
       "reader_font",
+      "reader_get_book",
       "reader_goto",
       "reader_highlight",
       "reader_highlights",
@@ -2824,7 +2918,8 @@
       "reader_text",
       "reader_theme",
       "remove_book",
-      "search_book"
+      "search_book",
+      "search_free_books"
     ]
   },
   "recorder": {
