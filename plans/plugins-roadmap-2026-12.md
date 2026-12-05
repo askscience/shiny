@@ -26,7 +26,7 @@ Rules for all of it:
 | D | impress | images, tables and free text boxes on slides, PDF and PPTX export, undo/redo |
 | E | calc | cell formatting, several sheets per workbook, sort, lookup functions (VLOOKUP, HLOOKUP, INDEX, MATCH, XLOOKUP), charts, XLSX import/export |
 | F | word + pdf | Word: find and replace, comments, footnotes, the templates PDF had (letter, invoice, report, notes). PDF: no more writing new documents; existing written documents stay readable and can be moved to Word |
-| G | browser, radio, terminal, youtube, files | browser find in page, zoom, print; radio favourites and volume; terminal search, font size, theme, split panes; youtube history, queue, playlists; files zip create/extract |
+| G | browser, terminal, youtube, files | browser find in page, zoom, print; terminal search, font size, theme, split panes; youtube history, queue, playlists; files zip create/extract |
 
 ## Wave 2: new plugins
 
@@ -35,7 +35,7 @@ Rules for all of it:
 | N1 | notes | markdown notes with search, pins, tags |
 | N2 | tasks | to-dos, lists, due dates, reminders, shown in the calendar |
 | N3 | contacts | address book, vCard import/export, used by mail |
-| N4 | music | local library (tags, covers), albums/artists, playlists, queue |
+| N4 | music | the radio plugin renamed to Music: radio plus a local library player (tags, covers through the existing MusicBrainz lookup), albums/artists, playlists, queue; replaces the published radio plugin through a new `replaces` field |
 | N5 | photos | gallery by date and place, albums, opens in Image |
 | N6 | reader | EPUB reader with library and reading position |
 | N7 | feeds | RSS/Atom news and podcasts |
