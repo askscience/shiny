@@ -64,6 +64,11 @@
       },
       {
         "auth": "auth",
+        "method": "Get",
+        "path": "/api/browser/zoom"
+      },
+      {
+        "auth": "auth",
         "method": "Post",
         "path": "/api/browser/bookmarks/add"
       },
@@ -125,6 +130,11 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/browser/passwords/check"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/browser/passwords/remove"
       },
       {
@@ -171,19 +181,33 @@
         "auth": "auth",
         "method": "Post",
         "path": "/api/browser/vault/unlock"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/browser/zoom"
       }
     ],
     "tools": [
       "browse",
       "browse_search",
       "browser_extract",
+      "browser_find",
+      "browser_find_in_page",
       "browser_goto",
       "browser_open",
+      "browser_page_zoom",
+      "browser_print",
       "browser_read",
+      "browser_save_pdf",
       "browser_search",
+      "browser_zoom",
+      "find_in_page",
       "open_browser",
+      "print_page",
       "read_page",
-      "search_in_browser"
+      "search_in_browser",
+      "zoom_page"
     ]
   },
   "calc": {
@@ -217,7 +241,17 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/spreadsheets/evaluate"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/spreadsheets/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/spreadsheets/sort"
       },
       {
         "auth": "auth",
@@ -226,34 +260,68 @@
       }
     ],
     "tools": [
+      "add_chart",
+      "add_sheet_tab",
+      "autofilter",
+      "calc_chart",
+      "calc_charts",
       "calc_clear",
       "calc_create",
       "calc_delete",
+      "calc_export",
+      "calc_filter",
+      "calc_format",
+      "calc_freeze",
+      "calc_import",
       "calc_list",
+      "calc_open",
       "calc_read",
+      "calc_save_as",
+      "calc_sheet",
+      "calc_sheets",
+      "calc_sort",
+      "calc_style",
+      "calc_tabs",
       "calc_write",
       "clear_sheet",
       "clear_spreadsheet",
       "create_sheet",
       "create_spreadsheet",
-      "delete_sheet",
       "delete_spreadsheet",
       "edit_spreadsheet",
       "empty_sheet",
+      "export_spreadsheet",
+      "filter_range",
+      "format_cells",
+      "freeze_panes",
+      "freeze_rows",
       "get_sheet",
       "get_spreadsheet",
+      "import_spreadsheet",
+      "insert_chart",
       "list_sheets",
       "list_spreadsheets",
       "new_sheet",
       "new_spreadsheet",
+      "open_spreadsheet_file",
       "read_sheet",
       "read_spreadsheet",
-      "remove_sheet",
+      "remove_spreadsheet",
+      "save_spreadsheet_as",
       "set_cell",
       "set_cells",
       "sheets",
+      "sort_range",
+      "sort_sheet",
+      "spreadsheet_chart",
       "spreadsheet_create",
+      "spreadsheet_filter",
+      "spreadsheet_format",
+      "spreadsheet_freeze",
+      "spreadsheet_sort",
+      "spreadsheet_tabs",
       "spreadsheets",
+      "style_cells",
       "update_spreadsheet",
       "wipe_sheet",
       "write_sheet"
@@ -297,7 +365,27 @@
       {
         "auth": "auth",
         "method": "Delete",
+        "path": "/api/calendar/accounts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/calendar/calendars/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
         "path": "/api/calendar/events/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/accounts"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/calendars"
       },
       {
         "auth": "auth",
@@ -306,8 +394,63 @@
       },
       {
         "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/events/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/range"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/calendar/reminders/due"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/calendar/accounts"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/calendar/accounts/:id/sync"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/calendar/calendars"
+      },
+      {
+        "auth": "auth",
         "method": "Post",
         "path": "/api/calendar/events"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/calendar/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/calendar/sync"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/calendar/accounts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/calendar/calendars/:id"
       },
       {
         "auth": "auth",
@@ -316,29 +459,66 @@
       }
     ],
     "tools": [
+      "add_caldav",
+      "add_calendar",
+      "add_calendar_account",
       "add_event",
+      "caldav_add",
+      "caldav_remove",
+      "caldav_sync",
+      "caldav_update",
       "calendar",
+      "calendar_account_add",
+      "calendar_account_remove",
+      "calendar_account_update",
+      "calendar_calendar_create",
+      "calendar_calendar_delete",
+      "calendar_calendar_update",
+      "calendar_calendars",
       "calendar_create",
       "calendar_day",
       "calendar_delete",
+      "calendar_export",
       "calendar_get",
+      "calendar_import",
       "calendar_list",
+      "calendar_sync",
       "calendar_update",
+      "calendars",
       "cancel_event",
+      "create_calendar",
       "create_event",
       "day_events",
+      "delete_calendar",
       "delete_event",
+      "disconnect_calendar_account",
       "edit_event",
       "events",
       "events_on",
+      "export_calendar",
+      "export_event",
+      "export_ics",
       "get_day",
       "get_events",
+      "hide_calendar",
+      "import_calendar",
+      "import_ics",
+      "list_calendars",
       "list_events",
       "move_event",
+      "new_calendar",
       "new_event",
+      "recolor_calendar",
+      "remove_caldav",
+      "remove_calendar",
       "remove_event",
+      "rename_calendar",
       "reschedule",
       "schedule",
+      "show_calendar",
+      "sync_calendar",
+      "update_caldav",
+      "update_calendar",
       "update_event"
     ]
   },
@@ -554,9 +734,574 @@
       "capture_voices"
     ]
   },
+  "clock": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/clock/alarms/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/clock/cities/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/clock/presets/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/clock/timers/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/clock/cities/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/clock/next"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/clock/state"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/clock/alarms"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/clock/cities"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/clock/presets"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/clock/rings/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/clock/timers"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/clock/alarms/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/clock/cities/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/clock/timers/:id"
+      }
+    ],
+    "tools": [
+      "add_city",
+      "alarm",
+      "alarm_create",
+      "cancel_timer",
+      "clock_alarm",
+      "clock_time_in",
+      "clock_timer",
+      "clock_world",
+      "countdown",
+      "create_alarm",
+      "delete_alarm",
+      "list_alarms",
+      "list_timers",
+      "local_time",
+      "set_alarm",
+      "set_timer",
+      "start_timer",
+      "time_in",
+      "timer",
+      "timezone",
+      "wake_me",
+      "what_time_is_it_in",
+      "world_clock",
+      "world_clocks"
+    ]
+  },
+  "contacts": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/contacts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/contacts/:id/photo"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/contacts/accounts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/:id/photo"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/accounts"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/birthdays"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/duplicates"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/groups"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/contacts/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/accounts"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/accounts/:id/sync"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/birthdays/due"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/delete"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/groups/assign"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/groups/rename"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/contacts/merge"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/contacts/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/contacts/:id/photo"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/contacts/settings"
+      }
+    ],
+    "tools": [
+      "add_contact",
+      "birthdays",
+      "carddav_sync",
+      "contact_groups",
+      "contacts_birthdays",
+      "contacts_create",
+      "contacts_delete",
+      "contacts_duplicates",
+      "contacts_export",
+      "contacts_get",
+      "contacts_groups",
+      "contacts_import",
+      "contacts_labels",
+      "contacts_merge",
+      "contacts_search",
+      "contacts_settings",
+      "contacts_sync",
+      "contacts_update",
+      "create_contact",
+      "delete_contact",
+      "edit_contact",
+      "export_contacts",
+      "export_vcard",
+      "find_contact",
+      "find_duplicate_contacts",
+      "get_contact",
+      "import_contacts",
+      "import_vcard",
+      "lookup_contact",
+      "merge_contacts",
+      "new_contact",
+      "open_contact",
+      "remove_contact",
+      "save_contact",
+      "search_contacts",
+      "show_contact",
+      "sync_contacts",
+      "upcoming_birthdays",
+      "update_contact"
+    ]
+  },
+  "editor": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/editor/recent"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/editor/file"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/editor/pending"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/editor/recent"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/editor/session"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/editor/stat"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/editor/file"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/editor/session"
+      }
+    ],
+    "tools": [
+      "create_text_file",
+      "edit_file_open",
+      "edit_text_file",
+      "editor_edit",
+      "editor_find",
+      "editor_list_open",
+      "editor_open",
+      "editor_patch",
+      "editor_read",
+      "editor_recent",
+      "editor_replace",
+      "editor_tabs",
+      "editor_view",
+      "editor_write",
+      "find_in_file",
+      "open_in_editor",
+      "read_text_file",
+      "search_in_file",
+      "write_text_file"
+    ]
+  },
+  "feeds": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/feeds/folders/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/feeds/items/:id/download"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/feeds/subs/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/img"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/items"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/items/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/items/:id/file"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/notifications"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/opml"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/queue"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/subs/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/feeds/suggestions"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/items/:id/download"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/items/:id/extract"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/items/mark"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/items/mark-all"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/opml"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/queue"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/refresh"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/feeds/subscribe"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/feeds/folders/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/feeds/items/:id/position"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/feeds/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/feeds/subs/:id"
+      }
+    ],
+    "tools": [
+      "add_feed",
+      "add_podcast",
+      "download_episode",
+      "feed_settings",
+      "feeds_add",
+      "feeds_article",
+      "feeds_categories",
+      "feeds_edit",
+      "feeds_export",
+      "feeds_folder",
+      "feeds_folders",
+      "feeds_import",
+      "feeds_items",
+      "feeds_list",
+      "feeds_mark",
+      "feeds_mark_all_read",
+      "feeds_mark_read",
+      "feeds_move",
+      "feeds_news",
+      "feeds_notify",
+      "feeds_open",
+      "feeds_opml",
+      "feeds_play",
+      "feeds_preferences",
+      "feeds_read",
+      "feeds_refresh",
+      "feeds_remove",
+      "feeds_search",
+      "feeds_settings",
+      "feeds_star",
+      "feeds_subscribe",
+      "feeds_subscriptions",
+      "feeds_suggest",
+      "feeds_suggestions",
+      "feeds_sync",
+      "feeds_unread",
+      "feeds_unsubscribe",
+      "feeds_update",
+      "feeds_update_all",
+      "list_feeds",
+      "my_feeds",
+      "news_list",
+      "opml",
+      "play_episode",
+      "play_podcast",
+      "podcast_download",
+      "podcast_pause",
+      "podcast_play",
+      "podcast_queue",
+      "podcasts_control",
+      "podcasts_download",
+      "podcasts_episodes",
+      "podcasts_list",
+      "podcasts_mark_played",
+      "podcasts_pause",
+      "podcasts_play",
+      "podcasts_queue",
+      "podcasts_resume",
+      "podcasts_speed",
+      "podcasts_stop",
+      "podcasts_subscribe",
+      "podcasts_unsubscribe",
+      "queue_episode",
+      "read_article",
+      "refresh_feeds",
+      "remove_feed",
+      "subscribe_feed",
+      "suggest_feeds",
+      "unsubscribe_feed",
+      "up_next"
+    ]
+  },
   "files": {
     "api_level": 1,
     "routes": [
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/files/archive"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/files/bookmarks"
+      },
       {
         "auth": "auth",
         "method": "Get",
@@ -640,6 +1385,26 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/files/archive/compress"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/files/archive/extract"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/files/bookmarks"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/files/bookmarks/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/files/delete"
       },
       {
@@ -719,16 +1484,27 @@
       }
     ],
     "tools": [
+      "archive_contents",
+      "bookmark_folder",
       "browse_files",
       "cat_file",
+      "compress_files",
       "copy_file",
       "create_file",
       "create_folder",
+      "decompress_file",
       "delete_file",
       "duplicate_file",
+      "extract_archive",
+      "favorite_folders",
+      "file_archive_contents",
+      "file_bookmarks",
+      "file_compress",
       "file_copy",
       "file_delete",
       "file_details",
+      "file_extract",
+      "file_favorites",
       "file_info",
       "file_list",
       "file_mkdir",
@@ -738,8 +1514,10 @@
       "file_search",
       "file_write",
       "find_file",
+      "list_archive",
       "list_files",
       "ls_home",
+      "make_archive",
       "make_directory",
       "move_file",
       "open_file",
@@ -752,8 +1530,27 @@
       "stat_file",
       "trash_file",
       "undelete_file",
-      "write_file"
+      "unzip_file",
+      "write_file",
+      "zip_contents",
+      "zip_files"
     ]
+  },
+  "happywalk": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/happywalk/ping"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/happywalk/brain"
+      }
+    ],
+    "tools": []
   },
   "hello": {
     "api_level": 1,
@@ -788,6 +1585,11 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/images/:id/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/images/:id/looks"
       },
       {
@@ -810,15 +1612,22 @@
       "apply_effect",
       "apply_filter",
       "delete_image",
+      "export_image",
       "get_image",
+      "image_annotate",
+      "image_crop",
       "image_delete",
       "image_edit",
+      "image_export",
       "image_get",
       "image_info",
       "image_list",
+      "image_save_copy",
+      "image_undo",
       "images",
       "list_images",
-      "remove_image"
+      "remove_image",
+      "save_image_as"
     ]
   },
   "impress": {
@@ -828,6 +1637,11 @@
         "auth": "auth",
         "method": "Delete",
         "path": "/api/presentations/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/presentation-media/:id"
       },
       {
         "auth": "auth",
@@ -846,8 +1660,18 @@
       },
       {
         "auth": "auth",
+        "method": "Patch",
+        "path": "/api/presentations/:id"
+      },
+      {
+        "auth": "auth",
         "method": "Post",
         "path": "/api/presentations"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/presentations/:id/media"
       },
       {
         "auth": "auth",
@@ -862,28 +1686,55 @@
     ],
     "tools": [
       "add_slide",
+      "add_slide_image",
+      "add_slide_shape",
+      "add_slide_table",
       "change_slide",
       "create_presentation",
       "delete_deck",
       "delete_presentation",
       "edit_presentation",
+      "edit_slide_object",
+      "export_presentation",
       "get_presentation",
+      "import_presentation",
+      "insert_slide_image",
+      "insert_slide_table",
       "list_decks",
       "list_presentations",
       "modify_slide",
+      "move_slide_object",
       "new_deck",
       "new_presentation",
+      "open_odp",
+      "open_pptx",
       "open_presentation",
+      "presentation_image",
+      "presentation_pdf",
+      "presentation_pptx",
+      "presentation_shape",
+      "presentation_table",
       "presentations",
       "read_presentation",
       "remove_presentation",
       "rewrite_deck",
+      "save_presentation_as",
       "set_slides",
       "slide_create",
       "slide_delete",
       "slide_edit",
+      "slide_element",
+      "slide_export",
+      "slide_image",
+      "slide_import",
       "slide_list",
+      "slide_object",
+      "slide_picture",
       "slide_read",
+      "slide_shape",
+      "slide_table",
+      "slide_text_box",
+      "slide_textbox",
       "slide_write",
       "update_slide",
       "write_presentation"
@@ -909,6 +1760,11 @@
       },
       {
         "auth": "auth",
+        "method": "Delete",
+        "path": "/api/mail/drafts/:id"
+      },
+      {
+        "auth": "auth",
         "method": "Get",
         "path": "/api/mail/accounts"
       },
@@ -916,6 +1772,21 @@
         "auth": "auth",
         "method": "Get",
         "path": "/api/mail/attachment"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/mail/changes"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/mail/drafts"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/mail/drafts/:id"
       },
       {
         "auth": "auth",
@@ -935,12 +1806,22 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/mail/reply"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/mail/search"
       },
       {
         "auth": "auth",
         "method": "Get",
         "path": "/api/mail/status"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/mail/thread"
       },
       {
         "auth": "auth",
@@ -955,6 +1836,11 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/mail/archive"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/mail/attachment/save"
       },
       {
@@ -965,7 +1851,22 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/mail/drafts"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/mail/drafts/open"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/mail/flag"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/mail/move"
       },
       {
         "auth": "auth",
@@ -984,15 +1885,387 @@
       }
     ],
     "tools": [
+      "mail_archive",
+      "mail_delete",
+      "mail_drafts",
       "mail_list",
+      "mail_mark",
+      "mail_move",
       "mail_read",
+      "mail_reply",
       "mail_save_attachment",
       "mail_search",
       "mail_send",
       "mail_status",
       "mail_sync",
+      "mail_thread",
       "refresh_mail",
       "sync_mail"
+    ]
+  },
+  "monitor": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/monitor/overview"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/monitor/processes"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/monitor/kill"
+      }
+    ],
+    "tools": [
+      "end_process",
+      "kill_process",
+      "list_processes",
+      "monitor_kill",
+      "monitor_processes",
+      "monitor_status",
+      "system_monitor",
+      "system_status",
+      "top_processes"
+    ]
+  },
+  "music": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/music/playlists/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/album"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/albums"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/artists"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/cover/:key"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/genres"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/library"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/playlists"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/playlists/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/radio/artwork"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/radio/nowplaying"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/radio/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/radio/stations"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/recent"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/state"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/stream/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/tracks"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/music/tracks/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/favorites"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/library/scan"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/lookup"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/open"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/played"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/playlists"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/playlists/:id/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/playlists/:id/tracks"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/radio/favorite"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/radio/played"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/state"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/music/tags"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/music/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/music/playlists/:id"
+      }
+    ],
+    "tools": [
+      "music_browse",
+      "music_control",
+      "music_favorite",
+      "music_library",
+      "music_lookup",
+      "music_now_playing",
+      "music_play",
+      "music_playlist_create",
+      "music_playlist_edit",
+      "music_playlists",
+      "music_queue",
+      "music_radio_favorite",
+      "music_radio_play",
+      "music_radio_search",
+      "music_radio_stations",
+      "music_search",
+      "music_stop",
+      "music_write_tags",
+      "play_music",
+      "play_song",
+      "stop_music",
+      "tune_radio"
+    ]
+  },
+  "notes": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/notes/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/notes"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/notes/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/notes/:id/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/notes/files/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/notes/tags"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/notes"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/notes/:id/attachments"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/notes/:id/restore"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/notes/empty-trash"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/notes/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/notes/:id"
+      }
+    ],
+    "tools": [
+      "append_note",
+      "archive_note",
+      "check_note_item",
+      "create_note",
+      "delete_note",
+      "edit_note",
+      "empty_notes_trash",
+      "export_note",
+      "find_note",
+      "find_notes",
+      "get_note",
+      "import_note",
+      "list_note_tags",
+      "list_notes",
+      "my_notes",
+      "new_note",
+      "note_archive",
+      "note_check",
+      "note_create",
+      "note_delete",
+      "note_export",
+      "note_import",
+      "note_pin",
+      "note_read",
+      "note_restore",
+      "note_search",
+      "note_tag",
+      "note_tags",
+      "note_update",
+      "notes",
+      "notes_append",
+      "notes_archive",
+      "notes_check",
+      "notes_create",
+      "notes_delete",
+      "notes_empty_trash",
+      "notes_export",
+      "notes_get",
+      "notes_import",
+      "notes_list",
+      "notes_pin",
+      "notes_read",
+      "notes_restore",
+      "notes_search",
+      "notes_tag",
+      "notes_tags",
+      "notes_tags_set",
+      "notes_tick",
+      "notes_update",
+      "open_note",
+      "pin_note",
+      "read_note",
+      "remove_note",
+      "restore_note",
+      "save_note_file",
+      "search_notes",
+      "tag_note",
+      "take_note",
+      "trash_note",
+      "unarchive_note",
+      "undelete_note",
+      "unpin_note",
+      "update_note"
     ]
   },
   "oorbit": {
@@ -1098,11 +2371,6 @@
         "auth": "auth",
         "method": "Get",
         "path": "/api/pdfs/:id/text/:page"
-      },
-      {
-        "auth": "auth",
-        "method": "Post",
-        "path": "/api/pdfs"
       },
       {
         "auth": "auth",
@@ -1230,7 +2498,6 @@
       "append_pdf",
       "combine_pdfs",
       "comment_pdf",
-      "create_pdf",
       "delete_pages",
       "delete_pdf",
       "edit_pdf_text",
@@ -1239,21 +2506,22 @@
       "list_pdfs",
       "merge_pdfs",
       "move_pages",
-      "new_pdf",
       "note_pdf",
       "open_pdf",
       "pdf_add_note",
       "pdf_annotate",
-      "pdf_create",
       "pdf_delete",
       "pdf_delete_pages",
       "pdf_list",
       "pdf_merge",
+      "pdf_open_in_word",
       "pdf_read",
       "pdf_reorder",
       "pdf_replace_text",
       "pdf_revert",
       "pdf_rotate",
+      "pdf_source_export",
+      "pdf_to_word",
       "pdf_undo",
       "pdf_watermark",
       "pdfs",
@@ -1267,22 +2535,508 @@
       "watermark_pdf"
     ]
   },
-  "radio": {
+  "photos": {
     "api_level": 1,
     "routes": [
       {
         "auth": "auth",
+        "method": "Delete",
+        "path": "/api/photos/albums/:id"
+      },
+      {
+        "auth": "auth",
         "method": "Get",
-        "path": "/api/radio/nowplaying"
+        "path": "/api/photos/albums"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/cameras"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/file/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/items"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/items/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/library"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/places"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/photos/thumb/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/albums"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/albums/:id/add"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/albums/:id/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/delete"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/favorite"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/library/scan"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/restore"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/rotate"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/trash"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/photos/trash/empty"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/photos/albums/:id"
       }
     ],
     "tools": [
-      "listen_radio",
-      "play_radio",
-      "radio_play",
-      "radio_search",
-      "radio_stop",
-      "stop_radio"
+      "open_photos",
+      "photo_search",
+      "photos_album",
+      "photos_albums",
+      "photos_export",
+      "photos_favorite",
+      "photos_get",
+      "photos_library",
+      "photos_open",
+      "photos_places",
+      "photos_rotate",
+      "photos_search",
+      "photos_show",
+      "photos_trash",
+      "search_photos",
+      "show_photos"
+    ]
+  },
+  "reader": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/reader/bookmarks/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/reader/books/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/reader/highlights/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/bookmarks"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/chapter"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/cover"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/highlights"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/highlights/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/res"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/books/:id/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/library"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/reader/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/books/:id/bookmarks"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/books/:id/finished"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/books/:id/highlights"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/open-path"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/reader/scan"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/reader/books/:id/position"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/reader/highlights/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/reader/settings"
+      }
+    ],
+    "tools": [
+      "book_bookmarks",
+      "book_highlights",
+      "book_open",
+      "book_search",
+      "book_text",
+      "bookmark_page",
+      "ebook_library",
+      "find_in_book",
+      "list_books",
+      "mark_book_read",
+      "my_books",
+      "open_book",
+      "read_book",
+      "read_chapter",
+      "reader_appearance",
+      "reader_bookmark",
+      "reader_bookmarks",
+      "reader_books",
+      "reader_chapter",
+      "reader_delete",
+      "reader_finished",
+      "reader_font",
+      "reader_goto",
+      "reader_highlight",
+      "reader_highlights",
+      "reader_library",
+      "reader_mark_read",
+      "reader_notes",
+      "reader_open",
+      "reader_read",
+      "reader_remove",
+      "reader_search",
+      "reader_settings",
+      "reader_text",
+      "reader_theme",
+      "remove_book",
+      "search_book"
+    ]
+  },
+  "recorder": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/recorder/recordings/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/recorder/recordings"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/recorder/recordings/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/recorder/recordings/:id/audio"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/recorder/settings"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/recorder/status"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/import"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings/:id/chunk"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings/:id/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings/:id/finish"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings/:id/transcribe"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/recorder/recordings/:id/trim"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/recorder/recordings/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/recorder/recordings/:id/audio"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/recorder/settings"
+      }
+    ],
+    "tools": [
+      "convert_recording",
+      "cut_recording",
+      "delete_recording",
+      "export_recording",
+      "find_recording",
+      "get_recording",
+      "list_recordings",
+      "read_recording",
+      "record_voice",
+      "recorder_config",
+      "recorder_delete",
+      "recorder_export",
+      "recorder_get",
+      "recorder_list",
+      "recorder_read",
+      "recorder_record",
+      "recorder_record_start",
+      "recorder_rename",
+      "recorder_search",
+      "recorder_settings",
+      "recorder_tag",
+      "recorder_transcribe",
+      "recorder_transcript",
+      "recorder_trim",
+      "recorder_update",
+      "recordings",
+      "remove_recording",
+      "rename_recording",
+      "search_recordings",
+      "share_recording",
+      "start_recording",
+      "transcribe_recording",
+      "trim_recording",
+      "voice_memo",
+      "voice_memos"
+    ]
+  },
+  "screenshot": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/screenshot/shots/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/shots"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/shots/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/shots/:id/image"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/shots/:id/original"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/shots/:id/thumb"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/screenshot/status"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/screenshot/capture"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/screenshot/shots/:id/copy"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/screenshot/shots/:id/region"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/screenshot/shots/:id/save"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/screenshot/shots/:id"
+      }
+    ],
+    "tools": [
+      "annotate_screenshot",
+      "capture_screenshot",
+      "copy_screenshot",
+      "delete_screenshot",
+      "list_screenshots",
+      "open_screenshot",
+      "recent_screenshots",
+      "remove_screenshot",
+      "save_screenshot",
+      "screen_capture",
+      "screenshot",
+      "screenshot_annotate",
+      "screenshot_copy",
+      "screenshot_delete",
+      "screenshot_draw",
+      "screenshot_edit",
+      "screenshot_list",
+      "screenshot_open",
+      "screenshot_save",
+      "screenshot_take",
+      "screenshots",
+      "show_screenshot",
+      "take_screenshot"
     ]
   },
   "studio": {
@@ -1488,6 +3242,131 @@
       "update_track"
     ]
   },
+  "tasks": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/tasks/items/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/tasks/lists/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/tasks/due"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/tasks/items"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/tasks/items/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/tasks/lists"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/tasks/reminders/pending"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/items"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/items/:id/complete"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/items/:id/snooze"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/lists"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/lists/reorder"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/parse"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/reminders/ack"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/tasks/reorder"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/tasks/items/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/tasks/lists/:id"
+      }
+    ],
+    "tools": [
+      "add_reminder",
+      "add_task",
+      "add_todo",
+      "check_task",
+      "complete_task",
+      "create_task",
+      "delete_task",
+      "done_task",
+      "edit_task",
+      "finish_task",
+      "get_tasks",
+      "list_tasks",
+      "list_todos",
+      "manage_task_lists",
+      "move_task",
+      "new_task",
+      "remind_me",
+      "remove_task",
+      "reschedule_task",
+      "snooze_task",
+      "task_done",
+      "task_lists",
+      "tasks",
+      "tasks_add",
+      "tasks_complete",
+      "tasks_delete",
+      "tasks_list",
+      "tasks_lists",
+      "tasks_update",
+      "todo_add",
+      "todo_list",
+      "todo_lists",
+      "update_task"
+    ]
+  },
   "terminal": {
     "api_level": 1,
     "routes": [
@@ -1495,6 +3374,11 @@
         "auth": "auth",
         "method": "Get",
         "path": "/api/terminal/events"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/terminal/settings"
       },
       {
         "auth": "auth",
@@ -1520,14 +3404,28 @@
         "auth": "auth",
         "method": "Post",
         "path": "/api/terminal/sessions"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/terminal/settings"
       }
     ],
     "tools": [
       "run_command",
       "shell",
       "terminal",
+      "terminal_appearance",
       "terminal_exec",
-      "terminal_run"
+      "terminal_find",
+      "terminal_find_in_scrollback",
+      "terminal_font",
+      "terminal_palette",
+      "terminal_pane",
+      "terminal_run",
+      "terminal_search",
+      "terminal_split",
+      "terminal_theme"
     ]
   },
   "traveler": {
@@ -1663,6 +3561,11 @@
       },
       {
         "auth": "auth",
+        "method": "Post",
+        "path": "/api/documents/picture"
+      },
+      {
+        "auth": "auth",
         "method": "Put",
         "path": "/api/documents/:id"
       },
@@ -1678,37 +3581,63 @@
       }
     ],
     "tools": [
+      "add_comment",
+      "add_endnote",
+      "add_footnote",
       "add_picture",
       "add_to_document",
       "append_text",
       "change_document",
+      "comment_document",
       "create_document",
       "delete_document",
+      "doc_add_comment",
+      "doc_add_footnote",
       "doc_add_image",
       "doc_append",
+      "doc_comment",
+      "doc_comments",
       "doc_create",
       "doc_delete",
       "doc_design",
       "doc_edit",
+      "doc_endnote",
       "doc_export",
+      "doc_find",
+      "doc_footnote",
+      "doc_import",
       "doc_insert_image",
       "doc_layout",
       "doc_list",
+      "doc_list_comments",
       "doc_open",
+      "doc_open_file",
       "doc_read",
+      "doc_replace",
+      "doc_replace_all",
       "doc_save_as",
+      "doc_search",
+      "doc_templates",
       "doc_write",
+      "document_templates",
       "documents",
       "edit_document",
       "export_document",
+      "find_in_document",
+      "find_replace",
       "format_document",
+      "import_document",
       "insert_image",
+      "list_comments",
       "list_documents",
+      "list_templates",
       "modify_document",
       "new_document",
       "open_document",
+      "open_document_file",
       "read_document",
       "remove_document",
+      "replace_in_document",
       "replace_text",
       "save_document_as",
       "style_document",
@@ -1727,7 +3656,27 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/youtube/history"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/youtube/home"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/youtube/playlists"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/youtube/playlists/items"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/youtube/queue"
       },
       {
         "auth": "auth",
@@ -1738,6 +3687,71 @@
         "auth": "auth",
         "method": "Get",
         "path": "/api/youtube/suggest"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/history"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/history/clear"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/history/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists/add"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists/delete"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists/play"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/playlists/rename"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/queue/add"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/queue/clear"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/queue/next"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/youtube/queue/remove"
       }
     ],
     "tools": [
@@ -1746,10 +3760,17 @@
       "search_youtube",
       "suggest_videos",
       "watch_youtube",
+      "youtube_add_to_queue",
+      "youtube_history",
       "youtube_play",
+      "youtube_playlist",
+      "youtube_playlists",
+      "youtube_queue",
       "youtube_recommend",
       "youtube_search",
       "youtube_suggest",
+      "youtube_up_next",
+      "youtube_watch_history",
       "yt_search"
     ]
   }
