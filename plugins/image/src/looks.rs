@@ -57,7 +57,7 @@ pub fn apply(img: &mut PhotonImage, name: &str) -> Result<(), String> {
     let Some(look) = find(name) else {
         let keys: Vec<&str> = LOOKS.iter().map(|l| l.key).collect();
         return Err(format!(
-            "unknown look \"{name}\" — choose one of: {}",
+            "unknown look \"{name}\": choose one of {}",
             keys.join(", ")
         ));
     };

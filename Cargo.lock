@@ -7442,8 +7442,15 @@ name = "shiny-reader-plugin"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "axum",
+ "roxmltree",
+ "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tempfile",
+ "tokio",
+ "uuid",
+ "zip 0.6.6",
 ]
 
 [[package]]

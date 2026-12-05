@@ -12,7 +12,7 @@ shiny_plugin_sdk::ctx_plugin!(ImagePlugin);
 
 /// Persona fragment the agent system prompt sees when this plugin is active.
 pub const PERSONA: &str =
-    "a photo editor AI; tune pictures with adjustments, film looks and effects";
+    "a photo editor AI; tune, crop, resize and annotate pictures with adjustments, film looks, text and drawings, with undo";
 
 fn route_specs() -> Vec<RouteSpec> {
     vec![
@@ -23,6 +23,7 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/images/:id/apply", "image_apply"),
         RouteSpec::get("/api/images/:id/render", "image_render"),
         RouteSpec::get("/api/images/:id/looks", "image_looks"),
+        RouteSpec::get("/api/images/:id/export", "image_export"),
         RouteSpec::delete("/api/images/:id", "image_delete"),
     ]
 }
@@ -33,7 +34,7 @@ impl Plugin for ImagePlugin {
         static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
         M.get_or_init(|| {
             Manifest::new("image")
-                .description("Photo editor — tone and colour adjustments, blur/sharpen/vignette and one-tap film looks in the Image window")
+                .description("Photo editor: tone and colour adjustments, film looks, crop and resize, text and drawing with undo, and copies saved as JPEG, PNG or WebP")
                 .summary("Photo editor: adjustments and film looks")
         })
     }
@@ -43,12 +44,13 @@ impl Plugin for ImagePlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/image.md"))
-            .context_line("Image: enabled — the Image window opens pictures and edits them from a bottom dock of adjustments and looks.");
+            .context_line("Image: enabled. The Image window edits pictures non-destructively: adjustments, looks, crop, resize, text and drawings, with undo and redo.");
         builder.routes(route_specs());
         builder.tools([
             Arc::new(crate::tools::ImageList) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::ImageGet) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::ImageEdit) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::ImageExport) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::ImageDelete) as Arc<dyn shiny_plugin_sdk::tools::Tool>,]);
     }
 

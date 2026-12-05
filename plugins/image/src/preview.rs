@@ -19,18 +19,18 @@ use shiny_plugin_sdk::db::{Db, Value};
 use shiny_plugin_sdk::errors::AppError;
 use shiny_plugin_sdk::util::{as_int, as_opt_text, as_text};
 
-use crate::doc::{Doc, EditResult};
+use crate::doc::EditResult;
+use crate::history::{History, Live};
 
 /// Bounds of the longest side a window may ask for.
 const MIN_SIDE: u32 = 256;
 const MAX_SIDE: u32 = 2048;
 
-/// A document's live state without its pixel buffers.
+/// A document's live state (dials, look, objects) without its pixel buffers.
 pub struct Meta {
     pub w: u32,
     pub h: u32,
-    pub look: Option<String>,
-    pub adjust: Map<String, Json>,
+    pub live: Live,
 }
 
 /// The size a preview of a `w`×`h` picture gets for a requested longest side,
@@ -54,7 +54,7 @@ pub fn preview_size(w: u32, h: u32, max_side: u32) -> Option<(u32, u32)> {
 /// back to the full-size path, which rewrites the row on its first edit.
 pub fn meta(db: &Db, uid: &str, image_id: &str) -> Result<Option<Meta>, AppError> {
     let rows = db.query(
-        "SELECT width, height, format, look, adjust FROM images WHERE id = ?1 AND user_id = ?2",
+        "SELECT width, height, format, look, adjust, history FROM images WHERE id = ?1 AND user_id = ?2",
         &[Value::text(image_id), Value::text(uid)],
     )?;
     let r = rows
@@ -63,11 +63,18 @@ pub fn meta(db: &Db, uid: &str, image_id: &str) -> Result<Option<Meta>, AppError
     if as_text(&r[2]) != "rgba" {
         return Ok(None);
     }
+    let live = as_opt_text(&r[5])
+        .and_then(|t| History::parse(&t))
+        .map(|h| h.head)
+        .unwrap_or_else(|| Live {
+            settings: serde_json::from_str::<Map<String, Json>>(&as_text(&r[4])).unwrap_or_default(),
+            look: as_opt_text(&r[3]),
+            objects: Vec::new(),
+        });
     Ok(Some(Meta {
         w: as_int(&r[0]).max(1) as u32,
         h: as_int(&r[1]).max(1) as u32,
-        look: as_opt_text(&r[3]),
-        adjust: serde_json::from_str::<Map<String, Json>>(&as_text(&r[4])).unwrap_or_default(),
+        live,
     }))
 }
 
@@ -88,7 +95,7 @@ static SLOT: Mutex<Option<Slot>> = Mutex::new(None);
 static GENERATION: AtomicU64 = AtomicU64::new(0);
 
 /// Forget the kept reduction: the working pixels of some document changed.
-/// Every write of `images.bytes` goes through `doc::save`, which calls this.
+/// Every write of the head pixels goes through `doc::persist`, which calls this.
 pub fn invalidate() {
     GENERATION.fetch_add(1, Ordering::SeqCst);
     if let Ok(mut slot) = SLOT.lock() {
@@ -160,7 +167,7 @@ fn box_downscale(raw: &[u8], src: (u32, u32), size: (u32, u32)) -> Vec<u8> {
             let mut sum = [0u32; 4];
             for sy in y0..y1 {
                 let row = &raw[(sy * sw + x0) * 4..(sy * sw + x1) * 4];
-                for px in row.chunks_exact(4) {
+                for px in row.as_chunks::<4>().0 {
                     sum[0] += px[0] as u32;
                     sum[1] += px[1] as u32;
                     sum[2] += px[2] as u32;
@@ -177,8 +184,9 @@ fn box_downscale(raw: &[u8], src: (u32, u32), size: (u32, u32)) -> Vec<u8> {
     out
 }
 
-/// Render a dial update over the reduced pixels. The returned settings are
-/// the document's real ones; only the pixels are a preview.
+/// Render a dial update over the reduced pixels (objects drawn at the same
+/// scale). The returned settings are the document's real ones; only the
+/// pixels are a preview.
 pub fn render(
     reduced: &[u8],
     size: (u32, u32),
@@ -186,19 +194,8 @@ pub fn render(
     meta: Meta,
     update: &Map<String, Json>,
 ) -> Result<EditResult, AppError> {
-    let d = Doc {
-        title: String::new(),
-        raw: reduced.to_vec(),
-        w: size.0,
-        h: size.1,
-        original: Vec::new(),
-        orig_w: size.0,
-        orig_h: size.1,
-        look: meta.look,
-        adjust: meta.adjust,
-    };
     let scale = size.0.max(size.1) as f64 / src.0.max(src.1).max(1) as f64;
-    crate::doc::apply_settings_preview(d, update, scale)
+    crate::doc::preview_settings(reduced, size, meta.live, update, scale)
 }
 
 #[cfg(test)]
@@ -224,7 +221,7 @@ mod tests {
         let raw: Vec<u8> = [px(0), px(100), px(10), px(30), px(100), px(200), px(50), px(70)].concat();
         assert_eq!(box_downscale(&raw, (4, 2), (2, 1)), [px(100), px(40)].concat());
         // Sizes that do not divide evenly still cover every destination pixel.
-        let odd = box_downscale(&vec![80u8; 7 * 5 * 4], (7, 5), (3, 2));
+        let odd = box_downscale(&[80u8; 7 * 5 * 4], (7, 5), (3, 2));
         assert_eq!(odd, vec![80u8; 3 * 2 * 4]);
     }
 

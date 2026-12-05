@@ -4,6 +4,15 @@
 
 ### Added
 
+- **Plugin improvements** (in the repository; each plugin ships when its
+  version is raised).
+  - **Image**: crop with free or fixed ratios, draggable handles and a
+    straighten dial; resize by pixels or percent (Lanczos). Non-destructive
+    undo and redo saved with each picture (Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y).
+    Editable text boxes with installed fonts, freehand brush, marker and
+    highlighter, arrows and shapes, an eraser. Save a Copy as JPEG, PNG or
+    WebP into Pictures. The assistant can crop, resize, add text and shapes,
+    undo, redo and export (`image_edit`, new `image_export`).
 - **New plugins in development** (in the repository with `publish = false`,
   not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,

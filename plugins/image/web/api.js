@@ -2,7 +2,8 @@
  * Image plugin REST client.
  *
  * Thin wrappers over the plugin's own routes. All pixel work happens on the
- * server; this module only moves JSON, raw RGBA and the looks strip around.
+ * server; this module only moves JSON, raw RGBA, the looks strip and exports
+ * around.
  */
 
 import { apiFetch, getToken } from '../../js/api.js';
@@ -21,8 +22,9 @@ export function listImages() {
   return api('/api/images');
 }
 
-export function fetchImageMeta(id) {
-  return api(`/api/images/${enc(id)}`);
+/** Metadata, live state, objects and history; `fonts` adds the font list. */
+export function fetchImageMeta(id, { fonts = false } = {}) {
+  return api(`/api/images/${enc(id)}${fonts ? '?fonts=1' : ''}`);
 }
 
 export function deleteImage(id) {
@@ -94,7 +96,13 @@ export async function rawApply(id, body, { commit = true, preview = 0 } = {}) {
     adjust = {};
   }
   const isPreview = res.headers.get('x-image-preview') === '1';
-  return { w, h, buf: await res.arrayBuffer(), look, adjust, preview: isPreview };
+  let history = null;
+  try {
+    history = JSON.parse(res.headers.get('x-image-history') || 'null');
+  } catch (_) {
+    history = null;
+  }
+  return { w, h, buf: await res.arrayBuffer(), look, adjust, history, preview: isPreview };
 }
 
 /**
@@ -117,4 +125,12 @@ export function blobFromHome(path) {
 export async function fetchPng(id) {
   const res = await apiFetch(`/api/images/${enc(id)}/data`, { responseType: 'blob' });
   return res;
+}
+
+/** The visible picture (annotations flattened) as png | jpeg | webp. */
+export async function fetchExport(id, format = 'png', quality = 90) {
+  const q = new URLSearchParams({ format, quality: String(Math.round(quality)) });
+  const res = await fetch(`/api/images/${enc(id)}/export?${q}`, { headers: authHeaders() });
+  if (!res.ok) throw new Error(await errorText(res));
+  return res.blob();
 }

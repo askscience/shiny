@@ -16,6 +16,11 @@ shiny-plugin-sdk = { path = "../../crates/shiny-plugin-sdk" }
 photon-rs = { version = "0.3.3", default-features = false }
 # Header-dimension pre-check before photon-rs/image allocates a full buffer.
 image = { version = "0.24", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"] }
+# Text overlays: glyph rasterising (rusttype) and font names (ttf-parser).
+rusttype = "0.9"
+ttf-parser = "0.15"
+# Lossless WebP export (pure Rust).
+image-webp = "0.2"
 async-trait = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

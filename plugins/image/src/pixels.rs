@@ -10,7 +10,7 @@ use photon_rs::PhotonImage;
 /// bias a plain `as u8` truncation would introduce).
 #[inline]
 pub fn to_u8(v: f64) -> u8 {
-    (v.max(0.0).min(255.0).round()) as u8
+    v.clamp(0.0, 255.0).round() as u8
 }
 
 #[inline]

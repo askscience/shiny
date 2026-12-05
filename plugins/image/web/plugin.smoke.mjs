@@ -5,7 +5,9 @@
  * window (`plugins/image/web/editor.js`) against a small DOM shim: mount the
  * window, wait for the document load, then drive the dock — the look filmstrip
  * (preview strip + apply), the sliders (preview vs commit vs re-centre), the
- * one-clicks, and the agent/files integrations.
+ * one-clicks, and the agent/files integrations — and the canvas tools: crop
+ * (handles, ratios, straighten), resize, text boxes, drawing, the eraser,
+ * undo / redo (buttons and keys) and Save a Copy.
  *
  * What this protects is the seam a Rust test cannot reach: the dock contract
  * and the `agent:actions` / `files:open` wiring.
@@ -23,12 +25,15 @@ const source = readFileSync(join(here, 'editor.js'), 'utf8');
 /* ── The DOM shim ─────────────────────────────────────────────── */
 
 function makeContext2d() {
-  return {
-    imageSmoothingEnabled: true,
-    putImageData() {},
-    drawImage() {},
-    clearRect() {},
-  };
+  // Every other 2D call (paths, transforms, dashes) is accepted and ignored.
+  const base = { imageSmoothingEnabled: true, putImageData() {}, drawImage() {}, clearRect() {} };
+  return new Proxy(base, {
+    get(target, key) {
+      if (key in target) return target[key];
+      return () => {};
+    },
+    set(target, key, value) { target[key] = value; return true; },
+  });
 }
 
 function makeStyle() {
@@ -192,6 +197,12 @@ const LOOKS = [
 ];
 
 const calls = {
+  objects: [],
+  hist: { pos: 0, length: 0 },
+  nextId: 1,
+  exports: [],
+  saves: [],
+  modals: 0,
   rawApply: [],
   createImage: [],
   renders: 0,
@@ -216,6 +227,33 @@ const META = {
   doc2: { image_id: 'doc2', title: 'new.png', width: 4, height: 4, updated_at: 'now', looks: LOOKS, look: null, adjust: {} },
 };
 
+/** Mirror the engine's object ops closely enough for the window's needs. */
+function simulateObjects(ops) {
+  const H = calls.hist;
+  for (const op of ops) {
+    const id = () => `o${calls.nextId++}`;
+    if (op.op === 'undo') { H.pos = Math.max(0, H.pos - 1); continue; }
+    if (op.op === 'redo') { H.pos = Math.min(H.length, H.pos + 1); continue; }
+    if (op.op === 'text') {
+      calls.objects.push({ id: id(), kind: 'text', text: op.text, x: op.x ?? 1, y: op.y ?? 1, size: op.size, color: op.color, align: op.align, shadow: op.shadow, outline: op.outline, font: op.font, bbox: [op.x ?? 1, op.y ?? 1, 2, 1] });
+    } else if (op.op === 'draw') {
+      calls.objects.push({ id: id(), kind: 'stroke', tool: op.tool, points: op.points, size: op.size, color: op.color, bbox: [0, 0, 4, 4] });
+    } else if (['arrow', 'rectangle', 'ellipse', 'line'].includes(op.op)) {
+      calls.objects.push({ id: id(), kind: 'shape', shape: op.op, x1: op.x1, y1: op.y1, x2: op.x2, y2: op.y2, size: op.size, bbox: [0, 0, 4, 4] });
+    } else if (op.op === 'update') {
+      Object.assign(calls.objects.find((o) => o.id === op.id) || {}, op, { op: undefined });
+    } else if (op.op === 'move') {
+      const o = calls.objects.find((x) => x.id === op.id);
+      if (o) { o.x += op.dx; o.y += op.dy; o.bbox = [o.x, o.y, 2, 1]; }
+    } else if (op.op === 'delete') {
+      const ids = op.ids || [op.id];
+      calls.objects = calls.objects.filter((o) => !ids.includes(o.id));
+    }
+  }
+  if (!ops.every((op) => op.op === 'undo' || op.op === 'redo')) { H.length = H.pos + 1; H.pos = H.length; }
+}
+const histSummary = () => ({ pos: calls.hist.pos, length: calls.hist.length, can_undo: calls.hist.pos > 0, can_redo: calls.hist.pos < calls.hist.length });
+
 const api = {
   listImages: async () => {
     calls.listImages += 1;
@@ -224,9 +262,12 @@ const api = {
       count: 1,
     };
   },
-  fetchImageMeta: async (id) => {
+  fetchImageMeta: async (id, opts) => {
     calls.metas += 1;
-    return META[id] || null;
+    if (!META[id]) return null;
+    const meta = { ...META[id], objects: calls.objects.map((o) => ({ ...o })), history: histSummary() };
+    if (opts?.fonts) meta.fonts = { fonts: [{ name: 'DejaVu Sans' }, { name: 'Noto Serif' }], default: 'DejaVu Sans' };
+    return meta;
   },
   fetchRender: async () => {
     calls.renders += 1;
@@ -246,11 +287,12 @@ const api = {
     // Operations: a lone look op swaps the selection (replaceable, not baked);
     // anything else bakes settings + look away (destructive edit).
     const ops = body.operations;
+    simulateObjects(ops);
     const pure = ops.length === 1 && ops[0]?.op === 'look';
     const look = pure ? (ops[0].name || null) : null;
     calls.settingsState = pure ? (calls.settingsState || {}) : {};
     calls.lookState = look;
-    return { w: 4, h: 4, buf: new ArrayBuffer(4 * 4 * 4), look, adjust: calls.settingsState };
+    return { w: 4, h: 4, buf: new ArrayBuffer(4 * 4 * 4), look, adjust: calls.settingsState, history: histSummary() };
   },
   fetchLooks: async () => {
     calls.looks += 1;
@@ -262,6 +304,7 @@ const api = {
   },
   deleteImage: async () => ({}),
   fetchPng: async () => new BlobStub(),
+  fetchExport: async (id, format, quality) => { calls.exports.push({ id, format, quality }); return new BlobStub(); },
   blobFromHome: async () => new BlobStub(),
 };
 
@@ -300,7 +343,7 @@ const emptyState = ({ title = '', body: text = '' } = {}) => {
   return el;
 };
 const openContextMenu = (entries) => { calls.contextMenu.push(entries); return makeElement('div'); };
-const saveOrDownload = async () => {};
+const saveOrDownload = async (blob, opts) => { calls.saves.push(opts); };
 const pickFiles = async () => {
   calls.pickFiles += 1;
   return [new FileStub('picked.png')];
@@ -317,7 +360,57 @@ const context = vm.createContext({
   button, setIcon, slider, toast, emptyState, openContextMenu,
   confirmDialog: async () => true,
   el: (tag, cls, text) => { const node = makeElement(tag); node.className = cls || ''; if (text != null) node.textContent = text; return node; },
-  toolButton: (name, label, onClick) => button({ icon: name, label, onClick }),
+  toolButton: (name, label, onClick, options = {}) => {
+    const b = button({ icon: name, label, onClick, variant: 'ghost' });
+    b.setAttribute('aria-label', label);
+    if (options.className) b.className += ` ${options.className}`;
+    if (options.disabled) b.disabled = true;
+    return b;
+  },
+  uiIconButton: (o = {}) => {
+    const b = button({ icon: o.icon, onClick: o.onClick, variant: o.variant || 'ghost' });
+    b.setAttribute('aria-label', o.label || '');
+    if (o.className) b.className += ` ${o.className}`;
+    return b;
+  },
+  swatches: ({ options = [], value, onChange } = {}) => {
+    const node = makeElement('div'); node.className = 'ui-swatches';
+    let selected = value ?? options[0]?.value;
+    node.setValue = (next, { silent = false } = {}) => { if (next !== selected) { selected = next; if (!silent) onChange?.(next); } };
+    Object.defineProperty(node, 'value', { get: () => selected });
+    node.destroy = () => {};
+    return node;
+  },
+  select: ({ options = [], value, onChange, label } = {}) => {
+    const wrap = makeElement('div'); wrap.className = 'ui-select-wrap';
+    const sel = makeElement('select'); sel.className = 'ui-select';
+    if (label) sel.setAttribute('aria-label', label);
+    wrap.setOptions = (opts) => { sel.options = opts.map((o) => ({ value: o.value, label: o.label })); if (!sel.value && sel.options[0]) sel.value = sel.options[0].value; };
+    wrap.setOptions(options);
+    if (value != null) sel.value = value;
+    sel.addEventListener('change', () => onChange?.(sel.value));
+    wrap.select = sel;
+    wrap.appendChild(sel);
+    return wrap;
+  },
+  input: ({ type = 'text', label, onInput, className } = {}) => {
+    const node = makeElement('input'); node.type = type; node.className = `ui-input ${className || ''}`;
+    if (label) node.setAttribute('aria-label', label);
+    if (onInput) node.addEventListener('input', () => onInput(node.value));
+    return node;
+  },
+  textarea: ({ onInput } = {}) => {
+    const node = makeElement('textarea'); node.className = 'ui-textarea';
+    if (onInput) node.addEventListener('input', () => onInput(node.value));
+    return node;
+  },
+  field: ({ control } = {}) => { const node = makeElement('div'); node.className = 'ui-field'; if (control) node.appendChild(control); return node; },
+  modal: ({ body: nodes = [] } = {}) => {
+    const node = makeElement('div'); node.className = 'ui-modal';
+    node.append(...nodes);
+    return { el: node, open() { calls.modals += 1; }, close() {}, destroy() {}, isOpen: () => false };
+  },
+  actionBar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-actionbar ${className}`; node.append(...children); return node; },
   toolbar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-toolbar ${className}`; node.append(...children); return node; },
   controlButton: () => { const node = makeElement('button'); node.type = 'button'; return node; },
   eyebrow: (text, cls = '') => { const node = makeElement('span'); node.className = `ui-eyebrow ${cls}`; node.textContent = text; return node; },
@@ -369,6 +462,8 @@ const context = vm.createContext({
 
 // Exercise the real shared dial implementation against the DOM shim.
 vm.runInContext(readFileSync(join(here, '../../../web/ui/components/dial.js'), 'utf8').replace('export function dial', 'function dial'), context);
+// The canvas tools (pure helpers + overlay drawing) run for real too.
+vm.runInContext(readFileSync(join(here, 'tools.js'), 'utf8').replace(/^export /gm, ''), context);
 const mod = new vm.SourceTextModule(moduleSource, { context });
 await mod.link(() => { throw new Error('unexpected import'); });
 await mod.evaluate();
@@ -448,7 +543,7 @@ check(
 );
 
 /* Dials are persistent settings: values stay put, fine-tuning replaces. */
-const dials = findByClass(tile, 'ui-dial');
+const dials = findByClass(findByClass(tile, 'image-dial-row')[0], 'ui-dial');
 check('the dock has the eight adjustment dials', dials.length === 8, String(dials.length));
 const dialValue = (d) => findByClass(d, 'ui-dial-value')[0].textContent;
 const dialArc = (d) => findByClass(d, 'ui-dial-arc')[0].attrs['stroke-dasharray'];
@@ -537,6 +632,128 @@ calls.rawApply.length = 0;
 await mod.namespace.rotateCurrent('right');
 check('rotating sends the rotate op', calls.rawApply[0]?.body?.operations?.[0]?.op === 'rotate' && calls.rawApply[0]?.body?.operations?.[0]?.angle === 90, JSON.stringify(calls.rawApply[0]));
 
+/* ── Canvas tools ─────────────────────────────────────────────── */
+
+const ns = mod.namespace;
+const view = findByClass(tile, 'image-view')[0];
+// The view's box is 400×300 at (40, 80) for a 4×4 picture.
+const at = (x, y) => ({ clientX: 40 + (x / 4) * 400, clientY: 80 + (y / 4) * 300, pointerId: 7, pointerType: 'mouse', button: 0, preventDefault() {} });
+const lastOp = () => calls.rawApply.at(-1)?.body?.operations?.[0];
+const down = (x, y) => view.dispatch('pointerdown', at(x, y));
+const move = (x, y) => view.dispatch('pointermove', at(x, y));
+const up = (x, y) => view.dispatch('pointerup', { ...at(x, y), type: 'pointerup' });
+
+check('there is an overlay canvas over the picture', !!findByClass(tile, 'image-overlay')[0]);
+check('the dock has a mode switch', !!ns.S.els.modes && ns.S.mode === 'adjust');
+check('the window bar has undo and redo buttons that follow the history', ns.S.els.historyButtons.length === 2 && ns.S.els.historyButtons[0].disabled === !ns.S.history?.can_undo);
+
+/* Crop: the frame starts on the whole picture; a handle drag resizes it. */
+ns.setMode('crop');
+check('crop mode shows the crop panel and hides the looks and dials', ns.S.els.cropPanel.hidden === false && ns.S.els.dockBody.hidden === true && ns.S.els.toolPanel.hidden === false);
+check('the crop frame starts on the whole picture', JSON.stringify(ns.S.crop.rect) === JSON.stringify({ x: 0, y: 0, w: 4, h: 4 }), JSON.stringify(ns.S.crop.rect));
+down(4, 4); move(2, 1.5); up(2, 1.5);
+check('dragging the corner handle resizes the frame', Math.abs(ns.S.crop.rect.w - 2) < 0.01 && Math.abs(ns.S.crop.rect.h - 1.5) < 0.01, JSON.stringify(ns.S.crop.rect));
+check('a crop gesture sends nothing until applied', lastOp()?.op !== 'crop');
+await ns.applyCrop();
+await tick(20);
+check('applying sends one crop op', lastOp()?.op === 'crop' && lastOp().width === 2 && lastOp().height === 2 && lastOp().x === 0, JSON.stringify(lastOp()));
+check('applying returns to Adjust', ns.S.mode === 'adjust' && ns.S.els.dockBody.hidden === false && ns.S.els.toolPanel.hidden === true);
+
+ns.setMode('crop');
+const ratioSel = ns.S.els.cropRatio.select;
+ratioSel.value = '16:9';
+ratioSel.dispatch('change', {});
+check('a ratio fits the largest box of that shape', Math.abs(ns.S.crop.rect.w / ns.S.crop.rect.h - 16 / 9) < 0.01 && Math.abs(ns.S.crop.rect.w - 4) < 0.01, JSON.stringify(ns.S.crop.rect));
+ratioSel.value = 'free';
+ratioSel.dispatch('change', {});
+ns.S.els.straighten.dispatch('keydown', { key: 'ArrowUp', shiftKey: true, preventDefault() {} });
+await tick(10);
+check('straightening shrinks the frame to picture only', ns.S.crop.angle > 0 && ns.S.crop.rect.w < 4, `${ns.S.crop.angle} ${JSON.stringify(ns.S.crop.rect)}`);
+await ns.applyCrop();
+await tick(20);
+check('the straighten angle travels with the crop', lastOp()?.op === 'crop' && lastOp().angle > 0, JSON.stringify(lastOp()));
+
+/* Resize: the fields keep proportions and send exact sizes. */
+ns.setMode('crop');
+const size = ns.S.els.size;
+check('the size fields show the picture size', size.w.value === '4' && size.h.value === '4' && size.pct.value === '100', `${size.w.value} ${size.h.value} ${size.pct.value}`);
+size.pct.value = '50';
+size.pct.dispatch('input', {});
+check('a percentage fills both sides', size.w.value === '2' && size.h.value === '2');
+await ns.applyResize();
+await tick(20);
+check('resize sends exact pixel sizes', lastOp()?.op === 'resize' && lastOp().width === 2 && lastOp().height === 2 && lastOp().keep_ratio === false, JSON.stringify(lastOp()));
+
+/* Text: a tap places a box, typing edits it, a drag moves it, Delete drops it. */
+ns.setMode('text');
+await tick(20);
+check('text mode loads the installed fonts', (ns.S.fonts || []).length === 2 && ns.S.textStyle.font === 'DejaVu Sans', JSON.stringify(ns.S.fonts));
+down(1, 1); up(1, 1);
+await tick(40);
+check('a tap on the picture adds a text box there', lastOp()?.op === 'text' && lastOp().x === 1 && lastOp().y === 1 && lastOp().font === 'DejaVu Sans' && lastOp().size > 0, JSON.stringify(lastOp()));
+const textId = ns.S.selected;
+check('the new box is selected', !!textId && calls.objects.some((o) => o.id === textId));
+const textInput = ns.S.els.textInput;
+textInput.value = 'Hello';
+textInput.dispatch('input', {});
+await tick(480);
+check('typing edits the selected box', lastOp()?.op === 'update' && lastOp().id === textId && lastOp().text === 'Hello', JSON.stringify(lastOp()));
+ns.S.els.textColors.setValue('#e53935');
+await tick(20);
+check('a colour pick restyles the selected box', lastOp()?.op === 'update' && lastOp().color === '#e53935', JSON.stringify(lastOp()));
+down(1.5, 1.5); move(2.5, 2); up(2.5, 2);
+await tick(40);
+check('dragging the box moves it', lastOp()?.op === 'move' && lastOp().id === textId && Math.abs(lastOp().dx - 1) < 0.01 && Math.abs(lastOp().dy - 0.5) < 0.01, JSON.stringify(lastOp()));
+(windowListeners.keydown || []).forEach((fn) => fn({ key: 'Delete', preventDefault() {} }));
+await tick(40);
+check('Delete removes the selected box', lastOp()?.op === 'delete' && lastOp().id === textId && !calls.objects.some((o) => o.id === textId), JSON.stringify(lastOp()));
+
+/* Draw: a brush stroke, an arrow, then the eraser on the stroke. */
+ns.setMode('draw');
+check('draw mode shows the draw panel', ns.S.els.drawPanel.hidden === false && ns.S.els.textPanel.hidden === true);
+down(0.5, 0.5); move(1.5, 1); move(2.5, 2); up(3, 3);
+await tick(40);
+check('a brush stroke sends its points', lastOp()?.op === 'draw' && lastOp().tool === 'brush' && lastOp().points.length >= 2 && lastOp().size > 0 && lastOp().color === '#e53935', JSON.stringify(lastOp()));
+const strokeId = calls.objects.at(-1)?.id;
+ns.S.els.drawTools.setValue('eraser');
+down(1.5, 1); up(1.5, 1);
+await tick(40);
+check('the eraser deletes the stroke it touches', lastOp()?.op === 'delete' && JSON.stringify(lastOp().ids) === JSON.stringify([strokeId]), JSON.stringify(lastOp()));
+ns.S.els.drawTools.setValue('arrow');
+down(0.5, 3.5); move(3.5, 0.5); up(3.5, 0.5);
+await tick(40);
+check('the arrow tool sends an arrow shape', lastOp()?.op === 'arrow' && lastOp().x1 === 0.5 && lastOp().x2 === 3.5, JSON.stringify(lastOp()));
+
+/* Undo / redo: buttons follow the history and the keys work. */
+check('undo is enabled after edits', ns.S.els.historyButtons[0].disabled === false);
+ns.S.els.historyButtons[0].dispatch('click', {});
+await tick(40);
+check('the Undo button sends undo', lastOp()?.op === 'undo');
+check('redo is enabled after an undo', ns.S.els.historyButtons[1].disabled === false);
+const key = (k, extra = {}) => (windowListeners.keydown || []).forEach((fn) => fn({ key: k, ctrlKey: true, preventDefault() {}, ...extra }));
+key('z', { shiftKey: true });
+await tick(40);
+check('Ctrl+Shift+Z redoes', lastOp()?.op === 'redo');
+key('z');
+await tick(40);
+check('Ctrl+Z undoes', lastOp()?.op === 'undo');
+key('y');
+await tick(40);
+check('Ctrl+Y redoes', lastOp()?.op === 'redo');
+
+/* Escape leaves the tool; the phone action bar toggles tools. */
+(windowListeners.keydown || []).forEach((fn) => fn({ key: 'Escape', preventDefault() {} }));
+check('Escape returns to Adjust', ns.S.mode === 'adjust');
+
+/* Save a Copy: the dialog, then an export in the chosen format to Pictures. */
+ns.openExportDialog();
+check('Save a Copy opens the dialog', calls.modals === 1);
+await ns.exportCurrent('jpeg', 80);
+check('the copy is exported in the chosen format', calls.exports.at(-1)?.format === 'jpeg' && calls.exports.at(-1)?.quality === 80);
+check('the copy is saved to Pictures with the right extension', calls.saves.at(-1)?.dir === 'Pictures' && /\.jpg$/.test(calls.saves.at(-1)?.name || ''), JSON.stringify(calls.saves.at(-1)));
+const menuEntries = (() => { calls.contextMenu.length = 0; ns.openMainMenu(tile); return calls.contextMenu.at(-1) || []; })();
+check('the main menu offers undo, crop, text, draw and flatten', ['Undo', 'Redo', 'Crop', 'Text', 'Draw', 'Flatten annotations'].every((l) => menuEntries.some((e) => e.label === l)), JSON.stringify(menuEntries.map((e) => e.label)));
+
 /* Phone: the dock body moves into the bottom sheet, the window-bar icons
    open it, the dials keep working there, and a desktop gets the dock back. */
 const dockEl = findByClass(tile, 'image-dock')[0];
@@ -557,10 +774,23 @@ mod.namespace.syncPhoneLayout();
 check('back on a desktop the dock body returns to the dock', dockBody.parentElement === dockEl && dockEl.hidden === false && !mod.namespace.S.sheet.isOpen());
 check('the window bar icons hide again on a desktop', mod.namespace.S.els.toolButtons.every((b) => b.hidden === true));
 
+/* Phone: the tool panel sits above the action bar, whose icons toggle tools. */
+documentStub.documentElement.dataset.phone = '1';
+mod.namespace.syncPhoneLayout();
+const bar = findByClass(tile, 'image-actionbar')[0];
+check('a phone has an action bar with the three canvas tools', !!bar && mod.namespace.S.els.modeButtons.length === 3);
+mod.namespace.S.els.modeButtons.find((b) => b.dataset.mode === 'draw').dispatch('click', {});
+check('the Draw icon turns the tool on, its panel above the bar', mod.namespace.S.mode === 'draw' && mod.namespace.S.els.toolPanel.parentElement === tile && mod.namespace.S.els.toolPanel.hidden === false);
+mod.namespace.S.els.modeButtons.find((b) => b.dataset.mode === 'draw').dispatch('click', {});
+check('tapping it again turns the tool off', mod.namespace.S.mode === 'adjust' && mod.namespace.S.els.toolPanel.hidden === true);
+documentStub.documentElement.dataset.phone = '0';
+mod.namespace.syncPhoneLayout();
+check('back on a desktop the tool panel returns to the dock', mod.namespace.S.els.toolPanel.parentElement === dockEl);
+
 /* Unmount is clean: listeners dropped, preview URL revoked. */
 const revokesBefore = calls.revokes;
 mod.namespace.unmountEditor();
-check('unmount destroys the sheet and its switch', calls.sheetDestroys === 1 && calls.segmentedDestroys === 1, `${calls.sheetDestroys} / ${calls.segmentedDestroys}`);
+check('unmount destroys the sheet and every segmented switch', calls.sheetDestroys === 1 && calls.segmentedDestroys === 4, `${calls.sheetDestroys} / ${calls.segmentedDestroys}`);
 check('unmount drops the key listener', (windowListeners['keydown'] || []).length === 0, String((windowListeners['keydown'] || []).length));
 check('unmount revokes the preview strip URL', calls.revokes > revokesBefore);
 

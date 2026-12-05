@@ -105,7 +105,7 @@ mod tests {
     #[test]
     fn unknown_filter_is_not_handled() {
         let mut i = img(vec![0, 0, 0, 255], 1, 1);
-        assert_eq!(apply(&mut i, "definitely_not_a_filter", &json!({})).unwrap(), false);
+        assert!(!apply(&mut i, "definitely_not_a_filter", &json!({})).unwrap());
     }
 
     #[test]

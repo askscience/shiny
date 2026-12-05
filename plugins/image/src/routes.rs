@@ -1,9 +1,10 @@
 //! Image plugin REST routes — served through the plugin's `RouteSpec`s.
 //!
-//! A document is a single picture (`images.bytes`, raw RGBA once touched) plus
-//! the untouched upload (`images.original`). `POST /api/images/:id/apply` is
-//! the shared operations entry point used by both the window and the agent
-//! tools; `GET /api/images/:id/looks` renders the look-preview strip.
+//! A document is a picture with its edit history (see `doc.rs`).
+//! `POST /api/images/:id/apply` is the shared operations entry point used by
+//! both the window and the agent tools (edits, dial commits, undo / redo);
+//! `GET /api/images/:id/looks` renders the look-preview strip and
+//! `GET /api/images/:id/export` encodes the visible picture for a save.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -38,6 +39,7 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "image_apply" => image_apply(ctx),
         "image_render" => image_render(ctx),
         "image_looks" => image_looks(ctx),
+        "image_export" => image_export(ctx),
         "image_delete" => image_delete(ctx),
         _ => return None,
     })
@@ -101,16 +103,39 @@ fn raw_response(
     h: u32,
     look: Option<&str>,
     adjust: &Map<String, Json>,
+    history: &Json,
 ) -> Result<Response, AppError> {
+    // The history summary minus its label list (headers stay small).
+    let mut summary = history.clone();
+    if let Some(m) = summary.as_object_mut() {
+        m.remove("labels");
+    }
     Response::builder()
         .header(CONTENT_TYPE, "application/octet-stream")
         .header("x-image-width", w.to_string())
         .header("x-image-height", h.to_string())
         .header("x-image-look", look.unwrap_or(""))
         .header("x-image-adjust", Json::Object(adjust.clone()).to_string())
+        .header("x-image-history", ascii_json(&summary))
         .header(CACHE_CONTROL, "no-store")
         .body(axum::body::Body::from(raw))
         .map_err(|e| AppError::Internal(format!("failed to build raw response: {e}")))
+}
+
+/// JSON with every non-ASCII character escaped, safe for a header value.
+fn ascii_json(v: &Json) -> String {
+    let mut out = String::new();
+    for c in v.to_string().chars() {
+        if c.is_ascii() {
+            out.push(c);
+        } else {
+            let mut buf = [0u16; 2];
+            for u in c.encode_utf16(&mut buf) {
+                out.push_str(&format!("\\u{u:04x}"));
+            }
+        }
+    }
+    out
 }
 
 fn png_response(raw: &[u8], w: u32, h: u32) -> Result<Response, AppError> {
@@ -195,8 +220,8 @@ fn image_create(ctx: Arc<PluginCtx>) -> RouteHandler {
 
             ctx.db().execute(
                 "INSERT INTO images \
-                 (id, user_id, title, width, height, bytes, original, format, orig_width, orig_height, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'rgba', ?4, ?5, datetime('now'), datetime('now'))",
+                 (id, user_id, title, width, height, bytes, original, format, orig_width, orig_height, base_width, base_height, created_at, updated_at) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'rgba', ?4, ?5, ?4, ?5, datetime('now'), datetime('now'))",
                 &[
                     Value::text(&id),
                     Value::text(&uid),
@@ -215,34 +240,55 @@ fn image_create(ctx: Arc<PluginCtx>) -> RouteHandler {
 
 /* ── GET /api/images/:id ────────────────────────────────────── */
 
+/// The document's metadata, live state, objects and history summary.
+/// `?fonts=1` adds the installed font list.
+pub fn meta_json(db: &shiny_plugin_sdk::db::Db, uid: &str, id: &str, with_fonts: bool) -> Result<Json, AppError> {
+    let rows = db.query(
+        "SELECT id, title, width, height, updated_at, look, adjust, history FROM images \
+         WHERE id = ?1 AND user_id = ?2",
+        &[Value::text(id), Value::text(uid)],
+    )?;
+    let row = rows.first().ok_or_else(|| AppError::NotFound("Image not found".into()))?;
+    let looks: Vec<Json> = crate::looks::LOOKS
+        .iter()
+        .map(|l| json!({ "key": l.key, "name": l.name }))
+        .collect();
+    let history = as_opt_text(&row[7]).and_then(|t| crate::history::History::parse(&t)).unwrap_or_else(|| {
+        let adjust = serde_json::from_str::<Map<String, Json>>(&as_text(&row[6])).unwrap_or_default();
+        crate::history::History::fresh(adjust, as_opt_text(&row[5]))
+    });
+    let mut out = json!({
+        "image_id": as_text(&row[0]),
+        "title": as_text(&row[1]),
+        "width": as_int(&row[2]),
+        "height": as_int(&row[3]),
+        "updated_at": as_text(&row[4]),
+        "look": history.head.look,
+        "adjust": history.head.settings,
+        "objects": crate::overlay::describe(&history.head.objects),
+        "history": history.summary(),
+        "looks": looks,
+    });
+    if with_fonts {
+        out["fonts"] = crate::fonts::list_json();
+    }
+    Ok(out)
+}
+
 fn image_get(ctx: Arc<PluginCtx>) -> RouteHandler {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Q {
+        fonts: Option<String>,
+    }
     bridged_route(move |req: axum::extract::Request| {
         let ctx = ctx.clone();
         async move {
             let uid = user_id(&req)?;
             let id = path_param(&req, "id")?;
-            let rows = ctx.db().query(
-                "SELECT id, title, width, height, updated_at, look, adjust FROM images \
-                 WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            let row = rows.first().ok_or_else(|| AppError::NotFound("Image not found".into()))?;
-            let looks: Vec<Json> = crate::looks::LOOKS
-                .iter()
-                .map(|l| json!({ "key": l.key, "name": l.name }))
-                .collect();
-            let adjust: Json =
-                serde_json::from_str(&as_text(&row[6])).unwrap_or_else(|_| json!({}));
-            Ok(ok(json!({
-                "image_id": as_text(&row[0]),
-                "title": as_text(&row[1]),
-                "width": as_int(&row[2]),
-                "height": as_int(&row[3]),
-                "updated_at": as_text(&row[4]),
-                "look": as_opt_text(&row[5]),
-                "adjust": adjust,
-                "looks": looks,
-            })))
+            let (q, _req) = take_query::<Q>(req).await?;
+            let fonts = matches!(q.fonts.as_deref(), Some("1" | "true"));
+            Ok(ok(meta_json(ctx.db(), &uid, &id, fonts)?))
         }
     })
 }
@@ -255,7 +301,7 @@ fn image_data(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = path_param(&req, "id")?;
-            let d = doc::load_for_render(&ctx.db(), &uid, &id)?;
+            let d = doc::load_for_render(ctx.db(), &uid, &id)?;
             let raw = doc::visible(&d)?;
             png_response(&raw, d.w, d.h)
         }
@@ -281,7 +327,7 @@ fn image_apply(ctx: Arc<PluginCtx>) -> RouteHandler {
         operations: Option<Vec<Json>>,
         operation: Option<Json>,
         /// Partial dial update (`{"brightness": 30}`) — merged into the live
-        /// settings instead of baking an edit.
+        /// settings as one history entry.
         settings: Option<Map<String, Json>>,
     }
 
@@ -303,29 +349,29 @@ fn image_apply(ctx: Arc<PluginCtx>) -> RouteHandler {
                 }
             }
 
-            let res = if let Some(settings) = body.settings {
-                let d = doc::load_for_render(db, &uid, &id)?;
-                let res = tokio::task::spawn_blocking(move || {
-                    doc::apply_settings_pixels(d, &settings)
-                })
-                .await
-                .map_err(|e| AppError::Internal(format!("image worker task failed: {e}")))??;
-                if commit {
-                    doc::commit_settings(db, &uid, &id, &res.adjust)?;
-                }
-                res
+            let operations = if let Some(settings) = body.settings {
+                doc::settings_request(&settings)
             } else {
-                let operations = match (body.operations, body.operation) {
+                match (body.operations, body.operation) {
                     (Some(ops), _) if !ops.is_empty() => ops,
                     (_, Some(op)) => vec![op],
                     _ => return Err(AppError::BadRequest("operations required".into())),
-                };
-                doc::apply_operations(db, &uid, &id, &operations, commit)?
+                }
             };
+            // Load on the plugin thread, render off it, save back on it.
+            let inputs = doc::gather(db, &uid, &id, &operations)?;
+            let ops = operations.clone();
+            let out = tokio::task::spawn_blocking(move || doc::compute(inputs, &ops))
+                .await
+                .map_err(|e| AppError::Internal(format!("image worker task failed: {e}")))??;
+            if commit {
+                doc::persist(db, &uid, &id, &out)?;
+            }
+            let res = out.result;
 
             if want_raw {
                 let adjust = res.adjust.as_object().cloned().unwrap_or_default();
-                return raw_response(res.raw, res.w, res.h, res.look.as_deref(), &adjust);
+                return raw_response(res.raw, res.w, res.h, res.look.as_deref(), &adjust, &res.history);
             }
             Ok(ok(json!({
                 "image_id": id,
@@ -333,6 +379,8 @@ fn image_apply(ctx: Arc<PluginCtx>) -> RouteHandler {
                 "height": res.h,
                 "look": res.look,
                 "adjust": res.adjust,
+                "objects": res.objects,
+                "history": res.history,
                 "updated_at": "now",
             })))
         }
@@ -385,7 +433,7 @@ async fn preview_step(
     .map_err(|e| AppError::Internal(format!("image worker task failed: {e}")))??;
 
     let adjust = res.adjust.as_object().cloned().unwrap_or_default();
-    let mut response = raw_response(res.raw, res.w, res.h, res.look.as_deref(), &adjust)?;
+    let mut response = raw_response(res.raw, res.w, res.h, res.look.as_deref(), &adjust, &Json::Null)?;
     let headers = response.headers_mut();
     headers.insert("x-image-preview", axum::http::HeaderValue::from_static("1"));
     headers.insert("x-image-full-width", axum::http::HeaderValue::from(src.0));
@@ -408,10 +456,10 @@ fn image_render(ctx: Arc<PluginCtx>) -> RouteHandler {
             let uid = user_id(&req)?;
             let id = path_param(&req, "id")?;
             let (q, _req) = take_query::<Q>(req).await?;
-            let d = doc::load_for_render(&ctx.db(), &uid, &id)?;
+            let d = doc::load_for_render(ctx.db(), &uid, &id)?;
             let raw = doc::visible(&d)?;
             if q.raw.unwrap_or(false) {
-                return raw_response(raw, d.w, d.h, d.look.as_deref(), &d.adjust);
+                return raw_response(raw, d.w, d.h, d.look(), &d.live.settings, &d.history.summary());
             }
             png_response(&raw, d.w, d.h)
         }
@@ -428,7 +476,7 @@ fn image_looks(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = path_param(&req, "id")?;
-            let d = doc::load_for_render(&ctx.db(), &uid, &id)?;
+            let d = doc::load_for_render(ctx.db(), &uid, &id)?;
             let tile = crate::looks::TILE as usize;
             // Tiles render each look over the current settings (no look), so a
             // swap stays meaningful and dial changes update the previews.
@@ -448,6 +496,46 @@ fn image_looks(ctx: Arc<PluginCtx>) -> RouteHandler {
                 }
             }
             png_response(&strip, (tile * n) as u32, tile as u32)
+        }
+    })
+}
+
+/* ── GET /api/images/:id/export ─────────────────────────────── */
+
+/// The visible picture (objects flattened, dials and look applied) encoded
+/// as `format` = png (default) | jpeg | webp, `quality` 1..100 for JPEG.
+/// The document is not changed. `Content-Disposition` names the file.
+fn image_export(ctx: Arc<PluginCtx>) -> RouteHandler {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct Q {
+        format: Option<String>,
+        quality: Option<u8>,
+    }
+    bridged_route(move |req: axum::extract::Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let id = path_param(&req, "id")?;
+            let (q, _req) = take_query::<Q>(req).await?;
+            let name = q.format.unwrap_or_else(|| "png".into());
+            let format = crate::export::Format::parse(&name)
+                .ok_or_else(|| AppError::BadRequest(format!("unknown format \"{name}\": use png, jpeg or webp")))?;
+            let quality = q.quality.unwrap_or(90);
+            let d = doc::load_for_render(ctx.db(), &uid, &id)?;
+            let filename = shiny_plugin_sdk::util::filename_for_title(&d.title, format.ext(), "image");
+            let bytes = tokio::task::spawn_blocking(move || {
+                let raw = doc::visible(&d)?;
+                crate::export::encode(&raw, d.w, d.h, format, quality)
+            })
+            .await
+            .map_err(|e| AppError::Internal(format!("image worker task failed: {e}")))??;
+            Response::builder()
+                .header(CONTENT_TYPE, format.mime())
+                .header(CACHE_CONTROL, "no-store")
+                .header("content-disposition", format!("attachment; filename=\"{}\"", filename.replace('"', "")))
+                .body(axum::body::Body::from(bytes))
+                .map_err(|e| AppError::Internal(format!("failed to build image response: {e}")))
         }
     })
 }

@@ -1,6 +1,7 @@
-//! Image operations — a shared engine that turns a JSON list of operations
-//! into `photon-rs` calls. Used by both the agent tool (`image_edit`) and the
-//! REST route (`POST /api/images/:id/apply`), so they always agree.
+//! Pixel operations — the tone, colour, filter and look ops of the shared
+//! engine, as `photon-rs` calls. `history.rs` runs every edit (window and
+//! agent alike) through [`apply_pixel_op`], `geometry.rs` and `overlay.rs`,
+//! so the window, the export and the AI always produce the same pixels.
 
 use photon_rs::transform::SamplingFilter;
 use photon_rs::PhotonImage;
@@ -65,7 +66,7 @@ pub fn decode(bytes: &[u8]) -> Result<PhotonImage, AppError> {
     }
     photon_rs::native::open_image_from_bytes(bytes).map_err(|e| {
         AppError::BadRequest(format!(
-            "couldn't read that image ({e}) — PNG, JPEG, GIF, WebP and BMP are supported"
+            "couldn't read that image ({e}); PNG, JPEG, GIF, WebP and BMP are supported"
         ))
     })
 }
@@ -94,15 +95,8 @@ fn i64_param(op: &Value, key: &str, default: i64) -> i64 {
         .unwrap_or(default)
 }
 
-fn is_reset(op: &Value) -> bool {
-    op.get("op")
-        .and_then(|v| v.as_str())
-        .map(|s| s.eq_ignore_ascii_case("reset"))
-        .unwrap_or(false)
-}
-
-/// Apply one operation in-place.
-fn apply_one(img: &mut PhotonImage, op: &Value, idx: usize) -> Result<(), AppError> {
+/// Apply one pixel operation in place (`idx` numbers it in error messages).
+pub fn apply_pixel_op(img: &mut PhotonImage, op: &Value, idx: usize) -> Result<(), AppError> {
     let name = op.get("op").and_then(|v| v.as_str()).unwrap_or("").to_lowercase();
     let err = |m: String| AppError::BadRequest(format!("operation {idx} (\"{name}\"): {m}"));
 
@@ -127,22 +121,13 @@ fn apply_one(img: &mut PhotonImage, op: &Value, idx: usize) -> Result<(), AppErr
             let a = f64_param(op, "amount", 0.0).clamp(-255.0, 255.0) as f32;
             photon_rs::effects::adjust_contrast(img, a);
         }
-        "rotate" => {
-            // rem_euclid keeps any angle (negative, >360°, huge) in a sane
-            // f32 range so precision doesn't fall apart.
-            let angle = f64_param(op, "angle", 0.0).rem_euclid(360.0) as f32;
-            *img = photon_rs::transform::rotate(img, angle);
-        }
-        "flip_h" | "fliph" => photon_rs::transform::fliph(img),
-        "flip_v" | "flipv" => photon_rs::transform::flipv(img),
         "look" => {
             let n = op.get("name").and_then(|v| v.as_str()).unwrap_or("");
             if n.trim().is_empty() {
-                return Err(err("name required — pass {\"op\":\"look\",\"name\":\"portra\"}".into()));
+                return Err(err("name required: pass {\"op\":\"look\",\"name\":\"portra\"}".into()));
             }
             crate::looks::apply(img, n).map_err(&err)?;
         }
-        "reset" => { /* handled by apply_raw */ }
         other => return Err(err(format!("unknown operation \"{other}\""))),
     }
     Ok(())
@@ -152,36 +137,6 @@ fn apply_one(img: &mut PhotonImage, op: &Value, idx: usize) -> Result<(), AppErr
 /// downloading — never on the edit hot path).
 pub fn encode_png(raw: &[u8], w: u32, h: u32) -> Vec<u8> {
     PhotonImage::new(raw.to_vec(), w, h).get_bytes()
-}
-
-/// Apply operations to raw RGBA pixels in memory (no codec round-trip).
-/// `reset` swaps in the original pixels and original dimensions; every other
-/// operation mutates the image in order. Returns the new pixels, width and
-/// height.
-pub fn apply_raw(
-    current_raw: &[u8],
-    current_w: u32,
-    current_h: u32,
-    original_raw: &[u8],
-    original_w: u32,
-    original_h: u32,
-    ops: &[Value],
-) -> Result<(Vec<u8>, u32, u32), AppError> {
-    let wants_reset = ops.iter().any(is_reset);
-    let (base, bw, bh) = if wants_reset {
-        (original_raw, original_w, original_h)
-    } else {
-        (current_raw, current_w, current_h)
-    };
-
-    let mut img = PhotonImage::new(base.to_vec(), bw, bh);
-    for (i, op) in ops.iter().enumerate() {
-        if is_reset(op) {
-            continue;
-        }
-        apply_one(&mut img, op, i + 1)?;
-    }
-    Ok((img.get_raw_pixels(), img.get_width(), img.get_height()))
 }
 
 #[cfg(test)]
@@ -215,17 +170,15 @@ mod tests {
     #[test]
     fn blur_on_one_pixel_image_is_a_noop_not_a_panic() {
         let mut img = PhotonImage::new(vec![10, 20, 30, 255], 1, 1);
-        apply_one(&mut img, &serde_json::json!({"op": "blur", "radius": 2}), 0)
+        apply_pixel_op(&mut img, &serde_json::json!({"op": "blur", "radius": 2}), 0)
             .expect("blur on a 1×1 image must not error or panic");
         assert_eq!(img.get_raw_pixels(), vec![10, 20, 30, 255]);
     }
 
     #[test]
-    fn reset_restores_the_original_pixels() {
-        let current = vec![9, 9, 9, 255];
-        let original = vec![1, 2, 3, 255];
-        let ops = vec![serde_json::json!({"op": "reset"})];
-        let (out, w, h) = apply_raw(&current, 1, 1, &original, 1, 1, &ops).unwrap();
-        assert_eq!((out, w, h), (original, 1, 1));
+    fn an_unknown_op_names_itself() {
+        let mut img = PhotonImage::new(vec![1, 2, 3, 255], 1, 1);
+        let e = apply_pixel_op(&mut img, &serde_json::json!({"op": "sparkle"}), 3).unwrap_err();
+        assert!(e.to_string().contains("operation 3"), "{e}");
     }
 }

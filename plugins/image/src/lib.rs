@@ -4,9 +4,14 @@
 
 pub mod adjust;
 pub mod doc;
+pub mod export;
 pub mod filter;
+pub mod fonts;
+pub mod geometry;
+pub mod history;
 pub mod looks;
 pub mod ops;
+pub mod overlay;
 pub mod pixels;
 pub mod plugin;
 pub mod preview;
