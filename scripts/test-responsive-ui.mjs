@@ -36,6 +36,28 @@ const server=http.createServer(async(req,res)=>{
       res.setHeader('x-image-adjust',JSON.stringify(imageFixture.adjust));
       res.end(Buffer.from([150,180,220,255,170,200,230,255,60,100,130,255,80,120,150,255]));return;
     }
+    if(u.pathname==='/api/spreadsheets/evaluate' && req.method==='POST') {
+      // The Rust engine computes Calc's values; this stand-in handles numbers,
+      // text and plain arithmetic over cell refs, enough for the edit checks.
+      let body=''; for await (const chunk of req) body+=chunk;
+      const wb=JSON.parse(body||'{}').workbook||{sheets:[]};
+      const values=(wb.sheets||[]).map(sh=>{
+        const cells=sh.cells||{}; const memo={};
+        const val=(ref,depth=0)=>{
+          if(ref in memo) return memo[ref];
+          const raw=String(cells[ref]??'').trim();
+          let out;
+          if(raw==='') out=0;
+          else if(raw.startsWith('=') && depth<50) {
+            const expr=raw.slice(1).toUpperCase().replace(/\b[A-Z]{1,3}[0-9]+\b/g,r=>String(Number(val(r,depth+1))||0));
+            out=/^[0-9+\-*\/(). ]+$/.test(expr)?Function(`return (${expr})`)():'#NAME?';
+          } else out=isNaN(Number(raw))?raw:Number(raw);
+          return memo[ref]=out;
+        };
+        return Object.fromEntries(Object.keys(cells).map(ref=>{const v=val(ref);return [ref,typeof v==='number'?{t:'n',v}:String(v).startsWith('#')?{t:'e',v}:{t:'s',v}];}));
+      });
+      res.setHeader('Content-Type','application/json');res.end(JSON.stringify({data:{values}}));return;
+    }
     if(u.pathname==='/api/pdfs/test/file') {res.setHeader('Content-Type','application/pdf');res.end(pdfFixture);return;}
     let data=[];
     if(u.pathname==='/api/images') data={images:[imageFixture],count:1};
