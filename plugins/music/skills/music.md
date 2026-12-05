@@ -9,10 +9,11 @@ forward by themselves: no need for `show_plugin`.
 
 ## Playing the library
 
-- `music_play`: play music from the library, replacing the queue. Name what to play with one of: `track_ids` (string array), `playlist` (id or name), `album` (with `artist` to disambiguate), `artist`, `genre`, `folder` (`~/Music/Jazz`), `favorites: true`, `view` (`"recent"`, `"top"` most played, `"added"` newest), `query` (free text over titles, artists, albums). Add `shuffle: true` to shuffle, `start` to begin at an index. Nothing named plays the whole library. Names match loosely.
+- `music_play`: play music from the library, replacing the queue. Name what to play with one of: `track_ids` (string array), `playlist` (id or name), `album` (with `artist` to disambiguate), `artist`, `genre`, `folder` (`~/Music/Jazz`), `favorites: true`, `view` (`"recent"`, `"top"` most played, `"added"` newest), `query` (free text over titles, artists, albums), `path` / `paths` (an audio file or folder anywhere in the user's home, e.g. `"Downloads/song.mp3"`; it plays even when it is not in the library). Add `shuffle: true` to shuffle, `start` to begin at an index. Nothing named plays the whole library. Names match loosely.
   `{"action":"music_play","params":{"album":"Kind of Blue"}}`
   `{"action":"music_play","params":{"artist":"Nina Simone","shuffle":true}}`
   `{"action":"music_play","params":{"favorites":true,"shuffle":true}}`
+  `{"action":"music_play","params":{"path":"Downloads/live-set.flac"}}`
 - `music_queue`: add to the queue without interrupting; the same selection, plus `position: "next"` to play it after the current track (default: at the end).
   `{"action":"music_queue","params":{"query":"Teardrop","position":"next"}}`
 - `music_control`: `command` is `pause`, `resume`, `toggle`, `next`, `previous`, `seek` (seconds, or `"+30"`/`"-10"`), `volume` (0 to 100, or `"+10"`/`"-10"`), `mute`, `unmute`, `shuffle` (true/false), `repeat` (`"off"`, `"all"`, `"one"`). Works for radio too (pause, volume, mute).

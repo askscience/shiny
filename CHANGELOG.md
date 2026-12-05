@@ -112,7 +112,10 @@
     MusicBrainz without touching the files. Albums, artists, songs, genres,
     folders, a queue with shuffle and repeat, playlists, favourites, recently
     played, near-gapless playback and media keys. Radio keeps everything and
-    adds favourite and recent stations. Tools `music_*`.
+    adds favourite and recent stations. Audio files opened
+    from Files play at once with the queue carrying on after them; files
+    outside the music folders stay out of the library views. Tools
+    `music_*`, which also take a file or folder path.
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
     Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
     and battery, with live charts. A Processes view with search, sorting and
@@ -259,6 +262,9 @@
   from before keeps the same values for both halves.
 
 ### Fixed
+
+- **Recent files in the launcher open in Files** when the app for their type
+  is not installed, instead of doing nothing.
 
 - **No long dashes** in the desktop texts and in Browser, Keyboard,
   Calculator, PDF, Studio, Terminal, YouTube, Word, Installer and Files, in

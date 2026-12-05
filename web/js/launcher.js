@@ -196,7 +196,12 @@ async function choosePlugin(name) {
 }
 
 function chooseRecent(entry) {
-  void openWithPlugin({ plugin: openerOf(entry), path: entry.path, name: entry.name });
+  const plugin = openerOf(entry);
+  const file = { path: entry.path, name: entry.name };
+  // The opener may not be installed: Files shows the file instead.
+  void openWithPlugin({ plugin, ...file }).then((ok) => {
+    if (!ok && plugin !== 'files') void openWithPlugin({ plugin: 'files', ...file });
+  });
 }
 
 /** Run the picked item: it swells towards the user, then the launcher goes. */

@@ -11,7 +11,7 @@ and can play again.
 
 | Tool | Params | Does |
 |---|---|---|
-| `music_play` (aliases `play_music`, `play_song`) | one of `track_ids`, `playlist`, `album` (+`artist`), `artist`, `genre`, `folder`, `favorites`, `view` (`recent`, `top`, `added`), `query`; `shuffle?`, `start?` | Replaces the queue and plays. Nothing named plays the whole library. Returns `{ label, count, track_ids (up to 1000), start, shuffle, tracks }` |
+| `music_play` (aliases `play_music`, `play_song`) | one of `track_ids`, `playlist`, `album` (+`artist`), `artist`, `genre`, `folder`, `favorites`, `view` (`recent`, `top`, `added`), `query`, `path` / `paths` (audio files or folders in the home, indexed on the spot like `POST /api/music/open`, so a file outside the library plays too); `shuffle?`, `start?` | Replaces the queue and plays. Nothing named plays the whole library. Returns `{ label, count, track_ids (up to 1000), start, shuffle, tracks }` |
 | `music_queue` | the same selection, `position?` (`next` or `end`) | Adds to the queue |
 | `music_control` | `command` (`pause`, `resume`, `toggle`, `next`, `previous`, `seek`, `volume`, `mute`, `unmute`, `shuffle`, `repeat`), `value?` | `seek` in seconds or `"+30"`, `volume` 0 to 100 or `"+10"`, `repeat` `off`/`all`/`one` |
 | `music_stop` (alias `stop_music`) | | Stops a track or a station |

@@ -43,6 +43,10 @@ fn track_cols() -> String {
 const TRACK_FROM: &str = "FROM music_tracks t \
      LEFT JOIN music_favorites f ON f.user_id = t.user_id AND f.track_id = t.id";
 
+/// Library rows only: files opened from outside the library folders
+/// (`external = 1`) are playable by id but stay out of the library views.
+const IN_LIBRARY: &str = "t.external = 0";
+
 /// Album order: disc, track number, title, file name.
 const ALBUM_ORDER: &str = "t.disc_no, t.track_no, t.title COLLATE NOCASE, t.path";
 
@@ -246,7 +250,10 @@ pub fn set_folders(db: &Db, uid: &str, home: &Path, raw: &[String]) -> Result<Ve
     }
     set_setting(db, uid, "folders_custom", "1")?;
     // Tracks outside every remaining folder leave the library now.
-    let rows = db.query("SELECT id, path FROM music_tracks WHERE user_id = ?1", &[Value::text(uid)])?;
+    let rows = db.query(
+        "SELECT id, path FROM music_tracks WHERE user_id = ?1 AND external = 0",
+        &[Value::text(uid)],
+    )?;
     let gone: Vec<String> = rows
         .iter()
         .filter(|r| !resolved.iter().any(|f| Path::new(&as_text(&r[1])).starts_with(f)))
@@ -563,15 +570,33 @@ async fn scan_inner(db: &Db, uid: &str, home: &Path, full: bool) -> Result<ScanR
     let files = tokio::task::spawn_blocking(move || walk(&walk_roots))
         .await
         .map_err(|e| AppError::Internal(format!("scan: {e}")))?;
-    let existing: HashMap<String, (String, i64, i64)> = db
-        .query(
-            "SELECT path, id, file_size, file_mtime FROM music_tracks WHERE user_id = ?1",
-            &[Value::text(uid)],
-        )?
+    let rows = db.query(
+        "SELECT path, id, file_size, file_mtime, external FROM music_tracks WHERE user_id = ?1",
+        &[Value::text(uid)],
+    )?;
+    let existing: HashMap<String, (String, i64, i64)> = rows
         .iter()
         .map(|r| (as_text(&r[0]), (as_text(&r[1]), as_int(&r[2]), as_int(&r[3]))))
         .collect();
-    let plan = plan(&existing, &files, full);
+    // Opened files outside the folders: not part of the walk, so not
+    // "removed" unless the file itself is gone.
+    let external: HashMap<String, String> = rows
+        .iter()
+        .filter(|r| as_int(&r[4]) != 0)
+        .map(|r| (as_text(&r[1]), as_text(&r[0])))
+        .collect();
+    let mut plan = plan(&existing, &files, full);
+    plan.removed.retain(|id| external.get(id).is_none_or(|path| !Path::new(path).is_file()));
+    // An opened file that now lies inside a library folder joins the library.
+    let on_disk: HashSet<String> = files.iter().map(|f| f.path.to_string_lossy().into_owned()).collect();
+    for (id, path) in &external {
+        if on_disk.contains(path) {
+            db.execute(
+                "UPDATE music_tracks SET external = 0 WHERE user_id = ?1 AND id = ?2",
+                &[Value::text(uid), Value::text(id)],
+            )?;
+        }
+    }
     let mut rep = ScanReport { total: files.len(), unchanged: plan.unchanged, ..Default::default() };
     update_status(uid, |s| {
         s.phase = "reading".into();
@@ -651,6 +676,176 @@ pub async fn reread(db: &Db, uid: &str, home: &Path, id: &str) -> Result<(), App
     Ok(())
 }
 
+/* ── Opening files from elsewhere ────────────────────────────── */
+
+/// The most files one open request indexes (a folder or a multi-select).
+pub const MAX_OPEN: usize = 500;
+
+/// What [`open_paths`] found: the tracks in the order asked for, and how
+/// many entries were skipped (missing, not audio).
+#[derive(Debug, Default)]
+pub struct Opened {
+    pub tracks: Vec<Track>,
+    pub skipped: usize,
+}
+
+/// Whether the caller may open `path` (already lexically normalised): it
+/// must lie in the home, on removable media or in a library folder, and so
+/// must the file it really is once symlinks are followed.
+fn open_allowed(home: &Path, roots: &[PathBuf], path: &Path) -> bool {
+    let allowed = |p: &Path| {
+        paths::folder_allowed(home, p)
+            || std::fs::canonicalize(home).is_ok_and(|h| p.starts_with(h))
+            || roots.iter().any(|r| p.starts_with(r) || std::fs::canonicalize(r).is_ok_and(|c| p.starts_with(c)))
+    };
+    if !allowed(path) {
+        return false;
+    }
+    match std::fs::canonicalize(path) {
+        Ok(real) => allowed(&real),
+        // Missing: the caller answers "not found".
+        Err(_) => true,
+    }
+}
+
+/// Whether the scan would index `path` itself: inside a library folder and
+/// not under a hidden directory (the walk skips those).
+fn scanned_by_library(roots: &[PathBuf], path: &Path) -> bool {
+    roots.iter().any(|r| {
+        path.strip_prefix(r).is_ok_and(|rest| {
+            !rest.components().any(|c| c.as_os_str().to_string_lossy().starts_with('.'))
+        })
+    })
+}
+
+fn file_info(path: &Path) -> Option<FileInfo> {
+    let meta = std::fs::metadata(path).ok().filter(|m| m.is_file())?;
+    let mtime = meta
+        .modified()
+        .ok()
+        .and_then(|m| m.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0);
+    Some(FileInfo { path: path.to_path_buf(), size: meta.len() as i64, mtime })
+}
+
+/// Resolve files handed over from the Files app (home-relative, `~/...` or
+/// absolute paths; a folder stands for the audio files under it) to tracks.
+/// A file already in the index is returned as it is (re-read when it changed
+/// on disk); a new one is indexed on its own, with its tags, duration and
+/// cover but no online lookup. A file outside the library folders is flagged
+/// `external`: playable by id, absent from the library views.
+///
+/// A path outside the home, removable media and the library folders refuses
+/// the whole request. A single missing file is "not found", a single
+/// non-audio file a bad request; in a longer list both are skipped.
+pub async fn open_paths(db: &Db, uid: &str, home: &Path, raw: &[String]) -> Result<Opened, AppError> {
+    let raw: Vec<&str> = raw.iter().map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
+    if raw.is_empty() {
+        return Err(AppError::BadRequest("no path".into()));
+    }
+    let roots = folders(db, uid, home);
+    let single = raw.len() == 1;
+    let mut files: Vec<FileInfo> = Vec::new();
+    let mut seen: HashSet<PathBuf> = HashSet::new();
+    let mut skipped = 0usize;
+    for r in raw.iter().take(MAX_OPEN) {
+        let path = paths::resolve_folder(home, r).map_err(AppError::BadRequest)?;
+        if !open_allowed(home, &roots, &path) {
+            return Err(AppError::BadRequest(format!("{} is outside your home and removable media", path.display())));
+        }
+        if path.is_dir() {
+            let dir = path.clone();
+            let found = tokio::task::spawn_blocking(move || walk(&[dir]))
+                .await
+                .map_err(|e| AppError::Internal(format!("open: {e}")))?;
+            if found.is_empty() && single {
+                return Err(AppError::NotFound("no music in this folder".into()));
+            }
+            for f in found {
+                if open_allowed(home, &roots, &f.path) && seen.insert(f.path.clone()) {
+                    files.push(f);
+                }
+            }
+            continue;
+        }
+        let Some(info) = file_info(&path) else {
+            if single {
+                return Err(AppError::NotFound("file not found".into()));
+            }
+            skipped += 1;
+            continue;
+        };
+        if !tags::is_audio_path(&path) {
+            if single {
+                return Err(AppError::BadRequest("not an audio file".into()));
+            }
+            skipped += 1;
+            continue;
+        }
+        if seen.insert(path) {
+            files.push(info);
+        }
+    }
+    files.truncate(MAX_OPEN);
+
+    // What is indexed already, and whether it changed since.
+    let mut ids: Vec<Option<String>> = Vec::with_capacity(files.len());
+    let mut to_read: Vec<(Option<String>, FileInfo)> = Vec::new();
+    for f in &files {
+        let rows = db.query(
+            "SELECT id, file_size, file_mtime FROM music_tracks WHERE user_id = ?1 AND path = ?2",
+            &[Value::text(uid), Value::text(f.path.to_string_lossy())],
+        )?;
+        match rows.first() {
+            Some(r) if as_int(&r[1]) == f.size && as_int(&r[2]) == f.mtime => ids.push(Some(as_text(&r[0]))),
+            Some(r) => {
+                let id = as_text(&r[0]);
+                to_read.push((Some(id.clone()), f.clone()));
+                ids.push(Some(id));
+            }
+            None => {
+                to_read.push((None, f.clone()));
+                ids.push(None);
+            }
+        }
+    }
+    let mut new_ids: HashMap<PathBuf, String> = HashMap::new();
+    let covers_dir = paths::covers_dir(home);
+    let mut folder_art: HashMap<PathBuf, Option<String>> = HashMap::new();
+    for chunk in to_read.chunks(48) {
+        let batch = chunk.to_vec();
+        let results = tokio::task::spawn_blocking(move || read_batch(batch))
+            .await
+            .map_err(|e| AppError::Internal(format!("open: {e}")))?;
+        for r in &results {
+            let is_new = r.id.is_none();
+            let id = upsert(db, uid, &covers_dir, &mut folder_art, r)?;
+            let args = [Value::text(uid), Value::text(&id)];
+            if is_new && !scanned_by_library(&roots, &r.file.path) {
+                db.execute("UPDATE music_tracks SET external = 1 WHERE user_id = ?1 AND id = ?2", &args)?;
+            }
+            // A library file waits for the library's own lookup pass; an
+            // opened file is never looked up on its own.
+            db.execute(
+                "UPDATE music_tracks SET looked_up = 1 WHERE user_id = ?1 AND id = ?2 AND external = 1",
+                &args,
+            )?;
+            new_ids.insert(r.file.path.clone(), id);
+        }
+    }
+    let ordered: Vec<String> = files
+        .iter()
+        .zip(ids)
+        .filter_map(|(f, id)| id.or_else(|| new_ids.get(&f.path).cloned()))
+        .collect();
+    let tracks = tracks(db, uid, &TrackFilter { ids: Some(ordered.join(",")), limit: Some(5000), ..Default::default() })?;
+    if tracks.is_empty() {
+        return Err(AppError::NotFound("no music found".into()));
+    }
+    Ok(Opened { tracks, skipped })
+}
+
 /* ── Queries ─────────────────────────────────────────────────── */
 
 /// Filters for a track listing. Empty fields do not filter.
@@ -679,6 +874,11 @@ fn like(s: &str) -> String {
 
 pub fn tracks(db: &Db, uid: &str, f: &TrackFilter) -> Result<Vec<Track>, AppError> {
     let mut sql = format!("SELECT {} {TRACK_FROM} WHERE t.user_id = ?1", track_cols());
+    // Opened files show up when asked for by id (the queue, recently played,
+    // playlists) or as favourites, never in the browsing views.
+    if f.ids.is_none() && f.favorites != Some(true) {
+        sql += &format!(" AND {IN_LIBRARY}");
+    }
     let mut args = vec![Value::text(uid)];
     let mut bind = |sql: &mut String, clause: &str, v: Value| {
         args.push(v);
@@ -757,7 +957,10 @@ pub fn track(db: &Db, uid: &str, id: &str) -> Result<Option<Track>, AppError> {
 
 /// An album's tracks in album order.
 pub fn album_tracks(db: &Db, uid: &str, album: &str, album_artist: Option<&str>) -> Result<Vec<Track>, AppError> {
-    let mut sql = format!("SELECT {} {TRACK_FROM} WHERE t.user_id = ?1 AND {D_ALBUM} = ?2", track_cols());
+    let mut sql = format!(
+        "SELECT {} {TRACK_FROM} WHERE t.user_id = ?1 AND {IN_LIBRARY} AND {D_ALBUM} = ?2",
+        track_cols()
+    );
     let mut args = vec![Value::text(uid), Value::text(album)];
     if let Some(a) = album_artist.filter(|a| !a.is_empty()) {
         sql += &format!(" AND {D_ALBUM_ARTIST} = ?3");
@@ -770,7 +973,7 @@ pub fn album_tracks(db: &Db, uid: &str, album: &str, album_artist: Option<&str>)
 pub fn artists(db: &Db, uid: &str, q: Option<&str>) -> Result<Json, AppError> {
     let mut sql = format!(
         "SELECT {D_ALBUM_ARTIST} AS name, COUNT(DISTINCT {D_ALBUM}), COUNT(*), MAX({D_COVER}) \
-         FROM music_tracks t WHERE t.user_id = ?1"
+         FROM music_tracks t WHERE t.user_id = ?1 AND {IN_LIBRARY}"
     );
     let mut args = vec![Value::text(uid)];
     if let Some(q) = q.map(str::trim).filter(|s| !s.is_empty()) {
@@ -808,7 +1011,7 @@ pub fn albums(db: &Db, uid: &str, f: &AlbumFilter) -> Result<Json, AppError> {
     let mut sql = format!(
         "SELECT {D_ALBUM} AS name, {D_ALBUM_ARTIST} AS artist, MAX({D_YEAR}), COUNT(*), MAX({D_COVER}), \
          SUM(t.duration_ms), MAX(t.added_at), MIN(t.genre) \
-         FROM music_tracks t WHERE t.user_id = ?1 AND {D_ALBUM} <> ''"
+         FROM music_tracks t WHERE t.user_id = ?1 AND {IN_LIBRARY} AND {D_ALBUM} <> ''"
     );
     let mut args = vec![Value::text(uid)];
     if let Some(q) = f.q.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
@@ -855,7 +1058,7 @@ pub fn genres(db: &Db, uid: &str) -> Result<Json, AppError> {
     let rows = db.query(
         &format!(
             "SELECT t.genre, COUNT(*), COUNT(DISTINCT {D_ALBUM}), MAX({D_COVER}) FROM music_tracks t \
-             WHERE t.user_id = ?1 AND t.genre <> '' GROUP BY t.genre ORDER BY t.genre COLLATE NOCASE"
+             WHERE t.user_id = ?1 AND {IN_LIBRARY} AND t.genre <> '' GROUP BY t.genre ORDER BY t.genre COLLATE NOCASE"
         ),
         &[Value::text(uid)],
     )?;
@@ -892,7 +1095,7 @@ pub fn folder_view(db: &Db, uid: &str, home: &Path, path: Option<&str>) -> Resul
     }
     let prefix = format!("{}/", dir.to_string_lossy().trim_end_matches('/'));
     let rows = db.query(
-        "SELECT folder, COUNT(*) FROM music_tracks WHERE user_id = ?1 AND substr(folder, 1, length(?2)) = ?2 \
+        "SELECT folder, COUNT(*) FROM music_tracks WHERE user_id = ?1 AND external = 0 AND substr(folder, 1, length(?2)) = ?2 \
          GROUP BY folder",
         &[Value::text(uid), Value::text(&prefix)],
     )?;
@@ -937,7 +1140,7 @@ pub fn tracks_under(db: &Db, uid: &str, dir: &Path) -> Result<Vec<Track>, AppErr
     let prefix = format!("{base}/");
     let rows = db.query(
         &format!(
-            "SELECT {} {TRACK_FROM} WHERE t.user_id = ?1 AND (t.folder = ?2 OR substr(t.folder, 1, length(?3)) = ?3) \
+            "SELECT {} {TRACK_FROM} WHERE t.user_id = ?1 AND {IN_LIBRARY} AND (t.folder = ?2 OR substr(t.folder, 1, length(?3)) = ?3) \
              ORDER BY t.folder, {ALBUM_ORDER} LIMIT 5000",
             track_cols()
         ),
@@ -962,7 +1165,7 @@ pub fn summary(db: &Db, uid: &str) -> Result<Json, AppError> {
     let rows = db.query(
         &format!(
             "SELECT COUNT(*), COUNT(DISTINCT {D_ALBUM}), COUNT(DISTINCT {D_ALBUM_ARTIST}), \
-             COALESCE(SUM(t.duration_ms), 0) FROM music_tracks t WHERE t.user_id = ?1"
+             COALESCE(SUM(t.duration_ms), 0) FROM music_tracks t WHERE t.user_id = ?1 AND {IN_LIBRARY}"
         ),
         &[Value::text(uid)],
     )?;
@@ -1121,5 +1324,88 @@ mod tests {
         let left = tracks(&db, "u", &TrackFilter::default()).unwrap();
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].title, "B");
+    }
+
+    #[test]
+    fn opening_files_indexes_them_without_polluting_the_library() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        tagged_mp3(&home.join("Music/Album/01.mp3"), "In Library", "X", "Album", 1);
+        tagged_mp3(&home.join("Downloads/loose.mp3"), "Loose Song", "Y", "Single", 1);
+        std::fs::write(home.join("Downloads/notes.txt"), b"not audio").unwrap();
+        tagged_mp3(&dir.path().join("elsewhere/secret.mp3"), "Secret", "Z", "Other", 1);
+        let db = test_db::open(dir.path());
+        let uid = "opener";
+        assert!(begin_scan(uid));
+        rt().block_on(scan(&db, uid, &home, false)).unwrap();
+        let lib_id = tracks(&db, uid, &TrackFilter::default()).unwrap()[0].id.clone();
+        let open = |raw: &[&str]| {
+            let raw: Vec<String> = raw.iter().map(|s| s.to_string()).collect();
+            rt().block_on(open_paths(&db, uid, &home, &raw))
+        };
+
+        // Already indexed: the same track comes back, by home-relative path.
+        let got = open(&["Music/Album/01.mp3"]).unwrap();
+        assert_eq!(got.tracks.len(), 1);
+        assert_eq!(got.tracks[0].id, lib_id);
+
+        // Inside the home but outside the library: indexed, flagged external.
+        let got = open(&["~/Downloads/loose.mp3"]).unwrap();
+        let loose = got.tracks[0].clone();
+        assert_eq!(loose.title, "Loose Song");
+        assert!(loose.duration_ms > 0);
+        let again = open(&[&home.join("Downloads/loose.mp3").to_string_lossy()]).unwrap();
+        assert_eq!(again.tracks[0].id, loose.id, "opening twice keeps one row");
+        let external = db
+            .query("SELECT external, looked_up FROM music_tracks WHERE id = ?1", &[Value::text(&loose.id)])
+            .unwrap();
+        assert_eq!((as_int(&external[0][0]), as_int(&external[0][1])), (1, 1), "no online lookup for it");
+        // ... and out of the library views, but playable by id.
+        assert_eq!(tracks(&db, uid, &TrackFilter::default()).unwrap().len(), 1);
+        assert_eq!(summary(&db, uid).unwrap()["tracks"], 1);
+        assert!(albums(&db, uid, &AlbumFilter::default()).unwrap().as_array().unwrap().iter().all(|a| a["name"] != "Single"));
+        assert!(track(&db, uid, &loose.id).unwrap().is_some());
+
+        // Outside the home: refused. Missing: not found. Not audio: bad request.
+        let outside = dir.path().join("elsewhere/secret.mp3");
+        assert!(matches!(open(&[&outside.to_string_lossy()]), Err(AppError::BadRequest(_))));
+        assert!(matches!(open(&["~/../elsewhere/secret.mp3"]), Err(AppError::BadRequest(_))));
+        assert!(matches!(open(&["/etc/passwd"]), Err(AppError::BadRequest(_))));
+        assert!(matches!(open(&["Downloads/nope.mp3"]), Err(AppError::NotFound(_))));
+        assert!(matches!(open(&["Downloads/notes.txt"]), Err(AppError::BadRequest(_))));
+        // A symlink in the home pointing outside it is refused too.
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&outside, home.join("Downloads/link.mp3")).unwrap();
+            assert!(matches!(open(&["Downloads/link.mp3"]), Err(AppError::BadRequest(_))));
+        }
+
+        // A folder or several paths: the audio files, in order, the rest skipped.
+        let got = open(&["Downloads"]).unwrap();
+        assert_eq!(got.tracks.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), vec![loose.id.as_str()]);
+        let got = open(&["Downloads/loose.mp3", "Music/Album/01.mp3", "Downloads/notes.txt"]).unwrap();
+        assert_eq!(got.tracks.iter().map(|t| t.id.clone()).collect::<Vec<_>>(), vec![loose.id.clone(), lib_id.clone()]);
+        assert_eq!(got.skipped, 1);
+
+        std::fs::remove_file(home.join("Downloads/link.mp3")).ok();
+        // A rescan keeps the opened file; once it is gone, it leaves.
+        assert!(begin_scan(uid));
+        let rep = rt().block_on(scan(&db, uid, &home, false)).unwrap();
+        assert_eq!(rep.removed, 0);
+        assert!(track(&db, uid, &loose.id).unwrap().is_some());
+        // Its folder joins the library: the file becomes a library track.
+        set_folders(&db, uid, &home, &["~/Music".into(), "~/Downloads".into()]).unwrap();
+        assert!(track(&db, uid, &loose.id).unwrap().is_some(), "setting folders keeps opened files");
+        assert!(begin_scan(uid));
+        rt().block_on(scan(&db, uid, &home, false)).unwrap();
+        assert_eq!(tracks(&db, uid, &TrackFilter::default()).unwrap().len(), 2);
+        set_folders(&db, uid, &home, &["~/Music".into()]).unwrap();
+        let got = open(&["Downloads/loose.mp3"]).unwrap();
+        let id2 = got.tracks[0].id.clone();
+        std::fs::remove_file(home.join("Downloads/loose.mp3")).unwrap();
+        assert!(begin_scan(uid));
+        let rep = rt().block_on(scan(&db, uid, &home, false)).unwrap();
+        assert_eq!(rep.removed, 1);
+        assert!(track(&db, uid, &id2).unwrap().is_none());
     }
 }

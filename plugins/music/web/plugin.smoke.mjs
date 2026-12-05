@@ -8,8 +8,8 @@
  * the agent actions become playback (`music_play`, `music_queue`,
  * `music_control`, `music_stop`, `music_radio_play`), an action delivered
  * twice plays once, old Radio cards still play once Radio is gone, the
- * Radio window's last station is carried over once, and the window reports
- * what plays.
+ * Radio window's last station is carried over once, a file opened from
+ * Files plays now with the queue after it, and the window reports what plays.
  *
  * Run:  node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
  */
@@ -144,6 +144,11 @@ const apiFetch = async (url, opts = {}) => {
   const method = opts.method || 'GET';
   if (method !== 'GET') {
     calls.posts.push({ url, method, body: opts.body ? JSON.parse(opts.body) : null });
+    if (url === '/api/music/open') {
+      const paths = JSON.parse(opts.body).paths || [];
+      if (paths.includes('Downloads/broken.mp3')) throw new Error('not found');
+      return { success: true, data: { tracks: paths.map((p, i) => ({ ...TRACKS[0], id: `file${i}`, title: p, stream_url: `/api/music/stream/file${i}` })) } };
+    }
     return { success: true, data: { ok: true } };
   }
   calls.fetches.push(url);
@@ -225,7 +230,9 @@ const stubs = {
   tp: (key, n, params, fallback) => (fallback ?? key),
   openContextMenu: (entries) => { calls.menus.push(entries); },
   isPluginActive: (name) => radioActive && name === 'radio',
+  onOpenFromFiles: (plugin, handler) => { fileOpeners[plugin] = handler; },
 };
+const fileOpeners = {};
 let radioActive = false;
 
 const moduleSource = source.replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '');
@@ -355,6 +362,20 @@ check('an old Radio stop card stops', api._playerState().station === null);
 fire('artifact:action', { action: { tool: 'music_play', params: { track_ids: ['c', 'a'], shuffle: false } }, artifact: {} });
 await settle();
 check('a music card plays its tracks', api._playerState().queue.join(',') === 'c,a');
+
+/* ── A file from the Files app plays now, the queue goes on after ─ */
+check('the window registers as the opener for audio files', typeof fileOpeners.music === 'function');
+await fileOpeners.music({ plugin: 'music', path: 'Downloads/song.mp3', name: 'song.mp3' });
+await settle();
+st = api._playerState();
+const openCall = calls.posts.find((p) => p.url === '/api/music/open');
+check('the file goes to the open route', openCall?.body?.paths?.[0] === 'Downloads/song.mp3');
+check('the file plays right after the current track', st.queue.join(',') === 'c,file0,a' && st.index === 1 && st.playing, `${st.queue.join(',')} @${st.index}`);
+check('the file asks the shell to bring the window forward', dispatched.some((e) => e.type === 'plugin:focus' && e.detail?.name === 'music'));
+const toastsBefore = calls.toasts.length;
+await fileOpeners.music({ plugin: 'music', path: 'Downloads/broken.mp3', name: 'broken.mp3' });
+await settle();
+check('a file that cannot be opened says so and keeps the queue', calls.toasts.length === toastsBefore + 1 && api._playerState().queue.join(',') === 'c,file0,a');
 
 /* ── The Radio section searches the directory ─────────────────── */
 const seg = tile.querySelector('.music-sections');

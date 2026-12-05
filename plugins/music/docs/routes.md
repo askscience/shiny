@@ -19,6 +19,7 @@ track id, never by path.
 | `GET` | `/api/music/album` | `name, artist?` | `{ name, artist, tracks }` in disc and track order |
 | `GET` | `/api/music/tracks` | `q?, artist?, album?, album_artist?, genre?, folder?, favorites?, ids? (comma separated, order kept), sort? (album, title, artist, added, plays, recent), limit?, offset?` | `{ tracks, count }` |
 | `GET` | `/api/music/tracks/:id` | | one track |
+| `POST` | `/api/music/open` | `{ path }` or `{ paths: [] }` | Files handed over from the Files app: home-relative, `~/...` or absolute paths of audio files or folders (a folder stands for the audio under it, at most 500 files). A file already indexed comes back as it is; a new one is indexed on the spot (tags, duration, cover; no online lookup) and, when it lies outside the library folders, flagged `external` so it stays out of the library views. Paths outside the home, removable media and the library folders (symlinks followed) answer `400`; a single missing file `404`, a single non-audio file `400` (in a list both are skipped). `{ tracks, count, skipped }` |
 | `GET` | `/api/music/genres` | | `{ genres: [{ name, tracks, albums, cover_url }] }` |
 | `GET` | `/api/music/folders` | `path?` | Without `path` the library roots; with it, its sub-folders that hold music and its tracks |
 | `GET` | `/api/music/search` | `q, limit?` | `{ tracks, albums, artists }` |

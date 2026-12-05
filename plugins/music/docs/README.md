@@ -44,6 +44,10 @@ tools.
   The next track is preloaded so albums run on without a gap. Media keys and
   the OS media controls work through `mediaSession`. Audio is served by track
   id with HTTP ranges, so seeking works on large files.
+- **Opens files from Files.** Double-clicking an mp3, flac, ogg, opus, m4a,
+  aac or wav file in Files plays it at once and the queue carries on after
+  it. A file outside the music folders is indexed on its own and kept out of
+  the library views.
 - **Playlists, favourites, history.** Create, rename, add, remove, reorder and
   delete playlists; star tracks; every play counts (after 30 seconds or half
   the track) and joins the recently played list.
@@ -58,7 +62,7 @@ tools.
 | Path | What |
 |---|---|
 | `plugin.toml` | Installer manifest (`replaces = ["radio"]`) |
-| `migrations/001_init.sql` | The plugin's tables |
+| `migrations/001_init.sql`, `migrations/002_opened_files.sql` | The plugin's tables (002 adds the `external` flag for opened files) |
 | `src/plugin.rs` | Manifest, persona, skill, routes and tools |
 | `src/paths.rs` | Home, cache and library folder rules |
 | `src/tags.rs` | Tag reading and writing (`lofty`), file name guesses, test fixtures |
@@ -85,10 +89,11 @@ node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
 
 The Rust tests build MP3, FLAC and WAV fixtures in a temporary folder (no
 audio files in the repository) and cover tag reading and writing, the
-incremental scan, range responses, playlists, lookups and the tool selections.
+incremental scan, opening files from outside the library, range responses,
+playlists, lookups and the tool selections.
 The smoke test drives the real window against a DOM shim: agent actions,
-duplicate delivery, old Radio cards and the carry-over of the Radio window's
-last station.
+duplicate delivery, old Radio cards, a file opened from Files (plays now, the
+queue carries on) and the carry-over of the Radio window's last station.
 
 ## Replacing radio
 

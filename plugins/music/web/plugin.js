@@ -26,6 +26,9 @@ import {
  * AI wiring: the plugin's tools return what to play and the window acts on
  * the `agent:actions` event (`music_play`, `music_queue`, `music_control`,
  * `music_stop`, `music_radio_play`, and refreshes after the library tools).
+ * Audio files double-clicked in Files arrive through `onOpenFromFiles`:
+ * POST /api/music/open turns them into tracks, which play at once with the
+ * queue carrying on after them.
  * Artifact cards (`music_selection`, `music_station`) replay through
  * `artifact:action`. Old Radio cards (`radio_play`, `radio_stop`) still work
  * here once the Radio plugin is gone.
@@ -35,6 +38,7 @@ import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import { isPluginActive } from '../../js/activePlugins.js';
+import { onOpenFromFiles } from '../../js/files.js';
 
 export const MUSIC_PLUGIN = 'music';
 
@@ -194,6 +198,7 @@ let icyTimer = null;
 let reportTimer = null;
 let reportPending = 0;
 let queueSaveTimer = 0;
+let restoring = Promise.resolve();
 const icyArtCache = new Map();
 /** Agent action records already acted on (they can be delivered twice). */
 const handledActions = new WeakSet();
@@ -519,6 +524,21 @@ function playTracks(tracks, { start = 0, shuffle = null } = {}) {
     player.queue = list;
     playIndex(Math.min(Math.max(0, start), list.length - 1));
   }
+}
+
+/**
+ * Play these tracks now and keep the queue: they go in after the track that
+ * plays (or before the one waiting, when nothing plays), so the queue carries
+ * on once they end. A station that plays gives way to them.
+ */
+function playNow(tracks) {
+  if (!tracks?.length) return;
+  const at = player.kind === 'track' && player.playing && player.index >= 0
+    ? player.index + 1
+    : Math.min(Math.max(0, player.index), player.queue.length);
+  player.queue.splice(at, 0, ...tracks);
+  if (player.original) player.original.push(...tracks);
+  playIndex(at);
 }
 
 /** Add tracks after the current one (`next`) or at the end. */
@@ -2256,7 +2276,7 @@ export function mountMusicTile() {
   }
   setSection(ui.section);
   renderPlayer();
-  void restoreQueue();
+  restoring = restoreQueue();
   void refreshStatus().then((running) => {
     if (running) pollScan();
     if (ui.section === 'library' && !ui.detail && !ui.query) void renderContent();
@@ -2302,12 +2322,46 @@ export function getMusicTileElement() {
   return tileEl;
 }
 
+/** Wait (briefly) for the window to mount after a hand-off woke it. */
+function whenMounted() {
+  if (tileEl) return Promise.resolve();
+  return new Promise((resolve) => {
+    let tries = 0;
+    const wait = () => {
+      if (tileEl || ++tries > 40) { resolve(); return; }
+      window.setTimeout(wait, 100);
+    };
+    wait();
+  });
+}
+
+/** Files handed over by the Files app (`{ path }` or `{ paths }`). */
+async function openFromFiles(d) {
+  const paths = (Array.isArray(d?.paths) && d.paths.length ? d.paths : [d?.path]).filter(Boolean);
+  if (!paths.length) return;
+  window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: MUSIC_PLUGIN } }));
+  let tracks = [];
+  try {
+    const data = await send('/api/music/open', { paths });
+    tracks = data?.tracks || [];
+  } catch (_) { /* answered below */ }
+  if (!tracks.length) {
+    toast(m('toast.trackFailed', null, 'This track could not be played'), { type: 'error' });
+    return;
+  }
+  await whenMounted();
+  // The saved queue comes back first, so it is kept after the file.
+  await restoring.catch(() => {});
+  playNow(tracks);
+}
+
 let wired = false;
 export function wireMusicEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('artifact:action', onArtifactAction);
   window.addEventListener('agent:actions', onAgentActions);
+  onOpenFromFiles(MUSIC_PLUGIN, (d) => openFromFiles(d));
   reportTimer = window.setInterval(() => { if (player.playing) scheduleReport(); }, REPORT_MS);
 }
 

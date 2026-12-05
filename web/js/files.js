@@ -162,7 +162,7 @@ export function revealInFiles(dir = '') {
  */
 export const SHINY_FILE_MIME = 'application/x-shiny-file';
 
-/** Extension → plugin that opens it. (Audio/WAV is intentionally absent.) */
+/** Extension → plugin that opens it. */
 export const FILE_OPENERS = {
   odt: 'word',
   docx: 'word',
@@ -183,6 +183,9 @@ export const FILE_OPENERS = {
   vcf: 'contacts',
   epub: 'reader',
   cbz: 'reader',
+  // Audio the Music window can play (Chromium and QtWebEngine decode these).
+  mp3: 'music', flac: 'music', ogg: 'music', oga: 'music', opus: 'music',
+  m4a: 'music', aac: 'music', wav: 'music',
   // Text and code (the Editor plugin). When the opener is not installed,
   // openWithPlugin fails and the caller falls back to its own preview.
   js: 'editor', mjs: 'editor', cjs: 'editor', jsx: 'editor', ts: 'editor',

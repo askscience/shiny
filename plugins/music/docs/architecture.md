@@ -6,13 +6,13 @@ remembers and looks things up.
 
 ## Data
 
-Per user, in the plugin's database (`migrations/001_init.sql`):
+Per user, in the plugin's database (`migrations/001_init.sql`, `002_opened_files.sql`):
 
 | Table | Holds |
 |---|---|
 | `music_folders` | The library folders a user chose (none: the defaults) |
 | `music_settings` | `online_lookup`, `last_scan`, `folders_custom` |
-| `music_tracks` | One row a file: path, size and mtime (for incremental scans), tags, duration, bitrate, cover key, what the lookup found (`mb_*`), play count, last played |
+| `music_tracks` | One row a file: path, size and mtime (for incremental scans), tags, duration, bitrate, cover key, what the lookup found (`mb_*`), play count, last played, `external` (a file opened from outside the library folders) |
 | `music_favorites` | Starred tracks |
 | `music_plays` | Play history (the newest 2000 a user) |
 | `music_playlists`, `music_playlist_items` | Playlists and their ordered tracks |
@@ -33,6 +33,22 @@ files leave the index. After a scan, `enrich::fill_missing` looks up at most
 (`artwork::musicbrainz_turn`), and stores the answers in `mb_*` columns:
 the file's own tags always win in the display, and a file is written only by
 `music_write_tags` or `POST /api/music/tags`.
+
+## Opened files
+
+`POST /api/music/open` (and `music_play` / `music_queue` with `path`) goes
+through `library::open_paths`: each path is resolved like a library folder
+(`paths::resolve_folder`) and must stay in the home, on removable media or in
+a library folder, before and after following symlinks. A file already in the
+index is returned (re-read when its size or mtime changed); a new one is read
+and stored with the scanner's own `upsert`. A file the scan would not index
+itself (outside the folders, or under a hidden directory) gets `external = 1`
+and `looked_up = 1`: it streams by id, shows up in the queue, recently played,
+playlists and favourites, but not in albums, artists, songs, genres, folders,
+search or the counts, and it is never looked up online on its own. A scan
+keeps external rows while their file exists, drops them once it is gone, and
+turns them into library tracks when their folder joins the library;
+changing the folders leaves them alone.
 
 ## Playback
 

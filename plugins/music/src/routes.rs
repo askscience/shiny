@@ -40,6 +40,7 @@ pub fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::get("/api/music/album", "album"),
         RouteSpec::get("/api/music/tracks", "tracks"),
         RouteSpec::get("/api/music/tracks/:id", "track"),
+        RouteSpec::post("/api/music/open", "open"),
         RouteSpec::get("/api/music/genres", "genres"),
         RouteSpec::get("/api/music/folders", "folders"),
         RouteSpec::get("/api/music/search", "search"),
@@ -77,6 +78,7 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "album" => album(ctx),
         "tracks" => tracks(ctx),
         "track" => track(ctx),
+        "open" => open_route(ctx),
         "genres" => genres(ctx),
         "folders" => folders(ctx),
         "search" => search(ctx),
@@ -290,6 +292,37 @@ fn track(ctx: Arc<PluginCtx>) -> RouteHandler {
             let id = take_path(&req)?;
             let t = library::track(ctx.db(), &uid, &id)?.ok_or_else(|| AppError::NotFound("track not found".into()))?;
             Ok(ok(t.json(&home)))
+        }
+    })
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct OpenBody {
+    path: Option<String>,
+    paths: Option<Vec<String>>,
+}
+
+/// Files handed over from the Files app: `{ path }` or `{ paths }` (files or
+/// folders, home-relative or absolute in the home) become tracks the window
+/// can play, indexed on the spot when they are not yet.
+fn open_route(ctx: Arc<PluginCtx>) -> RouteHandler {
+    bridged_route(move |req: Request| {
+        let ctx = ctx.clone();
+        async move {
+            let uid = user_id(&req)?;
+            let home = home_of(&req, &uid);
+            let body: OpenBody = json_body(req).await?;
+            let mut raw: Vec<String> = body.paths.unwrap_or_default();
+            if let Some(p) = body.path {
+                raw.insert(0, p);
+            }
+            let opened = library::open_paths(ctx.db(), &uid, &home, &raw).await?;
+            Ok(ok(json!({
+                "tracks": tracks_json(&opened.tracks, &home),
+                "count": opened.tracks.len(),
+                "skipped": opened.skipped,
+            })))
         }
     })
 }

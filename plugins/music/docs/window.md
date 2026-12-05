@@ -71,6 +71,20 @@ the same object: `{ kind, playing, track_id, title, artist, album, station,
 stationuuid, cover_url, position_s, duration_s, volume, muted, shuffle,
 repeat, queue_length, queue_index }`.
 
+## Opened from Files
+
+The window registers with `onOpenFromFiles('music', ...)` (web/js/files.js),
+and core's `FILE_OPENERS` sends mp3, flac, ogg, oga, opus, m4a, aac and wav
+files to it. A double-click in Files (or a recent file in the launcher, a
+download in the Browser, an attachment in Mail) brings the window forward,
+posts the path to `POST /api/music/open`, waits for the window to mount and
+for the saved queue to come back, then plays the file at once: it goes in
+right after the track that plays (or before the one waiting, when nothing
+plays), so the queue carries on after it. A station that plays gives way. A
+file the route refuses shows "This track could not be played". Without the
+Music plugin, `openWithPlugin` fails and Files falls back to its own audio
+preview.
+
 ## AI wiring
 
 `agent:actions` (deduplicated: the shell may deliver an answer's actions
@@ -78,7 +92,7 @@ twice, and replays them to a window opened by that answer):
 
 | Action | The window |
 |---|---|
-| `music_play` | Fetches the tracks by id and plays them (shuffle, start) |
+| `music_play` | Fetches the tracks by id and plays them (shuffle, start); a `path` the tool indexed plays the same way |
 | `music_queue` | Adds them next or at the end |
 | `music_control` | Pause, resume, toggle, next, previous, seek, volume, mute, shuffle, repeat |
 | `music_stop` | Stops |

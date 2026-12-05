@@ -63,7 +63,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
   `/api/events` SSE, with an optional sound), so Clock, Tasks, Calendar and
   Contacts reminders do not need to poll from `hud.js`.
 - File type openers: done for Editor, Reader (epub, cbz), Calc, Impress,
-  Calendar and Contacts in `web/js/files.js`. Still open: audio to Music,
+  Calendar and Contacts in `web/js/files.js`. Audio to Music done too. Still open:
   and a manifest field (`opens = [...]`) instead of the core table.
 - ~~Next alarm in the HUD clock chip~~ (done).
 - ~~Core icon mappings for the new plugins~~ (done, all icon sets).
