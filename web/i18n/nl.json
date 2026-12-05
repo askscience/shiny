@@ -367,6 +367,8 @@
   "clock.prevMonth": "Vorige maand",
   "clock.timeAtLocation": "Tijd op je locatie ({zone})",
   "clock.timeOnMachine": "Tijd op deze machine",
+  "clock.nextAlarm": "Volgende wekker",
+  "clock.tomorrow": "Morgen",
   "clock.untitled": "(zonder titel)",
   "duration.hours": "{h} u",
   "duration.hoursMinutes": "{h} u {m} min",

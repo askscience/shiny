@@ -192,5 +192,15 @@
   "plugin.calendar.repeat.times.zero": "{count} reizes",
   "plugin.calendar.repeat.times.one": "{count} reizi",
   "plugin.calendar.repeat.times.other": "{count} reizes",
-  "plugin.calendar.actions": "Kalendāra darbības"
+  "plugin.calendar.actions": "Kalendāra darbības",
+  "plugin.calendar.task.due": "Termiņš",
+  "plugin.calendar.task.markDone": "Atzīmēt kā izpildītu",
+  "plugin.calendar.task.markOpen": "Atzīmēt kā neizpildītu",
+  "plugin.calendar.toast.taskFailed": "Neizdevās atjaunināt uzdevumu",
+  "plugin.calendar.birthday.label": "Dzimšanas diena",
+  "plugin.calendar.birthday.turns": "Paliek {age}",
+  "plugin.calendar.calendars.tasks": "Uzdevumi",
+  "plugin.calendar.calendars.birthdays": "Dzimšanas dienas",
+  "plugin.calendar.calendars.fromTasks": "No Uzdevumiem",
+  "plugin.calendar.calendars.fromContacts": "No Kontaktiem"
 }

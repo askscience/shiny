@@ -8,10 +8,16 @@
  * empty state, not an error. The popup follows the shared HUD-menu pattern:
  * appended to <body> (the HUD pill clips overflow), outside pointerdown and
  * Escape close it, resize repositions it.
+ *
+ * When the clock plugin is installed, a line under the time shows the next
+ * alarm (`GET /api/clock/next`), read on open, every few minutes and from the
+ * clock HUD's own `clock:next` events; the chip carries a small dot while an
+ * alarm is due within a day. Without the plugin, or when the request fails,
+ * neither appears.
  */
 
 import { apiFetch } from './api.js';
-import { button, emptyState, iconButton } from '../ui/index.js';
+import { button, emptyState, icon, iconButton } from '../ui/index.js';
 import { createMenu } from './menuFactory.js';
 import { getLocale, t, tp } from './i18n.js';
 import {
@@ -20,8 +26,18 @@ import {
 } from './clockShared.js';
 import { getWeatherState } from './hudLeft.js';
 import { openPlugin } from './hudPlugins.js';
+import { refreshPluginCatalog } from './activePlugins.js';
 
 const CALENDAR_PLUGIN = 'calendar';
+const CLOCK_PLUGIN = 'clock';
+const ALARM_POLL_MS = 5 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The clock plugin's next alarm (`next_alarm`), or null. */
+let nextAlarm = null;
+let alarmTimer = null;
+let alarmEl = null;
+let clockChip = null;
 
 /* Viewed month (month is 0-based) and the selected day ("YYYY-MM-DD"). */
 let viewYear = 0;
@@ -55,8 +71,10 @@ const menu = createMenu({
     }
 
     renderClock();
+    renderAlarm();
     renderCalendar();
     void loadMonth();
+    void refreshAlarm();
 
     if (!tickTimer) tickTimer = setInterval(renderClock, 1000);
   },
@@ -111,6 +129,15 @@ function buildPopup() {
   timeEl = document.createElement('div');
   timeEl.className = 'clock-menu-time';
 
+  alarmEl = document.createElement('button');
+  alarmEl.type = 'button';
+  alarmEl.className = 'clock-menu-alarm';
+  alarmEl.hidden = true;
+  alarmEl.addEventListener('click', () => {
+    closeClockMenu();
+    void openPlugin(CLOCK_PLUGIN);
+  });
+
   weekdaysEl = document.createElement('div');
   weekdaysEl.className = 'clock-menu-weekdays';
   for (const name of weekdayShortNames(getLocale())) {
@@ -145,7 +172,7 @@ function buildPopup() {
     },
   }));
 
-  popup.append(head, timeEl, weekdaysEl, gridEl, detail, actions);
+  popup.append(head, timeEl, alarmEl, weekdaysEl, gridEl, detail, actions);
   return popup;
 }
 
@@ -170,6 +197,64 @@ function renderClock() {
   });
   timeEl.textContent = zone ? `${now} · ${zone}` : now;
   timeEl.title = zone ? t('clock.timeAtLocation', { zone }) : t('clock.timeOnMachine');
+}
+
+/* ── Next alarm ────────────────────────────────────────────── */
+
+/** "Tomorrow", a short weekday within the week, or a date further out;
+ *  nothing for today. */
+function alarmDayLabel(at, locale) {
+  const when = new Date(at);
+  const today = new Date();
+  const days = Math.round((new Date(when.getFullYear(), when.getMonth(), when.getDate())
+    - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / DAY_MS);
+  if (days <= 0) return '';
+  if (days === 1) return t('clock.tomorrow');
+  try {
+    const opts = days < 7 ? { weekday: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' };
+    return new Intl.DateTimeFormat(locale, opts).format(when);
+  } catch (_) { return ''; }
+}
+
+function renderAlarm() {
+  const soon = !!nextAlarm && Number.isFinite(nextAlarm.at) && nextAlarm.at - Date.now() < DAY_MS;
+  if (clockChip) {
+    if (soon) clockChip.dataset.alarm = '1';
+    else delete clockChip.dataset.alarm;
+  }
+  if (!alarmEl) return;
+  if (!nextAlarm) {
+    alarmEl.hidden = true;
+    return;
+  }
+  const locale = getLocale();
+  const time = nextAlarm.time || (Number.isFinite(nextAlarm.at)
+    ? formatLocationTime(new Date(nextAlarm.at), null, locale, { hour: '2-digit', minute: '2-digit' })
+    : '');
+  const parts = [time, nextAlarm.label, Number.isFinite(nextAlarm.at) ? alarmDayLabel(nextAlarm.at, locale) : '']
+    .filter(Boolean);
+  alarmEl.textContent = '';
+  alarmEl.append(icon('hud/clock', { size: 12 }), el('span', 'clock-menu-alarm-text', parts.join(' · ')));
+  alarmEl.title = t('clock.nextAlarm');
+  alarmEl.setAttribute('aria-label', `${t('clock.nextAlarm')}: ${parts.join(', ')}`);
+  alarmEl.hidden = false;
+}
+
+function setNextAlarm(alarm) {
+  nextAlarm = alarm && typeof alarm === 'object' ? alarm : null;
+  renderAlarm();
+}
+
+/** Ask the clock plugin, if it is installed; any failure just hides the line. */
+async function refreshAlarm() {
+  try {
+    const catalog = await refreshPluginCatalog();
+    if (!catalog.some((p) => p?.name === CLOCK_PLUGIN)) { setNextAlarm(null); return; }
+    const res = await apiFetch('/api/clock/next', { authRedirect: false });
+    setNextAlarm(res?.data?.next_alarm || null);
+  } catch (_) {
+    setNextAlarm(null);
+  }
 }
 
 function renderCalendar() {
@@ -285,6 +370,7 @@ async function loadMonth() {
 export function initClockMenu() {
   const chip = document.querySelector('.hud-clock');
   if (!chip) return;
+  clockChip = chip;
   chip.setAttribute('aria-haspopup', 'dialog');
   chip.setAttribute('aria-expanded', 'false');
   chip.addEventListener('click', () => toggleClockMenu(chip));
@@ -292,4 +378,11 @@ export function initClockMenu() {
   window.addEventListener('weather:update', () => {
     if (menu.isOpen()) renderClock();
   });
+  // The clock plugin's HUD polls `/api/clock/next` itself and shares it.
+  window.addEventListener('clock:next', (e) => {
+    if (e.detail && 'next_alarm' in e.detail) setNextAlarm(e.detail.next_alarm);
+  });
+  window.addEventListener('plugins:changed', () => { void refreshAlarm(); });
+  void refreshAlarm();
+  if (!alarmTimer) alarmTimer = setInterval(() => { void refreshAlarm(); }, ALARM_POLL_MS);
 }

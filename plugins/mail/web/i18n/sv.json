@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Namn, roll, telefon…",
   "plugin.mail.settings.save": "Spara",
   "plugin.mail.settings.signatureTitle": "Signatur för {email}",
-  "plugin.mail.toast.signatureSaved": "Signatur sparad"
+  "plugin.mail.toast.signatureSaved": "Signatur sparad",
+  "plugin.mail.compose.suggestions": "Föreslagna mottagare"
 }

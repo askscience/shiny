@@ -340,3 +340,75 @@ export function ruleSummary(rrule) {
     count: parts.COUNT ? Number(parts.COUNT) : 0,
   };
 }
+
+/* ── Tasks and birthdays from other plugins ────────────────── */
+
+/** Items the window adds from Tasks and Contacts (not events). */
+export function isExtra(item) {
+  return item?.kind === 'task' || item?.kind === 'birthday';
+}
+
+/** Tasks (`GET /api/tasks/due`) as calendar items: on their due day, at their
+ *  time (a 30-minute block) or on the all-day strip when they have none. */
+export function taskItems(tasks, color = '') {
+  return (Array.isArray(tasks) ? tasks : [])
+    .filter((t) => t && t.task_id && /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')))
+    .map((t) => {
+      const start = minutesOf(t.time);
+      return {
+        kind: 'task',
+        event_id: `task:${t.task_id}`,
+        task_id: t.task_id,
+        title: t.title || '',
+        date: t.date,
+        end_date: t.date,
+        occurrence_date: t.date,
+        all_day: start == null,
+        start_time: start == null ? '' : hhmm(start),
+        end_time: start == null ? '' : hhmm(Math.min(start + 30, DAY_MINUTES - 1)),
+        completed: !!t.completed,
+        overdue: !!t.overdue,
+        priority: Number(t.priority) || 0,
+        list_name: t.list_name || '',
+        color,
+        read_only: true,
+      };
+    });
+}
+
+/** Birthdays (`GET /api/contacts/birthdays`) as all-day items. */
+export function birthdayItems(birthdays, color = '') {
+  return (Array.isArray(birthdays) ? birthdays : [])
+    .filter((b) => b && b.contact_id && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date || '')))
+    .map((b) => ({
+      kind: 'birthday',
+      event_id: `birthday:${b.contact_id}:${b.date}`,
+      contact_id: b.contact_id,
+      title: b.name || '',
+      date: b.date,
+      end_date: b.date,
+      occurrence_date: b.date,
+      all_day: true,
+      start_time: '',
+      end_time: '',
+      age: Number.isFinite(b.age) ? b.age : null,
+      photo_url: b.photo_url || '',
+      color,
+      read_only: true,
+    }));
+}
+
+/** The range to ask another plugin for, clipped to what its route accepts
+ *  (Tasks: 366 days; Contacts' birthdays: two years). */
+export function clipRange(from, to, maxDays) {
+  const last = addDays(from, Math.max(0, maxDays - 1));
+  return { from, to: to > last ? last : to };
+}
+
+/** Events plus the shown extras, one list for every view. */
+export function mergeExtras(events, extras, shown) {
+  const out = [...(events || [])];
+  if (shown?.tasks) out.push(...(extras?.tasks || []));
+  if (shown?.birthdays) out.push(...(extras?.birthdays || []));
+  return out;
+}

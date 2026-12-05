@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.few": "{count} kartus",
   "plugin.calendar.repeat.times.many": "{count} kartų",
   "plugin.calendar.repeat.times.other": "{count} kartų",
-  "plugin.calendar.actions": "Kalendoriaus veiksmai"
+  "plugin.calendar.actions": "Kalendoriaus veiksmai",
+  "plugin.calendar.task.due": "Terminas",
+  "plugin.calendar.task.markDone": "Pažymėti kaip atliktą",
+  "plugin.calendar.task.markOpen": "Pažymėti kaip neatliktą",
+  "plugin.calendar.toast.taskFailed": "Nepavyko atnaujinti užduoties",
+  "plugin.calendar.birthday.label": "Gimtadienis",
+  "plugin.calendar.birthday.turns": "Sueks {age}",
+  "plugin.calendar.calendars.tasks": "Užduotys",
+  "plugin.calendar.calendars.birthdays": "Gimtadieniai",
+  "plugin.calendar.calendars.fromTasks": "Iš Užduočių",
+  "plugin.calendar.calendars.fromContacts": "Iš Kontaktų"
 }

@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "jaar",
   "plugin.calendar.repeat.times.one": "{count} keer",
   "plugin.calendar.repeat.times.other": "{count} keer",
-  "plugin.calendar.actions": "Agenda-acties"
+  "plugin.calendar.actions": "Agenda-acties",
+  "plugin.calendar.task.due": "Vervalt",
+  "plugin.calendar.task.markDone": "Markeren als gedaan",
+  "plugin.calendar.task.markOpen": "Markeren als niet gedaan",
+  "plugin.calendar.toast.taskFailed": "Kan de taak niet bijwerken",
+  "plugin.calendar.birthday.label": "Verjaardag",
+  "plugin.calendar.birthday.turns": "Wordt {age}",
+  "plugin.calendar.calendars.tasks": "Taken",
+  "plugin.calendar.calendars.birthdays": "Verjaardagen",
+  "plugin.calendar.calendars.fromTasks": "Uit Taken",
+  "plugin.calendar.calendars.fromContacts": "Uit Contacten"
 }

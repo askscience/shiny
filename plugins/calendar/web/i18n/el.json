@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "χρόνια",
   "plugin.calendar.repeat.times.one": "{count} φορά",
   "plugin.calendar.repeat.times.other": "{count} φορές",
-  "plugin.calendar.actions": "Ενέργειες ημερολογίου"
+  "plugin.calendar.actions": "Ενέργειες ημερολογίου",
+  "plugin.calendar.task.due": "Προθεσμία",
+  "plugin.calendar.task.markDone": "Σήμανση ως ολοκληρωμένη",
+  "plugin.calendar.task.markOpen": "Σήμανση ως μη ολοκληρωμένη",
+  "plugin.calendar.toast.taskFailed": "Δεν ήταν δυνατή η ενημέρωση της εργασίας",
+  "plugin.calendar.birthday.label": "Γενέθλια",
+  "plugin.calendar.birthday.turns": "Κλείνει τα {age}",
+  "plugin.calendar.calendars.tasks": "Εργασίες",
+  "plugin.calendar.calendars.birthdays": "Γενέθλια",
+  "plugin.calendar.calendars.fromTasks": "Από τις Εργασίες",
+  "plugin.calendar.calendars.fromContacts": "Από τις Επαφές"
 }

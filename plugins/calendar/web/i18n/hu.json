@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "év",
   "plugin.calendar.repeat.times.one": "{count} alkalom",
   "plugin.calendar.repeat.times.other": "{count} alkalom",
-  "plugin.calendar.actions": "Naptárműveletek"
+  "plugin.calendar.actions": "Naptárműveletek",
+  "plugin.calendar.task.due": "Határidő",
+  "plugin.calendar.task.markDone": "Megjelölés késznek",
+  "plugin.calendar.task.markOpen": "Megjelölés nem késznek",
+  "plugin.calendar.toast.taskFailed": "A feladat nem frissíthető",
+  "plugin.calendar.birthday.label": "Születésnap",
+  "plugin.calendar.birthday.turns": "Betölti a {age}. évét",
+  "plugin.calendar.calendars.tasks": "Feladatok",
+  "plugin.calendar.calendars.birthdays": "Születésnapok",
+  "plugin.calendar.calendars.fromTasks": "A Feladatokból",
+  "plugin.calendar.calendars.fromContacts": "A Névjegyekből"
 }

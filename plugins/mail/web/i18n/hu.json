@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Név, beosztás, telefon…",
   "plugin.mail.settings.save": "Mentés",
   "plugin.mail.settings.signatureTitle": "Aláírás: {email}",
-  "plugin.mail.toast.signatureSaved": "Aláírás mentve"
+  "plugin.mail.toast.signatureSaved": "Aláírás mentve",
+  "plugin.mail.compose.suggestions": "Javasolt címzettek"
 }

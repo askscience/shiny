@@ -210,5 +210,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Ainm, ról, fón…",
   "plugin.mail.settings.save": "Sábháil",
   "plugin.mail.settings.signatureTitle": "Síniú do {email}",
-  "plugin.mail.toast.signatureSaved": "Síniú sábháilte"
+  "plugin.mail.toast.signatureSaved": "Síniú sábháilte",
+  "plugin.mail.compose.suggestions": "Faighteoirí molta"
 }

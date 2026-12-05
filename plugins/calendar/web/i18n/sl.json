@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.two": "{count}-krat",
   "plugin.calendar.repeat.times.few": "{count}-krat",
   "plugin.calendar.repeat.times.other": "{count}-krat",
-  "plugin.calendar.actions": "Dejanja koledarja"
+  "plugin.calendar.actions": "Dejanja koledarja",
+  "plugin.calendar.task.due": "Rok",
+  "plugin.calendar.task.markDone": "Označi kot opravljeno",
+  "plugin.calendar.task.markOpen": "Označi kot neopravljeno",
+  "plugin.calendar.toast.taskFailed": "Opravila ni bilo mogoče posodobiti",
+  "plugin.calendar.birthday.label": "Rojstni dan",
+  "plugin.calendar.birthday.turns": "Dopolni {age}",
+  "plugin.calendar.calendars.tasks": "Opravila",
+  "plugin.calendar.calendars.birthdays": "Rojstni dnevi",
+  "plugin.calendar.calendars.fromTasks": "Iz Opravil",
+  "plugin.calendar.calendars.fromContacts": "Iz Stikov"
 }

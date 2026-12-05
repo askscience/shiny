@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Име, длъжност, телефон…",
   "plugin.mail.settings.save": "Запази",
   "plugin.mail.settings.signatureTitle": "Подпис за {email}",
-  "plugin.mail.toast.signatureSaved": "Подписът е запазен"
+  "plugin.mail.toast.signatureSaved": "Подписът е запазен",
+  "plugin.mail.compose.suggestions": "Предложени получатели"
 }

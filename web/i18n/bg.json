@@ -367,6 +367,8 @@
   "clock.prevMonth": "Предишен месец",
   "clock.timeAtLocation": "Час на вашето местоположение ({zone})",
   "clock.timeOnMachine": "Час на тази машина",
+  "clock.nextAlarm": "Следваща аларма",
+  "clock.tomorrow": "Утре",
   "clock.untitled": "(без заглавие)",
   "duration.hours": "{h} ч",
   "duration.hoursMinutes": "{h} ч {m} мин",

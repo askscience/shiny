@@ -192,5 +192,15 @@
   "plugin.calendar.repeat.unit.year.other": "anni",
   "plugin.calendar.repeat.times.one": "{count} volta",
   "plugin.calendar.repeat.times.many": "{count} volte",
-  "plugin.calendar.repeat.times.other": "{count} volte"
+  "plugin.calendar.repeat.times.other": "{count} volte",
+  "plugin.calendar.task.due": "Scadenza",
+  "plugin.calendar.task.markDone": "Segna come fatta",
+  "plugin.calendar.task.markOpen": "Segna come da fare",
+  "plugin.calendar.toast.taskFailed": "Impossibile aggiornare l'attività",
+  "plugin.calendar.birthday.label": "Compleanno",
+  "plugin.calendar.birthday.turns": "Compie {age} anni",
+  "plugin.calendar.calendars.tasks": "Attività",
+  "plugin.calendar.calendars.birthdays": "Compleanni",
+  "plugin.calendar.calendars.fromTasks": "Da Attività",
+  "plugin.calendar.calendars.fromContacts": "Da Contatti"
 }

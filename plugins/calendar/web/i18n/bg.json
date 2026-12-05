@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "години",
   "plugin.calendar.repeat.times.one": "{count} път",
   "plugin.calendar.repeat.times.other": "{count} пъти",
-  "plugin.calendar.actions": "Действия с календара"
+  "plugin.calendar.actions": "Действия с календара",
+  "plugin.calendar.task.due": "Срок",
+  "plugin.calendar.task.markDone": "Отбележи като готова",
+  "plugin.calendar.task.markOpen": "Отбележи като неготова",
+  "plugin.calendar.toast.taskFailed": "Задачата не можа да се обнови",
+  "plugin.calendar.birthday.label": "Рожден ден",
+  "plugin.calendar.birthday.turns": "Навършва {age}",
+  "plugin.calendar.calendars.tasks": "Задачи",
+  "plugin.calendar.calendars.birthdays": "Рождени дни",
+  "plugin.calendar.calendars.fromTasks": "От Задачи",
+  "plugin.calendar.calendars.fromContacts": "От Контакти"
 }

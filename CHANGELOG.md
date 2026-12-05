@@ -8,6 +8,9 @@
   `plugin.toml`): the server installs the successor where the old plugin is
   installed, carries each user's activation over and removes the old one.
   Older servers ignore the field. Music uses it to replace Radio.
+- **Shared `autocomplete` control** in the UI library: a text field with
+  suggestions (async source, keyboard navigation, avatars), first used by
+  Mail's recipients.
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
   - **Calc**: several sheets per workbook with formulas across sheets
@@ -34,6 +37,11 @@
     Several reminders per event, fired by the plugin even with the window
     closed. Import and export .ics, and two-way CalDAV sync (Nextcloud,
     Fastmail, Radicale, iCloud with an app password).
+  - **Calendar shows tasks and birthdays**: tasks from Tasks, with a
+    checkbox to tick them, and birthdays from Contacts, with the age, appear
+    in every view as two calendars you can hide.
+  - **Clock popover**: shows the next alarm from the Clock plugin; the clock
+    chip gets a small dot when one is due within a day.
   - **Image**: crop with free or fixed ratios, draggable handles and a
     straighten dial; resize by pixels or percent (Lanczos). Non-destructive
     undo and redo saved with each picture (Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y).
@@ -61,6 +69,8 @@
     CONDSTORE sync: new mail arrives without a manual sync. FTS5 search. New
     tools `mail_mark`, `mail_move`, `mail_archive`, `mail_delete`,
     `mail_reply`, `mail_drafts`, `mail_thread`.
+    To, Cc and Bcc suggest recipients as you type, from Contacts and from
+    addresses already seen in mail.
   - **Browser**: find in page (Ctrl+F with a match count), page zoom
     remembered per site (Ctrl +/-/0) and print to PDF, with matching tools.
     Native find, zoom and print inside the page need a newer LiteAura shell;

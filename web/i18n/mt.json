@@ -406,6 +406,8 @@
   "clock.prevMonth": "Ix-xahar li għadda",
   "clock.timeAtLocation": "Ħin fil-post tiegħek ({zone})",
   "clock.timeOnMachine": "Ħin fuq dan il-kompjuter",
+  "clock.nextAlarm": "L-allarm li jmiss",
+  "clock.tomorrow": "Għada",
   "clock.untitled": "(bla titlu)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

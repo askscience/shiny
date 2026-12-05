@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Όνομα, ρόλος, τηλέφωνο…",
   "plugin.mail.settings.save": "Αποθήκευση",
   "plugin.mail.settings.signatureTitle": "Υπογραφή για {email}",
-  "plugin.mail.toast.signatureSaved": "Η υπογραφή αποθηκεύτηκε"
+  "plugin.mail.toast.signatureSaved": "Η υπογραφή αποθηκεύτηκε",
+  "plugin.mail.compose.suggestions": "Προτεινόμενοι παραλήπτες"
 }

@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "år",
   "plugin.calendar.repeat.times.one": "{count} gang",
   "plugin.calendar.repeat.times.other": "{count} gange",
-  "plugin.calendar.actions": "Kalenderhandlinger"
+  "plugin.calendar.actions": "Kalenderhandlinger",
+  "plugin.calendar.task.due": "Forfald",
+  "plugin.calendar.task.markDone": "Markér som udført",
+  "plugin.calendar.task.markOpen": "Markér som ikke udført",
+  "plugin.calendar.toast.taskFailed": "Opgaven kunne ikke opdateres",
+  "plugin.calendar.birthday.label": "Fødselsdag",
+  "plugin.calendar.birthday.turns": "Fylder {age}",
+  "plugin.calendar.calendars.tasks": "Opgaver",
+  "plugin.calendar.calendars.birthdays": "Fødselsdage",
+  "plugin.calendar.calendars.fromTasks": "Fra Opgaver",
+  "plugin.calendar.calendars.fromContacts": "Fra Kontakter"
 }

@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.few": "{count} раза",
   "plugin.calendar.repeat.times.many": "{count} раз",
   "plugin.calendar.repeat.times.other": "{count} раза",
-  "plugin.calendar.actions": "Действия календаря"
+  "plugin.calendar.actions": "Действия календаря",
+  "plugin.calendar.task.due": "Срок",
+  "plugin.calendar.task.markDone": "Отметить как выполненную",
+  "plugin.calendar.task.markOpen": "Отметить как невыполненную",
+  "plugin.calendar.toast.taskFailed": "Не удалось обновить задачу",
+  "plugin.calendar.birthday.label": "День рождения",
+  "plugin.calendar.birthday.turns": "Исполняется {age}",
+  "plugin.calendar.calendars.tasks": "Задачи",
+  "plugin.calendar.calendars.birthdays": "Дни рождения",
+  "plugin.calendar.calendars.fromTasks": "Из Задач",
+  "plugin.calendar.calendars.fromContacts": "Из Контактов"
 }

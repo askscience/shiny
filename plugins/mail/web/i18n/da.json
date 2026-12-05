@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Navn, rolle, telefon…",
   "plugin.mail.settings.save": "Gem",
   "plugin.mail.settings.signatureTitle": "Signatur til {email}",
-  "plugin.mail.toast.signatureSaved": "Signatur gemt"
+  "plugin.mail.toast.signatureSaved": "Signatur gemt",
+  "plugin.mail.compose.suggestions": "Foreslåede modtagere"
 }

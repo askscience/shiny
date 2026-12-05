@@ -380,6 +380,8 @@
   "clock.prevMonth": "Iepriekšējais mēnesis",
   "clock.timeAtLocation": "Laiks jūsu atrašanās vietā ({zone})",
   "clock.timeOnMachine": "Laiks šajā datorā",
+  "clock.nextAlarm": "Nākamais modinātājs",
+  "clock.tomorrow": "Rīt",
   "clock.untitled": "(bez nosaukuma)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

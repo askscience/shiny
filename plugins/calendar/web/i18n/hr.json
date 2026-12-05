@@ -192,5 +192,15 @@
   "plugin.calendar.repeat.times.one": "{count} put",
   "plugin.calendar.repeat.times.few": "{count} puta",
   "plugin.calendar.repeat.times.other": "{count} puta",
-  "plugin.calendar.actions": "Radnje kalendara"
+  "plugin.calendar.actions": "Radnje kalendara",
+  "plugin.calendar.task.due": "Rok",
+  "plugin.calendar.task.markDone": "Označi kao gotovo",
+  "plugin.calendar.task.markOpen": "Označi kao nedovršeno",
+  "plugin.calendar.toast.taskFailed": "Zadatak nije moguće ažurirati",
+  "plugin.calendar.birthday.label": "Rođendan",
+  "plugin.calendar.birthday.turns": "Puni {age}",
+  "plugin.calendar.calendars.tasks": "Zadaci",
+  "plugin.calendar.calendars.birthdays": "Rođendani",
+  "plugin.calendar.calendars.fromTasks": "Iz Zadataka",
+  "plugin.calendar.calendars.fromContacts": "Iz Kontakata"
 }

@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.few": "{count}-krát",
   "plugin.calendar.repeat.times.many": "{count}-krát",
   "plugin.calendar.repeat.times.other": "{count}-krát",
-  "plugin.calendar.actions": "Akcie kalendára"
+  "plugin.calendar.actions": "Akcie kalendára",
+  "plugin.calendar.task.due": "Termín",
+  "plugin.calendar.task.markDone": "Označiť ako hotové",
+  "plugin.calendar.task.markOpen": "Označiť ako nehotové",
+  "plugin.calendar.toast.taskFailed": "Úlohu sa nepodarilo aktualizovať",
+  "plugin.calendar.birthday.label": "Narodeniny",
+  "plugin.calendar.birthday.turns": "Oslavuje {age}",
+  "plugin.calendar.calendars.tasks": "Úlohy",
+  "plugin.calendar.calendars.birthdays": "Narodeniny",
+  "plugin.calendar.calendars.fromTasks": "Z Úloh",
+  "plugin.calendar.calendars.fromContacts": "Z Kontaktov"
 }

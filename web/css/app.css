@@ -1010,6 +1010,40 @@ html[data-hud-weather-text='0'] .hud-meteo:not(.unavailable) #hud-meteo-label { 
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* The clock plugin's next alarm under the time (clockMenu.js), and the dot
+   the chip carries while one is due within a day. */
+.clock-menu-alarm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 24px);
+  margin: -4px 12px 8px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.clock-menu-alarm[hidden] { display: none; }
+.clock-menu-alarm:hover { background: var(--glass-hover); }
+.clock-menu-alarm:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.clock-menu-alarm .ui-icon { flex: none; color: var(--accent); }
+.clock-menu-alarm-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hud-clock[data-alarm] #hud-clock-time::after {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 4px;
+  vertical-align: 0.15em;
+  border-radius: 50%;
+  background: var(--accent);
+}
 .clock-menu-weekdays,
 .clock-menu-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
 .clock-menu-weekdays { padding: 0 8px; }

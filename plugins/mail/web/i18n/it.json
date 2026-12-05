@@ -203,5 +203,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Nome, ruolo, telefono…",
   "plugin.mail.settings.save": "Salva",
   "plugin.mail.settings.signatureTitle": "Firma per {email}",
-  "plugin.mail.toast.signatureSaved": "Firma salvata"
+  "plugin.mail.toast.signatureSaved": "Firma salvata",
+  "plugin.mail.compose.suggestions": "Destinatari suggeriti"
 }

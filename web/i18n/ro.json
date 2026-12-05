@@ -380,6 +380,8 @@
   "clock.prevMonth": "Luna precedentă",
   "clock.timeAtLocation": "Ora la locația ta ({zone})",
   "clock.timeOnMachine": "Ora pe această mașină",
+  "clock.nextAlarm": "Următoarea alarmă",
+  "clock.tomorrow": "Mâine",
   "clock.untitled": "(fără titlu)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

@@ -393,6 +393,8 @@
   "clock.prevMonth": "Попередній місяць",
   "clock.timeAtLocation": "Час у вашій місцевості ({zone})",
   "clock.timeOnMachine": "Час на цій машині",
+  "clock.nextAlarm": "Наступний будильник",
+  "clock.tomorrow": "Завтра",
   "clock.untitled": "(без назви)",
   "duration.hours": "{h} год",
   "duration.hoursMinutes": "{h} год {m} хв",

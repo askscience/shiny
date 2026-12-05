@@ -206,5 +206,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Jméno, funkce, telefon…",
   "plugin.mail.settings.save": "Uložit",
   "plugin.mail.settings.signatureTitle": "Podpis pro {email}",
-  "plugin.mail.toast.signatureSaved": "Podpis uložen"
+  "plugin.mail.toast.signatureSaved": "Podpis uložen",
+  "plugin.mail.compose.suggestions": "Navržení příjemci"
 }

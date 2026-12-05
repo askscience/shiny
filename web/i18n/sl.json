@@ -393,6 +393,8 @@
   "clock.prevMonth": "Prejšnji mesec",
   "clock.timeAtLocation": "Čas na vaši lokaciji ({zone})",
   "clock.timeOnMachine": "Čas na tem računalniku",
+  "clock.nextAlarm": "Naslednji alarm",
+  "clock.tomorrow": "Jutri",
   "clock.untitled": "(brez naslova)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

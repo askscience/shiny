@@ -206,5 +206,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Имя, должность, телефон…",
   "plugin.mail.settings.save": "Сохранить",
   "plugin.mail.settings.signatureTitle": "Подпись для {email}",
-  "plugin.mail.toast.signatureSaved": "Подпись сохранена"
+  "plugin.mail.toast.signatureSaved": "Подпись сохранена",
+  "plugin.mail.compose.suggestions": "Предлагаемые получатели"
 }

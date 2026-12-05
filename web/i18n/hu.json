@@ -367,6 +367,8 @@
   "clock.prevMonth": "Előző hónap",
   "clock.timeAtLocation": "Idő az Ön helyén ({zone})",
   "clock.timeOnMachine": "Idő ezen a gépen",
+  "clock.nextAlarm": "Következő ébresztés",
+  "clock.tomorrow": "Holnap",
   "clock.untitled": "(cím nélkül)",
   "duration.hours": "{h} ó",
   "duration.hoursMinutes": "{h} ó {m} perc",

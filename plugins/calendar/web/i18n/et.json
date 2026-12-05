@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "aastat",
   "plugin.calendar.repeat.times.one": "{count} kord",
   "plugin.calendar.repeat.times.other": "{count} korda",
-  "plugin.calendar.actions": "Kalendri toimingud"
+  "plugin.calendar.actions": "Kalendri toimingud",
+  "plugin.calendar.task.due": "Tähtaeg",
+  "plugin.calendar.task.markDone": "Märgi tehtuks",
+  "plugin.calendar.task.markOpen": "Märgi tegemata",
+  "plugin.calendar.toast.taskFailed": "Ülesannet ei õnnestunud uuendada",
+  "plugin.calendar.birthday.label": "Sünnipäev",
+  "plugin.calendar.birthday.turns": "Saab {age}",
+  "plugin.calendar.calendars.tasks": "Ülesanded",
+  "plugin.calendar.calendars.birthdays": "Sünnipäevad",
+  "plugin.calendar.calendars.fromTasks": "Ülesannetest",
+  "plugin.calendar.calendars.fromContacts": "Kontaktidest"
 }

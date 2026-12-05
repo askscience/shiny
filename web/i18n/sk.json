@@ -393,6 +393,8 @@
   "clock.prevMonth": "Predchádzajúci mesiac",
   "clock.timeAtLocation": "Čas na vašej pozícii ({zone})",
   "clock.timeOnMachine": "Čas tohto počítača",
+  "clock.nextAlarm": "Ďalší budík",
+  "clock.tomorrow": "Zajtra",
   "clock.untitled": "(bez názvu)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

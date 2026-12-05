@@ -199,5 +199,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Your name, role, phone…",
   "plugin.mail.settings.save": "Save",
   "plugin.mail.settings.signatureTitle": "Signature for {email}",
-  "plugin.mail.toast.signatureSaved": "Signature saved"
+  "plugin.mail.toast.signatureSaved": "Signature saved",
+  "plugin.mail.compose.suggestions": "Suggested recipients"
 }

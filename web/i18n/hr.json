@@ -380,6 +380,8 @@
   "clock.prevMonth": "Prethodni mjesec",
   "clock.timeAtLocation": "Vrijeme na vašoj lokaciji ({zone})",
   "clock.timeOnMachine": "Vrijeme na ovom računalu",
+  "clock.nextAlarm": "Sljedeći alarm",
+  "clock.tomorrow": "Sutra",
   "clock.untitled": "(bez naslova)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

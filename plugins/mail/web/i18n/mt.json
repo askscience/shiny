@@ -210,5 +210,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Isem, rwol, telefon…",
   "plugin.mail.settings.save": "Issejvja",
   "plugin.mail.settings.signatureTitle": "Firma għal {email}",
-  "plugin.mail.toast.signatureSaved": "Firma ssejvjata"
+  "plugin.mail.toast.signatureSaved": "Firma ssejvjata",
+  "plugin.mail.compose.suggestions": "Riċevituri suġġeriti"
 }

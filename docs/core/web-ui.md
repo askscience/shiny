@@ -68,6 +68,7 @@ The shell is split by concern. Grouped:
 | Module | Role |
 |---|---|
 | `hudLeft.js` | Clock + weather, left HUD. |
+| `clockMenu.js`, `clockShared.js` | The clock chip's popover: the time at the located place, a month of the Calendar plugin's events, and the Clock plugin's next alarm (`GET /api/clock/next`, on open, every 5 minutes and from `clock:next`; the chip shows a dot while an alarm is due within a day). Each part is left out when its plugin is not installed. |
 | `hudPlugins.js` | Plugin tray, grouped by manifest `category`; lights the focused plugins' underline. |
 | `hudDock.js` | The split top bar's lower half: moves the voice bar, the plugin tray and the Plugins button into `#hud-dock` on the bottom edge while `bar_position` is `split`, and back into the bar for every other position. |
 | `hudAudio.js`, `audioMenu.js`, `audioShared.js` | Sound chip + menu. |

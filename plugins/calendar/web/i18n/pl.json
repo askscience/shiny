@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.few": "{count} razy",
   "plugin.calendar.repeat.times.many": "{count} razy",
   "plugin.calendar.repeat.times.other": "{count} razy",
-  "plugin.calendar.actions": "Działania kalendarza"
+  "plugin.calendar.actions": "Działania kalendarza",
+  "plugin.calendar.task.due": "Termin",
+  "plugin.calendar.task.markDone": "Oznacz jako wykonane",
+  "plugin.calendar.task.markOpen": "Oznacz jako niewykonane",
+  "plugin.calendar.toast.taskFailed": "Nie udało się zaktualizować zadania",
+  "plugin.calendar.birthday.label": "Urodziny",
+  "plugin.calendar.birthday.turns": "Kończy {age}",
+  "plugin.calendar.calendars.tasks": "Zadania",
+  "plugin.calendar.calendars.birthdays": "Urodziny",
+  "plugin.calendar.calendars.fromTasks": "Z Zadań",
+  "plugin.calendar.calendars.fromContacts": "Z Kontaktów"
 }

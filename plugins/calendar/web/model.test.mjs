@@ -85,3 +85,35 @@ assert.equal(ruleFromForm(custom, '2026-12-31'), 'FREQ=MONTHLY;BYDAY=MO,TU,WE,TH
 assert.deepEqual(ruleSummary('FREQ=DAILY;COUNT=3'), { freq: 'daily', interval: 1, byday: [], until: '', count: 3 });
 
 console.log('calendar model: all checks passed');
+
+// Tasks and birthdays from the other plugins.
+{
+  const { taskItems, birthdayItems, isExtra, clipRange, mergeExtras } = await import('./model.js');
+  const tasks = taskItems([
+    { task_id: 't1', title: 'Pay the bill', date: '2026-12-07', time: '', completed: false, list_name: 'Home' },
+    { task_id: 't2', title: 'Call', date: '2026-12-07', time: '23:50', completed: true },
+    { task_id: 't3', title: 'Broken', date: '' },
+  ], '#10b981');
+  assert.equal(tasks.length, 2);
+  assert.equal(tasks[0].kind, 'task');
+  assert.equal(tasks[0].all_day, true);
+  assert.equal(isStripItem(tasks[0]), true, 'an untimed task sits on the all-day strip');
+  assert.equal(tasks[1].start_time, '23:50');
+  assert.equal(tasks[1].end_time, '23:59', 'the block stays inside its day');
+  assert.equal(tasks[1].completed, true);
+  assert.equal(isStripItem(tasks[1]), false);
+  assert.equal(timedSegments(tasks, ['2026-12-07']).length, 1);
+  const bdays = birthdayItems([
+    { contact_id: 'c1', name: 'Anna', date: '2026-12-07', birthday: '1990-12-07', age: 36 },
+    { contact_id: 'c2', name: 'Luca', date: '2026-12-08', birthday: '--12-08', age: null },
+  ], '#ec4899');
+  assert.equal(bdays[0].age, 36);
+  assert.equal(bdays[1].age, null);
+  assert.equal(bdays[0].all_day, true);
+  assert.ok(isExtra(bdays[0]) && isExtra(tasks[0]) && !isExtra({ kind: 'event' }) && !isExtra({}));
+  assert.equal(itemsOn(mergeExtras([], { tasks, birthdays: bdays }, { tasks: true, birthdays: true }), '2026-12-07').length, 3);
+  assert.equal(mergeExtras([{ event_id: 'e' }], { tasks, birthdays: bdays }, { tasks: false, birthdays: true }).length, 3);
+  assert.deepEqual(clipRange('2026-01-01', '2028-01-01', 366), { from: '2026-01-01', to: '2027-01-01' });
+  assert.deepEqual(clipRange('2026-01-01', '2026-02-01', 366), { from: '2026-01-01', to: '2026-02-01' });
+}
+console.log('calendar extras: ok');

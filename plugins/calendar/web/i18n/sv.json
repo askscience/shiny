@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "år",
   "plugin.calendar.repeat.times.one": "{count} gång",
   "plugin.calendar.repeat.times.other": "{count} gånger",
-  "plugin.calendar.actions": "Kalenderåtgärder"
+  "plugin.calendar.actions": "Kalenderåtgärder",
+  "plugin.calendar.task.due": "Förfaller",
+  "plugin.calendar.task.markDone": "Markera som klar",
+  "plugin.calendar.task.markOpen": "Markera som inte klar",
+  "plugin.calendar.toast.taskFailed": "Det gick inte att uppdatera uppgiften",
+  "plugin.calendar.birthday.label": "Födelsedag",
+  "plugin.calendar.birthday.turns": "Fyller {age}",
+  "plugin.calendar.calendars.tasks": "Uppgifter",
+  "plugin.calendar.calendars.birthdays": "Födelsedagar",
+  "plugin.calendar.calendars.fromTasks": "Från Uppgifter",
+  "plugin.calendar.calendars.fromContacts": "Från Kontakter"
 }

@@ -220,5 +220,15 @@
   "plugin.calendar.repeat.times.few": "{count} darbiet",
   "plugin.calendar.repeat.times.many": "{count}-il darba",
   "plugin.calendar.repeat.times.other": "{count}-il darba",
-  "plugin.calendar.actions": "Azzjonijiet tal-kalendarju"
+  "plugin.calendar.actions": "Azzjonijiet tal-kalendarju",
+  "plugin.calendar.task.due": "Skadenza",
+  "plugin.calendar.task.markDone": "Immarka bħala lesta",
+  "plugin.calendar.task.markOpen": "Immarka bħala mhux lesta",
+  "plugin.calendar.toast.taskFailed": "Ma setax jiġi aġġornat il-kompitu",
+  "plugin.calendar.birthday.label": "Għeluq snin",
+  "plugin.calendar.birthday.turns": "Jagħlaq {age}",
+  "plugin.calendar.calendars.tasks": "Kompiti",
+  "plugin.calendar.calendars.birthdays": "Għeluq snin",
+  "plugin.calendar.calendars.fromTasks": "Minn Kompiti",
+  "plugin.calendar.calendars.fromContacts": "Minn Kuntatti"
 }

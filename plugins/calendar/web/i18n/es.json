@@ -192,5 +192,15 @@
   "plugin.calendar.repeat.times.one": "{count} vez",
   "plugin.calendar.repeat.times.many": "{count} veces",
   "plugin.calendar.repeat.times.other": "{count} veces",
-  "plugin.calendar.actions": "Acciones del calendario"
+  "plugin.calendar.actions": "Acciones del calendario",
+  "plugin.calendar.task.due": "Vence",
+  "plugin.calendar.task.markDone": "Marcar como hecha",
+  "plugin.calendar.task.markOpen": "Marcar como pendiente",
+  "plugin.calendar.toast.taskFailed": "No se pudo actualizar la tarea",
+  "plugin.calendar.birthday.label": "Cumpleaños",
+  "plugin.calendar.birthday.turns": "Cumple {age}",
+  "plugin.calendar.calendars.tasks": "Tareas",
+  "plugin.calendar.calendars.birthdays": "Cumpleaños",
+  "plugin.calendar.calendars.fromTasks": "De Tareas",
+  "plugin.calendar.calendars.fromContacts": "De Contactos"
 }

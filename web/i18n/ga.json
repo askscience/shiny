@@ -406,6 +406,8 @@
   "clock.prevMonth": "An mhí roimhe seo",
   "clock.timeAtLocation": "Am ag do shuíomh ({zone})",
   "clock.timeOnMachine": "Am ar an meaisín seo",
+  "clock.nextAlarm": "An chéad aláram eile",
+  "clock.tomorrow": "Amárach",
   "clock.untitled": "(gan teideal)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

@@ -59,6 +59,7 @@ export { dial } from './components/dial.js';
 export { mediaCard } from './components/media.js';
 export { confirmDialog, promptDialog } from './components/dialog.js';
 export { menuSurface, menuItem } from './components/menu.js';
+export { autocomplete } from './components/autocomplete.js';
 export { tabStrip, tab } from './components/tabs.js';
 export { timeline, wireZoomGestures } from './components/timeline.js';
 export { secondsScale, beatsScale, niceStep, formatTimecode } from './components/timeScale.js';

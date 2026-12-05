@@ -393,6 +393,8 @@
   "clock.prevMonth": "Ankstesnis mėnuo",
   "clock.timeAtLocation": "Laikas jūsų vietoje ({zone})",
   "clock.timeOnMachine": "Šio kompiuterio laikas",
+  "clock.nextAlarm": "Kitas žadintuvas",
+  "clock.tomorrow": "Rytoj",
   "clock.untitled": "(be pavadinimo)",
   "duration.hours": "{h} val.",
   "duration.hoursMinutes": "{h} val. {m} min",

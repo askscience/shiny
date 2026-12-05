@@ -367,6 +367,8 @@
   "clock.prevMonth": "Föregående månad",
   "clock.timeAtLocation": "Tid på din plats ({zone})",
   "clock.timeOnMachine": "Tid på den här datorn",
+  "clock.nextAlarm": "Nästa alarm",
+  "clock.tomorrow": "I morgon",
   "clock.untitled": "(namnlös)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

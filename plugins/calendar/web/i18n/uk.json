@@ -206,5 +206,15 @@
   "plugin.calendar.repeat.times.few": "{count} рази",
   "plugin.calendar.repeat.times.many": "{count} разів",
   "plugin.calendar.repeat.times.other": "{count} рази",
-  "plugin.calendar.actions": "Дії календаря"
+  "plugin.calendar.actions": "Дії календаря",
+  "plugin.calendar.task.due": "Термін",
+  "plugin.calendar.task.markDone": "Позначити як виконане",
+  "plugin.calendar.task.markOpen": "Позначити як невиконане",
+  "plugin.calendar.toast.taskFailed": "Не вдалося оновити завдання",
+  "plugin.calendar.birthday.label": "День народження",
+  "plugin.calendar.birthday.turns": "Виповнюється {age}",
+  "plugin.calendar.calendars.tasks": "Завдання",
+  "plugin.calendar.calendars.birthdays": "Дні народження",
+  "plugin.calendar.calendars.fromTasks": "Із Завдань",
+  "plugin.calendar.calendars.fromContacts": "Із Контактів"
 }

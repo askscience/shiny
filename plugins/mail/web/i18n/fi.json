@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Nimi, rooli, puhelin…",
   "plugin.mail.settings.save": "Tallenna",
   "plugin.mail.settings.signatureTitle": "Allekirjoitus: {email}",
-  "plugin.mail.toast.signatureSaved": "Allekirjoitus tallennettu"
+  "plugin.mail.toast.signatureSaved": "Allekirjoitus tallennettu",
+  "plugin.mail.compose.suggestions": "Ehdotetut vastaanottajat"
 }

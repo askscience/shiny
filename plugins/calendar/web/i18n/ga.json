@@ -220,5 +220,15 @@
   "plugin.calendar.repeat.times.few": "{count} uair",
   "plugin.calendar.repeat.times.many": "{count} uair",
   "plugin.calendar.repeat.times.other": "{count} uair",
-  "plugin.calendar.actions": "Gníomhartha féilire"
+  "plugin.calendar.actions": "Gníomhartha féilire",
+  "plugin.calendar.task.due": "Dlite",
+  "plugin.calendar.task.markDone": "Marcáil mar déanta",
+  "plugin.calendar.task.markOpen": "Marcáil mar gan déanamh",
+  "plugin.calendar.toast.taskFailed": "Níorbh fhéidir an tasc a nuashonrú",
+  "plugin.calendar.birthday.label": "Breithlá",
+  "plugin.calendar.birthday.turns": "Slánaíonn {age}",
+  "plugin.calendar.calendars.tasks": "Tascanna",
+  "plugin.calendar.calendars.birthdays": "Breithlaethanta",
+  "plugin.calendar.calendars.fromTasks": "Ó Tascanna",
+  "plugin.calendar.calendars.fromContacts": "Ó Teagmhálaithe"
 }

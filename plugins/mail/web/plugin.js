@@ -1,7 +1,7 @@
 import {
   searchBar, menuSurface, menuItem, confirmDialog, menuButton, element as h,
   toolButton, placePopover, button, emptyState, field, icon, iconButton, input,
-  listReveal, modal, notify, select, toast, paneStack, actionBar, promptDialog,
+  listReveal, modal, notify, select, toast, paneStack, actionBar, promptDialog, autocomplete,
 } from '../../ui/index.js';
 
 /**
@@ -42,6 +42,10 @@ import {
   forwardHtml, initialBody, parseAddresses, quoteHtml, safeHref, sanitizeHtml, signatureHtml,
   textToHtml, toPlainText, draftSnapshot,
 } from './compose-html.js';
+import {
+  addressesIn, createAddressBook, currentToken, formatAddress, mergeSuggestions, replaceToken,
+} from './recipients.js';
+import { refreshPluginCatalog } from '../../js/activePlugins.js';
 
 export const MAIL_PLUGIN = 'mail';
 
@@ -285,6 +289,8 @@ function markSeen(accountId, folder, ids, seen) {
  * with the JSON payload plus one `file` per attached `File`.
  */
 function sendMail(payload, files = []) {
+  // Whom the user writes to ranks first among the seen addresses.
+  seenAddresses.addAny([...(payload.to || []), ...(payload.cc || []), ...(payload.bcc || [])], 3);
   if (!files.length) {
     return api('/api/mail/send', {
       method: 'POST',
@@ -1446,6 +1452,10 @@ function renderFolders() {
 }
 
 function renderMessages() {
+  for (const m of messages) {
+    if (Array.isArray(m.from_addresses) && m.from_addresses.length) seenAddresses.addAny(m.from_addresses);
+    else if (m.from) seenAddresses.addAny(m.from);
+  }
   if (!listEl) return;
   if (selectedMessageId && !messages.some((m) => rowKey(m) === selectedMessageId)) {
     selectedMessageId = null;
@@ -1539,6 +1549,7 @@ function renderMessage(msg) {
   clearReader();
   const from = (msg.from || []).join(', ');
   const to = (msg.to || []).join(', ');
+  seenAddresses.addAny([...(msg.from || []), ...(msg.to || []), ...(msg.cc || [])]);
 
   const head = h('header', 'mail-reader-head');
   head.append(
@@ -1801,6 +1812,53 @@ function accountSignature(account, prepared = null) {
   return signatureHtml(text, html);
 }
 
+/* ── Recipient suggestions ─────────────────────────────────── */
+
+/** Addresses seen in this window (list rows, opened and sent mail). */
+const seenAddresses = createAddressBook();
+/** Contacts answered with an error: leave it alone for a minute. */
+let contactsDownUntil = 0;
+
+/** Contacts' search, when that plugin is installed; silent otherwise. */
+async function contactSuggestions(query) {
+  if (Date.now() < contactsDownUntil) return [];
+  try {
+    const catalog = await refreshPluginCatalog();
+    if (!catalog.some((p) => p?.name === 'contacts')) return [];
+    const qs = new URLSearchParams({ q: query, limit: '8' });
+    const r = await apiFetch(`/api/contacts/search?${qs}`, { authRedirect: false });
+    return Array.isArray(r?.data?.results) ? r.data.results : [];
+  } catch (_) {
+    contactsDownUntil = Date.now() + 60_000;
+    return [];
+  }
+}
+
+/** To/Cc/Bcc complete the address being typed from Contacts and seen mail;
+ *  a pick replaces it with `Name <email>, `. */
+function wireRecipients(el) {
+  const caret = () => el.selectionStart ?? el.value.length;
+  autocomplete(el, {
+    label: t('plugin.mail.compose.suggestions', null, 'Suggested recipients'),
+    query: () => currentToken(el.value, caret()).text,
+    source: async (q) => mergeSuggestions(await contactSuggestions(q), seenAddresses.search(q, 8), {
+      exclude: addressesIn(el.value),
+      limit: 8,
+    }),
+    render: (s) => ({
+      title: s.name || s.email,
+      sub: s.name ? s.email : '',
+      avatar: { name: s.name || s.email, src: s.photo },
+    }),
+    onPick: (s) => {
+      const next = replaceToken(el.value, caret(), formatAddress(s));
+      el.value = next.value;
+      try { el.setSelectionRange(next.caret, next.caret); } catch (_) { /* not focusable yet */ }
+      scheduleDraftSave();
+    },
+  });
+}
+
 function composeFields() {
   return {
     to: composeTo?.value || '',
@@ -1908,6 +1966,7 @@ function openCompose(prefill = {}) {
     for (const el of [composeTo, composeCc, composeBcc, composeSubject, composeBody]) {
       el.addEventListener('input', scheduleDraftSave);
     }
+    for (const el of [composeTo, composeCc, composeBcc]) wireRecipients(el);
 
     const bodyWrap = h('div', 'mail-compose-message');
     bodyWrap.append(formatToolbar(composeBody), composeBody);

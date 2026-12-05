@@ -26,6 +26,9 @@ is kept current by a long-lived IMAP session.
 - A **"New mail"** notification (sender and subject) when mail arrives.
 - Threads, reply all, drafts, star/unread, move/archive, rich-text compose
   with signatures, full-text search.
+- Recipient suggestions in To/Cc/Bcc from the Contacts plugin (when it is
+  installed) and from addresses already seen in mail
+  ([window.md](window.md)).
 
 ## Credentials
 

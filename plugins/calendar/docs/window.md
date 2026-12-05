@@ -48,6 +48,34 @@ loads its span from `GET /api/calendar/range`.
 - **Agenda**: the coming days (60 at a time, "Show more days") as hairline
   rows grouped by day, starting today.
 
+## Tasks and birthdays
+
+When the Tasks or Contacts plugin is installed (`refreshPluginCatalog()`),
+every load also asks, for the same range and in parallel with the events,
+`GET /api/tasks/due?from&to` (clipped to 366 days) and
+`GET /api/contacts/birthdays?from&to` (clipped to two years). `model.js`
+turns the answers into items with `kind: "task"` (`taskItems`: on the due
+day, a 30-minute block at the due time or on the all-day strip without one)
+and `kind: "birthday"` (`birthdayItems`: all-day, `age` or `null`), and
+`mergeExtras` adds the shown ones to the events, so every view draws them.
+The calendar process makes no cross-plugin request.
+
+- A task has a checkbox in its colour (`.calendar-task-check`) in the day
+  detail, the agenda, the all-day strip and the time grid; ticking it posts
+  `POST /api/tasks/items/:id/complete` (optimistic, rolled back with a toast
+  on failure) and sends `tasks:changed`, which reloads this window and the
+  Tasks window. A done task is struck through. Month chips show a square dot
+  (a task) or a ring (a birthday) and are not interactive.
+- Tasks and birthdays cannot be dragged or edited here; a click sends
+  `plugin:focus` with `{ name: 'tasks', task_id }` or
+  `{ name: 'contacts', contact_id }`.
+- The Calendars panel lists them after the calendars as "Tasks" and
+  "Birthdays" (from Tasks / from Contacts) with only a visibility tick, kept
+  in `localStorage` (`calendar.extras`). A hidden one is not fetched.
+- A plugin that is not installed, stopped or failing contributes nothing,
+  without a toast; `tasks_*` / `contacts_*` agent actions and `tasks:changed`
+  reload the extras.
+
 ## Editing
 
 - **Event dialog** (`modal`, wide): title, calendar, all-day, start and end
@@ -81,7 +109,8 @@ shown by `web/hud.js` (see the README).
 ## Integration
 
 - `wireCalendarEvents` reacts to `calendar_*` agent actions (focus, select
-  the touched date, reload) and registers `onOpenFromFiles('calendar')` so an
+  the touched date, reload), reloads on `tasks_*` / `contacts_*` actions and
+  on `tasks:changed`, and registers `onOpenFromFiles('calendar')` so an
   `.ics` opened from Files is imported.
 - `calendarContextMenu()`: new event, today, refresh, the four views,
   calendars, import, sync now.

@@ -367,6 +367,8 @@
   "clock.prevMonth": "Προηγούμενος μήνας",
   "clock.timeAtLocation": "Ώρα στη θέση σας ({zone})",
   "clock.timeOnMachine": "Ώρα σε αυτό το μηχάνημα",
+  "clock.nextAlarm": "Επόμενο ξυπνητήρι",
+  "clock.tomorrow": "Αύριο",
   "clock.untitled": "(χωρίς τίτλο)",
   "duration.hours": "{h} ώρ.",
   "duration.hoursMinutes": "{h} ώρ. {m} λεπ.",

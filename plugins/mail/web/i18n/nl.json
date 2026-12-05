@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Naam, functie, telefoon…",
   "plugin.mail.settings.save": "Opslaan",
   "plugin.mail.settings.signatureTitle": "Handtekening voor {email}",
-  "plugin.mail.toast.signatureSaved": "Handtekening opgeslagen"
+  "plugin.mail.toast.signatureSaved": "Handtekening opgeslagen",
+  "plugin.mail.compose.suggestions": "Voorgestelde ontvangers"
 }

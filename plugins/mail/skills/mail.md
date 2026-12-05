@@ -60,6 +60,13 @@ will do first.
 
 ## Writing
 
+When the user names a person rather than an address ("mail Marco the
+report"), look the address up with `contacts_search` (`{ query: "Marco" }`)
+if that tool is available, or with `mail_search` on past mail, and confirm
+with the user when more than one address matches; never guess an address.
+(In the Mail window the To/Cc/Bcc fields complete names from Contacts and
+from addresses already seen in mail on their own; that needs no tool.)
+
 - `mail_reply`: prepare a reply, reply all or forward of a message as a
   DRAFT; nothing is sent. params:
   `{ account?, folder?, id, mode?: "reply"|"reply_all"|"forward" = "reply", body?: string, to?: string[] }`.

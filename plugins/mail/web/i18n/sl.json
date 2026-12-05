@@ -206,5 +206,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Ime, vloga, telefon…",
   "plugin.mail.settings.save": "Shrani",
   "plugin.mail.settings.signatureTitle": "Podpis za {email}",
-  "plugin.mail.toast.signatureSaved": "Podpis shranjen"
+  "plugin.mail.toast.signatureSaved": "Podpis shranjen",
+  "plugin.mail.compose.suggestions": "Predlagani prejemniki"
 }

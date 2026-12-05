@@ -393,6 +393,8 @@
   "clock.prevMonth": "Предыдущий месяц",
   "clock.timeAtLocation": "Время в вашем местоположении ({zone})",
   "clock.timeOnMachine": "Время на этой машине",
+  "clock.nextAlarm": "Следующий будильник",
+  "clock.tomorrow": "Завтра",
   "clock.untitled": "(без названия)",
   "duration.hours": "{h} ч",
   "duration.hoursMinutes": "{h} ч {m} мин",

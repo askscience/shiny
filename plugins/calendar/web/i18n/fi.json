@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.other": "vuotta",
   "plugin.calendar.repeat.times.one": "{count} kerta",
   "plugin.calendar.repeat.times.other": "{count} kertaa",
-  "plugin.calendar.actions": "Kalenterin toiminnot"
+  "plugin.calendar.actions": "Kalenterin toiminnot",
+  "plugin.calendar.task.due": "Erääntyy",
+  "plugin.calendar.task.markDone": "Merkitse tehdyksi",
+  "plugin.calendar.task.markOpen": "Merkitse tekemättömäksi",
+  "plugin.calendar.toast.taskFailed": "Tehtävää ei voitu päivittää",
+  "plugin.calendar.birthday.label": "Syntymäpäivä",
+  "plugin.calendar.birthday.turns": "Täyttää {age}",
+  "plugin.calendar.calendars.tasks": "Tehtävät",
+  "plugin.calendar.calendars.birthdays": "Syntymäpäivät",
+  "plugin.calendar.calendars.fromTasks": "Tehtävistä",
+  "plugin.calendar.calendars.fromContacts": "Yhteystiedoista"
 }

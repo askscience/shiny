@@ -26,6 +26,14 @@ import {
  * Data: GET /api/calendar/range for what a view shows; the event, calendar,
  * import/export and account routes for changes (docs/routes.md).
  *
+ * Tasks and birthdays: when the Tasks or Contacts plugin is installed, the
+ * window also asks `/api/tasks/due` and `/api/contacts/birthdays` for the
+ * same range and merges them in as `kind: "task"` / `"birthday"` items, each
+ * a pseudo-calendar the Calendars panel can hide (kept in localStorage).
+ * They are read-only here except that a task can be ticked off; a click
+ * opens it in its own window. A missing plugin or a failed request simply
+ * leaves them out.
+ *
  * Phone: the body is a pane stack (month floor, day detail over it), the
  * bar folds to icons, and a bottom action bar holds New event.
  */
@@ -33,6 +41,7 @@ import {
 import { apiFetch } from '../../js/api.js';
 import { t, tp, getLocale } from '../../js/i18n.js';
 import { pickFiles, saveOrDownload, onOpenFromFiles, fileFromHome } from '../../js/files.js';
+import { refreshPluginCatalog } from '../../js/activePlugins.js';
 import * as M from './model.js';
 
 export const CALENDAR_PLUGIN = 'calendar';
@@ -52,6 +61,8 @@ const HOUR_PX = 44;
 const AGENDA_STEP = 60;
 const DRAG_THRESHOLD = 5;
 const LONG_PRESS_MS = 380;
+const EXTRA_KEY = 'calendar.extras';
+const EXTRA_COLORS = { tasks: '#10b981', birthdays: '#ec4899' };
 const PALETTE = ['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
 
 let tileEl = null;
@@ -72,7 +83,11 @@ let compact = false;
 
 let view = readView();
 let selectedDate = M.isoDate(new Date());
-let items = [];
+let items = [];             // events plus the shown tasks and birthdays
+let events = [];            // what /api/calendar/range answered
+let extraItems = { tasks: [], birthdays: [] };
+let extraAvail = { tasks: false, birthdays: false };
+let extraShown = readExtraShown();
 let calendars = [];
 let accounts = [];
 let loaded = { from: '', to: '' };
@@ -87,6 +102,13 @@ function readView() {
     const v = localStorage.getItem(VIEW_KEY);
     return VIEWS.includes(v) ? v : 'month';
   } catch (_) { return 'month'; }
+}
+
+function readExtraShown() {
+  try {
+    const v = JSON.parse(localStorage.getItem(EXTRA_KEY) || '{}');
+    return { tasks: v.tasks !== false, birthdays: v.birthdays !== false };
+  } catch (_) { return { tasks: true, birthdays: true }; }
 }
 
 function el(tag, className, text) {
@@ -108,6 +130,7 @@ function dayLabel(iso, { year = true } = {}) {
 }
 
 function calendarOf(item) {
+  if (M.isExtra(item)) return null;
   return calendars.find((c) => c.calendar_id === item.calendar_id) || null;
 }
 
@@ -126,6 +149,7 @@ function writableCalendars() {
 }
 
 function fmtTime(item, day = item.date) {
+  if (item.kind === 'task') return item.start_time || t('plugin.calendar.task.due', null, 'Due');
   if (item.all_day || !item.start_time) return t('plugin.calendar.event.allDay', null, 'All day');
   const last = M.endDateOf(item);
   if (day !== item.date && day !== last) return t('plugin.calendar.event.allDay', null, 'All day');
@@ -219,18 +243,111 @@ async function loadCalendars() {
 async function load() {
   const seq = ++loadSeq;
   const range = viewRange();
+  const extras = loadExtras(range);
   try {
     const qs = new URLSearchParams({ from: range.from, to: range.to, limit: '3000' });
     const data = await api(`/api/calendar/range?${qs}`);
     if (seq !== loadSeq) return;
-    items = data?.items || [];
+    events = data?.items || [];
     calendars = data?.calendars || calendars;
     loaded = { from: range.from, to: range.to };
   } catch (e) {
     if (seq !== loadSeq) return;
     toast(e.message || t('plugin.calendar.toast.loadFailed', null, 'Could not load events'), { type: 'error' });
   }
+  const extra = await extras;
+  if (seq !== loadSeq) return;
+  extraItems = extra;
+  items = M.mergeExtras(events, extraItems, extraShown);
   render();
+}
+
+/** Tasks and birthdays for a range, from the plugins that own them. Never
+ *  throws and never toasts: a plugin that is missing, stopped or failing
+ *  just contributes nothing. */
+async function loadExtras({ from, to }) {
+  const out = { tasks: [], birthdays: [] };
+  let names = new Set();
+  try {
+    names = new Set((await refreshPluginCatalog()).map((p) => p?.name));
+  } catch (_) { /* no catalog: no extras */ }
+  extraAvail = { tasks: names.has('tasks'), birthdays: names.has('contacts') };
+  const quiet = { authRedirect: false };
+  const jobs = [];
+  if (extraAvail.tasks && extraShown.tasks) {
+    const r = M.clipRange(from, to, 366);
+    jobs.push(apiFetch(`/api/tasks/due?${new URLSearchParams({ from: r.from, to: r.to })}`, quiet)
+      .then((res) => { out.tasks = M.taskItems(res?.data?.tasks, EXTRA_COLORS.tasks); })
+      .catch(() => {}));
+  }
+  if (extraAvail.birthdays && extraShown.birthdays) {
+    const r = M.clipRange(from, to, 730);
+    jobs.push(apiFetch(`/api/contacts/birthdays?${new URLSearchParams({ from: r.from, to: r.to })}`, quiet)
+      .then((res) => { out.birthdays = M.birthdayItems(res?.data?.birthdays, EXTRA_COLORS.birthdays); })
+      .catch(() => {}));
+  }
+  await Promise.all(jobs);
+  return out;
+}
+
+/** Show or hide the Tasks / Birthdays pseudo-calendar. */
+function setExtraShown(which, on) {
+  extraShown = { ...extraShown, [which]: !!on };
+  try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extraShown)); } catch (_) { /* private mode */ }
+  void load().then(() => { if (panel?.dlg.isOpen?.()) void refreshPanel(); });
+}
+
+/** Tick a task off (or back on) through the Tasks plugin. */
+async function toggleTask(item) {
+  const done = !item.completed;
+  item.completed = done;
+  render();
+  try {
+    await apiFetch(`/api/tasks/items/${encodeURIComponent(item.task_id)}/complete`, {
+      method: 'POST',
+      authRedirect: false,
+      body: JSON.stringify({ done }),
+    });
+    // The Tasks window (and this one, below) refresh.
+    window.dispatchEvent(new CustomEvent('tasks:changed', { detail: { task_id: item.task_id } }));
+  } catch (_) {
+    item.completed = !done;
+    render();
+    toast(t('plugin.calendar.toast.taskFailed', null, 'Could not update the task'), { type: 'error' });
+  }
+}
+
+/** Open a task in Tasks or a birthday's contact in Contacts. */
+function openExtra(item) {
+  const detail = item.kind === 'task'
+    ? { name: 'tasks', task_id: item.task_id }
+    : { name: 'contacts', contact_id: item.contact_id };
+  window.dispatchEvent(new CustomEvent('plugin:focus', { detail }));
+}
+
+/** The checkbox that ticks a task off. */
+function taskCheck(item) {
+  const box = controlButton();
+  box.type = 'button';
+  box.className = 'calendar-task-check';
+  box.setAttribute('role', 'checkbox');
+  box.setAttribute('aria-checked', String(!!item.completed));
+  box.style.setProperty('--cal-color', colorOf(item));
+  const label = item.completed
+    ? t('plugin.calendar.task.markOpen', null, 'Mark as not done')
+    : t('plugin.calendar.task.markDone', null, 'Mark as done');
+  box.setAttribute('aria-label', label);
+  box.title = label;
+  box.appendChild(icon('ui/check', { size: 10 }));
+  box.addEventListener('pointerdown', (e) => e.stopPropagation());
+  box.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); void toggleTask(item); });
+  return box;
+}
+
+/** A birthday's second line: the age reached, when the year is known. */
+function birthdayText(item) {
+  if (item.age == null) return t('plugin.calendar.birthday.label', null, 'Birthday');
+  return t('plugin.calendar.birthday.turns', { age: item.age }, `Turns ${item.age}`);
 }
 
 /** Ask which occurrences a change applies to. Resolves 'this' |
@@ -335,9 +452,9 @@ function renderHero() {
   hero.setTitle(title, { decode: !!shownTitleKey && shownTitleKey !== key });
   shownTitleKey = key;
   const inRange = view === 'month'
-    ? items.filter((it) => it.date <= M.addDays(`${d.getFullYear()}-${M.pad(d.getMonth() + 1)}-01`, 40)
+    ? events.filter((it) => it.date <= M.addDays(`${d.getFullYear()}-${M.pad(d.getMonth() + 1)}-01`, 40)
       && M.endDateOf(it) >= `${d.getFullYear()}-${M.pad(d.getMonth() + 1)}-01`).length
-    : items.length;
+    : events.length;
   hero.setMeta([String(d.getFullYear()), tp('plugin.calendar.count.events', inRange)]);
 }
 
@@ -398,6 +515,8 @@ function chipFor(item, day) {
   const node = el('span', 'calendar-chip');
   node.title = item.title;
   node.style.setProperty('--cal-color', colorOf(item));
+  if (item.kind) node.classList.add(`is-${item.kind}`);
+  if (item.completed) node.classList.add('is-done');
   if (item.date !== M.endDateOf(item)) {
     node.classList.add('is-span');
     if (day !== item.date) node.classList.add('is-continued');
@@ -454,7 +573,7 @@ function renderMonth() {
 /** Drag a month chip onto another day. A plain click selects the day; on
  *  touch the drag starts after a long press. */
 function wireMonthDrag(node, item, day) {
-  if (calendarOf(item)?.read_only) return;
+  if (M.isExtra(item) || calendarOf(item)?.read_only) return;
   node.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const startX = e.clientX;
@@ -516,7 +635,28 @@ function wireMonthDrag(node, item, day) {
 
 /* ── Day detail (month view) ───────────────────────────────── */
 
+/** A task or birthday in the day detail and the agenda. */
+function extraRow(item, day) {
+  const time = el('span', 'calendar-detail-time', fmtTime(item, day));
+  const sub = item.kind === 'task' ? item.list_name : birthdayText(item);
+  const row = hairlineRow({ lead: time, title: item.title, sub, onClick: () => openExtra(item) });
+  row.classList.add('calendar-detail-item', `is-${item.kind}`);
+  if (item.completed) row.classList.add('is-done');
+  row.style.setProperty('--cal-color', colorOf(item));
+  const title = row.querySelector('.ui-hairline-title');
+  if (item.kind === 'task') {
+    title?.prepend(taskCheck(item));
+  } else {
+    const mark = icon('ui/user', { size: 12 });
+    mark.classList.add('calendar-repeat-mark');
+    mark.setAttribute('aria-label', t('plugin.calendar.birthday.label', null, 'Birthday'));
+    title?.prepend(mark);
+  }
+  return row;
+}
+
 function eventRow(item, day) {
+  if (M.isExtra(item)) return extraRow(item, day);
   const time = el('span', 'calendar-detail-time', fmtTime(item, day));
   const actions = el('div', 'calendar-detail-actions');
   const readOnly = !!calendarOf(item)?.read_only;
@@ -596,6 +736,7 @@ function renderTimeGrid() {
   const lanes = el('div', 'calendar-tg-lanes');
   lanes.style.setProperty('--tg-lanes', String(Math.max(1, ...bars.map((b) => b.lane + 1))));
   for (const bar of bars) {
+    if (M.isExtra(bar.item)) { lanes.appendChild(extraBar(bar)); continue; }
     const b = controlButton();
     b.type = 'button';
     b.className = 'calendar-tg-bar';
@@ -675,6 +816,7 @@ function wireSlotCreate(col, day) {
  *  resize (pointer; on touch after a long press). */
 function segmentEl(seg, days, grid) {
   const { item } = seg;
+  if (M.isExtra(item)) return extraSegment(seg);
   const node = controlButton();
   node.type = 'button';
   node.className = 'calendar-tg-event';
@@ -771,6 +913,47 @@ function segmentEl(seg, days, grid) {
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', cancel);
   });
+  return node;
+}
+
+/** A task or birthday on the all-day strip: a tick (tasks) and a title that
+ *  opens it in its own window. */
+function extraBar(bar) {
+  const { item } = bar;
+  const wrap = el('div', `calendar-tg-bar calendar-tg-extra is-${item.kind}`);
+  if (item.completed) wrap.classList.add('is-done');
+  wrap.style.gridColumn = `${bar.first + 1} / ${bar.last + 2}`;
+  wrap.style.gridRow = String(bar.lane + 1);
+  wrap.style.setProperty('--cal-color', colorOf(item));
+  if (item.kind === 'task') wrap.appendChild(taskCheck(item));
+  const open = controlButton();
+  open.type = 'button';
+  open.className = 'calendar-tg-extra-open';
+  open.textContent = item.kind === 'birthday' && item.age != null ? `${item.title} · ${item.age}` : item.title;
+  open.title = item.kind === 'task' ? item.title : `${item.title} · ${birthdayText(item)}`;
+  open.addEventListener('click', () => openExtra(item));
+  wrap.appendChild(open);
+  return wrap;
+}
+
+/** A timed task on the time grid: not draggable; its tick and title. */
+function extraSegment(seg) {
+  const { item } = seg;
+  const node = el('div', `calendar-tg-event calendar-tg-extra is-${item.kind} is-short`);
+  if (item.completed) node.classList.add('is-done');
+  node.style.top = `${(seg.start / 60) * HOUR_PX}px`;
+  node.style.height = `${Math.max(18, ((seg.end - seg.start) / 60) * HOUR_PX - 2)}px`;
+  node.style.left = `calc(${(seg.col / seg.cols) * 100}% + 1px)`;
+  node.style.width = `calc(${100 / seg.cols}% - 3px)`;
+  node.style.setProperty('--cal-color', colorOf(item));
+  if (item.kind === 'task') node.appendChild(taskCheck(item));
+  const open = controlButton();
+  open.type = 'button';
+  open.className = 'calendar-tg-extra-open';
+  open.append(el('span', 'calendar-tg-title', item.title), el('span', 'calendar-tg-time', fmtTime(item, seg.day)));
+  open.title = `${item.title} · ${fmtTime(item, seg.day)}`;
+  open.addEventListener('click', (e) => { e.stopPropagation(); openExtra(item); });
+  node.appendChild(open);
   return node;
 }
 
@@ -1286,6 +1469,8 @@ async function refreshPanel() {
   const { calList, accList, accHead } = panel;
   calList.textContent = '';
   for (const cal of calendars) calList.appendChild(calendarRow(cal));
+  if (extraAvail.tasks) calList.appendChild(extraCalendarRow('tasks'));
+  if (extraAvail.birthdays) calList.appendChild(extraCalendarRow('birthdays'));
   accList.textContent = '';
   accHead.hidden = !accounts.length;
   for (const acc of accounts) accList.appendChild(accountRow(acc));
@@ -1336,6 +1521,37 @@ function calendarRow(cal) {
   const line = el('div', 'calendar-cal-line');
   line.append(visible, swatch, name, actions);
   row.append(line, colors);
+  return row;
+}
+
+/** The Tasks / Birthdays pseudo-calendar: only a visibility tick. */
+function extraCalendarRow(which) {
+  const row = el('div', 'calendar-cal-row calendar-cal-extra');
+  const color = EXTRA_COLORS[which];
+  const title = which === 'tasks'
+    ? t('plugin.calendar.calendars.tasks', null, 'Tasks')
+    : t('plugin.calendar.calendars.birthdays', null, 'Birthdays');
+  const visible = controlButton();
+  visible.type = 'button';
+  visible.className = 'calendar-cal-visible';
+  visible.setAttribute('role', 'checkbox');
+  visible.setAttribute('aria-checked', String(!!extraShown[which]));
+  visible.setAttribute('aria-label', t('plugin.calendar.calendars.show', null, 'Show in the calendar'));
+  visible.title = visible.getAttribute('aria-label');
+  visible.style.setProperty('--cal-color', color);
+  visible.appendChild(icon('ui/check', { size: 12 }));
+  visible.addEventListener('click', () => setExtraShown(which, !extraShown[which]));
+  const swatch = el('span', 'calendar-cal-swatch');
+  swatch.style.setProperty('--cal-color', color);
+  swatch.setAttribute('aria-hidden', 'true');
+  const name = el('div', 'calendar-cal-name');
+  name.appendChild(el('span', 'calendar-cal-title', title));
+  name.appendChild(metaLine([which === 'tasks'
+    ? t('plugin.calendar.calendars.fromTasks', null, 'From Tasks')
+    : t('plugin.calendar.calendars.fromContacts', null, 'From Contacts')]));
+  const line = el('div', 'calendar-cal-line');
+  line.append(visible, swatch, name);
+  row.appendChild(line);
   return row;
 }
 
@@ -1644,6 +1860,8 @@ export function getCalendarTileElement() {
 
 function onAgentActions(e) {
   const actions = e.detail || [];
+  // The assistant changed tasks or contacts: the extras may have moved.
+  if (tileEl && actions.some((a) => /^(tasks|contacts)_/.test(a?.action || ''))) void load();
   const calActions = actions.filter((a) => /^calendar_/.test(a?.action || ''));
   if (!calActions.length) return;
   window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: CALENDAR_PLUGIN } }));
@@ -1659,6 +1877,8 @@ export function wireCalendarEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  // A task ticked here, in Tasks or from a reminder: redraw the extras.
+  window.addEventListener('tasks:changed', () => { if (tileEl) void load(); });
   // An .ics opened from Files lands here.
   onOpenFromFiles(CALENDAR_PLUGIN, async ({ path, name }) => {
     try {

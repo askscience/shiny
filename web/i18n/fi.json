@@ -367,6 +367,8 @@
   "clock.prevMonth": "Edellinen kuukausi",
   "clock.timeAtLocation": "Aika sijainnissasi ({zone})",
   "clock.timeOnMachine": "Tämän laitteen aika",
+  "clock.nextAlarm": "Seuraava herätys",
+  "clock.tomorrow": "Huomenna",
   "clock.untitled": "(nimetön)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

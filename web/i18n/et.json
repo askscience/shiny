@@ -367,6 +367,8 @@
   "clock.prevMonth": "Eelmine kuu",
   "clock.timeAtLocation": "Kellaaeg sinu asukohas ({zone})",
   "clock.timeOnMachine": "Selle arvuti kellaaeg",
+  "clock.nextAlarm": "Järgmine äratus",
+  "clock.tomorrow": "Homme",
   "clock.untitled": "(pealkirjata)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

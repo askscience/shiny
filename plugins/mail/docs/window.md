@@ -59,6 +59,21 @@ capitals for labels and metadata, grey pill buttons with a trailing arrow.
   `blockquote type="cite"`). The compose autosaves a draft 2 s after typing
   stops, saves it at once (and to the server) when closed, and deletes it on
   send or Discard. Ctrl+Enter sends.
+- **Recipient suggestions**: To, Cc and Bcc use the shared `autocomplete`
+  (`web/ui/components/autocomplete.js`). As the user types, the address under
+  the caret (`recipients.js` `currentToken`) is looked up, debounced, in
+  `GET /api/contacts/search?q=&limit=8` when the Contacts plugin is installed
+  (`refreshPluginCatalog()`), then in the addresses this window has seen:
+  senders of the loaded lists, the From/To/Cc of opened messages and the
+  recipients of sent mail (the most used first; kept in memory for the page
+  session, no request). Contacts come first, one row per address, without the
+  addresses already in the field; each row shows the avatar, the name and the
+  address. Arrows move, Enter or Tab or a click picks, Escape closes the list
+  (not the composer). A pick replaces the typed text with `Name <email>, `
+  (`formatAddress`: separators and quotes are dropped from the name, as the
+  field is split at commas). A missing or failing Contacts plugin only leaves
+  its rows out, without a toast (it is left alone for a minute after an
+  error).
 - **Signatures**: a pencil button per account in the account manager opens a
   small rich editor; the plain version is derived from it.
 - **Add-account form**: the provider list and each provider's servers come
@@ -130,7 +145,9 @@ reader pane. Outside the kiosk the raw message renders exactly as before. See
 ## Tests
 
 `node plugins/mail/web/compose-html.test.mjs`: sanitizer, plain-text twin,
-quoting, signature and address helpers.
+quoting, signature and address helpers. `node plugins/mail/web/recipients.test.mjs`:
+the token under the caret, the pick, the seen-address book and the merged
+suggestion list.
 
 ## Development
 

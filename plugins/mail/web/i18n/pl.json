@@ -206,5 +206,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Imię, stanowisko, telefon…",
   "plugin.mail.settings.save": "Zapisz",
   "plugin.mail.settings.signatureTitle": "Podpis dla {email}",
-  "plugin.mail.toast.signatureSaved": "Podpis zapisany"
+  "plugin.mail.toast.signatureSaved": "Podpis zapisany",
+  "plugin.mail.compose.suggestions": "Sugerowani odbiorcy"
 }

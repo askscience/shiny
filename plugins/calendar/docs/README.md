@@ -19,6 +19,11 @@ sync. Month, week, day and agenda views; fifteen agent tools.
 - The `/api/calendar/*` routes ([routes.md](routes.md)).
 - The Calendar window ([window.md](window.md)).
 - Reminder notifications, with or without the window open (below).
+- The Tasks plugin's tasks (checkable) and Contacts' birthdays in every
+  view, as hideable "Tasks" and "Birthdays" pseudo-calendars, when those
+  plugins are installed. The window fetches them itself
+  ([window.md](window.md#tasks-and-birthdays)); the tools and routes cover
+  calendar events only.
 
 ## Data model
 
@@ -117,7 +122,7 @@ plugins/calendar/
 `cargo test -p shiny-calendar-plugin` (rrule, store scopes, reminders, ICS
 round trips and time zones, and a two-way sync against a mock CalDAV server)
 and `node plugins/calendar/web/model.test.mjs` (the window's date, layout,
-drag and recurrence-form logic).
+drag and recurrence-form logic, and the task/birthday items).
 
 ## Related
 

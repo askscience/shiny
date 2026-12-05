@@ -379,6 +379,8 @@
   "clock.prevMonth": "Mes anterior",
   "clock.timeAtLocation": "Hora en tu ubicación ({zone})",
   "clock.timeOnMachine": "Hora de este equipo",
+  "clock.nextAlarm": "Próxima alarma",
+  "clock.tomorrow": "Mañana",
   "clock.untitled": "(sin título)",
   "duration.hours": "{h} h",
   "duration.hoursMinutes": "{h} h {m} min",

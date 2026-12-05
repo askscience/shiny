@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Name, Funktion, Telefon…",
   "plugin.mail.settings.save": "Speichern",
   "plugin.mail.settings.signatureTitle": "Signatur für {email}",
-  "plugin.mail.toast.signatureSaved": "Signatur gespeichert"
+  "plugin.mail.toast.signatureSaved": "Signatur gespeichert",
+  "plugin.mail.compose.suggestions": "Vorgeschlagene Empfänger"
 }

@@ -198,5 +198,6 @@
   "plugin.mail.settings.signaturePlaceholder": "Nimi, amet, telefon…",
   "plugin.mail.settings.save": "Salvesta",
   "plugin.mail.settings.signatureTitle": "Allkiri: {email}",
-  "plugin.mail.toast.signatureSaved": "Allkiri salvestatud"
+  "plugin.mail.toast.signatureSaved": "Allkiri salvestatud",
+  "plugin.mail.compose.suggestions": "Soovitatud saajad"
 }

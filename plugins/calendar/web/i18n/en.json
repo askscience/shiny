@@ -178,5 +178,15 @@
   "plugin.calendar.repeat.unit.year.one": "year",
   "plugin.calendar.repeat.unit.year.other": "years",
   "plugin.calendar.repeat.times.one": "{count} time",
-  "plugin.calendar.repeat.times.other": "{count} times"
+  "plugin.calendar.repeat.times.other": "{count} times",
+  "plugin.calendar.task.due": "Due",
+  "plugin.calendar.task.markDone": "Mark as done",
+  "plugin.calendar.task.markOpen": "Mark as not done",
+  "plugin.calendar.toast.taskFailed": "Could not update the task",
+  "plugin.calendar.birthday.label": "Birthday",
+  "plugin.calendar.birthday.turns": "Turns {age}",
+  "plugin.calendar.calendars.tasks": "Tasks",
+  "plugin.calendar.calendars.birthdays": "Birthdays",
+  "plugin.calendar.calendars.fromTasks": "From Tasks",
+  "plugin.calendar.calendars.fromContacts": "From Contacts"
 }
