@@ -80,6 +80,7 @@ pub struct BrowseQuery {
     pub collection: Option<String>,
     pub lang: Option<String>,
     pub limit: Option<usize>,
+    pub offset: Option<usize>,
 }
 
 impl BrowseQuery {
@@ -92,11 +93,12 @@ impl BrowseQuery {
             collection: self.collection.clone().filter(|c| discover::COLLECTIONS.contains(&c.as_str())),
             lang: self.lang.clone().unwrap_or_default().chars().take(16).collect(),
             limit: self.limit.unwrap_or(24),
+            offset: self.offset.unwrap_or(0),
         }
     }
 }
 
-/// `GET /api/music/discover/browse?source=&view=&q=&genre=&mood=&collection=&lang=&limit=`.
+/// `GET /api/music/discover/browse?source=&view=&q=&genre=&mood=&collection=&lang=&limit=&offset=`.
 fn browse(ctx: Arc<PluginCtx>) -> RouteHandler {
     bridged_route(move |req: Request| {
         let ctx = ctx.clone();

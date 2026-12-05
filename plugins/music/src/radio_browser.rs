@@ -34,6 +34,8 @@ pub struct Station {
     #[serde(default)]
     pub country: String,
     #[serde(default)]
+    pub countrycode: String,
+    #[serde(default)]
     pub language: String,
     #[serde(default)]
     pub codec: String,
@@ -55,8 +57,12 @@ pub struct StationQuery<'a> {
     pub name: Option<&'a str>,
     pub tag: Option<&'a str>,
     pub country: Option<&'a str>,
+    /// ISO 3166-1 alpha-2 code (`IT`, `GB`): an exact country match.
+    pub countrycode: Option<&'a str>,
     pub language: Option<&'a str>,
     pub limit: u32,
+    /// Skip this many results (the window's "load more").
+    pub offset: u32,
 }
 
 impl Default for RadioBrowserClient {
@@ -116,6 +122,12 @@ impl RadioBrowserClient {
         }
         if let Some(country) = q.country.filter(|s| !s.trim().is_empty()) {
             path.push_str(&format!("&country={}", shiny_plugin_sdk::services::percent_encode(country.trim())));
+        }
+        if let Some(code) = q.countrycode.map(str::trim).filter(|s| s.len() == 2 && s.chars().all(|c| c.is_ascii_alphabetic())) {
+            path.push_str(&format!("&countrycode={}", code.to_ascii_uppercase()));
+        }
+        if q.offset > 0 {
+            path.push_str(&format!("&offset={}", q.offset.min(5000)));
         }
         if let Some(language) = q.language.filter(|s| !s.trim().is_empty()) {
             path.push_str(&format!("&language={}", shiny_plugin_sdk::services::percent_encode(language.trim())));

@@ -121,6 +121,7 @@ impl Tool for RadioSearch {
                 country: req.params.param_str("country").as_deref(),
                 language: req.params.param_str("language").as_deref(),
                 limit: req.params.param_u32("limit").unwrap_or(10),
+                ..Default::default()
             })
             .await?;
 
@@ -182,6 +183,7 @@ impl Tool for RadioPlay {
                     country: None,
                     language: None,
                     limit: 1,
+                    ..Default::default()
                 })
                 .await?;
             if matches.is_empty() {

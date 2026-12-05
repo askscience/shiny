@@ -187,7 +187,7 @@ pub fn parse_playlists(v: &Json) -> Vec<DCollection> {
 /// The URL for a query (pure, for tests).
 pub fn browse_url(host: &str, q: &Query) -> String {
     let limit = q.limit();
-    let mut extra = String::new();
+    let mut extra = q.offset_param();
     if let Some(g) = q.genre.and_then(genre_name) {
         extra.push_str(&format!("&genre={}", percent_encode(g)));
     }
@@ -195,7 +195,7 @@ pub fn browse_url(host: &str, q: &Query) -> String {
         extra.push_str(&format!("&mood={}", percent_encode(m)));
     }
     match q.view.as_str() {
-        "playlists" => format!("{host}/v1/playlists/trending?app_name={APP_NAME}&limit={limit}"),
+        "playlists" => format!("{host}/v1/playlists/trending?app_name={APP_NAME}&limit={limit}{}", q.offset_param()),
         // A mood (with or without words) goes through search: trending has no mood filter.
         _ if !q.query.trim().is_empty() || q.mood.is_some() => format!(
             "{host}/v1/tracks/search?app_name={APP_NAME}&query={}&limit={limit}{extra}",
@@ -307,6 +307,11 @@ mod tests {
         assert!(browse_url(h, &q).contains("query=lofi%20beats&limit=5"));
         let q = Query { view: "playlists".into(), ..Default::default() };
         assert!(browse_url(h, &q).contains("/v1/playlists/trending"));
+        // "Load more" asks for the next page.
+        let q = Query { genre: Some("jazz"), limit: 30, offset: 30, ..Default::default() };
+        assert_eq!(browse_url(h, &q), "https://api.audius.co/v1/tracks/trending?app_name=LiteAura&time=week&limit=30&offset=30&genre=Jazz");
+        let q = Query { view: "playlists".into(), offset: 24, ..Default::default() };
+        assert!(browse_url(h, &q).ends_with("&limit=24&offset=24"));
     }
 
     #[test]

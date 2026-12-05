@@ -70,7 +70,7 @@ holds the lookup's own values (for "Save found tags").
 
 | Method | Path | Notes |
 |---|---|---|
-| `GET` | `/api/music/radio/search?q=&limit=` | Stations from Radio Browser (votes ranking, broken streams hidden), each with `favorite`. An empty `q` lists the most voted |
+| `GET` | `/api/music/radio/search?q=&tag=&country=&limit=&offset=` | Stations from Radio Browser (votes ranking, broken streams hidden), each with `favorite` and `countrycode`. An empty `q` lists the most voted; `tag` a genre, `country` an ISO 3166-1 code (exact), `offset` the next page |
 | `GET` | `/api/music/radio/nowplaying?url=` | The ICY title of a stream. `url` is guarded: public `http(s)` hosts only, every resolved address globally routable and pinned on the client |
 | `GET` | `/api/music/radio/artwork?title=` | `{ artist, title, artwork }`: the ICY title split and the cover from MusicBrainz and the Cover Art Archive |
 | `GET` | `/api/music/radio/stations?list=favorites\|recent` | The user's favourite or recently played stations |
@@ -82,7 +82,7 @@ holds the lookup's own values (for "Save found tags").
 | Method | Path | Body or query | Answer |
 |---|---|---|---|
 | `GET` | `/api/music/discover/sources` | | `{ sources: [{ id, name }], genres, moods, collections }`; Jamendo only with the user's key |
-| `GET` | `/api/music/discover/browse` | `source (audius, archive, jamendo), view? (trending, playlists, featured), q?, genre?, mood?, collection? (live, 78rpm, netlabels, audio), lang? (the desktop language), limit?` | `{ source, tracks, collections }`. A track is `{ id, source, source_id, title, artist, album, genre, track_no, duration_s, artwork, license, license_url, page_url, stream_url, downloadable, favorite }`; a collection `{ id, source, title, artist, year, artwork, tracks, license, license_url, page_url }`. Jamendo without a key: `400` |
+| `GET` | `/api/music/discover/browse` | `source (audius, archive, jamendo), view? (trending, playlists, featured), q?, genre?, mood?, collection? (live, 78rpm, netlabels, audio), lang? (the desktop language), limit?, offset?` (the next page; the Archive turns it into a page of `limit`) | `{ source, tracks, collections }`. A track is `{ id, source, source_id, title, artist, album, genre, track_no, duration_s, artwork, license, license_url, page_url, stream_url, downloadable, favorite }`; a collection `{ id, source, title, artist, year, artwork, tracks, license, license_url, page_url }`. Jamendo without a key: `400` |
 | `GET` | `/api/music/discover/collection` | `id` (`archive:i:...`, `audius:p:...`, `jamendo:a:...`) | `{ collection, tracks }` |
 | `POST` | `/api/music/discover/resolve` | `{ ids }` (track or collection ids) | Stores them as playable rows and answers `{ tracks, count }` as library tracks (with `source`, `discover_id`, `license`, `license_url`, `page_url`, `downloadable`, and the source's `stream_url`) |
 | `POST` | `/api/music/discover/download` | `{ id }` (discover track id) or `{ track_id }` (a stored row) | Asks the source again; when the licence allows it, saves `~/Music/<Artist>/<Album or Discover>/<Title>.mp3`, writes the tags and the licence, indexes it. `{ track, path, tagged }`; otherwise `400` with the reason |

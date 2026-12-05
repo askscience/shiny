@@ -105,6 +105,11 @@
 }
 
 .music-back[hidden] { display: none; }
+.music-nav[hidden] { display: none; }
+
+/* Radio and Discover have no rail: the grid takes the whole width. */
+.music-tile--radio .music-body,
+.music-tile--discover .music-body { grid-template-columns: minmax(0, 1fr); }
 
 .music-head-text { flex: 1 1 auto; min-width: 0; }
 
@@ -507,9 +512,10 @@ button.music-folder:hover { background: var(--music-box-hover); }
   /* Three sections do not fit by name in a narrow window: icons, as on a phone. */
   .music-sections > button.has-icon > span:not(.ui-icon) { display: none; }
   .music-sections > button.has-icon { padding: 6px 10px; min-width: 40px; }
-  .music-sources { flex-direction: row; }
-  .music-sources > button.has-icon { justify-content: center; }
+  .music-sources > button.has-icon { justify-content: center; min-width: 40px; }
   .music-sources > button.has-icon > span:not(.ui-icon) { display: none; }
+  .music-tile .music-filters { padding: 0 14px 6px; }
+  .music-tile .music-strip { grid-auto-columns: var(--music-strip-col, 96px); column-gap: 10px; }
   .music-track--art { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
   .music-bar { flex-wrap: wrap; }
   .music-search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
@@ -526,13 +532,13 @@ button.music-folder:hover { background: var(--music-box-hover); }
 
 /* ── Discover ───────────────────────────────────────────────── */
 
-/* The source switch: a short list with icons and names in the rail; a row of
-   icons in a narrow window and on a phone. */
-.music-sources { flex: none; align-self: stretch; margin: 0 2px 10px; flex-direction: column; flex-wrap: nowrap; }
-.music-sources > button.has-icon { justify-content: flex-start; padding: 6px 10px; font-size: 12.5px; min-width: 0; }
-.music-sources > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html[data-phone='1'] .music-sources { flex-direction: row; }
-html[data-phone='1'] .music-sources > button.has-icon { justify-content: center; }
+/* The source switch leads Discover's chip row: icons and names in a wide
+   window, icons alone in a narrow one and on a phone. */
+.music-sources { flex: none; flex-direction: row; flex-wrap: nowrap; margin-right: 4px; }
+.music-sources > button.has-icon { flex: 0 0 auto; padding: 5px 10px; font-size: 12.5px; min-width: 0; }
+.music-sources > button > span { white-space: nowrap; }
+html[data-phone='1'] .music-sources > button.has-icon { justify-content: center; min-width: 40px; }
+html[data-phone='1'] .music-sources > button.has-icon > span:not(.ui-icon) { display: none; }
 
 .music-track--art { grid-template-columns: 36px minmax(0, 1fr) auto auto auto; }
 
@@ -574,3 +580,97 @@ html[data-phone='1'] .music-sources > button.has-icon { justify-content: center;
 
 html[data-phone] .music-player-sub { display: none; }
 html[data-phone] .music-tile .music-time { min-width: 30px; }
+
+/* ── Radio and Discover grids ───────────────────────────────── */
+
+/* The chips over the grid stay put while it scrolls; a long row scrolls sideways. */
+.music-filters { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 0 20px 8px; min-width: 0; }
+.music-filters[hidden] { display: none; }
+.music-filters .music-chips { padding: 0; }
+.music-chips--scroll { flex-wrap: nowrap; align-items: center; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.music-chips--scroll::-webkit-scrollbar { display: none; }
+.music-chips--scroll > * { flex: none; }
+.music-chips-gap { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--music-line); }
+
+.music-grid.is-status { display: block; }
+
+.music-card { position: relative; }
+
+/* The card's menu button sits on the artwork: on hover with a mouse, always on touch. */
+.music-card-more {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--motion-feedback, 0.15s) var(--motion-ease, ease);
+}
+/* Only the glyph gets a small round backing, so it reads on any artwork. */
+.music-card-more > .ui-icon {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg, var(--surface)) 78%, transparent);
+}
+.music-card:hover .music-card-more,
+.music-card:focus-within .music-card-more { opacity: 1; }
+html[data-phone] .music-card-more { opacity: 1; }
+@media (hover: none) { .music-card-more { opacity: 1; } }
+
+.music-card-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+}
+
+/* Station logos are logos: whole, not cropped. */
+.music-cell[data-stationuuid] .music-cell-art img { object-fit: contain; padding: 14%; box-sizing: border-box; }
+.music-cell[data-stationuuid]:hover .music-cell-art img { transform: none; }
+/* A station has no place in a list: no number, the name and its line take the width. */
+.music-cell.music-card[data-stationuuid] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "art" "meta"; }
+.music-cell[data-stationuuid] .music-cell-num { display: none; }
+.music-cell.is-favorite .music-cell-name { color: var(--accent); }
+
+.music-cell-dur {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg, var(--surface)) 72%, transparent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.music-skel-art,
+.music-skel-line {
+  border-radius: 10px;
+  background: var(--music-box);
+  animation: musicPulse 1.3s ease-in-out infinite;
+}
+.music-skel-art { height: 0; padding-bottom: 100%; }
+.music-skel-line { height: 9px; width: 82%; margin-top: 9px; border-radius: 4px; }
+.music-skel-line.is-short { width: 52%; margin-top: 6px; }
+
+@keyframes musicPulse { 50% { opacity: 0.45; } }
+
+/* Favourite (or recent) stations: one row above the popular grid. */
+.music-strip-wrap .music-section-title { margin: 4px 0 8px; }
+.music-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--music-strip-col, 132px);
+  column-gap: 14px;
+  overflow-x: auto;
+  padding: 0 0 8px;
+  scrollbar-width: thin;
+}
+.music-strip-wrap + .music-grid { margin-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .music-skel-art, .music-skel-line { animation: none; }
+}

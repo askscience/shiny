@@ -186,6 +186,7 @@ pub fn tracks_url(key: &str, q: &Query, with_lang: bool) -> String {
         percent_encode(key),
         q.limit()
     );
+    url.push_str(&q.offset_param());
     let mut tags: Vec<&str> = Vec::new();
     if let Some(g) = q.genre.and_then(genre_tag) {
         tags.push(g);
@@ -221,7 +222,7 @@ async fn tracks(url: &str) -> Result<Vec<DTrack>, AppError> {
 pub async fn browse(key: &str, q: &Query) -> Result<Page, AppError> {
     // Suggestions prefer songs in the desktop language; too few fall back to
     // every language.
-    let suggest = q.query.trim().is_empty() && super::language(&q.lang).is_some_and(|l| l.0 != "en");
+    let suggest = q.offset() == 0 && q.query.trim().is_empty() && super::language(&q.lang).is_some_and(|l| l.0 != "en");
     let mut list = Vec::new();
     if suggest {
         list = tracks(&tracks_url(key, q, true)).await?;
@@ -353,6 +354,8 @@ mod tests {
         assert!(!tracks_url("KEY123", &q, false).contains("lang="));
         let q = Query { query: "piano".into(), ..Default::default() };
         assert!(tracks_url("K12345", &q, false).contains("&search=piano&order=relevance"));
+        let q = Query { limit: 30, offset: 60, ..Default::default() };
+        assert!(tracks_url("K12345", &q, false).contains("&limit=30&include=musicinfo+licenses&imagesize=300&audioformat=mp31&offset=60"));
     }
 
     #[test]

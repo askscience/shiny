@@ -13,18 +13,15 @@ Every string is in `web/i18n`.
 
 - **Window bar** (`data-window-bar`): the Library | Radio | Discover switch
   (icons alone on a phone), the search field (songs, albums and artists;
-  stations and genres; or free music in the current source), and in the
+  stations by name; or free music in the current source), and in the
   library a rescan button (it spins while a scan runs) and the folders page,
   in Discover the settings page.
-- **Navigation rail**: Albums, Artists, Songs, Genres, Folders, Playlists,
-  Favourites, Recently played; in the radio Top stations, Favourites,
-  Recently played; in Discover a source switch (Audius, Internet Archive,
-  and Jamendo once the user saved a client ID; a short list with names in a
-  wide window, a row of icons in a narrow one or on a phone, where the
-  section switch shows icons too) above the source's views: Trending,
-  Playlists, Genres, Moods (Audius); Live concerts, 78 rpm records,
-  Netlabels, Community audio (Archive); Popular, Featured, Genres, Moods
-  (Jamendo).
+- **Navigation rail** (the library only): Albums, Artists, Songs, Genres,
+  Folders, Playlists, Favourites, Recently played. Radio and Discover have no
+  rail: picking the section shows its grid at once.
+- **Filters** (Radio and Discover): one or two rows of chips between the
+  head and the grid; a long row scrolls sideways. A chip refreshes the grid
+  in place; it is never a page to enter. Hidden on detail pages.
 - **Content**: a head with the title, a mono meta line (counts, durations,
   scan progress) and the page's actions (play all, shuffle all, new playlist,
   rename, delete), then cover grids, track lists or a detail page (album,
@@ -37,19 +34,59 @@ Every string is in `web/i18n`.
 - **Queue panel**: slides over the content; click a row to play it, drag to
   reorder, remove, clear, or use a row's menu (move up, move down).
 
-On a phone or in a narrow window the rail and the content become a pane
-stack (the rail is the floor, a page slides in over it with a Back button),
-the player bar puts its transport on a second row and hides the volume
-slider; buttons stay icon only.
+On a phone or in a narrow window the library's rail and content become a
+pane stack (the rail is the floor, a page slides in over it); in Radio and
+Discover the content is the whole stack, so the grid is the first thing on
+screen. There is one Back, the head's: it leaves a detail page (also on the
+system Back) or, in the library, returns from the content to the rail; the
+stack adds no second one. The player bar puts its transport on a second row
+and hides the volume slider; buttons stay icon only.
+
+## Grids (Radio and Discover)
+
+Cards in a responsive grid (`auto-fill`): artwork (a station's logo whole,
+or an icon when there is none), title, a mono line, and for a track its
+duration on the artwork. A tap plays: a station tunes in, a track plays the
+grid from there (a window of 60 around it in a long grid). Archive items and
+Audius playlists open their track list instead. Everything else is in the
+card's menu: the small button on the artwork (on hover with a mouse, always
+on touch), a right-click, or press and hold. Skeleton cards show while a
+page loads; the next page loads as the scroll nears the end (36 stations,
+30 tracks, 24 Archive items a page); empty and error states sit in the grid.
+Leaving a grid for a detail page or another section and coming back within
+ten minutes, with the same filters, brings back the same grid at the same
+scroll position without asking the source again.
+
+## Radio
+
+The grid opens on the popular stations (Radio Browser votes) of the
+desktop's country: the browser's region when its language is the desktop
+language, else the desktop language's country. Chips: the country (a menu:
+Worldwide, then countries by name, from `Intl.DisplayNames`), Popular,
+Favourites and Recently played (each only once there are some), then
+genres (pop, rock, jazz, classical, news, talk, dance, electronic, ambient,
+oldies, hip hop, metal, reggae, folk, blues, world). On Popular without a
+genre the favourite stations (or else the recent ones) are a row above the
+grid. Search looks for stations by name worldwide. The filter and the
+country are kept in `localStorage` (`music.radio`).
 
 ## Discover
 
-Results are track rows with artwork, title, artist and licence, duration, a
-star and a menu, or cover cards for collections (Archive items, Audius
-playlists) that open a detail page with the hero, one licence line (a link
-to the licence, or "Free to stream from ..." with a link to the source
-page) and the tracks. Genres and moods are chips above the results.
-Clicking a row plays the list from there: the window posts the ids to
+The grid opens on the last source used (Audius on the first visit; Jamendo
+only while the user has a client ID) and its first view. The first chip row
+holds the source switch (names in a wide window, icons in a narrow one and
+on a phone) and the source's views: Trending, Playlists (Audius); Live
+concerts, 78 rpm records, Netlabels, Community audio (Archive); Popular,
+Featured (Jamendo). The second row holds the genres and, after a thin
+divider, the moods (the Archive takes genres only, Audius playlists
+neither); a tap picks one, a second tap clears it. Source, view and filters
+are kept in `localStorage` (`music.discover`).
+
+Tracks are cards; collections (Archive items, Audius playlists) are cards
+that open a detail page with the hero, one licence line (a link to the
+licence, or "Free to stream from ..." with a link to the source page) and
+the tracks as rows (artwork, title, artist and licence, duration, a star
+and a menu). Tapping a track plays from there: the window posts the ids to
 `POST /api/music/discover/resolve`, which stores them as rows, and they play
 in the same queue as files (next, previous, shuffle, repeat, media keys,
 favourites, playlists and the history all behave the same). A track's menu
@@ -72,6 +109,11 @@ the masked key shows as the placeholder.
 - Album: play, shuffle, play next, add to the queue, look up online.
 - Playlist: rename, delete (asks first; the songs stay).
 - Station: play, favourite.
+- Discover track card: play, play next, add to the queue, add to a playlist,
+  favourite, about this track, download (when the licence allows it), open
+  the source page.
+- Discover collection card: open, play, shuffle, add to the queue, open the
+  source page.
 - Window (right-click on the frame): play or pause, next, previous, stop,
   queue, rescan.
 
@@ -144,4 +186,6 @@ and removes the old key when Radio is gone.
 ## Tests
 
 `node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs` runs the
-window against a DOM shim (see [README](./README.md#tests)).
+window against a DOM shim (see [README](./README.md#tests)): Radio and
+Discover show cards without a click, chips refresh the grid in place,
+scrolling loads more, one Back on a phone, and Back restores the grid.

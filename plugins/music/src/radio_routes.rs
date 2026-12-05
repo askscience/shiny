@@ -88,7 +88,12 @@ fn favorite(ctx: Arc<PluginCtx>) -> RouteHandler {
 #[serde(default)]
 struct SearchQuery {
     q: String,
+    /// A Radio Browser tag (`jazz`, `news`).
+    tag: String,
+    /// An ISO 3166-1 alpha-2 country code.
+    country: String,
     limit: Option<u32>,
+    offset: Option<u32>,
 }
 
 /// The station grid: Radio Browser through the plugin's client, the same
@@ -105,7 +110,10 @@ fn search(ctx: Arc<PluginCtx>) -> RouteHandler {
         let stations = crate::radio_browser::RadioBrowserClient::new()
             .search(&crate::radio_browser::StationQuery {
                 name: Some(term.as_str()).filter(|t| !t.is_empty()),
+                tag: Some(q.tag.trim()).filter(|t| !t.is_empty() && t.len() <= 40),
+                countrycode: Some(q.country.trim()).filter(|t| !t.is_empty()),
                 limit: q.limit.unwrap_or(24).clamp(1, 100),
+                offset: q.offset.unwrap_or(0),
                 ..Default::default()
             })
             .await?;

@@ -48,6 +48,7 @@ pub fn query_of(p: &Value, lang: &str) -> Query {
         collection: collection.filter(|c| discover::COLLECTIONS.contains(&c.as_str())),
         lang: lang.to_string(),
         limit: p.param_u32("limit").unwrap_or(15) as usize,
+        offset: 0,
     }
 }
 

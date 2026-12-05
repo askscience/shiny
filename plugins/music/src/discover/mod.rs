@@ -308,11 +308,24 @@ pub struct Query {
     /// The desktop language, for suggestions.
     pub lang: String,
     pub limit: usize,
+    /// Skip this many results (the window's "load more"; the Archive turns
+    /// it into a page of `limit`).
+    pub offset: usize,
 }
 
 impl Query {
     pub fn limit(&self) -> usize {
         if self.limit == 0 { 24 } else { self.limit.clamp(1, 50) }
+    }
+
+    /// The offset, bounded (sources refuse very deep pages).
+    pub fn offset(&self) -> usize {
+        self.offset.min(2000)
+    }
+
+    /// `&offset=n` for sources that take one, empty on the first page.
+    pub fn offset_param(&self) -> String {
+        if self.offset() == 0 { String::new() } else { format!("&offset={}", self.offset()) }
     }
 }
 

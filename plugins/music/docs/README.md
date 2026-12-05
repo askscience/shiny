@@ -52,9 +52,12 @@ tools.
 - **Playlists, favourites, history.** Create, rename, add, remove, reorder and
   delete playlists; star tracks; every play counts (after 30 seconds or half
   the track) and joins the recently played list.
-- **Radio.** Search stations, play them, favourite stations and the stations
+- **Radio.** Opens on a grid of the popular stations of the desktop's
+  country (country, genre, favourites and recent are chips over the grid);
+  search stations, play them with a tap, favourite stations and the stations
   played lately, with ICY track titles and cover art for the song on air.
-- **Discover.** Free, legal streaming next to the library and the radio:
+- **Discover.** Free, legal streaming next to the library and the radio,
+  opening on a grid of playable tracks from the last source used:
   Audius (trending, genres, moods, playlists, search; no key), the Internet
   Archive (live concerts from the Live Music Archive, 78 rpm records,
   netlabels, community audio; no key) and Jamendo (Creative Commons; only
@@ -116,7 +119,10 @@ duplicate delivery, old Radio cards, a file opened from Files (plays now, the
 queue carries on), the carry-over of the Radio window's last station, and
 Discover (sources with and without a Jamendo key, results played through
 the resolve route in the shared queue, an Archive item with its licence
-line, downloads, the masked key in the settings).
+line, downloads, the masked key in the settings). It also checks that Radio
+and Discover open straight onto their cards, that chips refresh the grid in
+place, that scrolling loads the next page, that a detail page has one Back
+and that coming back restores the grid and its scroll.
 
 ## Replacing radio
 

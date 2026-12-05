@@ -75,15 +75,17 @@ pub fn search_expr(q: &Query, lang: Option<(&str, &str, &str)>) -> String {
     expr
 }
 
-pub fn search_url(expr: &str, limit: usize) -> String {
+/// One page of `limit` results; `page` counts from 1.
+pub fn search_url(expr: &str, limit: usize, page: usize) -> String {
     let fields = ["identifier", "title", "creator", "date", "licenseurl", "collection"]
         .iter()
         .map(|f| format!("&fl%5B%5D={f}"))
         .collect::<String>();
     format!(
-        "{BASE}/advancedsearch.php?q={}{fields}&sort%5B%5D=downloads+desc&rows={}&page=1&output=json",
+        "{BASE}/advancedsearch.php?q={}{fields}&sort%5B%5D=downloads+desc&rows={}&page={}&output=json",
         percent_encode(expr),
-        limit.clamp(1, PAGE)
+        limit.clamp(1, PAGE),
+        page.max(1)
     )
 }
 
@@ -267,6 +269,7 @@ fn encode_path(name: &str) -> String {
 
 pub async fn browse(q: &Query) -> Result<Page, AppError> {
     let limit = q.limit().min(PAGE);
+    let page = q.offset() / limit + 1;
     // Suggestions (no words typed) follow the desktop language where the
     // collection records one; nothing found falls back to every language.
     let lang = super::language(&q.lang).filter(|_| {
@@ -274,10 +277,10 @@ pub async fn browse(q: &Query) -> Result<Page, AppError> {
     });
     let mut items = Vec::new();
     if lang.is_some() {
-        items = parse_search(&get_json(&search_url(&search_expr(q, lang), limit)).await?);
+        items = parse_search(&get_json(&search_url(&search_expr(q, lang), limit, page)).await?);
     }
     if items.is_empty() {
-        items = parse_search(&get_json(&search_url(&search_expr(q, None), limit)).await?);
+        items = parse_search(&get_json(&search_url(&search_expr(q, None), limit, page)).await?);
     }
     Ok(Page { source: "archive".into(), tracks: Vec::new(), collections: items })
 }
@@ -362,9 +365,10 @@ mod tests {
         );
         let q = Query { collection: Some("bogus".into()), ..Default::default() };
         assert!(search_expr(&q, None).starts_with("(collection:etree"));
-        let url = search_url("collection:etree", 100);
+        let url = search_url("collection:etree", 100, 1);
         assert!(url.starts_with("https://archive.org/advancedsearch.php?q=collection%3Aetree"));
-        assert!(url.contains("&rows=24&"));
+        assert!(url.contains("&rows=24&page=1&"));
+        assert!(search_url("collection:etree", 24, 3).contains("&rows=24&page=3&"));
 
         let items = parse_search(&json!({"response": {"docs": [
             {"identifier": "DWK123", "title": "Curses From Past Times", "creator": "ProleteR",

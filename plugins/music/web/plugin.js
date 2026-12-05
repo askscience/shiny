@@ -1,7 +1,7 @@
 import {
   mediaCard, icon, iconButton, toolButton, searchBar, segmented, slider, paneStack,
   emptyState, spinner, toast, notify, setTileGlowFromUrl, listReveal, decodeText,
-  toggleRow, input, confirmDialog, promptDialog, chip,
+  toggleRow, input, confirmDialog, promptDialog, chip, pushBack,
 } from '../../ui/index.js';
 /**
  * The Music plugin's window: one player for the user's own music library, for
@@ -10,9 +10,12 @@ import {
  *
  * Layout: the window bar carries the Library | Radio | Discover switch, the search field
  * and the library tools (rescan, folders). Below it a paneStack holds the
- * navigation rail (Albums, Artists, Songs, Genres, Folders, Playlists,
- * Favourites, Recent; or Discover, Favourites, Recent for the radio) and the
- * content pane (cover grids, track lists, a detail page). The player bar at
+ * library's navigation rail (Albums, Artists, Songs, Genres, Folders,
+ * Playlists, Favourites, Recent) and the content pane (cover grids, track
+ * lists, a detail page). Radio and Discover have no rail: their content pane
+ * opens on a paged grid of cards that play on a tap, with filter chips above
+ * it (country, popular, favourites, recent and genres; source, views, genres
+ * and moods). The player bar at
  * the bottom drives one `<audio>` element for both tracks and stations, with
  * a second one preloading the next track so albums run on without a gap.
  * A queue panel slides over the content from the player bar.
@@ -56,7 +59,7 @@ const STORE = {
   station: 'music.station',
   section: 'music.section',
   libView: 'music.libView',
-  radioView: 'music.radioView',
+  radio: 'music.radio',
   discover: 'music.discover',
   migrated: 'music.radioMigrated',
 };
@@ -80,33 +83,47 @@ const LIB_VIEWS = [
   { id: 'favorites', icon: 'ui/star', key: 'favorites', fb: 'Favourites' },
   { id: 'recent', icon: 'ui/history', key: 'recent', fb: 'Recently played' },
 ];
-const RADIO_VIEWS = [
-  { id: 'discover', icon: 'ui/broadcast', key: 'topStations', fb: 'Top stations' },
-  { id: 'favorites', icon: 'ui/star', key: 'favorites', fb: 'Favourites' },
-  { id: 'recent', icon: 'ui/history', key: 'recent', fb: 'Recently played' },
-];
+/** Radio's genre chips (Radio Browser tags; a few names differ there). */
+const RADIO_TAGS = ['pop', 'rock', 'jazz', 'classical', 'news', 'talk', 'dance', 'electronic', 'ambient', 'oldies', 'hiphop', 'metal', 'reggae', 'folk', 'blues', 'world'];
+const RADIO_TAG_QUERY = { hiphop: 'hip hop', world: 'world music' };
+const RADIO_TAG_FB = { news: 'News', talk: 'Talk', dance: 'Dance', oldies: 'Oldies' };
+/** Countries the country chip offers (ISO 3166-1 codes, named by Intl). */
+const RADIO_COUNTRIES = ['AR', 'AT', 'AU', 'BE', 'BG', 'BR', 'CA', 'CH', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB', 'GR', 'HR', 'HU', 'IE', 'IN', 'IT', 'JP', 'LT', 'LV', 'MT', 'MX', 'NL', 'NO', 'PL', 'PT', 'RO', 'RU', 'SE', 'SI', 'SK', 'TR', 'UA', 'US'];
+/** The desktop language's country, when the browser does not say. */
+const LOCALE_COUNTRY = {
+  bg: 'BG', cs: 'CZ', da: 'DK', de: 'DE', el: 'GR', en: 'GB', es: 'ES', et: 'EE', fi: 'FI', fr: 'FR', ga: 'IE', hr: 'HR', hu: 'HU',
+  it: 'IT', lt: 'LT', lv: 'LV', mt: 'MT', nl: 'NL', pl: 'PL', pt: 'PT', ro: 'RO', ru: 'RU', sk: 'SK', sl: 'SI', sv: 'SE', uk: 'UA',
+};
+const RADIO_PAGE = 36;
+const DISCOVER_PAGE = 30;
+/** The Archive answers at most 24 items a page. */
+const ARCHIVE_PAGE = 24;
+/** A grid kept for coming back to it (scroll position included). */
+const BROWSE_KEEP_MS = 10 * 60 * 1000;
 
-/** Discover's rail, per source. `kind` says what the view lists. */
+/** Discover's view chips, per source. */
 const DISCOVER_VIEWS = {
   audius: [
-    { id: 'trending', icon: 'ui/fx', key: 'discover.trending', fb: 'Trending' },
-    { id: 'playlists', icon: 'ui/list-ordered', key: 'view.playlists', fb: 'Playlists' },
-    { id: 'genres', icon: 'ui/list', key: 'view.genres', fb: 'Genres' },
-    { id: 'moods', icon: 'ui/palette', key: 'discover.moods', fb: 'Moods' },
+    { id: 'trending', key: 'discover.trending', fb: 'Trending' },
+    { id: 'playlists', key: 'view.playlists', fb: 'Playlists' },
   ],
   archive: [
-    { id: 'live', icon: 'ui/mic', key: 'discover.live', fb: 'Live concerts' },
-    { id: '78rpm', icon: 'ui/record', key: 'discover.records', fb: '78 rpm records' },
-    { id: 'netlabels', icon: 'ui/broadcast', key: 'discover.netlabels', fb: 'Netlabels' },
-    { id: 'audio', icon: 'ui/music', key: 'discover.community', fb: 'Community audio' },
+    { id: 'live', key: 'discover.live', fb: 'Live concerts' },
+    { id: '78rpm', key: 'discover.records', fb: '78 rpm records' },
+    { id: 'netlabels', key: 'discover.netlabels', fb: 'Netlabels' },
+    { id: 'audio', key: 'discover.community', fb: 'Community audio' },
   ],
   jamendo: [
-    { id: 'trending', icon: 'ui/fx', key: 'discover.popular', fb: 'Popular' },
-    { id: 'featured', icon: 'ui/star', key: 'discover.featured', fb: 'Featured' },
-    { id: 'genres', icon: 'ui/list', key: 'view.genres', fb: 'Genres' },
-    { id: 'moods', icon: 'ui/palette', key: 'discover.moods', fb: 'Moods' },
+    { id: 'trending', key: 'discover.popular', fb: 'Popular' },
+    { id: 'featured', key: 'discover.featured', fb: 'Featured' },
   ],
 };
+/** Which filter chips a source's view takes. */
+function discoverFilters(source, view) {
+  if (source === 'archive') return { genres: true, moods: false };
+  if (source === 'audius' && view === 'playlists') return { genres: false, moods: false };
+  return { genres: true, moods: true };
+}
 const DISCOVER_SOURCES = [
   { id: 'audius', name: 'Audius', icon: 'ui/music' },
   { id: 'archive', name: 'Internet Archive', icon: 'ui/archive' },
@@ -203,6 +220,7 @@ function stationFrom(raw = {}) {
     favicon: raw.favicon || '',
     tags: raw.tags || '',
     country: raw.country || '',
+    countrycode: raw.countrycode || '',
     codec: raw.codec || '',
     bitrate: Number(raw.bitrate) || 0,
     favorite: !!raw.favorite,
@@ -212,7 +230,7 @@ function stationFrom(raw = {}) {
 function stationInfo(s) {
   return {
     stationuuid: s.stationuuid, name: s.name, stream_url: s.streamUrl, favicon: s.favicon,
-    tags: s.tags, country: s.country, codec: s.codec, bitrate: s.bitrate,
+    tags: s.tags, country: s.country, countrycode: s.countrycode, codec: s.codec, bitrate: s.bitrate,
   };
 }
 
@@ -779,7 +797,16 @@ async function setStationFavorite(station, on) {
     if (player.station?.stationuuid === station.stationuuid) player.station.favorite = on;
     save(STORE.station, player.station);
     renderPlayer();
-    if (ui.section === 'radio' && ui.radioView === 'favorites') void renderContent();
+    ui.radioMine = null;
+    contentEl?.querySelectorAll('.music-cell').forEach((cell) => {
+      if (cell.dataset.stationuuid === station.stationuuid) cell.classList.toggle('is-favorite', on);
+    });
+    // The favourites chip and strip follow; the favourites grid reloads.
+    delete ui.browse.radio;
+    if (ui.section === 'radio' && !ui.detail) {
+      if (ui.radio.filter === 'favorites' || (ui.radio.filter === 'popular' && !ui.radio.tag && !ui.query)) void renderContent({ fresh: true });
+      else { await loadMine(); renderFilters(); }
+    }
   } catch (e) {
     toast(e.message || m('toast.failed', null, 'That did not work'), { type: 'error' });
   }
@@ -871,15 +898,28 @@ function wireMediaSession() {
 
 /* ── Window state ───────────────────────────────────────────── */
 
+/** Discover's last source, view and filters (older saves had genre and mood views). */
 function loadDiscover() {
   const d = load(STORE.discover, null) || {};
   const source = DISCOVER_SOURCES.some((x) => x.id === d.source) ? d.source : 'audius';
   const views = DISCOVER_VIEWS[source];
+  const legacy = d.view === 'genres' || d.view === 'moods';
   return {
     source,
     view: views.some((v) => v.id === d.view) ? d.view : views[0].id,
-    genre: GENRES.includes(d.genre) ? d.genre : 'jazz',
-    mood: MOODS.includes(d.mood) ? d.mood : 'relaxed',
+    genre: GENRES.includes(d.genre) && (!legacy || d.view === 'genres') ? d.genre : null,
+    mood: MOODS.includes(d.mood) && (!legacy || d.view === 'moods') ? d.mood : null,
+  };
+}
+
+/** Radio's filter: popular (optionally one genre), favourites or recent, and the country. */
+function loadRadio() {
+  const r = load(STORE.radio, null) || {};
+  return {
+    filter: ['popular', 'favorites', 'recent'].includes(r.filter) ? r.filter : 'popular',
+    tag: RADIO_TAGS.includes(r.tag) ? r.tag : null,
+    // null follows the desktop locale; '' is worldwide.
+    country: typeof r.country === 'string' && /^([A-Z]{2})?$/.test(r.country) ? r.country : null,
   };
 }
 
@@ -888,7 +928,9 @@ const ui = {
   discover: loadDiscover(),
   sources: null,           // the Discover sources this user can use (Jamendo needs a key)
   libView: LIB_VIEWS.some((v) => v.id === load(STORE.libView, '')) ? load(STORE.libView, 'albums') : 'albums',
-  radioView: RADIO_VIEWS.some((v) => v.id === load(STORE.radioView, '')) ? load(STORE.radioView, 'discover') : 'discover',
+  radio: loadRadio(),
+  radioMine: null,         // { favorites, recent } stations, for the chips and the strip
+  browse: {},              // per section: the last grid, kept to come back to
   detail: null,            // { kind: 'album'|'artist'|'genre'|'playlist'|'folder'|'settings', ... }
   trail: [],               // details to go back to
   query: '',
@@ -906,7 +948,13 @@ let headSubEl = null;
 let headActionsEl = null;
 let backBtn = null;
 let scrollEl = null;
+let filtersEl = null;
+let bodyEl = null;
 let panes = null;
+let panesKind = '';
+let releaseDetailBack = null;
+let feed = null;           // the grid that loads more on scroll
+let shownBrowse = null;    // the kept grid now on screen
 let sectionSwitch = null;
 let search = null;
 let rescanBtn = null;
@@ -1241,7 +1289,7 @@ function setHead(title, sub = '', actions = []) {
   headSubEl.hidden = !sub;
   headActionsEl.textContent = '';
   headActionsEl.append(...actions.filter(Boolean));
-  backBtn.hidden = !ui.detail;
+  syncBack();
 }
 
 function statusBox(node) {
@@ -1268,8 +1316,8 @@ function grid(items, cell) {
   return el;
 }
 
-function coverCell({ title, subtitle, src, position, onClick, onMenu, current = false }) {
-  const cell = mediaCard({ title, subtitle, src, position, className: 'music-cell', prefix: 'music-cell', onClick });
+function coverCell({ title, subtitle, src, position, duration, onClick, onMenu, current = false }) {
+  const cell = mediaCard({ title, subtitle, src, position, duration, className: 'music-cell', prefix: 'music-cell', onClick });
   cell.classList.toggle('is-current', current);
   if (onMenu) cell.addEventListener('contextmenu', (e) => { e.preventDefault(); onMenu(e); });
   return cell;
@@ -1348,8 +1396,8 @@ function markCurrent() {
   ));
   const uuid = player.kind === 'station' ? player.station?.stationuuid : null;
   contentEl.querySelectorAll('.music-cell').forEach((cell) => {
-    if (cell.dataset.stationuuid === undefined) return;
-    cell.classList.toggle('is-current', !!uuid && cell.dataset.stationuuid === uuid);
+    if (cell.dataset.stationuuid !== undefined) cell.classList.toggle('is-current', !!uuid && cell.dataset.stationuuid === uuid);
+    else if (cell.dataset.discoverId !== undefined) cell.classList.toggle('is-current', !!did && cell.dataset.discoverId === did);
   });
 }
 
@@ -1486,31 +1534,21 @@ async function removePlaylistItem(p, position) {
 
 /* ── Navigation ─────────────────────────────────────────────── */
 
-function views() {
-  if (ui.section === 'discover') return DISCOVER_VIEWS[ui.discover.source];
-  return ui.section === 'radio' ? RADIO_VIEWS : LIB_VIEWS;
-}
-
-function currentView() {
-  if (ui.section === 'discover') return ui.discover.view;
-  return ui.section === 'radio' ? ui.radioView : ui.libView;
-}
-
 function viewLabel(v) {
   return m(v.key.includes('.') ? v.key : `view.${v.key}`, null, v.fb);
 }
 
+/** The library's rail (Radio and Discover have none: their grid opens at once). */
 function renderNav() {
   if (!navEl) return;
   navEl.textContent = '';
-  if (ui.section === 'discover') navEl.appendChild(sourceSwitch());
-  const active = currentView();
-  for (const v of views()) {
+  if (ui.section !== 'library') return;
+  for (const v of LIB_VIEWS) {
     const item = document.createElement('button');
     item.type = 'button';
     item.className = 'music-nav-item';
-    item.classList.toggle('is-active', v.id === active && !ui.detail && !ui.query);
-    item.setAttribute('aria-current', String(v.id === active));
+    item.classList.toggle('is-active', v.id === ui.libView && !ui.detail && !ui.query);
+    item.setAttribute('aria-current', String(v.id === ui.libView));
     item.append(icon(v.icon, { size: 16 }));
     const label = document.createElement('span');
     label.textContent = viewLabel(v);
@@ -1521,9 +1559,8 @@ function renderNav() {
 }
 
 function selectView(id) {
-  if (ui.section === 'radio') { ui.radioView = id; save(STORE.radioView, id); }
-  else if (ui.section === 'discover') { ui.discover.view = id; save(STORE.discover, ui.discover); }
-  else { ui.libView = id; save(STORE.libView, id); }
+  ui.libView = id;
+  save(STORE.libView, id);
   ui.detail = null;
   ui.trail = [];
   if (ui.query && search) {
@@ -1531,8 +1568,56 @@ function selectView(id) {
     search.input.value = '';
   }
   renderNav();
-  void renderContent();
   panes?.show('content');
+  void renderContent();
+  syncBack();
+}
+
+/**
+ * The library is a rail and a content pane (stacked on a phone, the rail is
+ * the floor); Radio and Discover are their content pane alone, so a phone
+ * lands on the grid. The stack is rebuilt when the shape changes.
+ */
+function buildPanes() {
+  if (!bodyEl) return;
+  const want = ui.section === 'library' ? 'library' : 'browse';
+  if (panes && panesKind === want) return;
+  panes?.destroy?.();
+  panesKind = want;
+  if (navEl) navEl.hidden = want !== 'library';
+  panes = paneStack(bodyEl, {
+    panes: want === 'library'
+      // One Back on a phone: the head's own button (see syncBack), not a second one from the stack.
+      ? [{ id: 'nav', el: navEl }, { id: 'content', el: contentEl, back: false }]
+      : [{ id: 'content', el: contentEl }],
+  });
+}
+
+/**
+ * The head's Back is the only one: it leaves a detail page, or on a stacked
+ * library goes from the content back to the rail. A detail page also answers
+ * the system Back (Android, Escape) before the stack does.
+ */
+function syncBack() {
+  if (!backBtn) return;
+  const toRail = ui.section === 'library' && !!panes?.isStacked?.() && !!panes?.isOpen?.('content');
+  backBtn.hidden = !(ui.detail || toRail);
+  if (ui.detail && !releaseDetailBack) {
+    releaseDetailBack = pushBack(() => {
+      if (!ui.detail) return false;
+      goBack();
+      return true;
+    });
+  } else if (!ui.detail && releaseDetailBack) {
+    releaseDetailBack();
+    releaseDetailBack = null;
+  }
+}
+
+function onBack() {
+  if (ui.detail) goBack();
+  else panes?.back?.();
+  syncBack();
 }
 
 /** The window bar and classes for the section, without a redraw. */
@@ -1552,6 +1637,7 @@ function applySection(section) {
   if (discoverSettingsBtn) discoverSettingsBtn.hidden = ui.section !== 'discover';
   tileEl?.classList.toggle('music-tile--radio', ui.section === 'radio');
   tileEl?.classList.toggle('music-tile--discover', ui.section === 'discover');
+  buildPanes();
 }
 
 function setSection(section) {
@@ -1562,6 +1648,7 @@ function setSection(section) {
   if (search) search.input.value = '';
   renderNav();
   void renderContent();
+  syncBack();
 }
 
 function openDetail(detail) {
@@ -1574,24 +1661,59 @@ function openDetail(detail) {
   if (ui.detail) ui.trail.push(ui.detail);
   ui.detail = detail;
   renderNav();
+  // The content pane first, so a detail's Back is the newest on the back stack.
+  if (ui.section === 'library') panes?.show('content');
   void renderContent();
-  panes?.show('content');
+  syncBack();
 }
 
 function goBack() {
   ui.detail = ui.trail.pop() || null;
   renderNav();
   void renderContent();
+  syncBack();
 }
 
 /* ── Content rendering ──────────────────────────────────────── */
 
-async function renderContent() {
+const isBrowsing = () => (ui.section === 'radio' || ui.section === 'discover') && !ui.detail;
+
+/** What the grid shows: a kept grid comes back only for the same key. */
+function browseKey() {
+  return JSON.stringify([ui.section, ui.section === 'radio' ? { ...ui.radio, c: radioCountry() } : ui.discover, ui.query, ui.sources]);
+}
+
+/** Remember where the shown grid was scrolled before it leaves the screen. */
+function stashBrowse() {
+  if (shownBrowse && scrollEl && scrollEl.firstChild === shownBrowse.node) shownBrowse.scrollTop = scrollEl.scrollTop;
+  shownBrowse = null;
+}
+
+/** Bring a kept grid back (same filters, not too old): no reload, same scroll. */
+function restoreBrowse() {
+  const kept = ui.browse[ui.section];
+  if (!kept || kept.key !== browseKey() || Date.now() - kept.at > BROWSE_KEEP_MS) return false;
+  ui.renderToken += 1;
+  feed = kept.feed;
+  browseHead();
+  renderFilters();
+  scrollEl.textContent = '';
+  scrollEl.appendChild(kept.node);
+  scrollEl.scrollTop = kept.scrollTop || 0;
+  shownBrowse = kept;
+  markCurrent();
+  return true;
+}
+
+async function renderContent({ fresh = false } = {}) {
   if (!scrollEl) return;
+  stashBrowse();
+  if (isBrowsing() && !fresh && restoreBrowse()) return;
   const token = ++ui.renderToken;
   const stale = () => token !== ui.renderToken || !scrollEl;
+  renderFilters();
   scrollEl.textContent = '';
-  scrollEl.appendChild(statusBox(spinner()));
+  if (!isBrowsing()) scrollEl.appendChild(statusBox(spinner()));
   try {
     let node;
     if (ui.detail?.kind === 'settings') node = await renderSettings(stale);
@@ -1604,11 +1726,26 @@ async function renderContent() {
     scrollEl.textContent = '';
     if (node) scrollEl.appendChild(node);
     scrollEl.scrollTop = 0;
+    if (isBrowsing() && node && feed?.node === node) {
+      shownBrowse = { key: browseKey(), node, feed, at: Date.now(), scrollTop: 0 };
+      ui.browse[ui.section] = shownBrowse;
+    }
   } catch (e) {
     if (stale()) return;
     scrollEl.textContent = '';
     scrollEl.appendChild(failBox(e));
   }
+}
+
+/** The chips above a grid: Radio's and Discover's filters, in place. */
+function renderFilters() {
+  if (!filtersEl) return;
+  filtersEl.textContent = '';
+  const show = isBrowsing() && ui.detail?.kind !== 'settings';
+  filtersEl.hidden = !show;
+  if (!show) return;
+  if (ui.section === 'radio') filtersEl.append(...radioFilterRows());
+  else filtersEl.append(...discoverFilterRows());
 }
 
 function libraryMeta() {
@@ -2091,61 +2228,377 @@ async function renderSearch(stale) {
   return wrap;
 }
 
-/* ── Radio views ────────────────────────────────────────────── */
+/* ── Grids: cards, skeletons, load more ────────────────────── */
+
+/** Press and hold on a touch screen opens the card's menu (iOS has no contextmenu). */
+function longPress(el, fn) {
+  let timer = 0;
+  let fired = 0;
+  const clear = () => { window.clearTimeout(timer); timer = 0; };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    clear();
+    const x = e.clientX;
+    const y = e.clientY;
+    timer = window.setTimeout(() => { fired = Date.now(); fn(x, y); }, 520);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'pointermove']) {
+    el.addEventListener(type, (e) => { if (type !== 'pointermove' || Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 3) clear(); });
+  }
+  // The tap that ends a long press does not also play; Android's own contextmenu does not open the menu twice.
+  el.addEventListener('click', (e) => { if (Date.now() - fired < 700) { e.stopImmediatePropagation?.(); e.preventDefault(); } }, true);
+  return () => Date.now() - fired < 900;
+}
+
+/**
+ * A card that plays on a tap: artwork (or an icon), title and a mono line,
+ * a small menu button for the rest (also right-click and press and hold).
+ */
+function playCard({ title, subtitle, src, fallbackIcon = 'ui/music', duration, position, onPlay, onMenu, current = false }) {
+  let justHeld = () => false;
+  const cell = coverCell({
+    title, subtitle, src, position, duration, current,
+    onClick: (e) => { if (!e?.target?.closest?.('.music-card-more')) onPlay(); },
+    onMenu: (e) => { if (!justHeld()) onMenu(e.clientX, e.clientY); },
+  });
+  cell.classList.add('music-card');
+  const art = cell.querySelector?.('.music-cell-art');
+  if (art) {
+    const fallback = () => { if (!art.querySelector('.music-card-icon')) art.appendChild(icon(fallbackIcon, { size: 26, className: 'music-card-icon' })); };
+    const img = art.querySelector('img');
+    if (img) img.addEventListener('error', fallback);
+    else fallback();
+  }
+  const more = toolButton('ui/more', m('action.more', null, 'More'), (e) => {
+    e?.stopPropagation?.();
+    const r = more.getBoundingClientRect();
+    onMenu(r.left, r.bottom);
+  }, { iconSize: 14, className: 'music-card-more' });
+  more.addEventListener('keydown', (e) => e.stopPropagation());
+  cell.appendChild(more);
+  justHeld = longPress(cell, (x, y) => onMenu(x, y));
+  return cell;
+}
+
+function skeletonCards(n) {
+  return Array.from({ length: n }, () => {
+    const c = document.createElement('div');
+    c.className = 'music-skel';
+    c.setAttribute('aria-hidden', 'true');
+    for (const cls of ['music-skel-art', 'music-skel-line', 'music-skel-line is-short']) {
+      const part = document.createElement('div');
+      part.className = cls;
+      c.appendChild(part);
+    }
+    return c;
+  });
+}
+
+/**
+ * A paged grid: skeletons first, then the first page; more pages load as the
+ * scroll nears the end. `fetchPage(offset)` answers `{ items, more }`.
+ */
+function startFeed({ section, pageSize, fetchPage, idOf, cell, empty, error, onPage }) {
+  const node = document.createElement('div');
+  node.className = 'music-browse';
+  const gridEl = document.createElement('div');
+  gridEl.className = 'music-grid music-grid--cards';
+  gridEl.setAttribute('aria-busy', 'true');
+  gridEl.append(...skeletonCards(pageSize > 24 ? 12 : 8));
+  node.appendChild(gridEl);
+  const f = { section, node, grid: gridEl, pageSize, fetchPage, idOf, cell, empty, error, onPage, items: [], seen: new Set(), offset: 0, done: false, loading: false };
+  feed = f;
+  void loadFeed(f, true);
+  return f;
+}
+
+function gridStatus(f, node) {
+  f.grid.classList.add('is-status');
+  f.grid.appendChild(node);
+}
+
+async function loadFeed(f, first = false) {
+  if (f.loading || f.done) return;
+  f.loading = true;
+  const skel = first ? [] : skeletonCards(4);
+  f.grid.append(...skel);
+  try {
+    const { items = [], more = true } = await f.fetchPage(f.offset);
+    f.offset += f.pageSize;
+    const fresh = items.filter((x) => {
+      const id = f.idOf(x);
+      if (f.seen.has(id)) return false;
+      f.seen.add(id);
+      return true;
+    });
+    if (first) f.grid.textContent = '';
+    skel.forEach((x) => x.remove());
+    if (!more || items.length < f.pageSize || !fresh.length) f.done = true;
+    const start = f.items.length;
+    f.items.push(...fresh);
+    const cells = fresh.map((x, i) => f.cell(x, start + i, f));
+    f.grid.append(...cells);
+    if (first) void listReveal(cells);
+    if (first && !f.items.length) gridStatus(f, f.empty());
+    f.onPage?.(f);
+  } catch (e) {
+    skel.forEach((x) => x.remove());
+    if (first) {
+      f.grid.textContent = '';
+      gridStatus(f, f.error(e));
+    }
+    f.done = true;
+  } finally {
+    f.loading = false;
+    f.grid.removeAttribute('aria-busy');
+  }
+  requestAnimationFrame(() => maybeMore());
+}
+
+/** Near the end of the scroll (or a screen not yet full): the next page. */
+function maybeMore() {
+  if (!feed || !scrollEl || feed.done || feed.loading || feed.section !== ui.section || !isBrowsing()) return;
+  if (scrollEl.firstChild !== feed.node) return;
+  const left = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+  if (left < 600) void loadFeed(feed);
+}
+
+/* ── Radio: a grid of stations at once ──────────────────────── */
+
+/** The country popular stations come from: the user's pick, else the desktop's. */
+function defaultCountry() {
+  const lang = String(getLocale?.() || 'en').toLowerCase().split(/[-_]/)[0];
+  try {
+    const [l, r] = String(navigator?.language || '').split(/[-_]/);
+    if (l?.toLowerCase() === lang && /^[A-Za-z]{2}$/.test(r || '')) return r.toUpperCase();
+  } catch (_) { /* no navigator */ }
+  return LOCALE_COUNTRY[lang] || '';
+}
+
+const radioCountry = () => ui.radio.country ?? defaultCountry();
+
+function countryName(code) {
+  if (!code) return m('radio.worldwide', null, 'Worldwide');
+  try {
+    return new Intl.DisplayNames([getLocale?.() || 'en'], { type: 'region' }).of(code) || code;
+  } catch (_) { return code; }
+}
+
+const radioTagLabel = (tag) => (RADIO_TAG_FB[tag]
+  ? m(`radio.tag.${tag}`, null, RADIO_TAG_FB[tag])
+  : m(`discover.genre.${tag}`, null, GENRE_FB[tag] || tag));
+
+/** The user's favourite and recent stations (for the chips and the strip). */
+async function loadMine() {
+  const list = async (name) => {
+    try {
+      const data = await get(`/api/music/radio/stations?${qs({ list: name })}`);
+      return (data?.stations || []).map(stationFrom);
+    } catch (_) { return []; }
+  };
+  const [favorites, recent] = await Promise.all([list('favorites'), list('recent')]);
+  ui.radioMine = { favorites, recent };
+  return ui.radioMine;
+}
+
+function setRadio(patch) {
+  Object.assign(ui.radio, patch);
+  save(STORE.radio, ui.radio);
+  if (ui.query && search) {
+    ui.query = '';
+    search.input.value = '';
+  }
+  void renderContent();
+}
+
+function chipRow(values, active, label, onPick, extra = '') {
+  const row = document.createElement('div');
+  row.className = `music-chips ${extra}`.trim();
+  row.setAttribute('role', 'group');
+  for (const v of values) {
+    const c = chip({ label: label(v), active: v === active, onClick: () => onPick(v) });
+    c.dataset.value = v;
+    row.appendChild(c);
+  }
+  return row;
+}
+
+function countryMenu(anchor) {
+  const current = radioCountry();
+  const own = defaultCountry();
+  const codes = [...new Set([own, ...RADIO_COUNTRIES].filter(Boolean))];
+  const named = codes.map((c) => ({ c, name: countryName(c) })).sort((x, y) => (x.c === own ? -1 : y.c === own ? 1 : x.name.localeCompare(y.name)));
+  const pick = (c) => setRadio({ country: c, filter: 'popular' });
+  const r = anchor.getBoundingClientRect();
+  openContextMenu([
+    { type: 'item', label: countryName(''), icon: 'ui/network', checked: current === '', onClick: () => pick('') },
+    { type: 'separator' },
+    ...named.map(({ c, name }) => ({ type: 'item', label: name, checked: current === c, onClick: () => pick(c) })),
+  ], r.left, r.bottom);
+}
+
+/** Radio's chips: country, popular, favourites, recent; then genres. */
+function radioFilterRows() {
+  const r = ui.radio;
+  const mine = ui.radioMine || { favorites: [], recent: [] };
+  const top = document.createElement('div');
+  top.className = 'music-chips music-chips--scroll';
+  top.setAttribute('role', 'group');
+  top.setAttribute('aria-label', m('filters', null, 'Filters'));
+  const country = chip({ icon: 'ui/pin', label: countryName(radioCountry()), onClick: () => countryMenu(country) });
+  country.classList.add('music-country');
+  country.setAttribute('aria-haspopup', 'menu');
+  const pick = (filter) => {
+    const c = chip({
+      label: { popular: m('radio.popular', null, 'Popular'), favorites: m('view.favorites', null, 'Favourites'), recent: m('view.recent', null, 'Recently played') }[filter],
+      icon: { popular: 'ui/broadcast', favorites: 'ui/star', recent: 'ui/history' }[filter],
+      active: !ui.query && r.filter === filter && !(filter === 'popular' && r.tag),
+      onClick: () => setRadio({ filter, tag: null }),
+    });
+    c.dataset.filter = filter;
+    return c;
+  };
+  top.append(country, pick('popular'));
+  if (mine.favorites.length || r.filter === 'favorites') top.appendChild(pick('favorites'));
+  if (mine.recent.length || r.filter === 'recent') top.appendChild(pick('recent'));
+  const tags = chipRow(RADIO_TAGS, ui.query || r.filter !== 'popular' ? null : r.tag, radioTagLabel,
+    (tag) => setRadio({ filter: 'popular', tag: r.tag === tag && r.filter === 'popular' ? null : tag }), 'music-chips--scroll music-chips--tags');
+  return [top, tags];
+}
+
+function radioTitle() {
+  const r = ui.radio;
+  if (ui.query) return m('search.results', { q: ui.query }, `Results for ${ui.query}`);
+  if (r.filter === 'favorites') return m('view.favorites', null, 'Favourites');
+  if (r.filter === 'recent') return m('view.recent', null, 'Recently played');
+  if (r.tag) return radioTagLabel(r.tag);
+  return m('radio.popular', null, 'Popular');
+}
+
+/** The head over a grid (its count follows the pages that came in). */
+function browseHead() {
+  if (ui.section === 'radio') {
+    const n = feed?.section === 'radio' ? feed.items.length : 0;
+    const where = ui.query || ui.radio.filter !== 'popular' ? '' : countryName(radioCountry());
+    setHead(radioTitle(), [where, n ? tp('plugin.music.meta.stations', n, { n }, `${n} stations`) : ''].filter(Boolean).join(' · '));
+    return;
+  }
+  const d = ui.discover;
+  const tracks = feed?.section === 'discover' ? feed.items.filter((x) => x.type === 'track') : [];
+  const f = discoverFilters(d.source, d.view);
+  const title = ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(discoverView());
+  const sub = [sourceName(d.source), f.genres && d.genre ? genreLabel(d.genre) : '', f.moods && d.mood ? moodLabel(d.mood) : '', tracks.length ? trackCount(tracks.length) : ''];
+  setHead(title, sub.filter(Boolean).join(' · '), tracks.length ? [
+    toolButton('ui/play', m('action.playAll', null, 'Play all'), () => void playDiscover(tracks)),
+    toolButton('ui/shuffle', m('action.shuffleAll', null, 'Shuffle all'), () => void playDiscover(tracks, { shuffle: true })),
+  ] : []);
+}
+
+function stationMenu(s, x, y) {
+  openContextMenu([
+    { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playStation(s) },
+    {
+      type: 'item',
+      label: s.favorite ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite'),
+      icon: 'ui/star',
+      onClick: () => void setStationFavorite(s, !s.favorite),
+    },
+  ], x, y);
+}
 
 function stationCell(s, i) {
-  const cell = coverCell({
-    title: s.name, subtitle: '', src: s.favicon, position: i + 1,
+  const tag = String(s.tags || '').split(',').map((x) => x.trim()).filter(Boolean)[0] || '';
+  const where = s.countrycode ? countryName(s.countrycode) : s.country;
+  const cell = playCard({
+    title: s.name,
+    subtitle: [where, tag].filter(Boolean).join(' · '),
+    src: s.favicon,
+    fallbackIcon: 'ui/broadcast',
+    position: i + 1,
     current: player.kind === 'station' && player.station?.stationuuid === s.stationuuid,
-    onClick: () => playStation(s),
-    onMenu: (e) => openContextMenu([
-      { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playStation(s) },
-      {
-        type: 'item',
-        label: s.favorite ? m('action.unfavorite', null, 'Remove from favourites') : m('action.favorite', null, 'Favourite'),
-        icon: 'ui/star',
-        onClick: () => void setStationFavorite(s, !s.favorite),
-      },
-    ], e.clientX, e.clientY),
+    onPlay: () => playStation(s),
+    onMenu: (x, y) => stationMenu(s, x, y),
   });
   cell.dataset.stationuuid = s.stationuuid || '';
   cell.classList.toggle('is-favorite', !!s.favorite);
   return cell;
 }
 
+/** Favourites (or else recent stations) in one row above the popular grid. */
+function stationStrip(mine) {
+  const list = mine.favorites.length ? mine.favorites : mine.recent;
+  if (!list.length) return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'music-strip-wrap';
+  const row = document.createElement('div');
+  row.className = 'music-strip';
+  row.append(...list.slice(0, 16).map((s, i) => stationCell(s, i)));
+  wrap.append(sectionTitle(mine.favorites.length ? m('view.favorites', null, 'Favourites') : m('view.recent', null, 'Recently played')), row);
+  return wrap;
+}
+
+/** The row's cards take the width of the grid's columns below it. */
+function syncStrip(node) {
+  const row = node.querySelector?.('.music-strip');
+  const gridEl = node.querySelector?.('.music-grid');
+  if (!row || !gridEl || typeof ResizeObserver === 'undefined') return;
+  const fit = () => {
+    const first = gridEl.querySelector('.music-cell, .music-skel');
+    const w = first?.getBoundingClientRect().width;
+    if (w > 0) row.style.setProperty('--music-strip-col', `${Math.round(w * 100) / 100}px`);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(gridEl);
+  fit();
+}
+
 async function renderRadio(stale) {
-  const v = RADIO_VIEWS.find((x) => x.id === ui.radioView) || RADIO_VIEWS[0];
-  let stations;
-  if (ui.query || v.id === 'discover') {
-    setHead(ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(v), '');
-    try {
-      const data = await get(`/api/music/radio/search?${qs({ q: ui.query.trim(), limit: 36 })}`);
-      stations = data?.stations || [];
-    } catch (e) {
-      return statusBox(emptyState({
-        icon: 'ui/warning',
-        title: m('error.radio', null, 'The radio directory is out of reach'),
-        body: e.message || m('error.tryAgain', null, 'Try again in a moment'),
-      }));
-    }
-  } else {
-    setHead(viewLabel(v), '');
-    const data = await get(`/api/music/radio/stations?${qs({ list: v.id })}`);
-    stations = data?.stations || [];
-  }
+  const mine = ui.radioMine || await loadMine();
   if (stale()) return null;
-  if (!stations.length) {
-    if (v.id === 'favorites' && !ui.query) {
-      return statusBox(emptyState({ icon: 'ui/star', title: m('empty.stationFavorites', null, 'No favourite stations yet'), body: m('empty.stationFavoritesHint', null, 'Tap the star in the player while a station plays.') }));
+  renderFilters();
+  const r = ui.radio;
+  const listed = !ui.query && (r.filter === 'favorites' || r.filter === 'recent');
+  const f = startFeed({
+    section: 'radio',
+    pageSize: RADIO_PAGE,
+    idOf: (s) => s.stationuuid || s.streamUrl,
+    cell: (s, i) => stationCell(s, i),
+    fetchPage: async (offset) => {
+      if (listed) return { items: r.filter === 'favorites' ? mine.favorites : mine.recent, more: false };
+      const params = ui.query
+        ? { q: ui.query.trim(), limit: RADIO_PAGE, offset: offset || undefined }
+        : { country: radioCountry(), tag: r.tag ? (RADIO_TAG_QUERY[r.tag] || r.tag) : '', limit: RADIO_PAGE, offset: offset || undefined };
+      const data = await get(`/api/music/radio/search?${qs(params)}`);
+      return { items: (data?.stations || []).map(stationFrom) };
+    },
+    empty: () => {
+      if (r.filter === 'favorites' && !ui.query) {
+        return statusBox(emptyState({ icon: 'ui/star', title: m('empty.stationFavorites', null, 'No favourite stations yet'), body: m('empty.stationFavoritesHint', null, 'Tap the star in the player while a station plays.') }));
+      }
+      if (r.filter === 'recent' && !ui.query) return statusBox(emptyState({ icon: 'ui/history', title: m('empty.recentStations', null, 'No stations played yet') }));
+      return statusBox(emptyState({
+        icon: 'ui/search',
+        title: m('empty.noStations', null, 'No stations found'),
+        body: ui.query ? m('empty.noMatch', { q: ui.query }, `Nothing matched ${ui.query}`) : '',
+      }));
+    },
+    error: (e) => statusBox(emptyState({
+      icon: 'ui/warning',
+      title: m('error.radio', null, 'The radio directory is out of reach'),
+      body: e?.message || m('error.tryAgain', null, 'Try again in a moment'),
+    })),
+    onPage: () => { if (feed === f) browseHead(); },
+  });
+  browseHead();
+  if (!ui.query && r.filter === 'popular' && !r.tag) {
+    const strip = stationStrip(mine);
+    if (strip) {
+      if (f.node.insertBefore) f.node.insertBefore(strip, f.grid);
+      else f.node.append(strip);
+      syncStrip(f.node);
     }
-    if (v.id === 'recent' && !ui.query) return statusBox(emptyState({ icon: 'ui/history', title: m('empty.recentStations', null, 'No stations played yet') }));
-    return statusBox(emptyState({
-      icon: 'ui/search',
-      title: m('empty.noStations', null, 'No stations found'),
-      body: ui.query ? m('empty.noMatch', { q: ui.query }, `Nothing matched ${ui.query}`) : '',
-    }));
   }
-  return grid(stations.map(stationFrom), stationCell);
+  return f.node;
 }
 
 /* ── Discover: free, legal streaming ────────────────────────── */
@@ -2204,15 +2657,22 @@ function sourceSwitch() {
   return seg;
 }
 
+function saveDiscover(patch) {
+  Object.assign(ui.discover, patch);
+  save(STORE.discover, ui.discover);
+  if (ui.query && search && !('source' in patch)) {
+    ui.query = '';
+    search.input.value = '';
+  }
+  void renderContent();
+}
+
+/** The last source picked is the one Discover opens on next time. */
 function setDiscoverSource(id) {
   if (!DISCOVER_VIEWS[id] || id === ui.discover.source) return;
-  ui.discover.source = id;
-  ui.discover.view = DISCOVER_VIEWS[id][0].id;
-  save(STORE.discover, ui.discover);
   ui.detail = null;
   ui.trail = [];
-  renderNav();
-  void renderContent();
+  saveDiscover({ source: id, view: DISCOVER_VIEWS[id][0].id });
 }
 
 /** Discover ids → playable rows (stored on the way), in order. */
@@ -2382,46 +2842,116 @@ function licenceLine(item) {
   return line;
 }
 
-function chipRow(values, active, label, onPick) {
-  const row = document.createElement('div');
-  row.className = 'music-chips';
-  row.setAttribute('role', 'group');
-  for (const v of values) {
-    row.appendChild(chip({ label: label(v), active: v === active, onClick: () => onPick(v) }));
-  }
-  return row;
-}
-
 function discoverView() {
   const list = DISCOVER_VIEWS[ui.discover.source];
   return list.find((v) => v.id === ui.discover.view) || list[0];
 }
 
-/** The browse query for the current source, view and search. */
-function discoverParams(v) {
+/** Discover's chips: the source and its views; then genres and moods (tap again to clear). */
+function discoverFilterRows() {
   const d = ui.discover;
-  const p = { source: d.source, lang: getLocale?.() || '', limit: 30 };
+  const top = document.createElement('div');
+  top.className = 'music-chips music-chips--scroll';
+  top.setAttribute('role', 'group');
+  top.setAttribute('aria-label', m('filters', null, 'Filters'));
+  top.appendChild(sourceSwitch());
+  for (const v of DISCOVER_VIEWS[d.source]) {
+    const c = chip({ label: viewLabel(v), active: v.id === discoverView().id && !ui.query, onClick: () => saveDiscover({ view: v.id }) });
+    c.dataset.view = v.id;
+    top.appendChild(c);
+  }
+  const rows = [top];
+  const f = discoverFilters(d.source, d.view);
+  if (f.genres || f.moods) {
+    const row = document.createElement('div');
+    row.className = 'music-chips music-chips--scroll music-chips--tags';
+    row.setAttribute('role', 'group');
+    if (f.genres) {
+      for (const g of GENRES) {
+        const c = chip({ label: genreLabel(g), active: d.genre === g, onClick: () => saveDiscover({ genre: d.genre === g ? null : g }) });
+        c.dataset.genre = g;
+        row.appendChild(c);
+      }
+    }
+    if (f.genres && f.moods) {
+      const gap = document.createElement('span');
+      gap.className = 'music-chips-gap';
+      gap.setAttribute('aria-hidden', 'true');
+      row.appendChild(gap);
+    }
+    if (f.moods) {
+      for (const x of MOODS) {
+        const c = chip({ icon: 'ui/palette', label: moodLabel(x), active: d.mood === x, onClick: () => saveDiscover({ mood: d.mood === x ? null : x }) });
+        c.dataset.mood = x;
+        row.appendChild(c);
+      }
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+/** The browse query for the current source, view, filters and search. */
+function discoverParams(offset, limit) {
+  const d = ui.discover;
+  const f = discoverFilters(d.source, d.view);
+  const p = { source: d.source, lang: getLocale?.() || '', limit, offset: offset || undefined };
   if (ui.query) p.q = ui.query;
-  if (d.source === 'archive') { p.collection = v.id; return p; }
-  if (v.id === 'playlists' || v.id === 'featured') p.view = v.id;
-  if (v.id === 'genres') p.genre = d.genre;
-  if (v.id === 'moods') p.mood = d.mood;
+  if (d.source === 'archive') p.collection = discoverView().id;
+  else if (d.view === 'playlists' || d.view === 'featured') p.view = d.view;
+  if (f.genres && d.genre) p.genre = d.genre;
+  if (f.moods && d.mood) p.mood = d.mood;
   return p;
 }
 
+function collectionMenu(c, x, y) {
+  const one = [{ did: c.id }];
+  openContextMenu([
+    { type: 'item', label: m('action.open', null, 'Open'), icon: 'ui/list', onClick: () => openDetail({ kind: 'dcollection', id: c.id, title: c.title }) },
+    { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => void playDiscover(one) },
+    { type: 'item', label: m('action.shuffle', null, 'Shuffle'), icon: 'ui/shuffle', onClick: () => void playDiscover(one, { shuffle: true }) },
+    { type: 'item', label: m('action.addToQueue', null, 'Add to queue'), icon: 'ui/list-ordered', onClick: () => void queueDiscover(one, 'end') },
+    ...(c.page_url ? [{ type: 'separator' }, { type: 'item', label: m('discover.sourcePage', null, 'Open the source page'), icon: 'ui/link', onClick: () => openLink(c.page_url) }] : []),
+  ], x, y);
+}
+
+/** An album, concert or playlist: a card that opens its track list. */
 function collectionCell(c, i) {
-  return coverCell({
+  const cell = playCard({
     title: c.title || unknownAlbum(),
     subtitle: [c.artist, c.year].filter(Boolean).join(' · '),
     src: c.artwork,
+    fallbackIcon: 'ui/archive',
     position: i + 1,
-    onClick: () => openDetail({ kind: 'dcollection', id: c.id, title: c.title }),
-    onMenu: (e) => openContextMenu([
-      { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => void playDiscover([{ did: c.id }]) },
-      { type: 'item', label: m('action.shuffle', null, 'Shuffle'), icon: 'ui/shuffle', onClick: () => void playDiscover([{ did: c.id }], { shuffle: true }) },
-      { type: 'item', label: m('action.addToQueue', null, 'Add to queue'), icon: 'ui/list-ordered', onClick: () => void queueDiscover([{ did: c.id }], 'end') },
-    ], e.clientX, e.clientY),
+    onPlay: () => openDetail({ kind: 'dcollection', id: c.id, title: c.title }),
+    onMenu: (x, y) => collectionMenu(c, x, y),
   });
+  cell.classList.add('music-card--collection');
+  cell.dataset.collectionId = c.id;
+  return cell;
+}
+
+/** A streamed track: a card that plays the grid from there on a tap. */
+function discoverCell(item, i, f) {
+  const tracks = f.items.filter((x) => x.type === 'track');
+  const at = tracks.indexOf(item);
+  const cell = playCard({
+    title: item.title,
+    subtitle: item.artist || unknownArtist(),
+    src: item.art,
+    duration: item.duration ? clock(item.duration) : '',
+    position: i + 1,
+    current: currentTrack()?.discover_id === item.did,
+    onPlay: () => {
+      // A long grid plays a window around the tap (the resolve route stores what it gets).
+      const from = tracks.length > 60 ? Math.max(0, at - 10) : 0;
+      const list = tracks.slice(from, from + 60);
+      void playDiscover(list, { start: at - from });
+    },
+    onMenu: (x, y) => void discoverMenu(item, tracks, at, x, y),
+  });
+  cell.dataset.discoverId = item.did;
+  return cell;
 }
 
 async function renderDiscover(stale) {
@@ -2432,50 +2962,36 @@ async function renderDiscover(stale) {
     ui.discover.view = DISCOVER_VIEWS.audius[0].id;
     save(STORE.discover, ui.discover);
   }
-  renderNav();
   if (ui.detail?.kind === 'dcollection') return renderDCollection(ui.detail, stale);
   if (ui.detail?.kind === 'dtrack') return renderDTrack(ui.detail);
-  const v = discoverView();
-  const src = sourceName(ui.discover.source);
-  setHead(ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(v), src);
-  const wrap = document.createElement('div');
-  if (v.id === 'genres' && !ui.query) {
-    wrap.appendChild(chipRow(GENRES, ui.discover.genre, genreLabel, (g) => { ui.discover.genre = g; save(STORE.discover, ui.discover); void renderContent(); }));
-  }
-  if (v.id === 'moods' && !ui.query) {
-    wrap.appendChild(chipRow(MOODS, ui.discover.mood, moodLabel, (x) => { ui.discover.mood = x; save(STORE.discover, ui.discover); void renderContent(); }));
-  }
-  let page;
-  try {
-    page = await get(`/api/music/discover/browse?${qs(discoverParams(v))}`);
-  } catch (e) {
-    if (stale()) return null;
-    wrap.appendChild(statusBox(emptyState({
-      icon: 'ui/warning',
-      title: m('error.discover', null, 'The free music sources are out of reach'),
-      body: e.message || m('error.tryAgain', null, 'Try again in a moment'),
-    })));
-    return wrap;
-  }
-  if (stale()) return null;
-  const tracks = page?.tracks || [];
-  const collections = page?.collections || [];
-  if (tracks.length) {
-    const items = tracks.map(dItem);
-    setHead(ui.query ? m('search.results', { q: ui.query }, `Results for ${ui.query}`) : viewLabel(v), `${src} · ${trackCount(tracks.length)}`, [
-      toolButton('ui/play', m('action.playAll', null, 'Play all'), () => void playDiscover(items)),
-      toolButton('ui/shuffle', m('action.shuffleAll', null, 'Shuffle all'), () => void playDiscover(items, { shuffle: true })),
-    ]);
-    wrap.appendChild(discoverList(tracks));
-  }
-  if (collections.length) wrap.appendChild(grid(collections, collectionCell));
-  if (!tracks.length && !collections.length) {
-    wrap.appendChild(statusBox(emptyState({
+  renderFilters();
+  const pageSize = ui.discover.source === 'archive' ? ARCHIVE_PAGE : DISCOVER_PAGE;
+  const f = startFeed({
+    section: 'discover',
+    pageSize,
+    idOf: (x) => (x.type === 'track' ? x.did : x.c.id),
+    cell: (x, i, fd) => (x.type === 'track' ? discoverCell(x, i, fd) : collectionCell(x.c, i)),
+    fetchPage: async (offset) => {
+      const page = await get(`/api/music/discover/browse?${qs(discoverParams(offset, pageSize))}`);
+      const items = [
+        ...(page?.tracks || []).map((t) => ({ type: 'track', ...dItem(t) })),
+        ...(page?.collections || []).map((c) => ({ type: 'collection', c })),
+      ];
+      return { items };
+    },
+    empty: () => statusBox(emptyState({
       icon: 'ui/search',
       title: ui.query ? m('empty.noMatch', { q: ui.query }, `Nothing matched ${ui.query}`) : m('discover.empty', null, 'Nothing found here'),
-    })));
-  }
-  return wrap;
+    })),
+    error: (e) => statusBox(emptyState({
+      icon: 'ui/warning',
+      title: m('error.discover', null, 'The free music sources are out of reach'),
+      body: e?.message || m('error.tryAgain', null, 'Try again in a moment'),
+    })),
+    onPage: () => { if (feed === f) browseHead(); },
+  });
+  browseHead();
+  return f.node;
 }
 
 async function renderDCollection(d, stale) {
@@ -2756,8 +3272,9 @@ export function mountMusicTile() {
       ui.detail = null;
       ui.trail = [];
       renderNav();
+      if (ui.query && ui.section === 'library') panes?.show('content');
       void renderContent();
-      if (ui.query) panes?.show('content');
+      syncBack();
     }, 300);
   });
   rescanBtn = toolButton('ui/refresh', m('action.rescan', null, 'Rescan'), () => void startScan(false));
@@ -2776,7 +3293,7 @@ export function mountMusicTile() {
   const head = document.createElement('div');
   head.className = 'music-head';
   head.dataset.paneBar = '';
-  backBtn = toolButton('ui/arrow-left', m('action.back', null, 'Back'), () => goBack());
+  backBtn = toolButton('ui/arrow-left', m('action.back', null, 'Back'), () => onBack());
   backBtn.classList.add('music-back');
   const headText = document.createElement('div');
   headText.className = 'music-head-text';
@@ -2788,16 +3305,16 @@ export function mountMusicTile() {
   headActionsEl = document.createElement('div');
   headActionsEl.className = 'music-head-actions';
   head.append(backBtn, headText, headActionsEl);
+  filtersEl = document.createElement('div');
+  filtersEl.className = 'music-filters';
+  filtersEl.hidden = true;
   scrollEl = document.createElement('div');
   scrollEl.className = 'music-scroll';
-  contentEl.append(head, scrollEl);
+  scrollEl.addEventListener('scroll', () => maybeMore(), { passive: true });
+  contentEl.append(head, filtersEl, scrollEl);
   body.append(navEl, contentEl, buildQueue());
-  panes = paneStack(body, {
-    panes: [
-      { id: 'nav', el: navEl },
-      { id: 'content', el: contentEl },
-    ],
-  });
+  bodyEl = body;
+  body.addEventListener('pane:change', () => syncBack());
 
   tileEl.append(bar, body, buildPlayer());
 
@@ -2837,11 +3354,19 @@ export function unmountMusicTile() {
   lastTitle = null;
   glowSrc = undefined;
   panes?.destroy?.();
+  releaseDetailBack?.();
+  releaseDetailBack = null;
+  panesKind = '';
+  feed = null;
+  shownBrowse = null;
+  ui.browse = {};
   tileEl?.remove();
   tileEl = null;
   navEl = null;
   contentEl = null;
   scrollEl = null;
+  filtersEl = null;
+  bodyEl = null;
   panes = null;
   queueEl = null;
   queueListEl = null;

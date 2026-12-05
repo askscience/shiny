@@ -10,6 +10,9 @@
  * twice plays once, old Radio cards still play once Radio is gone, the
  * Radio window's last station is carried over once, a file opened from
  * Files plays now with the queue after it, and the window reports what plays.
+ * Radio and Discover open straight onto their cards (no rail to go through),
+ * chips refresh the grid in place, scrolling loads the next page, a detail
+ * page has one Back on a phone and Back brings the same grid back.
  * Discover: the source switch shows Jamendo only with a saved key, results
  * become rows through the resolve route and play from the source's URL in
  * the same queue, an Archive item opens with its licence line, and the
@@ -90,6 +93,7 @@ function makeElement(tag) {
     set(v) { text = String(v ?? ''); el.children = []; },
   });
   Object.defineProperty(el, 'isConnected', { get: () => true });
+  Object.defineProperty(el, 'firstChild', { get: () => el.children[0] || null });
   el.classList = {
     _r: () => String(el.className || '').split(/\s+/).filter(Boolean),
     add(...c) { el.className = [...new Set([...this._r(), ...c])].join(' '); },
@@ -188,7 +192,13 @@ const apiFetch = async (url, opts = {}) => {
     return { data: { tracks: ids.length ? TRACKS.filter((t) => ids.includes(t.id)) : TRACKS } };
   }
   if (u.pathname === '/api/music/radio/search') {
-    return { data: { stations: [{ stationuuid: 's1', name: 'Jazz FM', url_resolved: 'https://jazz.example/stream', favicon: '' }] } };
+    // A full first page (so "load more" has something to ask for), a short second one.
+    const offset = Number(u.searchParams.get('offset') || 0);
+    const n = offset ? 5 : Number(u.searchParams.get('limit') || 24);
+    return { data: { stations: Array.from({ length: n }, (_, i) => ({
+      stationuuid: `s${offset + i + 1}`, name: offset + i ? `Station ${offset + i + 1}` : 'Jazz FM', url_resolved: `https://jazz.example/stream${offset + i ? offset + i + 1 : ''}`,
+      favicon: '', country: 'Italy', countrycode: 'IT', tags: 'jazz',
+    })) } };
   }
   if (u.pathname === '/api/music/radio/nowplaying') return { data: { title: null } };
   if (u.pathname === '/api/music/discover/sources') {
@@ -229,7 +239,7 @@ const iconButton = ({ icon, label, onClick, className } = {}) => {
 const stubs = {
   icon: (name) => iconEl(name),
   iconButton,
-  toolButton: (icon, label, onClick) => iconButton({ icon, label, onClick, className: 'ui-tool' }),
+  toolButton: (icon, label, onClick, o = {}) => iconButton({ icon, label, onClick, className: `ui-tool ${o.className || ''}` }),
   mediaCard: ({ title, onClick, className } = {}) => {
     const el = makeElement('div');
     el.className = `ui-media-card ${className || ''}`;
@@ -260,7 +270,13 @@ const stubs = {
     if (onInput) el.addEventListener('input', () => onInput(Number(el.value)));
     return el;
   },
-  paneStack: (root) => ({ shown: [], show(id) { this.shown.push(id); }, back() {}, destroy() {} }),
+  // A phone: the stack is stacked; each window shape gets a new one.
+  paneStack: (root, opts) => {
+    const st = { opts, open: [], destroyed: false, show(id) { if (id !== opts.panes[0].id && !this.open.includes(id)) this.open.push(id); }, back() { return !!this.open.pop(); }, isStacked: () => true, isOpen(id) { return this.open.includes(id); }, destroy() { this.destroyed = true; } };
+    paneStacks.push(st);
+    return st;
+  },
+  pushBack: (fn) => { backHandlers.push(fn); return () => { const i = backHandlers.indexOf(fn); if (i !== -1) backHandlers.splice(i, 1); }; },
   emptyState: ({ title } = {}) => { const el = makeElement('div'); el.className = 'ui-empty'; el.textContent = title || ''; return el; },
   spinner: () => { const el = makeElement('div'); el.className = 'ui-spinner'; return el; },
   toast: (msg, opts) => { calls.toasts.push({ msg, opts }); },
@@ -289,6 +305,8 @@ const stubs = {
   onOpenFromFiles: (plugin, handler) => { fileOpeners[plugin] = handler; },
 };
 const fileOpeners = {};
+const paneStacks = [];
+const backHandlers = [];
 let radioActive = false;
 
 const moduleSource = source.replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '');
@@ -433,15 +451,47 @@ await fileOpeners.music({ plugin: 'music', path: 'Downloads/broken.mp3', name: '
 await settle();
 check('a file that cannot be opened says so and keeps the queue', calls.toasts.length === toastsBefore + 1 && api._playerState().queue.join(',') === 'c,file0,a');
 
-/* ── The Radio section searches the directory ─────────────────── */
+/* ── Radio opens straight onto a grid of stations ─────────────── */
 const seg = tile.querySelector('.music-sections');
+const libraryStack = paneStacks[paneStacks.length - 1];
+check('the library keeps its rail, with one Back (the stack adds none to the content)', libraryStack.opts.panes.map((x) => x.id).join(',') === 'nav,content' && libraryStack.opts.panes[1].back === false);
 seg.setValue('radio');
 await settle();
-check('the Radio section lists stations', calls.fetches.some((u) => u.startsWith('/api/music/radio/search')));
-check('station cards are drawn', tile.querySelectorAll('.music-cell').length === 1);
-tile.querySelectorAll('.music-cell')[0].dispatch('click');
+const radioStack = paneStacks[paneStacks.length - 1];
+check('Radio has no rail: the content is the whole stack', radioStack.opts.panes.map((x) => x.id).join(',') === 'content' && libraryStack.destroyed);
+const radioSearch = calls.fetches.filter((u) => u.startsWith('/api/music/radio/search')).pop() || '';
+check('opening Radio lists popular stations of the desktop country', radioSearch.includes('country=IT') && !radioSearch.includes('offset'), radioSearch);
+let cards = tile.querySelectorAll('.music-card');
+check('station cards show with no extra click', cards.length === 36, String(cards.length));
+const filters = tile.querySelector('.music-filters');
+check('the filters are chips above the grid', !!filters && !filters.hidden && filters.querySelectorAll('.ui-chip').length > 10);
+check('every card has its menu button', cards.every((c) => !!c.querySelector('.music-card-more')));
+cards[0].dispatch('click');
 await settle();
-check('a station card plays', api._playerState().station?.stationuuid === 's1');
+check('a tap on a station card plays it', api._playerState().station?.stationuuid === 's1');
+cards[1].querySelector('.music-card-more').dispatch('click');
+await settle();
+const smenu = calls.menus.pop() || [];
+check('the card menu offers play and favourite', smenu.some((e) => e.label === 'Play') && smenu.some((e) => e.label === 'Favourite'));
+
+// Scrolling near the end asks for the next page.
+const scroller = tile.querySelector('.music-scroll');
+Object.assign(scroller, { scrollHeight: 2000, clientHeight: 600, scrollTop: 1000 });
+scroller.dispatch('scroll');
+await settle();
+check('scrolling near the end loads more stations', calls.fetches.some((u) => u.startsWith('/api/music/radio/search') && u.includes('offset=36')));
+check('the next page joins the same grid', tile.querySelectorAll('.music-card').length === 41, String(tile.querySelectorAll('.music-card').length));
+
+// A genre chip refreshes the grid in place: same filter bar, no page to enter.
+const shownBefore = radioStack.open.length;
+filters.querySelectorAll('.ui-chip').find((c) => c.dataset.value === 'jazz').dispatch('click');
+await settle();
+const tagged = calls.fetches.filter((u) => u.startsWith('/api/music/radio/search')).pop() || '';
+check('a genre chip refreshes the grid in place', tagged.includes('tag=jazz') && tagged.includes('country=IT') && tile.querySelector('.music-filters') === filters && radioStack.open.length === shownBefore, tagged);
+check('the genre chip shows as picked', filters.querySelectorAll('.ui-chip').find((c) => c.dataset.value === 'jazz')?.className.includes('is-active'));
+check('the radio filter is remembered', JSON.parse(storage.get('music.radio') || '{}').tag === 'jazz');
+filters.querySelectorAll('.ui-chip').find((c) => c.dataset.filter === 'popular').dispatch('click');
+await settle();
 
 /* ── Discover ─────────────────────────────────────────────────── */
 seg.setValue('discover');
@@ -451,8 +501,9 @@ const browse = calls.fetches.find((u) => u.startsWith('/api/music/discover/brows
 check('Discover browses Audius trending in the desktop language', !!browse && browse.includes('source=audius') && browse.includes('lang=it'), browse);
 let sourceSeg = tile.querySelector('.music-sources');
 check('without a Jamendo key only Audius and the Archive are offered', sourceSeg && sourceSeg.options.map((o) => o.value).join(',') === 'audius,archive');
-let drows = tile.querySelectorAll('.music-track--art');
-check('Discover results are drawn with their artwork', drows.length === 2 && !!drows[0].querySelector('.music-track-art'));
+let drows = tile.querySelectorAll('.music-card').filter((c) => c.dataset.discoverId);
+check('opening Discover shows track cards with no extra click', drows.length === 2);
+check('the source switch sits in the chips above the grid', !!tile.querySelector('.music-filters')?.querySelector('.music-sources'));
 drows[1].dispatch('click');
 await settle();
 const resolveCall = calls.posts.filter((p) => p.url === '/api/music/discover/resolve').pop();
@@ -465,15 +516,34 @@ fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command:
 await settle();
 check('previous works for streams too', api._playerState().index === 0);
 
+// Genre chips refresh the grid in place.
+const dFilters = tile.querySelector('.music-filters');
+const browsesBefore = calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length;
+dFilters.querySelectorAll('.ui-chip').find((c) => c.dataset.genre === 'jazz').dispatch('click');
+await settle();
+const jazz = calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).pop() || '';
+check('a genre chip refreshes the Discover grid in place', jazz.includes('genre=jazz') && jazz.includes('source=audius') && tile.querySelector('.music-filters') === dFilters
+  && calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length === browsesBefore + 1, jazz);
+dFilters.querySelectorAll('.ui-chip').find((c) => c.dataset.genre === 'jazz').dispatch('click');
+await settle();
+check('tapping the picked genre again clears it', !(calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).pop() || '').includes('genre='));
+
 // The Archive: items open with their tracks and the licence.
 sourceSeg.setValue('archive');
 await settle();
 check('the Archive lists live concerts by default', calls.fetches.some((u) => u.includes('source=archive') && u.includes('collection=live')));
-const cells = tile.querySelectorAll('.music-cell');
-check('Archive items are drawn as cards', cells.length === 1);
+check('the last source is remembered', JSON.parse(storage.get('music.discover') || '{}').source === 'archive');
+const cells = tile.querySelectorAll('.music-card');
+check('Archive items are drawn as cards', cells.length === 1 && cells[0].dataset.collectionId === 'archive:i:gd77');
+const archiveBrowses = calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length;
+tile.querySelector('.music-scroll').scrollTop = 420;
 cells[0].dispatch('click');
 await settle();
 check('an item opens with its tracks', calls.fetches.some((u) => u.startsWith('/api/music/discover/collection?id=archive%3Ai%3Agd77')));
+const backs = tile.querySelectorAll('.music-back').filter((b) => !b.hidden).length + tile.querySelectorAll('.ui-pane-back').length;
+check('one Back on a phone in a detail page', backs === 1, String(backs));
+check('the filters step aside on a detail page', tile.querySelector('.music-filters').hidden === true);
+check('the system Back is wired to the detail page', backHandlers.length === 1);
 const lic = tile.querySelector('.music-licence-link');
 check('the licence is one line with a link', lic?.textContent === 'Licence: CC BY-NC-SA 3.0' && lic.getAttribute('href') === 'http://creativecommons.org/licenses/by-nc-sa/3.0/');
 lic.dispatch('click');
@@ -487,6 +557,12 @@ check('a downloadable result offers Download', dmenu.some((e) => e.label === 'Do
 dmenu.find((e) => e.label === 'Download').onClick();
 await settle();
 check('Download posts the discover id', calls.posts.some((p) => p.url === '/api/music/discover/download' && p.body.id === 'archive:t:gd77/d1t01.mp3'));
+tile.querySelector('.music-back').dispatch('click');
+await settle();
+check('Back returns to the same grid without reloading it', calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length === archiveBrowses
+  && tile.querySelectorAll('.music-card')[0] === cells[0]);
+check('the grid keeps its scroll position', tile.querySelector('.music-scroll').scrollTop === 420);
+check('on the grid there is no Back at all', tile.querySelector('.music-back').hidden === true && backHandlers.length === 0);
 
 // Jamendo appears once a key is saved in the settings.
 tile.querySelectorAll('.ui-tool').find((b) => b.title === 'Settings').dispatch('click');

@@ -126,6 +126,10 @@
     desktop language. Tracks whose licence allows it download into
     `~/Music` with the licence in their tags. Tools `music_discover` and
     `music_download`.
+    Radio and Discover open straight onto a grid you can play: popular
+    stations of your country or trending tracks of the last source used,
+    with filters (country, genres, moods, sources, favourites) as chips
+    above the grid that change it in place. On phones there is one Back.
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
     Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
     and battery, with live charts. A Processes view with search, sorting and
