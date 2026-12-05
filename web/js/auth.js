@@ -450,7 +450,7 @@ window.addEventListener('auth:expired', () => {
   clearAuth();
   showLogin();
   window.dispatchEvent(new CustomEvent('app:toast', {
-    detail: { message: t('auth.sessionExpired', null, 'Session expired — sign in again'), type: 'error' },
+    detail: { message: t('auth.sessionExpired', null, 'Session expired. Sign in again'), type: 'error' },
   }));
 });
 

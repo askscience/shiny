@@ -42,8 +42,8 @@ function syncSurface() {
   btn.disabled = !capable;
   btn.title = capable
     ? (on
-      ? t('chat.thinkingOnHint', null, 'Thinking on — click to turn it off')
-      : t('chat.thinkingOffHint', null, 'Thinking off — click to turn it on'))
+      ? t('chat.thinkingOnHint', null, 'Thinking on. Click to turn it off')
+      : t('chat.thinkingOffHint', null, 'Thinking off. Click to turn it on'))
     : unsupportedReason();
   btn.setAttribute('aria-label', btn.title);
   if (glyph) {

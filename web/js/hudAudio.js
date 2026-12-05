@@ -65,6 +65,6 @@ function apply(status) {
     sink.card,
     sink.active_port,
   ].filter(Boolean);
-  chipEl.title = bits.join(' — ');
+  chipEl.title = bits.join(' · ');
   chipEl.setAttribute('aria-label', t('hud.soundAria', { details: bits.join(', ') }));
 }

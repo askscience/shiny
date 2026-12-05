@@ -576,7 +576,7 @@ function renderTabs() {
     nodes.push(tabItem({
       label: tabTitle(tab),
       title: tab.incognito
-        ? t('plugin.browser.tabs.incognito', { url: tabName }, `Incognito — ${tabName}`)
+        ? t('plugin.browser.tabs.incognito', { url: tabName }, `Incognito: ${tabName}`)
         : tabName,
       active: tab.id === activeTabId,
       onSelect: () => setActiveTab(tab.id),
@@ -1252,7 +1252,7 @@ function updateShield() {
   shieldBtn.title = on
     ? (typeof blocked === 'number'
       ? tp('plugin.browser.shield.onBlocked', blocked, null,
-        `Ad blocking: on — ${blocked} blocked`)
+        `Ad blocking: on, ${blocked} blocked`)
       : t('plugin.browser.shield.on', null, 'Ad blocking: on'))
     : t('plugin.browser.shield.off', null, 'Ad blocking: off');
   shieldBtn.setAttribute('aria-label', shieldBtn.title);
@@ -1969,7 +1969,7 @@ async function clearHistory() {
 
 function historyLabel(entry) {
   if (entry.query) {
-    return t('plugin.browser.history.search', { query: entry.query }, `Search — ${entry.query}`);
+    return t('plugin.browser.history.search', { query: entry.query }, `Search: ${entry.query}`);
   }
   try {
     return new URL(entry.url).hostname.replace(/^www\./, '') || entry.url;
@@ -2061,7 +2061,7 @@ function renderBookmarks() {
     empty.textContent = t(
       'plugin.browser.bookmarks.empty',
       null,
-      'No bookmarks yet — use the ☆ in the toolbar',
+      'No bookmarks yet. Use the ☆ in the toolbar',
     );
     bookmarksListEl.replaceChildren(empty);
     return;
@@ -2567,7 +2567,7 @@ function emptyShelf(news, rv = () => '') {
   const body = news?.personalized === false && !reason
     ? escapeHtml(t('plugin.browser.home.emptyBody', null,
       'Search for a few things and this page fills up with news about them.'))
-    : reason || escapeHtml(t('plugin.browser.home.emptyRetry', null, 'Nothing to show yet — try refreshing.'));
+    : reason || escapeHtml(t('plugin.browser.home.emptyRetry', null, 'Nothing to show yet. Try refreshing.'));
   return `<div class="section-head ${rv()}"><span class="eyebrow">${escapeHtml(
     t('plugin.browser.home.news', null, 'News'),
   )}</span>

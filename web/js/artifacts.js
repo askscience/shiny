@@ -145,7 +145,7 @@ export async function openSavedArtifact(id) {
       removeSummary(id);
       window.dispatchEvent(new CustomEvent('app:toast', {
         detail: {
-          message: t('artifacts.gone', null, 'That guide is no longer saved — plan the trip again'),
+          message: t('artifacts.gone', null, 'That guide is no longer saved. Plan the trip again'),
           type: 'error',
         },
       }));

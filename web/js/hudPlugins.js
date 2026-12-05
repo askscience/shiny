@@ -64,8 +64,8 @@ function buildButton(p) {
   btn.classList.toggle('is-active', active);
   btn.classList.toggle('is-focused', isPluginFocused(p.name));
   btn.title = active
-    ? t('hud.pluginActive', { name: label(p.name) }, `${label(p.name)} — active`)
-    : t('hud.pluginInactive', { name: label(p.name) }, `${label(p.name)} — tap to activate`);
+    ? t('hud.pluginActive', { name: label(p.name) }, `${label(p.name)}: active`)
+    : t('hud.pluginInactive', { name: label(p.name) }, `${label(p.name)}: tap to activate`);
   btn.setAttribute('aria-label', trayLabel(p.name));
   btn.setAttribute('aria-pressed', String(active));
 

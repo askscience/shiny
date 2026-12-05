@@ -356,7 +356,7 @@ function syncKeyboardInset() {
 /* ── Setup ─────────────────────────────────────────────────── */
 
 function relabel() {
-  const label = t('hud.phoneBar', null, 'Home — hold for open windows, swipe up for the chat');
+  const label = t('hud.phoneBar', null, 'Home: hold for open windows, swipe up for the chat');
   dock.title = label;
   dock.setAttribute('aria-label', label);
 }

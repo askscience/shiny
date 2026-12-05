@@ -339,8 +339,8 @@ function voiceNotReady() {
   const preparing = getSphereState() === 'warming';
   toast(
     preparing
-      ? 'Voice is preparing — try again in a moment'
-      : 'Voice unavailable — you can still tap to type',
+      ? 'Voice is preparing. Try again in a moment'
+      : 'Voice unavailable. You can still tap to type',
     { type: 'info' },
   );
 }
@@ -360,7 +360,7 @@ async function tapOrb() {
       voiceNotReady();
       return;
     }
-    toast('Voice is warming up — listening starts when it is ready', { type: 'info' });
+    toast('Voice is warming up. Listening starts when it is ready', { type: 'info' });
     if (!(await waitForVoiceReady())) {
       voiceNotReady();
       return;

@@ -93,7 +93,7 @@ mod linux {
 
         let window = gtk::ApplicationWindow::builder()
             .application(app)
-            .title(&tr(&strings, "servermode.title", "Shiny — Server mode"))
+            .title(&tr(&strings, "servermode.title", "Shiny: Server mode"))
             .default_width(560)
             .default_height(620)
             .build();
@@ -170,7 +170,7 @@ mod linux {
         let term_hint_text = tr(
             &strings,
             "servermode.terminalHint",
-            "Off by default — enable only for devices you trust.",
+            "Off by default. Enable only for devices you trust.",
         );
         let term_hint = gtk::Label::new(Some(&term_hint_text));
         term_hint.set_halign(gtk::Align::Start);
@@ -211,7 +211,7 @@ mod linux {
         let ts_hint_text = tr(
             &strings,
             "servermode.publicUrlHint",
-            "Open it in any browser, on any device — no app or port forwarding.",
+            "Open it in any browser, on any device. No app or port forwarding.",
         );
         let ts_hint = gtk::Label::new(Some(&ts_hint_text));
         ts_hint.set_halign(gtk::Align::Start);
@@ -300,7 +300,7 @@ mod linux {
                             &tr(
                                 &strings,
                                 "servermode.statusOn",
-                                "On — {id} · {connections} connection(s) · {bytes} bytes",
+                                "On: {id} · {connections} connection(s) · {bytes} bytes",
                             ),
                             &[
                                 ("id", &id),
@@ -351,11 +351,11 @@ mod linux {
                         tr(
                             &strings,
                             "servermode.tsInstalled",
-                            "Installed, not connected — run `tailscale up`.",
+                            "Installed, not connected. Run `tailscale up`.",
                         )
                     } else if ts_on {
                         fill(
-                            &tr(&strings, "servermode.tsOn", "On — {url}"),
+                            &tr(&strings, "servermode.tsOn", "On: {url}"),
                             &[("url", ts_url_str)],
                         )
                     } else {
@@ -445,7 +445,7 @@ mod linux {
                     &tr(
                         &strings,
                         "servermode.pairingOpen",
-                        "Pairing open for {seconds}s — connect from the new device now",
+                        "Pairing open for {seconds}s. Connect from the new device now",
                     ),
                     &[("seconds", "120")],
                 ));

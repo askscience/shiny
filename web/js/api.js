@@ -131,7 +131,7 @@ export async function apiFetch(path, options = {}) {
 
   if (options.responseType === 'blob') {
     if (res.status === 401) {
-      throw new ApiError('Session expired — please sign in again', 401);
+      throw new ApiError('Session expired. Please sign in again', 401);
     }
     if (!res.ok) {
       const err = await res.text();

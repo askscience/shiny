@@ -227,7 +227,7 @@ function imageQualityLabel() {
 function songQualityLabel() {
   return getSongQuality() === 'q8'
     ? t('settings.music.quality.q8', null, 'Studio')
-    : t('settings.music.quality.q4', null, 'Compact — recommended');
+    : t('settings.music.quality.q4', null, 'Compact (recommended)');
 }
 
 function sttEngineLabel() {
@@ -541,7 +541,7 @@ function mountSettings() {
         icon('ui/chevron-right', { size: 14, className: 'settings-nav-chevron' }),
       );
       btn.title = label;
-      btn.setAttribute('aria-label', `${label} — ${desc}`);
+      btn.setAttribute('aria-label', `${label}: ${desc}`);
       sectionResources.on(btn, 'click', () => show(section.id, { open: true }));
       list.appendChild(btn);
 

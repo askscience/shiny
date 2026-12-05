@@ -65,6 +65,6 @@ function apply(status) {
     device ? batteryLabel(device) : null,
     status.adapter ? `adapter ${status.adapter}` : null,
   ].filter(Boolean);
-  chipEl.title = bits.join(' — ');
+  chipEl.title = bits.join(' · ');
   chipEl.setAttribute('aria-label', bits.join(', '));
 }

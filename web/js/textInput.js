@@ -531,7 +531,7 @@ function reuseAssistantPending(labelText) {
 export function showImagePlaceholder() {
   if (imagePlaceholder) return;
   const label = t('chat.imagePending', null,
-    'Painting your image — this can take a few minutes…');
+    'Painting your image. This can take a few minutes…');
   imagePlaceholder = reuseAssistantPending(label)
     || makePendingBubble(label)?.bubble
     || null;
@@ -654,7 +654,7 @@ function fmtTime(secs) {
 export function showSongPlaceholder() {
   if (songPlaceholder) return;
   const label = t('chat.songPending', null,
-    'Composing your song — this can take several minutes…');
+    'Composing your song. This can take several minutes…');
   songPlaceholder = reuseAssistantPending(label)
     || makePendingBubble(label)?.bubble
     || null;

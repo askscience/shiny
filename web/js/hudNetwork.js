@@ -69,7 +69,7 @@ function apply(status) {
       connection.ip4 || null,
       connection.managed === false ? t('net.systemManaged') : null,
     ].filter(Boolean);
-    chipEl.title = bits.join(' — ');
+    chipEl.title = bits.join(' · ');
     chipEl.setAttribute('aria-label', bits.join(', '));
     return;
   }
@@ -88,7 +88,7 @@ function apply(status) {
       limited ? t('net.noInternet') : null,
       connection.ip4 || null,
     ].filter(Boolean);
-    chipEl.title = bits.join(' — ');
+    chipEl.title = bits.join(' · ');
     chipEl.setAttribute('aria-label', bits.join(', '));
     return;
   }

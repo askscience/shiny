@@ -773,7 +773,7 @@ async function ensureWhisperReady(lang, initial) {
       whisperModel = 'tiny';
       window.dispatchEvent(new CustomEvent('app:toast', {
         detail: {
-          message: t('voice.smallModelFallback', null, 'Small model not downloaded — using Tiny'),
+          message: t('voice.smallModelFallback', null, 'Small model not downloaded, using Tiny'),
           type: 'info',
         },
       }));
@@ -853,7 +853,7 @@ export async function prepareVoice() {
     setSphereState('error');
     window.dispatchEvent(new CustomEvent('app:toast', {
       detail: {
-        message: t('voice.unavailable', null, 'Voice unavailable — you can still tap to type'),
+        message: t('voice.unavailable', null, 'Voice unavailable. You can still tap to type'),
         type: 'error',
       },
     }));
@@ -902,8 +902,8 @@ async function prepareVoiceInner() {
       window.dispatchEvent(new CustomEvent('app:toast', {
         detail: {
           message: whisperPendingDownload
-            ? t('voice.whisperDownloading', null, 'Faster Whisper model is downloading — using Vosk for now')
-            : t('voice.whisperUnavailable', null, 'Faster Whisper unavailable — using Vosk'),
+            ? t('voice.whisperDownloading', null, 'Faster Whisper model is downloading, using Vosk for now')
+            : t('voice.whisperUnavailable', null, 'Faster Whisper unavailable, using Vosk'),
           type: 'info',
         },
       }));

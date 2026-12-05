@@ -70,7 +70,7 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 - ~~Mail compose autocomplete; calendar showing tasks and birthdays~~ (done).
   Optional: a `/api/mail/addresses?q=` route over the whole mail cache.
 - ~~Remove the dead PDF write-mode CSS~~ (done).
-- Remove the long dashes still left in older plugin catalogue strings.
+- ~~Remove the long dashes still left in older plugin catalogue strings~~ (done).
 - ~~Approval gate for mail move/archive/delete and Editor writes~~ (done).
 - ~~`cspRadioHosts.test.mjs` reading `plugins/radio`~~ (done).
 - ~~Responsive harness stand-in for Calc's evaluate route~~ (done).

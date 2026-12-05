@@ -101,7 +101,7 @@ async function ingestAgentArtifacts(artifacts) {
     window.dispatchEvent(new CustomEvent('app:toast', {
       detail: {
         message: tp('chat.artifactCount', artifacts.length, null,
-          `${artifacts.length} guides ready — tap an icon below`),
+          `${artifacts.length} guides ready. Tap an icon below`),
         type: 'info',
       },
     }));
@@ -402,7 +402,7 @@ async function requestAgent(body, onStep, signal, onThinking, onApproval, onArti
   });
 
   if (res.status === 401) {
-    throw new ApiError(t('agent.sessionExpired', null, 'Session expired — please sign in again'), 401);
+    throw new ApiError(t('agent.sessionExpired', null, 'Session expired. Please sign in again'), 401);
   }
 
   const contentType = res.headers.get('content-type') || '';

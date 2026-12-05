@@ -76,7 +76,7 @@ export function askOutcome(record) {
     return { tone: 'ok', label: t('chat.ask.answered', null, 'Answered'), answer: '' };
   }
   if (!parts.length) return { tone: 'none', label: t('chat.ask.noAnswer', null, 'No answer'), answer: '' };
-  return { tone: 'ok', label: t('chat.ask.answered', null, 'Answered'), answer: parts.join(' — ') };
+  return { tone: 'ok', label: t('chat.ask.answered', null, 'Answered'), answer: parts.join(' · ') };
 }
 
 function el(tag, className, text) {

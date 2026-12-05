@@ -405,7 +405,7 @@ export function workspaceLabel(wsOrIndex) {
   const locked = workspaceLock(ws);
   if (locked) return label(locked);
   return ws.name
-    ? t('desktop.workspaceNamed', { n: i + 1, name: ws.name }, `Workspace ${i + 1} — ${ws.name}`)
+    ? t('desktop.workspaceNamed', { n: i + 1, name: ws.name }, `Workspace ${i + 1}: ${ws.name}`)
     : t('ctx.workspaceNumber', { n: i + 1 });
 }
 

@@ -711,7 +711,7 @@ function renderStage() {
   if (section === 'craft') {
     const data = storeSnapshot();
     stage.appendChild(stageHead(kicker('craft'), t('plugins.tabStore', null, 'Craft apps'),
-      t('plugins.subtitleCraft', null, 'The Craft suite, each app in a window of its own — installed in one step, kept up to date, and open to the assistant if you want it.')));
+      t('plugins.subtitleCraft', null, 'The Craft suite, each app in a window of its own. Installed in one step, kept up to date, and open to the assistant if you want it.')));
     if (!data) { stage.appendChild(storeMissing()); return; }
     const apps = data.apps || [];
     const missing = apps.filter((a) => !a.installed_version && !craftAppBusy(a) && a.latest_version);
