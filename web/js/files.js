@@ -182,6 +182,7 @@ export const FILE_OPENERS = {
   ics: 'calendar',
   vcf: 'contacts',
   epub: 'reader',
+  cbz: 'reader',
   // Text and code (the Editor plugin). When the opener is not installed,
   // openWithPlugin fails and the caller falls back to its own preview.
   js: 'editor', mjs: 'editor', cjs: 'editor', jsx: 'editor', ts: 'editor',

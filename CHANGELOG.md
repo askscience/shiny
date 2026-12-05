@@ -132,6 +132,19 @@
     (crop, arrow, rectangle, highlighter, pen, text, pixelate, undo); copy,
     save to Pictures/Screenshots, open in Image. History of recent shots and
     tools for the assistant (taking one always asks first). X11 sessions only.
+  - **Photos**: a photo and video library for the Pictures folder, added
+    folders and plugged-in cameras, with incremental scanning and EXIF dates,
+    cameras and GPS. Timeline by day, month or year in a fast grid,
+    Favourites, Videos, Recently added, a restorable Trash and albums. Places
+    on a map with city names from OpenStreetMap (can be turned off). A
+    full-screen viewer with zoom, swipe, slideshow, video, lossless JPEG
+    rotation, an info panel, export and Edit in Image. Tools `photos_*`.
+  - **Reader**: EPUB, plain text, markdown and CBZ comics from `~/Books`,
+    from Files or imported. Paged or scrolling reading with themes that
+    follow the desktop, font, size, spacing and margins, contents, search and
+    a progress bar. Remembers the place in every book; bookmarks, highlights
+    with notes and export to markdown. Tools `reader_*` can read or summarise
+    the current chapter without spoilers.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

@@ -13,5 +13,25 @@ path = "src/main.rs"
 
 [dependencies]
 shiny-plugin-sdk = { path = "../../crates/shiny-plugin-sdk" }
+# Reverse geocoding of photo places (Nominatim), the same client core and
+# the traveler plugin use.
+shiny-osm = { path = "../../crates/shiny-osm" }
 async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+axum = { version = "0.7", features = ["json", "query"] }
+chrono = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }
+# Decode + downscale for thumbnails. Same crate and features Files, Image
+# and Contacts already build, so this adds no new tree.
+image = { version = "0.24", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp", "tiff"] }
+# EXIF (date taken, camera, GPS, orientation) from JPEG, TIFF, HEIF, PNG
+# and WebP. Pure Rust, one tiny dependency.
+kamadak-exif = "0.6"
+# "Export" of several photos as one archive (stored, not deflated: photos
+# do not compress). Same version Files uses.
+zip = { version = "0.6", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"

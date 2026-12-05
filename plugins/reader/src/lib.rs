@@ -1,24 +1,18 @@
-//! Reader: EPUB e-books. Scaffold: to be filled in.
+//! Reader: an e-book reader. EPUB 2/3 (parsed here: OPF, NCX and nav,
+//! chapters sanitized server-side), plain text, markdown and CBZ comics; PDFs
+//! found in the library open in the PDF app. The window (`web/plugin.js`)
+//! and the `reader_*` agent tools share one store (`store.rs`).
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod book;
+pub mod css;
+pub mod html;
+pub mod library;
+pub mod markdown;
+pub mod paths;
+pub mod plugin;
+pub mod reading;
+pub mod routes;
+pub mod store;
+pub mod tools;
 
-pub struct ReaderPlugin;
-
-#[async_trait]
-impl Plugin for ReaderPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("reader").description("Reader: EPUB e-books").summary("Reader: EPUB e-books").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(ReaderPlugin))
-}
+pub use plugin::ReaderPlugin;
