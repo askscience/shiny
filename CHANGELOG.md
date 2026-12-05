@@ -15,6 +15,13 @@
     they hold. Tools `monitor_status`, `monitor_processes` and `monitor_kill`
     (always confirmed on screen). It reads only while the window is open or a
     tool asks.
+  - **Notes**: markdown notes with live preview, clickable checklists,
+    #tags with a tag filter, colours, pin, archive and a 30-day trash.
+    Full-text search (SQLite FTS5, accents ignored, highlighted passages).
+    Pictures pasted into a note are stored with it; export to Markdown or open
+    in Word; import .md and .txt. Phone layout, and tools for the assistant to
+    create, search, read, update, tick, tag, pin, archive, delete, restore,
+    export and import notes ("segnati che…", "prendi nota").
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

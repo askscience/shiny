@@ -5,8 +5,8 @@ runtime = "process"
 entry_symbol = "shiny_plugin_entry"
 # In development: not offered by the catalogue yet (docs/plugins/process-plugins.md).
 publish = false
-description = "Notes: quick markdown notes"
-summary = "Notes: quick markdown notes"
+description = "Notes: markdown notes with checklists, tags, pictures and full-text search"
+summary = "Notes: write down, find and organise markdown notes"
 author = "shiny"
 migrations_dir = "migrations"
 skills_dir = "skills"
