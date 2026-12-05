@@ -119,6 +119,13 @@
     from Files play at once with the queue carrying on after them; files
     outside the music folders stay out of the library views. Tools
     `music_*`, which also take a file or folder path.
+    **Discover**: free, legal music from Audius and the Internet Archive
+    with no setup, and from Jamendo with your own client ID entered in Music
+    settings (shown masked, sent only to Jamendo). Streamed tracks share the
+    queue, favourites, playlists and history, and suggestions follow your
+    desktop language. Tracks whose licence allows it download into
+    `~/Music` with the licence in their tags. Tools `music_discover` and
+    `music_download`.
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,
     Intel, NVIDIA through nvidia-smi), temperatures and fans, disks, network
     and battery, with live charts. A Processes view with search, sorting and

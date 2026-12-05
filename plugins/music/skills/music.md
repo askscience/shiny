@@ -1,15 +1,15 @@
 # Music plugin: agent tools
 
 The Music window is one player for the user's own music library (files in
-`~/Music` and any folders they added) and for internet radio (the Radio
-Browser directory). Playback happens in the window; these tools tell it what
-to play. Track ids come from `music_search`, `music_browse` and
+`~/Music` and any folders they added), for internet radio (the Radio
+Browser directory) and for free, legal streaming (Discover). Playback
+happens in the window; these tools tell it what to play. Track ids come from `music_search`, `music_browse` and
 `music_playlists`. `music_play` and `music_radio_play` bring the Music window
 forward by themselves: no need for `show_plugin`.
 
 ## Playing the library
 
-- `music_play`: play music from the library, replacing the queue. Name what to play with one of: `track_ids` (string array), `playlist` (id or name), `album` (with `artist` to disambiguate), `artist`, `genre`, `folder` (`~/Music/Jazz`), `favorites: true`, `view` (`"recent"`, `"top"` most played, `"added"` newest), `query` (free text over titles, artists, albums), `path` / `paths` (an audio file or folder anywhere in the user's home, e.g. `"Downloads/song.mp3"`; it plays even when it is not in the library). Add `shuffle: true` to shuffle, `start` to begin at an index. Nothing named plays the whole library. Names match loosely.
+- `music_play`: play music from the library, replacing the queue. Name what to play with one of: `track_ids` (string array), `discover_ids` (ids from `music_discover`, see below), `playlist` (id or name), `album` (with `artist` to disambiguate), `artist`, `genre`, `folder` (`~/Music/Jazz`), `favorites: true`, `view` (`"recent"`, `"top"` most played, `"added"` newest), `query` (free text over titles, artists, albums), `path` / `paths` (an audio file or folder anywhere in the user's home, e.g. `"Downloads/song.mp3"`; it plays even when it is not in the library). Add `shuffle: true` to shuffle, `start` to begin at an index. Nothing named plays the whole library. Names match loosely.
   `{"action":"music_play","params":{"album":"Kind of Blue"}}`
   `{"action":"music_play","params":{"artist":"Nina Simone","shuffle":true}}`
   `{"action":"music_play","params":{"favorites":true,"shuffle":true}}`
@@ -50,6 +50,25 @@ forward by themselves: no need for `show_plugin`.
 - `music_radio_stations`: `{ list: "favorites" | "recent" }`.
 - `music_radio_favorite`: `{ stationuuid?, on? }`; without a uuid it is the station playing now.
 
+## Discover: free, legal streaming
+
+Music the user does not own, streamed for free with the artists' or the rights holders' permission. Three sources:
+
+- **Audius** (`source: "audius"`, the default): independent artists publish there for anyone to stream. Trending tracks, genres, moods, playlists, search. Streaming only, never downloaded.
+- **Internet Archive** (`source: "archive"`): the Live Music Archive (`collection: "live"`, thousands of concerts by bands that allow taping, e.g. the Grateful Dead), 78 rpm records (`"78rpm"`), netlabels (`"netlabels"`) and community audio (`"audio"`). Results are items (a concert, an album); their tracks play one after another.
+- **Jamendo** (`source: "jamendo"`): Creative Commons music. Only when the user saved their own Jamendo client ID in the Music settings (none ships with LiteAura). Without it, say so once and use Audius or the Archive; never ask the user to paste the key in the chat.
+
+Suggestions follow the user's language where the source can (Jamendo lyrics language, Archive language field), with a fallback to everything.
+
+- `music_discover`: `{ source?, query?, genre?, mood?, view?, collection?, id?, limit? }`. `genre`: ambient, blues, classical, electronic, folk, hiphop, jazz, lofi, metal, pop, reggae, rock, soundtrack, world. `mood`: relaxed, happy, sad, energetic, romantic, dark, epic (Audius and Jamendo). `view`: `trending`, `playlists` (Audius), `featured` (Jamendo), `live` (Archive concerts). `id`: a collection id from an earlier result, to list its tracks. Returns `tracks` (`id` like `audius:t:...`, title, artist, duration, licence, downloadable) and `collections` (`archive:i:...`, `audius:p:...`).
+- Play results with `music_play { discover_ids: [...] }` (track ids, or a collection id for a whole concert or playlist); `music_queue` takes `discover_ids` too. Streamed tracks then sit in the same queue as the user's files and can be starred and put in playlists (`music_favorite`, `music_playlist_*` with the track ids `music_play` returns).
+- `music_download`: `{ id }` (a discover track id, or a streamed track's id; none: the one playing). Saves it in `~/Music/<Artist>/<Album or Discover>/` with its tags and licence and adds it to the library, only when the licence allows it: Jamendo tracks marked downloadable, Archive items under Creative Commons or public domain. Audius and stream-only Archive items (such as Grateful Dead soundboards) refuse; say so plainly.
+
+Examples:
+- "metti un po' di jazz rilassante" / "put on some relaxing jazz" (nothing like it in the library, or the user wants something new): `{"action":"music_discover","params":{"genre":"jazz","mood":"relaxed"}}`, then `{"action":"music_play","params":{"discover_ids":["audius:t:...","audius:t:..."]}}` with the ids it returned.
+- "trova concerti dal vivo dei Grateful Dead" / "find live Grateful Dead concerts": `{"action":"music_discover","params":{"source":"archive","collection":"live","query":"Grateful Dead"}}`; list a few (date, venue) and play the one the user picks with `{"action":"music_play","params":{"discover_ids":["archive:i:gd77-05-08..."]}}`.
+- "scarica questa canzone" / "download this song" while a streamed track plays: `{"action":"music_download","params":{}}`.
+
 ## Choosing
 
-"Play some music" or "play my music" is the library (`music_play`, maybe `shuffle`); "put on the radio", a station name or "a jazz station" is the radio (`music_radio_play`). When the user names an artist, album or song, try the library first; if it has nothing, offer the radio. Use `music_search` when the request is vague or to get ids before queueing or building a playlist.
+"Play some music" or "play my music" is the library (`music_play`, maybe `shuffle`); "put on the radio", a station name or "a jazz station" is the radio (`music_radio_play`). When the user names an artist, album or song, try the library first; if it has nothing, offer Discover (free streaming) or the radio. "Something new", "free music", "live concerts" and moods or genres the library lacks are Discover. Use `music_search` when the request is vague or to get ids before queueing or building a playlist.

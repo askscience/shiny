@@ -22,7 +22,7 @@ use crate::{covers, enrich, paths, state, store, stream, tags};
 
 /// Every route the plugin serves.
 pub fn route_specs() -> Vec<RouteSpec> {
-    vec![
+    let mut specs = vec![
         // Radio
         RouteSpec::get("/api/music/radio/search", "radio_search"),
         RouteSpec::get("/api/music/radio/nowplaying", "radio_nowplaying"),
@@ -60,12 +60,17 @@ pub fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/music/tags", "tags"),
         RouteSpec::get("/api/music/state", "state"),
         RouteSpec::post("/api/music/state", "state_report"),
-    ]
+    ];
+    specs.extend(crate::discover_routes::route_specs());
+    specs
 }
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
     if tag.starts_with("radio_") {
         return crate::radio_routes::handle(ctx, tag);
+    }
+    if tag.starts_with("discover_") {
+        return crate::discover_routes::handle(ctx, tag);
     }
     let ctx = ctx.clone();
     Some(match tag {
@@ -375,6 +380,16 @@ fn stream_route(ctx: Arc<PluginCtx>) -> RouteHandler {
             let home = home_of(&req, &uid);
             let id = take_path(&req)?;
             let t = library::track(ctx.db(), &uid, &id)?.ok_or_else(|| AppError::NotFound("track not found".into()))?;
+            if t.is_stream() {
+                // A Discover track plays from its source: send the player there.
+                let url = crate::discover::safe_https(&t.remote_url).ok_or_else(|| AppError::NotFound("track not found".into()))?;
+                return Response::builder()
+                    .status(axum::http::StatusCode::FOUND)
+                    .header(axum::http::header::LOCATION, url)
+                    .header(CACHE_CONTROL, "no-store")
+                    .body(axum::body::Body::empty())
+                    .map_err(|e| AppError::Internal(e.to_string()));
+            }
             let path = PathBuf::from(&t.path);
             if !paths::folder_allowed(&home, &path) {
                 return Err(AppError::NotFound("track not found".into()));
@@ -634,6 +649,7 @@ pub async fn write_tags_for(
         year: body.year,
         track_no: body.track_no,
         disc_no: body.disc_no,
+        ..Default::default()
     };
     if body.apply_found {
         if let Some(found) = &t.found {

@@ -34,7 +34,7 @@ holds the lookup's own values (for "Save found tags").
 
 | Method | Path | Notes |
 |---|---|---|
-| `GET` | `/api/music/stream/:id` | The track's audio with its content type. `Range: bytes=a-b` answers `206` with `Content-Range` (at most 2 MB a response), an unsatisfiable range `416`; without a range a file up to 64 MB comes whole. `Accept-Ranges: bytes` always |
+| `GET` | `/api/music/stream/:id` | A streamed Discover track answers `302` to its source's URL. A file: the track's audio with its content type. `Range: bytes=a-b` answers `206` with `Content-Range` (at most 2 MB a response), an unsatisfiable range `416`; without a range a file up to 64 MB comes whole. `Accept-Ranges: bytes` always |
 | `GET` | `/api/music/cover/:key` | A cover from the cache (`{home}/.cache/liteaura-music/covers`), by content hash; long cache lifetime |
 
 ## Favourites, history, playlists
@@ -77,8 +77,24 @@ holds the lookup's own values (for "Save found tags").
 | `POST` | `/api/music/radio/played` | `{ stationuuid, name, stream_url, favicon, tags, country, codec, bitrate }`: joins the recent list |
 | `POST` | `/api/music/radio/favorite` | `{ station, on? }` |
 
-The window calls no external service itself: Radio Browser, MusicBrainz and
+## Discover
+
+| Method | Path | Body or query | Answer |
+|---|---|---|---|
+| `GET` | `/api/music/discover/sources` | | `{ sources: [{ id, name }], genres, moods, collections }`; Jamendo only with the user's key |
+| `GET` | `/api/music/discover/browse` | `source (audius, archive, jamendo), view? (trending, playlists, featured), q?, genre?, mood?, collection? (live, 78rpm, netlabels, audio), lang? (the desktop language), limit?` | `{ source, tracks, collections }`. A track is `{ id, source, source_id, title, artist, album, genre, track_no, duration_s, artwork, license, license_url, page_url, stream_url, downloadable, favorite }`; a collection `{ id, source, title, artist, year, artwork, tracks, license, license_url, page_url }`. Jamendo without a key: `400` |
+| `GET` | `/api/music/discover/collection` | `id` (`archive:i:...`, `audius:p:...`, `jamendo:a:...`) | `{ collection, tracks }` |
+| `POST` | `/api/music/discover/resolve` | `{ ids }` (track or collection ids) | Stores them as playable rows and answers `{ tracks, count }` as library tracks (with `source`, `discover_id`, `license`, `license_url`, `page_url`, `downloadable`, and the source's `stream_url`) |
+| `POST` | `/api/music/discover/download` | `{ id }` (discover track id) or `{ track_id }` (a stored row) | Asks the source again; when the licence allows it, saves `~/Music/<Artist>/<Album or Discover>/<Title>.mp3`, writes the tags and the licence, indexes it. `{ track, path, tagged }`; otherwise `400` with the reason |
+| `GET` | `/api/music/discover/settings` | | `{ jamendo: { configured, masked, developer_url } }`; the key itself never comes back |
+| `PUT` | `/api/music/discover/settings` | `{ jamendo_client_id }` (empty to remove) | Stores the user's own Jamendo client ID (6 to 64 letters and digits) |
+| `POST` | `/api/music/discover/jamendo/test` | `{ client_id? }` (or the saved one) | `{ ok, error? }` from one tiny Jamendo request |
+
+The window calls no external service itself for data: Radio Browser, MusicBrainz and
 the Cover Art Archive are reached by the plugin, which sends the User-Agent
 MusicBrainz asks for. Station streams play straight from the station, which is
 why the shell's `media-src` admits `http:` and `https:`
-(`web/js/tests/cspRadioHosts.test.mjs`).
+(`web/js/tests/cspRadioHosts.test.mjs`). Discover tracks play the same way
+from Audius, archive.org and Jamendo's storage host, and their artwork loads
+straight into `<img>` (`img-src` admits `https:`); no core change was
+needed.

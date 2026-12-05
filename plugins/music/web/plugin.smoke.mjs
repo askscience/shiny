@@ -10,6 +10,10 @@
  * twice plays once, old Radio cards still play once Radio is gone, the
  * Radio window's last station is carried over once, a file opened from
  * Files plays now with the queue after it, and the window reports what plays.
+ * Discover: the source switch shows Jamendo only with a saved key, results
+ * become rows through the resolve route and play from the source's URL in
+ * the same queue, an Archive item opens with its licence line, and the
+ * settings page keeps the Jamendo client ID masked.
  *
  * Run:  node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
  */
@@ -138,12 +142,34 @@ const TRACKS = ['a', 'b', 'c', 'd'].map((id, i) => ({
   id, title: `Song ${id.toUpperCase()}`, artist: 'Miles', album: 'Blue', album_artist: 'Miles',
   track_no: i + 1, duration_ms: 200000, stream_url: `/api/music/stream/${id}`, cover_url: null, favorite: false,
 }));
-const calls = { fetches: [], posts: [], toasts: [], menus: [] };
+const calls = { fetches: [], posts: [], toasts: [], menus: [], links: [] };
+const DISCOVER_TRACKS = ['x1', 'x2'].map((n, i) => ({
+  id: `audius:t:${n}`, source: 'audius', source_id: n, title: `Free ${n}`, artist: 'Indie', album: '', duration_s: 180 + i,
+  artwork: `https://cdn.example/${n}.jpg`, license: '', license_url: '', page_url: `https://audius.co/indie/${n}`,
+  stream_url: `https://api.audius.co/v1/tracks/${n}/stream?app_name=LiteAura`, downloadable: false, favorite: false,
+}));
+const ARCHIVE_TRACKS = [{
+  id: 'archive:t:gd77/d1t01.mp3', source: 'archive', source_id: 'gd77/d1t01.mp3', title: 'Minglewood Blues', artist: 'Grateful Dead',
+  album: 'Live at Barton Hall', duration_s: 381, artwork: 'https://archive.org/services/img/gd77', license: 'CC BY-NC-SA 3.0',
+  license_url: 'http://creativecommons.org/licenses/by-nc-sa/3.0/', page_url: 'https://archive.org/details/gd77',
+  stream_url: 'https://archive.org/download/gd77/d1t01.mp3', downloadable: true, favorite: false,
+}];
+let jamendoKey = '';
 
 const apiFetch = async (url, opts = {}) => {
   const method = opts.method || 'GET';
   if (method !== 'GET') {
     calls.posts.push({ url, method, body: opts.body ? JSON.parse(opts.body) : null });
+    if (url === '/api/music/discover/resolve') {
+      const ids = JSON.parse(opts.body).ids || [];
+      const rows = ids.flatMap((id) => (id.startsWith('archive:i:') ? ARCHIVE_TRACKS : DISCOVER_TRACKS.filter((t) => t.id === id)))
+        .map((t) => ({ ...t, id: `row-${t.id}`, discover_id: t.id, cover_url: t.artwork, duration_ms: t.duration_s * 1000 }));
+      return { success: true, data: { tracks: rows, count: rows.length } };
+    }
+    if (url === '/api/music/discover/settings') {
+      jamendoKey = JSON.parse(opts.body).jamendo_client_id || '';
+      return { success: true, data: { jamendo: { configured: !!jamendoKey, masked: jamendoKey ? '••••••04' : null } } };
+    }
     if (url === '/api/music/open') {
       const paths = JSON.parse(opts.body).paths || [];
       if (paths.includes('Downloads/broken.mp3')) throw new Error('not found');
@@ -165,6 +191,27 @@ const apiFetch = async (url, opts = {}) => {
     return { data: { stations: [{ stationuuid: 's1', name: 'Jazz FM', url_resolved: 'https://jazz.example/stream', favicon: '' }] } };
   }
   if (u.pathname === '/api/music/radio/nowplaying') return { data: { title: null } };
+  if (u.pathname === '/api/music/discover/sources') {
+    const sources = [{ id: 'audius', name: 'Audius' }, { id: 'archive', name: 'Internet Archive' }];
+    if (jamendoKey) sources.push({ id: 'jamendo', name: 'Jamendo' });
+    return { data: { sources } };
+  }
+  if (u.pathname === '/api/music/discover/browse') {
+    if (u.searchParams.get('source') === 'archive') {
+      return { data: { source: 'archive', tracks: [], collections: [{ id: 'archive:i:gd77', source: 'archive', title: 'Live at Barton Hall', artist: 'Grateful Dead', year: '1977', artwork: 'https://archive.org/services/img/gd77' }] } };
+    }
+    return { data: { source: 'audius', tracks: DISCOVER_TRACKS, collections: [] } };
+  }
+  if (u.pathname === '/api/music/discover/collection') {
+    return { data: {
+      collection: { id: 'archive:i:gd77', source: 'archive', title: 'Live at Barton Hall', artist: 'Grateful Dead', license: 'CC BY-NC-SA 3.0', license_url: 'http://creativecommons.org/licenses/by-nc-sa/3.0/' },
+      tracks: ARCHIVE_TRACKS,
+    } };
+  }
+  if (u.pathname === '/api/music/discover/settings') {
+    return { data: { jamendo: { configured: !!jamendoKey, masked: jamendoKey ? '••••••04' : null, developer_url: 'https://devportal.jamendo.com/' } } };
+  }
+  if (u.pathname === '/api/music/library/folders') return { data: { folders: [], custom: false, online_lookup: true } };
   return { data: {} };
 };
 
@@ -222,7 +269,16 @@ const stubs = {
   listReveal: async () => {},
   decodeText: (el, text) => { el.textContent = text; },
   toggleRow: () => { const el = makeElement('div'); el.className = 'ui-toggle-row'; return el; },
-  input: () => makeElement('input'),
+  input: ({ placeholder, type } = {}) => { const el = makeElement('input'); el.placeholder = placeholder || ''; el.type = type || 'text'; return el; },
+  chip: ({ label, active, onClick } = {}) => {
+    const el = makeElement('button');
+    el.className = `ui-chip${active ? ' is-active' : ''}`;
+    el.textContent = label;
+    if (onClick) el.addEventListener('click', onClick);
+    return el;
+  },
+  getLocale: () => 'it',
+  openUrl: async (url) => { calls.links.push(url); return true; },
   confirmDialog: async () => true,
   promptDialog: async () => 'Mix',
   apiFetch,
@@ -386,6 +442,73 @@ check('station cards are drawn', tile.querySelectorAll('.music-cell').length ===
 tile.querySelectorAll('.music-cell')[0].dispatch('click');
 await settle();
 check('a station card plays', api._playerState().station?.stationuuid === 's1');
+
+/* ── Discover ─────────────────────────────────────────────────── */
+seg.setValue('discover');
+await settle();
+check('the Discover section asks which sources this user has', calls.fetches.includes('/api/music/discover/sources'));
+const browse = calls.fetches.find((u) => u.startsWith('/api/music/discover/browse'));
+check('Discover browses Audius trending in the desktop language', !!browse && browse.includes('source=audius') && browse.includes('lang=it'), browse);
+let sourceSeg = tile.querySelector('.music-sources');
+check('without a Jamendo key only Audius and the Archive are offered', sourceSeg && sourceSeg.options.map((o) => o.value).join(',') === 'audius,archive');
+let drows = tile.querySelectorAll('.music-track--art');
+check('Discover results are drawn with their artwork', drows.length === 2 && !!drows[0].querySelector('.music-track-art'));
+drows[1].dispatch('click');
+await settle();
+const resolveCall = calls.posts.filter((p) => p.url === '/api/music/discover/resolve').pop();
+check('playing a result stores the list through the resolve route', resolveCall?.body?.ids?.join(',') === 'audius:t:x1,audius:t:x2');
+st = api._playerState();
+check('the clicked result plays in the shared queue', st.queue.join(',') === 'row-audius:t:x1,row-audius:t:x2' && st.index === 1 && st.playing, `${st.queue.join(',')} @${st.index}`);
+const dAudio = (() => { let a = null; for (const ev of dispatched) if (ev.type === 'music:nowplaying') a = ev.detail; return a; })();
+check('a streamed track reports like a file', dAudio?.kind === 'track' && dAudio?.track_id === 'row-audius:t:x2');
+fire('agent:actions', [{ action: 'music_control', result: 'ok', data: { command: 'previous' } }]);
+await settle();
+check('previous works for streams too', api._playerState().index === 0);
+
+// The Archive: items open with their tracks and the licence.
+sourceSeg.setValue('archive');
+await settle();
+check('the Archive lists live concerts by default', calls.fetches.some((u) => u.includes('source=archive') && u.includes('collection=live')));
+const cells = tile.querySelectorAll('.music-cell');
+check('Archive items are drawn as cards', cells.length === 1);
+cells[0].dispatch('click');
+await settle();
+check('an item opens with its tracks', calls.fetches.some((u) => u.startsWith('/api/music/discover/collection?id=archive%3Ai%3Agd77')));
+const lic = tile.querySelector('.music-licence-link');
+check('the licence is one line with a link', lic?.textContent === 'Licence: CC BY-NC-SA 3.0' && lic.getAttribute('href') === 'http://creativecommons.org/licenses/by-nc-sa/3.0/');
+lic.dispatch('click');
+await settle();
+check('the licence link opens through the desktop', calls.links.includes('http://creativecommons.org/licenses/by-nc-sa/3.0/'));
+const more = tile.querySelectorAll('.music-track--art')[0].querySelectorAll('.ui-tool').find((b) => b.title === 'More');
+more.dispatch('click');
+await settle();
+const dmenu = calls.menus.pop() || [];
+check('a downloadable result offers Download', dmenu.some((e) => e.label === 'Download'));
+dmenu.find((e) => e.label === 'Download').onClick();
+await settle();
+check('Download posts the discover id', calls.posts.some((p) => p.url === '/api/music/discover/download' && p.body.id === 'archive:t:gd77/d1t01.mp3'));
+
+// Jamendo appears once a key is saved in the settings.
+tile.querySelectorAll('.ui-tool').find((b) => b.title === 'Settings').dispatch('click');
+await settle();
+const keyField = tile.querySelector('.music-key').querySelector('input');
+check('the settings page has the Jamendo client ID field', !!keyField && keyField.type === 'password');
+keyField.value = 'b6747d04';
+tile.querySelector('.music-key').querySelectorAll('.ui-tool').find((b) => b.title === 'Save the client ID').dispatch('click');
+await settle();
+check('the key is saved on the server', calls.posts.some((p) => p.url === '/api/music/discover/settings' && p.body.jamendo_client_id === 'b6747d04'));
+const masked = tile.querySelector('.music-key')?.querySelector('input');
+check('once saved the key shows masked', masked?.placeholder === '••••••04' && masked.value === '');
+seg.setValue('library');
+await settle();
+seg.setValue('discover');
+await settle();
+sourceSeg = tile.querySelector('.music-sources');
+check('with a key Jamendo joins the sources', sourceSeg && sourceSeg.options.map((o) => o.value).includes('jamendo'));
+
+fire('agent:actions', [{ action: 'music_download', result: 'ok', data: { path: '~/Music/Grateful Dead/Live/Minglewood Blues.mp3' } }]);
+await settle();
+check('music_download says where the file went', calls.toasts.some((t) => String(t.msg).includes('~/Music/Grateful Dead')));
 
 /* ── Window menu and unmount ──────────────────────────────────── */
 const menu = surface.contextMenu();

@@ -2,9 +2,10 @@
 
 > Part of the Shiny plugin set · [Plugins overview](../../../docs/plugins/README.md)
 
-`music` is one player for two things: the user's own music files (a library
-indexed from `~/Music` and any folders they add) and internet radio through the
-public **Radio Browser** directory. It replaces the `radio` plugin: every radio
+`music` is one player for three things: the user's own music files (a library
+indexed from `~/Music` and any folders they add), internet radio through the
+public **Radio Browser** directory, and free, legal streaming (**Discover**:
+Audius, the Internet Archive, and Jamendo with the user's own client ID). It replaces the `radio` plugin: every radio
 feature is still here, in the window's Radio section and as `music_radio_*`
 tools.
 
@@ -15,8 +16,8 @@ tools.
 | **Runtime** | `process` (`shiny-plugin-music`) |
 | **Rust crate** | `shiny-music-plugin` |
 | **Replaces** | `radio` (`replaces = ["radio"]`) |
-| **Agent tools** | 18, see [tools.md](./tools.md) |
-| **REST routes** | 35 under `/api/music`, see [routes.md](./routes.md) |
+| **Agent tools** | 20, see [tools.md](./tools.md) |
+| **REST routes** | 43 under `/api/music`, see [routes.md](./routes.md) |
 | **Window surface** | yes, see [window.md](./window.md) |
 | **Database tables** | 9, see [architecture.md](./architecture.md) |
 | **Dependencies** | `shiny-plugin-sdk`, `lofty` (tags), `reqwest` (rustls), `axum`, `tokio`, `futures`, `sha2`, `hex`, `serde`, `uuid` |
@@ -53,6 +54,19 @@ tools.
   the track) and joins the recently played list.
 - **Radio.** Search stations, play them, favourite stations and the stations
   played lately, with ICY track titles and cover art for the song on air.
+- **Discover.** Free, legal streaming next to the library and the radio:
+  Audius (trending, genres, moods, playlists, search; no key), the Internet
+  Archive (live concerts from the Live Music Archive, 78 rpm records,
+  netlabels, community audio; no key) and Jamendo (Creative Commons; only
+  once the user entered their own client ID in the settings, which is kept
+  per user on the server, shown masked and sent only to `api.jamendo.com`).
+  Suggestions follow the desktop language where the source can. A streamed
+  track joins the same queue, favourites, playlists and history as a file,
+  shows its licence, and can be downloaded into
+  `~/Music/<Artist>/<Album or Discover>/` (tagged, then indexed) when its
+  licence allows it. ccMixter was considered and left out: its query API
+  answers, but its audio files refuse plain requests (403), so nothing would
+  play.
 - **Now playing.** The window reports what plays to `POST /api/music/state`
   (the assistant reads it through `music_now_playing`) and as the
   `music:nowplaying` window event the desktop can show.
@@ -62,7 +76,7 @@ tools.
 | Path | What |
 |---|---|
 | `plugin.toml` | Installer manifest (`replaces = ["radio"]`) |
-| `migrations/001_init.sql`, `migrations/002_opened_files.sql` | The plugin's tables (002 adds the `external` flag for opened files) |
+| `migrations/001_init.sql`, `migrations/002_opened_files.sql`, `migrations/003_discover.sql` | The plugin's tables (002 adds the `external` flag for opened files, 003 the source columns for streamed tracks) |
 | `src/plugin.rs` | Manifest, persona, skill, routes and tools |
 | `src/paths.rs` | Home, cache and library folder rules |
 | `src/tags.rs` | Tag reading and writing (`lofty`), file name guesses, test fixtures |
@@ -75,7 +89,9 @@ tools.
 | `src/state.rs` | The window's now-playing report |
 | `src/routes.rs`, `src/radio_routes.rs` | REST routes |
 | `src/radio_browser.rs` | Radio Browser client |
-| `src/tools/` | Agent tools (`library.rs`, `radio.rs`) |
+| `src/discover/` | Discover: ids, licences and download rules, stored rows, downloads (`mod.rs`); the Audius, Internet Archive and Jamendo clients |
+| `src/discover_routes.rs` | Discover routes and the Jamendo client ID setting |
+| `src/tools/` | Agent tools (`library.rs`, `radio.rs`, `discover.rs`) |
 | `skills/music.md` | The assistant's skill |
 | `web/plugin.js`, `web/plugin.css` | The window |
 | `web/i18n/*.json` | Window strings in every language |
@@ -90,10 +106,17 @@ node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
 The Rust tests build MP3, FLAC and WAV fixtures in a temporary folder (no
 audio files in the repository) and cover tag reading and writing, the
 incremental scan, opening files from outside the library, range responses,
-playlists, lookups and the tool selections.
+playlists, lookups and the tool selections, and for Discover the Audius,
+Archive and Jamendo parsers, the licence and download rules, file name
+sanitising, the Jamendo key storage and masking and the "Jamendo only with a
+key" rule. `cargo test -p shiny-music-plugin -- --ignored live` reaches
+Audius and the Archive for real (and Jamendo when `JAMENDO_CLIENT_ID` is set).
 The smoke test drives the real window against a DOM shim: agent actions,
 duplicate delivery, old Radio cards, a file opened from Files (plays now, the
-queue carries on) and the carry-over of the Radio window's last station.
+queue carries on), the carry-over of the Radio window's last station, and
+Discover (sources with and without a Jamendo key, results played through
+the resolve route in the shared queue, an Archive item with its licence
+line, downloads, the masked key in the settings).
 
 ## Replacing radio
 

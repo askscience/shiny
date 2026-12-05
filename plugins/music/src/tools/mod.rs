@@ -1,11 +1,13 @@
 //! The Music plugin's agent tools. Every capability of the window is here
-//! too: the radio (`radio.rs`) and the local library, playback control,
+//! too: the radio (`radio.rs`), Discover streaming and downloads
+//! (`discover.rs`) and the local library, playback control,
 //! queue, favourites, playlists, lookups and tag writing (`library.rs`).
 //!
 //! Playback happens in the window's `<audio>` element, so the playback tools
 //! return what to play (track ids, a command) and the window, listening to
 //! the `agent:actions` event, does it.
 
+mod discover;
 mod library;
 mod radio;
 
@@ -13,6 +15,7 @@ use std::sync::Arc;
 
 use shiny_plugin_sdk::tools::Tool;
 
+pub use discover::{Discover, Download};
 pub use library::*;
 pub use radio::*;
 
@@ -33,6 +36,8 @@ pub fn all() -> Vec<Arc<dyn Tool>> {
         Arc::new(LibraryTool),
         Arc::new(Lookup),
         Arc::new(WriteTags),
+        Arc::new(Discover),
+        Arc::new(Download),
         Arc::new(RadioSearch),
         Arc::new(RadioPlay),
         Arc::new(RadioStations),

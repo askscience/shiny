@@ -12,7 +12,7 @@ shiny_plugin_sdk::ctx_plugin!(MusicPlugin);
 
 /// Persona fragment the agent system prompt sees when this plugin is active.
 pub const PERSONA: &str =
-    "a music player and radio tuner; play the user's own music and internet radio stations";
+    "a music player and radio tuner; play the user's own music, internet radio stations and free legal streaming (Audius, Internet Archive, Jamendo)";
 
 static SHARED_CTX: OnceLock<Arc<PluginCtx>> = OnceLock::new();
 
@@ -39,7 +39,7 @@ impl Plugin for MusicPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/music.md"))
-            .context_line("Music: enabled. The Music window plays the user's music library (artists, albums, playlists) and internet radio.");
+            .context_line("Music: enabled. The Music window plays the user's music library (artists, albums, playlists), internet radio and free legal streaming (Discover).");
         builder.routes(crate::routes::route_specs());
         builder.tools(crate::tools::all());
     }

@@ -504,6 +504,13 @@ button.music-folder:hover { background: var(--music-box-hover); }
 }
 
 @container (max-width: 520px) {
+  /* Three sections do not fit by name in a narrow window: icons, as on a phone. */
+  .music-sections > button.has-icon > span:not(.ui-icon) { display: none; }
+  .music-sections > button.has-icon { padding: 6px 10px; min-width: 40px; }
+  .music-sources { flex-direction: row; }
+  .music-sources > button.has-icon { justify-content: center; }
+  .music-sources > button.has-icon > span:not(.ui-icon) { display: none; }
+  .music-track--art { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
   .music-bar { flex-wrap: wrap; }
   .music-search { order: 3; flex-basis: 100%; max-width: none; margin-left: 0; }
   .music-head { padding: 10px 14px 6px; }
@@ -516,6 +523,50 @@ button.music-folder:hover { background: var(--music-box-hover); }
   .music-track-dur { display: none; }
   .music-queue { width: 100%; }
 }
+
+/* ── Discover ───────────────────────────────────────────────── */
+
+/* The source switch: a short list with icons and names in the rail; a row of
+   icons in a narrow window and on a phone. */
+.music-sources { flex: none; align-self: stretch; margin: 0 2px 10px; flex-direction: column; flex-wrap: nowrap; }
+.music-sources > button.has-icon { justify-content: flex-start; padding: 6px 10px; font-size: 12.5px; min-width: 0; }
+.music-sources > button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html[data-phone='1'] .music-sources { flex-direction: row; }
+html[data-phone='1'] .music-sources > button.has-icon { justify-content: center; }
+
+.music-track--art { grid-template-columns: 36px minmax(0, 1fr) auto auto auto; }
+
+.music-track-art {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--music-box);
+  color: var(--muted);
+}
+.music-track-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.music-track--art.is-current .music-row-title { color: var(--accent); }
+
+.music-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 14px; }
+
+.music-licence {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 0 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.music-licence > span,
+.music-licence-link { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-licence-link { color: var(--accent); text-decoration: none; }
+.music-licence-link:hover { text-decoration: underline; }
+
+.music-key { display: flex; flex-direction: column; gap: 8px; }
+.music-key-hint { white-space: normal; line-height: 1.45; }
 
 /* Stacked panes: the rail is the floor and takes the whole width. */
 .music-body.is-stacked .music-nav { border-right: 0; padding: 10px 12px; }

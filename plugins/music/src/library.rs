@@ -36,7 +36,8 @@ fn track_cols() -> String {
         "t.id, t.path, t.folder, t.ext, {D_TITLE}, {D_ARTIST}, {D_ALBUM}, {D_ALBUM_ARTIST}, t.genre, \
          {D_YEAR}, t.track_no, t.disc_no, t.duration_ms, {D_COVER}, t.play_count, t.last_played, \
          CASE WHEN f.track_id IS NULL THEN 0 ELSE 1 END, \
-         t.mb_title, t.mb_artist, t.mb_album, t.mb_year, t.title, t.artist, t.album, t.year, t.bitrate"
+         t.mb_title, t.mb_artist, t.mb_album, t.mb_year, t.title, t.artist, t.album, t.year, t.bitrate, \
+         t.source, t.source_id, t.remote_url, t.artwork_url, t.license, t.license_url, t.page_url, t.downloadable"
     )
 }
 
@@ -74,12 +75,27 @@ pub struct Track {
     /// What the online lookup found where the file's own tags differ or are
     /// empty: offered as "save to the file", never written on its own.
     pub found: Option<Json>,
+    /// Where a streamed track comes from (`audius`, `archive`, `jamendo`);
+    /// empty for a file. See [`crate::discover`].
+    pub source: String,
+    pub source_id: String,
+    pub remote_url: String,
+    pub artwork_url: String,
+    pub license: String,
+    pub license_url: String,
+    pub page_url: String,
+    pub downloadable: bool,
 }
 
 impl Track {
     fn from_row(r: &[Value]) -> Self {
         let path = as_text(&r[1]);
-        let (guess_artist, guess_title) = tags::guess_from_filename(Path::new(&path));
+        let source = as_text(&r[26]);
+        let (guess_artist, guess_title) = if source.is_empty() {
+            tags::guess_from_filename(Path::new(&path))
+        } else {
+            (None, String::new())
+        };
         let mut title = as_text(&r[4]);
         if title.is_empty() {
             title = guess_title;
@@ -129,11 +145,27 @@ impl Track {
             path,
             bitrate: as_int(&r[25]),
             found: if found.is_empty() { None } else { Some(Json::Object(found)) },
+            source,
+            source_id: as_text(&r[27]),
+            remote_url: as_text(&r[28]),
+            artwork_url: as_text(&r[29]),
+            license: as_text(&r[30]),
+            license_url: as_text(&r[31]),
+            page_url: as_text(&r[32]),
+            downloadable: as_int(&r[33]) != 0,
         }
+    }
+
+    /// Whether this row is a streamed Discover track rather than a file.
+    pub fn is_stream(&self) -> bool {
+        !self.source.is_empty()
     }
 
     /// Full JSON for the window (stream and cover URLs included).
     pub fn json(&self, home: &Path) -> Json {
+        if self.is_stream() {
+            return self.stream_json();
+        }
         json!({
             "id": self.id,
             "title": self.title,
@@ -159,8 +191,56 @@ impl Track {
         })
     }
 
+    /// A streamed track for the window: it plays from the source's own URL
+    /// (the shell's `media-src` admits `https:`), its cover is the source's
+    /// artwork, and it carries the licence the source gives it.
+    fn stream_json(&self) -> Json {
+        json!({
+            "id": self.id,
+            "title": self.title,
+            "artist": self.artist,
+            "album": self.album,
+            "album_artist": self.album_artist,
+            "genre": self.genre,
+            "year": self.year,
+            "track_no": self.track_no,
+            "disc_no": self.disc_no,
+            "duration_ms": self.duration_ms,
+            "cover_url": crate::discover::safe_https(&self.artwork_url),
+            "play_count": self.play_count,
+            "last_played": self.last_played,
+            "favorite": self.favorite,
+            "path": "",
+            "folder": "",
+            "folder_display": "",
+            "ext": self.ext,
+            "bitrate": self.bitrate,
+            "stream_url": crate::discover::safe_https(&self.remote_url)
+                .unwrap_or_else(|| format!("/api/music/stream/{}", self.id)),
+            "found": Json::Null,
+            "source": self.source,
+            "discover_id": crate::discover::track_id_for(&self.source, &self.source_id),
+            "license": self.license,
+            "license_url": crate::discover::safe_https_or_http(&self.license_url),
+            "page_url": crate::discover::safe_https(&self.page_url),
+            "downloadable": self.downloadable,
+        })
+    }
+
     /// The compact form the model reads.
     pub fn brief(&self) -> Json {
+        if self.is_stream() {
+            return json!({
+                "id": self.id,
+                "title": self.title,
+                "artist": self.artist,
+                "album": self.album,
+                "duration_s": self.duration_ms / 1000,
+                "favorite": self.favorite,
+                "source": self.source,
+                "license": self.license,
+            });
+        }
         json!({
             "id": self.id,
             "title": self.title,
@@ -571,7 +651,8 @@ async fn scan_inner(db: &Db, uid: &str, home: &Path, full: bool) -> Result<ScanR
         .await
         .map_err(|e| AppError::Internal(format!("scan: {e}")))?;
     let rows = db.query(
-        "SELECT path, id, file_size, file_mtime, external FROM music_tracks WHERE user_id = ?1",
+        // Streamed Discover rows are not files: the scan leaves them alone.
+        "SELECT path, id, file_size, file_mtime, external FROM music_tracks WHERE user_id = ?1 AND source = ''",
         &[Value::text(uid)],
     )?;
     let existing: HashMap<String, (String, i64, i64)> = rows

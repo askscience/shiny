@@ -1,9 +1,12 @@
-//! Music plugin: the user's local music library and internet radio (Radio
-//! Browser) in one player window. It replaces the earlier `radio` plugin
-//! (`replaces = ["radio"]` in `plugin.toml`).
+//! Music plugin: the user's local music library, internet radio (Radio
+//! Browser) and free legal streaming (Discover: Audius, the Internet Archive,
+//! Jamendo with the user's own key) in one player window. It replaces the
+//! earlier `radio` plugin (`replaces = ["radio"]` in `plugin.toml`).
 
 pub mod artwork;
 pub mod covers;
+pub mod discover;
+pub mod discover_routes;
 pub mod enrich;
 pub mod library;
 pub mod paths;

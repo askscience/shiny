@@ -180,8 +180,35 @@ async fn select_paths(db: &Db, uid: &str, home: &Path, p: &Value) -> Option<Resu
     )
 }
 
-/// [`select_paths`] when the params name a path, else [`select`].
+/// `discover_ids`: results of `music_discover` (tracks, or whole Archive
+/// items, Audius playlists, Jamendo albums), stored as playable rows.
+async fn select_discover(db: &Db, uid: &str, p: &Value) -> Option<Result<Selection, String>> {
+    let ids = ids_param(p, "discover_ids");
+    if ids.is_empty() {
+        return None;
+    }
+    let found = match crate::discover::resolve(db, uid, &ids).await {
+        Ok(f) => f,
+        Err(e) => return Some(Err(e.to_string())),
+    };
+    Some(crate::discover::store_tracks(db, uid, &found).map_err(|e| e.to_string()).map(|tracks| {
+        let label = match tracks.as_slice() {
+            [one] => format!("{} by {}", one.title, one.artist),
+            _ => tracks
+                .first()
+                .map(|t| if t.album.is_empty() { format!("{} streamed tracks", tracks.len()) } else { t.album.clone() })
+                .unwrap_or_else(|| "streamed tracks".into()),
+        };
+        Selection { tracks, label }
+    }))
+}
+
+/// [`select_discover`] or [`select_paths`] when the params name streamed
+/// results or a path, else [`select`].
 pub async fn select_any(db: &Db, uid: &str, home: &Path, p: &Value) -> Result<Selection, String> {
+    if let Some(r) = select_discover(db, uid, p).await {
+        return r;
+    }
     match select_paths(db, uid, home, p).await {
         Some(r) => r,
         None => select(db, uid, home, p),
@@ -198,7 +225,7 @@ impl Tool for Play {
     fn aliases(&self) -> &[&str] { &["play_music", "play_song"] }
     fn step_label(&self) -> &str { "Starting the music…" }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `music_play`: play music from the user's library in the Music window; replaces the queue. params: one of `track_ids`, `playlist`, `album` (+`artist`), `artist`, `genre`, `folder`, `favorites`, `view`, `query`, `path`/`paths` (audio files or folders anywhere in the user's home, e.g. `Downloads/song.mp3`; played even when outside the library), plus `shuffle?: boolean`, `start?: number` (index to start at). Nothing named plays the whole library.")
+        Some("- `music_play`: play music from the user's library in the Music window; replaces the queue. params: one of `track_ids`, `discover_ids` (ids from `music_discover`: streamed tracks, or a whole concert, album or playlist), `playlist`, `album` (+`artist`), `artist`, `genre`, `folder`, `favorites`, `view`, `query`, `path`/`paths` (audio files or folders anywhere in the user's home, e.g. `Downloads/song.mp3`; played even when outside the library), plus `shuffle?: boolean`, `start?: number` (index to start at). Nothing named plays the whole library.")
     }
     fn humanize(&self, result: &str, data: &Value) -> String {
         if result != "ok" {
@@ -301,7 +328,7 @@ impl Tool for QueueAdd {
     fn name(&self) -> &str { "music_queue" }
     fn step_label(&self) -> &str { "Adding to the queue…" }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `music_queue`: add music to the play queue without interrupting. params: the same selection as `music_play` (`track_ids`, `album`, `artist`, `playlist`, `query`, `path`/`paths`, ...), `position?: \"next\"|\"end\"` (default end).")
+        Some("- `music_queue`: add music to the play queue without interrupting. params: the same selection as `music_play` (`track_ids`, `discover_ids`, `album`, `artist`, `playlist`, `query`, `path`/`paths`, ...), `position?: \"next\"|\"end\"` (default end).")
     }
     fn humanize(&self, _r: &str, data: &Value) -> String {
         let n = data.get("count").and_then(|v| v.as_u64()).unwrap_or(0);
@@ -314,11 +341,11 @@ impl Tool for QueueAdd {
 
     async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
         let home = home(&req);
-        let has_selection = ["track_ids", "playlist", "album", "artist", "genre", "folder", "favorites", "view", "query", "path", "paths"]
+        let has_selection = ["track_ids", "discover_ids", "playlist", "album", "artist", "genre", "folder", "favorites", "view", "query", "path", "paths"]
             .iter()
             .any(|k| req.params.get(*k).is_some_and(|v| !v.is_null()));
         if !has_selection {
-            return Ok(ActionOutcome::error("music_queue", "Say what to add: track_ids, an album, an artist, a playlist or a query."));
+            return Ok(ActionOutcome::error("music_queue", "Say what to add: track_ids, discover_ids, an album, an artist, a playlist or a query."));
         }
         let sel = match select_any(ctx.db(), req.user_id, &home, req.params).await {
             Ok(s) => s,
@@ -670,7 +697,7 @@ impl Tool for PlaylistCreate {
         let Some(name) = req.params.param_str("name").filter(|s| !s.trim().is_empty()) else {
             return Ok(ActionOutcome::error("music_playlist_create", "name required"));
         };
-        let has_selection = ["track_ids", "playlist", "album", "artist", "genre", "folder", "favorites", "view", "query", "path", "paths"]
+        let has_selection = ["track_ids", "discover_ids", "playlist", "album", "artist", "genre", "folder", "favorites", "view", "query", "path", "paths"]
             .iter()
             .any(|k| req.params.get(*k).is_some_and(|v| !v.is_null()));
         let ids: Vec<String> = if has_selection {

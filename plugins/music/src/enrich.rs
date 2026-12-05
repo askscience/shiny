@@ -297,7 +297,7 @@ pub async fn lookup_tracks(db: &Db, uid: &str, home: &Path, ids: &[String]) -> R
     for id in ids.iter().take(500) {
         rows.extend(rows_from(
             db,
-            &format!("SELECT {ROW_COLS} FROM music_tracks WHERE user_id = ?1 AND id = ?2"),
+            &format!("SELECT {ROW_COLS} FROM music_tracks WHERE user_id = ?1 AND id = ?2 AND source = ''"),
             &[Value::text(uid), Value::text(id)],
         )?);
     }

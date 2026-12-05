@@ -11,12 +11,20 @@ Every string is in `web/i18n`.
 
 ## Layout
 
-- **Window bar** (`data-window-bar`): the Library | Radio switch, the search
-  field (songs, albums and artists; or stations and genres), and in the
-  library a rescan button (it spins while a scan runs) and the folders page.
+- **Window bar** (`data-window-bar`): the Library | Radio | Discover switch
+  (icons alone on a phone), the search field (songs, albums and artists;
+  stations and genres; or free music in the current source), and in the
+  library a rescan button (it spins while a scan runs) and the folders page,
+  in Discover the settings page.
 - **Navigation rail**: Albums, Artists, Songs, Genres, Folders, Playlists,
-  Favourites, Recently played; in the radio Discover, Favourites, Recently
-  played.
+  Favourites, Recently played; in the radio Top stations, Favourites,
+  Recently played; in Discover a source switch (Audius, Internet Archive,
+  and Jamendo once the user saved a client ID; a short list with names in a
+  wide window, a row of icons in a narrow one or on a phone, where the
+  section switch shows icons too) above the source's views: Trending,
+  Playlists, Genres, Moods (Audius); Live concerts, 78 rpm records,
+  Netlabels, Community audio (Archive); Popular, Featured, Genres, Moods
+  (Jamendo).
 - **Content**: a head with the title, a mono meta line (counts, durations,
   scan progress) and the page's actions (play all, shuffle all, new playlist,
   rename, delete), then cover grids, track lists or a detail page (album,
@@ -33,6 +41,28 @@ On a phone or in a narrow window the rail and the content become a pane
 stack (the rail is the floor, a page slides in over it with a Back button),
 the player bar puts its transport on a second row and hides the volume
 slider; buttons stay icon only.
+
+## Discover
+
+Results are track rows with artwork, title, artist and licence, duration, a
+star and a menu, or cover cards for collections (Archive items, Audius
+playlists) that open a detail page with the hero, one licence line (a link
+to the licence, or "Free to stream from ..." with a link to the source
+page) and the tracks. Genres and moods are chips above the results.
+Clicking a row plays the list from there: the window posts the ids to
+`POST /api/music/discover/resolve`, which stores them as rows, and they play
+in the same queue as files (next, previous, shuffle, repeat, media keys,
+favourites, playlists and the history all behave the same). A track's menu
+adds About this track (a detail page with the licence line), Download (only
+when the licence allows it) and Open the source page; links open through
+the desktop's `openUrl`. The desktop language goes along as `lang` so
+suggestions can follow it.
+
+The settings page (the gear in Discover, the folder button in the library)
+holds the music folders, the online lookup switch and the Jamendo client ID:
+a password field with a short hint, icon buttons to save, test (one Jamendo
+request), get a key (the Jamendo developer site) and remove; once saved only
+the masked key shows as the placeholder.
 
 ## Menus
 
@@ -99,6 +129,7 @@ twice, and replays them to a window opened by that answer):
 | `music_radio_play` | Tunes in the station |
 | `music_favorite`, `music_radio_favorite` | Updates the stars |
 | `music_playlist_*`, `music_library`, `music_lookup`, `music_write_tags` | Refreshes the page and the scan state |
+| `music_download` | Says where the file went and refreshes |
 
 `artifact:action` (buttons on chat cards): `music_play` (the card's track
 ids), `music_radio_play`, `music_stop`; and the Radio plugin's `radio_play`

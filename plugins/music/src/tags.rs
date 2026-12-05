@@ -232,6 +232,11 @@ pub struct TagEdits {
     pub year: Option<i64>,
     pub track_no: Option<i64>,
     pub disc_no: Option<i64>,
+    /// The licence's name (written as the copyright message) and its URL
+    /// (the copyright URL, and the licence field where the format has one):
+    /// set for tracks downloaded from Discover.
+    pub license: Option<String>,
+    pub license_url: Option<String>,
 }
 
 impl TagEdits {
@@ -244,6 +249,8 @@ impl TagEdits {
             && self.year.is_none()
             && self.track_no.is_none()
             && self.disc_no.is_none()
+            && self.license.is_none()
+            && self.license_url.is_none()
     }
 }
 
@@ -299,6 +306,15 @@ pub fn write_tags(path: &Path, edits: &TagEdits) -> Result<(), String> {
         } else {
             tag.remove_disk();
         }
+    }
+    if let Some(v) = edits.license.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+        tag.insert_text(ItemKey::CopyrightMessage, v.to_string());
+    }
+    if let Some(v) = edits.license_url.as_deref().map(str::trim).filter(|v| !v.is_empty()) {
+        // A URL frame where the format has one (ID3 WCOP), a text field
+        // elsewhere; formats with neither simply skip it.
+        let _ = tag.insert(lofty::tag::TagItem::new(ItemKey::CopyrightUrl, lofty::tag::ItemValue::Locator(v.to_string())));
+        let _ = tag.insert_text(ItemKey::License, v.to_string());
     }
     tag.save_to_path(path, WriteOptions::default()).map_err(|e| e.to_string())
 }
