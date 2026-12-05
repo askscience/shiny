@@ -13,9 +13,9 @@ src/
 ├── doc.rs           lopdf helpers (page tree rebuild for subsets/repeats)
 └── fonts.rs, afm.rs Base-14 metrics + WinAnsi for compose/stream_edit
 web/
-├── plugin.js        the window: Write | PDF, markup tools, Comments panel, rail
-├── editor.js        A4 document editor + export (shell print / server fallback)
-├── doc-themes.js    one stylesheet for editor and print, themes, templates
+├── plugin.js        the window: Text | PDF, markup tools, Comments panel, rail, Open in Word
+├── editor.js        A4 page (read only in the window) + export (shell print / server fallback)
+├── doc-themes.js    one stylesheet for page and print, themes (templates moved to Word)
 └── sanitize.js      the editor's HTML vocabulary (paste, load, save)
 ```
 

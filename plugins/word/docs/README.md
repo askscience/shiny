@@ -125,12 +125,18 @@ plugins/word/
 ├── src/
 │   ├── lib.rs              # pub mod engine/plugin/routes/tools
 │   ├── engine.rs           # WordCraft codecs, design, compose, export, preview, pictures
+│   ├── extras.rs           # footnotes, endnotes, comments (markers, .odt, exports)
+│   ├── find.rs             # find and replace on the document model
+│   ├── templates.rs        # starting documents
 │   ├── plugin.rs           # WordPlugin, route_specs(), register(), entry
 │   ├── routes.rs           # REST handlers (bridge from core to plugin)
-│   └── tools/mod.rs        # Tool impls + markdown→HTML helpers
+│   └── tools/              # mod.rs: Tool impls + markdown→HTML; extra.rs: find, comments, notes, templates
 └── web/
     ├── icon.svg            # ui/doc-style document glyph
     ├── plugin.js           # Word window (UI + API + AI wiring)
+    ├── plugin.css          # find bar, notes, comments pane
+    ├── marks.js            # notes and comments in the editor, find matching
+    ├── templates.js        # New from template
     └── page.js             # paper and margins (the look: engine::page_vars)
 ```
 
@@ -188,6 +194,12 @@ migrations, `dlopen`s the cdylib and calls `shiny_plugin_entry()`.
 | `doc_delete` | `delete_document`, `remove_document` | Delete a document |
 | `doc_design` | `doc_layout`, `format_document`, `style_document` | Theme, cover, contents, header, page numbers |
 | `doc_export` | `export_document`, `save_document_as`, `doc_save_as` | Save as .docx/.pdf/.odt/.md/.html to Documents |
+| `doc_find` | `find_in_document`, `doc_search` | Count and show matches |
+| `doc_replace` | `replace_in_document`, `doc_replace_all`, `find_replace` | Find and replace (one or all) |
+| `doc_comments` | `list_comments`, `doc_list_comments` | List comment threads |
+| `doc_comment` | `comment_document`, `add_comment`, `doc_add_comment` | Add, reply, resolve, reopen, edit, delete a comment |
+| `doc_footnote` | `add_footnote`, `doc_add_footnote`, `doc_endnote`, `add_endnote` | Add, edit, delete a footnote or endnote |
+| `doc_templates` | `list_templates`, `document_templates` | Templates for `doc_create` |
 | `doc_insert_image` | `insert_image`, `doc_add_image`, `add_picture` | Put a picture from the user's files (e.g. `generate_image`'s) into a document |
 
 Full parameter/return/error detail is in [tools.md](tools.md).

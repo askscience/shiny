@@ -1,5 +1,5 @@
 /**
- * Document themes, templates and the print HTML for the PDF window's editor.
+ * Document themes and the print HTML for the PDF window's (read-only) text view.
  *
  * One stylesheet serves both the editor and the printed PDF: the editor shows
  * the document inside `.pdfdoc` with exactly these rules, and export wraps the
@@ -153,41 +153,5 @@ ${DOC_CSS}
 <body><div class="pdfdoc" style="${themeStyle(theme)}">${bodyHtml}</div></body></html>`;
 }
 
-/** Templates: a starting document per kind (HTML in the theme's vocabulary). */
-export function templateHtml(id, t) {
-  const today = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
-  const tr = (key, fallback) => t(`plugin.pdf.tpl.${key}`, null, fallback);
-  switch (id) {
-    case 'letter':
-      return `<p class="eyebrow">${tr('letterEyebrow', 'Letter')}</p>
-<h1>${tr('letterTitle', 'Subject of the letter')}</h1>
-<p>${today}</p>
-<p>${tr('letterGreeting', 'Dear …,')}</p>
-<p>${tr('letterBody', 'Write the letter here.')}</p>
-<p>${tr('letterClosing', 'Kind regards,')}<br>${tr('letterName', 'Name Surname')}</p>`;
-    case 'invoice':
-      return `<p class="eyebrow">${tr('invoiceEyebrow', 'Invoice')}</p>
-<h1>${tr('invoiceTitle', 'Invoice no. 1')}</h1>
-<p><strong>${tr('invoiceFrom', 'From')}:</strong> ${tr('invoiceFromValue', 'Your name, address')}<br>
-<strong>${tr('invoiceTo', 'To')}:</strong> ${tr('invoiceToValue', 'Customer, address')}<br>
-<strong>${tr('invoiceDate', 'Date')}:</strong> ${today}</p>
-<table><thead><tr><th>${tr('invoiceItem', 'Item')}</th><th>${tr('invoiceQty', 'Qty')}</th><th>${tr('invoicePrice', 'Price')}</th></tr></thead>
-<tbody><tr><td>${tr('invoiceService', 'Service')}</td><td>1</td><td>100,00 €</td></tr>
-<tr><td><strong>${tr('invoiceTotal', 'Total')}</strong></td><td></td><td><strong>100,00 €</strong></td></tr></tbody></table>
-<p>${tr('invoiceTerms', 'Payment within 30 days.')}</p>`;
-    case 'report':
-      return `<p class="eyebrow">${tr('reportEyebrow', 'Report')}</p>
-<h1>${tr('reportTitle', 'Report title')}</h1>
-<p>${tr('reportLead', 'Two or three sentences on what this is about.')}</p>
-<h2>${tr('reportDetails', 'Details')}</h2>
-<ul><li>${tr('reportPoint1', 'First point')}</li><li>${tr('reportPoint2', 'Second point')}</li></ul>
-<h2>${tr('reportConclusions', 'Conclusions')}</h2>
-<p>${tr('reportEnd', 'What follows from this.')}</p>`;
-    case 'notes':
-      return `<h1>${tr('notesTitle', 'Notes')}</h1><p>${today}</p><ul><li><br></li></ul>`;
-    default:
-      return '<h1><br></h1><p><br></p>';
-  }
-}
-
-export const TEMPLATES = ['blank', 'letter', 'invoice', 'report', 'notes'];
+// The writing templates (blank, letter, invoice, report, notes) moved to Word:
+// plugins/word/web/templates.js and plugins/word/src/templates.rs.

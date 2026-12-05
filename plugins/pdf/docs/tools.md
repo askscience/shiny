@@ -4,9 +4,12 @@ Page indices are 0-based; `rect` is `[x, y, width, height]` in PDF points
 (bottom-left origin). Without `pdf_id`, tools target the most recently updated
 document. Every modifying tool is undoable (`pdf_undo`).
 
+There is no `pdf_create` any more: the assistant writes documents with Word's
+`doc_create` and exports a PDF with `doc_export` (`format: "pdf"`).
+
 | Tool | Params | Behaviour |
 |---|---|---|
-| `pdf_create` | `{ title?, content, format?, page_numbers? }` | Markdown (or HTML) → PDF; the user can open it in the editor later. |
+| `pdf_to_word` | `{ pdf_id? }` | A document written in the old editor: its text saved as `Documents/<title>.html` (`{ path, filename }`) for Word's `doc_import`. Error for PDFs from elsewhere (no text source). |
 | `pdf_list` · `pdf_read` | `{}` · `{ pdf_id?, page? }` | List · text in reading order. |
 | `pdf_annotate` | `{ pdf_id?, page?, kind, rect, text?, color? }` | Real comment: `highlight`, `underline`, `strikeout`, `squiggly`, `note`, `free_text`, `box`, `oval`, `link`. |
 | `pdf_add_note` | `{ pdf_id?, page?, text, x?, y? }` | Comment at a point. |

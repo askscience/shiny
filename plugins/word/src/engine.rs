@@ -29,6 +29,8 @@ use wordcraft_doc::props::{
 };
 use wordcraft_doc::{para_block, Block, Document, Paragraph, PartKind, Pos};
 
+use crate::extras::{self, Extras};
+
 /* ── Formats ────────────────────────────────────────────────── */
 
 /// A file format the plugin reads or writes.
@@ -112,9 +114,10 @@ fn internal(what: &str, e: impl std::fmt::Display) -> AppError {
     AppError::Internal(format!("{what}: {e}"))
 }
 
-/// Read a file into a document. `name` is the file name (its extension picks
-/// the format); when it names none the content is sniffed.
-pub fn import(name: &str, bytes: &[u8]) -> Result<Document, AppError> {
+/// Read a file into a document with its notes and comments. `name` is the
+/// file name (its extension picks the format); when it names none the
+/// content is sniffed.
+pub fn import(name: &str, bytes: &[u8]) -> Result<(Document, Extras), AppError> {
     let ext = name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
     let format = Format::parse(ext)
         .or_else(|| sniff(bytes))
@@ -122,29 +125,48 @@ pub fn import(name: &str, bytes: &[u8]) -> Result<Document, AppError> {
     if !format.importable() {
         return Err(AppError::BadRequest("PDF files open in the PDF app, not in Word".into()));
     }
-    let mut doc = match format {
-        Format::Docx => wordcraft_docx::read(bytes)
-            .map_err(|e| AppError::BadRequest(format!("Not a readable Word document: {e}")))?,
-        f => wordcraft_formats::import(f.ext(), bytes)
-            .ok_or_else(|| AppError::BadRequest(format!("Unsupported file type: {name}")))?
-            .map_err(|e| AppError::BadRequest(format!("Could not read {name}: {e}")))?,
+    let (mut doc, extras) = match format {
+        Format::Docx => extras::extract(
+            wordcraft_docx::read(bytes).map_err(|e| AppError::BadRequest(format!("Not a readable Word document: {e}")))?,
+        ),
+        Format::Odt => extras::odt_read(bytes).map_err(|e| AppError::BadRequest(format!("Could not read {name}: {e}")))?,
+        f => (
+            wordcraft_formats::import(f.ext(), bytes)
+                .ok_or_else(|| AppError::BadRequest(format!("Unsupported file type: {name}")))?
+                .map_err(|e| AppError::BadRequest(format!("Could not read {name}: {e}")))?,
+            Extras::default(),
+        ),
     };
     doc.ensure_nonempty();
-    Ok(doc)
+    Ok((doc, extras))
 }
 
 /* ── Content codecs ─────────────────────────────────────────── */
 
-/// The stored `.odt` bytes as a document.
-pub fn odt_to_doc(odt: &[u8]) -> Result<Document, AppError> {
-    let mut doc = wordcraft_formats::odt::import(odt).map_err(|e| internal("Not a valid .odt file", e))?;
-    doc.ensure_nonempty();
-    Ok(doc)
+/// The stored `.odt` bytes: the content (notes and comments as markers in
+/// its text, see `extras.rs`) and its notes and comments.
+pub fn read(odt: &[u8]) -> Result<(Document, Extras), AppError> {
+    extras::odt_read(odt)
 }
 
-/// A document as the `.odt` bytes the database stores.
+/// The content and its notes and comments as the `.odt` bytes the database
+/// stores. Notes and comments the content no longer points to are dropped.
+pub fn write(doc: &Document, extras: &Extras) -> Result<Vec<u8>, AppError> {
+    let mut extras = extras.clone();
+    extras::prune_to(doc, &mut extras);
+    extras::odt_write(doc, &extras)
+}
+
+/// The stored `.odt` bytes as a document ready to lay out or export: notes
+/// and comments are real WordCraft notes and comments.
+pub fn odt_to_doc(odt: &[u8]) -> Result<Document, AppError> {
+    let (doc, extras) = read(odt)?;
+    Ok(extras::materialize(&doc, &extras))
+}
+
+/// A document without notes or comments as `.odt` bytes.
 pub fn doc_to_odt(doc: &Document) -> Result<Vec<u8>, AppError> {
-    wordcraft_formats::odt::export(doc).map_err(|e| internal("ODT write failed", e))
+    write(doc, &Extras::default())
 }
 
 /// The editor's HTML fragment as a document.
@@ -160,7 +182,7 @@ pub fn doc_to_html(doc: &Document) -> String {
     html.strip_prefix("<meta charset=\"utf-8\">").map(str::to_string).unwrap_or(html)
 }
 
-/// A document as Markdown: what the agent reads.
+/// A document as Markdown, markers kept.
 pub fn doc_to_markdown(doc: &Document) -> String {
     wordcraft_formats::markdown::export(doc).trim().to_string()
 }
@@ -172,16 +194,33 @@ pub fn markdown_to_doc(md: &str) -> Document {
     doc
 }
 
+/// The agent's Markdown, `[^1]` notes included, as a document and the notes
+/// it defines (ids from `first_note`).
+pub fn markdown_to_content(md: &str, first_note: u32) -> (Document, Vec<extras::Note>) {
+    let (md, notes) = extras::markdown_notes_in(md, first_note);
+    (markdown_to_doc(&md), notes)
+}
+
 pub fn html_to_odt(html: &str) -> Result<Vec<u8>, AppError> {
     doc_to_odt(&html_to_doc(html))
 }
 
-pub fn odt_to_html(odt: &[u8]) -> Result<String, AppError> {
-    Ok(doc_to_html(&odt_to_doc(odt)?))
+/// The stored `.odt` as the editor's HTML (markers in it) and its notes and comments.
+pub fn odt_to_html(odt: &[u8]) -> Result<(String, Extras), AppError> {
+    let (doc, extras) = read(odt)?;
+    Ok((doc_to_html(&doc), extras))
 }
 
+/// The stored `.odt` as the Markdown the agent reads: notes as `[^1]`.
 pub fn odt_to_markdown(odt: &[u8]) -> Result<String, AppError> {
-    Ok(doc_to_markdown(&odt_to_doc(odt)?))
+    let (doc, extras) = read(odt)?;
+    Ok(content_markdown(&doc, &extras))
+}
+
+/// Content as the agent's Markdown: notes as `[^1]` with their text at the
+/// end, comments left out (`doc_comments` lists them).
+pub fn content_markdown(doc: &Document, extras: &Extras) -> String {
+    extras::markdown_with_notes(&doc_to_markdown(doc), extras)
 }
 
 pub fn markdown_to_html(md: &str) -> String {
@@ -611,8 +650,8 @@ fn resolve_style(sheet: &wordcraft_doc::StyleSheet, id: &str) -> Resolved {
         if let Some(LineSpacing::Multiple(m)) = p.line_spacing { r.line = Some(m); }
         if p.align.is_some() { r.align = p.align; }
         if let Some(b) = &p.borders {
-            if b.bottom.is_some() { r.rule_below = b.bottom.clone(); }
-            if b.left.is_some() { r.bar_left = b.left.clone(); }
+            if b.bottom.is_some() { r.rule_below = b.bottom; }
+            if b.left.is_some() { r.bar_left = b.left; }
         }
     }
     r
@@ -790,7 +829,7 @@ pub fn compose(content: &Document, title: &str, design: &Design) -> Document {
     // The title is generated: drop a leading heading that repeats it.
     let repeats_title = d.body.first().and_then(|b| b.as_para()).is_some_and(|p| {
         let s = p.props.style.as_deref().unwrap_or("");
-        (s == "Title" || s == "Heading1") && p.plain_text().trim().eq_ignore_ascii_case(title)
+        (s == "Title" || s == "Heading1") && extras::strip(&p.plain_text()).trim().eq_ignore_ascii_case(title)
     });
     if repeats_title && d.body.len() > 1 {
         d.body.remove(0);
@@ -839,7 +878,7 @@ pub fn compose(content: &Document, title: &str, design: &Design) -> Document {
         .filter_map(|(i, b)| {
             let p = b.as_para()?;
             let l = heading_level(p).filter(|l| *l <= 3)?;
-            let s = p.plain_text().replace(['\t', '\n', '\u{000C}'], " ").trim().to_string();
+            let s = extras::strip(&p.plain_text()).replace(['\t', '\n', '\u{000C}'], " ").trim().to_string();
             (!s.is_empty()).then_some((i, l, s))
         })
         .collect();
@@ -949,10 +988,31 @@ pub fn export(doc: &Document, format: Format) -> Result<Vec<u8>, AppError> {
             };
             wordcraft_pdf::export(doc, &opts).map_err(|e| internal("PDF export failed", e))
         }
-        Format::Odt => doc_to_odt(doc),
+        Format::Odt => extras::odt_write(doc, &Extras::default()),
         f => wordcraft_formats::export(f.ext(), doc)
             .ok_or_else(|| AppError::BadRequest(format!("Cannot export as .{}", f.ext())))?
             .map_err(|e| internal("Export failed", e)),
+    }
+}
+
+/// Content with its notes and comments, composed with `design` and written
+/// as `format`: `.docx` gets Word footnotes, endnotes and comments, the PDF
+/// footnotes at the bottom of their page and endnotes at the end, `.odt`
+/// ODF notes and annotations, Markdown `[^1]` notes, HTML and plain text
+/// numbered notes after the text.
+pub fn export_content(content: &Document, extras: &Extras, title: &str, design: &Design, format: Format) -> Result<Vec<u8>, AppError> {
+    match format {
+        Format::Docx | Format::Pdf => export(&compose(&extras::materialize(content, extras), title, design), format),
+        Format::Odt => extras::odt_write(&compose(content, title, design), extras),
+        Format::Markdown => {
+            let md = export(&compose(content, title, design), format)?;
+            Ok(extras::markdown_with_notes(&String::from_utf8_lossy(&md), extras).into_bytes())
+        }
+        Format::Html => {
+            let html = export(&compose(content, title, design), format)?;
+            Ok(extras::html_with_notes(&String::from_utf8_lossy(&html), extras).into_bytes())
+        }
+        Format::Txt | Format::Rtf => export(&compose(&extras::inline_notes(content, extras), title, design), format),
     }
 }
 
@@ -1164,7 +1224,7 @@ mod tests {
     fn odt_storage_roundtrip_keeps_tables_and_fonts() {
         let html = "<h2>Plan</h2><p>Hello <b>world</b> <span style=\"font-family:'Source Serif 4'\">serif</span></p>\
                     <table><tr><td>a</td><td>b</td></tr></table><ul><li>x</li></ul>";
-        let back = odt_to_html(&html_to_odt(html).unwrap()).unwrap();
+        let back = odt_to_html(&html_to_odt(html).unwrap()).unwrap().0;
         assert!(back.contains("<h2"), "{back}");
         assert!(back.contains("<strong>world</strong>") || back.contains("<b>world</b>"), "{back}");
         assert!(back.contains("Source Serif 4"), "{back}");
@@ -1207,7 +1267,7 @@ mod tests {
         let pdf = export(&d, Format::Pdf).unwrap();
         assert!(pdf.starts_with(b"%PDF"));
         // The .docx reads back with its heading and table.
-        let back = import("x.docx", &export(&d, Format::Docx).unwrap()).unwrap();
+        let back = import("x.docx", &export(&d, Format::Docx).unwrap()).unwrap().0;
         let md = doc_to_markdown(&back);
         assert!(md.contains("Findings"), "{md}");
     }
@@ -1225,7 +1285,7 @@ mod tests {
         const PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVQI12P8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==";
         let html = format!("<p>Logo:</p><p><img src=\"data:image/png;base64,{PNG}\" alt=\"logo\" width=\"120\" height=\"120\"></p>");
         let odt = html_to_odt(&html).unwrap();
-        let back = odt_to_html(&odt).unwrap();
+        let back = odt_to_html(&odt).unwrap().0;
         assert!(back.contains("<img src=\"data:image/png;base64,"), "{back}");
         assert!(back.contains("width=\"120\""), "{back}");
         let d = compose(&odt_to_doc(&odt).unwrap(), "Logo", &Design { template: "modern".into(), ..Default::default() });
@@ -1283,7 +1343,7 @@ mod tests {
         let (out, found) = insert_after_block(html, Some("missing"), "<p>X</p>");
         assert!(!found && out.ends_with("<p>X</p>"));
         // The picture survives storage.
-        let back = odt_to_html(&html_to_odt(&format!("<p>{tag}</p>")).unwrap()).unwrap();
+        let back = odt_to_html(&html_to_odt(&format!("<p>{tag}</p>")).unwrap()).unwrap().0;
         assert!(back.contains("<img"), "{back}");
     }
 

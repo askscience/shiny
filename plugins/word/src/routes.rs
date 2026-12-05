@@ -26,6 +26,8 @@ use shiny_plugin_sdk::services::PluginCtx;
 use std::sync::{Mutex, OnceLock};
 
 use crate::engine::{self, Design, Format, Preview};
+use crate::extras::{self, Extras};
+use crate::templates;
 /// Largest imported document accepted into memory.
 const MAX_UPLOAD: usize = 64 * 1024 * 1024;
 
@@ -84,6 +86,10 @@ fn doc_create(ctx: Arc<PluginCtx>) -> RouteHandler {
     struct Create {
         title: Option<String>,
         html: Option<String>,
+        /// A starting document (`templates.rs`): its design comes with it.
+        template: Option<String>,
+        /// The language the window writes in, for the template's design.
+        lang: Option<String>,
     }
 
     bridged_route(move |req: axum::extract::Request| {
@@ -95,16 +101,22 @@ fn doc_create(ctx: Arc<PluginCtx>) -> RouteHandler {
                 .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
             let title = clean_title(body.title.as_deref().unwrap_or("Untitled"));
             let html = body.html.unwrap_or_default();
+            let design = match body.template.as_deref().filter(|t| !t.trim().is_empty()) {
+                Some(t) => templates::find(t)
+                    .ok_or_else(|| AppError::BadRequest(format!("Unknown template \"{t}\" — use one of: {}", templates::ids())))?
+                    .design(body.lang.as_deref().unwrap_or("")),
+                None => Design::default(),
+            };
             let odt_bytes = engine::html_to_odt(&html)?;
             let id = uuid::Uuid::new_v4().to_string();
 
             ctx.db().execute(
-                "INSERT INTO documents (id, user_id, title, odt, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?4, datetime('now'), datetime('now'))",
-                &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(odt_bytes)],
+                "INSERT INTO documents (id, user_id, title, odt, design, created_at, updated_at) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))",
+                &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(odt_bytes), Value::text(design.to_json())],
             )?;
 
-            Ok(ok(json!({ "id": id, "title": title, "html": html, "updated_at": "now" })))
+            Ok(ok(json!({ "id": id, "title": title, "updated_at": "now" })))
         }
     })
 }
@@ -122,11 +134,14 @@ fn doc_get(ctx: Arc<PluginCtx>) -> RouteHandler {
             let row = rows.first().ok_or_else(|| AppError::NotFound("Document not found".into()))?;
             let title = as_text(&row[0]);
             let odt = as_blob(&row[1]);
-            let html = blocking(move || engine::odt_to_html(&odt)).await?;
+            let (html, extras) = blocking(move || engine::odt_to_html(&odt)).await?;
             let updated_at = as_text(&row[2]);
             let design = Design::from_json(&as_text(&row[3]));
             let page = engine::page_json(&design);
-            Ok(ok(json!({ "id": id, "title": title, "html": html, "updated_at": updated_at, "design": design, "page": page })))
+            Ok(ok(json!({
+                "id": id, "title": title, "html": html, "updated_at": updated_at, "design": design, "page": page,
+                "notes": extras.notes, "comments": extras.comments,
+            })))
         }
     })
 }
@@ -151,6 +166,9 @@ fn doc_save(ctx: Arc<PluginCtx>) -> RouteHandler {
     struct Save {
         title: Option<String>,
         html: Option<String>,
+        /// The notes and comments the HTML's markers point to (`extras.rs`).
+        notes: Vec<extras::Note>,
+        comments: Vec<extras::Comment>,
     }
 
     bridged_route(move |req: axum::extract::Request| {
@@ -162,6 +180,7 @@ fn doc_save(ctx: Arc<PluginCtx>) -> RouteHandler {
                 .await
                 .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
             let html = body.html.unwrap_or_default();
+            let extras = Extras { notes: body.notes, comments: body.comments };
 
             let current = ctx.db().query(
                 "SELECT title FROM documents WHERE id = ?1 AND user_id = ?2",
@@ -175,7 +194,7 @@ fn doc_save(ctx: Arc<PluginCtx>) -> RouteHandler {
                     .filter(|t| !t.is_empty())
                     .unwrap_or_else(|| "Untitled".into()),
             };
-            let odt_bytes = blocking(move || engine::html_to_odt(&html)).await?;
+            let odt_bytes = blocking(move || engine::write(&engine::html_to_doc(&html), &extras)).await?;
 
             let changed = ctx.db().execute(
                 "UPDATE documents SET title = ?1, odt = ?2, updated_at = datetime('now') \
@@ -233,7 +252,9 @@ fn doc_export(ctx: Arc<PluginCtx>) -> RouteHandler {
             let row = rows.first().ok_or_else(|| AppError::NotFound("Document not found".into()))?;
             let title = as_text(&row[0]);
             let design = Design::from_json(&as_text(&row[2]));
-            let bytes = export_document(&title, &as_blob(&row[1]), &design, format)?;
+            let odt = as_blob(&row[1]);
+            let t = title.clone();
+            let bytes = blocking(move || export_document(&t, &odt, &design, format)).await?;
             let filename = filename_for_title(&title, format.ext(), "document");
             Response::builder()
                 .header(CONTENT_TYPE, format.mime())
@@ -250,8 +271,8 @@ pub fn export_document(title: &str, odt: &[u8], design: &Design, format: Format)
     if format == Format::Odt && design.is_plain() {
         return Ok(odt.to_vec());
     }
-    let content = engine::odt_to_doc(odt)?;
-    engine::export(&engine::compose(&content, title, design), format)
+    let (content, extras) = engine::read(odt)?;
+    engine::export_content(&content, &extras, title, design, format)
 }
 
 /// The window opened this document: it becomes the agent's default target.
@@ -427,9 +448,9 @@ fn doc_import(ctx: Arc<PluginCtx>) -> RouteHandler {
             let title = clean_title(q.name.as_deref().unwrap_or(stem));
 
             // Any readable format becomes .odt content; an .odt is kept as is.
-            let doc = engine::import(&file_name, &data)?;
+            let (doc, extras) = engine::import(&file_name, &data)?;
             let is_odt = Format::parse(file_name.rsplit_once('.').map(|(_, e)| e).unwrap_or("")) == Some(Format::Odt);
-            let odt_bytes = if is_odt { data } else { engine::doc_to_odt(&doc)? };
+            let odt_bytes = if is_odt { data } else { engine::write(&doc, &extras)? };
             let id = uuid::Uuid::new_v4().to_string();
             ctx.db().execute(
                 "INSERT INTO documents (id, user_id, title, odt, created_at, updated_at) \

@@ -1,13 +1,13 @@
 # PDF plugin
 
-Write documents and read PDFs — two jobs, two surfaces:
+Open, read and mark up PDFs. **Documents are written in Word** (its New
+from template, footnotes, comments and PDF export); this app no longer writes
+new documents.
 
-- **Write** — documents made here are HTML on A4 pages (`web/editor.js`), with
-  themes (Modern, Editorial, Classic: Inter, Inter Display, Instrument Serif,
-  P052), templates (letter, invoice, report, notes) and a formatting bar. The
-  PDF is an **export**: the LiteAura shell prints the same HTML with Chromium
-  (`liteaura:print:`), so the PDF is exactly what was on screen. A PDF's text is
-  never edited in place for these documents — change the text, update the PDF.
+- **Text** — documents written in the PDF app's old editor (before writing
+  moved to Word) stay listed. They open read only on their A4 page
+  (`web/editor.js` with `readOnly`); **Update PDF** still prints them, and
+  **Open in Word** moves them on (see *Migration* below).
 - **PDF** — any PDF (imported, exported, or made by the assistant) opens in
   pdf.js. Markup adds **real PDF comments** through PdfCraft on the server:
   highlight / underline / strikethrough on a text selection, comments, text
@@ -25,7 +25,7 @@ Category: **Office**. See the [plugin docs index](../../../docs/plugins/README.m
 | Document → PDF (no shell) | `src/compose.rs` (HTML → laid-out Base-14 PDF; approximate) |
 | Comments, marks, pages, text | PdfCraft (`src/craft.rs`, MIT OR Apache-2.0, pinned git dependency — see [NOTICE](../NOTICE.md)) |
 | Find & replace in foreign PDFs | `src/stream_edit.rs` (font-aware content-stream editing on lopdf) |
-| Assistant `pdf_create` | `src/compose.rs` (Markdown/HTML → PDF; opens later in the editor) |
+| Older written documents | `src/compose.rs` (Markdown → read-only HTML; `pdf_to_word`'s HTML) |
 | History | `src/store.rs` (`pdf_revisions`: 25 undo / redo steps per document) |
 
 ## Manifest
@@ -36,10 +36,27 @@ Category: **Office**. See the [plugin docs index](../../../docs/plugins/README.m
 
 ## Surface
 
-- **13 agent tools** — [tools.md](tools.md).
+- **13 agent tools** (`pdf_create` removed, `pdf_to_word` added) — [tools.md](tools.md).
 - **REST routes** under `/api/pdfs` — [routes.md](routes.md).
 - **Window** — [window.md](window.md); styles in core `web/css/tiles.css`
   ("PDF plugin").
+
+## Migration: writing moved to Word
+
+- The Write mode, the template picker, `POST /api/pdfs` (create) and the
+  assistant's `pdf_create` are gone. The assistant writes with Word's
+  `doc_create` and saves a PDF with `doc_export` (`format: "pdf"`); the
+  templates (blank, letter, invoice, report, notes) are Word's *New from
+  template*.
+- Existing written documents keep their rows (`source`, `source_format`,
+  `pdf_stale`; no migration needed). They open read only; Update PDF and every
+  annotation tool still work.
+- **Open in Word** (window bar, documents menu, right-click) saves the text as
+  `Documents/<title>.html` (the old editor's theme comment dropped, page
+  breaks kept) with `saveToFiles` and opens it with
+  `openWithPlugin({ plugin: 'word' })`; Word imports it as a new document. The
+  PDF stays here. The assistant does the same with `pdf_to_word`, then Word's
+  `doc_import { path }`.
 
 ## Build, test, install
 

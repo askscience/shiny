@@ -15,25 +15,24 @@ export default {
 
 ## Layout
 
-- **Window bar**: documents menu, title, **Write | PDF** switch (documents made
-  here), in PDF view page navigation, zoom (click % = fit width), the markup
+- **Window bar**: documents menu, title, **Text | PDF** switch (documents
+  written in the old editor), in PDF view page navigation, zoom (click % = fit width), the markup
   tools — comment (C), text box (T), draw (D), shape (R), link (L) — and the
   Comments panel toggle; undo / redo; for documents, "PDF up to date / not
-  updated" and **Update PDF**; the grey **New** pill (template picker).
+  updated", **Update PDF** and **Open in Word** (`apps/word`); the
+  **Open a PDF** icon button. There is no New: documents are written in Word.
   In a window up to 700px or on a phone it is a compact toolbar
   (`compactToolbar`): the Documents menu, the title and the Comments toggle
-  (`data-keep`) keep the front and New, history, the markup tools, zoom and
+  (`data-keep`) keep the front and Open, history, the markup tools, zoom and
   the page arrows fold — from the end — into the shared **More** menu (⋯). The
   clusters carry `data-fold` so the folding reaches inside them; the zoom
   readout is `data-foldable`; the page arrows fold whole with their readout,
   as one row of the menu.
-- **Editor** (Write): formatting row (paragraph style, bold/italic/underline/
-  strike, colour, highlight, alignment, lists, link, image, table + row/column
-  tools, line, page break, page numbers 1/n, theme) over A4 paper with dashed
-  guides where pages end. Autosaves; Ctrl+S saves, Ctrl+Enter breaks the page.
-  In a narrow window the row stays one line and its trailing tools fold into
-  the More menu, as Word's formatting row does
-  (`compactToolbar(toolbar, { fold: 'button.pdfed-btn' })`).
+- **Text** (older written documents): the A4 page read only
+  (`createEditor(doc, { readOnly: true })`: no formatting row, no input, no
+  autosave), with dashed guides where pages end. Update PDF prints it; Open in
+  Word saves `Documents/<title>.html` (`saveToFiles`) and opens it in Word
+  (`openWithPlugin`), which imports it as a new document.
 - **Mode strip**: what a click does in the armed tool, its options, Done (Esc).
   A compact row too (`compactToolbar`): the hint wraps in place and the shape
   switch folds into its own More before Done has to.
@@ -84,8 +83,8 @@ There is no server-side rasteriser: pdf.js renders everything in the browser.
 
 ## Editing text
 
-Documents made here are edited in **Write** and exported again. PDFs from
-elsewhere get find & replace (doc menu) and comments; their text is not
+Text is written in Word. Documents written here before keep a read-only
+**Text** view and move to Word with **Open in Word**. PDFs get find & replace (doc menu) and comments; their text is not
 retyped in place.
 
 ## Development

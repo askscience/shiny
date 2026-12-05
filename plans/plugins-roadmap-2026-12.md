@@ -67,3 +67,6 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 - Core icon mappings for the new plugins in `web/js/pluginIcon.js` (optional).
 - Mail compose autocomplete from `/api/contacts/search`; calendar showing tasks
   (`/api/tasks/due`) and birthdays (`/api/contacts/birthdays`).
+- Remove the dead PDF write-mode CSS from `web/css/tiles.css` (`.pdf-new*`,
+  `.pdf-editor-toolbar-slot`, the write toolbar).
+- Remove the long dashes still left in older plugin catalogue strings.

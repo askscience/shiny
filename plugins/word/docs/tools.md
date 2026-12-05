@@ -34,7 +34,7 @@ Shared conventions:
 | Aliases | `create_document`, `new_document` |
 | `step_label` | `Creating document…` |
 | Code | `DocCreate::invoke`, `src/tools/mod.rs` |
-| Params | `title?: string` (alias `name`), `content?: string` |
+| Params | `title?: string` (alias `name`), `content?: string`, `template?: string` |
 | Returns | `{ doc_id, title }` |
 | Humanised | `Created document "«title»"` |
 
@@ -44,7 +44,10 @@ cut to 80 characters), and only then `Untitled` (`title_from_content`). `content
 passed through `content_to_html` and encoded with `odt::html_to_odt`. A UUID id
 is generated and the row inserted. Creating with no content is allowed and
 produces an empty paragraph; the embedded skill still strongly instructs the
-model to fill documents in the same call.
+model to fill documents in the same call. `template` (see `doc_templates`)
+stores the template's design and, without `content`, uses its skeleton.
+Footnotes in the Markdown (`[^1]` with a `[^1]: text` line, endnotes
+`[^e1]`) become real notes.
 
 Errors:
 
@@ -259,6 +262,57 @@ home-relative `path`, which goes straight into `doc_insert_image`.
 Errors: `BadRequest("path required …")`; outcome errors for a missing or
 outside file, a file that is not a picture, or one too large.
 
+## `doc_find`
+
+Params `{ doc_id?, text, match_case?, whole_word? }` (`find` is accepted for
+`text`). Returns `{ doc_id, title, count, matches }`: `matches` holds up to 20
+snippets with the match in bold. Markers are skipped, so a match never spans a
+note mark. Code: `src/tools/extra.rs`, `src/find.rs`.
+
+## `doc_replace`
+
+Params `{ doc_id?, find, replace, match_case?, whole_word?, all? }` (`old` and
+`new` accepted). `all` defaults to true; false replaces the first match only.
+Works on the document model: the replacement takes the formatting of the
+first replaced character, and note marks and comment ranges inside a match
+are kept after the new text. Returns `{ doc_id, title, replaced }`; an error
+when nothing matched.
+
+## `doc_comments`
+
+Params `{ doc_id?, resolved? }`. Returns `{ doc_id, title, count, comments }`,
+threads in document order: `{ comment_id, anchor, author, date, text,
+resolved, replies: [{ comment_id, author, date, text }] }`. `resolved: false`
+leaves resolved threads out.
+
+## `doc_comment`
+
+Params `{ doc_id?, action?, anchor?, text?, comment_id? }`. Actions:
+
+| Action | Needs | Effect |
+|---|---|---|
+| `add` (default) | `anchor`, `text` | Comment on the first occurrence of `anchor` (exact, else case-insensitive) |
+| `reply` | `comment_id`, `text` | Reply to the thread |
+| `resolve` / `reopen` | `comment_id` | Mark the thread resolved or open |
+| `edit` | `comment_id`, `text` | Change a comment's text |
+| `delete` | `comment_id` | Remove a reply, or a thread with its replies |
+
+The author is "Assistant". Returns `{ doc_id, title, action, comment_id }`.
+
+## `doc_footnote`
+
+Params `{ doc_id?, action?, after?, text?, kind?, number? }`. `add` (default)
+places the mark right after the first occurrence of `after`; `kind` is
+`footnote` (default) or `endnote`. `edit` and `delete` take the `number` shown
+in the document (`doc_read` writes notes as `[^1]` and `[^e1]`). Returns
+`{ doc_id, title, action, kind, number }`.
+
+## `doc_templates`
+
+No params. Returns `{ templates: [{ id, summary, design, skeleton }] }`.
+`doc_create { template }` takes one of the ids: the design is applied and,
+without `content`, the skeleton (English Markdown) becomes the text.
+
 ## Tool-to-route correspondence
 
 The tools and the REST routes share the same storage but are separate surfaces.
@@ -268,7 +322,8 @@ Routes use the HTML view; tools use the plain-text/HTML view.
 |---|---|---|
 | `doc_create` | `POST /api/documents` | Tool takes Markdown `content`; route takes `html` |
 | `doc_write` | `PUT /api/documents/:id` | Tool always replaces content; route merges title if omitted |
-| `doc_edit` / `doc_append` | — | Tool-only (HTML-level edits) |
+| `doc_edit` / `doc_append` | — | Tool-only (model-level edits) |
+| `doc_find` / `doc_replace` / `doc_comment(s)` / `doc_footnote` | `PUT /api/documents/:id` | Tools edit one thing on the model; the window saves notes and comments with the HTML |
 | `doc_read` | `GET /api/documents/:id` | Tool returns Markdown; route returns HTML + `design` |
 | `doc_list` | `GET /api/documents` | Same fields, different key (`doc_id` vs `id`) |
 | `doc_delete` | `DELETE /api/documents/:id` | Both delete |

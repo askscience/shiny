@@ -1,7 +1,7 @@
 import {
   menuSurface, menuItem, confirmDialog, promptDialog, menuButton, toolbar, input as uiInput, toolButton,
   button, toast, select, setIcon, modal, field, toggleRow, segmented, controlButton, placePopover,
-  setTileGlow, glowGradient, compactToolbar, paneStack, sheet as bottomSheet } from '../../ui/index.js';
+  setTileGlow, glowGradient, compactToolbar, paneStack, sheet as bottomSheet, chip, iconButton } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { PHONE_QUERY } from '../../js/viewport.js';
 import { t, tp, getLocale } from '../../js/i18n.js';
@@ -9,6 +9,12 @@ import { formatMenuDate, formatMenuTime, appendMenuFooter, showDocumentMenu } fr
 import { listFonts } from '../../js/fonts.js';
 import { saveOrDownload, onOpenFromFiles, fileFromHome, pickFiles, SHINY_FILE_MIME } from '../../js/files.js';
 import { askInChat } from '../../js/textInput.js';
+import { getKnownUsers } from '../../js/userProfiles.js';
+import {
+  parseMarks, hydrate, dehydrate, noteElement, numberNotes, noteOrder, commentOrder, commentSpans,
+  wrapRange, unwrapComment, textRuns, runRange, findMatches,
+} from './marks.js';
+import { TEMPLATE_LIST, templateDocument } from './templates.js';
 import {
   MM, PT, PAPERS, TEMPLATE_IDS, ACCENTS, DOCUMENT_FAMILIES,
   geometry, pageVars, applyVars, installDocumentFonts,
@@ -100,12 +106,35 @@ let navOpen = readPref('word.nav', '0') === '1';
 let previewToken = 0;
 let previewUrls = [];
 
+/** Notes and comments of the open document (the editor holds their markers as elements, see marks.js). */
+let notes = [];          // [{ id, kind: 'footnote'|'endnote', text }]
+let comments = [];       // [{ id, parent?, author, date, text, resolved }]
+/** The last payload sent (or loaded): an unchanged document is not saved again. */
+let lastPayload = '';
+let notesEl = null;
+let commentsEl = null;
+let commentsListEl = null;
+let commentsOpen = readPref('word.comments', '0') === '1';
+/** A comment being written: its card opens in edit mode. */
+let editingComment = null;
+let activeComment = null;
+let findEl = null;
+let findInput = null;
+let replaceInput = null;
+let replaceRow = null;
+let findCountEl = null;
+let caseChip = null;
+let wordChip = null;
+const findState = { matches: [], index: -1, matchCase: false, wholeWord: false };
+
 let docMenuPopup = null;
 let docMenuOpen = false;
 let popup = null;        // the one open body-level popup (export, AI, colours)
 let popupAnchor = null;
 
 const MIN_ZOOM = 0.3;
+/** Autosave waits this long after the last change (and flushes on blur, hide and close). */
+const SAVE_DELAY = 3000;
 /** Window width (px) at or under which the page reflows to it (keep in step
  *  with the `plugin-window` 560px container query in ui/responsive.css). */
 const ZOOM_STEPS = [0.3, 0.4, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
@@ -124,6 +153,18 @@ function readZoom() {
   return Number.isFinite(z) && z >= MIN_ZOOM && z <= 2 ? z : 1;
 }
 
+/** Word's own stylesheet (find bar, comments pane, notes): core does not
+ *  inject a plugin's CSS, the window links it once. */
+function ensureStylesheet() {
+  const id = 'word-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = '/plugins/word/plugin.css';
+  document.head.appendChild(link);
+}
+
 /* ── API ────────────────────────────────────────────────────── */
 
 const enc = encodeURIComponent;
@@ -138,13 +179,16 @@ async function fetchDoc(id) {
   return res?.data;
 }
 
-async function createDoc(title = 'Untitled', html = '<p></p>') {
-  const res = await apiFetch('/api/documents', { method: 'POST', body: JSON.stringify({ title, html }) });
+async function createDoc(title = 'Untitled', html = '<p></p>', template = '') {
+  const body = { title, html };
+  if (template && template !== 'blank') Object.assign(body, { template, lang: getLocale() || '' });
+  const res = await apiFetch('/api/documents', { method: 'POST', body: JSON.stringify(body) });
   return res?.data;
 }
 
-async function saveDoc(id, title, html) {
-  await apiFetch(`/api/documents/${enc(id)}`, { method: 'PUT', body: JSON.stringify({ title, html }) });
+/** Save: `payload` is the JSON body (title, html with markers, notes, comments). */
+async function saveDoc(id, payload) {
+  await apiFetch(`/api/documents/${enc(id)}`, { method: 'PUT', body: payload });
 }
 
 /** Save a design; the plugin answers with it and the page it sets (`page`). */
@@ -250,19 +294,46 @@ function markDirty() {
   dirty = true;
   setState('dirty');
   window.clearTimeout(saveTimer);
-  saveTimer = window.setTimeout(() => void persist(), 1200);
+  saveTimer = window.setTimeout(() => void persist(), SAVE_DELAY);
   scheduleLayout();
+  scheduleMarksSync();
+}
+
+/** The notes and comments the editor still points to. */
+function liveExtras() {
+  const noteIds = new Set(noteOrder(editorEl));
+  const roots = new Set(commentOrder(editorEl));
+  editorEl.querySelectorAll('.word-cmt--point').forEach((el) => roots.add(Number(el.dataset.cid)));
+  return {
+    notes: notes.filter((n) => noteIds.has(n.id)),
+    comments: comments.filter((c) => roots.has(c.parent ?? c.id) && c.text.trim()),
+  };
+}
+
+/** What a save sends: the HTML with markers, notes and comments. */
+function savePayload() {
+  const title = (titleInput?.value || '').trim() || t('plugin.word.toolbar.titlePlaceholder', null, 'Untitled');
+  const { notes: n, comments: c } = liveExtras();
+  return { title, body: JSON.stringify({ title, html: dehydrate(editorEl), notes: n, comments: c }) };
 }
 
 async function persist() {
   if (!currentDoc || !dirty || saving) return;
   const target = currentDoc;
+  window.clearTimeout(saveTimer);
   dirty = false;
+  const { title, body } = savePayload();
+  // Nothing changed since the last save (a format toggle undone, a caret
+  // move that fired input): no request, no ODT rewrite.
+  if (body === lastPayload) {
+    if (currentDoc === target) setState('saved');
+    return;
+  }
   saving = true;
   setState('saving');
   try {
-    const title = (titleInput?.value || '').trim() || t('plugin.word.toolbar.titlePlaceholder', null, 'Untitled');
-    await saveDoc(target.id, title, editorEl.innerHTML);
+    await saveDoc(target.id, body);
+    if (currentDoc === target) lastPayload = body;
     target.title = title;
     target.updated_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
     if (currentDoc === target) setState(dirty ? 'dirty' : 'saved');
@@ -273,7 +344,16 @@ async function persist() {
   } finally {
     saving = false;
   }
-  if (dirty) { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(() => void persist(), 1200); }
+  if (dirty) { window.clearTimeout(saveTimer); saveTimer = window.setTimeout(() => void persist(), SAVE_DELAY); }
+}
+
+/** Save now if anything is pending (blur, window hidden, page closing). */
+function flushSave() {
+  if (currentDoc && dirty) void persist();
+}
+
+function onVisibility() {
+  if (document.visibilityState === 'hidden') flushSave();
 }
 
 /* ── Glow ───────────────────────────────────────────────────── */
@@ -302,14 +382,25 @@ async function openDoc(doc) {
   try {
     const full = doc.html != null && doc.design ? doc : await fetchDoc(doc.id);
     currentDoc = { id: doc.id, title: full.title, updated_at: full.updated_at, design: full.design || {}, page: full.page || null };
-    editorEl.innerHTML = full.html || '<p><br></p>';
+    notes = Array.isArray(full.notes) ? full.notes : [];
+    comments = Array.isArray(full.comments) ? full.comments : [];
+    editingComment = null;
+    activeComment = null;
+    const html = full.html || '<p><br></p>';
+    const order = parseMarks(html).filter((m) => m.kind === 'N').map((m) => m.id);
+    editorEl.innerHTML = html;
+    hydrate(editorEl, numberNotes(order, notes));
     if (titleInput) titleInput.value = full.title || '';
     tileEl?.classList.remove('is-empty');
     applyDesign();
+    renderNotes();
+    renderComments();
+    lastPayload = savePayload().body;
     setState('saved');
     updateGlow();
     if (deskEl) deskEl.scrollTop = 0;
     markOpened(doc.id);
+    if (findEl && !findEl.hidden) runFind();
     if (view === 'preview') void loadPreview();
   } catch (e) {
     toast(e.message || t('plugin.word.toast.openFailed', null, 'Could not open document'), { type: 'error' });
@@ -324,7 +415,11 @@ async function openNewest() {
 
 function showEmpty() {
   currentDoc = null;
+  notes = [];
+  comments = [];
   if (editorEl) editorEl.innerHTML = '';
+  renderNotes();
+  renderComments();
   if (titleInput) titleInput.value = '';
   tileEl?.classList.add('is-empty');
   applyDesign();
@@ -332,10 +427,11 @@ function showEmpty() {
   updateGlow();
 }
 
-async function newDocument() {
+async function newDocument(template = 'blank') {
   try {
     if (dirty) await persist();
-    const created = await createDoc(t('plugin.word.toolbar.titlePlaceholder', null, 'Untitled'));
+    const tpl = templateDocument(template, t, getLocale());
+    const created = await createDoc(tpl.title || t('plugin.word.toolbar.titlePlaceholder', null, 'Untitled'), tpl.html, template);
     await refreshDocs();
     await openDoc(created);
     titleInput?.select();
@@ -678,6 +774,11 @@ function toggleNav(force) {
 /** The stack switched layout or top pane: the outline's visibility follows. */
 function onPaneChange({ id, stacked }) {
   if (!navEl) return;
+  if (commentsEl) {
+    commentsEl.hidden = stacked ? false : !commentsOpen;
+    syncCommentsButton();
+    if (stacked ? id === 'comments' : commentsOpen) renderComments();
+  }
   // Stacked, the pane is positioned by the stack and must stay in the DOM
   // flow (`hidden` would be display: none); wide, the desktop preference.
   navEl.hidden = stacked ? false : !navOpen;
@@ -1403,6 +1504,629 @@ async function openDesignDialog() {
   dialog.open();
 }
 
+/* ── Footnotes and endnotes ─────────────────────────────────── */
+
+let marksQueued = false;
+/** After an edit: renumber the notes, drop the ones whose mark was deleted. */
+function scheduleMarksSync() {
+  if (marksQueued) return;
+  marksQueued = true;
+  requestAnimationFrame(() => {
+    marksQueued = false;
+    if (!editorEl) return;
+    const shown = notesEl ? [...notesEl.querySelectorAll('.word-note-row')].map((r) => Number(r.dataset.note)).join(',') : '';
+    const now = noteOrder(editorEl).filter((id, i, a) => a.indexOf(id) === i).join(',');
+    if (shown !== now) renderNotes(); else relabelNotes();
+    if (commentsEl && isCommentsVisible()) {
+      const cards = [...commentsListEl.querySelectorAll('.word-cmt-card')].map((c) => c.dataset.cid).join(',');
+      const live = threads().map((c) => String(c.id)).join(',');
+      if (cards !== live) renderComments();
+    }
+  });
+}
+
+function noteLabels() {
+  return numberNotes(noteOrder(editorEl), notes);
+}
+
+function relabelNotes() {
+  if (!editorEl) return;
+  const labels = noteLabels();
+  editorEl.querySelectorAll('sup.word-note').forEach((sup) => {
+    const l = labels.get(Number(sup.dataset.note)) || '?';
+    if (sup.textContent !== l) sup.textContent = l;
+  });
+  notesEl?.querySelectorAll('.word-note-row').forEach((row) => {
+    const l = labels.get(Number(row.dataset.note)) || '?';
+    const el = row.querySelector('.word-note-label');
+    if (el && el.textContent !== l) el.textContent = l;
+  });
+}
+
+/** The notes under the text: footnotes, then endnotes, each editable. */
+function renderNotes() {
+  if (!notesEl) return;
+  notesEl.textContent = '';
+  if (!editorEl || !currentDoc) { notesEl.hidden = true; return; }
+  const order = noteOrder(editorEl).filter((id, i, a) => a.indexOf(id) === i);
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  const present = order.map((id) => byId.get(id)).filter(Boolean);
+  const list = [...present.filter((n) => n.kind !== 'endnote'), ...present.filter((n) => n.kind === 'endnote')];
+  notesEl.hidden = !list.length;
+  relabelNotes();
+  if (!list.length) return;
+  const labels = noteLabels();
+  let lastKind = null;
+  for (const n of list) {
+    const kind = n.kind === 'endnote' ? 'endnote' : 'footnote';
+    if (kind !== lastKind) {
+      const head = document.createElement('div');
+      head.className = 'word-notes-head';
+      head.textContent = kind === 'endnote' ? t('plugin.word.notes.endnotes', null, 'Endnotes') : t('plugin.word.notes.footnotes', null, 'Footnotes');
+      notesEl.appendChild(head);
+      lastKind = kind;
+    }
+    const row = document.createElement('div');
+    row.className = 'word-note-row';
+    row.dataset.note = String(n.id);
+    const label = controlButton();
+    label.className = 'word-note-label';
+    label.textContent = labels.get(n.id) || '?';
+    label.title = t('plugin.word.notes.goTo', null, 'Go to the note mark');
+    label.addEventListener('click', () => {
+      const sup = editorEl.querySelector(`sup.word-note[data-note="${n.id}"]`);
+      if (sup) { sup.scrollIntoView({ block: 'center', behavior: 'smooth' }); flash(sup); }
+    });
+    const text = document.createElement('div');
+    text.className = 'word-note-text';
+    text.contentEditable = 'plaintext-only';
+    if (text.contentEditable !== 'plaintext-only') text.contentEditable = 'true';
+    text.spellcheck = true;
+    text.setAttribute('role', 'textbox');
+    text.setAttribute('aria-label', t('plugin.word.notes.textLabel', { n: label.textContent }, `Note ${label.textContent}`));
+    text.dataset.placeholder = t('plugin.word.notes.placeholder', null, 'Note text');
+    text.textContent = n.text || '';
+    text.addEventListener('input', () => { n.text = text.innerText.replace(/\n+$/, ''); markDirty(); });
+    text.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); focusNoteMark(n.id); } });
+    text.addEventListener('blur', flushSave);
+    const del = toolButton('ui/trash', t('plugin.word.notes.delete', null, 'Delete note'), () => removeNote(n.id), { className: 'word-note-del' });
+    row.append(label, text, del);
+    notesEl.appendChild(row);
+  }
+}
+
+function flash(el) {
+  el.classList.remove('is-flash');
+  void el.offsetWidth;
+  el.classList.add('is-flash');
+}
+
+function focusNoteMark(id) {
+  const sup = editorEl?.querySelector(`sup.word-note[data-note="${id}"]`);
+  if (!sup) return;
+  const r = document.createRange();
+  r.setStartAfter(sup);
+  r.collapse(true);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+  editorEl.focus({ preventScroll: true });
+  sup.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function focusNoteText(id) {
+  const text = notesEl?.querySelector(`.word-note-row[data-note="${id}"] .word-note-text`);
+  if (!text) return;
+  text.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  text.focus({ preventScroll: true });
+}
+
+/** Insert a footnote (or endnote) mark at the caret and write its text below. */
+function insertNote(kind = 'footnote') {
+  if (!currentDoc || !editorEl) return;
+  if (view !== 'page') setView('page');
+  if (!editorRange()) restoreSelection();
+  let r = editorRange();
+  if (!r) {
+    r = document.createRange();
+    r.selectNodeContents(editorEl.lastElementChild || editorEl);
+  }
+  r.collapse(false);
+  const id = notes.reduce((m, n) => Math.max(m, n.id), 0) + 1;
+  notes.push({ id, kind, text: '' });
+  const sup = noteElement(document, id, '?');
+  r.insertNode(sup);
+  r.setStartAfter(sup);
+  r.collapse(true);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+  renderNotes();
+  markDirty();
+  requestAnimationFrame(() => focusNoteText(id));
+}
+
+function removeNote(id) {
+  editorEl?.querySelectorAll(`sup.word-note[data-note="${id}"]`).forEach((s) => s.remove());
+  notes = notes.filter((n) => n.id !== id);
+  renderNotes();
+  markDirty();
+}
+
+/* ── Comments ───────────────────────────────────────────────── */
+
+function authorName() {
+  return getKnownUsers()[0]?.name || '';
+}
+
+function nowIso() {
+  return new Date().toISOString().slice(0, 19);
+}
+
+/** Comment threads in document order (roots whose text is still in the editor). */
+function threads() {
+  if (!editorEl) return [];
+  const order = commentOrder(editorEl);
+  editorEl.querySelectorAll('.word-cmt--point').forEach((el) => {
+    const id = Number(el.dataset.cid);
+    if (!order.includes(id)) order.push(id);
+  });
+  const byId = new Map(comments.filter((c) => c.parent == null).map((c) => [c.id, c]));
+  return order.map((id) => byId.get(id)).filter(Boolean);
+}
+
+function isCommentsVisible() {
+  if (!commentsEl) return false;
+  return panes?.isStacked() ? panes.isOpen('comments') : commentsOpen;
+}
+
+function toggleComments(force) {
+  if (panes?.isStacked()) {
+    const open = panes.isOpen('comments');
+    if (open && force !== true) panes.back();
+    else if (!open && force !== false) { panes.show('comments'); renderComments(); }
+    return;
+  }
+  commentsOpen = typeof force === 'boolean' ? force : !commentsOpen;
+  writePref('word.comments', commentsOpen ? '1' : '0');
+  if (commentsEl) commentsEl.hidden = !commentsOpen;
+  syncCommentsButton();
+  renderComments();
+}
+
+function syncCommentsButton() {
+  const open = isCommentsVisible();
+  toolBtns.comments?.classList.toggle('is-active', open);
+  toolBtns.comments?.setAttribute('aria-pressed', String(open));
+  const n = threads().filter((c) => !c.resolved).length;
+  if (toolBtns.comments) toolBtns.comments.dataset.count = n ? String(n) : '';
+}
+
+/** Mark resolved threads and the active one on their text. */
+function paintCommentSpans() {
+  if (!editorEl) return;
+  const resolved = new Set(comments.filter((c) => c.resolved).map((c) => String(c.id)));
+  editorEl.querySelectorAll('.word-cmt').forEach((el) => {
+    const ids = String(el.dataset.cid || '').split(/\s+/).filter(Boolean);
+    el.classList.toggle('is-resolved', ids.length > 0 && ids.every((id) => resolved.has(id)));
+    el.classList.toggle('is-active', activeComment != null && ids.includes(String(activeComment)));
+  });
+}
+
+function commentAnchorText(id) {
+  const text = commentSpans(editorEl, id).map((el) => el.textContent).join('').replace(/\s+/g, ' ').trim();
+  return text.length > 90 ? `${text.slice(0, 88)}…` : text;
+}
+
+/** Comment on the selection: wrap it, open the panel with a card to write in. */
+function addComment() {
+  if (!currentDoc || !editorEl) return;
+  if (view !== 'page') setView('page');
+  if (!editorRange() || editorRange().collapsed) restoreSelection();
+  const r = editorRange();
+  if (!r || r.collapsed || !r.toString().trim()) {
+    toast(t('plugin.word.comments.selectFirst', null, 'Select the text to comment on'), { type: 'info' });
+    return;
+  }
+  const id = comments.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+  if (!wrapRange(editorEl, r, id)) return;
+  window.getSelection()?.removeAllRanges();
+  comments.push({ id, author: authorName(), date: nowIso(), text: '', resolved: false });
+  editingComment = id;
+  activeComment = id;
+  if (!isCommentsVisible()) toggleComments(true);
+  else renderComments();
+  markDirty();
+}
+
+function deleteThread(id) {
+  unwrapComment(editorEl, id);
+  editorEl.querySelectorAll(`.word-cmt--point[data-cid="${id}"]`).forEach((el) => el.remove());
+  comments = comments.filter((c) => c.id !== id && c.parent !== id);
+  if (activeComment === id) activeComment = null;
+  if (editingComment === id) editingComment = null;
+  renderComments();
+  markDirty();
+}
+
+function selectComment(id, { scroll = true } = {}) {
+  activeComment = id;
+  paintCommentSpans();
+  commentsListEl?.querySelectorAll('.word-cmt-card').forEach((c) => c.classList.toggle('is-active', c.dataset.cid === String(id)));
+  const first = commentSpans(editorEl, id)[0] || editorEl.querySelector(`.word-cmt--point[data-cid="${id}"]`);
+  if (scroll && first) {
+    if (view !== 'page') setView('page');
+    first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+}
+
+/** A text box with Save (Ctrl+Enter) and Cancel (Escape) icon buttons. */
+function commentEditor(value, placeholder, onSave, onCancel) {
+  const wrap = document.createElement('div');
+  wrap.className = 'word-cmt-edit';
+  const area = document.createElement('textarea');
+  area.className = 'word-cmt-input';
+  area.rows = 2;
+  area.value = value || '';
+  area.placeholder = placeholder;
+  area.setAttribute('aria-label', placeholder);
+  const save = () => { const v = area.value.trim(); if (v) onSave(v); };
+  area.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onCancel(); }
+  });
+  const actions = document.createElement('div');
+  actions.className = 'word-cmt-actions';
+  actions.append(
+    toolButton('ui/close', t('plugin.word.comments.cancel', null, 'Cancel'), onCancel),
+    toolButton('ui/send', t('plugin.word.comments.save', null, 'Save (Ctrl+Enter)'), save),
+  );
+  wrap.append(area, actions);
+  requestAnimationFrame(() => area.focus());
+  return wrap;
+}
+
+function commentMeta(c) {
+  const meta = document.createElement('div');
+  meta.className = 'word-cmt-meta';
+  const who = document.createElement('span');
+  who.className = 'word-cmt-author';
+  who.textContent = c.author || t('plugin.word.comments.you', null, 'You');
+  const when = document.createElement('span');
+  when.className = 'word-cmt-date';
+  when.textContent = c.date ? formatMenuTime(c.date.replace('T', ' ')) : '';
+  meta.append(who, when);
+  return meta;
+}
+
+function commentCard(c) {
+  const card = document.createElement('article');
+  card.className = 'word-cmt-card';
+  card.dataset.cid = String(c.id);
+  card.classList.toggle('is-resolved', !!c.resolved);
+  card.classList.toggle('is-active', activeComment === c.id);
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('button, textarea')) return;
+    selectComment(c.id);
+  });
+  const quote = document.createElement('div');
+  quote.className = 'word-cmt-quote';
+  quote.textContent = commentAnchorText(c.id);
+  quote.hidden = !quote.textContent;
+  card.append(quote, commentMeta(c));
+
+  if (editingComment === c.id) {
+    card.appendChild(commentEditor(c.text, t('plugin.word.comments.placeholder', null, 'Write a comment'), (v) => {
+      c.text = v;
+      c.date = c.date || nowIso();
+      editingComment = null;
+      renderComments();
+      markDirty();
+    }, () => {
+      editingComment = null;
+      if (!c.text.trim()) deleteThread(c.id); else renderComments();
+    }));
+  } else {
+    const text = document.createElement('p');
+    text.className = 'word-cmt-text';
+    text.textContent = c.text;
+    card.appendChild(text);
+  }
+
+  for (const r of comments.filter((x) => x.parent === c.id)) {
+    const reply = document.createElement('div');
+    reply.className = 'word-cmt-reply';
+    if (editingComment === r.id) {
+      reply.append(commentMeta(r), commentEditor(r.text, t('plugin.word.comments.reply', null, 'Reply'), (v) => {
+        r.text = v;
+        editingComment = null;
+        renderComments();
+        markDirty();
+      }, () => {
+        editingComment = null;
+        if (!r.text.trim()) comments = comments.filter((x) => x.id !== r.id);
+        renderComments();
+      }));
+    } else {
+      const text = document.createElement('p');
+      text.className = 'word-cmt-text';
+      text.textContent = r.text;
+      const del = toolButton('ui/trash', t('plugin.word.comments.deleteReply', null, 'Delete reply'), () => {
+        comments = comments.filter((x) => x.id !== r.id);
+        renderComments();
+        markDirty();
+      }, { className: 'word-cmt-reply-del' });
+      reply.append(commentMeta(r), text, del);
+    }
+    card.appendChild(reply);
+  }
+
+  if (editingComment !== c.id) {
+    const bar = document.createElement('div');
+    bar.className = 'word-cmt-actions';
+    bar.append(
+      toolButton('ui/reply', t('plugin.word.comments.reply', null, 'Reply'), () => {
+        const id = comments.reduce((m, x) => Math.max(m, x.id), 0) + 1;
+        comments.push({ id, parent: c.id, author: authorName(), date: nowIso(), text: '', resolved: false });
+        editingComment = id;
+        activeComment = c.id;
+        renderComments();
+      }),
+      toolButton('ui/pencil', t('plugin.word.comments.edit', null, 'Edit'), () => { editingComment = c.id; renderComments(); }),
+      toolButton('ui/check', c.resolved ? t('plugin.word.comments.reopen', null, 'Reopen') : t('plugin.word.comments.resolve', null, 'Resolve'), () => {
+        c.resolved = !c.resolved;
+        renderComments();
+        markDirty();
+      }),
+      toolButton('ui/trash', t('plugin.word.comments.delete', null, 'Delete thread'), () => deleteThread(c.id)),
+    );
+    bar.querySelectorAll('button')[2]?.classList.toggle('is-active', !!c.resolved);
+    card.appendChild(bar);
+  }
+  return card;
+}
+
+function renderComments() {
+  syncCommentsButton();
+  paintCommentSpans();
+  if (!commentsListEl || !isCommentsVisible()) return;
+  commentsListEl.textContent = '';
+  const list = threads();
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'word-nav-empty';
+    empty.textContent = t('plugin.word.comments.empty', null, 'Select text and add a comment');
+    commentsListEl.appendChild(empty);
+    return;
+  }
+  const open = list.filter((c) => !c.resolved);
+  const done = list.filter((c) => c.resolved);
+  open.forEach((c) => commentsListEl.appendChild(commentCard(c)));
+  if (done.length) {
+    const head = document.createElement('div');
+    head.className = 'word-notes-head';
+    head.textContent = t('plugin.word.comments.resolved', null, 'Resolved');
+    commentsListEl.appendChild(head);
+    done.forEach((c) => commentsListEl.appendChild(commentCard(c)));
+  }
+}
+
+function onEditorClick(e) {
+  const sup = e.target.closest?.('sup.word-note');
+  if (sup) { e.preventDefault(); focusNoteText(Number(sup.dataset.note)); return; }
+  const span = e.target.closest?.('.word-cmt');
+  if (span) {
+    const id = Number(String(span.dataset.cid).split(/\s+/).pop());
+    if (!isCommentsVisible()) toggleComments(true);
+    selectComment(id, { scroll: false });
+    commentsListEl?.querySelector(`.word-cmt-card[data-cid="${id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  } else if (activeComment != null) {
+    activeComment = null;
+    paintCommentSpans();
+    commentsListEl?.querySelectorAll('.word-cmt-card.is-active').forEach((c) => c.classList.remove('is-active'));
+  }
+}
+
+function buildComments() {
+  commentsEl = document.createElement('aside');
+  commentsEl.className = 'word-comments';
+  commentsEl.setAttribute('aria-label', t('plugin.word.comments.title', null, 'Comments'));
+  const head = document.createElement('div');
+  head.className = 'word-nav-head word-comments-head';
+  head.dataset.paneBar = '';
+  const title = document.createElement('span');
+  title.className = 'word-nav-title';
+  title.textContent = t('plugin.word.comments.title', null, 'Comments');
+  const add = toolButton('ui/plus', t('plugin.word.comments.add', null, 'Comment on the selection (Ctrl+Alt+M)'), addComment, { className: 'word-comments-add' });
+  add.addEventListener('mousedown', (e) => e.preventDefault());
+  head.append(title, add);
+  commentsListEl = document.createElement('div');
+  commentsListEl.className = 'word-comments-list';
+  commentsEl.append(head, commentsListEl);
+  commentsEl.hidden = !commentsOpen;
+  return commentsEl;
+}
+
+/* ── Find and replace ───────────────────────────────────────── */
+
+const hasHighlights = () => typeof CSS !== 'undefined' && !!CSS.highlights && typeof Highlight === 'function';
+
+function clearFindHighlights() {
+  if (!hasHighlights()) return;
+  CSS.highlights.delete('word-find');
+  CSS.highlights.delete('word-find-current');
+}
+
+/** Every match of the find field in the body, as Ranges. */
+function runFind({ keepIndex = false } = {}) {
+  if (!findEl || findEl.hidden || !editorEl) return;
+  const needle = findInput.value;
+  const opts = { matchCase: findState.matchCase, wholeWord: findState.wholeWord };
+  const matches = [];
+  if (needle && currentDoc) {
+    for (const run of textRuns(editorEl)) {
+      for (const m of findMatches(run.text, needle, opts)) matches.push(runRange(document, run, m.start, m.end));
+    }
+  }
+  findState.matches = matches;
+  if (!keepIndex || findState.index >= matches.length) findState.index = matches.length ? nearestMatch(matches) : -1;
+  paintFind();
+}
+
+/** The first match at or after the caret (else the first). */
+function nearestMatch(matches) {
+  const r = editorRange();
+  if (!r) return 0;
+  const i = matches.findIndex((m) => m.compareBoundaryPoints(Range.START_TO_START, r) >= 0);
+  return i < 0 ? 0 : i;
+}
+
+function paintFind({ scroll = true } = {}) {
+  const { matches, index } = findState;
+  if (findCountEl) {
+    findCountEl.textContent = !findInput.value ? '' : matches.length
+      ? `${index + 1}/${matches.length}`
+      : t('plugin.word.find.none', null, 'No results');
+  }
+  findEl?.classList.toggle('is-empty', !!findInput.value && !matches.length);
+  if (hasHighlights()) {
+    CSS.highlights.set('word-find', new Highlight(...matches));
+    if (index >= 0 && matches[index]) CSS.highlights.set('word-find-current', new Highlight(matches[index]));
+    else CSS.highlights.delete('word-find-current');
+  }
+  const cur = matches[index];
+  if (scroll && cur && deskEl) {
+    const rect = cur.getBoundingClientRect();
+    const box = deskEl.getBoundingClientRect();
+    if (rect.top < box.top + 40 || rect.bottom > box.bottom - 40) {
+      deskEl.scrollTop += rect.top - box.top - box.height / 3;
+    }
+  }
+}
+
+function stepFind(dir) {
+  const n = findState.matches.length;
+  if (!n) return;
+  findState.index = (findState.index + dir + n) % n;
+  paintFind();
+}
+
+/** Replace through the editor (so Ctrl+Z undoes it). */
+function replaceRange(range, text) {
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  if (text) document.execCommand('insertText', false, text);
+  else document.execCommand('delete');
+}
+
+function replaceOne() {
+  const cur = findState.matches[findState.index];
+  if (!cur || !currentDoc) return;
+  if (view !== 'page') setView('page');
+  editorEl.focus({ preventScroll: true });
+  replaceRange(cur, replaceInput.value);
+  editorEl.dispatchEvent(new Event('input'));
+  runFind({ keepIndex: true });
+  replaceInput.focus();
+}
+
+function replaceAll() {
+  const list = findState.matches.slice();
+  if (!list.length || !currentDoc) return;
+  if (view !== 'page') setView('page');
+  editorEl.focus({ preventScroll: true });
+  // From the end, so the ranges before stay where they are.
+  for (let i = list.length - 1; i >= 0; i--) replaceRange(list[i], replaceInput.value);
+  editorEl.dispatchEvent(new Event('input'));
+  toast(tp('plugin.word.find.replaced', list.length, null, `Replaced ${list.length}`), { type: 'info' });
+  runFind();
+  replaceInput.focus();
+}
+
+function openFind(withReplace = false) {
+  if (!findEl || !currentDoc) return;
+  if (view !== 'page') setView('page');
+  const sel = selectedText();
+  findEl.hidden = false;
+  if (withReplace) replaceRow.hidden = false;
+  toolBtns.findReplace?.classList.toggle('is-active', !replaceRow.hidden);
+  if (sel && !sel.includes('\n') && sel.length < 200) findInput.value = sel;
+  runFind();
+  (withReplace && findInput.value ? replaceInput : findInput).focus();
+  findInput.select();
+}
+
+function closeFind() {
+  if (!findEl) return;
+  findEl.hidden = true;
+  replaceRow.hidden = true;
+  findState.matches = [];
+  findState.index = -1;
+  clearFindHighlights();
+  editorEl?.focus({ preventScroll: true });
+}
+
+function buildFind() {
+  findEl = document.createElement('div');
+  findEl.className = 'word-find';
+  findEl.setAttribute('role', 'search');
+  findEl.hidden = true;
+  const row = document.createElement('div');
+  row.className = 'word-find-row';
+  findInput = uiInput({ placeholder: t('plugin.word.find.placeholder', null, 'Find'), label: t('plugin.word.find.placeholder', null, 'Find'), autocomplete: 'off', className: 'word-find-input' });
+  let timer = null;
+  findInput.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => runFind(), 120); });
+  findCountEl = document.createElement('span');
+  findCountEl.className = 'word-find-count';
+  findCountEl.setAttribute('aria-live', 'polite');
+  caseChip = chip({ label: 'Aa', onClick: () => { findState.matchCase = !findState.matchCase; caseChip.setActive(findState.matchCase); runFind(); } });
+  caseChip.title = t('plugin.word.find.matchCase', null, 'Match case');
+  caseChip.setAttribute('aria-label', caseChip.title);
+  wordChip = chip({ label: '|ab|', onClick: () => { findState.wholeWord = !findState.wholeWord; wordChip.setActive(findState.wholeWord); runFind(); } });
+  wordChip.title = t('plugin.word.find.wholeWord', null, 'Whole words only');
+  wordChip.setAttribute('aria-label', wordChip.title);
+  const prev = toolButton('ui/chevron-up', t('plugin.word.find.previous', null, 'Previous (Shift+Enter)'), () => stepFind(-1));
+  const next = toolButton('ui/chevron-down', t('plugin.word.find.next', null, 'Next (Enter)'), () => stepFind(1));
+  toolBtns.findReplace = toolButton('ui/refresh', t('plugin.word.find.toggleReplace', null, 'Replace (Ctrl+H)'), () => {
+    replaceRow.hidden = !replaceRow.hidden;
+    toolBtns.findReplace.classList.toggle('is-active', !replaceRow.hidden);
+    if (!replaceRow.hidden) replaceInput.focus();
+  });
+  const close = toolButton('ui/close', t('plugin.word.find.close', null, 'Close (Esc)'), closeFind);
+  row.append(findInput, findCountEl, caseChip, wordChip, prev, next, toolBtns.findReplace, close);
+
+  replaceRow = document.createElement('div');
+  replaceRow.className = 'word-find-row word-find-row--replace';
+  replaceRow.hidden = true;
+  replaceInput = uiInput({ placeholder: t('plugin.word.find.replaceWith', null, 'Replace with'), label: t('plugin.word.find.replaceWith', null, 'Replace with'), autocomplete: 'off', className: 'word-find-input' });
+  replaceRow.append(
+    replaceInput,
+    toolButton('ui/check', t('plugin.word.find.replaceOne', null, 'Replace this match'), replaceOne),
+    toolButton('ui/select-all', t('plugin.word.find.replaceAll', null, 'Replace all'), replaceAll),
+  );
+  findEl.append(row, replaceRow);
+  findEl.addEventListener('keydown', (e) => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeFind(); }
+    else if (e.key === 'Enter' && e.target === findInput) { e.preventDefault(); stepFind(e.shiftKey ? -1 : 1); }
+    else if (e.key === 'Enter' && e.target === replaceInput) { e.preventDefault(); if (mod) replaceAll(); else replaceOne(); }
+    else if (mod && !e.altKey && (e.key === 'f' || e.key === 'F')) { e.preventDefault(); findInput.focus(); findInput.select(); }
+    else if (mod && !e.altKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); replaceRow.hidden = false; replaceInput.focus(); }
+  });
+  return findEl;
+}
+
+/* ── New from template ──────────────────────────────────────── */
+
+function openTemplateMenu(anchor) {
+  popupMenu(anchor, TEMPLATE_LIST.map((tpl) => ({
+    icon: tpl.icon,
+    label: t(`plugin.word.new.${tpl.id}`, null, tpl.name),
+    onClick: () => void newDocument(tpl.id),
+  })));
+}
+
 /* ── Document menu ──────────────────────────────────────────── */
 
 function ensureDocMenu() {
@@ -1457,6 +2181,7 @@ function renderDocMenuItems() {
     close: closeDocMenu,
     items: [
       { icon: 'ui/plus', label: t('plugin.word.menu.newDocument', null, 'New document'), onClick: () => void newDocument() },
+      { icon: 'ui/doc', label: t('plugin.word.menu.newFromTemplate', null, 'New from template…'), onClick: () => openTemplateMenu(docMenuBtn) },
       { icon: 'ui/folder-open', label: t('plugin.word.menu.import', null, 'Import…'), onClick: pickImportFile },
       { icon: 'ui/save', label: t('plugin.word.menu.saveNow', null, 'Save now'), onClick: () => void persist() },
       { icon: 'ui/trash', label: t('plugin.word.menu.deleteDocument', null, 'Delete document'), danger: true, onClick: () => void removeCurrent() },
@@ -1537,17 +2262,21 @@ function buildBar() {
   const designBtn = tool('design', 'ui/palette', t('plugin.word.toolbar.design', null, 'Design'), () => void openDesignDialog());
   const exportBtn = tool('export', 'ui/download', t('plugin.word.toolbar.export', null, 'Export'), () => openExportMenu(exportBtn));
   exportBtn.setAttribute('aria-haspopup', 'menu');
+  const commentsBtn = tool('comments', 'ui/message-circle', t('plugin.word.comments.title', null, 'Comments'), () => toggleComments());
+  commentsBtn.classList.add('word-comments-btn');
+  commentsBtn.dataset.keep = '';
 
-  const newBtn = button({ label: t('plugin.word.toolbar.new', null, 'New'), icon: 'ui/plus', iconSize: 14, variant: 'ghost', size: 'sm', onClick: () => void newDocument() });
+  const newBtn = button({ label: t('plugin.word.toolbar.new', null, 'New'), icon: 'ui/plus', iconSize: 14, variant: 'ghost', size: 'sm', onClick: () => openTemplateMenu(newBtn) });
   newBtn.classList.add('word-new');
-  newBtn.title = t('plugin.word.toolbar.newDocument', null, 'New document');
+  newBtn.title = t('plugin.word.toolbar.newFromTemplate', null, 'New document from a template');
+  newBtn.setAttribute('aria-haspopup', 'menu');
 
   barEl.append(
     docMenuBtn, titleInput,
     formatBtn, outlineBtn,
     cluster('word-cluster--history', undoBtn, redoBtn),
     viewSwitch,
-    cluster('word-cluster--doc', aiBtn, designBtn, exportBtn),
+    cluster('word-cluster--doc', aiBtn, designBtn, exportBtn, commentsBtn),
     newBtn,
   );
   return barEl;
@@ -1637,9 +2366,12 @@ function buildFormatRow() {
       tool('image', 'ui/image', t('plugin.word.toolbar.image', null, 'Insert picture'), () => void pickPictures()),
       tool('table', 'ui/grid', t('plugin.word.toolbar.table', null, 'Insert table'), insertTable),
       tool('break', 'ui/page-break', t('plugin.word.toolbar.pageBreak', null, 'Page break (Ctrl+Enter)'), insertPageBreak),
+      tool('footnote', 'ui/pin', t('plugin.word.toolbar.footnote', null, 'Footnote (Ctrl+Alt+F)'), () => insertNote('footnote')),
+      tool('comment', 'ui/message-circle', t('plugin.word.toolbar.comment', null, 'Comment (Ctrl+Alt+M)'), addComment),
       tool('clear', 'ui/clear-format', t('plugin.word.toolbar.clear', null, 'Clear formatting'), clearFormatting)),
     tableTools,
     spacer,
+    tool('find', 'ui/search', t('plugin.word.toolbar.find', null, 'Find and replace (Ctrl+F)'), () => openFind(false)),
     navBtn,
   );
   // Narrow windows: the trailing tools fold into the shared "More" menu
@@ -1779,7 +2511,16 @@ function buildDesk() {
   probeEl.className = 'word-probe';
   probeEl.setAttribute('aria-hidden', 'true');
 
-  bodySheet.append(rulerEl, vrulerEl, headerEl, titleBlock, editorEl, footerEl, guidesEl, probeEl);
+  editorEl.addEventListener('click', onEditorClick);
+  editorEl.addEventListener('focusout', (e) => { if (!tileEl?.contains(e.relatedTarget)) flushSave(); });
+
+  notesEl = document.createElement('div');
+  notesEl.className = 'word-notes';
+  notesEl.contentEditable = 'false';
+  notesEl.hidden = true;
+  notesEl.setAttribute('aria-label', t('plugin.word.notes.title', null, 'Notes'));
+
+  bodySheet.append(rulerEl, vrulerEl, headerEl, titleBlock, editorEl, notesEl, footerEl, guidesEl, probeEl);
   sheetsEl.append(coverSheet, tocSheet, bodySheet);
   stageEl.appendChild(sheetsEl);
   deskEl.appendChild(stageEl);
@@ -1803,6 +2544,19 @@ function onEditorKey(e) {
   const mod = e.ctrlKey || e.metaKey;
   if (mod && e.key === 'Enter') { e.preventDefault(); insertPageBreak(); }
   else if (mod && (e.key === 's' || e.key === 'S')) { e.preventDefault(); void persist(); }
+}
+
+/** Window shortcuts: Find (Ctrl+F), Replace (Ctrl+H), footnote (Ctrl+Alt+F),
+ *  endnote (Ctrl+Alt+D), comment (Ctrl+Alt+M). */
+function onTileKey(e) {
+  const mod = e.ctrlKey || e.metaKey;
+  if (!mod || !currentDoc) return;
+  const k = e.key.toLowerCase();
+  if (e.altKey && k === 'f') { e.preventDefault(); insertNote('footnote'); }
+  else if (e.altKey && k === 'd') { e.preventDefault(); insertNote('endnote'); }
+  else if (e.altKey && k === 'm') { e.preventDefault(); rememberSelection(); addComment(); }
+  else if (!e.altKey && !e.shiftKey && k === 'f' && !findEl?.contains(e.target)) { e.preventDefault(); openFind(false); }
+  else if (!e.altKey && !e.shiftKey && k === 'h' && !findEl?.contains(e.target)) { e.preventDefault(); openFind(true); }
 }
 
 function buildStatus() {
@@ -1832,12 +2586,15 @@ export function mountWordTile() {
   installDocumentFonts();
   try { document.execCommand('styleWithCSS', false, true); } catch (_) { /* older engines */ }
 
+  ensureStylesheet();
   tileEl = document.createElement('section');
   tileEl.className = 'tile word-tile';
   tileEl.dataset.plugin = WORD_PLUGIN;
+  tileEl.addEventListener('keydown', onTileKey);
 
   tileEl.appendChild(buildBar());
   tileEl.appendChild(buildFormatRow());
+  tileEl.appendChild(buildFind());
 
   mainEl = document.createElement('div');
   mainEl.className = 'word-main';
@@ -1867,14 +2624,14 @@ export function mountWordTile() {
     zoomBy(e.deltaY < 0 ? 1 : -1);
   }, { passive: false });
 
-  mainEl.append(navEl, buildDesk(), previewEl);
+  mainEl.append(navEl, buildDesk(), previewEl, buildComments());
   tileEl.appendChild(mainEl);
   tileEl.appendChild(buildStatus());
   toolBtns.nav?.classList.toggle('is-active', navOpen);
   // Narrow or on a phone: the desk is the floor and the outline slides in
   // over it (the preview keeps its place in the column as a plain sibling).
   panes = paneStack(mainEl, {
-    panes: [{ id: 'desk', el: deskEl }, { id: 'outline', el: navEl }],
+    panes: [{ id: 'desk', el: deskEl }, { id: 'outline', el: navEl }, { id: 'comments', el: commentsEl }],
     onChange: onPaneChange,
   });
   onPaneChange({ id: panes.top(), stacked: panes.isStacked() });
@@ -1891,6 +2648,8 @@ export function mountWordTile() {
   resizeObs.observe(editorEl);
   resizeObs.observe(mainEl);
   document.addEventListener('selectionchange', onSelectionChange);
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', flushSave);
 
   if (zoomFit) requestAnimationFrame(() => fitWidth()); else setZoom(zoom);
   void openNewest();
@@ -1907,6 +2666,9 @@ export function unmountWordTile() {
   closeDocMenu();
   closePopup();
   clearPreview();
+  clearFindHighlights();
+  document.removeEventListener('visibilitychange', onVisibility);
+  window.removeEventListener('pagehide', flushSave);
   resizeObs?.disconnect();
   resizeObs = null;
   document.removeEventListener('selectionchange', onSelectionChange);
@@ -1925,6 +2687,9 @@ export function unmountWordTile() {
   coverSheet = null; tocSheet = null; bodySheet = null; titleBlock = null; headerEl = null; footerEl = null;
   editorEl = null; guidesEl = null; probeEl = null; rulerEl = null; vrulerEl = null; previewEl = null;
   statusInfoEl = null; stateEl = null; zoomLabel = null; toolBtns = {};
+  notesEl = null; commentsEl = null; commentsListEl = null; findEl = null; findInput = null; replaceInput = null;
+  replaceRow = null; findCountEl = null; caseChip = null; wordChip = null;
+  notes = []; comments = []; lastPayload = ''; editingComment = null; activeComment = null;
   view = 'page';
 }
 
@@ -1987,12 +2752,17 @@ export function wireWordEvents() {
 export function wordContextMenu() {
   const hasDoc = !!currentDoc;
   const hasSel = !!selectedText();
+  if (hasSel) rememberSelection();
   return [
     { type: 'item', label: t('plugin.word.ctx.newDocument', null, 'New document'), icon: 'ui/plus', onClick: () => void newDocument() },
     { type: 'item', label: t('plugin.word.ctx.saveNow', null, 'Save now'), icon: 'ui/save', disabled: !hasDoc, onClick: () => void persist() },
     { type: 'separator' },
     { type: 'item', label: t('plugin.word.ai.improve', null, 'Improve the writing'), icon: 'ui/magic-wand', disabled: !hasSel,
       onClick: () => void askAi(t('plugin.word.ai.improvePrompt', null, 'improve the selected text (clarity, flow, tone), keep its meaning, and replace it with doc_edit.'), { needsSelection: true }) },
+    { type: 'item', label: t('plugin.word.ctx.comment', null, 'Comment'), icon: 'ui/message-circle', disabled: !hasSel, onClick: addComment },
+    { type: 'item', label: t('plugin.word.ctx.footnote', null, 'Footnote'), icon: 'ui/pin', disabled: !hasDoc, onClick: () => insertNote('footnote') },
+    { type: 'item', label: t('plugin.word.ctx.endnote', null, 'Endnote'), icon: 'ui/pin', disabled: !hasDoc, onClick: () => insertNote('endnote') },
+    { type: 'item', label: t('plugin.word.ctx.find', null, 'Find and replace'), icon: 'ui/search', disabled: !hasDoc, onClick: () => openFind(true) },
     { type: 'item', label: t('plugin.word.ctx.image', null, 'Insert picture'), icon: 'ui/image', disabled: !hasDoc, onClick: () => void pickPictures() },
     { type: 'item', label: t('plugin.word.toolbar.table', null, 'Insert table'), icon: 'ui/grid', disabled: !hasDoc, onClick: insertTable },
     { type: 'separator' },

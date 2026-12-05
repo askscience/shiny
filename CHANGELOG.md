@@ -13,6 +13,17 @@
     highlighter, arrows and shapes, an eraser. Save a Copy as JPEG, PNG or
     WebP into Pictures. The assistant can crop, resize, add text and shapes,
     undo, redo and export (`image_edit`, new `image_export`).
+  - **Word is the app for writing**: find and replace (Ctrl+F, Ctrl+H) with
+    match case and whole word; comments with replies and resolve; footnotes
+    and endnotes that survive .odt, .docx and PDF; New from template (blank,
+    letter, invoice, report, notes); quieter autosave (3 s, plus on blur and
+    hide, unchanged saves skipped). New tools `doc_find`, `doc_replace`,
+    `doc_comments`, `doc_comment`, `doc_footnote`, `doc_templates`,
+    `doc_import`.
+  - **PDF opens, reads and annotates PDFs only.** Writing new documents and
+    `pdf_create` are gone (the PDF and Word plugins must be updated
+    together). Documents written before stay listed, open read only, can
+    still make their PDF and move to Word with Open in Word (`pdf_to_word`).
 - **New plugins in development** (in the repository with `publish = false`,
   not offered by the catalogue yet; see `plans/plugins-roadmap-2026-12.md`).
   - **Monitor**: CPU per core with clocks, memory and swap, GPUs (amdgpu,

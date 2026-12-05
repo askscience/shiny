@@ -49,7 +49,7 @@ impl Plugin for WordPlugin {
             .persona(PERSONA)
             .skills(include_str!("../skills/word.md"))
             .context_line(
-                "Word: enabled — the Word window edits documents stored as open .odt files; they export as .docx or PDF with a design (doc_design, doc_export).",
+                "Word: enabled — THE app for writing documents (letters, reports, invoices, notes): stored as open .odt files with footnotes and comments; they export as .docx or PDF with a design (doc_design, doc_export).",
             );
         builder.routes(route_specs());
         builder.tools([
@@ -63,6 +63,13 @@ impl Plugin for WordPlugin {
             Arc::new(crate::tools::DocDesign) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::DocExport) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::DocInsertImage) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocFind) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocReplace) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocComments) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocComment) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocFootnote) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocTemplates) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::DocImport) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
         ]);
     }
 

@@ -10,6 +10,12 @@ use sqlx::SqlitePool;
 
 use shiny_plugin_sdk::errors::AppError;
 use crate::engine::{self, Design, Format};
+use crate::extras::Extras;
+use crate::find::{self, Query};
+use crate::templates;
+
+mod extra;
+pub use extra::*;
 use shiny_plugin_sdk::outcome::ActionOutcome;
 use shiny_plugin_sdk::services::PluginCtx;
 use shiny_plugin_sdk::tools::{ParamHelpers, Tool, ToolRequest};
@@ -18,32 +24,6 @@ use shiny_plugin_sdk::tools::{ParamHelpers, Tool, ToolRequest};
 /// editor's HTML fragment, through WordCraft's Markdown reader.
 pub fn content_to_html(content: &str) -> String {
     engine::markdown_to_html(content)
-}
-
-/// Byte range of the first case-insensitive occurrence of `needle` in `hay`.
-/// Byte-safe (uses `char_indices`), unlike the old `to_lowercase().find()`
-/// approach which could misalign offsets when case-folding changes byte length.
-fn find_ci(hay: &str, needle: &str) -> Option<std::ops::Range<usize>> {
-    let needle_chars: Vec<char> = needle.chars().collect();
-    if needle_chars.is_empty() {
-        return None;
-    }
-    let hay_chars: Vec<(usize, char)> = hay.char_indices().collect();
-    if hay_chars.len() < needle_chars.len() {
-        return None;
-    }
-    'outer: for i in 0..=(hay_chars.len() - needle_chars.len()) {
-        for (j, n) in needle_chars.iter().enumerate() {
-            if !hay_chars[i + j].1.eq_ignore_ascii_case(n) {
-                continue 'outer;
-            }
-        }
-        let start = hay_chars[i].0;
-        let last = &hay_chars[i + needle_chars.len() - 1];
-        let end = last.0 + last.1.len_utf8();
-        return Some(start..end);
-    }
-    None
 }
 
 async fn last_doc_id(pool: &SqlitePool, user_id: &str) -> Result<Option<String>, AppError> {
@@ -90,7 +70,7 @@ impl Tool for DocCreate {
     fn aliases(&self) -> &[&str] { &["create_document", "new_document"] }
     fn step_label(&self) -> &str { "Creating document…" }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `doc_create` — Create a new document. params: `{ title?: string, content?: string }` — content is Markdown: `#`/`##`/`###` headings, paragraphs, `- ` and `1. ` lists, `| a | b |` tables, `**bold**`, `*italic*`, `> quotes`, links. Returns the new `doc_id`.")
+        Some("- `doc_create` — Create a new document. params: `{ title?: string, content?: string, template?: \"blank\"|\"letter\"|\"invoice\"|\"report\"|\"notes\" }` — content is Markdown: `#`/`##`/`###` headings, paragraphs, `- ` and `1. ` lists, `| a | b |` tables, `**bold**`, `*italic*`, `> quotes`, links, footnotes `text[^1]` with `[^1]: note` (endnotes `[^e1]`). A `template` sets the document's design and, without `content`, starts from its skeleton. Returns the new `doc_id`.")
     }
     fn humanize(&self, _r: &str, data: &Value) -> String {
         let title = data.get("title").and_then(|v| v.as_str()).unwrap_or("Untitled");
@@ -98,7 +78,19 @@ impl Tool for DocCreate {
     }
 
     async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
-        let content = req.params.param_str("content").unwrap_or_default();
+        let template = match req.params.param_str("template").filter(|t| !t.trim().is_empty()) {
+            Some(t) => match templates::find(&t) {
+                Some(tpl) => Some(tpl),
+                None => return Ok(ActionOutcome::error("doc_create", format!("Unknown template \"{t}\" — use one of: {}", templates::ids()))),
+            },
+            None => None,
+        };
+        let mut content = req.params.param_str("content").unwrap_or_default();
+        if content.trim().is_empty() {
+            if let Some(tpl) = template {
+                content = tpl.markdown(&templates::today());
+            }
+        }
         // A document written without a title is named after its first
         // heading (or first line), not left as "Untitled".
         let title = req
@@ -108,25 +100,28 @@ impl Tool for DocCreate {
             .filter(|t| !t.trim().is_empty())
             .or_else(|| title_from_content(&content))
             .unwrap_or_else(|| "Untitled".into());
-        let html = content_to_html(&content);
-        let odt_bytes = engine::html_to_odt(&html)?;
+        let (doc, notes) = engine::markdown_to_content(&content, 1);
+        let odt_bytes = engine::write(&doc, &Extras { notes, comments: Vec::new() })?;
+        let design = template.map(|t| t.design(&req.ctx.lang)).unwrap_or_default();
         let id = uuid::Uuid::new_v4().to_string();
 
         sqlx::query(
-            "INSERT INTO documents (id, user_id, title, odt, created_at, updated_at) \
-             VALUES (?1, ?2, ?3, ?4, datetime('now'), datetime('now'))",
+            "INSERT INTO documents (id, user_id, title, odt, design, created_at, updated_at) \
+             VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))",
         )
         .bind(&id)
         .bind(req.traveler_id)
         .bind(&title)
         .bind(&odt_bytes)
+        .bind(design.to_json())
         .execute(ctx.pool().await)
         .await?;
 
-        Ok(ActionOutcome::ok(
-            "doc_create",
-            json!({ "doc_id": id, "title": title }),
-        ))
+        let mut data = json!({ "doc_id": id, "title": title });
+        if let Some(t) = template {
+            data["template"] = json!(t.id);
+        }
+        Ok(ActionOutcome::ok("doc_create", data))
     }
 }
 
@@ -171,8 +166,8 @@ impl Tool for DocWrite {
                 .await?;
         let title = title.ok_or_else(|| AppError::NotFound("Document not found".into()))?;
 
-        let html = content_to_html(&content);
-        let odt_bytes = engine::html_to_odt(&html)?;
+        let (doc, notes) = engine::markdown_to_content(&content, 1);
+        let odt_bytes = engine::write(&doc, &Extras { notes, comments: Vec::new() })?;
         let result = sqlx::query(
             "UPDATE documents SET odt = ?1, updated_at = datetime('now') \
              WHERE id = ?2 AND user_id = ?3",
@@ -238,29 +233,41 @@ impl Tool for DocEdit {
         .ok_or_else(|| AppError::NotFound("Document not found".into()))?;
         let (title, odt_bytes) = row;
 
-        let html = engine::odt_to_html(&odt_bytes)?;
-        // The HTML carries the text escaped: match and insert it that way.
-        let old_html = wordcraft_formats::html::esc(&old);
-        let new_html = wordcraft_formats::html::esc(&new);
-        let edited = if html.contains(&old_html) {
-            html.replacen(&old_html, &new_html, 1)
-        } else if let Some(range) = find_ci(&html, &old_html) {
-            let mut s = html;
-            s.replace_range(range, &new_html);
-            s
-        } else {
-            // The model must not guess: tell it to rewrite in full. Include
-            // the complete current content so it can produce a correct rewrite.
-            let preview: String = engine::odt_to_markdown(&odt_bytes)?;
-            return Ok(ActionOutcome::error(
-                "doc_edit",
-                format!(
-                    "Text \"{old}\" not found in the document. Current content: {preview}"
-                ),
-            ));
-        };
+        let (mut doc, extras) = engine::read(&odt_bytes)?;
+        // Inside one paragraph: an edit in the document itself (exact, then
+        // ignoring case), one ODT read and one write.
+        let exact = Query { needle: &old, match_case: true, whole_word: false };
+        let edited = find::replace_in_doc(&mut doc, &exact, &new, Some(1)) == 1
+            || find::replace_in_doc(&mut doc, &Query::new(&old), &new, Some(1)) == 1;
+        if !edited {
+            // Across inline formatting the HTML still holds the text: match it there.
+            let html = engine::doc_to_html(&doc);
+            let old_html = wordcraft_formats::html::esc(&old);
+            let new_html = wordcraft_formats::html::esc(&new);
+            let replaced = if html.contains(&old_html) {
+                Some(html.replacen(&old_html, &new_html, 1))
+            } else {
+                find::find_ci(&html, &old_html).map(|range| {
+                    let mut s = html.clone();
+                    s.replace_range(range, &new_html);
+                    s
+                })
+            };
+            match replaced {
+                Some(h) => doc = engine::html_to_doc(&h),
+                None => {
+                    // The model must not guess: tell it to rewrite in full. Include
+                    // the complete current content so it can produce a correct rewrite.
+                    let preview = engine::content_markdown(&doc, &extras);
+                    return Ok(ActionOutcome::error(
+                        "doc_edit",
+                        format!("Text \"{old}\" not found in the document. Current content: {preview}"),
+                    ));
+                }
+            }
+        }
 
-        let new_odt = engine::html_to_odt(&edited)?;
+        let new_odt = engine::write(&doc, &extras)?;
         sqlx::query(
             "UPDATE documents SET odt = ?1, updated_at = datetime('now') \
              WHERE id = ?2 AND user_id = ?3",
@@ -319,10 +326,13 @@ impl Tool for DocAppend {
         .ok_or_else(|| AppError::NotFound("Document not found".into()))?;
         let (title, odt_bytes) = row;
 
-        // Append at the HTML level so existing formatting survives.
-        let existing = engine::odt_to_html(&odt_bytes)?;
-        let html = format!("{}\n{}", existing, content_to_html(&content));
-        let new_odt = engine::html_to_odt(&html)?;
+        // Append at the HTML level so existing formatting survives; notes
+        // and comments ride along as markers.
+        let (existing, mut extras) = engine::odt_to_html(&odt_bytes)?;
+        let (added, notes) = engine::markdown_to_content(&content, extras.next_note_id());
+        extras.notes.extend(notes);
+        let html = format!("{}\n{}", existing, engine::doc_to_html(&added));
+        let new_odt = engine::write(&engine::html_to_doc(&html), &extras)?;
         sqlx::query(
             "UPDATE documents SET odt = ?1, updated_at = datetime('now') \
              WHERE id = ?2 AND user_id = ?3",
@@ -630,7 +640,7 @@ fn home_file(user_id: &str, os_home: Option<&str>, raw: &str) -> Result<std::pat
     let real = candidate.canonicalize().map_err(|_| AppError::NotFound(format!("No file at {raw}")))?;
     let home_real = home.canonicalize().unwrap_or(home);
     if !real.starts_with(&home_real) || !real.is_file() {
-        return Err(AppError::BadRequest("The picture must be a file in the user's home".into()));
+        return Err(AppError::BadRequest("The file must be in the user's home".into()));
     }
     Ok(real)
 }
@@ -688,10 +698,10 @@ impl Tool for DocInsertImage {
             .await?
             .ok_or_else(|| AppError::NotFound("Document not found".into()))?;
         let (title, odt_bytes) = row;
-        let html = engine::odt_to_html(&odt_bytes)?;
+        let (html, extras) = engine::odt_to_html(&odt_bytes)?;
         let after = req.params.param_str("after");
         let (edited, placed) = engine::insert_after_block(&html, after.as_deref(), &block);
-        let new_odt = engine::html_to_odt(&edited)?;
+        let new_odt = engine::write(&engine::html_to_doc(&edited), &extras)?;
         sqlx::query("UPDATE documents SET odt = ?1, updated_at = datetime('now') WHERE id = ?2 AND user_id = ?3")
             .bind(&new_odt)
             .bind(&doc_id)
@@ -704,6 +714,66 @@ impl Tool for DocInsertImage {
             data["note"] = json!("The `after` text was not found; the picture was added at the end.");
         }
         Ok(ActionOutcome::ok("doc_insert_image", data))
+    }
+}
+
+/* ── doc_import ─────────────────────────────────────────────── */
+
+/// Largest document file read from the user's home.
+const MAX_IMPORT: u64 = 64 * 1024 * 1024;
+
+pub struct DocImport;
+
+#[async_trait]
+impl Tool for DocImport {
+    fn name(&self) -> &str { "doc_import" }
+    fn aliases(&self) -> &[&str] { &["import_document", "open_document_file", "doc_open_file"] }
+    fn step_label(&self) -> &str { "Importing document…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `doc_import` — Make a Word document from a file in the user's home (.odt, .docx, .rtf, .md, .html, .txt). params: `{ path: string, title?: string }` — `path` is home-relative (e.g. what `pdf_to_word` returns). Returns `{ doc_id, title }`; the document opens in Word.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let title = data.get("title").and_then(|v| v.as_str()).unwrap_or("document");
+        format!("Imported \"{title}\"")
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let raw = req.params.param_str("path").or_else(|| req.params.param_str("file")).unwrap_or_default();
+        if raw.trim().is_empty() {
+            return Ok(ActionOutcome::error("doc_import", "path required: the file's path in the user's home"));
+        }
+        let file = match home_file(req.user_id, req.os_home, &raw) {
+            Ok(f) => f,
+            Err(e) => return Ok(ActionOutcome::error("doc_import", e.to_string())),
+        };
+        let meta = tokio::fs::metadata(&file).await.map_err(|e| AppError::Internal(format!("read error: {e}")))?;
+        if meta.len() > MAX_IMPORT {
+            return Ok(ActionOutcome::error("doc_import", "The file is too large (max 64 MB)"));
+        }
+        let bytes = tokio::fs::read(&file).await.map_err(|e| AppError::Internal(format!("read error: {e}")))?;
+        let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let stem = file.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "Imported document".into());
+        let title = shiny_plugin_sdk::util::clean_title(
+            req.params.param_str("title").filter(|t| !t.trim().is_empty()).as_deref().unwrap_or(&stem),
+        );
+        let is_odt = Format::parse(name.rsplit_once('.').map(|(_, e)| e).unwrap_or("")) == Some(Format::Odt);
+        let odt_bytes = match engine::import(&name, &bytes) {
+            Ok(_) if is_odt => bytes,
+            Ok((doc, extras)) => engine::write(&doc, &extras)?,
+            Err(e) => return Ok(ActionOutcome::error("doc_import", e.to_string())),
+        };
+        let id = uuid::Uuid::new_v4().to_string();
+        sqlx::query(
+            "INSERT INTO documents (id, user_id, title, odt, created_at, updated_at) \
+             VALUES (?1, ?2, ?3, ?4, datetime('now'), datetime('now'))",
+        )
+        .bind(&id)
+        .bind(req.traveler_id)
+        .bind(&title)
+        .bind(&odt_bytes)
+        .execute(ctx.pool().await)
+        .await?;
+        Ok(ActionOutcome::ok("doc_import", json!({ "doc_id": id, "title": title })))
     }
 }
 

@@ -5,13 +5,15 @@ import {
 } from '../../ui/index.js';
 
 /**
- * pdf.js — the PDF plugin's window: write documents, read and mark up PDFs.
+ * pdf.js — the PDF plugin's window: open, read and mark up PDFs.
  *
- * Two surfaces, two jobs:
+ * Documents are written in Word (its New from template and PDF export). Two
+ * surfaces here:
  *
- * - **Write** (documents made here): an A4 editor (`editor.js`). The PDF is an
- *   *export* — the shell prints the same HTML with Chromium, so the PDF is
- *   exactly what was on screen. Nothing ever edits a PDF's text.
+ * - **Text** (documents written in the PDF editor before writing moved to
+ *   Word): the A4 page (`editor.js`, read only). Update PDF still prints it
+ *   with the shell, and Open in Word saves its HTML to Documents and imports
+ *   it there to go on writing.
  * - **PDF** (any PDF, imported or exported): pdf.js paints the real document;
  *   markup tools add real PDF comments through PdfCraft on the server
  *   (highlight, comment, text box, drawing, shapes, links), the Comments panel
@@ -25,9 +27,8 @@ import {
 import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { formatMenuDate, showDocumentMenu } from '../../js/officeMenu.js';
-import { saveOrDownload, onOpenFromFiles, fileFromHome, pickFiles } from '../../js/files.js';
+import { saveOrDownload, saveToFiles, openWithPlugin, onOpenFromFiles, fileFromHome, pickFiles } from '../../js/files.js';
 import { createEditor } from './editor.js';
-import { TEMPLATES, templateHtml } from './doc-themes.js';
 
 export const PDF_PLUGIN = 'pdf';
 
@@ -79,6 +80,7 @@ let viewSwitch = null;
 let pdfTools = null;
 let writeTools = null;
 let exportBtn = null;
+let wordBtn = null;
 let freshnessEl = null;
 let commentsBtn = null;
 let editorToolbarSlot = null;
@@ -198,7 +200,7 @@ function labelForEdit(label) {
 }
 
 async function stepHistory(undo) {
-  if (view === 'write') { if (undo) editor?.undo(); else editor?.redo(); return; }
+  if (view === 'write') return; // the text is read only
   if (!currentPdf || (undo ? !history.undo : !history.redo)) return;
   const res = await edit(undo ? 'undo' : 'redo', {});
   if (res) {
@@ -220,7 +222,7 @@ async function refreshCurrentMeta() {
   } catch (_) { /* keep */ }
 }
 
-/* ── Views: Write | PDF ─────────────────────────────────────── */
+/* ── Views: Text | PDF ─────────────────────────────────────── */
 
 function setView(next) {
   if (next === 'write' && !editable()) next = 'pdf';
@@ -233,14 +235,10 @@ function setView(next) {
   setMode('select');
   if (view === 'write') {
     if (!editor) {
-      editor = createEditor(currentPdf, { onState: syncFreshness });
-      editorToolbarSlot.replaceChildren(editor.toolbar);
-      // The formatting row folds like Word's: its trailing tools go to the
-      // shared "More" menu in a narrow window instead of wrapping.
-      compactToolbar(editor.toolbar, { fold: 'button.pdfed-btn' });
+      // Read only: writing happens in Word (Open in Word).
+      editor = createEditor(currentPdf, { onState: syncFreshness, readOnly: true });
     }
     mainEl.hidden = true;
-    editorToolbarSlot.hidden = false;
     if (!editor.surface.isConnected) mainEl.after(editor.surface);
     editor.surface.hidden = false;
     editor.focus();
@@ -257,7 +255,6 @@ function setView(next) {
 }
 
 function closeEditor() {
-  editor?.toolbar.__compact?.destroy();
   editor?.destroy();
   editor = null;
   editorToolbarSlot?.replaceChildren();
@@ -310,6 +307,47 @@ async function exportCurrentDoc() {
   } catch (e) {
     toast(e.message || t('plugin.pdf.toast.exportFailed', null, 'Could not make the PDF'), { type: 'error' });
   }
+}
+
+/* ── Word: where documents are written ──────────────────────── */
+
+/** Bring up the Word window (to write a new document there). */
+async function openWordApp() {
+  try {
+    await apiFetch('/api/plugins/activate', { method: 'POST', body: JSON.stringify({ name: 'word' }) });
+    window.dispatchEvent(new CustomEvent('plugins:changed', { detail: { opened: 'word' } }));
+    window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: 'word' } }));
+  } catch (e) {
+    toast(e.message || t('plugin.pdf.toast.wordMissing', null, 'Word is not available'), { type: 'error' });
+  }
+}
+
+/** The written document's HTML without the old editor's theme comment. */
+function wordHtml(doc) {
+  const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const body = String(doc.editor_html || '')
+    .replace(/^\s*<!--pdfdoc[^>]*-->/, '')
+    .replace(/<div class="page-break"[^>]*><\/div>/g, '<p style="page-break-before:always"></p>');
+  return `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>${esc(doc.title || '')}</title></head><body>\n${body}\n</body></html>\n`;
+}
+
+/**
+ * Open in Word: save the text as an .html file in Documents and open that
+ * file in Word, which imports it as a new document. The PDF stays here.
+ */
+async function openInWord() {
+  if (!currentPdf || !editable()) return;
+  const name = `${currentPdf.title || t('plugin.pdf.toolbar.titlePlaceholder', null, 'Untitled')}.html`;
+  const saved = await saveToFiles(new Blob([wordHtml(currentPdf)], { type: 'text/html' }), { name, dir: 'Documents' });
+  if (!saved.ok) {
+    toast(saved.error?.message || t('plugin.pdf.toast.saveFailed', null, 'Save failed'), { type: 'error' });
+    return;
+  }
+  if (!await openWithPlugin({ plugin: 'word', path: saved.path, name: saved.name })) {
+    toast(t('plugin.pdf.toast.wordMissing', null, 'Word is not available'), { type: 'error' });
+    return;
+  }
+  toast(t('plugin.pdf.toast.openedInWord', { name: saved.name }, `Opened in Word (copy saved as ${saved.name})`), { type: 'info' });
 }
 
 /* ── PDF modes (markup tools) ───────────────────────────────── */
@@ -1093,9 +1131,8 @@ function focusComment(c) {
 function openFindReplace(prefill = '') {
   if (!currentPdf) return;
   if (editable()) {
-    // Documents made here are changed in the editor, never in the PDF.
-    setView('write');
-    toast(t('plugin.pdf.toast.useEditor', null, 'Change the text here, then update the PDF'), { type: 'info' });
+    // Documents written here are changed in Word, never in the PDF.
+    toast(t('plugin.pdf.toast.useWord', null, 'This text is read only: open it in Word to change it'), { type: 'info' });
     return;
   }
   const find = uiInput({ value: prefill, placeholder: t('plugin.pdf.find.find', null, 'Find'), label: t('plugin.pdf.find.find', null, 'Find'), autocomplete: 'off' });
@@ -1191,66 +1228,6 @@ function openHeaderFooter() {
     if (view !== 'pdf') setView('pdf');
     void edit('header-footer', { slots: fields.map((f) => f.value), font_size: 9 }, { okMsg: t('plugin.pdf.toast.hfApplied', null, 'Header & footer added') });
   });
-  dlg.open();
-}
-
-/* ── New document ───────────────────────────────────────────── */
-
-const TEMPLATE_ICON = { blank: 'ui/doc', letter: 'ui/mail', invoice: 'ui/calc', report: 'ui/heading', notes: 'ui/list' };
-const TEMPLATE_THEME = { letter: 'classic', report: 'editorial' };
-const TEMPLATE_NAME = { blank: 'Blank', letter: 'Letter', invoice: 'Invoice', report: 'Report', notes: 'Notes' };
-const TEMPLATE_SUB = { blank: 'An empty page', letter: 'Date, greeting and signature', invoice: 'Items, quantities and total', report: 'Summary, details, conclusions', notes: 'A quick list' };
-
-/** Pick a starting point; the document opens in the editor. */
-function openNewDocument() {
-  const grid = document.createElement('div');
-  grid.className = 'pdf-new-grid';
-  const dlg = modal({ title: t('plugin.pdf.new.title', null, 'New document'), body: grid, wide: true, removeOnClose: true });
-  const make = async (id) => {
-    dlg.close();
-    try {
-      const title = id === 'blank' ? t('plugin.pdf.toolbar.titlePlaceholder', null, 'Untitled') : t(`plugin.pdf.composer.tpl.${id}`, null, TEMPLATE_NAME[id]);
-      const content = `<!--pdfdoc theme=${TEMPLATE_THEME[id] || 'modern'}-->${templateHtml(id, t)}`;
-      const created = await post('/api/pdfs', { title, content, format: 'html' });
-      await refreshDocs();
-      await openDoc(created, { view: 'write' });
-    } catch (e) {
-      toast(e.message || t('plugin.pdf.toast.createFailed', null, 'Could not create the document'), { type: 'error' });
-    }
-  };
-  const card = (id) => {
-    const b = controlButton();
-    b.type = 'button';
-    b.className = 'pdf-new-card';
-    const ic = document.createElement('span');
-    ic.className = 'pdf-new-icon';
-    ic.appendChild(icon(TEMPLATE_ICON[id], { size: 20 }));
-    const tt = document.createElement('span');
-    tt.className = 'pdf-new-title';
-    tt.textContent = t(`plugin.pdf.composer.tpl.${id}`, null, TEMPLATE_NAME[id]);
-    const st = document.createElement('span');
-    st.className = 'pdf-new-sub';
-    st.textContent = t(`plugin.pdf.new.${id}Sub`, null, TEMPLATE_SUB[id]);
-    b.append(ic, tt, st);
-    b.addEventListener('click', () => void make(id));
-    return b;
-  };
-  for (const id of TEMPLATES) grid.appendChild(card(id));
-  const imp = controlButton();
-  imp.type = 'button';
-  imp.className = 'pdf-new-card pdf-new-card--import';
-  const ic = document.createElement('span');
-  ic.className = 'pdf-new-icon';
-  ic.appendChild(icon('ui/folder-open', { size: 20 }));
-  const it = document.createElement('span');
-  it.className = 'pdf-new-title';
-  it.textContent = t('plugin.pdf.new.import', null, 'Open a PDF…');
-  const is = document.createElement('span');
-  is.className = 'pdf-new-sub';
-  is.textContent = t('plugin.pdf.new.importSub', null, 'Read, comment and organise an existing PDF');
-  imp.append(ic, it, is);
-  imp.addEventListener('click', () => { dlg.close(); void pickPdfFile(); });
-  grid.appendChild(imp);
   dlg.open();
 }
 
@@ -1421,7 +1398,7 @@ async function openDoc(doc, { page = 0, view: wanted } = {}) {
     applyHistory(meta?.history);
     dropPdfDoc();
     lastEntered = '';
-    // A document whose PDF has not been made yet opens in the editor.
+    // A document whose PDF has not been made yet opens on its text.
     const next = wanted || (editable() && currentPdf.pdf_stale ? 'write' : 'pdf');
     setView(next);
     if (view === 'pdf') renderThumbs({ reveal: true });
@@ -1451,13 +1428,13 @@ function showEmptyWindow() {
   const actions = document.createElement('div');
   actions.className = 'ui-row pdf-empty-actions';
   actions.append(
-    button({ label: t('plugin.pdf.empty.create', null, 'Write a document'), icon: 'ui/doc', onClick: openNewDocument }),
-    button({ label: t('plugin.pdf.empty.import', null, 'Open a PDF'), icon: 'ui/folder-open', variant: 'ghost', onClick: pickPdfFile }),
+    button({ label: t('plugin.pdf.empty.import', null, 'Open a PDF'), icon: 'ui/folder-open', onClick: pickPdfFile }),
+    button({ label: t('plugin.pdf.empty.writeInWord', null, 'Write in Word'), icon: 'apps/word', variant: 'ghost', onClick: () => void openWordApp() }),
   );
   canvasEl.appendChild(emptyState({
     icon: 'ui/doc',
     title: t('plugin.pdf.empty.noPdfs', null, 'No documents yet'),
-    body: t('plugin.pdf.empty.noPdfsBody', null, 'Write a document and make it a PDF, or open a PDF to read and comment on it. You can also drop a .pdf here.'),
+    body: t('plugin.pdf.empty.noPdfsBodyWord', null, 'Open a PDF to read, comment and organise it, or drop a .pdf here. Documents are written in Word, which saves them as PDF.'),
     action: actions,
   }));
   updateNav();
@@ -1685,8 +1662,8 @@ function renderDocMenuItems() {
   const has = !!currentPdf;
   const foot = document.createElement('div');
   foot.className = 'pdf-doc-menu-foot';
-  foot.appendChild(docMenuItem(t('plugin.pdf.menu.newDoc', null, 'New document…'), 'ui/plus', { onClick: openNewDocument }));
   foot.appendChild(docMenuItem(t('plugin.pdf.menu.importPdf', null, 'Open a PDF…'), 'ui/folder-open', { onClick: pickPdfFile }));
+  if (editable()) foot.appendChild(docMenuItem(t('plugin.pdf.menu.openInWord', null, 'Open in Word'), 'apps/word', { onClick: () => void openInWord() }));
   foot.appendChild(docMenuItem(t('plugin.pdf.menu.saveToDocuments', null, 'Save PDF to Documents'), 'ui/upload', { disabled: !has, onClick: () => void exportCurrent() }));
   foot.appendChild(docMenuItem(t('plugin.pdf.menu.mergeFrom', null, 'Append another PDF…'), 'ui/layers', { disabled: !has, onClick: () => { menuMode = 'merge'; openDocMenu(); } }));
   foot.appendChild(docMenuItem(t('plugin.pdf.menu.headerFooter', null, 'Header & footer…'), 'ui/heading', { disabled: !has, onClick: openHeaderFooter }));
@@ -1741,14 +1718,11 @@ export function mountPdfTile() {
   viewSwitch = segmented({
     label: t('plugin.pdf.view.label', null, 'View'),
     options: [
-      { value: 'write', label: t('plugin.pdf.view.write', null, 'Write') },
+      { value: 'write', label: t('plugin.pdf.view.text', null, 'Text') },
       { value: 'pdf', label: t('plugin.pdf.view.pdf', null, 'PDF') },
     ],
     value: 'pdf',
-    onChange: (v) => {
-      if (v === 'pdf' && editor?.dirty) void editor.saveNow();
-      setView(v);
-    },
+    onChange: (v) => setView(v),
   });
   viewSwitch.classList.add('pdf-view-switch');
   // A narrow window folds the switch whole into the More menu (ui/compact.js).
@@ -1809,15 +1783,16 @@ export function mountPdfTile() {
   freshnessEl.className = 'pdf-freshness';
   exportBtn = button({ label: t('plugin.pdf.editor.export', null, 'Update PDF'), icon: 'ui/refresh', iconSize: 14, size: 'sm', onClick: () => void exportCurrentDoc() });
   exportBtn.classList.add('pdf-export');
-  writeTools = cluster('pdf-cluster--write', freshnessEl, exportBtn);
+  wordBtn = toolbarButton('apps/word', t('plugin.pdf.menu.openInWord', null, 'Open in Word'), () => void openInWord());
+  wordBtn.classList.add('pdf-tool--word');
+  writeTools = cluster('pdf-cluster--write', freshnessEl, exportBtn, wordBtn);
   writeTools.dataset.fold = '';
   writeTools.classList.add('hidden');
 
-  const newBtn = button({ label: t('plugin.pdf.toolbar.new', null, 'New'), icon: 'ui/plus', iconSize: 14, variant: 'ghost', size: 'sm', onClick: openNewDocument });
-  newBtn.classList.add('pdf-new');
-  newBtn.title = t('plugin.pdf.toolbar.newDoc', null, 'New document');
+  const openBtn = toolbarButton('ui/folder-open', t('plugin.pdf.menu.importPdf', null, 'Open a PDF…'), () => void pickPdfFile());
+  openBtn.classList.add('pdf-open');
 
-  bar.append(docMenuBtn, titleInput, viewSwitch, pdfTools, hist, writeTools, newBtn);
+  bar.append(docMenuBtn, titleInput, viewSwitch, pdfTools, hist, writeTools, openBtn);
   tileEl.appendChild(bar);
 
   editorToolbarSlot = document.createElement('div');
@@ -1926,6 +1901,7 @@ export function unmountPdfTile() {
   viewSwitch = null;
   pdfTools = null;
   writeTools = null;
+  wordBtn = null;
   exportBtn = null;
   freshnessEl = null;
   commentsBtn = null;
@@ -1953,14 +1929,12 @@ function onAgentActions(e) {
   const actions = (e.detail || []).filter((a) => /^pdf_/.test(a?.action || '') && a.result === 'ok');
   if (!actions.length) return;
   window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: PDF_PLUGIN } }));
-  const created = actions.find((a) => a.action === 'pdf_create');
   const modified = actions.filter((a) => MODIFYING.includes(a.action));
   const deleted = actions.some((a) => a.action === 'pdf_delete' && a.data?.pdf_id === currentPdf?.pdf_id);
   const touchedId = modified.map((a) => a.data?.pdf_id).filter(Boolean).pop();
   const page = modified.map((a) => a.data?.page).filter((p) => Number.isInteger(p)).pop();
   void refreshDocs().then(() => {
-    if (created?.data?.pdf_id) void openDoc({ pdf_id: created.data.pdf_id }, { view: 'pdf' });
-    else if (deleted) void openNewest();
+    if (deleted) void openNewest();
     else if (touchedId && touchedId !== currentPdf?.pdf_id) void openDoc({ pdf_id: touchedId }, { page: page ?? 0, view: 'pdf' });
     else if (modified.length && currentPdf) void openDoc(currentPdf, { page: page ?? currentPage, view: 'pdf' });
   });
@@ -1991,9 +1965,9 @@ export function pdfContextMenu() {
   const hasPdf = !!currentPdf;
   const pages = currentPdf?.page_count ?? 0;
   return [
-    { type: 'item', label: t('plugin.pdf.ctx.newDoc', null, 'New document…'), icon: 'ui/plus', onClick: openNewDocument },
     { type: 'item', label: t('plugin.pdf.ctx.importPdf', null, 'Open a PDF…'), icon: 'ui/download', onClick: pickPdfFile },
     { type: 'item', label: t('plugin.pdf.ctx.saveToDocuments', null, 'Save PDF to Documents'), icon: 'ui/save', disabled: !hasPdf, onClick: () => void exportCurrent() },
+    ...(editable() ? [{ type: 'item', label: t('plugin.pdf.menu.openInWord', null, 'Open in Word'), icon: 'apps/word', onClick: () => void openInWord() }] : []),
     { type: 'separator' },
     {
       type: 'submenu',

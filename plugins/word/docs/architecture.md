@@ -15,7 +15,14 @@ See also: [README.md](README.md) · [tools.md](tools.md) · [routes.md](routes.m
 | `src/engine.rs` | `Format`, `import()`, content codecs, `Design`, `compose()`, `export()`, `Preview`, `FONT_FILES`/`font_file()`, `picture_html()`, `insert_after_block()` | WordCraft model, codecs, composition, page rendering, pictures |
 | `src/plugin.rs` | `WordPlugin`, `PERSONA`, `route_specs()`, `register()`, `route_handler()`, `shiny_plugin_entry()` | Manifest, route registration, tool registration, handler dispatch |
 | `src/routes.rs` | `handle()`, `as_blob()`, `take_path()`, `take_query()`, `export_document()`, eight handlers | REST surface — a bridge that turns core HTTP requests into DB + engine work |
-| `src/tools/mod.rs` | `content_to_html()`, `find_ci()`, `last_doc_id()`, `target_doc()`, `DocCreate/Write/Edit/Append/Read/List/Delete/Design/Export` | Agent tool surface |
+| `src/extras.rs` | `Mark`, `Note`, `Comment`, `Extras`, `materialize()`, `extract()`, `odt_read()`, `odt_write()`, Markdown and HTML note helpers | Footnotes, endnotes and comments beside the text |
+| `src/find.rs` | `Query`, `find_all()`, `replace_in_doc()`, `wrap_first()`, `find_in_doc()` | Find and replace on the WordCraft model (markers and formatting kept) |
+| `src/templates.rs` | `TEMPLATES`, `Template::design()`, `Template::markdown()` | Starting documents (blank, letter, invoice, report, notes) |
+| `src/tools/mod.rs` | `content_to_html()`, `last_doc_id()`, `target_doc()`, `DocCreate/Write/Edit/Append/Read/List/Delete/Design/Export` | Agent tool surface |
+| `src/tools/extra.rs` | `DocFind/Replace/Comments/Comment/Footnote/Templates` | Find, comments, notes and templates tools |
+| `web/marks.js` | `hydrate()`, `dehydrate()`, `numberNotes()`, `findMatches()`, `wrapRange()`, `textRuns()` | Notes and comments in the editor, Find (tested by `marks.test.mjs`) |
+| `web/templates.js` | `TEMPLATE_LIST`, `templateDocument()` | Template HTML in the user's language |
+| `web/plugin.css` | find bar, notes, comments pane | Styles added after the core `tiles.css` section |
 | `web/plugin.js` | window, API, editor, menu, AI wiring | Front end |
 | `migrations/001_init.sql`, `002_design.sql`, `003_opened.sql` | `documents` table, `design` and `opened_at` columns | Storage |
 | `web/page.js` | `pageVars()`, `geometry()`, `installDocumentFonts()` | Paper and margins; the look comes from `engine::page_vars` |
@@ -187,6 +194,34 @@ trips (tables, fonts), old-codec documents, composition with a contents page
 and every export format, `.docx` read-back, sniffing and validation.
 `WORD_SAMPLE_DIR=… cargo test -p shiny-word-plugin --lib write_samples --
 --ignored` writes a sample in every theme as `.pdf` and `.docx` to look at.
+
+## Notes and comments
+
+WordCraft's ODT and HTML codecs skip notes and annotations, so `src/extras.rs`
+keeps them beside the text:
+
+- **Markers.** In the text a note is `U+E000 N<id> U+E001`, a comment range
+  `U+E000 C<id> U+E001` … `U+E000 c<id> U+E001` (a point comment has a start
+  only). The private-use characters pass unchanged through the HTML and
+  Markdown codecs and through `doc_edit`.
+- **Extras.** `Extras { notes, comments }` holds the texts. Notes are numbered
+  by order of appearance, each kind on its own (footnotes 1, 2, 3; endnotes
+  i, ii, iii).
+- **.odt.** `odt_write` encodes the document and then rewrites `content.xml`
+  (zip crate, other entries copied raw): markers become `text:note`
+  (`text:note-class` footnote or endnote), `office:annotation` with
+  `dc:creator`, `dc:date`, `loext:resolved`, `loext:parent-name` for replies,
+  and `office:annotation-end`. `odt_read` does the reverse before decoding.
+- **Exports.** `materialize()` turns markers into real WordCraft objects
+  (`NoteRef`, `CommentStart`/`CommentEnd`, note and comment parts), so .docx
+  gets real footnotes, endnotes and comments and the layout puts footnotes at
+  the bottom of their page and endnotes at the end (preview and PDF). Markdown
+  uses `[^1]` / `[^e1]`, HTML a notes list, plain text and RTF inline
+  brackets. `extract()` does the reverse for .docx import.
+- **Autosave.** The window saves 3 s after the last change, on blur, when the
+  window is hidden and on `pagehide`, and skips the request when nothing
+  changed. `doc_edit` replaces on the model (`find::replace_in_doc`): one read
+  and one write, no HTML round trip.
 
 ## Cross-links
 

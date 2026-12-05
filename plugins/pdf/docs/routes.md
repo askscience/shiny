@@ -6,13 +6,12 @@ with `{ pdf_id, page_count, updated_at, history }`.
 | Method | Path | Body | Purpose |
 |---|---|---|---|
 | GET | `/api/pdfs` | — | List (`editable`, `pdf_stale` per document). |
-| POST | `/api/pdfs` | `{ title, content, format, page_numbers? }` | Create. `format: "html"` = editor document (placeholder PDF, `pdf_stale`); Markdown/plain are composed. |
 | POST | `/api/pdfs/preview` | same | Compose without saving → PDF bytes. |
 | POST | `/api/pdfs/import` | multipart `file` | Import a PDF. |
 | GET | `/api/pdfs/:id` | — | Metadata, `editor_html`, `pdf_stale`, `history`. |
 | PUT | `/api/pdfs/:id` | `{ title }` | Rename. |
 | DELETE | `/api/pdfs/:id` | — | Delete with history. |
-| PUT | `/api/pdfs/:id/source` | `{ content, format, title? }` | Save source (`html`: text only, PDF marked stale; Markdown: regenerate). |
+| PUT | `/api/pdfs/:id/source` | `{ content, format, title? }` | Save source (`html`: text only, PDF marked stale; Markdown: regenerate). Kept for compatibility; the window no longer edits text. |
 | POST | `/api/pdfs/:id/replace-file` | multipart `file` | Upload the shell-printed export (undoable); stamps page numbers when the source asks for them. |
 | POST | `/api/pdfs/:id/render-html` | — | Export without the shell (compose fallback). |
 | GET | `/api/pdfs/:id/file` · `/export` | — | Inline bytes (viewer) · download. |
@@ -28,3 +27,6 @@ with `{ pdf_id, page_count, updated_at, history }`.
 | POST | `/api/pdfs/:id/replace-text` | `{ old, new, page?, all_pages? }` | Find & replace (foreign PDFs). |
 | POST | `/api/pdfs/:id/undo` · `/redo` | — | History. |
 | GET · POST | `/api/pdfs/:id/runs/:page` · `/edit-text` | | Legacy line editing (not used by the window). |
+
+`POST /api/pdfs` (create a written document) was removed when writing moved
+to Word; PDFs enter only through `POST /api/pdfs/import`.

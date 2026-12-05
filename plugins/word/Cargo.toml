@@ -20,6 +20,8 @@ uuid = { version = "1", features = ["v4", "serde"] }
 sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite-unbundled", "chrono", "uuid"] }
 axum = { version = "0.7", features = ["json", "query", "multipart"] }
 tokio = { version = "1", features = ["fs", "rt"] }
+# Notes and comments are read from and written into the .odt's content.xml.
+zip = { version = "3", default-features = false, features = ["deflate"] }
 # Pictures: decode, scale and re-encode inserted images; PNG page previews.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
@@ -33,3 +35,6 @@ wordcraft-layout = { git = "https://github.com/storytold/wordcraft", rev = "a88e
 wordcraft-pdf = { git = "https://github.com/storytold/wordcraft", rev = "a88e005256087285bc7d34310cc0f5f932bc8562" }
 wordcraft-fonts = { git = "https://github.com/storytold/wordcraft", rev = "a88e005256087285bc7d34310cc0f5f932bc8562" }
 wordcraft-render = { git = "https://github.com/storytold/wordcraft", rev = "a88e005256087285bc7d34310cc0f5f932bc8562" }
+
+[dev-dependencies]
+wordcraft-doc = { git = "https://github.com/storytold/wordcraft", rev = "a88e005256087285bc7d34310cc0f5f932bc8562" }

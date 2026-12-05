@@ -29,7 +29,6 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
     let ctx = ctx.clone();
     Some(match tag {
         "pdf_list" => pdf_list(ctx),
-        "pdf_create" => pdf_create(ctx),
         "pdf_import" => pdf_import(ctx),
         "pdf_get" => pdf_get(ctx),
         "pdf_rename" => pdf_rename(ctx),
@@ -201,63 +200,6 @@ fn pdf_list(ctx: Arc<PluginCtx>) -> RouteHandler {
                 }))
                 .collect();
             Ok(ok(json!(docs)))
-        }
-    })
-}
-
-/* ── POST /api/pdfs (create) ────────────────────────────────── */
-
-fn pdf_create(ctx: Arc<PluginCtx>) -> RouteHandler {
-    #[derive(Deserialize, Default)]
-    #[serde(default)]
-    struct Create {
-        title: Option<String>,
-        /// The documented field. `text` is accepted for older callers.
-        content: Option<String>,
-        text: Option<String>,
-        format: Option<String>,
-        plain: Option<bool>,
-        page_numbers: Option<bool>,
-    }
-
-    bridged_route(move |req: axum::extract::Request| {
-        let ctx = ctx.clone();
-        async move {
-            let uid = user_id(&req)?;
-            let axum::Json(body) = axum::Json::<Create>::from_request(req, &())
-                .await
-                .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
-            let title = clean_title(body.title.as_deref().unwrap_or("Untitled"));
-            let text = body.content.or(body.text).unwrap_or_default();
-            let format = body.format.unwrap_or_else(|| {
-                if body.plain.unwrap_or(false) { "plain".to_string() } else { "auto".to_string() }
-            });
-            let page_numbers = body.page_numbers.unwrap_or(false);
-            let opts = ops::CreateOptions { title: Some(title.clone()), page_numbers };
-            let source = text.clone();
-            let source_format = format.clone();
-            // An editor document's PDF is printed by the shell: start from a
-            // blank page and mark it out of date until the first export.
-            let stale = format == "html";
-            let (bytes, count) = blocking(move || {
-                let bytes = if stale { ops::create_with("", "plain", &opts)? } else { ops::create_with(&text, &format, &opts)? };
-                let count = ops::page_count(&bytes)?;
-                Ok::<_, AppError>((bytes, count))
-            })
-            .await?;
-            let id = uuid::Uuid::new_v4().to_string();
-
-            ctx.db().execute(
-                "INSERT INTO pdf_documents (id, user_id, title, bytes, page_count, source, source_format, page_numbers, pdf_stale, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, datetime('now'), datetime('now'))",
-                &[
-                    Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(bytes), Value::Int(count as i64),
-                    Value::text(&source), Value::text(&source_format), Value::Int(page_numbers as i64), Value::Int(stale as i64),
-                ],
-            )?;
-
-            let updated_at = store::updated_at(&ctx, &uid, &id);
-            Ok(ok(json!({ "pdf_id": id, "title": title, "page_count": count, "updated_at": updated_at })))
         }
     })
 }

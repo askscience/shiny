@@ -32,7 +32,7 @@ updated_at DESC LIMIT 200`.
 |---|---|
 | Handler tag | `doc_create` |
 | Auth | required |
-| Request | JSON `{ "title"?: string, "html"?: string }` |
+| Request | JSON `{ "title"?: string, "html"?: string, "template"?: string, "lang"?: string }` |
 | Response | `{ success: true, data: { id, title, html, updated_at: "now" } }` |
 | Code | `doc_create()`, `src/routes.rs` |
 
@@ -41,6 +41,12 @@ defaulted. `clean_title` is applied; `html` defaults to empty. The HTML is
 encoded via `odt::html_to_odt` and inserted with a fresh UUID. `updated_at` in
 the response is the literal `"now"` (the DB value is authoritative on the next
 `GET`).
+
+`template` (`blank`, `letter`, `invoice`, `report`, `notes`; see
+`src/templates.rs`) stores that template's design (theme, header, page
+numbers) with the new document; `lang` is the design language. The window
+sends the template's HTML already written in the user's language
+(`web/templates.js`).
 
 Errors: `BadRequest("invalid JSON body: …")`, `Unauthorized`, `Internal` (codec).
 
@@ -78,11 +84,15 @@ readable Word document: …")`, `BadRequest("Could not read …")`.
 | Handler tag | `doc_get` |
 | Auth | required |
 | Request | path `:id` |
-| Response | `{ success: true, data: { id, title, html, updated_at, design, page } }` — `page` is `engine::page_json`: `{ vars, themed, contents }`, the CSS variables of the editing page computed from the export's styles |
+| Response | `{ success: true, data: { id, title, html, updated_at, design, page, notes, comments } }` — `page` is `engine::page_json`: `{ vars, themed, contents }`, the CSS variables of the editing page computed from the export's styles |
 | Code | `doc_get()`, `src/routes.rs` |
 
 Reads `title, odt, updated_at` scoped by `id` and `user_id`, converts the blob
-with `odt::odt_to_html`.
+with `engine::odt_to_html`. Footnotes, endnotes and comments come back beside
+the HTML: the HTML carries private-use *markers* where they sit (see
+[architecture.md](architecture.md#notes-and-comments)), `notes` is
+`[{ id, kind: "footnote"|"endnote", text }]` and `comments` is
+`[{ id, parent?, author, date, text, resolved }]` (replies have `parent`).
 
 Errors: `NotFound("Document not found")`, `BadRequest` (path), `Internal`
 (codec).
@@ -93,14 +103,16 @@ Errors: `NotFound("Document not found")`, `BadRequest` (path), `Internal`
 |---|---|
 | Handler tag | `doc_save` |
 | Auth | required |
-| Request | JSON `{ "title"?: string, "html"?: string }` |
+| Request | JSON `{ "title"?: string, "html"?: string, "notes"?: [...], "comments"?: [...] }` |
 | Response | `{ success: true, data: { success: true } }` |
 | Code | `doc_save()`, `src/routes.rs` |
 
 Body struct `Save { title, html }`. Resolution of the title: if `title` is
 present it is cleaned; otherwise the current DB title is reused (falling back to
 `Untitled`). `html` defaults to empty, is encoded, and `title`+`odt`+
-`updated_at` are updated. A zero-row update yields `NotFound`.
+`updated_at` are updated. A zero-row update yields `NotFound`. `notes` and
+`comments` (same shapes as `GET`) are written into the .odt as `text:note`
+and `office:annotation`; markers without an entry are dropped.
 
 Errors: `NotFound("Document not found")`, `BadRequest("invalid JSON body: …")`,
 `Internal` (codec).

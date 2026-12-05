@@ -106,8 +106,12 @@ function imageDataUrl(file) {
  * Build an editor for document `doc` ({ pdf_id, title, editor_html }).
  * Returns { toolbar, surface, exportPdf(), saveNow(), setTitle(), undo(),
  * redo(), destroy(), get dirty, get exporting }.
+ *
+ * `readOnly` (what the window uses since writing moved to Word): the page
+ * shows the text but takes no input, the toolbar is hidden and nothing is
+ * saved; Update PDF still prints it.
  */
-export function createEditor(doc, { onState } = {}) {
+export function createEditor(doc, { onState, readOnly = false } = {}) {
   installDocStyle();
   const parsed = parseSource(doc.editor_html || '');
   let theme = parsed.theme;
@@ -129,10 +133,14 @@ export function createEditor(doc, { onState } = {}) {
   paper.style.padding = PAGE.margins.map((m) => `${m}mm`).join(' ');
   const body = document.createElement('div');
   body.className = 'pdfdoc pdfed-body';
-  body.setAttribute('contenteditable', 'true');
-  body.setAttribute('spellcheck', 'true');
-  body.setAttribute('role', 'textbox');
-  body.setAttribute('aria-multiline', 'true');
+  if (readOnly) {
+    body.setAttribute('role', 'document');
+  } else {
+    body.setAttribute('contenteditable', 'true');
+    body.setAttribute('spellcheck', 'true');
+    body.setAttribute('role', 'textbox');
+    body.setAttribute('aria-multiline', 'true');
+  }
   body.setAttribute('aria-label', t('plugin.pdf.editor.aria', null, 'Document'));
   body.setAttribute('style', themeStyle(theme));
   body.innerHTML = sanitizeHtml(parsed.body) || '<h1><br></h1><p><br></p>';
@@ -214,6 +222,7 @@ export function createEditor(doc, { onState } = {}) {
   }
 
   function changed() {
+    if (readOnly) return;
     dirty = true;
     state();
     clearTimeout(saveTimer);
@@ -509,10 +518,11 @@ export function createEditor(doc, { onState } = {}) {
     surface,
     exportPdf,
     saveNow,
-    focus: () => body.focus(),
+    readOnly,
+    focus: () => { if (!readOnly) body.focus(); },
     setTitle(v) { if (v !== title) { title = v; changed(); } },
-    undo: () => exec('undo'),
-    redo: () => exec('redo'),
+    undo: () => { if (!readOnly) exec('undo'); },
+    redo: () => { if (!readOnly) exec('redo'); },
     get dirty() { return dirty || saving; },
     get exporting() { return exporting; },
     destroy() {

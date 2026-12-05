@@ -11,12 +11,11 @@ use shiny_plugin_sdk::{
 shiny_plugin_sdk::ctx_plugin!(PdfPlugin);
 
 /// Persona fragment the agent system prompt sees when this plugin is active.
-pub const PERSONA: &str = "a PDF editor; view, read and edit the user's PDF documents";
+pub const PERSONA: &str = "a PDF viewer and annotator; open, read, mark up and organise the user's PDF documents";
 
 fn route_specs() -> Vec<RouteSpec> {
     vec![
         RouteSpec::get("/api/pdfs", "pdf_list"),
-        RouteSpec::post("/api/pdfs", "pdf_create"),
         RouteSpec::post("/api/pdfs/import", "pdf_import"),
         RouteSpec::post("/api/pdfs/preview", "pdf_preview"),
         RouteSpec::get("/api/pdfs/:id", "pdf_get"),
@@ -67,10 +66,9 @@ impl Plugin for PdfPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/pdf.md"))
-            .context_line("PDF: enabled — the PDF window renders and edits .pdf files stored server-side.");
+            .context_line("PDF: enabled — the PDF window opens, reads and annotates .pdf files stored server-side. New documents are written in Word (doc_create, then doc_export as pdf).");
         builder.routes(route_specs());
         builder.tools([
-            Arc::new(crate::tools::PdfCreate) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfList) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfRead) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfRotate) as Arc<dyn Tool>,
@@ -83,6 +81,7 @@ impl Plugin for PdfPlugin {
             Arc::new(crate::tools::PdfWatermark) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfDelete) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfUndo) as Arc<dyn Tool>,
+            Arc::new(crate::tools::PdfToWord) as Arc<dyn Tool>,
         ]);
     }
 

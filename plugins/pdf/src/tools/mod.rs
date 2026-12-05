@@ -1,4 +1,7 @@
-//! PDF plugin tools: create/read/list/rotate/reorder/merge/delete PDFs.
+//! PDF plugin tools: read/list/rotate/reorder/merge/annotate/delete PDFs.
+//!
+//! Writing documents is Word's job (`doc_create`, then `doc_export` to pdf);
+//! `pdf_to_word` moves a document written in the old PDF editor to Word.
 //!
 //! PDFs live in the plugin-owned `pdf_documents` table as real .pdf bytes
 //! (read and edited by the plugin's own lopdf-based engine). All work goes through the SDK's
@@ -65,56 +68,6 @@ fn commit(ctx: &PluginCtx, user_id: &str, id: &str, bytes: Vec<u8>, label: &str)
 
 fn doc_summary_json(row: &[DbValue]) -> Value {
     json!({ "pdf_id": as_text(&row[0]), "title": as_text(&row[1]), "page_count": as_int(&row[2]), "updated_at": as_text(&row[3]) })
-}
-
-/* ── pdf_create ─────────────────────────────────────────────── */
-
-pub struct PdfCreate;
-
-#[async_trait]
-impl Tool for PdfCreate {
-    fn name(&self) -> &str { "pdf_create" }
-    fn aliases(&self) -> &[&str] { &["create_pdf", "new_pdf"] }
-    fn step_label(&self) -> &str { "Creating PDF…" }
-    fn doc_fragment(&self) -> Option<&str> {
-        Some("- `pdf_create` — Create a professionally-styled A4 PDF. params: `{ title?: string, content: string, format?: \"markdown\"|\"html\"|\"plain\", page_numbers?: boolean }` — `content` is Markdown (preferred: `#` headings, `**bold**`, `*italic*`, `- ` / `1. ` lists, `|` tables, `> ` quotes, ``` code, `---` rules, `[text](url)` links, `\\pagebreak` on its own line) or semantic HTML (`h1`-`h4`, `p`, `ul`/`ol`/`li`, `table`, `strong`, `em`, `blockquote`, `pre`, `hr`, `br`, `a href`); without `format` it is detected. Tables wrap long cells and repeat their header across pages. CSS/colors are not applied — express importance with structure and emphasis. Returns the new `pdf_id`.")
-    }
-    fn humanize(&self, _r: &str, data: &Value) -> String {
-        let title = data.get("title").and_then(|v| v.as_str()).unwrap_or("Untitled");
-        format!("Created PDF \"{title}\"")
-    }
-
-    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
-        let title = req.params.param_str("title")
-            .filter(|t| !t.trim().is_empty())
-            .unwrap_or_else(|| "Untitled".into());
-        let content = req.params.param_str("content").unwrap_or_default();
-        let format = req.params.param_str("format").unwrap_or_else(|| {
-            if req.params.param_bool("plain").unwrap_or(false) {
-                "plain".to_string()
-            } else {
-                "auto".to_string()
-            }
-        });
-        let opts = ops::CreateOptions {
-            title: Some(title.clone()),
-            page_numbers: req.params.param_bool("page_numbers").unwrap_or(false),
-        };
-        let bytes = ops::create_with(&content, &format, &opts)?;
-        let count = ops::page_count(&bytes)?;
-        let id = uuid::Uuid::new_v4().to_string();
-
-        ctx.db().execute(
-            "INSERT INTO pdf_documents (id, user_id, title, bytes, page_count, source, source_format, page_numbers, created_at, updated_at) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, datetime('now'), datetime('now'))",
-            &[
-                DbValue::text(&id), DbValue::text(req.traveler_id), DbValue::text(&title), DbValue::blob(bytes), DbValue::Int(count as i64),
-                DbValue::text(&content), DbValue::text(&format), DbValue::Int(opts.page_numbers as i64),
-            ],
-        )?;
-
-        Ok(ActionOutcome::ok("pdf_create", json!({ "pdf_id": id, "title": title, "page_count": count })))
-    }
 }
 
 /* ── pdf_list ───────────────────────────────────────────────── */
@@ -357,6 +310,94 @@ impl Tool for PdfDelete {
     }
 }
 
+/* ── pdf_to_word ────────────────────────────────────────────── */
+
+/// The `<!--pdfdoc theme=… numbers=1-->` comment the old editor put first.
+fn strip_theme_mark(src: &str) -> &str {
+    let s = src.trim_start();
+    if s.starts_with("<!--pdfdoc") {
+        if let Some(end) = s.find("-->") {
+            return &s[end + 3..];
+        }
+    }
+    s
+}
+
+/// A written document's text as a standalone HTML page Word can import.
+pub fn word_html(title: &str, source: &str, format: &str) -> String {
+    let body = if format.eq_ignore_ascii_case("html") {
+        strip_theme_mark(source).to_string()
+    } else {
+        crate::compose::to_editor_html(source, format)
+    };
+    let body = body.replace("<div class=\"page-break\" contenteditable=\"false\"></div>", "<p style=\"page-break-before:always\"></p>");
+    let esc = title.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
+    format!("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"><title>{esc}</title></head><body>\n{body}\n</body></html>\n")
+}
+
+/// The user's files home (the same rule as the Files app).
+fn files_home(user_id: &str, os_home: Option<&str>) -> std::path::PathBuf {
+    match os_home.map(str::trim).filter(|h| !h.is_empty()) {
+        Some(h) => std::path::PathBuf::from(h),
+        None => {
+            let base = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_else(|| ".".into());
+            base.join(".shiny").join("home").join(shiny_plugin_sdk::util::sanitize_user(user_id))
+        }
+    }
+}
+
+/// `dir/name.ext`, or `name (2).ext`, … when taken.
+fn free_name(dir: &std::path::Path, stem: &str, ext: &str) -> String {
+    let mut name = format!("{stem}.{ext}");
+    let mut n = 2;
+    while dir.join(&name).exists() {
+        name = format!("{stem} ({n}).{ext}");
+        n += 1;
+    }
+    name
+}
+
+pub struct PdfToWord;
+
+#[async_trait]
+impl Tool for PdfToWord {
+    fn name(&self) -> &str { "pdf_to_word" }
+    fn aliases(&self) -> &[&str] { &["pdf_open_in_word", "pdf_source_export"] }
+    fn step_label(&self) -> &str { "Saving the text for Word…" }
+    fn doc_fragment(&self) -> Option<&str> {
+        Some("- `pdf_to_word` — For a document written in the old PDF editor (`editable` in `pdf_list`): save its text as an .html file in Documents so Word can open it. params: `{ pdf_id? }` — returns `{ path }`; then call `doc_import` with that `path` to continue in Word. PDFs that came from elsewhere have no text to move.")
+    }
+    fn humanize(&self, _r: &str, data: &Value) -> String {
+        let name = data.get("filename").and_then(|v| v.as_str()).unwrap_or("the file");
+        format!("Saved {name} for Word")
+    }
+
+    async fn invoke(&self, ctx: &PluginCtx, req: ToolRequest<'_>) -> Result<ActionOutcome, AppError> {
+        let id = resolve_pdf_id(ctx, req.traveler_id, req.params.param_str("pdf_id"))?;
+        let rows = ctx.db().query(
+            "SELECT title, source, source_format FROM pdf_documents WHERE id = ?1 AND user_id = ?2",
+            &[DbValue::text(&id), DbValue::text(req.traveler_id)],
+        )?;
+        let row = rows.first().ok_or_else(|| AppError::NotFound("PDF not found".into()))?;
+        let title = as_text(&row[0]);
+        let source = match &row[1] {
+            DbValue::Text(t) if !t.trim().is_empty() => t.clone(),
+            _ => return Ok(ActionOutcome::error("pdf_to_word", "This PDF was not written here, so it has no text to move to Word")),
+        };
+        let html = word_html(&title, &source, &as_text(&row[2]));
+        let dir = files_home(req.user_id, req.os_home).join("Documents");
+        std::fs::create_dir_all(&dir).map_err(|e| AppError::Internal(format!("write error: {e}")))?;
+        let stem = shiny_plugin_sdk::util::filename_for_title(&title, "html", "document");
+        let stem = stem.strip_suffix(".html").unwrap_or(&stem).to_string();
+        let filename = free_name(&dir, &stem, "html");
+        std::fs::write(dir.join(&filename), html).map_err(|e| AppError::Internal(format!("write error: {e}")))?;
+        Ok(ActionOutcome::ok(
+            "pdf_to_word",
+            json!({ "pdf_id": id, "title": title, "filename": filename, "path": format!("Documents/{filename}") }),
+        ))
+    }
+}
+
 /* ── shared helpers for the editing tools ───────────────────── */
 
 fn arr_f32(v: Option<&Value>, len: usize) -> Option<Vec<f32>> {
@@ -546,5 +587,25 @@ impl Tool for PdfUndo {
             Ok((count, label)) => Ok(ActionOutcome::ok("pdf_undo", json!({ "pdf_id": id, "page_count": count, "label": label, "redo": redo }))),
             Err(e) => Ok(ActionOutcome::error("pdf_undo", &e.to_string())),
         }
+    }
+}
+
+#[cfg(test)]
+mod word_tests {
+    use super::*;
+
+    #[test]
+    fn word_html_drops_the_theme_mark() {
+        let h = word_html("A & B", "<!--pdfdoc theme=classic numbers=1--><h1>Hi</h1><p>x</p>", "html");
+        assert!(h.contains("<title>A &amp; B</title>"));
+        assert!(h.contains("<h1>Hi</h1><p>x</p>"));
+        assert!(!h.contains("pdfdoc"));
+    }
+
+    #[test]
+    fn word_html_turns_markdown_into_html() {
+        let h = word_html("T", "# Title\n\nSome **bold** text.", "markdown");
+        assert!(h.contains("<h1>"), "{h}");
+        assert!(h.contains("<strong>bold</strong>"), "{h}");
     }
 }

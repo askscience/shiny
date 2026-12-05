@@ -121,8 +121,43 @@ unmounts.
   `.docx`, `.rtf`, `.md`, `.html`, `.txt`) are imported. Files dragged from the
   Files window carry `application/x-shiny-file` (`{path, name}`) and are
   fetched with `fileFromHome`.
-- Shortcuts: Ctrl+Enter page break, Ctrl+S save now; the browser's own
-  Ctrl+B/I/U/Z apply.
+- Shortcuts: Ctrl+Enter page break, Ctrl+S save now, Ctrl+F find,
+  Ctrl+H replace, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote, Ctrl+Alt+M
+  comment; the browser's own Ctrl+B/I/U/Z apply.
+
+## Find and replace
+
+The search tool (or Ctrl+F) opens a strip under the formatting row: the text
+to find, match case, whole words, previous and next, and a toggle (Ctrl+H) for
+the replace row (replace this match, replace all). Matches are painted with
+the CSS Custom Highlight API (`word-find`, `word-find-current`), so the
+document is not touched until a replacement; replacements go through
+`insertText` and stay undoable. Esc closes the strip.
+
+## Footnotes and endnotes
+
+The note tool (or the right-click menu) puts a numbered mark at the caret
+(`<sup class="word-note">`) and a row in the notes area under the text, where
+the note is typed. Numbers follow the order of the marks (footnotes 1, 2, 3;
+endnotes i, ii, iii) and update as marks move or go. Clicking a mark jumps to
+its text and the number in the notes area jumps back. In the preview and in
+PDF and .docx exports footnotes sit at the bottom of their page.
+
+## Comments
+
+Select text and use the comment tool (or Ctrl+Alt+M): the text is highlighted
+(`<span class="word-cmt">`) and the Comments pane opens with a new card. Cards
+show the commented text, author, date and replies, with reply, resolve or
+reopen, edit and delete. Clicking highlighted text selects its card and the
+other way round. The bar's comments button toggles the pane (remembered in
+`word.comments`) and shows how many threads are open. On a phone the pane is a
+`paneStack` pane like the outline.
+
+## New from template
+
+The New button and the document menu offer blank, letter, invoice, report and
+notes (`web/templates.js`). The text comes from Word's catalogues in the
+user's language; the server applies the template's design.
 
 ## AI
 
@@ -144,8 +179,10 @@ document (after flushing unsaved edits) or the newest one after a delete.
 ## Saving and state
 
 - Edits and title changes mark the document dirty; `persist()` saves the HTML
-  1.2 s after the last change (`PUT /api/documents/:id`), and on blur, before
-  switching documents, previews, exports and AI requests.
+  with its notes and comments 3 s after the last change
+  (`PUT /api/documents/:id`), and on blur, when the window is hidden, on
+  `pagehide`, before switching documents, previews, exports and AI requests.
+  A save whose payload has not changed is skipped.
 - The status shows *Saving* (with a pulsing dot), *Unsaved* or *Saved HH:MM*.
 - The design is saved separately (`PUT /api/documents/:id/design`) by the
   Design dialog and the rulers.
