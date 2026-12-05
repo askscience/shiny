@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Oikea Linux-pääte omassa ikkunassaan — kirjoita komentoja suoraan",
+  "plugin.terminal.meta.description": "Oikea Linux-pääte omassa ikkunassaan. Kirjoita komentoja suoraan",
   "plugin.terminal.meta.summary": "Pääte: oikea Linux-komentotulkki omassa ikkunassaan",
   "plugin.terminal.meta.category": "Järjestelmä",
   "plugin.terminal.tab.label": "Pääte {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "yhdistetään uudelleen…",
   "plugin.terminal.status.connected": "yhdistetty",
   "plugin.terminal.status.startFailed": "komentotulkkia ei voitu käynnistää",
-  "plugin.terminal.status.expired": "istunto vanhentui — kirjaudu uudelleen",
+  "plugin.terminal.status.expired": "istunto vanhentui. Kirjaudu uudelleen",
   "plugin.terminal.status.xtermFailed": "päätteen näkymää ei voitu ladata",
   "plugin.terminal.toast.tabLimit.one": "Pääte: enintään {count} välilehti",
   "plugin.terminal.toast.tabLimit.other": "Pääte: enintään {count} välilehteä",

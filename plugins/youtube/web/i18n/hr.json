@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Nema pronađenih videozapisa",
   "plugin.youtube.empty.noMatch": "Ništa ne odgovara pojmu “{term}”.",
   "plugin.youtube.empty.searchTitle": "Pretraži YouTube",
-  "plugin.youtube.empty.searchBody": "Tipkajte gore — ili zamolite AI da pronađe videozapis.",
+  "plugin.youtube.empty.searchBody": "Tipkajte gore ili zamolite AI da pronađe videozapis.",
   "plugin.youtube.empty.unavailableTitle": "Pretraga nije dostupna",
   "plugin.youtube.empty.retry": "Pokušajte ponovno za trenutak",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Osvježi rezultate",
   "plugin.youtube.menu.back": "Natrag",
 
-  "plugin.youtube.meta.description": "Gledajte YouTube videozapise u prozoru YouTube — AI može pretraživati YouTube i reproducirati videozapise",
+  "plugin.youtube.meta.description": "Gledajte YouTube videozapise u prozoru YouTube. AI može pretraživati YouTube i reproducirati videozapise",
   "plugin.youtube.meta.summary": "YouTube: AI pretraga i reprodukcija u prozoru YouTube",
   "plugin.youtube.meta.category": "Mediji",
 

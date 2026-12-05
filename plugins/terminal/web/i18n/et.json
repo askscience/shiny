@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Tõeline Linuxi terminal oma aknas — kirjuta käsurea käske otse",
+  "plugin.terminal.meta.description": "Tõeline Linuxi terminal oma aknas. Kirjuta käsurea käske otse",
   "plugin.terminal.meta.summary": "Terminal: tõeline Linuxi kest oma aknas",
   "plugin.terminal.meta.category": "Süsteem",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "taasühendumine…",
   "plugin.terminal.status.connected": "ühendatud",
   "plugin.terminal.status.startFailed": "kesta ei saanud käivitada",
-  "plugin.terminal.status.expired": "seanss aegus — logi uuesti sisse",
+  "plugin.terminal.status.expired": "seanss aegus. Logi uuesti sisse",
   "plugin.terminal.status.xtermFailed": "terminali kuva ei saanud laadida",
   "plugin.terminal.toast.tabLimit.one": "Terminal: kõige rohkem {count} vaheleht",
   "plugin.terminal.toast.tabLimit.other": "Terminal: kõige rohkem {count} vahelehte",

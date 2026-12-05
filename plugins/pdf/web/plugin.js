@@ -353,11 +353,11 @@ async function openInWord() {
 /* ── PDF modes (markup tools) ───────────────────────────────── */
 
 const MODES = {
-  note: { icon: 'ui/message-circle', fallback: 'Comment — click where the comment goes (C)' },
-  text: { icon: 'ui/type', fallback: 'Text box — click to type on the page (T)' },
-  draw: { icon: 'ui/pencil', fallback: 'Draw — freehand (D)' },
-  shape: { icon: 'ui/marquee-rect', fallback: 'Shape — drag a box or an oval (R)' },
-  link: { icon: 'ui/link', fallback: 'Link — drag over the area to link (L)' },
+  note: { icon: 'ui/message-circle', fallback: 'Comment: click where the comment goes (C)' },
+  text: { icon: 'ui/type', fallback: 'Text box: click to type on the page (T)' },
+  draw: { icon: 'ui/pencil', fallback: 'Draw freehand (D)' },
+  shape: { icon: 'ui/marquee-rect', fallback: 'Shape: drag a box or an oval (R)' },
+  link: { icon: 'ui/link', fallback: 'Link: drag over the area to link (L)' },
 };
 
 function setMode(next) {
@@ -1095,7 +1095,7 @@ function commentCard(c) {
     });
   }
   act(t('plugin.pdf.panel.delete', null, 'Delete'), 'ui/trash', () => void edit('comments/edit', { page: c.page, index: c.index, action: 'delete' }, {
-    page: c.page, okMsg: t('plugin.pdf.toast.commentDeleted', null, 'Comment deleted — Ctrl+Z to undo'),
+    page: c.page, okMsg: t('plugin.pdf.toast.commentDeleted', null, 'Comment deleted. Ctrl+Z to undo'),
   }));
   card.append(swatch, kind, text);
   for (const r of replies) {
@@ -1178,7 +1178,7 @@ async function promptWatermark() {
   const text = await promptDialog(t('plugin.pdf.dialog.watermarkText', null, 'Watermark text (all pages):'), t('plugin.pdf.dialog.watermarkDefault', null, 'DRAFT'));
   if (text == null || !text.trim() || currentPdf !== target) return;
   if (view !== 'pdf') setView('pdf');
-  await edit('watermark', { text: text.trim(), all: true }, { okMsg: t('plugin.pdf.toast.watermarkApplied', null, 'Watermark added — remove it from the Comments panel') });
+  await edit('watermark', { text: text.trim(), all: true }, { okMsg: t('plugin.pdf.toast.watermarkApplied', null, 'Watermark added. Remove it from the Comments panel') });
 }
 
 function openHeaderFooter() {
@@ -1462,7 +1462,7 @@ async function importPdf(file) {
     await openDoc(res?.data, { view: 'pdf' });
     toast(t('plugin.pdf.toast.imported', { name: file.name }, `Opened ${file.name}`), { type: 'info' });
   } catch (e) {
-    toast(e.message || t('plugin.pdf.toast.importFailed', null, 'Could not open — is this a valid .pdf?'), { type: 'error' });
+    toast(e.message || t('plugin.pdf.toast.importFailed', null, 'Could not open. Is this a valid .pdf?'), { type: 'error' });
     setBusy(false);
   }
 }
@@ -1512,7 +1512,7 @@ async function renameCurrent(title) {
 function removePage(page) {
   if (!currentPdf) return;
   if (currentPdf.page_count <= 1) { toast(t('plugin.pdf.toast.onlyPage', null, 'Cannot delete the only page'), { type: 'error' }); return; }
-  return edit('delete-pages', { pages: [page] }, { page, okMsg: t('plugin.pdf.toast.pageDeleted', { page: page + 1 }, `Page ${page + 1} deleted — Ctrl+Z to undo`) });
+  return edit('delete-pages', { pages: [page] }, { page, okMsg: t('plugin.pdf.toast.pageDeleted', { page: page + 1 }, `Page ${page + 1} deleted. Ctrl+Z to undo`) });
 }
 
 function insertBlank(after) {

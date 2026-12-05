@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Terminal Linux veru fit-tieqa tiegħu stess — ittajpja kmandi tax-shell direttament",
+  "plugin.terminal.meta.description": "Terminal Linux veru fit-tieqa tiegħu stess. Ittajpja kmandi tax-shell direttament",
   "plugin.terminal.meta.summary": "Terminal: shell Linux veru fit-tieqa tiegħu stess",
   "plugin.terminal.meta.category": "Sistema",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "qed jerġa' jikkonnettja…",
   "plugin.terminal.status.connected": "konness",
   "plugin.terminal.status.startFailed": "ma setax jinbeda shell",
-  "plugin.terminal.status.expired": "is-sessjoni skadiet — erġa' idħol",
+  "plugin.terminal.status.expired": "is-sessjoni skadiet. Erġa' idħol",
   "plugin.terminal.status.xtermFailed": "il-wiri tat-terminal ma setax jitgħabba",
   "plugin.terminal.toast.tabLimit.one": "Terminal: massimu {count} tab",
   "plugin.terminal.toast.tabLimit.two": "Terminal: massimu {count} tabs",

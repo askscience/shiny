@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Tieteellinen laskin — laske aritmeettisia ja tieteellisiä lausekkeita Laskin-ikkunassa",
+  "plugin.calculator.meta.description": "Tieteellinen laskin: laske aritmeettisia ja tieteellisiä lausekkeita Laskin-ikkunassa",
   "plugin.calculator.meta.summary": "Laskin: perus- ja tiedelaskenta",
   "plugin.calculator.meta.category": "Toimisto",
   "plugin.calculator.display.error": "Virhe",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Historiaa ei voitu ladata",
   "plugin.calculator.toast.historyCleared": "Historia tyhjennetty",
   "plugin.calculator.toast.clearFailed": "Historiaa ei voitu tyhjentää",
-  "plugin.calculator.toolbar.angleDeg": "Kulmat asteina — vaihda radiaaneihin",
-  "plugin.calculator.toolbar.angleRad": "Kulmat radiaaneina — vaihda asteisiin",
+  "plugin.calculator.toolbar.angleDeg": "Kulmat asteina. Vaihda radiaaneihin",
+  "plugin.calculator.toolbar.angleRad": "Kulmat radiaaneina. Vaihda asteisiin",
   "plugin.calculator.error.divideByZero": "Nollalla ei voi jakaa",
   "plugin.calculator.error.incomplete": "Lauseke on kesken",
   "plugin.calculator.error.domain": "Ei määritelty tälle arvolle",

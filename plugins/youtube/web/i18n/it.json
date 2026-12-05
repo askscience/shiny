@@ -12,7 +12,7 @@
   "plugin.youtube.empty.noResults": "Nessun video trovato",
   "plugin.youtube.empty.noMatch": "Nessun risultato per “{term}”.",
   "plugin.youtube.empty.searchTitle": "Cerca su YouTube",
-  "plugin.youtube.empty.searchBody": "Scrivi qui sopra — o chiedi all'AI di trovare un video.",
+  "plugin.youtube.empty.searchBody": "Scrivi qui sopra o chiedi all'AI di trovare un video.",
   "plugin.youtube.empty.unavailableTitle": "Ricerca non disponibile",
   "plugin.youtube.empty.retry": "Riprova tra un momento",
   "plugin.youtube.category.watched": "Guardato {count}×",
@@ -21,7 +21,7 @@
   "plugin.youtube.menu.home": "Home",
   "plugin.youtube.menu.refresh": "Aggiorna i risultati",
   "plugin.youtube.menu.back": "Indietro",
-  "plugin.youtube.meta.description": "Guarda video di YouTube nella finestra YouTube — l'AI può cercare su YouTube e riprodurre i video",
+  "plugin.youtube.meta.description": "Guarda video di YouTube nella finestra YouTube. L'AI può cercare su YouTube e riprodurre i video",
   "plugin.youtube.meta.summary": "YouTube: ricerca e riproduzione con l'AI nella finestra YouTube",
   "plugin.youtube.meta.category": "Media",
 

@@ -105,7 +105,7 @@
   "plugin.files.preview.page": "Página {n}",
   "plugin.files.preview.prev": "Archivo anterior",
   "plugin.files.preview.next": "Archivo siguiente",
-  "plugin.files.meta.description": "Explorador de archivos — explora, previsualiza y gestiona tus carpetas personales",
+  "plugin.files.meta.description": "Explorador de archivos: explora, previsualiza y gestiona tus carpetas personales",
   "plugin.files.meta.summary": "Explorador de archivos al estilo GNOME: cuadrícula o lista, miniaturas, vista previa rápida, subida de archivos y papelera",
   "plugin.files.meta.category": "Sistema",
   "plugin.files.empty.recent": "No hay archivos recientes",

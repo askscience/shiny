@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Επιστημονικός υπολογιστής — αξιολόγηση αριθμητικών και επιστημονικών παραστάσεων στο παράθυρο του Υπολογιστή",
+  "plugin.calculator.meta.description": "Επιστημονικός υπολογιστής: αξιολόγηση αριθμητικών και επιστημονικών παραστάσεων στο παράθυρο του Υπολογιστή",
   "plugin.calculator.meta.summary": "Υπολογιστής: βασικά και επιστημονικά μαθηματικά",
   "plugin.calculator.meta.category": "Γραφείο",
   "plugin.calculator.display.error": "Σφάλμα",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Δεν ήταν δυνατή η φόρτωση του ιστορικού",
   "plugin.calculator.toast.historyCleared": "Το ιστορικό εκκαθαρίστηκε",
   "plugin.calculator.toast.clearFailed": "Δεν ήταν δυνατή η εκκαθάριση του ιστορικού",
-  "plugin.calculator.toolbar.angleDeg": "Γωνίες σε μοίρες — αλλαγή σε ακτίνια",
-  "plugin.calculator.toolbar.angleRad": "Γωνίες σε ακτίνια — αλλαγή σε μοίρες",
+  "plugin.calculator.toolbar.angleDeg": "Γωνίες σε μοίρες. Αλλαγή σε ακτίνια",
+  "plugin.calculator.toolbar.angleRad": "Γωνίες σε ακτίνια. Αλλαγή σε μοίρες",
   "plugin.calculator.error.divideByZero": "Δεν γίνεται διαίρεση με το μηδέν",
   "plugin.calculator.error.incomplete": "Η παράσταση δεν έχει ολοκληρωθεί",
   "plugin.calculator.error.domain": "Δεν ορίζεται για αυτή την τιμή",

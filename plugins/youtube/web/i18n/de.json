@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Keine Videos gefunden",
   "plugin.youtube.empty.noMatch": "Nichts passte zu „{term}“.",
   "plugin.youtube.empty.searchTitle": "YouTube durchsuchen",
-  "plugin.youtube.empty.searchBody": "Geben Sie oben etwas ein — oder bitten Sie die KI, ein Video zu finden.",
+  "plugin.youtube.empty.searchBody": "Geben Sie oben etwas ein oder bitten Sie die KI, ein Video zu finden.",
   "plugin.youtube.empty.unavailableTitle": "Suche nicht verfügbar",
   "plugin.youtube.empty.retry": "Versuchen Sie es gleich noch einmal",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Ergebnisse aktualisieren",
   "plugin.youtube.menu.back": "Zurück",
 
-  "plugin.youtube.meta.description": "YouTube-Videos im YouTube-Fenster ansehen — die KI kann YouTube durchsuchen und Videos abspielen",
+  "plugin.youtube.meta.description": "YouTube-Videos im YouTube-Fenster ansehen. Die KI kann YouTube durchsuchen und Videos abspielen",
   "plugin.youtube.meta.summary": "YouTube: KI-Suche und Wiedergabe im YouTube-Fenster",
   "plugin.youtube.meta.category": "Medien",
 

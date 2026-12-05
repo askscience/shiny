@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Fíorteirminéal Linux ina fhuinneog féin — clóscríobh orduithe blaoisce go díreach",
+  "plugin.terminal.meta.description": "Fíorteirminéal Linux ina fhuinneog féin. Clóscríobh orduithe blaoisce go díreach",
   "plugin.terminal.meta.summary": "Teirminéal: fíorbhlaosc Linux ina fhuinneog féin",
   "plugin.terminal.meta.category": "Córas",
   "plugin.terminal.tab.label": "Teirminéal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "ag athcheangal…",
   "plugin.terminal.status.connected": "ceangailte",
   "plugin.terminal.status.startFailed": "níorbh fhéidir blaosc a thosú",
-  "plugin.terminal.status.expired": "chuaigh an seisiún in éag — sínigh isteach arís",
+  "plugin.terminal.status.expired": "chuaigh an seisiún in éag. Sínigh isteach arís",
   "plugin.terminal.status.xtermFailed": "níorbh fhéidir taispeáint an teirminéil a lódáil",
   "plugin.terminal.toast.tabLimit.one": "Teirminéal: {count} cluaisín ar a mhéad",
   "plugin.terminal.toast.tabLimit.two": "Teirminéal: {count} chluaisín ar a mhéad",

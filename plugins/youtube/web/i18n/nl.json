@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Geen video's gevonden",
   "plugin.youtube.empty.noMatch": "Niets gevonden voor “{term}”.",
   "plugin.youtube.empty.searchTitle": "YouTube doorzoeken",
-  "plugin.youtube.empty.searchBody": "Typ hierboven — of vraag de AI een video te zoeken.",
+  "plugin.youtube.empty.searchBody": "Typ hierboven of vraag de AI een video te zoeken.",
   "plugin.youtube.empty.unavailableTitle": "Zoeken niet beschikbaar",
   "plugin.youtube.empty.retry": "Probeer het zo opnieuw",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Resultaten vernieuwen",
   "plugin.youtube.menu.back": "Terug",
 
-  "plugin.youtube.meta.description": "Bekijk YouTube-video's in het YouTube-venster — de AI kan YouTube doorzoeken en video's afspelen",
+  "plugin.youtube.meta.description": "Bekijk YouTube-video's in het YouTube-venster. De AI kan YouTube doorzoeken en video's afspelen",
   "plugin.youtube.meta.summary": "YouTube: zoeken en afspelen met de AI in het YouTube-venster",
   "plugin.youtube.meta.category": "Media",
 

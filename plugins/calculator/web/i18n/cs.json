@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Vědecká kalkulačka — počítá aritmetické a vědecké výrazy v okně Kalkulačka",
+  "plugin.calculator.meta.description": "Vědecká kalkulačka: počítá aritmetické a vědecké výrazy v okně Kalkulačka",
   "plugin.calculator.meta.summary": "Kalkulačka: základní i vědecké výpočty",
   "plugin.calculator.meta.category": "Kancelář",
   "plugin.calculator.display.error": "Chyba",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Historii se nepodařilo načíst",
   "plugin.calculator.toast.historyCleared": "Historie vymazána",
   "plugin.calculator.toast.clearFailed": "Historii se nepodařilo vymazat",
-  "plugin.calculator.toolbar.angleDeg": "Úhly ve stupních — přepnout na radiány",
-  "plugin.calculator.toolbar.angleRad": "Úhly v radiánech — přepnout na stupně",
+  "plugin.calculator.toolbar.angleDeg": "Úhly ve stupních. Přepnout na radiány",
+  "plugin.calculator.toolbar.angleRad": "Úhly v radiánech. Přepnout na stupně",
   "plugin.calculator.error.divideByZero": "Nulou nelze dělit",
   "plugin.calculator.error.incomplete": "Výraz není dokončený",
   "plugin.calculator.error.domain": "Pro tuto hodnotu není definováno",

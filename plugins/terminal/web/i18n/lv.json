@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Īsts Linux terminālis savā logā — rakstiet komandas tieši",
+  "plugin.terminal.meta.description": "Īsts Linux terminālis savā logā. Rakstiet komandas tieši",
   "plugin.terminal.meta.summary": "Terminālis: īsta Linux čaula savā logā",
   "plugin.terminal.meta.category": "Sistēma",
   "plugin.terminal.tab.label": "Terminālis {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "atkārtoti savieno…",
   "plugin.terminal.status.connected": "savienots",
   "plugin.terminal.status.startFailed": "nevarēja palaist čaulu",
-  "plugin.terminal.status.expired": "sesija beidzās — piesakieties vēlreiz",
+  "plugin.terminal.status.expired": "sesija beidzās. Piesakieties vēlreiz",
   "plugin.terminal.status.xtermFailed": "nevarēja ielādēt termināļa attēlojumu",
   "plugin.terminal.toast.tabLimit.zero": "Terminālis: ne vairāk kā {count} cilņu",
   "plugin.terminal.toast.tabLimit.one": "Terminālis: ne vairāk kā {count} cilne",

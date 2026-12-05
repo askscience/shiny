@@ -105,7 +105,7 @@
   "plugin.files.preview.page": "Pagina {n}",
   "plugin.files.preview.prev": "Fișierul anterior",
   "plugin.files.preview.next": "Fișierul următor",
-  "plugin.files.meta.description": "Explorator de fișiere — răsfoiește, previzualizează și gestionează dosarele tale personale",
+  "plugin.files.meta.description": "Explorator de fișiere: răsfoiește, previzualizează și gestionează dosarele tale personale",
   "plugin.files.meta.summary": "Explorator de fișiere în stil GNOME: grilă/listă, miniaturi, previzualizare rapidă, încărcare și un coș de gunoi",
   "plugin.files.meta.category": "Sistem",
   "plugin.files.empty.recent": "Niciun fișier recent",

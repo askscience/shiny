@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Calculator științific — evaluează expresii aritmetice și științifice în fereastra Calculator",
+  "plugin.calculator.meta.description": "Calculator științific: evaluează expresii aritmetice și științifice în fereastra Calculator",
   "plugin.calculator.meta.summary": "Calculator: matematică de bază și științifică",
   "plugin.calculator.meta.category": "Birou",
   "plugin.calculator.display.error": "Eroare",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Istoricul nu a putut fi încărcat",
   "plugin.calculator.toast.historyCleared": "Istoric golit",
   "plugin.calculator.toast.clearFailed": "Istoricul nu a putut fi golit",
-  "plugin.calculator.toolbar.angleDeg": "Unghiuri în grade — treci la radiani",
-  "plugin.calculator.toolbar.angleRad": "Unghiuri în radiani — treci la grade",
+  "plugin.calculator.toolbar.angleDeg": "Unghiuri în grade. Treci la radiani",
+  "plugin.calculator.toolbar.angleRad": "Unghiuri în radiani. Treci la grade",
   "plugin.calculator.error.divideByZero": "Nu se poate împărți la zero",
   "plugin.calculator.error.incomplete": "Expresia nu este terminată",
   "plugin.calculator.error.domain": "Nedefinit pentru această valoare",

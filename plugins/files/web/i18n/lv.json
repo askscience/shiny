@@ -105,7 +105,7 @@
   "plugin.files.preview.page": "Lappuse {n}",
   "plugin.files.preview.prev": "Iepriekšējais fails",
   "plugin.files.preview.next": "Nākamais fails",
-  "plugin.files.meta.description": "Failu pārlūks — pārlūkojiet, priekšskatiet un pārvaldiet savas mājas mapes",
+  "plugin.files.meta.description": "Failu pārlūks: pārlūkojiet, priekšskatiet un pārvaldiet savas mājas mapes",
   "plugin.files.meta.summary": "GNOME stila failu pārlūks: režģis/saraksts, sīktēli, ātrais priekšskatījums, augšupielāde un atkritne",
   "plugin.files.meta.category": "Sistēma",
   "plugin.files.empty.recent": "Nav nesen izmantotu failu",

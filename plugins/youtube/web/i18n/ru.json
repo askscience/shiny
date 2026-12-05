@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Видео не найдены",
   "plugin.youtube.empty.noMatch": "Ничего не найдено по запросу “{term}”.",
   "plugin.youtube.empty.searchTitle": "Поиск на YouTube",
-  "plugin.youtube.empty.searchBody": "Введите запрос выше — или попросите ИИ найти видео.",
+  "plugin.youtube.empty.searchBody": "Введите запрос выше или попросите ИИ найти видео.",
   "plugin.youtube.empty.unavailableTitle": "Поиск недоступен",
   "plugin.youtube.empty.retry": "Попробуйте ещё раз через мгновение",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Обновить результаты",
   "plugin.youtube.menu.back": "Назад",
 
-  "plugin.youtube.meta.description": "Смотрите видео YouTube в окне YouTube — ИИ умеет искать видео на YouTube и включать их",
+  "plugin.youtube.meta.description": "Смотрите видео YouTube в окне YouTube. ИИ умеет искать видео на YouTube и включать их",
   "plugin.youtube.meta.summary": "YouTube: поиск с помощью ИИ и воспроизведение в окне YouTube",
   "plugin.youtube.meta.category": "Медиа",
 

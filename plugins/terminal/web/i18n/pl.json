@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Prawdziwy terminal Linuksa w osobnym oknie — wpisuj polecenia powłoki bezpośrednio",
+  "plugin.terminal.meta.description": "Prawdziwy terminal Linuksa w osobnym oknie. Wpisuj polecenia powłoki bezpośrednio",
   "plugin.terminal.meta.summary": "Terminal: prawdziwa powłoka Linuksa w osobnym oknie",
   "plugin.terminal.meta.category": "System",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "ponowne łączenie…",
   "plugin.terminal.status.connected": "połączono",
   "plugin.terminal.status.startFailed": "nie udało się uruchomić powłoki",
-  "plugin.terminal.status.expired": "sesja wygasła — zaloguj się ponownie",
+  "plugin.terminal.status.expired": "sesja wygasła. Zaloguj się ponownie",
   "plugin.terminal.status.xtermFailed": "nie udało się wczytać widoku terminala",
   "plugin.terminal.toast.tabLimit.one": "Terminal: co najwyżej {count} karta",
   "plugin.terminal.toast.tabLimit.few": "Terminal: co najwyżej {count} karty",

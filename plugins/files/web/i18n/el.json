@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Σελίδα {n}",
   "plugin.files.preview.prev": "Προηγούμενο αρχείο",
   "plugin.files.preview.next": "Επόμενο αρχείο",
-  "plugin.files.meta.description": "Περιηγητής αρχείων — περιήγηση, προεπισκόπηση και διαχείριση των φακέλων σας",
+  "plugin.files.meta.description": "Περιηγητής αρχείων: περιήγηση, προεπισκόπηση και διαχείριση των φακέλων σας",
   "plugin.files.meta.summary": "Περιηγητής αρχείων σε στυλ GNOME: πλέγμα/λίστα, μικρογραφίες, γρήγορη προεπισκόπηση, μεταφόρτωση και κάδος",
   "plugin.files.meta.category": "Σύστημα",
   "plugin.files.empty.recent": "Δεν υπάρχουν πρόσφατα αρχεία",

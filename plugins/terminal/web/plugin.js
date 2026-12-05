@@ -1493,7 +1493,7 @@ async function runStream(ctrl) {
     if (ctrl.signal.aborted || streamAbort !== ctrl) return;
     if (res.status === 401) {
       const tab = activePane();
-      if (tab) updateTabStatus(tab, t('plugin.terminal.status.expired', null, 'session expired — sign in again'));
+      if (tab) updateTabStatus(tab, t('plugin.terminal.status.expired', null, 'session expired. Sign in again'));
       scheduleReconnect(5000);
       return;
     }

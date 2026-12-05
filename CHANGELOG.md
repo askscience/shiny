@@ -233,6 +233,9 @@
 
 ### Fixed
 
+- **No long dashes** in the texts of Calculator, PDF, Studio, Terminal,
+  YouTube, Word, Installer and Files in every language.
+
 - **The assistant asks before changing mail or files through the new
   tools.** Moving, archiving and deleting mail (`mail_move`, `mail_archive`,
   `mail_delete`) and writing files from the Editor (`editor_write`,

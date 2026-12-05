@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Zinātniskais kalkulators — aprēķiniet aritmētiskas un zinātniskas izteiksmes Kalkulatora logā",
+  "plugin.calculator.meta.description": "Zinātniskais kalkulators: aprēķiniet aritmētiskas un zinātniskas izteiksmes Kalkulatora logā",
   "plugin.calculator.meta.summary": "Kalkulators: vienkārša un zinātniska matemātika",
   "plugin.calculator.meta.category": "Birojs",
   "plugin.calculator.display.error": "Kļūda",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Nevarēja ielādēt vēsturi",
   "plugin.calculator.toast.historyCleared": "Vēsture notīrīta",
   "plugin.calculator.toast.clearFailed": "Nevarēja notīrīt vēsturi",
-  "plugin.calculator.toolbar.angleDeg": "Leņķi grādos — pārslēgt uz radiāniem",
-  "plugin.calculator.toolbar.angleRad": "Leņķi radiānos — pārslēgt uz grādiem",
+  "plugin.calculator.toolbar.angleDeg": "Leņķi grādos. Pārslēgt uz radiāniem",
+  "plugin.calculator.toolbar.angleRad": "Leņķi radiānos. Pārslēgt uz grādiem",
   "plugin.calculator.error.divideByZero": "Ar nulli dalīt nevar",
   "plugin.calculator.error.incomplete": "Izteiksme nav pabeigta",
   "plugin.calculator.error.domain": "Šai vērtībai nav definēts",

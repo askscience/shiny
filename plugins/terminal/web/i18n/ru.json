@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Настоящий терминал Linux в собственном окне — вводите команды оболочки напрямую",
+  "plugin.terminal.meta.description": "Настоящий терминал Linux в собственном окне. Вводите команды оболочки напрямую",
   "plugin.terminal.meta.summary": "Терминал: настоящая оболочка Linux в собственном окне",
   "plugin.terminal.meta.category": "Система",
   "plugin.terminal.tab.label": "Терминал {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "переподключение…",
   "plugin.terminal.status.connected": "подключено",
   "plugin.terminal.status.startFailed": "не удалось запустить оболочку",
-  "plugin.terminal.status.expired": "сеанс истёк — войдите снова",
+  "plugin.terminal.status.expired": "сеанс истёк. Войдите снова",
   "plugin.terminal.status.xtermFailed": "не удалось загрузить экран терминала",
   "plugin.terminal.toast.tabLimit.one": "Терминал: не более {count} вкладки",
   "plugin.terminal.toast.tabLimit.few": "Терминал: не более {count} вкладок",

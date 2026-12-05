@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Videnskabelig lommeregner — udregn aritmetiske og videnskabelige udtryk i Lommeregner-vinduet",
+  "plugin.calculator.meta.description": "Videnskabelig lommeregner: udregn aritmetiske og videnskabelige udtryk i Lommeregner-vinduet",
   "plugin.calculator.meta.summary": "Lommeregner: almindelig og videnskabelig matematik",
   "plugin.calculator.meta.category": "Kontor",
   "plugin.calculator.display.error": "Fejl",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Kunne ikke indlæse historikken",
   "plugin.calculator.toast.historyCleared": "Historikken er ryddet",
   "plugin.calculator.toast.clearFailed": "Kunne ikke rydde historikken",
-  "plugin.calculator.toolbar.angleDeg": "Vinkler i grader — skift til radianer",
-  "plugin.calculator.toolbar.angleRad": "Vinkler i radianer — skift til grader",
+  "plugin.calculator.toolbar.angleDeg": "Vinkler i grader. Skift til radianer",
+  "plugin.calculator.toolbar.angleRad": "Vinkler i radianer. Skift til grader",
   "plugin.calculator.error.divideByZero": "Man kan ikke dividere med nul",
   "plugin.calculator.error.incomplete": "Udtrykket er ikke færdigt",
   "plugin.calculator.error.domain": "Ikke defineret for denne værdi",

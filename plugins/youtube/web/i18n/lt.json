@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Nerasta vaizdo įrašų",
   "plugin.youtube.empty.noMatch": "Nieko nerasta pagal “{term}”.",
   "plugin.youtube.empty.searchTitle": "Ieškoti YouTube",
-  "plugin.youtube.empty.searchBody": "Įrašykite viršuje — arba paprašykite DI rasti vaizdo įrašą.",
+  "plugin.youtube.empty.searchBody": "Įrašykite viršuje arba paprašykite DI rasti vaizdo įrašą.",
   "plugin.youtube.empty.unavailableTitle": "Paieška nepasiekiama",
   "plugin.youtube.empty.retry": "Bandykite dar kartą po akimirkos",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Atnaujinti rezultatus",
   "plugin.youtube.menu.back": "Atgal",
 
-  "plugin.youtube.meta.description": "Žiūrėkite YouTube vaizdo įrašus YouTube lange — DI gali ieškoti YouTube ir leisti vaizdo įrašus",
+  "plugin.youtube.meta.description": "Žiūrėkite YouTube vaizdo įrašus YouTube lange. DI gali ieškoti YouTube ir leisti vaizdo įrašus",
   "plugin.youtube.meta.summary": "YouTube: DI paieška ir paleidimas YouTube lange",
   "plugin.youtube.meta.category": "Medija",
 

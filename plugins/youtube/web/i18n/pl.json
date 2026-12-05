@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Nie znaleziono filmów",
   "plugin.youtube.empty.noMatch": "Nic nie pasuje do „{term}”.",
   "plugin.youtube.empty.searchTitle": "Szukaj w YouTube",
-  "plugin.youtube.empty.searchBody": "Wpisz zapytanie powyżej — lub poproś AI o znalezienie filmu.",
+  "plugin.youtube.empty.searchBody": "Wpisz zapytanie powyżej lub poproś AI o znalezienie filmu.",
   "plugin.youtube.empty.unavailableTitle": "Wyszukiwanie niedostępne",
   "plugin.youtube.empty.retry": "Spróbuj ponownie za chwilę",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Odśwież wyniki",
   "plugin.youtube.menu.back": "Wstecz",
 
-  "plugin.youtube.meta.description": "Oglądaj filmy YouTube w oknie YouTube — AI może wyszukiwać i odtwarzać filmy",
+  "plugin.youtube.meta.description": "Oglądaj filmy YouTube w oknie YouTube. AI może wyszukiwać i odtwarzać filmy",
   "plugin.youtube.meta.summary": "YouTube: wyszukiwanie i odtwarzanie z pomocą AI w oknie YouTube",
   "plugin.youtube.meta.category": "Media",
 

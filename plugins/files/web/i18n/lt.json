@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Puslapis {n}",
   "plugin.files.preview.prev": "Ankstesnis failas",
   "plugin.files.preview.next": "Kitas failas",
-  "plugin.files.meta.description": "Failų naršyklė — naršykite, peržiūrėkite ir tvarkykite savo namų aplankus",
+  "plugin.files.meta.description": "Failų naršyklė: naršykite, peržiūrėkite ir tvarkykite savo namų aplankus",
   "plugin.files.meta.summary": "GNOME stiliaus failų naršyklė: tinklelis / sąrašas, miniatiūros, greita peržiūra, įkėlimas ir šiukšlinė",
   "plugin.files.meta.category": "Sistema",
   "plugin.files.empty.recent": "Nėra naujausių failų",

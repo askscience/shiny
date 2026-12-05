@@ -12,7 +12,7 @@
   "plugin.youtube.empty.noResults": "Nem található videó",
   "plugin.youtube.empty.noMatch": "Nincs találat erre: „{term}”.",
   "plugin.youtube.empty.searchTitle": "Keresés a YouTube-on",
-  "plugin.youtube.empty.searchBody": "Gépeljen fent — vagy kérje meg az AI-t, hogy keressen egy videót.",
+  "plugin.youtube.empty.searchBody": "Gépeljen fent, vagy kérje meg az AI-t, hogy keressen egy videót.",
   "plugin.youtube.empty.unavailableTitle": "A keresés nem érhető el",
   "plugin.youtube.empty.retry": "Próbálja újra egy pillanat múlva",
   "plugin.youtube.category.watched": "{count}× megnézve",
@@ -21,7 +21,7 @@
   "plugin.youtube.menu.home": "Kezdőlap",
   "plugin.youtube.menu.refresh": "Találatok frissítése",
   "plugin.youtube.menu.back": "Vissza",
-  "plugin.youtube.meta.description": "YouTube-videók nézése a YouTube-ablakban — az AI képes a YouTube-on keresni és videókat lejátszani",
+  "plugin.youtube.meta.description": "YouTube-videók nézése a YouTube-ablakban. Az AI képes a YouTube-on keresni és videókat lejátszani",
   "plugin.youtube.meta.summary": "YouTube: AI-keresés és lejátszás a YouTube-ablakban",
   "plugin.youtube.meta.category": "Média",
 

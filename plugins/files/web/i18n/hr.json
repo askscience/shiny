@@ -105,7 +105,7 @@
   "plugin.files.preview.page": "Stranica {n}",
   "plugin.files.preview.prev": "Prethodna datoteka",
   "plugin.files.preview.next": "Sljedeća datoteka",
-  "plugin.files.meta.description": "Preglednik datoteka — pregledavajte, otvarajte pretpreglede i upravljajte svojim početnim mapama",
+  "plugin.files.meta.description": "Preglednik datoteka: pregledavajte, otvarajte pretpreglede i upravljajte svojim početnim mapama",
   "plugin.files.meta.summary": "Preglednik datoteka u stilu GNOME-a: mreža/popis, minijature, brzi pregled, prijenos i smeće",
   "plugin.files.meta.category": "Sustav",
   "plugin.files.empty.recent": "Nema nedavnih datoteka",

@@ -109,7 +109,7 @@
   "plugin.files.preview.page": "Pagina {n}",
   "plugin.files.preview.prev": "File precedente",
   "plugin.files.preview.next": "File successivo",
-  "plugin.files.meta.description": "Esplora file — sfoglia, visualizza e gestisci le cartelle della tua home",
+  "plugin.files.meta.description": "Esplora file: sfoglia, visualizza e gestisci le cartelle della tua home",
   "plugin.files.meta.summary": "Esplora file in stile GNOME: griglia/elenco, miniature, anteprima rapida, caricamento e cestino",
   "plugin.files.meta.category": "Sistema",
   "plugin.files.empty.recent": "Nessun file recente",

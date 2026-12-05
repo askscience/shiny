@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "No videos found",
   "plugin.youtube.empty.noMatch": "Nothing matched “{term}”.",
   "plugin.youtube.empty.searchTitle": "Search YouTube",
-  "plugin.youtube.empty.searchBody": "Type above — or ask the AI to find a video.",
+  "plugin.youtube.empty.searchBody": "Type above, or ask the AI to find a video.",
   "plugin.youtube.empty.unavailableTitle": "Search unavailable",
   "plugin.youtube.empty.retry": "Try again in a moment",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Refresh results",
   "plugin.youtube.menu.back": "Back",
 
-  "plugin.youtube.meta.description": "Watch YouTube videos in the YouTube window — the AI can search YouTube and play videos",
+  "plugin.youtube.meta.description": "Watch YouTube videos in the YouTube window. The AI can search YouTube and play videos",
   "plugin.youtube.meta.summary": "YouTube: AI search and playback in the YouTube window",
   "plugin.youtube.meta.category": "Media",
 

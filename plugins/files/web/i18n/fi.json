@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Sivu {n}",
   "plugin.files.preview.prev": "Edellinen tiedosto",
   "plugin.files.preview.next": "Seuraava tiedosto",
-  "plugin.files.meta.description": "Tiedostoselain — selaa, esikatsele ja hallitse kotikansioitasi",
+  "plugin.files.meta.description": "Tiedostoselain: selaa, esikatsele ja hallitse kotikansioitasi",
   "plugin.files.meta.summary": "GNOME-tyylinen tiedostoselain: ruudukko/luettelo, pikkukuvat, pikakatselu, lataus ja roskakori",
   "plugin.files.meta.category": "Järjestelmä",
   "plugin.files.empty.recent": "Ei viimeisimpiä tiedostoja",

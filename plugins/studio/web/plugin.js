@@ -510,7 +510,7 @@ async function api(path, options = {}) {
   } catch (e) {
     const m = (options.method || 'GET').toUpperCase();
     const st = e.status ? ` (HTTP ${e.status})` : '';
-    throw new Error(`${m} ${path}${st} — ${e.message || 'request failed'}`);
+    throw new Error(`${m} ${path}${st}: ${e.message || 'request failed'}`);
   }
 }
 
@@ -1185,7 +1185,7 @@ function crossfadeLoop(lp, src, decoded, cfg) {
 /* ── meters (run only while something plays) ── */
 
 function meterNode(getNode, { vertical = true, compact = false } = {}) {
-  const meter = levelMeter({ vertical, compact, clipLabel: t('plugin.studio.mixer.clipLed', null, 'Clip — click to reset') });
+  const meter = levelMeter({ vertical, compact, clipLabel: t('plugin.studio.mixer.clipLed', null, 'Clip: click to reset') });
   meterViews.push({ getNode, meter });
   return meter;
 }
@@ -1820,7 +1820,7 @@ function knob(label, min, max, step, value, onchange, resetTo) {
   const k = dial({ label, min, max, step, value, resetValue: resetTo ?? min, format: fmt,
     onInput: next => {
       onchange(next);
-      setReadout(t('plugin.studio.readout.param', { label, value: fmt(next) }, `${label} — ${fmt(next)}`));
+      setReadout(t('plugin.studio.readout.param', { label, value: fmt(next) }, `${label}: ${fmt(next)}`));
     },
   });
   k.classList.add('studio-knob');
@@ -1828,7 +1828,7 @@ function knob(label, min, max, step, value, onchange, resetTo) {
   k.title = label;
   k._dial = k.dial;
   k._set = k.setValue;
-  k.addEventListener('mouseenter', () => setReadout(t('plugin.studio.readout.param', { label, value: fmt(k.value) }, `${label} — ${fmt(k.value)}`)));
+  k.addEventListener('mouseenter', () => setReadout(t('plugin.studio.readout.param', { label, value: fmt(k.value) }, `${label}: ${fmt(k.value)}`)));
   return k;
 }
 
@@ -2131,7 +2131,7 @@ function connectKnobToAutomation(path, label) {
   autoLane(tr, path);
   markDirty();
   renderArranger();
-  toast(t('plugin.studio.toast.automating', { label, track: tr.name }, `Automating ${label} on “${tr.name}” — click the lane to add points`), { type: 'success' });
+  toast(t('plugin.studio.toast.automating', { label, track: tr.name }, `Automating ${label} on “${tr.name}”. Click the lane to add points`), { type: 'success' });
 }
 
 /* A device knob with an ⌁ button that connects it to an automation lane. */
@@ -2327,7 +2327,7 @@ function renderArranger() {
   }
   const endMk = h('span', 'studio-arr-endmarker');
   endMk.style.left = `${arrangement.length_beats * PPB}px`;
-  endMk.title = t('plugin.studio.arranger.endMarker', null, 'Arrangement end (loop and export length) — drag to change');
+  endMk.title = t('plugin.studio.arranger.endMarker', null, 'Arrangement end (loop and export length): drag to change');
   endMk.addEventListener('pointerdown', (e) => startEndMarkerDrag(e, endMk));
   ruler.appendChild(endMk);
   ruler.addEventListener('click', (e) => {
@@ -2436,7 +2436,7 @@ function renderArranger() {
     el.style.width = `${Math.max(6, dur * PPB - 2)}px`;
     el.style.setProperty('--track', trackColor(tr.color));
     el.dataset.clipIndex = i;
-    el.title = t('plugin.studio.clip.hint3', { name }, `${name} — drag to move (also to another track) · Ctrl-drag duplicates · edges trim · Alt-click splits · double-click edits`);
+    el.title = t('plugin.studio.clip.hint3', { name }, `${name}: drag to move (also to another track) · Ctrl-drag duplicates · edges trim · Alt-click splits · double-click edits`);
     el.addEventListener('contextmenu', (ev) => { ctxClip = { index: i, beat: snapBeat(beatAtClientX(ev.clientX), { shiftKey: true }) }; });
     if (sel?.area === 'arr' && sel.clipIndex === i) el.classList.add('studio-arr-clip--sel');
     if (!arrTrackAudible(tr)) el.classList.add('studio-arr-clip--muted');
@@ -3129,7 +3129,7 @@ function renderDetail() {
       : t('plugin.studio.hint.mixer', null, 'Click a strip to select its track · M/S mute & solo')) + keysHint());
   }
 }
-function keysHint() { return t('plugin.studio.hint.keys3', null, ' — Space play · Enter back to start · L loop · M/S mute/solo · Ctrl+E split · Ctrl+D duplicate · Ctrl+S save · Ctrl+Shift+E export'); }
+function keysHint() { return t('plugin.studio.hint.keys3', null, ' · Space play · Enter back to start · L loop · M/S mute/solo · Ctrl+E split · Ctrl+D duplicate · Ctrl+S save · Ctrl+Shift+E export'); }
 
 /* ── editor page ────────────────────────────────────────────── */
 
@@ -3245,7 +3245,7 @@ function renderEditorToolbar() {
     current.swing = parseFloat(val) || 0;
     markDirty();
     renderEditor();
-  }, t('plugin.studio.hint.swing', null, 'Swing — delays every other 16th (groove)'));
+  }, t('plugin.studio.hint.swing', null, 'Swing: delays every other 16th (groove)'));
   edToolbarEl.appendChild(swingSel);
 
   const v = current.voices[selectedVoice];
@@ -3317,7 +3317,7 @@ function renderStepGrid() {
     head.style.gridRow = String(v + 2);
     head.style.setProperty('--track', trackColor(v));
     head.classList.toggle('studio-track-head--active', v === selectedVoice);
-    head.title = t('plugin.studio.editor.voiceHint', { name: KIND_LABELS[current.voices[v].kind] }, `${KIND_LABELS[current.voices[v].kind]} — click to edit`);
+    head.title = t('plugin.studio.editor.voiceHint', { name: KIND_LABELS[current.voices[v].kind] }, `${KIND_LABELS[current.voices[v].kind]}: click to edit`);
     head.addEventListener('click', () => {
       selectedVoice = v;
       renderEditor();
@@ -3547,7 +3547,7 @@ function auditionNote(v, degree = 0, octave = 0, pad = 0) {
     src.start(now);
     auditionVoice = { src, gain };
   }).catch(() => {});
-  if (MELODIC.has(v.kind)) setReadout(t('plugin.studio.readout.noteOnly', { note: degreeLabel(degree + 12 * octave, current?.tuning || 'edo12') }, `Note — ${degreeLabel(degree + 12 * octave, current?.tuning || 'edo12')}`));
+  if (MELODIC.has(v.kind)) setReadout(t('plugin.studio.readout.noteOnly', { note: degreeLabel(degree + 12 * octave, current?.tuning || 'edo12') }, `Note: ${degreeLabel(degree + 12 * octave, current?.tuning || 'edo12')}`));
 }
 /* Kept name for the piano-roll keys. */
 function auditionKeyDegree(degree) {
@@ -4102,7 +4102,7 @@ function dbFader(label, value, onchange, { meter = null } = {}) {
   const set = (g, fire = true) => {
     cur = clamp(g, 0, 2);
     paint();
-    if (fire) { onchange(cur); setReadout(t('plugin.studio.readout.param', { label, value: `${fmtDb(cur)} dB` }, `${label} — ${fmtDb(cur)} dB`)); }
+    if (fire) { onchange(cur); setReadout(t('plugin.studio.readout.param', { label, value: `${fmtDb(cur)} dB` }, `${label}: ${fmtDb(cur)} dB`)); }
   };
   const fromEvent = (e) => {
     const r = track.getBoundingClientRect();
@@ -4247,7 +4247,7 @@ function renderMixer() {
 
   /* Arranger tracks */
   const row = h('div', 'studio-mixer-row');
-  if (!arrangement.tracks.length) row.appendChild(h('div', 'studio-empty', t('plugin.studio.mixer.empty', null, 'No tracks yet — add one in the Arranger.')));
+  if (!arrangement.tracks.length) row.appendChild(h('div', 'studio-empty', t('plugin.studio.mixer.empty', null, 'No tracks yet. Add one in the Arranger.')));
   for (const tr of arrangement.tracks) {
     if (!Array.isArray(tr.fx)) tr.fx = [];
     const strip = h('div', 'studio-mixer-strip');
@@ -4322,7 +4322,7 @@ function renderMixer() {
     const n = Number(v);
     if (n) fx.loudness = n; else delete fx.loudness;
     content();
-  }, t('plugin.studio.mixer.loudnessHint', null, 'Loudness target — the export is trimmed to this integrated loudness'));
+  }, t('plugin.studio.mixer.loudnessHint', null, 'Loudness target: the export is trimmed to this integrated loudness'));
   lsel.classList.add('studio-mixer-loudness');
   mstrip.appendChild(lsel);
   mstrip.appendChild(dbFader(t('plugin.studio.mixer.mainGain', null, 'Master'), arrangement.master ?? 0.9, (g) => { arrangement.master = g; markDirty(); }, { meter: meterNode(() => masterNodes?.meter) }));
@@ -4484,7 +4484,7 @@ function renderSynthme() {
   const d = synthmeDraft;
 
   const head = h('div', 'studio-synthme-head');
-  head.appendChild(h('span', 'studio-synthme-title', t('plugin.studio.synthme.title', null, 'SynthMe — instrument creator')));
+  head.appendChild(h('span', 'studio-synthme-title', t('plugin.studio.synthme.title', null, 'SynthMe: instrument creator')));
   const name = uiInput();
   name.type = 'text';
   name.classList.add(...('studio-title studio-title--clip').split(/\s+/));
@@ -5146,7 +5146,7 @@ function aiField(label, control, hint) {
 function renderAiPanel() {
   if (!aiBodyEl || !overlayOpen('ai', aiPanelEl)) return;
   aiBodyEl.textContent = '';
-  aiBodyEl.appendChild(h('p', 'studio-ai-intro', t('plugin.studio.ai.intro', null, 'Describe a song and the local music model writes it — vocals included. It runs on this computer and takes several minutes; the result lands on a new audio track.')));
+  aiBodyEl.appendChild(h('p', 'studio-ai-intro', t('plugin.studio.ai.intro', null, 'Describe a song and the local music model writes it, vocals included. It runs on this computer and takes several minutes; the result lands on a new audio track.')));
 
   const style = document.createElement('textarea');
   style.className = 'studio-ai-text';
@@ -5260,7 +5260,7 @@ async function startModelDownload(quality) {
         const active = Object.values(downloads).some((d) => d?.status === 'downloading' || d?.status === 'running');
         if (!active) {
           clearInterval(poll);
-          aiNotice = { kind: 'engine', text: t('plugin.studio.ai.downloaded', null, 'Download finished — press Generate.') };
+          aiNotice = { kind: 'engine', text: t('plugin.studio.ai.downloaded', null, 'Download finished. Press Generate.') };
           renderAiPanel();
         }
       } catch (_) { clearInterval(poll); }
@@ -5348,7 +5348,7 @@ function renderBrowserSection(match, searching) {
   if (browserTab === 'audio') { renderLibraryList(match, searching); return; }
 
   if (browserTab === 'patterns') {
-    if (!tracks.length) { browserListEl.appendChild(h('div', 'studio-empty', t('plugin.studio.empty.noPatterns', null, 'No saved patterns yet — save one from the Editor toolbar.'))); return; }
+    if (!tracks.length) { browserListEl.appendChild(h('div', 'studio-empty', t('plugin.studio.empty.noPatterns', null, 'No saved patterns yet. Save one from the Editor toolbar.'))); return; }
     for (const tr of tracks) {
       if (!match(tr.title)) continue;
       browserListEl.appendChild(browserRow({
@@ -5541,7 +5541,7 @@ function renderBrowserSection(match, searching) {
       }));
     }
     if (!factory.length && !presets.some((p) => p.kind === v.kind)) {
-      browserListEl.appendChild(h('div', 'studio-empty', t('plugin.studio.empty.noPresets', { instrument: KIND_LABELS[v.kind] }, `No presets for ${KIND_LABELS[v.kind]} — save one from the device header.`)));
+      browserListEl.appendChild(h('div', 'studio-empty', t('plugin.studio.empty.noPresets', { instrument: KIND_LABELS[v.kind] }, `No presets for ${KIND_LABELS[v.kind]}. Save one from the device header.`)));
     }
   }
 }
@@ -5872,8 +5872,8 @@ export function mountStudioTile() {
     ['arranger', 'ui/arranger', 'plugin.studio.toolbar.arrangerLabel', 'Arranger timeline', 'plugin.studio.toolbar.arrangerLabel', 'Arranger timeline'],
     ['launcher', 'ui/launcher', 'plugin.studio.toolbar.launcherLabel', 'Clip Launcher', 'plugin.studio.toolbar.launcherLabel', 'Clip Launcher'],
     ['split', 'ui/layers', 'plugin.studio.toolbar.splitLabel', 'Arranger and Launcher', 'plugin.studio.toolbar.splitHint', 'Arranger and Clip Launcher side by side'],
-    ['synthme', 'ui/synthme', 'plugin.studio.toolbar.synthmeLabel', 'SynthMe instrument builder', 'plugin.studio.toolbar.synthmeHint', 'SynthMe — build and save custom instruments'],
-    ['grid', 'ui/grid', 'plugin.studio.toolbar.gridLabel', 'WaveMe modular patch editor', 'plugin.studio.toolbar.gridHint', 'WaveMe — modular patch editor'],
+    ['synthme', 'ui/synthme', 'plugin.studio.toolbar.synthmeLabel', 'SynthMe instrument builder', 'plugin.studio.toolbar.synthmeHint', 'SynthMe: build and save custom instruments'],
+    ['grid', 'ui/grid', 'plugin.studio.toolbar.gridLabel', 'WaveMe modular patch editor', 'plugin.studio.toolbar.gridHint', 'WaveMe: modular patch editor'],
   ];
   viewSeg = segmented({
     label: t('plugin.studio.toolbar.views', null, 'Views'),
@@ -5978,7 +5978,7 @@ export function mountStudioTile() {
     if (!overlayOpen('ai', aiPanelEl)) openAiPanel(); else closeAiPanel();
   } });
   aiBtnEl.classList.add('studio-transport', 'studio-ai-btn');
-  aiBtnEl.title = t('plugin.studio.toolbar.ai', null, 'AI song — generate a full song with the local music model');
+  aiBtnEl.title = t('plugin.studio.toolbar.ai', null, 'AI song: generate a full song with the local music model');
   aiBtnEl.setAttribute('aria-label', t('plugin.studio.toolbar.aiLabel', null, 'AI song'));
 
   const mixBtn = button({ variant: 'ghost', icon: 'ui/channels', label: '', onClick: () => openDetail('mixer') });

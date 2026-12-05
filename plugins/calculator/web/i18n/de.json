@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Wissenschaftlicher Rechner — arithmetische und wissenschaftliche Ausdrücke im Rechner-Fenster berechnen",
+  "plugin.calculator.meta.description": "Wissenschaftlicher Rechner: arithmetische und wissenschaftliche Ausdrücke im Rechner-Fenster berechnen",
   "plugin.calculator.meta.summary": "Rechner: Grundrechenarten und wissenschaftliche Mathematik",
   "plugin.calculator.meta.category": "Office",
   "plugin.calculator.display.error": "Fehler",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Der Verlauf konnte nicht geladen werden",
   "plugin.calculator.toast.historyCleared": "Verlauf geleert",
   "plugin.calculator.toast.clearFailed": "Der Verlauf konnte nicht geleert werden",
-  "plugin.calculator.toolbar.angleDeg": "Winkel in Grad — zu Bogenmaß wechseln",
-  "plugin.calculator.toolbar.angleRad": "Winkel in Bogenmaß — zu Grad wechseln",
+  "plugin.calculator.toolbar.angleDeg": "Winkel in Grad. Zu Bogenmaß wechseln",
+  "plugin.calculator.toolbar.angleRad": "Winkel in Bogenmaß. Zu Grad wechseln",
   "plugin.calculator.error.divideByZero": "Durch null kann man nicht teilen",
   "plugin.calculator.error.incomplete": "Der Ausdruck ist nicht vollständig",
   "plugin.calculator.error.domain": "Für diesen Wert nicht definiert",

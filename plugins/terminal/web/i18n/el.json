@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Πραγματικό τερματικό Linux σε δικό του παράθυρο — πληκτρολογήστε απευθείας εντολές κελύφους",
+  "plugin.terminal.meta.description": "Πραγματικό τερματικό Linux σε δικό του παράθυρο. Πληκτρολογήστε απευθείας εντολές κελύφους",
   "plugin.terminal.meta.summary": "Τερματικό: πραγματικό κέλυφος Linux σε δικό του παράθυρο",
   "plugin.terminal.meta.category": "Σύστημα",
   "plugin.terminal.tab.label": "Τερματικό {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "επανασύνδεση…",
   "plugin.terminal.status.connected": "συνδεδεμένο",
   "plugin.terminal.status.startFailed": "δεν ήταν δυνατή η εκκίνηση κελύφους",
-  "plugin.terminal.status.expired": "η συνεδρία έληξε — συνδεθείτε ξανά",
+  "plugin.terminal.status.expired": "η συνεδρία έληξε. Συνδεθείτε ξανά",
   "plugin.terminal.status.xtermFailed": "δεν ήταν δυνατή η φόρτωση της οθόνης του τερματικού",
   "plugin.terminal.toast.tabLimit.one": "Τερματικό: το πολύ {count} καρτέλα",
   "plugin.terminal.toast.tabLimit.other": "Τερματικό: το πολύ {count} καρτέλες",

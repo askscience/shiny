@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Mokslinis skaičiuotuvas — apskaičiuokite aritmetines ir mokslines išraiškas Skaičiuotuvo lange",
+  "plugin.calculator.meta.description": "Mokslinis skaičiuotuvas: apskaičiuokite aritmetines ir mokslines išraiškas Skaičiuotuvo lange",
   "plugin.calculator.meta.summary": "Skaičiuotuvas: paprasta ir mokslinė matematika",
   "plugin.calculator.meta.category": "Biuras",
   "plugin.calculator.display.error": "Klaida",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Nepavyko įkelti istorijos",
   "plugin.calculator.toast.historyCleared": "Istorija išvalyta",
   "plugin.calculator.toast.clearFailed": "Nepavyko išvalyti istorijos",
-  "plugin.calculator.toolbar.angleDeg": "Kampai laipsniais — perjungti į radianus",
-  "plugin.calculator.toolbar.angleRad": "Kampai radianais — perjungti į laipsnius",
+  "plugin.calculator.toolbar.angleDeg": "Kampai laipsniais. Perjungti į radianus",
+  "plugin.calculator.toolbar.angleRad": "Kampai radianais. Perjungti į laipsnius",
   "plugin.calculator.error.divideByZero": "Dalyti iš nulio negalima",
   "plugin.calculator.error.incomplete": "Reiškinys nebaigtas",
   "plugin.calculator.error.domain": "Šiai reikšmei neapibrėžta",

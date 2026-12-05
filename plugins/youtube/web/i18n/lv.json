@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Nav atrasts neviens video",
   "plugin.youtube.empty.noMatch": "Nekas neatbilst “{term}”.",
   "plugin.youtube.empty.searchTitle": "Meklēt YouTube",
-  "plugin.youtube.empty.searchBody": "Rakstiet augšā — vai palūdziet MI atrast video.",
+  "plugin.youtube.empty.searchBody": "Rakstiet augšā vai palūdziet MI atrast video.",
   "plugin.youtube.empty.unavailableTitle": "Meklēšana nav pieejama",
   "plugin.youtube.empty.retry": "Mēģiniet vēlreiz pēc brīža",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Atjaunināt rezultātus",
   "plugin.youtube.menu.back": "Atpakaļ",
 
-  "plugin.youtube.meta.description": "Skatieties YouTube video YouTube logā — MI var meklēt YouTube un atskaņot video",
+  "plugin.youtube.meta.description": "Skatieties YouTube video YouTube logā. MI var meklēt YouTube un atskaņot video",
   "plugin.youtube.meta.summary": "YouTube: MI meklēšana un atskaņošana YouTube logā",
   "plugin.youtube.meta.category": "Mediji",
 

@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Tikras Linux terminalas atskirame lange — rašykite komandas tiesiogiai",
+  "plugin.terminal.meta.description": "Tikras Linux terminalas atskirame lange. Rašykite komandas tiesiogiai",
   "plugin.terminal.meta.summary": "Terminalas: tikras Linux apvalkalas atskirame lange",
   "plugin.terminal.meta.category": "Sistema",
   "plugin.terminal.tab.label": "Terminalas {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "jungiamasi iš naujo…",
   "plugin.terminal.status.connected": "prisijungta",
   "plugin.terminal.status.startFailed": "nepavyko paleisti apvalkalo",
-  "plugin.terminal.status.expired": "seansas baigėsi — prisijunkite iš naujo",
+  "plugin.terminal.status.expired": "seansas baigėsi. Prisijunkite iš naujo",
   "plugin.terminal.status.xtermFailed": "nepavyko įkelti terminalo rodinio",
   "plugin.terminal.toast.tabLimit.one": "Terminalas: ne daugiau kaip {count} kortelė",
   "plugin.terminal.toast.tabLimit.few": "Terminalas: ne daugiau kaip {count} kortelės",

@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Leht {n}",
   "plugin.files.preview.prev": "Eelmine fail",
   "plugin.files.preview.next": "Järgmine fail",
-  "plugin.files.meta.description": "Failihaldur — sirvi, vaata eelvaadet ja halda oma kodukaustu",
+  "plugin.files.meta.description": "Failihaldur: sirvi, vaata eelvaadet ja halda oma kodukaustu",
   "plugin.files.meta.summary": "GNOME-stiilis failihaldur: ruudustik/loend, pisipildid, kiire eelvaade, üleslaadimine ja prügikast",
   "plugin.files.meta.category": "Süsteem",
   "plugin.files.empty.recent": "Hiljutisi faile pole",

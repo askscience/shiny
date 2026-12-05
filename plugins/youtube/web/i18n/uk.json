@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Відео не знайдено",
   "plugin.youtube.empty.noMatch": "Нічого не відповідає “{term}”.",
   "plugin.youtube.empty.searchTitle": "Пошук на YouTube",
-  "plugin.youtube.empty.searchBody": "Введіть запит вище — або попросіть ШІ знайти відео.",
+  "plugin.youtube.empty.searchBody": "Введіть запит вище або попросіть ШІ знайти відео.",
   "plugin.youtube.empty.unavailableTitle": "Пошук недоступний",
   "plugin.youtube.empty.retry": "Спробуйте за мить",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Оновити результати",
   "plugin.youtube.menu.back": "Назад",
 
-  "plugin.youtube.meta.description": "Дивіться відео YouTube у вікні YouTube — ШІ може шукати на YouTube і відтворювати відео",
+  "plugin.youtube.meta.description": "Дивіться відео YouTube у вікні YouTube. ШІ може шукати на YouTube і відтворювати відео",
   "plugin.youtube.meta.summary": "YouTube: пошук за допомогою ШІ та відтворення у вікні YouTube",
   "plugin.youtube.meta.category": "Медіа",
 

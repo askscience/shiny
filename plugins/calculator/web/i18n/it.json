@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Calcolatrice scientifica — valuta espressioni aritmetiche e scientifiche nella finestra Calculator",
+  "plugin.calculator.meta.description": "Calcolatrice scientifica: valuta espressioni aritmetiche e scientifiche nella finestra Calculator",
   "plugin.calculator.meta.summary": "Calculator: matematica di base e scientifica",
   "plugin.calculator.meta.category": "Ufficio",
   "plugin.calculator.display.error": "Errore",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Impossibile caricare la cronologia",
   "plugin.calculator.toast.historyCleared": "Cronologia cancellata",
   "plugin.calculator.toast.clearFailed": "Impossibile cancellare la cronologia",
-  "plugin.calculator.toolbar.angleDeg": "Angoli in gradi — passa ai radianti",
-  "plugin.calculator.toolbar.angleRad": "Angoli in radianti — passa ai gradi",
+  "plugin.calculator.toolbar.angleDeg": "Angoli in gradi. Passa ai radianti",
+  "plugin.calculator.toolbar.angleRad": "Angoli in radianti. Passa ai gradi",
   "plugin.calculator.error.divideByZero": "Non si può dividere per zero",
   "plugin.calculator.error.incomplete": "L'espressione non è finita",
   "plugin.calculator.error.domain": "Non definito per questo valore",

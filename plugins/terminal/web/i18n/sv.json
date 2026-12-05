@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "En riktig Linux-terminal i ett eget fönster — skriv skalkommandon direkt",
+  "plugin.terminal.meta.description": "En riktig Linux-terminal i ett eget fönster. Skriv skalkommandon direkt",
   "plugin.terminal.meta.summary": "Terminal: ett riktigt Linux-skal i ett eget fönster",
   "plugin.terminal.meta.category": "System",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "återansluter…",
   "plugin.terminal.status.connected": "ansluten",
   "plugin.terminal.status.startFailed": "kunde inte starta ett skal",
-  "plugin.terminal.status.expired": "sessionen har gått ut — logga in igen",
+  "plugin.terminal.status.expired": "sessionen har gått ut. Logga in igen",
   "plugin.terminal.status.xtermFailed": "kunde inte läsa in terminalvisningen",
   "plugin.terminal.toast.tabLimit.one": "Terminal: högst {count} flik",
   "plugin.terminal.toast.tabLimit.other": "Terminal: högst {count} flikar",

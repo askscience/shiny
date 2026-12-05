@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Vetenskaplig räknare — beräkna aritmetiska och vetenskapliga uttryck i Kalkylator-fönstret",
+  "plugin.calculator.meta.description": "Vetenskaplig räknare: beräkna aritmetiska och vetenskapliga uttryck i Kalkylator-fönstret",
   "plugin.calculator.meta.summary": "Kalkylator: grundläggande och vetenskaplig matematik",
   "plugin.calculator.meta.category": "Kontor",
   "plugin.calculator.display.error": "Fel",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Kunde inte läsa in historiken",
   "plugin.calculator.toast.historyCleared": "Historiken rensad",
   "plugin.calculator.toast.clearFailed": "Kunde inte rensa historiken",
-  "plugin.calculator.toolbar.angleDeg": "Vinklar i grader — byt till radianer",
-  "plugin.calculator.toolbar.angleRad": "Vinklar i radianer — byt till grader",
+  "plugin.calculator.toolbar.angleDeg": "Vinklar i grader. Byt till radianer",
+  "plugin.calculator.toolbar.angleRad": "Vinklar i radianer. Byt till grader",
   "plugin.calculator.error.divideByZero": "Det går inte att dela med noll",
   "plugin.calculator.error.incomplete": "Uttrycket är inte färdigt",
   "plugin.calculator.error.domain": "Inte definierat för det här värdet",

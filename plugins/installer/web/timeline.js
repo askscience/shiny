@@ -272,7 +272,7 @@ export function renderTimelinePanel(options) {
     if (isGap && canSelectGap) {
       node = el('button', segmentClass(segment, which));
       node.type = 'button';
-      node.setAttribute('aria-label', `${t('disk.timeline.gap', 'Free space')} ${compact(segment.size, formatBytes)} — ${t('disk.timeline.installHere', 'Install here')}`);
+      node.setAttribute('aria-label', `${t('disk.timeline.gap', 'Free space')} ${compact(segment.size, formatBytes)}. ${t('disk.timeline.installHere', 'Install here')}`);
       node.addEventListener('click', () => onSelectGap?.(segment.gap || {
         start_bytes: segment.start,
         size_bytes: segment.size,
@@ -281,7 +281,7 @@ export function renderTimelinePanel(options) {
       && rootCandidates(disk).some((part) => part.path === segment.part.path)) {
       node = el('button', segmentClass(segment, which));
       node.type = 'button';
-      node.setAttribute('aria-label', `${label} ${compact(segment.size, formatBytes)} — ${t('disk.existing.pickOne', 'Install LiteAura in this partition')}`);
+      node.setAttribute('aria-label', `${label} ${compact(segment.size, formatBytes)}. ${t('disk.existing.pickOne', 'Install LiteAura in this partition')}`);
       node.addEventListener('click', () => onSelectPartition?.(segment.part));
     } else {
       node = el('div', segmentClass(segment, which));

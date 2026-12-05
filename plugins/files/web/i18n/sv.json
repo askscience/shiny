@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Sida {n}",
   "plugin.files.preview.prev": "Föregående fil",
   "plugin.files.preview.next": "Nästa fil",
-  "plugin.files.meta.description": "Filbläddrare — bläddra i, förhandsvisa och hantera dina hemmappar",
+  "plugin.files.meta.description": "Filbläddrare: bläddra i, förhandsvisa och hantera dina hemmappar",
   "plugin.files.meta.summary": "Filbläddrare i GNOME-stil: rutnät/lista, miniatyrer, snabb förhandsvisning, uppladdning och papperskorg",
   "plugin.files.meta.category": "System",
   "plugin.files.empty.recent": "Inga senaste filer",

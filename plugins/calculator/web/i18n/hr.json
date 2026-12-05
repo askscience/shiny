@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Znanstveni kalkulator — računajte aritmetičke i znanstvene izraze u prozoru Kalkulator",
+  "plugin.calculator.meta.description": "Znanstveni kalkulator: računajte aritmetičke i znanstvene izraze u prozoru Kalkulator",
   "plugin.calculator.meta.summary": "Kalkulator: osnovna i znanstvena matematika",
   "plugin.calculator.meta.category": "Ured",
   "plugin.calculator.display.error": "Pogreška",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Nije moguće učitati povijest",
   "plugin.calculator.toast.historyCleared": "Povijest izbrisana",
   "plugin.calculator.toast.clearFailed": "Nije moguće izbrisati povijest",
-  "plugin.calculator.toolbar.angleDeg": "Kutovi u stupnjevima — prebaci na radijane",
-  "plugin.calculator.toolbar.angleRad": "Kutovi u radijanima — prebaci na stupnjeve",
+  "plugin.calculator.toolbar.angleDeg": "Kutovi u stupnjevima. Prebaci na radijane",
+  "plugin.calculator.toolbar.angleRad": "Kutovi u radijanima. Prebaci na stupnjeve",
   "plugin.calculator.error.divideByZero": "Nulom se ne može dijeliti",
   "plugin.calculator.error.incomplete": "Izraz nije dovršen",
   "plugin.calculator.error.domain": "Nije definirano za ovu vrijednost",

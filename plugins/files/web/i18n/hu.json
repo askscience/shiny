@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "{n}. oldal",
   "plugin.files.preview.prev": "Előző fájl",
   "plugin.files.preview.next": "Következő fájl",
-  "plugin.files.meta.description": "Fájlböngésző — a saját mappáinak böngészése, előnézete és kezelése",
+  "plugin.files.meta.description": "Fájlböngésző: a saját mappáinak böngészése, előnézete és kezelése",
   "plugin.files.meta.summary": "GNOME-stílusú fájlböngésző: rács/lista, bélyegképek, gyors előnézet, feltöltés és kuka",
   "plugin.files.meta.category": "Rendszer",
   "plugin.files.empty.recent": "Nincsenek legutóbbi fájlok",

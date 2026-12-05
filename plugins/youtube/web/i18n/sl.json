@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Ni najdenih videoposnetkov",
   "plugin.youtube.empty.noMatch": "Nič se ne ujema z “{term}”.",
   "plugin.youtube.empty.searchTitle": "Iskanje po YouTubu",
-  "plugin.youtube.empty.searchBody": "Vnesite zgoraj — ali prosite umetno inteligenco, naj poišče videoposnetek.",
+  "plugin.youtube.empty.searchBody": "Vnesite zgoraj ali prosite umetno inteligenco, naj poišče videoposnetek.",
   "plugin.youtube.empty.unavailableTitle": "Iskanje ni na voljo",
   "plugin.youtube.empty.retry": "Poskusite znova čez trenutek",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Osveži zadetke",
   "plugin.youtube.menu.back": "Nazaj",
 
-  "plugin.youtube.meta.description": "Glejte videoposnetke YouTube v oknu YouTube — umetna inteligenca lahko išče po YouTubu in predvaja videoposnetke",
+  "plugin.youtube.meta.description": "Glejte videoposnetke YouTube v oknu YouTube. Umetna inteligenca lahko išče po YouTubu in predvaja videoposnetke",
   "plugin.youtube.meta.summary": "YouTube: iskanje z umetno inteligenco in predvajanje v oknu YouTube",
   "plugin.youtube.meta.category": "Predstavnost",
 

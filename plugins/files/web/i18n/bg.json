@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Страница {n}",
   "plugin.files.preview.prev": "Предишен файл",
   "plugin.files.preview.next": "Следващ файл",
-  "plugin.files.meta.description": "Файлов браузър — разглеждайте, преглеждайте и управлявайте домашните си папки",
+  "plugin.files.meta.description": "Файлов браузър: разглеждайте, преглеждайте и управлявайте домашните си папки",
   "plugin.files.meta.summary": "Файлов браузър в стил GNOME: решетка/списък, миниатюри, бърз преглед, качване и кошче",
   "plugin.files.meta.category": "Системни",
   "plugin.files.empty.recent": "Няма скорошни файлове",

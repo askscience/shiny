@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Inga videor hittades",
   "plugin.youtube.empty.noMatch": "Inget matchade “{term}”.",
   "plugin.youtube.empty.searchTitle": "Sök på YouTube",
-  "plugin.youtube.empty.searchBody": "Skriv ovan — eller be AI:n hitta en video.",
+  "plugin.youtube.empty.searchBody": "Skriv ovan eller be AI:n hitta en video.",
   "plugin.youtube.empty.unavailableTitle": "Sökningen är inte tillgänglig",
   "plugin.youtube.empty.retry": "Försök igen om en stund",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Uppdatera resultaten",
   "plugin.youtube.menu.back": "Tillbaka",
 
-  "plugin.youtube.meta.description": "Titta på YouTube-videor i YouTube-fönstret — AI:n kan söka på YouTube och spela videor",
+  "plugin.youtube.meta.description": "Titta på YouTube-videor i YouTube-fönstret. AI:n kan söka på YouTube och spela videor",
   "plugin.youtube.meta.summary": "YouTube: AI-sökning och uppspelning i YouTube-fönstret",
   "plugin.youtube.meta.category": "Media",
 

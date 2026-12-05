@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Strona {n}",
   "plugin.files.preview.prev": "Poprzedni plik",
   "plugin.files.preview.next": "Następny plik",
-  "plugin.files.meta.description": "Przeglądarka plików — przeglądaj, podglądaj i zarządzaj folderami domowymi",
+  "plugin.files.meta.description": "Przeglądarka plików: przeglądaj, podglądaj i zarządzaj folderami domowymi",
   "plugin.files.meta.summary": "Przeglądarka plików w stylu GNOME: siatka i lista, miniatury, szybki podgląd, wgrywanie plików i kosz",
   "plugin.files.meta.category": "System",
   "plugin.files.empty.recent": "Brak ostatnich plików",

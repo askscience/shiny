@@ -121,7 +121,7 @@
   "plugin.files.preview.page": "Leathanach {n}",
   "plugin.files.preview.prev": "An comhad roimhe seo",
   "plugin.files.preview.next": "An chéad chomhad eile",
-  "plugin.files.meta.description": "Brabhsálaí comhad — brabhsáil, réamhamharc agus bainistigh do fhillteáin bhaile",
+  "plugin.files.meta.description": "Brabhsálaí comhad: brabhsáil, réamhamharc agus bainistigh do fhillteáin bhaile",
   "plugin.files.meta.summary": "Brabhsálaí comhad ar nós GNOME: greille/liosta, mionsamhlacha, réamhamharc tapa, uaslódáil agus bosca bruscair",
   "plugin.files.meta.category": "Córas",
   "plugin.files.empty.recent": "Níl aon chomhad le déanaí",

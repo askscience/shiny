@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Δεν βρέθηκαν βίντεο",
   "plugin.youtube.empty.noMatch": "Τίποτε δεν ταιριάζει με “{term}”.",
   "plugin.youtube.empty.searchTitle": "Αναζήτηση στο YouTube",
-  "plugin.youtube.empty.searchBody": "Πληκτρολογήστε παραπάνω — ή ζητήστε από την AI να βρει ένα βίντεο.",
+  "plugin.youtube.empty.searchBody": "Πληκτρολογήστε παραπάνω ή ζητήστε από την AI να βρει ένα βίντεο.",
   "plugin.youtube.empty.unavailableTitle": "Η αναζήτηση δεν είναι διαθέσιμη",
   "plugin.youtube.empty.retry": "Δοκιμάστε ξανά σε λίγο",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Ανανέωση αποτελεσμάτων",
   "plugin.youtube.menu.back": "Πίσω",
 
-  "plugin.youtube.meta.description": "Παρακολουθήστε βίντεο YouTube στο παράθυρο του YouTube — η AI μπορεί να αναζητήσει στο YouTube και να αναπαράγει βίντεο",
+  "plugin.youtube.meta.description": "Παρακολουθήστε βίντεο YouTube στο παράθυρο του YouTube. Η AI μπορεί να αναζητήσει στο YouTube και να αναπαράγει βίντεο",
   "plugin.youtube.meta.summary": "YouTube: αναζήτηση με AI και αναπαραγωγή στο παράθυρο του YouTube",
   "plugin.youtube.meta.category": "Πολυμέσα",
 

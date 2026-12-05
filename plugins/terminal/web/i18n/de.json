@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Ein echtes Linux-Terminal in einem eigenen Fenster — Shell-Befehle direkt eingeben",
+  "plugin.terminal.meta.description": "Ein echtes Linux-Terminal in einem eigenen Fenster. Shell-Befehle direkt eingeben",
   "plugin.terminal.meta.summary": "Terminal: eine echte Linux-Shell in einem eigenen Fenster",
   "plugin.terminal.meta.category": "System",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "Verbindung wird wiederhergestellt…",
   "plugin.terminal.status.connected": "verbunden",
   "plugin.terminal.status.startFailed": "die Shell konnte nicht gestartet werden",
-  "plugin.terminal.status.expired": "Sitzung abgelaufen — melden Sie sich erneut an",
+  "plugin.terminal.status.expired": "Sitzung abgelaufen. Melden Sie sich erneut an",
   "plugin.terminal.status.xtermFailed": "die Terminalanzeige konnte nicht geladen werden",
   "plugin.terminal.toast.tabLimit.one": "Terminal: höchstens {count} Tab",
   "plugin.terminal.toast.tabLimit.other": "Terminal: höchstens {count} Tabs",

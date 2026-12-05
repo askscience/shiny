@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "Nenašli sa žiadne videá",
   "plugin.youtube.empty.noMatch": "Nič nezodpovedá výrazu “{term}”.",
   "plugin.youtube.empty.searchTitle": "Hľadať na YouTube",
-  "plugin.youtube.empty.searchBody": "Píšte vyššie — alebo požiadajte AI, aby našla video.",
+  "plugin.youtube.empty.searchBody": "Píšte vyššie alebo požiadajte AI, aby našla video.",
   "plugin.youtube.empty.unavailableTitle": "Hľadanie nie je dostupné",
   "plugin.youtube.empty.retry": "Skúste to o chvíľu znova",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Obnoviť výsledky",
   "plugin.youtube.menu.back": "Späť",
 
-  "plugin.youtube.meta.description": "Pozerajte videá na YouTube v okne YouTube — AI vie hľadať na YouTube a prehrávať videá",
+  "plugin.youtube.meta.description": "Pozerajte videá na YouTube v okne YouTube. AI vie hľadať na YouTube a prehrávať videá",
   "plugin.youtube.meta.summary": "YouTube: vyhľadávanie a prehrávanie pomocou AI v okne YouTube",
   "plugin.youtube.meta.category": "Médiá",
 

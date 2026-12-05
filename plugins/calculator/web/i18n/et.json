@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Teaduslik kalkulaator — arvuta aritmeetilisi ja teaduslikke avaldisi Kalkulaatori aknas",
+  "plugin.calculator.meta.description": "Teaduslik kalkulaator: arvuta aritmeetilisi ja teaduslikke avaldisi Kalkulaatori aknas",
   "plugin.calculator.meta.summary": "Kalkulaator: lihtne ja teaduslik matemaatika",
   "plugin.calculator.meta.category": "Kontor",
   "plugin.calculator.display.error": "Viga",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Ajalugu ei saanud laadida",
   "plugin.calculator.toast.historyCleared": "Ajalugu tühjendatud",
   "plugin.calculator.toast.clearFailed": "Ajalugu ei saanud tühjendada",
-  "plugin.calculator.toolbar.angleDeg": "Nurgad kraadides — lülitu radiaanidele",
-  "plugin.calculator.toolbar.angleRad": "Nurgad radiaanides — lülitu kraadidele",
+  "plugin.calculator.toolbar.angleDeg": "Nurgad kraadides. Lülitu radiaanidele",
+  "plugin.calculator.toolbar.angleRad": "Nurgad radiaanides. Lülitu kraadidele",
   "plugin.calculator.error.divideByZero": "Nulliga ei saa jagada",
   "plugin.calculator.error.incomplete": "Avaldis pole lõpetatud",
   "plugin.calculator.error.domain": "Selle väärtuse jaoks pole määratud",

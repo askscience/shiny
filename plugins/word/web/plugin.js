@@ -702,7 +702,7 @@ function ruler(axis) {
     const h = controlButton();
     h.className = `word-ruler-handle word-ruler-handle--${side}`;
     h.tabIndex = -1;
-    h.title = t(`plugin.word.ruler.${side}`, null, `${side[0].toUpperCase()}${side.slice(1)} margin — drag; double-click resets`);
+    h.title = t(`plugin.word.ruler.${side}`, null, `${side[0].toUpperCase()}${side.slice(1)} margin: drag; double-click resets`);
     wireRulerHandle(h, side);
     el.appendChild(h);
   }
@@ -1314,7 +1314,7 @@ async function importFile(file) {
     const found = docs.find((d) => d.id === res?.data?.id);
     if (found) await openDoc(found); else await openNewest();
   } catch (e) {
-    toast(e.message || t('plugin.word.toast.importFailed', null, 'Import failed — is this a document Word can read?'), { type: 'error' });
+    toast(e.message || t('plugin.word.toast.importFailed', null, 'Import failed. Is this a document Word can read?'), { type: 'error' });
   }
 }
 
@@ -1365,7 +1365,7 @@ async function askAi(instruction, { needsSelection = false } = {}) {
   let msg = t('plugin.word.ai.prefix', { title }, `In the Word document "${title}":`) + ' ' + instruction;
   if (sel) msg += `\n\n${t('plugin.word.ai.selection', null, 'Selected text')}:\n"${sel.slice(0, 4000)}"`;
   const sent = await askInChat(msg);
-  if (!sent) toast(t('plugin.word.ai.busy', null, 'The assistant is busy — try again in a moment'), { type: 'info' });
+  if (!sent) toast(t('plugin.word.ai.busy', null, 'The assistant is busy. Try again in a moment'), { type: 'info' });
 }
 
 function openAiMenu(anchor) {
@@ -2306,7 +2306,7 @@ function buildFormatRow() {
   // On a phone the font and size pickers fold whole into More, after the tools.
   fontSelect.dataset.foldable = '';
   fontSelect.select.setAttribute('aria-label', t('plugin.word.toolbar.font', null, 'Font'));
-  fontSelect.select.title = t('plugin.word.toolbar.fontHint', null, 'Font — applies to the selection, or the paragraph at the caret');
+  fontSelect.select.title = t('plugin.word.toolbar.fontHint', null, 'Font: applies to the selection, or to the paragraph at the caret');
   fontSelect.addEventListener('pointerdown', rememberSelection, true);
   void listFonts().then((families) => {
     const extra = families.filter((f) => !DOCUMENT_FAMILIES.includes(f));
@@ -2464,7 +2464,7 @@ function buildDesk() {
   // Generated pages: click opens Design.
   coverSheet = sheet('word-sheet--cover word-sheet--generated');
   coverSheet.innerHTML = '<div class="word-cover"><div class="word-cover-title"></div><div class="word-cover-subtitle"></div><div class="word-cover-meta"></div></div>';
-  coverSheet.title = t('plugin.word.page.generated', null, 'Generated from the design — click to change it');
+  coverSheet.title = t('plugin.word.page.generated', null, 'Generated from the design. Click to change it');
   coverSheet.addEventListener('click', () => void openDesignDialog());
   coverSheet.hidden = true;
 
@@ -2486,7 +2486,7 @@ function buildDesk() {
   titleBlock = document.createElement('div');
   titleBlock.className = 'word-titleblock';
   titleBlock.innerHTML = '<div class="word-tb-title"></div><div class="word-tb-subtitle"></div><div class="word-tb-meta"></div>';
-  titleBlock.title = t('plugin.word.page.generated', null, 'Generated from the design — click to change it');
+  titleBlock.title = t('plugin.word.page.generated', null, 'Generated from the design. Click to change it');
   titleBlock.addEventListener('click', () => void openDesignDialog());
   titleBlock.hidden = true;
 

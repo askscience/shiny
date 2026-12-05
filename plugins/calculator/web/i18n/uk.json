@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Науковий калькулятор — обчислюйте арифметичні та наукові вирази у вікні «Калькулятор»",
+  "plugin.calculator.meta.description": "Науковий калькулятор: обчислюйте арифметичні та наукові вирази у вікні «Калькулятор»",
   "plugin.calculator.meta.summary": "Калькулятор: прості та наукові обчислення",
   "plugin.calculator.meta.category": "Офіс",
   "plugin.calculator.display.error": "Помилка",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Не вдалося завантажити історію",
   "plugin.calculator.toast.historyCleared": "Історію очищено",
   "plugin.calculator.toast.clearFailed": "Не вдалося очистити історію",
-  "plugin.calculator.toolbar.angleDeg": "Кути в градусах — перемкнути на радіани",
-  "plugin.calculator.toolbar.angleRad": "Кути в радіанах — перемкнути на градуси",
+  "plugin.calculator.toolbar.angleDeg": "Кути в градусах. Перемкнути на радіани",
+  "plugin.calculator.toolbar.angleRad": "Кути в радіанах. Перемкнути на градуси",
   "plugin.calculator.error.divideByZero": "На нуль ділити не можна",
   "plugin.calculator.error.incomplete": "Вираз не завершено",
   "plugin.calculator.error.domain": "Не визначено для цього значення",

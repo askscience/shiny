@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Справжній термінал Linux в окремому вікні — вводьте команди оболонки напряму",
+  "plugin.terminal.meta.description": "Справжній термінал Linux в окремому вікні. Вводьте команди оболонки напряму",
   "plugin.terminal.meta.summary": "Термінал: справжня оболонка Linux в окремому вікні",
   "plugin.terminal.meta.category": "Система",
   "plugin.terminal.tab.label": "Термінал {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "повторне під'єднання…",
   "plugin.terminal.status.connected": "під'єднано",
   "plugin.terminal.status.startFailed": "не вдалося запустити оболонку",
-  "plugin.terminal.status.expired": "сесія завершилася — увійдіть знову",
+  "plugin.terminal.status.expired": "сесія завершилася. Увійдіть знову",
   "plugin.terminal.status.xtermFailed": "не вдалося завантажити екран термінала",
   "plugin.terminal.toast.tabLimit.one": "Термінал: щонайбільше {count} вкладка",
   "plugin.terminal.toast.tabLimit.few": "Термінал: щонайбільше {count} вкладки",

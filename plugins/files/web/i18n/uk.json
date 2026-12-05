@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Сторінка {n}",
   "plugin.files.preview.prev": "Попередній файл",
   "plugin.files.preview.next": "Наступний файл",
-  "plugin.files.meta.description": "Файловий менеджер — переглядайте теки у своїй домівці та керуйте ними",
+  "plugin.files.meta.description": "Файловий менеджер: переглядайте теки у своїй домівці та керуйте ними",
   "plugin.files.meta.summary": "Файловий менеджер у стилі GNOME: сітка/список, мініатюри, швидкий перегляд, завантаження та кошик",
   "plugin.files.meta.category": "Система",
   "plugin.files.empty.recent": "Немає нещодавніх файлів",

@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Un vrai terminal Linux dans sa propre fenêtre — tapez directement des commandes shell",
+  "plugin.terminal.meta.description": "Un vrai terminal Linux dans sa propre fenêtre. Tapez directement des commandes shell",
   "plugin.terminal.meta.summary": "Terminal : un vrai shell Linux dans sa propre fenêtre",
   "plugin.terminal.meta.category": "Système",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "reconnexion…",
   "plugin.terminal.status.connected": "connecté",
   "plugin.terminal.status.startFailed": "impossible de démarrer un shell",
-  "plugin.terminal.status.expired": "session expirée — reconnectez-vous",
+  "plugin.terminal.status.expired": "session expirée. Reconnectez-vous",
   "plugin.terminal.status.xtermFailed": "impossible de charger l'affichage du terminal",
   "plugin.terminal.toast.tabLimit.one": "Terminal : {count} onglet au maximum",
   "plugin.terminal.toast.tabLimit.other": "Terminal : {count} onglets au maximum",

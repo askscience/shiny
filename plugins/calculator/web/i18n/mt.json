@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Kalkulatur xjentifiku — ikkalkula espressjonijiet aritmetiċi u xjentifiċi fit-tieqa Kalkulatur",
+  "plugin.calculator.meta.description": "Kalkulatur xjentifiku: ikkalkula espressjonijiet aritmetiċi u xjentifiċi fit-tieqa Kalkulatur",
   "plugin.calculator.meta.summary": "Kalkulatur: matematika bażika u xjentifika",
   "plugin.calculator.meta.category": "Uffiċċju",
   "plugin.calculator.display.error": "Żball",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Il-kronoloġija ma setgħetx titgħabba",
   "plugin.calculator.toast.historyCleared": "Il-kronoloġija tħassret",
   "plugin.calculator.toast.clearFailed": "Il-kronoloġija ma setgħetx titħassar",
-  "plugin.calculator.toolbar.angleDeg": "Angoli fi gradi — aqleb għal radjani",
-  "plugin.calculator.toolbar.angleRad": "Angoli f'radjani — aqleb għal gradi",
+  "plugin.calculator.toolbar.angleDeg": "Angoli fi gradi. Aqleb għal radjani",
+  "plugin.calculator.toolbar.angleRad": "Angoli f'radjani. Aqleb għal gradi",
   "plugin.calculator.error.divideByZero": "Ma tistax taqsam b'żero",
   "plugin.calculator.error.incomplete": "L-espressjoni mhix lesta",
   "plugin.calculator.error.domain": "Mhux definit għal dan il-valur",

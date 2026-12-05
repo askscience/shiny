@@ -105,7 +105,7 @@
   "plugin.files.preview.page": "Página {n}",
   "plugin.files.preview.prev": "Arquivo anterior",
   "plugin.files.preview.next": "Próximo arquivo",
-  "plugin.files.meta.description": "Navegador de arquivos — navegue, pré-visualize e gerencie as pastas pessoais",
+  "plugin.files.meta.description": "Navegador de arquivos: navegue, pré-visualize e gerencie as pastas pessoais",
   "plugin.files.meta.summary": "Navegador de arquivos no estilo GNOME: grade/lista, miniaturas, pré-visualização rápida, envio de arquivos e uma lixeira",
   "plugin.files.meta.category": "Sistema",
   "plugin.files.empty.recent": "Nenhum arquivo recente",

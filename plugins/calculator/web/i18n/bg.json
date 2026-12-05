@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Научен калкулатор — изчислявайте аритметични и научни изрази в прозореца Калкулатор",
+  "plugin.calculator.meta.description": "Научен калкулатор: изчислявайте аритметични и научни изрази в прозореца Калкулатор",
   "plugin.calculator.meta.summary": "Калкулатор: основни и научни изчисления",
   "plugin.calculator.meta.category": "Офис",
   "plugin.calculator.display.error": "Грешка",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "Историята не можа да се зареди",
   "plugin.calculator.toast.historyCleared": "Историята е изчистена",
   "plugin.calculator.toast.clearFailed": "Историята не можа да се изчисти",
-  "plugin.calculator.toolbar.angleDeg": "Ъгли в градуси — превключи на радиани",
-  "plugin.calculator.toolbar.angleRad": "Ъгли в радиани — превключи на градуси",
+  "plugin.calculator.toolbar.angleDeg": "Ъгли в градуси. Превключи на радиани",
+  "plugin.calculator.toolbar.angleRad": "Ъгли в радиани. Превключи на градуси",
   "plugin.calculator.error.divideByZero": "Не може да се дели на нула",
   "plugin.calculator.error.incomplete": "Изразът не е завършен",
   "plugin.calculator.error.domain": "Не е дефинирано за тази стойност",

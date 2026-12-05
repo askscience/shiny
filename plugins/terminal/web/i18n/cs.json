@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Skutečný linuxový terminál ve vlastním okně — zadávejte příkazy shellu přímo",
+  "plugin.terminal.meta.description": "Skutečný linuxový terminál ve vlastním okně. Zadávejte příkazy shellu přímo",
   "plugin.terminal.meta.summary": "Terminál: skutečný linuxový shell ve vlastním okně",
   "plugin.terminal.meta.category": "Systém",
   "plugin.terminal.tab.label": "Terminál {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "znovu připojuji…",
   "plugin.terminal.status.connected": "připojeno",
   "plugin.terminal.status.startFailed": "shell se nepodařilo spustit",
-  "plugin.terminal.status.expired": "relace vypršela — přihlaste se znovu",
+  "plugin.terminal.status.expired": "relace vypršela. Přihlaste se znovu",
   "plugin.terminal.status.xtermFailed": "zobrazení terminálu se nepodařilo načíst",
   "plugin.terminal.toast.tabLimit.one": "Terminál: nejvýše {count} tab",
   "plugin.terminal.toast.tabLimit.few": "Terminál: nejvýše {count} taby",

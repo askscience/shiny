@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "En rigtig Linux-terminal i sit eget vindue — skriv shell-kommandoer direkte",
+  "plugin.terminal.meta.description": "En rigtig Linux-terminal i sit eget vindue. Skriv shell-kommandoer direkte",
   "plugin.terminal.meta.summary": "Terminal: et rigtigt Linux-shell i sit eget vindue",
   "plugin.terminal.meta.category": "System",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "genopretter forbindelse…",
   "plugin.terminal.status.connected": "forbundet",
   "plugin.terminal.status.startFailed": "kunne ikke starte et shell",
-  "plugin.terminal.status.expired": "sessionen er udløbet — log ind igen",
+  "plugin.terminal.status.expired": "sessionen er udløbet. Log ind igen",
   "plugin.terminal.status.xtermFailed": "kunne ikke indlæse terminalvisningen",
   "plugin.terminal.toast.tabLimit.one": "Terminal: højst {count} fane",
   "plugin.terminal.toast.tabLimit.other": "Terminal: højst {count} faner",

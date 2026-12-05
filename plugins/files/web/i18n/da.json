@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Side {n}",
   "plugin.files.preview.prev": "Forrige fil",
   "plugin.files.preview.next": "Næste fil",
-  "plugin.files.meta.description": "Filhåndtering — gennemse, forhåndsvis og administrér dine hjemmemapper",
+  "plugin.files.meta.description": "Filhåndtering: gennemse, forhåndsvis og administrér dine hjemmemapper",
   "plugin.files.meta.summary": "Filhåndtering i GNOME-stil: gitter/liste, miniaturebilleder, hurtig forhåndsvisning, upload og papirkurv",
   "plugin.files.meta.category": "System",
   "plugin.files.empty.recent": "Ingen seneste filer",

@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Pravi terminal Linux v lastnem oknu — neposredno vnašajte ukaze lupine",
+  "plugin.terminal.meta.description": "Pravi terminal Linux v lastnem oknu. Neposredno vnašajte ukaze lupine",
   "plugin.terminal.meta.summary": "Terminal: prava lupina Linux v lastnem oknu",
   "plugin.terminal.meta.category": "Sistem",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "ponovno povezovanje…",
   "plugin.terminal.status.connected": "povezano",
   "plugin.terminal.status.startFailed": "lupine ni bilo mogoče zagnati",
-  "plugin.terminal.status.expired": "seja je potekla — prijavite se znova",
+  "plugin.terminal.status.expired": "seja je potekla. Prijavite se znova",
   "plugin.terminal.status.xtermFailed": "prikaza terminala ni bilo mogoče naložiti",
   "plugin.terminal.toast.tabLimit.one": "Terminal: največ {count} zavihek",
   "plugin.terminal.toast.tabLimit.two": "Terminal: največ {count} zavihka",

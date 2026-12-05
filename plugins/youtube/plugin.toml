@@ -3,7 +3,7 @@ version = "0.1.2"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
-description = "Watch YouTube videos in the YouTube window — the AI can search YouTube and play videos"
+description = "Watch YouTube videos in the YouTube window. The AI can search YouTube and play videos"
 summary = "YouTube: AI search and playback in the YouTube window"
 author = "shiny"
 

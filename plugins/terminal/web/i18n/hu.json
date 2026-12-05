@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Valódi Linux-terminál a saját ablakában — írjon be közvetlenül shell-parancsokat",
+  "plugin.terminal.meta.description": "Valódi Linux-terminál a saját ablakában. Írjon be közvetlenül shell-parancsokat",
   "plugin.terminal.meta.summary": "Terminál: valódi Linux shell a saját ablakában",
   "plugin.terminal.meta.category": "Rendszer",
   "plugin.terminal.tab.label": "{n}. terminál",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "újrakapcsolódás…",
   "plugin.terminal.status.connected": "csatlakoztatva",
   "plugin.terminal.status.startFailed": "nem sikerült shellt indítani",
-  "plugin.terminal.status.expired": "a munkamenet lejárt — jelentkezzen be újra",
+  "plugin.terminal.status.expired": "a munkamenet lejárt. Jelentkezzen be újra",
   "plugin.terminal.status.xtermFailed": "nem sikerült betölteni a terminál megjelenítőjét",
   "plugin.terminal.toast.tabLimit.one": "Terminál: legfeljebb {count} lap",
   "plugin.terminal.toast.tabLimit.other": "Terminál: legfeljebb {count} lap",

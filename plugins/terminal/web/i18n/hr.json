@@ -1,5 +1,5 @@
 {
-  "plugin.terminal.meta.description": "Pravi Linux terminal u vlastitom prozoru — izravno upisujte naredbe ljuske",
+  "plugin.terminal.meta.description": "Pravi Linux terminal u vlastitom prozoru. Izravno upisujte naredbe ljuske",
   "plugin.terminal.meta.summary": "Terminal: prava Linux ljuska u vlastitom prozoru",
   "plugin.terminal.meta.category": "Sustav",
   "plugin.terminal.tab.label": "Terminal {n}",
@@ -11,7 +11,7 @@
   "plugin.terminal.status.reconnecting": "ponovno povezivanje…",
   "plugin.terminal.status.connected": "povezano",
   "plugin.terminal.status.startFailed": "nije moguće pokrenuti ljusku",
-  "plugin.terminal.status.expired": "sesija je istekla — prijavite se ponovno",
+  "plugin.terminal.status.expired": "sesija je istekla. Prijavite se ponovno",
   "plugin.terminal.status.xtermFailed": "nije moguće učitati prikaz terminala",
   "plugin.terminal.toast.tabLimit.one": "Terminal: najviše {count} kartica",
   "plugin.terminal.toast.tabLimit.few": "Terminal: najviše {count} kartice",

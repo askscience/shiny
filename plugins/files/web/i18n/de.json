@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Seite {n}",
   "plugin.files.preview.prev": "Vorherige Datei",
   "plugin.files.preview.next": "Nächste Datei",
-  "plugin.files.meta.description": "Dateibrowser — Ihre persönlichen Ordner durchsuchen, Vorschau anzeigen und verwalten",
+  "plugin.files.meta.description": "Dateibrowser: Ihre persönlichen Ordner durchsuchen, Vorschau anzeigen und verwalten",
   "plugin.files.meta.summary": "Dateibrowser im GNOME-Stil: Raster/Liste, Miniaturansichten, Schnellvorschau, Upload und ein Papierkorb",
   "plugin.files.meta.category": "System",
   "plugin.files.empty.recent": "Keine zuletzt verwendeten Dateien",

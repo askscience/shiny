@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Stran {n}",
   "plugin.files.preview.prev": "Prejšnja datoteka",
   "plugin.files.preview.next": "Naslednja datoteka",
-  "plugin.files.meta.description": "Brskalnik datotek — brskajte po domačih mapah, si jih oglejte in jih upravljajte",
+  "plugin.files.meta.description": "Brskalnik datotek: brskajte po domačih mapah, si jih oglejte in jih upravljajte",
   "plugin.files.meta.summary": "Brskalnik datotek v slogu GNOME: mreža/seznam, sličice, hitri predogled, nalaganje in smetnjak",
   "plugin.files.meta.category": "Sistem",
   "plugin.files.empty.recent": "Ni nedavnih datotek",

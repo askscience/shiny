@@ -191,7 +191,7 @@ function reasonLabel(reason) {
     table: T('disk.reason.table', 'Uses an old partition table (only GPT is supported)'),
     apple: T('disk.reason.apple', 'Holds macOS (APFS/HFS) partitions, which are never erased'),
     busy: T('disk.reason.busy', 'A partition is in use by the system (encryption, LVM or RAID)'),
-    unknown: T('disk.reason.unknown', 'Could not check this disk — refresh the list'),
+    unknown: T('disk.reason.unknown', 'Could not check this disk. Refresh the list'),
   };
   return values[reason] || reason;
 }
@@ -866,7 +866,7 @@ function renderSteps() {
     const label = T(`steps.${step.id}.label`, step.id);
     const desc = T(`steps.${step.id}.desc`, '');
     item.title = label;
-    item.setAttribute('aria-label', `${label} — ${desc}`);
+    item.setAttribute('aria-label', `${label}: ${desc}`);
     item.addEventListener('click', () => goStep(index));
     // Flat rail: a mono number (a check once done) and the label.
     const num = el('span', 'installer-step-num');

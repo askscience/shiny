@@ -12,7 +12,7 @@
   "plugin.youtube.empty.noResults": "Nenhum vídeo encontrado",
   "plugin.youtube.empty.noMatch": "Nada corresponde a “{term}”.",
   "plugin.youtube.empty.searchTitle": "Pesquisar no YouTube",
-  "plugin.youtube.empty.searchBody": "Digite acima — ou peça à IA para encontrar um vídeo.",
+  "plugin.youtube.empty.searchBody": "Digite acima ou peça à IA para encontrar um vídeo.",
   "plugin.youtube.empty.unavailableTitle": "Busca indisponível",
   "plugin.youtube.empty.retry": "Tente novamente em instantes",
   "plugin.youtube.category.watched": "Assistido {count}×",
@@ -21,7 +21,7 @@
   "plugin.youtube.menu.home": "Início",
   "plugin.youtube.menu.refresh": "Atualizar resultados",
   "plugin.youtube.menu.back": "Voltar",
-  "plugin.youtube.meta.description": "Assista a vídeos do YouTube na janela do YouTube — a IA pode pesquisar no YouTube e reproduzir vídeos",
+  "plugin.youtube.meta.description": "Assista a vídeos do YouTube na janela do YouTube. A IA pode pesquisar no YouTube e reproduzir vídeos",
   "plugin.youtube.meta.summary": "YouTube: busca e reprodução com IA na janela do YouTube",
   "plugin.youtube.meta.category": "Mídia",
 

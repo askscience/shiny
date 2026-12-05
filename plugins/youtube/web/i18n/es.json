@@ -15,7 +15,7 @@
   "plugin.youtube.empty.noResults": "No se han encontrado vídeos",
   "plugin.youtube.empty.noMatch": "Nada coincide con “{term}”.",
   "plugin.youtube.empty.searchTitle": "Buscar en YouTube",
-  "plugin.youtube.empty.searchBody": "Escribe arriba — o pídele a la IA que busque un vídeo.",
+  "plugin.youtube.empty.searchBody": "Escribe arriba o pídele a la IA que busque un vídeo.",
   "plugin.youtube.empty.unavailableTitle": "Búsqueda no disponible",
   "plugin.youtube.empty.retry": "Inténtalo de nuevo en un momento",
 
@@ -27,7 +27,7 @@
   "plugin.youtube.menu.refresh": "Actualizar los resultados",
   "plugin.youtube.menu.back": "Atrás",
 
-  "plugin.youtube.meta.description": "Ve vídeos de YouTube en la ventana de YouTube — la IA puede buscar en YouTube y reproducir vídeos",
+  "plugin.youtube.meta.description": "Ve vídeos de YouTube en la ventana de YouTube. La IA puede buscar en YouTube y reproducir vídeos",
   "plugin.youtube.meta.summary": "YouTube: búsqueda con IA y reproducción en la ventana de YouTube",
   "plugin.youtube.meta.category": "Multimedia",
 

@@ -636,7 +636,7 @@ function renderGrid(results, term, { label = '' } = {}) {
       : emptyState({
         icon: 'ui/youtube',
         title: t('plugin.youtube.empty.searchTitle', null, 'Search YouTube'),
-        body: t('plugin.youtube.empty.searchBody', null, 'Type above — or ask the AI to find a video.'),
+        body: t('plugin.youtube.empty.searchBody', null, 'Type above, or ask the AI to find a video.'),
       }));
     gridEl.appendChild(wrap);
     return;

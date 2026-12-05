@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Strana {n}",
   "plugin.files.preview.prev": "Predchádzajúci súbor",
   "plugin.files.preview.next": "Ďalší súbor",
-  "plugin.files.meta.description": "Prehliadač súborov — prehliadajte svoje domovské priečinky, zobrazujte náhľady a spravujte súbory",
+  "plugin.files.meta.description": "Prehliadač súborov: prehliadajte svoje domovské priečinky, zobrazujte náhľady a spravujte súbory",
   "plugin.files.meta.summary": "Prehliadač súborov v štýle GNOME: mriežka/zoznam, miniatúry, rýchly náhľad, nahrávanie a kôš",
   "plugin.files.meta.category": "Systém",
   "plugin.files.empty.recent": "Žiadne nedávne súbory",

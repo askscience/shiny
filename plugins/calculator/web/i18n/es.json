@@ -1,5 +1,5 @@
 {
-  "plugin.calculator.meta.description": "Calculadora científica — evalúa expresiones aritméticas y científicas en la ventana de la calculadora",
+  "plugin.calculator.meta.description": "Calculadora científica: evalúa expresiones aritméticas y científicas en la ventana de la calculadora",
   "plugin.calculator.meta.summary": "Calculadora: matemáticas básicas y científicas",
   "plugin.calculator.meta.category": "Ofimática",
   "plugin.calculator.display.error": "Error",
@@ -16,8 +16,8 @@
   "plugin.calculator.toast.historyFailed": "No se ha podido cargar el historial",
   "plugin.calculator.toast.historyCleared": "Historial borrado",
   "plugin.calculator.toast.clearFailed": "No se ha podido borrar el historial",
-  "plugin.calculator.toolbar.angleDeg": "Ángulos en grados — cambiar a radianes",
-  "plugin.calculator.toolbar.angleRad": "Ángulos en radianes — cambiar a grados",
+  "plugin.calculator.toolbar.angleDeg": "Ángulos en grados. Cambiar a radianes",
+  "plugin.calculator.toolbar.angleRad": "Ángulos en radianes. Cambiar a grados",
   "plugin.calculator.error.divideByZero": "No se puede dividir entre cero",
   "plugin.calculator.error.incomplete": "La expresión no está completa",
   "plugin.calculator.error.domain": "No definido para este valor",

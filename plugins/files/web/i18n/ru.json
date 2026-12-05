@@ -113,7 +113,7 @@
   "plugin.files.preview.page": "Страница {n}",
   "plugin.files.preview.prev": "Предыдущий файл",
   "plugin.files.preview.next": "Следующий файл",
-  "plugin.files.meta.description": "Файловый менеджер — просматривайте домашние папки и управляйте ими",
+  "plugin.files.meta.description": "Файловый менеджер: просматривайте домашние папки и управляйте ими",
   "plugin.files.meta.summary": "Файловый менеджер в стиле GNOME: сетка и список, миниатюры, быстрый просмотр, загрузка и корзина",
   "plugin.files.meta.category": "Система",
   "plugin.files.empty.recent": "Нет недавних файлов",

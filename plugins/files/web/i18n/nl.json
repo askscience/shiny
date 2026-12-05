@@ -97,7 +97,7 @@
   "plugin.files.preview.page": "Pagina {n}",
   "plugin.files.preview.prev": "Vorig bestand",
   "plugin.files.preview.next": "Volgend bestand",
-  "plugin.files.meta.description": "Bestandsbeheer — blader door je persoonlijke mappen, bekijk en beheer bestanden",
+  "plugin.files.meta.description": "Bestandsbeheer: blader door je persoonlijke mappen, bekijk en beheer bestanden",
   "plugin.files.meta.summary": "Bestandsbeheer in GNOME-stijl: raster/lijst, miniaturen, snel voorbeeld, uploaden en een prullenbak",
   "plugin.files.meta.category": "Systeem",
   "plugin.files.empty.recent": "Geen recente bestanden",

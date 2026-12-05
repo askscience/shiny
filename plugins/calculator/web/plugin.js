@@ -245,8 +245,8 @@ function paintAngle() {
   const deg = angleMode === 'deg';
   angleBtn.textContent = deg ? 'DEG' : 'RAD';
   const label = deg
-    ? t('plugin.calculator.toolbar.angleDeg', null, 'Angles in degrees — switch to radians')
-    : t('plugin.calculator.toolbar.angleRad', null, 'Angles in radians — switch to degrees');
+    ? t('plugin.calculator.toolbar.angleDeg', null, 'Angles in degrees. Switch to radians')
+    : t('plugin.calculator.toolbar.angleRad', null, 'Angles in radians. Switch to degrees');
   angleBtn.title = label;
   angleBtn.setAttribute('aria-label', label);
 }
