@@ -1,24 +1,19 @@
-//! Recorder: voice memos. Scaffold: to be filled in.
+//! Recorder: voice memos. The window (`web/plugin.js`) records the
+//! microphone with MediaRecorder (Opus in WebM) and uploads a chunk every
+//! second, so a crash loses at most the last second. Recordings are plain
+//! files in the user's home (`~/Recordings` by default) with their metadata,
+//! peaks and transcript in SQLite. Transcripts come from the desktop's
+//! Faster Whisper sidecar; trimming and conversion use ffmpeg when present.
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod files;
+pub mod media;
+pub mod ops;
+pub mod plugin;
+pub mod routes;
+pub mod store;
+pub mod tools;
+pub mod transcribe;
+pub mod transcript;
+pub mod whisper;
 
-pub struct RecorderPlugin;
-
-#[async_trait]
-impl Plugin for RecorderPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("recorder").description("Recorder: voice memos").summary("Recorder: voice memos").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(RecorderPlugin))
-}
+pub use plugin::RecorderPlugin;

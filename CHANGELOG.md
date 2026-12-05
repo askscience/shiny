@@ -145,6 +145,14 @@
     a progress bar. Remembers the place in every book; bookmarks, highlights
     with notes and export to markdown. Tools `reader_*` can read or summarise
     the current chapter without spoilers.
+  - **Recorder**: voice memos recorded in the window with a live waveform,
+    level meter, pause and a choice of microphone. Audio is uploaded every
+    second, so a crash loses at most a second. A library with search over
+    titles, tags and transcripts, rename, tags, delete to the Files trash,
+    waveform scrubbing, playback speed, trim, and export or conversion to
+    MP3, WAV, M4A and more with ffmpeg. Transcripts from the desktop's Whisper
+    with clickable timestamps and copy to Notes. Tools `recorder_*`; the
+    assistant can get a recording ready but only you can start it.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

@@ -1,0 +1,689 @@
+/**
+ * plugin.css — the Recorder window's layout.
+ *
+ * Loaded by plugin.js (`ensureStylesheet`). Everything is scoped under
+ * `.recorder-tile`. Controls are core components (searchBar, chip,
+ * toolButton, toolbar, selectControl, waveform, levelMeter, progress) and
+ * keep their own look: nothing here restyles a `.ui-*` class. This file
+ * arranges the panes and draws the domain content: the rows, the big record
+ * button, the timer, the player's waveform with its playhead and trim
+ * handles, and the transcript. Colours come from theme tokens.
+ */
+
+.recorder-tile {
+  --rec-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --rec-list: minmax(260px, 340px);
+  --rec-red: var(--error, #e5484d);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.recorder-tile,
+.recorder-tile * {
+  box-sizing: border-box;
+}
+
+.recorder-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+/* ── Panes ──────────────────────────────────────────────────── */
+
+.recorder-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--rec-list) minmax(0, 1fr);
+}
+
+.recorder-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-inline-end: 1px solid var(--rec-line);
+}
+
+.recorder-body.is-stacked .recorder-list {
+  border-inline-end: 0;
+}
+
+.recorder-list-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.recorder-list-tools {
+  padding: 0 14px 10px;
+}
+
+.recorder-tags-strip,
+.recorder-tags {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.recorder-tags-strip {
+  padding: 0 14px 10px;
+}
+
+.recorder-tags-strip[hidden],
+.recorder-tags[hidden] {
+  display: none;
+}
+
+.recorder-tag-chip {
+  flex: none;
+}
+
+.recorder-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.recorder-capture,
+.recorder-player {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.recorder-capture[hidden],
+.recorder-player[hidden] {
+  display: none;
+}
+
+/* ── Rows ───────────────────────────────────────────────────── */
+
+.recorder-rows {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--rec-line);
+}
+
+.recorder-row {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 18px 11px;
+  border: 0;
+  border-bottom: 1px solid var(--rec-line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-feedback, .12s) var(--motion-ease, ease);
+}
+
+.recorder-row:hover {
+  background: var(--glass-hover);
+}
+
+.recorder-row.is-active {
+  background: var(--ed-pill, var(--glass-hover));
+}
+
+.recorder-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.recorder-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recorder-row-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recorder-row-dur {
+  flex: none;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder-row-live {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rec-red);
+  animation: recorder-blink 1.2s ease-in-out infinite;
+}
+
+.recorder-row-sub {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.recorder-row-at {
+  margin-inline-end: 6px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.recorder-row-sub mark,
+.recorder-seg-text mark {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+}
+
+.recorder-row-meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recorder-list-empty {
+  padding: 40px 18px;
+}
+
+/* ── Recorder ───────────────────────────────────────────────── */
+
+.recorder-capture-bar,
+.recorder-player-bar {
+  flex: none;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--rec-line);
+}
+
+.recorder-device {
+  max-width: min(320px, 100%);
+}
+
+.recorder-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px clamp(16px, 5cqi, 48px) 32px;
+}
+
+.recorder-timer {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: clamp(34px, 9cqi, 56px);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.recorder-capture.is-live:not(.is-paused) .recorder-timer {
+  color: var(--rec-red);
+}
+
+.recorder-capture.is-paused .recorder-timer {
+  animation: recorder-blink 1.4s ease-in-out infinite;
+}
+
+.recorder-live-wave {
+  display: block;
+  width: min(100%, 560px);
+  height: 96px;
+  color: var(--accent);
+}
+
+.recorder-capture.is-live .recorder-live-wave {
+  color: var(--rec-red);
+}
+
+.recorder-meter {
+  width: min(100%, 560px);
+}
+
+.recorder-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  min-height: 92px;
+}
+
+.recorder-side-btn {
+  flex: none;
+}
+
+.recorder-side-btn[hidden] {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+/* The big record button: a domain control (controlButton), round and red. */
+.recorder-record-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 4px solid color-mix(in srgb, var(--rec-red) 30%, transparent);
+  border-radius: 50%;
+  background: var(--rec-red);
+  background-clip: padding-box;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--rec-red) 35%, transparent);
+  transition: transform var(--motion-feedback, .12s) var(--motion-ease, ease),
+    box-shadow var(--motion-feedback, .12s) var(--motion-ease, ease);
+}
+
+.recorder-record-btn:hover {
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--rec-red) 45%, transparent);
+}
+
+.recorder-record-btn:active {
+  transform: scale(0.96);
+}
+
+.recorder-record-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.recorder-record-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.recorder-record-btn.is-live:not(.is-paused) {
+  animation: recorder-pulse 1.6s ease-in-out infinite;
+}
+
+.recorder-cap-status {
+  min-height: 1.4em;
+  max-width: 460px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
+.recorder-cap-status[data-kind='error'] {
+  color: var(--error, var(--rec-red));
+}
+
+.recorder-cap-status[data-kind='warning'] {
+  color: var(--warn, var(--text-secondary));
+}
+
+.recorder-cap-status[data-kind='armed'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Player ─────────────────────────────────────────────────── */
+
+.recorder-player-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px clamp(14px, 4cqi, 36px) 32px;
+}
+
+.recorder-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.recorder-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 4cqi, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.recorder-wavebox {
+  position: relative;
+  height: 112px;
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+}
+
+.recorder-wavebox:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.recorder-wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--text);
+}
+
+.recorder-wave-progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  pointer-events: none;
+}
+
+.recorder-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.recorder-trim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.recorder-trim[hidden] {
+  display: none;
+}
+
+.recorder-trim-out {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--bg, #000) 62%, transparent);
+}
+
+.recorder-trim-out--start {
+  left: 0;
+  width: var(--trim-start, 0%);
+}
+
+.recorder-trim-out--end {
+  left: var(--trim-end, 100%);
+  right: 0;
+}
+
+.recorder-trim-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.recorder-trim-handle--start {
+  left: var(--trim-start, 0%);
+}
+
+.recorder-trim-handle--end {
+  left: var(--trim-end, 100%);
+}
+
+.recorder-trimbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.recorder-trimbar[hidden] {
+  display: none;
+}
+
+.recorder-trimbar.is-busy {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.recorder-trim-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recorder-transport {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto 1fr;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 8px;
+}
+
+.recorder-time {
+  justify-self: start;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.recorder-play-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast, #fff);
+  cursor: pointer;
+  transition: transform var(--motion-feedback, .12s) var(--motion-ease, ease);
+}
+
+.recorder-play-btn:active {
+  transform: scale(0.95);
+}
+
+.recorder-play-btn:focus-visible,
+.recorder-speed:focus-visible,
+.recorder-seg-at:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.recorder-speed {
+  justify-self: end;
+  min-width: 52px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--rec-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.recorder-speed:hover {
+  background: var(--glass-hover);
+}
+
+/* ── Transcript ─────────────────────────────────────────────── */
+
+.recorder-transcript {
+  margin-top: 18px;
+  border-top: 1px solid var(--rec-line);
+  padding-top: 14px;
+}
+
+.recorder-transcript-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.recorder-transcript-progress {
+  flex: 1 1 auto;
+  max-width: 240px;
+}
+
+.recorder-transcript-progress[hidden] {
+  display: none;
+}
+
+.recorder-transcript-body {
+  display: grid;
+  gap: 2px;
+}
+
+.recorder-seg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm, 8px);
+  transition: background-color var(--motion-feedback, .12s) var(--motion-ease, ease);
+}
+
+.recorder-seg.is-now {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.recorder-seg-at {
+  min-width: 44px;
+  min-height: 24px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+  cursor: pointer;
+}
+
+.recorder-seg-at:hover {
+  background: var(--glass-hover);
+}
+
+.recorder-seg-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.recorder-transcript-empty {
+  padding: 22px 8px;
+}
+
+/* ── Narrow and phone ───────────────────────────────────────── */
+
+@container plugin-window (max-width: 520px) {
+  .recorder-transport {
+    grid-template-columns: auto auto auto;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .recorder-time {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .recorder-speed {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .recorder-controls {
+    gap: 22px;
+  }
+}
+
+@media (pointer: coarse) {
+  .recorder-seg-at {
+    min-height: 36px;
+  }
+
+  .recorder-record-btn {
+    width: 92px;
+    height: 92px;
+  }
+}
+
+html[data-phone='1'] .recorder-record-btn {
+  width: 96px;
+  height: 96px;
+}
+
+html[data-phone='1'] .recorder-live-wave {
+  height: 120px;
+}
+
+@keyframes recorder-blink {
+  50% { opacity: 0.35; }
+}
+
+@keyframes recorder-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rec-red) 40%, transparent); }
+  50% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--rec-red) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recorder-row-live,
+  .recorder-record-btn.is-live,
+  .recorder-capture.is-paused .recorder-timer {
+    animation: none;
+  }
+}
