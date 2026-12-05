@@ -1,0 +1,197 @@
+/*
+ * Clock window layout. Core builds the window chrome and the shared controls
+ * keep their own look; this file only arranges the Clock's content (the
+ * same scoped exception the Browser window uses for its own stylesheet).
+ * Everything is keyed by `.clock-*` and reads theme tokens.
+ */
+
+.clock-tile {
+  --clock-line: color-mix(in srgb, var(--text) 9%, transparent);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.clock-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  flex-wrap: wrap;
+  background: transparent;
+}
+.clock-switch { flex: 0 1 auto; min-width: 0; }
+
+.clock-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.clock-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.clock-view[hidden] { display: none; }
+
+.clock-hero { flex: none; padding: 14px 18px 12px; }
+.clock-hero .ui-large-title-text { font-variant-numeric: tabular-nums; }
+
+.clock-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 0 18px;
+  min-width: 0;
+}
+.clock-content > .ui-empty { margin: 24px 18px; }
+.clock-muted { color: var(--muted); margin: 8px 4px; }
+
+/* Rows: the big time on the left, actions on the right. */
+.clock-list .ui-hairline-lead { width: auto; min-width: 96px; justify-items: start; }
+.clock-row-time,
+.clock-city-time {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.clock-city-time { font-size: 24px; margin-right: 6px; }
+.clock-list.clock-world .ui-hairline-lead { min-width: 0; width: 28px; }
+.clock-row-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+.clock-alarm-row { cursor: pointer; }
+.clock-alarm-row.is-off .clock-row-time,
+.clock-alarm-row.is-off .ui-hairline-title { color: var(--muted); }
+
+.clock-daynight.is-day { color: var(--accent); }
+.clock-daynight.is-night { color: var(--muted); }
+
+/* Ringing now. */
+.clock-ringing {
+  margin: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.clock-ringing-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--text);
+}
+.clock-ringing-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.clock-ringing-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clock-ringing-sub { color: var(--text-secondary); font-size: 13px; }
+
+/* Timers. */
+.clock-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 16px;
+}
+.clock-preset { display: inline-flex; align-items: center; gap: 2px; }
+
+.clock-timer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  padding: 0 14px;
+}
+.clock-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid var(--clock-line);
+  min-width: 0;
+}
+.clock-timer[data-state='done'] { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.clock-timer-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.clock-timer-label { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clock-timer-total { flex: none; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.clock-timer-remaining {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.clock-timer[data-state='paused'] .clock-timer-remaining { color: var(--muted); }
+.clock-timer-tools { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* Timer editor: hours, minutes, seconds side by side. */
+.clock-span { display: flex; gap: 10px; }
+.clock-span-cell { flex: 1 1 0; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.clock-span-cell .ui-input { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.clock-span-unit { color: var(--muted); font-size: 13px; }
+.clock-sound-row { display: flex; align-items: center; gap: 6px; }
+.clock-sound-row .ui-select-wrap { flex: 1 1 auto; min-width: 0; }
+.clock-days { display: flex; flex-wrap: wrap; gap: 6px; }
+.clock-dialog-actions { gap: 8px; align-items: center; }
+
+/* Stopwatch. */
+.clock-stopwatch { align-items: stretch; }
+.clock-stopwatch-display {
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(44px, 14cqi, 96px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  padding: 8px 12px 4px;
+}
+.clock-stopwatch-controls { display: flex; justify-content: center; gap: 12px; padding-bottom: 6px; }
+.clock-lap .ui-hairline-lead { min-width: 34px; }
+.clock-lap-index { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.clock-lap-split,
+.clock-lap > .ui-meta { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.clock-lap-split { flex: none; min-width: 84px; text-align: right; color: var(--text); }
+.clock-lap.is-best .clock-lap-split { color: var(--accent); }
+.clock-lap.is-worst .clock-lap-split { color: var(--error); }
+.clock-lap.is-current .ui-hairline-title { color: var(--muted); }
+
+.clock-city-results { max-height: min(50vh, 420px); overflow-y: auto; }
+
+/* A compact window bar: the view switch keeps its icons (their labels stay
+   the accessible names), as the Capture window's does. */
+@container plugin-window (max-width: 700px) {
+  .clock-switch .has-icon > span:not(.ui-icon) { display: none; }
+}
+
+/* Narrow windows: smaller numerals, the lap total steps back. */
+@container plugin-window (max-width: 520px) {
+  .clock-row-time { font-size: 24px; }
+  .clock-city-time { font-size: 19px; }
+  .clock-list .ui-hairline-lead { min-width: 74px; }
+  .clock-lap > .ui-meta { display: none; }
+  .clock-timer-remaining { font-size: 34px; }
+}
+
+/* Phone: the bottom action bar carries the main action. */
+html[data-phone] .clock-add { display: none; }
+.clock-add[hidden],
+.clock-delete[hidden] { display: none; }
+
+/* Narrow windows and phones: the presets scroll as one row. */
+@container plugin-window (max-width: 520px) {
+  .clock-presets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .clock-presets > * { flex: none; }
+}

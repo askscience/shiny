@@ -1,24 +1,16 @@
-//! Clock: alarms, timers, stopwatch and world clock. Scaffold: to be filled in.
+//! Clock: alarms, timers, a stopwatch and a world clock.
+//!
+//! Alarms and timers live in the plugin's tables and are fired by a
+//! background scheduler in the plugin process ([`scheduler`]), so they go off
+//! with the window closed; the top-bar module (`web/hud.js`) rings them.
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod cities;
+pub mod input;
+pub mod plugin;
+pub mod routes;
+pub mod scheduler;
+pub mod store;
+pub mod time;
+pub mod tools;
 
-pub struct ClockPlugin;
-
-#[async_trait]
-impl Plugin for ClockPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("clock").description("Clock: alarms, timers, stopwatch and world clock").summary("Clock: alarms, timers, stopwatch and world clock").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(ClockPlugin))
-}
+pub use plugin::ClockPlugin;

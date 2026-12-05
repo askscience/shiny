@@ -22,6 +22,12 @@
     in Word; import .md and .txt. Phone layout, and tools for the assistant to
     create, search, read, update, tick, tag, pin, archive, delete, restore,
     export and import notes ("segnati che…", "prendi nota").
+  - **Clock**: alarms, timers, stopwatch and world clock. Alarms and timers
+    are scheduled by the plugin process and ring on any open screen even with
+    the window closed (Snooze, +1 min, Stop). The world clock searches about
+    230 built-in cities and every time zone. Tools `clock_alarm`,
+    `clock_timer`, `clock_world` and `clock_time_in` ("timer 10 minuti",
+    "svegliami alle 7").
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

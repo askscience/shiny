@@ -2,9 +2,11 @@
 
 fn main() {
     shiny_plugin_sdk::process::run_with(
-        shiny_clock_plugin::ClockPlugin,
+        shiny_clock_plugin::ClockPlugin::new(),
         shiny_plugin_sdk::process::Options {
-            idle_stop: Some(std::time::Duration::from_secs(600)),
+            // No idle stop: the scheduler started in `on_load` must keep
+            // running to fire alarms and timers while nothing calls us.
+            idle_stop: None,
         },
     );
 }
