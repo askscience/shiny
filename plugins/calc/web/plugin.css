@@ -1,0 +1,362 @@
+/**
+ * plugin.css: the Calc window's formatting row, virtual grid, sheet tabs,
+ * charts and popups.
+ *
+ * The bar, the formula bar, the empty state and the spreadsheet menu are
+ * styled in core (`web/css/tiles.css`, section "Calc"); this file arranges
+ * what came with the workbook (several sheets, formats, charts, frozen
+ * panes, the virtual grid), scoped under `.calc-tile` or `.calc-popup`.
+ * Controls are core components: nothing here restyles a `.ui-*` class.
+ * Linked once from plugin.js (`ensureStylesheet`).
+ */
+
+/* ── Formatting row ──────────────────────────────────────────── */
+.calc-tile .calc-format-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--calc-line);
+  background: transparent;
+  min-width: 0;
+}
+.calc-tile .calc-format-row[hidden] { display: none; }
+.calc-tile .calc-cluster { display: flex; align-items: center; gap: 2px; flex: none; }
+.calc-tile .calc-cluster + .calc-cluster {
+  padding-left: 6px;
+  border-left: 1px solid var(--calc-line);
+}
+/* A pressed formatting tool: a grey pill fill, never an accent. */
+.calc-tile .calc-tool.is-active,
+.calc-popup .calc-tool.is-active {
+  background: var(--ed-pill-hover, var(--glass-hover));
+  color: var(--text);
+}
+
+/* ── Body: formula bar, grid, foot ───────────────────────────── */
+.calc-tile .calc-body { overflow: hidden; }
+
+.calc-tile .calc-vwrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
+  background-color: color-mix(in srgb, var(--bg) var(--glow-permeability, 88%), transparent);
+}
+/* The viewport stays put while the sizer under it gives the scroll range. */
+.calc-tile .calc-view {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  overflow: hidden;
+  height: 0;
+}
+.calc-tile .calc-sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.calc-tile .calc-content {
+  position: relative;
+  display: block;
+  min-width: 0;
+  background: transparent;
+  zoom: var(--calc-zoom, 1);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.calc-tile .calc-pane {
+  position: absolute;
+  overflow: hidden;
+}
+.calc-tile .calc-pane[hidden] { display: none; }
+.calc-tile .calc-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+/* Frozen panes sit over the scrolling body, a hairline marks their edge. */
+.calc-tile .calc-pane--top,
+.calc-tile .calc-pane--corner { z-index: 2; box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 28%, transparent); }
+.calc-tile .calc-pane--left,
+.calc-tile .calc-pane--corner { z-index: 2; }
+.calc-tile .calc-pane--left { box-shadow: 1px 0 0 color-mix(in srgb, var(--text) 28%, transparent); }
+.calc-tile .calc-pane--colhead,
+.calc-tile .calc-pane--rowhead,
+.calc-tile .calc-pane--corner-head {
+  z-index: 3;
+  background: var(--bg-elevated);
+}
+
+/* Cells */
+.calc-tile .calc-c {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  border-right: 1px solid var(--calc-line);
+  border-bottom: 1px solid var(--calc-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  cursor: cell;
+}
+.calc-tile .calc-c-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calc-tile .calc-c.is-error { color: var(--error, var(--muted)); }
+.calc-tile .calc-c.is-spill { overflow: visible; z-index: 1; }
+.calc-tile .calc-c.is-spill .calc-c-text { flex: none; white-space: nowrap; }
+.calc-tile .calc-c.is-wrap { white-space: normal; line-height: 1.25; }
+.calc-tile .calc-c.is-wrap .calc-c-text { overflow-wrap: anywhere; }
+
+/* Autofilter button in the header row of a filtered range */
+.calc-tile .calc-filter-btn {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--calc-line);
+  border-radius: 4px;
+  background: var(--bg-elevated);
+  color: var(--muted);
+  cursor: pointer;
+}
+.calc-tile .calc-filter-btn:hover { color: var(--text); }
+.calc-tile .calc-filter-btn.is-on { color: var(--text); border-color: var(--text); }
+
+/* Headers */
+.calc-tile .calc-h {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--calc-line);
+  border-bottom: 1px solid var(--calc-line);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  cursor: default;
+}
+.calc-tile .calc-h--col { top: 0; cursor: s-resize; }
+.calc-tile .calc-h--row { left: 0; cursor: e-resize; }
+.calc-tile .calc-h.is-active {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.calc-tile .calc-corner {
+  position: absolute;
+  inset: 0;
+  width: 48px;
+  height: 28px;
+  box-sizing: border-box;
+  border-right: 1px solid var(--calc-line);
+  border-bottom: 1px solid var(--calc-line);
+  cursor: pointer;
+}
+.calc-tile .calc-col-resize {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 1;
+  touch-action: none;
+}
+.calc-tile .calc-row-resize {
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 8px;
+  cursor: row-resize;
+  z-index: 1;
+  touch-action: none;
+}
+.calc-tile .calc-col-resize:hover,
+.calc-tile .calc-row-resize:hover { background: color-mix(in srgb, var(--text) 18%, transparent); }
+
+/* Selection: a neutral ink outline over a faint fill, no accent glow. */
+.calc-tile .calc-selbox {
+  position: absolute;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--text) 40%, transparent);
+  outline-offset: -1px;
+  z-index: 2;
+}
+.calc-tile .calc-selbox[hidden] { display: none; }
+.calc-tile .calc-activebox {
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: 1.5px solid var(--text);
+  z-index: 3;
+}
+.calc-tile .calc-vwrap:not(:focus-within) .calc-activebox { border-color: color-mix(in srgb, var(--text) 55%, transparent); }
+
+/* Editor overlay, placed over the cell by plugin.js. */
+.calc-tile .calc-content > .calc-cell-editor.ui-input {
+  position: absolute;
+  z-index: 6;
+}
+
+/* Charts float over the body at their anchor cell. */
+.calc-tile .calc-charts { position: absolute; top: 0; left: 0; z-index: 4; }
+.calc-tile .calc-chart {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--calc-line);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  cursor: move;
+  overflow: hidden;
+  outline: none;
+}
+.calc-tile .calc-chart.is-selected { border-color: var(--text); }
+.calc-tile .calc-chart-body,
+.calc-tile .calc-chart-body svg { width: 100%; height: 100%; display: block; }
+.calc-tile .calc-chart-body .calc-chart-mark { cursor: default; }
+.calc-tile .calc-chart-body .calc-chart-mark:hover { opacity: 0.82; }
+.calc-tile .calc-chart-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--text) 35%, transparent) 50%);
+  opacity: 0;
+}
+.calc-tile .calc-chart:hover .calc-chart-resize,
+.calc-tile .calc-chart.is-selected .calc-chart-resize { opacity: 1; }
+
+/* Foot: sheet tabs left, the status line right. */
+.calc-tile .calc-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 2px 8px;
+  border-top: 1px solid var(--calc-line);
+}
+.calc-tile .calc-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.calc-tile .calc-tabs::-webkit-scrollbar { display: none; }
+.calc-tile .calc-tab {
+  flex: none;
+  max-width: 160px;
+  height: 26px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.calc-tile .calc-tab:hover { color: var(--text); background: var(--glass-hover); }
+.calc-tile .calc-tab.is-active { color: var(--text); background: var(--ed-pill, var(--glass-strong)); }
+.calc-tile .calc-tab-add { flex: none; }
+.calc-tile .calc-foot-status {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.calc-tile .calc-foot-status.is-message { text-transform: none; letter-spacing: 0; font-size: 11.5px; }
+
+/* Empty state: two round icon actions. */
+.calc-tile .calc-empty-actions { gap: 12px; }
+
+/* A phone: the status steps back, the tabs take the row. */
+html[data-phone='1'] .calc-tile .calc-foot-status { display: none; }
+@container plugin-window (max-width: 520px) {
+  .calc-tile .calc-foot-status { display: none; }
+}
+
+/* ── Popups (body-level) ─────────────────────────────────────── */
+.calc-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  min-width: 200px;
+  max-width: min(340px, 92vw);
+}
+.calc-popup-menu { gap: 0; padding: 4px; }
+.calc-popup .calc-popup-item { display: flex; align-items: center; gap: 8px; }
+.calc-popup .calc-popup-item.is-danger { color: var(--error); }
+.calc-popup .calc-popup-icon { display: inline-flex; color: var(--muted); }
+.calc-popup .calc-popup-sep { height: 1px; margin: 4px 6px; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.calc-popup .calc-popup-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.calc-popup .calc-popup-actions { display: flex; justify-content: flex-end; gap: 4px; }
+.calc-popup-swatches { padding: 8px; min-width: 0; }
+.calc-sort-popup .calc-sort-keys { display: flex; flex-direction: column; gap: 6px; }
+.calc-sort-popup .calc-sort-key { display: flex; align-items: center; gap: 6px; }
+.calc-sort-popup .calc-sort-key > select { flex: 1 1 auto; min-width: 0; }
+.calc-filter-popup .calc-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.calc-chart-editor { min-width: 260px; }
+
+/* The core `.calc-cell--data` rules (an older grid) must not outline or
+   tint the virtual grid's cells: the selection boxes do that. */
+.calc-tile .calc-c.calc-cell--data:hover { background: transparent; }
+.calc-tile .calc-c.calc-cell--data.is-selected { outline: none; background: transparent; }
+.calc-tile .calc-c.calc-cell--data.is-selected:not(.is-spill) { z-index: auto; }

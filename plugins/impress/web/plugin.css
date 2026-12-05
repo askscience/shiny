@@ -1,0 +1,181 @@
+/**
+ * plugin.css — the Impress window's own layout for the objects placed on a
+ * slide (pictures, tables, text boxes, shapes), their selection frame, and
+ * the AI pictures chooser. Loaded by plugin.js (`ensureStylesheet`): core
+ * does not inject plugin stylesheets.
+ *
+ * The slide's own boxes, colours and sizes are inline (elements.js, from
+ * slide-spec.js); these rules only lay the objects out the way the .odp and
+ * .pptx writers do. Rules under `.impress-slide` are also read by the PDF
+ * export (pdf.js `slideCss`), so they must not depend on the window. Nothing
+ * here restyles a `.ui-*` control.
+ */
+
+/* ── Objects on a slide ────────────────────────────────────────── */
+.impress-slide .impress-el {
+  position: absolute;
+  box-sizing: border-box;
+}
+.impress-slide .impress-el-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.impress-slide .impress-el.is-empty {
+  background: repeating-linear-gradient(45deg, rgba(127, 127, 127, 0.18) 0 8px, rgba(127, 127, 127, 0.08) 8px 16px);
+}
+.impress-slide .impress-el--text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.impress-slide .impress-el--text[data-valign='middle'] { justify-content: center; }
+.impress-slide .impress-el--text[data-valign='bottom'] { justify-content: flex-end; }
+.impress-slide .impress-el-text,
+.impress-slide .impress-el-label {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font-kerning: normal;
+  font-synthesis: none;
+}
+.impress-slide .impress-el-text { flex: none; min-height: 1em; }
+.impress-slide .impress-el-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.impress-slide .impress-el-label {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.impress-slide .impress-el-table {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.impress-slide .impress-el-table td,
+.impress-slide .impress-el-table th {
+  border: 1px solid;
+  padding: 3px 6px;
+  vertical-align: middle;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* ── Editing on the stage ──────────────────────────────────────── */
+.impress-tile .impress-stage:focus { outline: none; }
+/* Layout boxes let clicks through to objects under them; their text stays
+   editable. */
+.impress-tile .impress-stage .impress-slide-box { pointer-events: none; }
+.impress-tile .impress-stage .impress-slide-box > * { pointer-events: auto; }
+.impress-tile .impress-stage .impress-el { cursor: move; touch-action: none; }
+.impress-tile .impress-stage .impress-el.is-editing { cursor: text; }
+.impress-tile .impress-stage .impress-el.is-editing [contenteditable] {
+  outline: none;
+  cursor: text;
+  background: transparent;
+  box-shadow: none;
+}
+.impress-tile .impress-stage .impress-el--shape .impress-el-label:empty { pointer-events: none; }
+
+.impress-sel {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  outline: var(--im-hair, 1px) solid var(--accent, #6366f1);
+  outline-offset: 0;
+}
+.impress-sel.is-line { outline: none; }
+.impress-sel-handle {
+  position: absolute;
+  width: var(--im-handle, 10px);
+  height: var(--im-handle, 10px);
+  box-sizing: border-box;
+  border: var(--im-hair, 1px) solid var(--accent, #6366f1);
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+.impress-sel-handle--nw { left: 0; top: 0; cursor: nwse-resize; }
+.impress-sel-handle--n { left: 50%; top: 0; cursor: ns-resize; }
+.impress-sel-handle--ne { left: 100%; top: 0; cursor: nesw-resize; }
+.impress-sel-handle--e { left: 100%; top: 50%; cursor: ew-resize; }
+.impress-sel-handle--se { left: 100%; top: 100%; cursor: nwse-resize; }
+.impress-sel-handle--s { left: 50%; top: 100%; cursor: ns-resize; }
+.impress-sel-handle--sw { left: 0; top: 100%; cursor: nesw-resize; }
+.impress-sel-handle--w { left: 0; top: 50%; cursor: ew-resize; }
+.impress-sel.is-line .impress-sel-handle { cursor: crosshair; }
+html[data-phone='1'] .impress-sel-handle { width: calc(var(--im-handle, 10px) * 2); height: calc(var(--im-handle, 10px) * 2); }
+
+/* ── Object inspector ──────────────────────────────────────────── */
+.impress-tile .impress-obj {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--impress-line);
+}
+.impress-tile .impress-obj[hidden] { display: none; }
+/* An object selected: its settings replace the slide's (layout, notes...). */
+.impress-tile .impress-inspector.has-object > :not(.impress-obj):not(.impress-inspector-head):not(.impress-ops) { display: none; }
+.impress-tile .impress-inspector.has-object .impress-obj { border-bottom: 0; padding-bottom: 0; }
+.impress-tile .impress-obj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.impress-tile .impress-obj-tools { display: flex; gap: 2px; flex-wrap: wrap; }
+.impress-tile .impress-obj-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.impress-tile .impress-obj-number { width: 64px; }
+.impress-tile .impress-obj-field { min-width: 0; }
+
+/* ── Deck menu thumbnails, insert menu ─────────────────────────── */
+.impress-deck-menu-thumb {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 56px;
+  height: 31.5px;
+  margin-right: 10px;
+  overflow: hidden;
+  border-radius: 3px;
+  outline: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  vertical-align: middle;
+}
+.impress-deck-menu-thumb > .impress-slide { transform-origin: top left; }
+.impress-insert-item .impress-deck-menu-foot-icon { margin-right: 10px; }
+
+/* ── AI pictures chooser ───────────────────────────────────────── */
+.impress-gen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  max-height: 60vh;
+  min-width: min(420px, 80vw);
+  overflow: auto;
+  padding: 4px;
+}
+.impress-gen-item {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.impress-gen-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.impress-gen-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

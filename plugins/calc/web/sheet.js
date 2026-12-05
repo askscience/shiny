@@ -119,6 +119,21 @@ function mapFormula(src, onNumber, onChar) {
   const isWord = (ch) => /[\p{L}\p{N}_$.]/u.test(ch || '');
   while (i < src.length) {
     const ch = src[i];
+    // A quoted sheet name ('Q1 data'!A1) is copied whole, like a string.
+    if (ch === "'") {
+      let j = i + 1;
+      while (j < src.length) {
+        if (src[j] === "'") {
+          if (src[j + 1] === "'") { j += 2; continue; }
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += src.slice(i, j);
+      i = j;
+      continue;
+    }
     if (ch === '"') {
       const end = (() => {
         let j = i + 1;
@@ -278,7 +293,7 @@ export function colName(col) {
   return s;
 }
 
-function colIndex(letters) {
+export function colIndex(letters) {
   let col = 0;
   for (const ch of letters.toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
   return col - 1;
@@ -302,13 +317,29 @@ export function shiftFormula(formula, dRow, dCol) {
       i = j + 1;
       continue;
     }
+    if (ch === "'") {
+      // A quoted sheet name: kept as it is.
+      let j = i + 1;
+      while (j < src.length) {
+        if (src[j] === "'") {
+          if (src[j + 1] === "'") { j += 2; continue; }
+          j += 1;
+          break;
+        }
+        j += 1;
+      }
+      out += src.slice(i, j);
+      i = j;
+      continue;
+    }
     if (/[\p{L}_$]/u.test(ch)) {
       let j = i;
       while (j < src.length && /[\p{L}\p{N}_$.]/u.test(src[j])) j += 1;
       const word = src.slice(i, j);
       const rest = src.slice(j).trimStart();
-      const m = word.match(/^(\$?)([A-Za-z]{1,2})(\$?)([1-9]\d*)$/);
-      if (m && !rest.startsWith('(')) {
+      const m = word.match(/^(\$?)([A-Za-z]{1,3})(\$?)([1-9]\d*)$/);
+      // `Sheet2!A1`: the sheet name is not a ref, the ref after it moves.
+      if (m && !rest.startsWith('(') && !rest.startsWith('!')) {
         const col = m[1] ? colIndex(m[2]) : colIndex(m[2]) + dCol;
         const row = m[3] ? Number(m[4]) : Number(m[4]) + dRow;
         out += col < 0 || row < 1 ? '#REF!' : `${m[1]}${colName(col)}${m[3]}${row}`;
@@ -393,4 +424,274 @@ export function csvDelimiter(text) {
     else if (!quoted && ch === ';') semis += 1;
   }
   return semis > commas ? ';' : ',';
+}
+
+/* ── references (parse) ─────────────────────────────────────── */
+
+/** `B7` → `{ row: 7, col: 1 }` (columns up to three letters), else null. */
+export function parseRef(ref) {
+  const m = /^([A-Z]{1,3})([1-9][0-9]*)$/.exec(String(ref || '').trim().toUpperCase());
+  if (!m) return null;
+  return { row: Number(m[2]), col: colIndex(m[1]) };
+}
+
+export function cellRef(row, col) {
+  return `${colName(col)}${row}`;
+}
+
+/** `A1:C5` (or one cell, or `B:B` with `maxRow`) → ordered corners, else null.
+ *  A `Sheet!` prefix is ignored. */
+export function parseRange(text, maxRow = 10000) {
+  let s = String(text || '').trim().toUpperCase();
+  const bang = s.lastIndexOf('!');
+  if (bang >= 0) s = s.slice(bang + 1);
+  s = s.replace(/\$/g, '');
+  const [a, b = a] = s.split(':');
+  const col = /^[A-Z]{1,3}$/;
+  if (col.test(a) && col.test(b)) {
+    const c1 = colIndex(a);
+    const c2 = colIndex(b);
+    return { r1: 1, r2: maxRow, c1: Math.min(c1, c2), c2: Math.max(c1, c2) };
+  }
+  const p = parseRef(a);
+  const q = parseRef(b);
+  if (!p || !q) return null;
+  return { r1: Math.min(p.row, q.row), r2: Math.max(p.row, q.row), c1: Math.min(p.col, q.col), c2: Math.max(p.col, q.col) };
+}
+
+export function rangeText(r) {
+  const a = cellRef(r.r1, r.c1);
+  const b = cellRef(r.r2, r.c2);
+  return a === b ? a : `${a}:${b}`;
+}
+
+/** A sheet name as a formula writes it: quoted when it is not a plain word. */
+export function quoteSheet(name) {
+  return /^[\p{L}_][\p{L}\p{N}_.]*$/u.test(name) && !parseRef(name) ? name : `'${String(name).replace(/'/g, "''")}'`;
+}
+
+/**
+ * A formula with its references to sheet `from` renamed to `to` (or, with
+ * `to` null, the sheet deleted: those references become `#REF!`).
+ * Text in "strings" is left alone.
+ */
+export function renameSheetRefs(formula, from, to) {
+  const src = String(formula);
+  if (!src.startsWith('=') || !src.includes('!')) return src;
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const forms = [...new Set([quoteSheet(from), `'${from.replace(/'/g, "''")}'`, from])].map(esc);
+  const target = '\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}';
+  const re = new RegExp(`(^|[^\\p{L}\\p{N}_.'])(${forms.join('|')})!(${target})`, 'giu');
+  return src.split(/("(?:[^"]|"")*")/).map((part, i) => (i % 2 ? part
+    : part.replace(re, (m, pre, _name, ref) => (to == null ? `${pre}#REF!` : `${pre}${quoteSheet(to)}!${ref}`)))).join('');
+}
+
+/* ── axes (the virtual grid's geometry) ─────────────────────── */
+
+/**
+ * Positions along one axis: `pos[i]` is where item i starts (0-based), so
+ * `pos[count]` is the total. `sizeOf(i)` gives an item's size (0 hides it).
+ */
+export function buildAxis(count, sizeOf) {
+  const pos = new Float64Array(count + 1);
+  for (let i = 0; i < count; i++) pos[i + 1] = pos[i] + sizeOf(i);
+  return pos;
+}
+
+/** The item at offset `x` (clamped to the axis). */
+export function indexAt(pos, x) {
+  const n = pos.length - 1;
+  if (n <= 0) return 0;
+  if (x <= 0) return 0;
+  if (x >= pos[n]) return n - 1;
+  let lo = 0;
+  let hi = n - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (pos[mid] <= x) lo = mid; else hi = mid - 1;
+  }
+  return lo;
+}
+
+/* ── number formats ─────────────────────────────────────────── */
+
+const DAY_MS = 86400000;
+// Day 0 of the serial dates (1899-12-30), as every spreadsheet counts them.
+const EPOCH = Date.UTC(1899, 11, 30);
+
+/** A date serial → a UTC Date. */
+export function serialToDate(serial) {
+  return new Date(EPOCH + Math.round(serial * DAY_MS));
+}
+
+/** Year, month (1-12), day (and a time) → a date serial. */
+export function dateToSerial(y, m, d, hh = 0, mm = 0, ss = 0) {
+  return (Date.UTC(y, m - 1, d, hh, mm, ss) - EPOCH) / DAY_MS;
+}
+
+/**
+ * A typed date or time as a serial, or null: ISO (`2026-03-15`, with a time),
+ * `15/03/2026` (day first, or month first in `en-US`), `15.03.2026`, and
+ * `14:30` / `14:30:15` alone.
+ */
+export function parseDateInput(text, locale = 'en') {
+  const s = String(text ?? '').trim();
+  let m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+  if (m) {
+    const [h, mi, se] = [Number(m[1]), Number(m[2]), Number(m[3] || 0)];
+    return h < 24 && mi < 60 && se < 60 ? (h * 3600 + mi * 60 + se) / 86400 : null;
+  }
+  let y; let mo; let d; let rest = '';
+  m = /^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/.exec(s);
+  if (m) { [y, mo, d, rest] = [Number(m[1]), Number(m[2]), Number(m[3]), m[4]]; } else {
+    m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})(.*)$/.exec(s);
+    if (!m) return null;
+    const monthFirst = /^en-US$/i.test(locale) || /^en$/i.test(locale) && m[0].includes('/') && Number(m[2]) > 12;
+    [d, mo] = monthFirst ? [Number(m[2]), Number(m[1])] : [Number(m[1]), Number(m[2])];
+    y = Number(m[3]);
+    if (y < 100) y += 2000;
+    rest = m[4];
+  }
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  let hh = 0; let mm = 0; let ss = 0;
+  if (rest.trim()) {
+    const t = /^[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(rest);
+    if (!t) return null;
+    [hh, mm, ss] = [Number(t[1]), Number(t[2]), Number(t[3] || 0)];
+  }
+  const serial = dateToSerial(y, mo, d, hh, mm, ss);
+  const back = serialToDate(serial);
+  return back.getUTCDate() === d ? serial : null;
+}
+
+const dateCache = new Map();
+function dateFormat(locale, options) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = dateCache.get(key);
+  if (!f) {
+    try { f = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }); } catch { f = new Intl.DateTimeFormat('en', { timeZone: 'UTC', ...options }); }
+    dateCache.set(key, f);
+  }
+  return f;
+}
+
+/**
+ * A computed number under a cell's number format (`num`, the model the
+ * engine stores: `{ kind, decimals, thousands, symbol }`), in the locale.
+ * Null when the format does not change how the number shows.
+ */
+export function formatWithNum(n, num, locale) {
+  if (!num || !Number.isFinite(n)) return null;
+  const dec = (fallback) => Math.max(0, Math.min(10, num.decimals ?? fallback));
+  switch (num.kind) {
+    case 'number': {
+      const d = dec(2);
+      return numberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: !!num.thousands }).format(n);
+    }
+    case 'percent': {
+      const d = dec(0);
+      return numberFormat(locale, { style: 'percent', minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
+    }
+    case 'currency': {
+      const d = dec(2);
+      const sym = num.symbol || '€';
+      const body = numberFormat(locale, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true }).format(Math.abs(n));
+      const sign = n < 0 ? '-' : '';
+      return sym === '€' ? `${sign}${body} €` : `${sign}${sym}${body}`;
+    }
+    case 'date':
+      return dateFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(serialToDate(n));
+    case 'time':
+      return dateFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(serialToDate(n));
+    case 'datetime':
+      return dateFormat(locale, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(serialToDate(n));
+    default:
+      return null;
+  }
+}
+
+/** What a cell shows, with its format applied on top of `cellText`. */
+export function formattedText(raw, value, num, locale, seps, bools) {
+  const text = String(raw ?? '');
+  if (num?.kind === 'text') return text.startsWith("'") ? text.slice(1) : text;
+  if (value?.t === 'n' && num) {
+    const f = formatWithNum(value.v, num, locale);
+    if (f != null) return f;
+  }
+  if (!value && !text.trim().startsWith('=') && text.startsWith("'")) return text.slice(1);
+  if (value?.t === 's' && text.startsWith("'")) return String(value.v);
+  return cellText(raw, value, locale, seps, bools);
+}
+
+/* ── filters ────────────────────────────────────────────────── */
+
+/** A computed value as the plain text a filter compares (the engine's). */
+export function plainText(value) {
+  if (!value) return '';
+  switch (value.t) {
+    case 'n': {
+      // 15 significant digits, as the engine prints (0.1 + 0.2 is 0.3).
+      return String(Number(Number(value.v).toPrecision(15)));
+    }
+    case 'b': return value.v ? 'TRUE' : 'FALSE';
+    case 'z': return '';
+    default: return String(value.v ?? '');
+  }
+}
+
+function wildcard(pattern) {
+  let re = '';
+  for (let i = 0; i < pattern.length; i++) {
+    const ch = pattern[i];
+    if (ch === '~' && i + 1 < pattern.length) { re += pattern[++i].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); continue; }
+    if (ch === '*') re += '.*';
+    else if (ch === '?') re += '.';
+    else re += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return new RegExp(`^${re}$`, 'i');
+}
+
+/** Does a computed value meet a condition (`>100`, `<>x`, `ap*`, `=5`)? */
+export function matchCondition(cond, value) {
+  const m = /^(<=|>=|<>|<|>|=)?(.*)$/s.exec(String(cond ?? '').trim());
+  const op = m[1] || '=';
+  const rhs = m[2].trim();
+  const num = rhs !== '' && Number.isFinite(Number(rhs)) ? Number(rhs) : null;
+  const isNum = value?.t === 'n';
+  if (num != null && isNum) {
+    const v = value.v;
+    return { '=': v === num, '<>': v !== num, '<': v < num, '>': v > num, '<=': v <= num, '>=': v >= num }[op];
+  }
+  const text = plainText(value);
+  if (op === '=' || op === '<>') {
+    const eq = rhs === '' ? text === '' : wildcard(rhs).test(text);
+    return op === '=' ? eq : !eq;
+  }
+  if (num != null) return false;
+  const c = text.localeCompare(rhs, undefined, { sensitivity: 'base' });
+  return { '<': c < 0, '>': c > 0, '<=': c <= 0, '>=': c >= 0 }[op];
+}
+
+/**
+ * The rows a sheet's filter hides: `filter` is `{ range, columns: { B:
+ * { values?, condition? } } }`, `valueAt(ref)` the computed value.
+ */
+export function hiddenRows(filter, valueAt, maxRow = 10000) {
+  const hidden = new Set();
+  const r = filter ? parseRange(filter.range, maxRow) : null;
+  if (!r) return hidden;
+  const cols = Object.entries(filter.columns || {})
+    .map(([letter, fc]) => ({ col: colIndex(letter), fc }))
+    .filter((c) => c.col >= 0);
+  if (!cols.length) return hidden;
+  for (let row = r.r1 + 1; row <= r.r2; row++) {
+    for (const { col, fc } of cols) {
+      const v = valueAt(cellRef(row, col));
+      const text = plainText(v);
+      const byValues = Array.isArray(fc.values) && !fc.values.includes(text);
+      const byCond = fc.condition && String(fc.condition).trim() && !matchCondition(fc.condition, v || { t: 'z' });
+      if (byValues || byCond) { hidden.add(row); break; }
+    }
+  }
+  return hidden;
 }

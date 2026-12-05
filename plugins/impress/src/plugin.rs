@@ -21,8 +21,11 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/presentations/import", "deck_import"),
         RouteSpec::get("/api/presentations/:id", "deck_get"),
         RouteSpec::put("/api/presentations/:id", "deck_save"),
+        RouteSpec::patch("/api/presentations/:id", "deck_patch"),
         RouteSpec::delete("/api/presentations/:id", "deck_delete"),
         RouteSpec::get("/api/presentations/:id/export", "deck_export"),
+        RouteSpec::post("/api/presentations/:id/media", "media_upload"),
+        RouteSpec::get("/api/presentation-media/:id", "media_get"),
     ]
 }
 
@@ -32,7 +35,7 @@ impl Plugin for ImpressPlugin {
         static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
         M.get_or_init(|| {
             Manifest::new("impress")
-                .description("Presentation builder — decks stored as slides, exported as open .odp files")
+                .description("Presentation builder: slide decks with pictures, tables and shapes, as .odp, .pptx or PDF")
                 .summary("Impress: build, edit and present OpenDocument (.odp) slide decks")
         })
     }
@@ -43,7 +46,7 @@ impl Plugin for ImpressPlugin {
             .persona(PERSONA)
             .skills(include_str!("../skills/impress.md"))
             .context_line(
-                "Impress: enabled — the Impress window edits slide decks stored as open .odp files.",
+                "Impress: enabled. The Impress window edits slide decks (pictures, tables, shapes) and exports .odp, .pptx and PDF.",
             );
         builder.routes(route_specs());
         builder.tools([
@@ -52,7 +55,14 @@ impl Plugin for ImpressPlugin {
             Arc::new(crate::tools::SlideEdit) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::SlideRead) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::SlideList) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
-            Arc::new(crate::tools::SlideDelete) as Arc<dyn shiny_plugin_sdk::tools::Tool>,]);
+            Arc::new(crate::tools::SlideDelete) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideImage) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideTable) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideShape) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideElement) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideExport) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+            Arc::new(crate::tools::SlideImport) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
+        ]);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

@@ -1,30 +1,36 @@
-# Calc — OpenDocument spreadsheets
+# Calc: spreadsheets
 
-The `calc` plugin is Shiny's spreadsheet. Sheets are a grid of **A1-addressed
-cells** stored as a JSON map (`"A1" -> "value"`), with `=`-prefixed formulas
-computed by the plugin's Rust engine ([`src/engine.rs`](../src/engine.rs)) —
-one engine for the window, the AI tools and the export. Real **`.ods` import/export** uses the SDK codec
-[`crates/shiny-plugin-sdk/src/ods.rs`](../../../crates/shiny-plugin-sdk/src/ods.rs).
+The `calc` plugin is Shiny's spreadsheet. A spreadsheet is a **workbook of
+sheets** (tabs); each sheet is a grid of **A1-addressed cells** (up to 200
+columns by 10,000 rows) stored as a JSON map (`"A1" -> "value"`), with
+formats, column widths, row heights, frozen panes, charts and an autofilter.
+`=`-prefixed formulas, including references to other sheets (`=Data!B2`,
+`='My tab'!A1:B3`), are computed by the plugin's Rust engine
+([`src/engine.rs`](../src/engine.rs)): one engine for the window, the AI
+tools and the exports. The plugin reads and writes **`.xlsx`**
+([`src/xlsx.rs`](../src/xlsx.rs)), **`.ods`**
+([`src/ods_io.rs`](../src/ods_io.rs)) and reads **CSV**.
 
-Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
-(`.odt`) and [`impress`](../../impress/docs/README.md) (`.odp`).
+Part of the office suite with [`word`](../../word/docs/README.md) and
+[`impress`](../../impress/docs/README.md).
 
 | | |
 |---|---|
 | Plugin name | `calc` |
 | Category | `Office` |
 | Version / API level | `0.1.5` / `1` |
-| Crate | `shiny-calc-plugin` (`libshiny_calc_plugin.so`) |
-| Database table | `spreadsheets` |
-| File format | OpenDocument Spreadsheet (`application/vnd.oasis.opendocument.spreadsheet`) |
-| Codec | `crates/shiny-plugin-sdk/src/ods.rs` |
-| Web surface | `plugins/calc/web/plugin.js` (prefix `calc-*`) |
+| Crate | `shiny-calc-plugin` (process plugin) |
+| Database table | `spreadsheets` (the workbook JSON in `workbook`) |
+| File formats | `.xlsx`, `.ods` (import and export), `.csv` (import) |
+| Web surface | `plugins/calc/web/plugin.js` (prefix `calc-*`), `plugin.css` |
 
 ## What it adds
 
-- The `calc_*` agent tools ([tools.md](tools.md)).
+- The `calc_*` agent tools ([tools.md](tools.md)): cells, tabs, formatting,
+  sort, filter, charts, frozen panes, import and export.
 - The `/api/spreadsheets` REST routes ([routes.md](routes.md)).
-- The Calc window (grid editor, formula bar, `.ods` import/export).
+- The Calc window ([window.md](window.md)): sheet tabs, a formatting row,
+  a virtual grid, charts drawn as SVG.
 
 ## Source layout
 
@@ -32,18 +38,70 @@ Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
 plugins/calc/
 ├── plugin.toml
 ├── skills/calc.md
-├── migrations/001_init.sql     spreadsheets
-├── src/{lib,plugin,routes,tools/mod}.rs
-└── web/{plugin.js,icon.svg}
+├── migrations/001_init.sql      spreadsheets
+├── migrations/002_col_widths.sql
+├── migrations/003_workbook.sql  the workbook JSON column
+├── src/
+│   ├── engine.rs     formula engine (values, refs across sheets, functions)
+│   ├── numfmt.rs     number formats (model, format codes, date serials)
+│   ├── workbook.rs   the workbook model: sheets, formats, charts, sort, filter
+│   ├── store.rs      the table, CSV import, file sniffing
+│   ├── xlsx.rs       .xlsx codec (values, formulas, styles, charts)
+│   ├── ods_io.rs     .ods codec (values, formulas, styles, filters, freeze)
+│   ├── routes.rs     REST routes
+│   └── tools/mod.rs  agent tools
+└── web/
+    ├── plugin.js     the window
+    ├── plugin.css    the window's own styles (grid, tabs, charts, popups)
+    ├── sheet.js      cell text, refs, number formats, filters (no DOM)
+    └── chart.js      charts as SVG (no DOM)
 ```
 
-## Import / export
+## Data model
 
-The window imports/exports `.ods` through `/api/spreadsheets/import` and
-`/:id/export`. When the [Files plugin](../../files/docs/README.md) is installed,
-save/export writes into the user's home via
-[`web/js/files.js`](../../../web/js/files.js) `saveOrDownload`; otherwise it
-falls back to a browser download.
+A row of `spreadsheets` keeps the whole workbook in `workbook`:
+
+```json
+{ "sheets": [ { "name": "Sheet1", "cells": { "A1": "Item" },
+                "formats": { "A1": { "b": true, "fill": "#fff3a3",
+                                     "num": { "kind": "currency", "decimals": 2 } } },
+                "col_widths": { "0": 140 }, "row_heights": { "1": 32 },
+                "rows": 100, "cols": 26, "freeze": { "rows": 1, "cols": 0 },
+                "charts": [ { "id": "…", "kind": "column", "range": "A1:B8",
+                              "anchor": "E2", "width": 480, "height": 300,
+                              "title": "", "header": true, "labels": true } ],
+                "filter": { "range": "A1:D50", "columns": { "B": { "values": ["Rome"] } } } } ],
+  "active": 0 }
+```
+
+A cell format holds `b i u s` (bold, italic, underline, strike), `color`,
+`fill`, `align`, `valign`, `wrap`, `border` (`top/right/bottom/left`:
+`thin|medium|thick|dashed`) and `num` (`kind`: `number|percent|currency|
+date|time|datetime|text`, with `decimals`, `thousands`, `symbol`, and the
+original format `code` when a file had one the model cannot rebuild).
+Dates are serial numbers (days since 1899-12-30); a leading `'` keeps a
+value as text.
+
+Older rows (one grid in `cells`, `col_widths`, `rows`, `cols`) read as a
+one-sheet workbook; every save mirrors the first sheet back into those
+columns, so nothing older breaks.
+
+## Files
+
+- **.xlsx**: values, formulas (with the `_xlfn.` prefixes newer functions
+  need), shared formulas on import, fonts, fills, borders, alignment, wrap,
+  number formats, column widths, row heights, hidden rows, frozen panes, the
+  autofilter, and bar / column / line / area / pie charts (as DrawingML
+  charts, read back from drawings on import).
+- **.ods**: values, formulas (OpenFormula), cell styles and data styles,
+  widths and heights, frozen panes (`settings.xml`), the autofilter
+  (database ranges). Charts are kept in the native format only: an `.ods`
+  export leaves them out.
+- **CSV**: one sheet; a `;` file is read as decimal-comma.
+
+The window imports and exports through `/api/spreadsheets/import` and
+`/:id/export?format=xlsx|ods`; save goes to the user's home through
+[`web/js/files.js`](../../../web/js/files.js) `saveOrDownload`.
 
 ## Related
 

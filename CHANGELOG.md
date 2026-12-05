@@ -6,6 +6,22 @@
 
 - **Plugin improvements** (in the repository; each plugin ships when its
   version is raised).
+  - **Calc**: several sheets per workbook with formulas across sheets
+    (`=Data!B2`); cell formatting and number formats; sort by several
+    columns, an autofilter, frozen rows and columns; column, bar, line, area
+    and pie charts on the sheet. Opens and saves .xlsx as well as .ods. New
+    functions (VLOOKUP, HLOOKUP, INDEX, MATCH, XLOOKUP, SUMIFS, COUNTIFS,
+    TODAY, DATE, TEXT, TEXTJOIN and more, with Italian names). The grid
+    grows to 10,000 rows by 200 columns with virtual rendering; new tools
+    for sheets, formatting, sorting, filters, charts, freezing, xlsx import
+    and export. .xlsx and .csv open in Calc from Files.
+  - **Impress**: pictures on slides (from Files, AI pictures, drop or paste)
+    with picture layouts; tables, free text boxes and shapes you can drag,
+    resize and stack; undo and redo for every edit, including the
+    assistant's. Export to PDF (one page per slide, as the editor shows it)
+    and to .pptx; import .pptx as well as .odp. A faster deck list and an
+    autosave that sends only the changed slides. New tools for pictures,
+    tables, shapes, export and import.
   - **Calendar**: recurring events (daily, weekly on chosen days, monthly,
     yearly; interval, end date or count) editable for one occurrence, the
     following ones or the whole series. Multi-day events, coloured calendars

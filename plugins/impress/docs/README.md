@@ -1,10 +1,13 @@
-# Impress — OpenDocument presentations
+# Impress: presentations
 
 The `impress` plugin is Shiny's presentation builder. A deck is a JSON array of
-slides (layout + text fields); decks export as real **OpenDocument Presentation
-(`.odp`)** via the SDK codec
-[`crates/shiny-plugin-sdk/src/odp.rs`](../../../crates/shiny-plugin-sdk/src/odp.rs),
-which writes transitions as ODF `presentation:transition-style`.
+slides (layout + text fields + free objects: pictures, tables, text boxes and
+shapes). Decks export as real **OpenDocument Presentation (`.odp`)**, as
+**PowerPoint (`.pptx`)** and as **PDF**; `.odp` and `.pptx` files import.
+The `.odp` text comes from the SDK codec
+[`crates/shiny-plugin-sdk/src/odp.rs`](../../../crates/shiny-plugin-sdk/src/odp.rs)
+(transitions as ODF `presentation:transition-style`); the plugin adds the
+objects on top of it (`src/odpx.rs`).
 
 Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
 (`.odt`) and [`calc`](../../calc/docs/README.md) (`.ods`).
@@ -13,11 +16,11 @@ Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
 |---|---|
 | Plugin name | `impress` |
 | Category | `Office` |
-| Version / API level | `0.1.2` / `1` |
-| Crate | `shiny-impress-plugin` (`libshiny_impress_plugin.so`) |
-| Database table | `presentations` |
-| File format | OpenDocument Presentation (`application/vnd.oasis.opendocument.presentation`) |
-| Codec | `crates/shiny-plugin-sdk/src/odp.rs` + look `odp_spec.rs` |
+| Version / API level | see `plugin.toml` / `1` |
+| Crate | `shiny-impress-plugin` (process runtime) |
+| Database tables | `presentations`, `presentation_media` |
+| File formats | `.odp` (`application/vnd.oasis.opendocument.presentation`), `.pptx` (`application/vnd.openxmlformats-officedocument.presentationml.presentation`), PDF (drawn by the window) |
+| Codecs | SDK `odp.rs` + look `odp_spec.rs`; plugin `src/odpx.rs` (objects in .odp), `src/pptx.rs`, `web/pdf.js` |
 | Web surface | `plugins/impress/web/plugin.js` (prefix `impress-*`) |
 
 ## Slide model
@@ -27,15 +30,75 @@ Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
 - `title`, `subtitle`, `bullets[]`, `columns[][]`, `body`, `attribution`,
   `notes`.
 - `transition`: `none` (default), `fade`, `slide`, `push`, `zoom`.
-- `reveal`: `all` (default) or `bullets` (one bullet per advance — a build).
+- `reveal`: `all` (default) or `bullets` (one bullet per advance, a build).
 - Themes: `aurora` (default), `slate`, `ocean`, `mono`, `ember`.
 
 - `fit`: shrink-on-overflow scale (1 = as designed, down to 0.4), measured
   by the stage and applied to the type sizes of the slide's shrinkable boxes.
 
-`transition` and `notes` are written to `.odp` and read back; `reveal` is
-app-side only; `fit` is written (as the type sizes) and measured again on
-import.
+- `image_side`: `left` / `right` when a picture fills that half (a picture
+  layout): the layout's text boxes and rules are mapped into the other half
+  (`model::side_box`, `elements.js sideBox`; x' = off + 28 + (x - 52) × s,
+  s = 264 / 536, rules keep their width).
+- `elements[]`: free objects drawn in order (later on top), each
+  `{ id, kind, x, y, w, h, behind? }` in px on the 640 × 360 slide:
+  `image` (`src: "media:<id>"`, `fit: contain|cover`, `alt`), `text`
+  (`text`, `size`, `color`, `bold`, `italic`, `align`, `valign`, `fill`),
+  `table` (`rows[][]`, `header`, `size`), `shape` (`shape: rect|ellipse|line|arrow`,
+  `fill`, `stroke`, `stroke_width`, optional label `text`). A line runs from
+  (x, y) to (x + w, y + h). Colours are theme tokens (`auto`, `none`,
+  `accent`, `ink`, `body`, `light`, `onDark`, `darkA`, `darkB`) or `#rrggbb`.
+  `behind` objects sit under the layout's text. Limits: 60 objects per slide,
+  tables 30 × 12, 2000 characters per cell.
+
+The extended slide is `model::DeckSlide` (the SDK `Slide` flattened, plus
+`image_side` and `elements`); `canonical_slide` / `normalizeElement` clean
+both sides the same way.
+
+`transition` and `notes` are written to `.odp` and `.pptx` and read back;
+`reveal` is app-side only; `fit` is written (as the type sizes) and measured
+again on import.
+
+## Pictures
+
+Pictures live in `presentation_media` (bytes, mime, size, owner, deck), are
+uploaded by the window (`POST /api/presentations/:id/media`) or stored by the
+tools from a home file, and are referenced from slides as `media:<id>`. They
+are served by `GET /api/presentation-media/:id` (cookie auth, immutable
+cache). A trigger deletes a deck's pictures with the deck unless another deck
+of the same user still references them.
+
+## Objects in the files
+
+- **.odp** (`src/odpx.rs`): after the SDK writes the page, each object is
+  added as ODF: `draw:frame` + `draw:image` (cover pictures via `fo:clip`),
+  `draw:frame` + `draw:text-box`, `draw:rect` / `draw:ellipse` with a label,
+  `draw:line` with an arrow marker, `table:table` frames styled from the theme.
+  Each carries `draw:name="la:<kind>:<id>;key=value…"` so the plugin's own
+  files round-trip exactly; a picture side is marked with
+  `<draw:g draw:name="la:slide;side=left"/>`. Foreign files: frames with
+  pictures, tables, rectangles, ellipses, custom shapes and lines are
+  approximated.
+- **.pptx** (`src/pptx.rs`): a complete PresentationML package (theme, master,
+  layout, notes master, one notes slide per slide with notes). Layout text is
+  in placeholders; objects are `p:pic`, `p:sp`, `p:cxnSp` and `a:tbl` frames
+  named like the .odp ones. Import reads the slide order, placeholders and
+  free shapes, pictures (with `a:srcRect` crops), tables and notes; layouts
+  are approximated from the placeholder types.
+- **PDF** (`web/pdf.js`): the window draws each slide with the editor's own
+  renderer, paints it into a canvas through an SVG `foreignObject` (CSS
+  inlined, pictures as data URLs) and writes one JPEG page per slide
+  (960 × 540 pt) with a small PDF writer. Where the engine refuses to read
+  the canvas back (WebKit), it prints the slides instead. The PDF text is an
+  image (not selectable).
+
+## Listing and saving
+
+`presentations` has `slide_count` and `cover` (the first slide without notes)
+columns kept by triggers, so the deck list reads neither the slides JSON nor
+every slide. The window autosaves with `PATCH` (only the changed slides, with
+the slide count as a guard; a reorder, add or delete sends the whole deck via
+`PUT`).
 
 ## One look for the editor and the file
 
@@ -69,8 +132,17 @@ plugins/impress/
 ├── plugin.toml
 ├── skills/impress.md
 ├── migrations/001_init.sql     presentations
-├── src/{lib,plugin,routes,tools/mod}.rs
-└── web/{plugin.js,slide-spec.js,icon.svg}
+├── migrations/002_media_and_meta.sql  presentation_media, slide_count/cover
+├── src/{lib,plugin,routes,store,tools/mod}.rs
+├── src/model.rs                DeckSlide, elements, geometry, colours
+├── src/{odpx,pptx,package}.rs  .odp objects, .pptx, zip/picture helpers
+└── web/
+    ├── plugin.js               the window
+    ├── elements.js             objects: model + renderer (elements.test.mjs)
+    ├── deck-state.js           undo/redo, autosave delta (deck-state.test.mjs)
+    ├── pdf.js                  PDF export (pdf.test.mjs)
+    ├── plugin.css              objects, selection, object inspector
+    └── slide-spec.js, icon.svg, i18n/
 ```
 
 ## Related

@@ -1,4 +1,4 @@
-# Impress — window surface
+# Impress: window surface
 
 [`web/plugin.js`](../web/plugin.js), class prefix `impress-*`.
 
@@ -17,7 +17,8 @@ export default {
 
 - **Window bar** (merged with the window controls, no glass plate at rest):
   deck menu, the title, a mono meta (`5 SLIDES · AURORA · SAVED 14:02`, or
-  `UNSAVED` / `SAVING`), the theme select (hairline-underlined, translated
+  `UNSAVED` / `SAVING`), **Undo** / **Redo** icon buttons (`ui/undo`,
+  `ui/redo`), the **Insert** menu button (`ui/shape`), the theme select (hairline-underlined, translated
   names, folds into More when narrow), a grey **New** pill (`ui/plus`), the
   **Present →** pill (`ui/present`) and, only while the body is stacked, a
   `ui/properties` button that opens the inspector pane. The file actions
@@ -27,18 +28,44 @@ export default {
   arrive with `listReveal`).
 - **Strip**: thumbnails with a mono number beside each 16:9 frame; the current
   slide is an ink hairline (no accent glow). The thumbnails cascade in with
-  `listReveal` when a deck opens — the 300 ms refresh while typing redraws
+  `listReveal` when a deck opens; the 300 ms refresh while typing redraws
   without motion.
 - **Stage**: the current slide in a hairline frame (no float shadow), edited in
   place. Slides are drawn from `slide-spec.js` (the .odp writer's own layout
   description) as fixed boxes, so the stage matches the exported file; a box
   whose text overflows shrinks (the slide's `fit`). The slide enters with `cardEnter` when the selected slide changes or a deck
   opens.
-- **Inspector**: mono uppercase labels over hairline-underlined selects
+- **Objects** (`web/elements.js`): pictures, tables, text boxes and shapes
+  drawn over (or, with `behind`, under) the layout's text. The **Insert**
+  menu adds a picture from Files (the shared file picker, images only), an
+  AI picture (a floating grid of `Pictures/Generated`), a table, a text box,
+  a rectangle, an ellipse, a line or an arrow. Pictures can also be dropped
+  or pasted on the stage (files or a Files drag); a dropped `.odp` / `.pptx`
+  imports. Click selects (hairline frame with round handles), drag moves
+  (snapping to the slide's edges and centre; Alt turns snapping off), the
+  handles resize (pictures keep their ratio unless Shift; a line has a handle
+  per end). Double-click types into a text box, a shape's label or a table's
+  cells (Tab moves between cells, Escape leaves).
+- **Keys**: Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y redo, Delete
+  removes the object, Ctrl/Cmd+D duplicates, Ctrl/Cmd+C / X / V copy, cut and
+  paste an object, arrows nudge it (Shift: 10 px), Enter starts typing,
+  Escape deselects; with nothing selected the arrows move between slides.
+- **Undo / redo** (`web/deck-state.js`): whole-deck snapshots (pictures are
+  references, so a step is small), up to 150 steps; typing coalesces into
+  one step, a drag or an inspector change is one step, and an AI change to
+  the open deck is one step too. The history resets when another deck opens.
+- **Autosave** sends only the changed slides (`PATCH`), debounced; adding,
+  removing or moving slides sends the whole deck (`PUT`).
+- **Inspector**: with an object selected it shows that object (z-order,
+  behind the text, duplicate, delete; per kind: size, bold / italic,
+  alignment, colours as theme swatches; picture layout Full / Left / Right /
+  Framed, fit and description; table rows, columns, header row) in place of
+  the slide settings, keeping its height on a wide window so the stage does
+  not jump. Otherwise: mono uppercase labels over hairline-underlined selects
   (layout / transition / bullets, with translated option names) and speaker
   notes; the theme, layout, transition and reveal names come from
   `slide-spec.js` (`themeNames`, `layoutNames`, `transitions`, `reveals`); slide operations are small grey pills (Add slide, move, delete).
-- **Panes**: the body is a `paneStack` (`.impress-body`). Wide, it is a grid —
+- **Panes**: the body is a `paneStack` (`.impress-body`). Wide, it is a grid:
   the strip a column on the left, the inspector under the stage. Narrow
   (≤ 700 px) or on a phone (`.is-stacked`) the strip is a row of thumbnails
   above the stage, which is the floor, and the inspector slides in over it
@@ -55,11 +82,19 @@ Styles: `web/css/tiles.css`, "Impress plugin window".
 
 ## Integration
 
-- `wireImpressEvents` reacts to agent actions so AI edits appear live.
-- `impressContextMenu(ctx)` contributes deck entries.
-- Import/export uses the `.odp` codec.
+- `wireImpressEvents` reacts to agent actions so AI edits appear live; the
+  AI's `slide_export` is saved to Documents by the window (PDF drawn here).
+- `impressContextMenu(ctx)` contributes deck entries (insert picture, undo,
+  redo, export PDF).
+- **PDF** (`web/pdf.js`): every slide is drawn by the stage's renderer,
+  rasterised at 1920 × 1080 through an SVG `foreignObject` and written as a
+  one-page-per-slide PDF; WebKit falls back to printing the slides.
+- Opening a `.pptx` from Files needs the core file-opener map
+  (`web/js/files.js`) to route `.pptx` to Impress; `.odp` already does.
 
 ## Development
 
 The app serves the installed copy at `data/plugins/impress/web/`; copy or
-reinstall after editing.
+reinstall after editing. Tests: `node plugins/impress/web/elements.test.mjs`,
+`deck-state.test.mjs`, `pdf.test.mjs`, and
+`node scripts/test-responsive-ui.mjs impress` (Playwright).

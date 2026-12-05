@@ -1,27 +1,28 @@
 //! Calc plugin REST routes — served through the plugin's `RouteSpec`s.
-//! DB access via the SDK's synchronous `ctx.db()`.
+//! Rows are read and written through `store` (the same code the tools use).
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use axum::extract::FromRequest;
 use axum::http::header::{CONTENT_DISPOSITION, CONTENT_TYPE};
 use axum::response::Response;
+use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Map, Value as Json};
 
-use shiny_plugin_sdk::db::Value;
 use shiny_plugin_sdk::errors::AppError;
-use shiny_plugin_sdk::util::{as_text, clean_title, filename_for_title, as_int};
-use shiny_plugin_sdk::ods;
-use shiny_plugin_sdk::routes::{bridged_route, RouteHandler, ok, user_id, take_query, take_path};
+use shiny_plugin_sdk::routes::{bridged_route, ok, take_path, take_query, user_id, RouteHandler};
 use shiny_plugin_sdk::services::PluginCtx;
+use shiny_plugin_sdk::util::{clean_title, filename_for_title};
 
-const MIME_ODS: &str = "application/vnd.oasis.opendocument.spreadsheet";
+use crate::engine::{self, parse_range};
+use crate::store;
+use crate::workbook::{self, CellFormat, Sheet, Workbook, MAX_CELLS, MAX_CELL_VALUE_LEN};
+
 /// Largest imported spreadsheet accepted into memory.
 const MAX_UPLOAD: usize = 64 * 1024 * 1024;
-const MAX_CELLS: usize = 5000;
-const MAX_CELL_VALUE_LEN: usize = 10_000;
+/// Largest JSON body (a whole workbook as the window holds it).
+const MAX_JSON: usize = 48 * 1024 * 1024;
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
     let ctx = ctx.clone();
@@ -34,113 +35,52 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "sheet_export" => sheet_export(ctx),
         "sheet_import" => sheet_import(ctx),
         "sheet_evaluate" => sheet_evaluate(),
+        "sheet_sort" => sheet_sort(),
         _ => return None,
     })
 }
 
 /* ── helpers ────────────────────────────────────────────────── */
-fn parse_cells(json: &str) -> BTreeMap<String, String> {
-    if json.trim().is_empty() {
-        return BTreeMap::new();
-    }
-    // Rows written before intake normalization may contain JSON numbers —
-    // read as values and stringify scalars so one numeric cell no longer
-    // fails the whole deserialization (which used to blank the export).
-    serde_json::from_str::<BTreeMap<String, Json>>(json)
-        .unwrap_or_default()
-        .into_iter()
-        .filter_map(|(k, v)| {
-            let s = match v {
-                Json::String(s) => s,
-                Json::Number(n) => n.to_string(),
-                Json::Bool(b) => b.to_string(),
-                _ => return None,
-            };
-            Some((k, s))
-        })
-        .take(MAX_CELLS)
-        .collect()
+
+/// A JSON body, read with the plugin's own limit (a whole workbook can be
+/// larger than axum's 2 MB default).
+async fn read_json<T: DeserializeOwned>(req: axum::extract::Request) -> Result<T, AppError> {
+    let bytes = axum::body::to_bytes(req.into_body(), MAX_JSON)
+        .await
+        .map_err(|_| AppError::BadRequest(format!("body too large (max {} MB)", MAX_JSON / 1024 / 1024)))?;
+    serde_json::from_slice(&bytes).map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))
 }
 
+/// A cell valid in stored form (`A1` … `GR10000`).
 pub(crate) fn is_valid_cell_ref(cell_ref: &str) -> bool {
     let bytes = cell_ref.as_bytes();
-    let mut i = 0;
-    let mut letters = 0;
-    while i < bytes.len() && bytes[i].is_ascii_uppercase() {
-        letters += 1;
-        i += 1;
-        if letters > 2 {
-            return false;
-        }
-    }
-    if letters == 0 || i >= bytes.len() {
+    let letters = bytes.iter().take_while(|b| b.is_ascii_uppercase()).count();
+    if letters == 0 || letters > 2 || letters == bytes.len() {
         return false;
     }
-    let digits = &cell_ref[i..];
-    digits.len() <= 4 && digits.chars().all(|c| c.is_ascii_digit()) && digits != "0"
-}
-
-fn merge_cells(stored_json: &str, incoming: &BTreeMap<String, String>) -> Result<String, AppError> {
-    let mut cells = parse_cells(stored_json);
-    for (raw_ref, value) in incoming {
-        let cell_ref = raw_ref.trim().to_uppercase();
-        if !is_valid_cell_ref(&cell_ref) {
-            return Err(AppError::BadRequest(format!(
-                "Invalid cell reference \"{raw_ref}\" — expected something like A1 or BC42"
-            )));
-        }
-        if value.chars().count() > MAX_CELL_VALUE_LEN {
-            return Err(AppError::BadRequest(format!(
-                "Value in {cell_ref} is too long (max {MAX_CELL_VALUE_LEN} chars)"
-            )));
-        }
-        if value.trim().is_empty() {
-            cells.remove(&cell_ref);
-        } else {
-            cells.insert(cell_ref, value.clone());
-        }
+    match engine::parse_ref(cell_ref) {
+        Some(p) => p.row <= engine::MAX_ROWS && p.col < engine::MAX_COLS && cell_ref[letters..].chars().all(|c| c.is_ascii_digit()),
+        None => false,
     }
-    if cells.len() > MAX_CELLS {
-        return Err(AppError::BadRequest(format!("Too many cells (max {MAX_CELLS})")));
+}
+
+fn json_to_text(v: Json) -> String {
+    match v {
+        Json::String(s) => s,
+        Json::Number(n) => n.to_string(),
+        Json::Bool(b) => if b { "TRUE".into() } else { "FALSE".into() },
+        Json::Null => String::new(),
+        other => other.to_string(),
     }
-    Ok(serde_json::to_string(&cells)?)
 }
 
-/// Column widths as stored: column index → CSS pixels, within bounds.
-fn clean_widths(map: &Map<String, Json>) -> Map<String, Json> {
-    map.iter()
-        .filter_map(|(k, v)| {
-            let col: u32 = k.parse().ok()?;
-            let w = v.as_f64()?;
-            (col < 52 && w.is_finite()).then(|| (col.to_string(), json!(w.clamp(40.0, 600.0).round() as i64)))
-        })
-        .collect()
+/// Every sheet's computed values, as the window reads them.
+fn values_json(wb: &Workbook) -> Vec<Json> {
+    wb.evaluate().iter().map(|v| Json::Object(engine::values_json(v))).collect()
 }
 
-fn parse_widths(text: &str) -> Map<String, Json> {
-    serde_json::from_str::<Map<String, Json>>(text).map(|m| clean_widths(&m)).unwrap_or_default()
-}
-
-/// The engine's results as the `.ods` writer takes them.
-fn ods_results(cells: &BTreeMap<String, String>) -> BTreeMap<String, ods::OdsCached> {
-    use crate::engine::Value as V;
-    crate::engine::evaluate_sheet(cells)
-        .into_iter()
-        .filter_map(|(k, v)| {
-            let c = match v {
-                V::Number(n) => ods::OdsCached::Number(n),
-                V::Bool(b) => ods::OdsCached::Bool(b),
-                V::Text(s) => ods::OdsCached::Text(s),
-                V::Error(e) => ods::OdsCached::Text(e.code().to_string()),
-                V::Empty => return None,
-            };
-            Some((k, c))
-        })
-        .collect()
-}
-
-fn clamp_dim(v: i64, min: i64, max: i64) -> i64 {
-    v.clamp(min, max)
+fn not_found() -> AppError {
+    AppError::NotFound("Spreadsheet not found".into())
 }
 
 /* ── handlers ───────────────────────────────────────────────── */
@@ -150,14 +90,10 @@ fn sheet_list(ctx: Arc<PluginCtx>) -> RouteHandler {
         let ctx = ctx.clone();
         async move {
             let uid = user_id(&req)?;
-            let rows = ctx.db().query(
-                "SELECT id, title, rows, cols, updated_at FROM spreadsheets \
-                 WHERE user_id = ?1 ORDER BY updated_at DESC LIMIT 200",
-                &[Value::text(&uid)],
-            )?;
+            let rows = store::list(ctx.pool().await, &uid, 200).await?;
             let sheets: Vec<Json> = rows
                 .iter()
-                .map(|r| json!({ "id": as_text(&r[0]), "title": as_text(&r[1]), "rows": as_int(&r[2]), "cols": as_int(&r[3]), "updated_at": as_text(&r[4]) }))
+                .map(|r| json!({ "id": r.0, "title": r.1, "rows": r.2, "cols": r.3, "updated_at": r.4 }))
                 .collect();
             Ok(ok(json!(sheets)))
         }
@@ -171,27 +107,30 @@ fn sheet_create(ctx: Arc<PluginCtx>) -> RouteHandler {
         title: Option<String>,
         rows: Option<i64>,
         cols: Option<i64>,
+        workbook: Option<Workbook>,
     }
 
     bridged_route(move |req: axum::extract::Request| {
         let ctx = ctx.clone();
         async move {
             let uid = user_id(&req)?;
-            let axum::Json(body) = axum::Json::<Create>::from_request(req, &())
-                .await
-                .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
+            let body: Create = read_json(req).await?;
             let title = clean_title(body.title.as_deref().unwrap_or("Untitled"));
-            let rows = clamp_dim(body.rows.unwrap_or(100), 1, 500);
-            let cols = clamp_dim(body.cols.unwrap_or(26), 1, 52);
-            let id = uuid::Uuid::new_v4().to_string();
-
-            ctx.db().execute(
-                "INSERT INTO spreadsheets (id, user_id, title, cells, rows, cols, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, '{}', ?4, ?5, datetime('now'), datetime('now'))",
-                &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::Int(rows), Value::Int(cols)],
-            )?;
-
-            Ok(ok(json!({ "id": id, "title": title, "rows": rows, "cols": cols, "cells": {}, "updated_at": "now" })))
+            let mut wb = match body.workbook {
+                Some(wb) => wb,
+                None => {
+                    let sheet = Sheet {
+                        rows: body.rows.unwrap_or(workbook::DEFAULT_ROWS as i64).clamp(1, engine::MAX_ROWS as i64) as u32,
+                        cols: body.cols.unwrap_or(workbook::DEFAULT_COLS as i64).clamp(1, engine::MAX_COLS as i64) as u32,
+                        ..Default::default()
+                    };
+                    Workbook { sheets: vec![sheet], active: 0 }
+                }
+            };
+            wb.validate().map_err(AppError::BadRequest)?;
+            let id = store::insert(ctx.pool().await, &uid, &title, &wb).await?;
+            let values = values_json(&wb);
+            Ok(ok(json!({ "id": id, "title": title, "workbook": wb, "values": values, "updated_at": "now" })))
         }
     })
 }
@@ -202,26 +141,13 @@ fn sheet_get(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = take_path(&req)?;
-            let rows = ctx.db().query(
-                "SELECT title, cells, rows, cols, updated_at, col_widths FROM spreadsheets \
-                 WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            let row = rows.first().ok_or_else(|| AppError::NotFound("Spreadsheet not found".into()))?;
-            let title = as_text(&row[0]);
-            let parsed = parse_cells(&as_text(&row[1]));
-            let values = crate::engine::sheet_values_json(&parsed);
-            let cells: Map<String, Json> = parsed
-                .into_iter()
-                .map(|(k, v)| (k, Json::String(v)))
-                .collect();
-            let rows_n = as_int(&row[2]);
-            let cols_n = as_int(&row[3]);
-            let updated_at = as_text(&row[4]);
-            let widths = parse_widths(&as_text(&row[5]));
+            let s = store::load(ctx.pool().await, &uid, &id).await?.ok_or_else(not_found)?;
+            let values = values_json(&s.workbook);
+            let first = &s.workbook.sheets[0];
             Ok(ok(json!({
-                "id": id, "title": title, "rows": rows_n, "cols": cols_n, "cells": cells,
-                "values": values, "col_widths": widths, "updated_at": updated_at,
+                "id": s.id, "title": s.title, "workbook": s.workbook, "values": values, "updated_at": s.updated_at,
+                // The single-sheet shape older clients read.
+                "rows": first.rows, "cols": first.cols, "cells": first.cells, "col_widths": first.col_widths,
             })))
         }
     })
@@ -232,8 +158,10 @@ fn sheet_save(ctx: Arc<PluginCtx>) -> RouteHandler {
     #[serde(default)]
     struct Save {
         title: Option<String>,
+        /// The whole workbook, replacing the stored one.
+        workbook: Option<Workbook>,
+        /// Older clients: cells merged into the active sheet.
         cells: Option<Map<String, Json>>,
-        /// Column index → width in pixels; replaces the stored widths.
         col_widths: Option<Map<String, Json>>,
     }
 
@@ -242,59 +170,45 @@ fn sheet_save(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = take_path(&req)?;
-            let axum::Json(body) = axum::Json::<Save>::from_request(req, &())
-                .await
-                .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
-
-            let incoming: BTreeMap<String, String> = body
-                .cells
-                .unwrap_or_default()
-                .into_iter()
-                .map(|(k, v)| {
-                    let s = match v {
-                        Json::String(s) => s,
-                        Json::Number(n) => n.to_string(),
-                        Json::Bool(b) => b.to_string(),
-                        Json::Null => String::new(),
-                        other => other.to_string(),
-                    };
-                    (k, s)
-                })
-                .collect();
-
-            let current = ctx.db().query(
-                "SELECT title, cells FROM spreadsheets WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            let cur = current.first().ok_or_else(|| AppError::NotFound("Spreadsheet not found".into()))?;
-            let new_title = match body.title {
-                Some(t) => clean_title(&t),
-                None => as_text(&cur[0]),
+            let body: Save = read_json(req).await?;
+            let pool = ctx.pool().await;
+            let cur = store::load(pool, &uid, &id).await?.ok_or_else(not_found)?;
+            let title = body.title.as_deref().map(clean_title).unwrap_or(cur.title);
+            let mut wb = match body.workbook {
+                Some(wb) => wb,
+                None => {
+                    let mut wb = cur.workbook;
+                    let si = wb.find_sheet(None).unwrap_or(0);
+                    let sheet = &mut wb.sheets[si];
+                    for (k, v) in body.cells.unwrap_or_default() {
+                        let key = k.trim().to_uppercase();
+                        if !is_valid_cell_ref(&key) {
+                            return Err(AppError::BadRequest(format!("Invalid cell reference \"{k}\": expected something like A1 or BC42")));
+                        }
+                        let text = json_to_text(v);
+                        if text.chars().count() > MAX_CELL_VALUE_LEN {
+                            return Err(AppError::BadRequest(format!("Value in {key} is too long (max {MAX_CELL_VALUE_LEN} chars)")));
+                        }
+                        if text.trim().is_empty() {
+                            sheet.cells.remove(&key);
+                        } else {
+                            sheet.cells.insert(key, text);
+                        }
+                    }
+                    if let Some(widths) = body.col_widths {
+                        sheet.col_widths = widths
+                            .into_iter()
+                            .filter_map(|(k, v)| Some((k, v.as_f64()?.round() as u32)))
+                            .collect();
+                    }
+                    wb
+                }
             };
-            let merged = merge_cells(&as_text(&cur[1]), &incoming)?;
-
-            let changed = match &body.col_widths {
-                Some(widths) => ctx.db().execute(
-                    "UPDATE spreadsheets SET title = ?1, cells = ?2, col_widths = ?3, updated_at = datetime('now') \
-                     WHERE id = ?4 AND user_id = ?5",
-                    &[
-                        Value::text(&new_title),
-                        Value::text(&merged),
-                        Value::text(&serde_json::to_string(&clean_widths(widths))?),
-                        Value::text(&id),
-                        Value::text(&uid),
-                    ],
-                )?,
-                None => ctx.db().execute(
-                    "UPDATE spreadsheets SET title = ?1, cells = ?2, updated_at = datetime('now') \
-                     WHERE id = ?3 AND user_id = ?4",
-                    &[Value::text(&new_title), Value::text(&merged), Value::text(&id), Value::text(&uid)],
-                )?,
-            };
-            if changed == 0 {
-                return Err(AppError::NotFound("Spreadsheet not found".into()));
+            wb.validate().map_err(AppError::BadRequest)?;
+            if !store::save(pool, &uid, &id, &title, &wb).await? {
+                return Err(not_found());
             }
-            Ok(ok(json!({ "success": true })))
+            Ok(ok(json!({ "success": true, "title": title })))
         }
     })
 }
@@ -305,12 +219,8 @@ fn sheet_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = take_path(&req)?;
-            let changed = ctx.db().execute(
-                "DELETE FROM spreadsheets WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            if changed == 0 {
-                return Err(AppError::NotFound("Spreadsheet not found".into()));
+            if !store::delete(ctx.pool().await, &uid, &id).await? {
+                return Err(not_found());
             }
             Ok(ok(json!({ "success": true })))
         }
@@ -318,76 +228,121 @@ fn sheet_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
 }
 
 fn sheet_export(ctx: Arc<PluginCtx>) -> RouteHandler {
+    #[derive(Deserialize, Default)]
+    #[serde(default)]
+    struct ExportQuery {
+        format: Option<String>,
+    }
+
     bridged_route(move |req: axum::extract::Request| {
         let ctx = ctx.clone();
         async move {
             let uid = user_id(&req)?;
             let id = take_path(&req)?;
-            let rows = ctx.db().query(
-                "SELECT title, cells FROM spreadsheets WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            let row = rows.first().ok_or_else(|| AppError::NotFound("Spreadsheet not found".into()))?;
-            let title = as_text(&row[0]);
-            let cells = parse_cells(&as_text(&row[1]));
-            let bytes = ods::cells_to_ods_with_results(&export_cells(&cells), &ods_results(&cells))?;
-            let filename = filename_for_title(&title, "ods", "spreadsheet");
-            Ok(Response::builder()
-                .header(CONTENT_TYPE, MIME_ODS)
+            let (q, _req) = take_query::<ExportQuery>(req).await?;
+            let s = store::load(ctx.pool().await, &uid, &id).await?.ok_or_else(not_found)?;
+            let xlsx = q.format.as_deref().is_some_and(|f| f.eq_ignore_ascii_case("xlsx"));
+            let (bytes, mime, ext) = if xlsx {
+                (crate::xlsx::export(&s.workbook), crate::xlsx::MIME_XLSX, "xlsx")
+            } else {
+                (crate::ods_io::export(&s.workbook), crate::ods_io::MIME_ODS, "ods")
+            };
+            let bytes = bytes.map_err(|e| AppError::Internal(format!("Export failed: {e}")))?;
+            let filename = filename_for_title(&s.title, ext, "spreadsheet");
+            Response::builder()
+                .header(CONTENT_TYPE, mime)
                 .header(CONTENT_DISPOSITION, format!("attachment; filename=\"{}\"", filename.replace('"', "")))
                 .body(axum::body::Body::from(bytes))
-                .map_err(|e| AppError::Internal(format!("Export failed: {e}")))?)
+                .map_err(|e| AppError::Internal(format!("Export failed: {e}")))
         }
     })
 }
 
-/// Formulas as LibreOffice reads them (English names, `,` between
-/// arguments); values as they are.
-fn export_cells(cells: &BTreeMap<String, String>) -> BTreeMap<String, String> {
-    cells
-        .iter()
-        .map(|(k, v)| {
-            let out = if v.trim_start().starts_with('=') {
-                crate::engine::canonical_formula(v.trim_start())
-            } else {
-                v.clone()
-            };
-            (k.clone(), out)
-        })
-        .collect()
-}
-
-/// Compute a sheet the window holds (saved or not): every non-empty cell's
-/// value, by the same engine the AI tools and the export use.
+/// Compute a workbook the window holds (saved or not), by the same engine
+/// the AI tools and the exports use. Older clients send one sheet's `cells`.
 fn sheet_evaluate() -> RouteHandler {
     #[derive(Deserialize, Default)]
     #[serde(default)]
     struct Body {
-        cells: Map<String, Json>,
+        workbook: Option<Workbook>,
+        cells: Option<Map<String, Json>>,
     }
 
     bridged_route(move |req: axum::extract::Request| async move {
         let _uid = user_id(&req)?;
-        let axum::Json(body) = axum::Json::<Body>::from_request(req, &())
-            .await
-            .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
-        if body.cells.len() > MAX_CELLS {
-            return Err(AppError::BadRequest(format!("Too many cells (max {MAX_CELLS})")));
+        let body: Body = read_json(req).await?;
+        if let Some(wb) = body.workbook {
+            if wb.cell_count() > MAX_CELLS {
+                return Err(AppError::BadRequest(format!("Too many cells (max {MAX_CELLS})")));
+            }
+            return Ok(ok(json!({ "values": values_json(&wb) })));
         }
         let cells: BTreeMap<String, String> = body
             .cells
+            .unwrap_or_default()
             .into_iter()
-            .filter_map(|(k, v)| {
-                let s = match v {
-                    Json::String(s) => s,
-                    Json::Number(n) => n.to_string(),
-                    Json::Bool(b) => b.to_string(),
-                    _ => return None,
-                };
-                (s.chars().count() <= MAX_CELL_VALUE_LEN).then(|| (k.trim().to_uppercase(), s))
+            .take(MAX_CELLS)
+            .map(|(k, v)| (k.trim().to_uppercase(), json_to_text(v)))
+            .filter(|(_, s)| s.chars().count() <= MAX_CELL_VALUE_LEN)
+            .collect();
+        Ok(ok(json!({ "values": engine::sheet_values_json(&cells) })))
+    })
+}
+
+/// Sort a range of the workbook the window holds; answers the range's new
+/// cells and formats (`""` / `null` where a cell is now empty), so the
+/// window applies them as one step of undo.
+fn sheet_sort() -> RouteHandler {
+    #[derive(Deserialize)]
+    struct Key {
+        col: Json,
+        #[serde(default)]
+        desc: bool,
+    }
+    #[derive(Deserialize)]
+    struct Body {
+        workbook: Workbook,
+        #[serde(default)]
+        sheet: usize,
+        range: String,
+        keys: Vec<Key>,
+        #[serde(default)]
+        header: bool,
+    }
+
+    bridged_route(move |req: axum::extract::Request| async move {
+        let _uid = user_id(&req)?;
+        let mut body: Body = read_json(req).await?;
+        if body.workbook.cell_count() > MAX_CELLS {
+            return Err(AppError::BadRequest(format!("Too many cells (max {MAX_CELLS})")));
+        }
+        let si = body.sheet.min(body.workbook.sheets.len().saturating_sub(1));
+        let values = body.workbook.evaluate().swap_remove(si);
+        let sheet = body.workbook.sheets.get_mut(si).ok_or_else(|| AppError::BadRequest("no such sheet".into()))?;
+        let (a, b) = parse_range(&body.range, sheet.rows).ok_or_else(|| AppError::BadRequest(format!("bad range \"{}\"", body.range)))?;
+        let keys: Vec<(u32, bool)> = body
+            .keys
+            .iter()
+            .filter_map(|k| {
+                let c = match &k.col {
+                    Json::Number(n) => n.as_u64().map(|n| n as u32),
+                    Json::String(s) => workbook::col_index(s),
+                    _ => None,
+                }?;
+                Some((c, k.desc))
             })
             .collect();
-        Ok(ok(json!({ "values": crate::engine::sheet_values_json(&cells) })))
+        workbook::sort_range(sheet, &values, a, b, &keys, body.header).map_err(AppError::BadRequest)?;
+        let mut cells = Map::new();
+        let mut formats = Map::new();
+        for row in a.row..=b.row {
+            for col in a.col..=b.col {
+                let key = engine::ref_name(engine::Pos { row, col });
+                cells.insert(key.clone(), json!(sheet.cells.get(&key).cloned().unwrap_or_default()));
+                formats.insert(key.clone(), sheet.formats.get(&key).map(|f: &CellFormat| json!(f)).unwrap_or(Json::Null));
+            }
+        }
+        Ok(ok(json!({ "cells": cells, "formats": formats })))
     })
 }
 
@@ -404,58 +359,37 @@ fn sheet_import(ctx: Arc<PluginCtx>) -> RouteHandler {
             let uid = user_id(&req)?;
             let (q, req) = take_query::<ImportQuery>(req).await?;
             let (data, original_name) = shiny_plugin_sdk::read_upload_file(req, MAX_UPLOAD).await?;
-
             let stem = original_name
                 .as_deref()
-                .map(|n| n.rsplit('.').nth(1).unwrap_or(n))
+                .map(|n| n.rsplit_once('.').map(|(s, _)| s).unwrap_or(n))
                 .unwrap_or("Imported spreadsheet");
             let title = clean_title(q.name.as_deref().unwrap_or(stem));
-
-            let cells = ods::ods_to_cells(&data)?;
-            let cells_json = serde_json::to_string(&cells)?;
-
-            let mut max_row = 1i64;
-            let mut max_col = 1i64;
-            for ref_ in cells.keys() {
-                if let Some((row, col)) = ref_row_col(ref_) {
-                    max_row = max_row.max(row);
-                    max_col = max_col.max(col);
-                }
-            }
-
-            let id = uuid::Uuid::new_v4().to_string();
-            ctx.db().execute(
-                "INSERT INTO spreadsheets (id, user_id, title, cells, rows, cols, created_at, updated_at) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, datetime('now'), datetime('now'))",
-                &[
-                    Value::text(&id),
-                    Value::text(&uid),
-                    Value::text(&title),
-                    Value::text(&cells_json),
-                    Value::Int(max_row.min(500)),
-                    Value::Int(max_col.min(52)),
-                ],
-            )?;
-
-            Ok(ok(json!({ "title": title })))
+            let csv = original_name.as_deref().is_some_and(|n| n.to_lowercase().ends_with(".csv"));
+            let mut wb = if csv {
+                let text = String::from_utf8_lossy(&data);
+                store::import_csv(&text, "Sheet1")
+            } else {
+                store::import_bytes(&data)?
+            };
+            wb.validate().map_err(AppError::BadRequest)?;
+            let id = store::insert(ctx.pool().await, &uid, &title, &wb).await?;
+            Ok(ok(json!({ "id": id, "title": title, "sheets": wb.sheets.len() })))
         }
     })
 }
 
-fn ref_row_col(ref_: &str) -> Option<(i64, i64)> {
-    let bytes = ref_.as_bytes();
-    let mut i = 0;
-    let mut col: i64 = 0;
-    while i < bytes.len() && bytes[i].is_ascii_uppercase() {
-        col = col * 26 + (bytes[i] - b'A' + 1) as i64;
-        i += 1;
+#[cfg(test)]
+mod tests {
+    use super::is_valid_cell_ref;
+
+    #[test]
+    fn cell_refs_reach_the_new_limits() {
+        assert!(is_valid_cell_ref("A1"));
+        assert!(is_valid_cell_ref("GR10000"));
+        assert!(!is_valid_cell_ref("GS1"));
+        assert!(!is_valid_cell_ref("A10001"));
+        assert!(!is_valid_cell_ref("A0"));
+        assert!(!is_valid_cell_ref("a1"));
+        assert!(!is_valid_cell_ref("Total"));
     }
-    if i == 0 || i >= bytes.len() {
-        return None;
-    }
-    let row: i64 = ref_[i..].parse().ok()?;
-    if row == 0 {
-        return None;
-    }
-    Some((row, col))
 }

@@ -1,97 +1,111 @@
-# Calc — window surface
+# Calc: window surface
 
-[`web/plugin.js`](../web/plugin.js), class prefix `calc-*`.
+[`web/plugin.js`](../web/plugin.js), class prefix `calc-*`. The bar, the
+formula bar, the empty state and the spreadsheet menu are styled in core
+(`web/css/tiles.css`, "Calc"); everything the workbook added (formatting row,
+virtual grid, tabs, charts, popups) is in [`web/plugin.css`](../web/plugin.css),
+linked once by `ensureStylesheet`. Pure helpers live in
+[`web/sheet.js`](../web/sheet.js) (cell text, refs, number formats, dates,
+filters, the grid's axes) and [`web/chart.js`](../web/chart.js) (charts as
+SVG), both tested by plain node scripts (`sheet.test.mjs`, `chart.test.mjs`).
 
 ```js
-export default {
-  name: 'calc',
-  mount: mountCalcTile,
-  unmount: unmountCalcTile,
-  getElement: getCalcTileElement,
-  wireEvents: wireCalcEvents,
-  contextMenu: calcContextMenu,
-};
+export default { name: 'calc', icon: 'ui/calc', mount, unmount, getElement, wireEvents, contextMenu };
 ```
 
-## Layout
+## Layout, top to bottom
 
-Editorial spreadsheet (styles in the "Calc plugin window" section of
-`web/css/tiles.css`):
+- **Bar** (merged with the window controls): the spreadsheet menu, the
+  title, a mono save state ("SAVED 14:02", "UNSAVED", "SAVING…"), Save now,
+  a New pill, Undo, Redo, Zoom out, Zoom in. The menu lists the
+  spreadsheets and, in its footer, New, Import (`.xlsx`, `.ods`, `.csv`),
+  Save as `.xlsx`, Save as `.ods` and Delete.
+- **Formatting row**: one compact row of icon tools, folding into the
+  shared "More" menu when narrow (`compactToolbar`): bold, italic,
+  underline, strikethrough, text colour and fill (swatch popups); align
+  left / centre / right, wrap, borders (all, outside, inside, one side,
+  thick outside, none); number format (automatic, number, percent,
+  currency, date, time, date and time, text, more / fewer decimals) and
+  clear formatting; sort, filter, freeze panes, insert chart. A pressed
+  tool shows the active cell's state.
+- **Formula bar**: the cell or range (`B2:B4`) and the value or formula as
+  the user types it (`2,50`, `=ROUND(B5;1)` in Italian; a date cell shows
+  its date).
+- **Grid** (virtual, below).
+- **Foot**: the sheet tabs (click to switch; click the active tab or
+  right-click for Rename, Duplicate, Move left / right, Delete; double
+  click renames; `+` adds a sheet after the active one) and a mono status
+  line: the cell count, a range's sum / average / count, or what an error
+  in the selected cell means. On a phone the tabs take the whole row.
 
-- **Slim top bar** (merged with the window controls, no plate at rest): the
-  sheets menu (monochrome icon + chevron), the sheet title (display face,
-  18px/600), a mono save status (`.calc-save-state`: "SAVED 14:02",
-  "UNSAVED", "SAVING…" — `plugin.calc.status.savedAt` / `.unsaved` /
-  `.saving`), one **Save now** tool (`ui/save`), a **New** grey pill
-  (`ui/plus` — the icon alone on a phone) and **Zoom out / Zoom in** tools
-  (`ui/zoom-out`, `ui/zoom-in`) that fold into the bar's "More" menu first.
-  Import (.ods / CSV), Save to Documents and Delete live in the sheets
-  menu's footer (`appendMenuFooter`), and in the right-click menu. This is a
-  deliberate departure from the older "every file action in the bar + save
-  dot" office convention in [PLUGINS.md §19](../../../PLUGINS.md).
-- **Sheets menu**: one row per sheet (title + mono date, the open one a grey
-  fill with a check); the rows play `listReveal` each time the menu opens.
-- **Formula bar**: the cell ref (or the selected range, `B2:B4`) in mono
-  capitals and the value or formula as the user types it (`2,50`,
-  `=ROUND(B5;1)` in Italian), as two hairline-underlined fields.
-- **Grid**: hairline cells in mono, mono sticky column/row headers, a neutral
-  ink selection outline (no accent fill or glow); formula cells look like any
-  other value (the formula shows in the formula bar). A mono status line at
-  the bottom counts the stored cells (`plugin.calc.status.cells`). The grid
-  sits in its own scroll container (`.calc-grid-wrap`, `touch-action: pan-x
-  pan-y`) and applies `--calc-zoom` (0.5–2) as a CSS `zoom`: a two-finger
-  pinch, Ctrl+wheel and the bar's zoom tools drive it, and the overlay editor
-  converts its screen position back through it. Touch: a second tap on the
-  selected cell opens the in-cell editor (a double click does on a mouse);
-  a long press — like a right-click — opens the window menu with that cell's
-  own **Edit cell** / **Clear cell** entries first. Rows are 36px under a
-  coarse pointer.
-- **Empty state**: with no sheet (none exist, or the last one was deleted)
-  the body is swapped for `emptyState` with three icon tiles — New
-  spreadsheet (`ui/plus`), Import CSV and Import .ods (`ui/upload`) — each
-  named by a plain-text caption under it, so a phone still reads them.
-- **Ambient glow**: a tiny heatmap of the sheet's numeric cells drawn in the
-  theme's tokens (`--bg-elevated` base, `--accent-2` → `--accent` by value).
-- **Formulas** are computed by the plugin's engine (`src/engine.rs`): after
-  each change `recompute()` posts the whole sheet to
-  `/api/spreadsheets/evaluate` and paints the answer (only the latest one).
-  A number sits right, text left, an error (`#DIV/0!`…) centred in the error
-  ink; selecting an error cell explains it in the status line. Text runs on
-  over empty cells to its right (`is-spill`, up to `--calc-spill`).
-- **Numbers in the user's language** (`sheet.js`): a cell is stored
-  canonically (`2.50`, `1000`, `10%`, `€ 5.00`, `=ROUND(B5,1)`) and typed and
-  shown in the interface language — `toStored` / `toEditable` convert, and
-  `cellText` formats (grouped thousands, the decimals as typed, a formula's
-  number up to 10 decimals). In a decimal-comma language `;` separates
-  arguments and `1,22` in a formula is one number. CSV import reads a `;`
-  file as decimal-comma.
-- **Selection and editing**: a range by mouse drag, Shift+click or
-  Shift+arrows (the status line then shows its sum, average and count);
-  Ctrl+A selects the sheet. Delete / Backspace clear the range; Ctrl+Z /
-  Ctrl+Y (Ctrl+Shift+Z) undo and redo, one step per change (200 kept; an AI
-  reload or another sheet starts afresh). Enter or F2 edit the cell, a typed
-  key replaces it; in the editor Enter / Shift+Enter, Tab / Shift+Tab and,
-  when the edit began by typing, the arrows confirm and move on.
-- **Clipboard**: Ctrl+C / X / V through the browser's copy, cut and paste
-  events. Other apps get what the cells show, tab-separated; a paste of
-  cells copied here keeps their formulas with relative refs moved
-  (`shiftFormula`, `$` parts stay), and one copied cell fills a selected
-  range. Text from elsewhere is read as rows and columns. The cell menu has
-  Copy, Cut, Paste (from the system clipboard when the browser allows it),
-  Clear, Undo and Redo.
-- **Column widths**: drag a column header's right edge (`.calc-col-resize`,
-  40–600 px), double-click it to reset; kept with the sheet (`col_widths`).
+## The virtual grid
+
+Only the cells in view are in the DOM (up to 10,000 rows by 200 columns).
+`.calc-vwrap` scrolls a sizer (`.calc-sizer`) sized to the sheet; over it
+a sticky viewport (`.calc-view`) holds the zoomed content (`.calc-content`,
+CSS `zoom` 0.5 to 2 from a pinch, Ctrl+wheel or the bar) with nine clipped
+panes: the corner, the frozen and scrolling column headers, the frozen and
+scrolling row headers, and four body panes (frozen corner, frozen rows,
+frozen columns, the scrolling body). Each pane's layer of absolutely placed
+cells is translated by the scroll offset; cells are reused while they stay
+in view and created or dropped as they enter or leave it. Positions come
+from prefix sums of the column widths and row heights (`buildAxis`,
+`indexAt`); a row hidden by the filter has height 0. The selection is drawn
+as boxes per pane (`.calc-selbox`, `.calc-activebox`); charts float in the
+body layer at their anchor cell.
+
+Each cell paints its format inline (weight, style, decoration, colour,
+fill, alignment, borders, wrap) and its text through `formattedText`:
+numbers right, text left, errors centred unless aligned; text runs on over
+empty cells to its right. Cells keep the `calc-cell--data` class and
+`data-ref` the core layout checks look for.
+
+## Editing
+
+- Selection by drag (scrolling on near the edge), Shift+click,
+  Shift+arrows, a header click (whole column or row, drag for several), the
+  corner (everything), Ctrl+A. Ctrl+arrows jump to the edge of the data,
+  Page Up / Down move by a screen, Ctrl+Page Up / Down switch sheets.
+- Enter, F2 or a double click edit; a typed key replaces. What is typed is
+  stored the way the cell's format reads it: a date in a date cell becomes
+  its serial, a number in a percent cell a percent, anything in a text cell
+  stays text (a leading `'`).
+- Ctrl+B / I / U toggle bold, italic, underline.
+- **Undo and redo** cover values, formats, sizes, freeze, filter, charts and
+  tab changes alike: one step per action, 200 kept.
+- Copy, cut, paste: other apps get the shown text, tab-separated; cells
+  copied here keep formulas (relative refs moved, other-sheet refs too) and
+  formats.
+- Column widths and row heights: drag a header's edge (a selected run of
+  whole columns or rows resizes together), double click to reset.
+- **Sort**: the sort popup sorts the selection (or the table around the
+  cell) by up to four columns, each ascending or descending, with a header
+  row option; the plugin sorts (`/api/spreadsheets/sort`) and the result
+  applies as one undo step. The cell menu has quick ascending / descending.
+- **Filter**: the filter tool sets an autofilter on the selection (or the
+  table around the cell); its header row shows a button per column that
+  opens a list of the column's values with checkboxes, a condition field
+  (`>100`, `<>x`, `ap*`), quick sorts, clear and remove.
+- **Freeze**: top row, first column, both, or above and left of the cell.
+- **Charts**: insert from the selection (or the table around the cell) as
+  column, bar, line, area or pie; drag to move (snaps to a cell), drag the
+  corner to resize, double click (or the cell menu) to edit type, title,
+  range, header and label options, or delete; Delete removes the selected
+  chart. Drawn by `chart.js` as SVG with a fixed colour order, a legend for
+  two or more series and a tooltip per mark.
 
 ## Integration
 
-- `wireCalcEvents` reacts to agent actions so AI writes appear live.
-- `calcContextMenu(ctx)` contributes sheet entries (new, save, delete) and,
-  when `ctx.target` is a cell, that cell's edit / clear entries.
-- Import/export uses the `.ods` codec via `/api/spreadsheets/{import,:id/export}`;
-  save/export targets the user's home through `saveOrDownload` when Files is
-  installed.
+- `wireCalcEvents` reacts to agent actions: the window flushes local edits,
+  then reloads the spreadsheet the AI touched (keeping the selection), and
+  fetches and saves a `calc_export`.
+- Files' "open with" hands `.ods` (and any file passed to Calc) to the
+  import route.
+- `calcContextMenu(ctx)` adds cell entries (edit, copy, cut, paste, clear,
+  sort, chart, undo, redo) or chart entries, then New, Save, Save as
+  `.xlsx` / `.ods` and Delete.
 
 ## Development
 
-The app serves the installed copy at `data/plugins/calc/web/`; copy or reinstall
-after editing.
+The app serves the installed copy of the plugin's web files; copy or
+reinstall after editing.

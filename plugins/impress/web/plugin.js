@@ -3,7 +3,7 @@ import {
   textarea as uiTextarea, element as h, input as uiInput, selectControl,
   button, iconButton, toolButton, actionBar, paneStack,
   emptyState, toast, setTileGlow, glowGradient,
-  setIcon, listReveal, cardEnter, metaLine,
+  setIcon, listReveal, cardEnter, metaLine, segmented, swatches, floating, controlButton,
 } from '../../ui/index.js';
 
 /**
@@ -38,11 +38,18 @@ import {
 import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
 import { formatMenuDate, formatMenuTime, appendMenuFooter, showDocumentMenu } from '../../js/officeMenu.js';
-import { saveOrDownload, onOpenFromFiles, fileFromHome, pickFiles } from '../../js/files.js';
+import { saveOrDownload, onOpenFromFiles, fileFromHome, pickFiles, SHINY_FILE_MIME } from '../../js/files.js';
 // How every layout looks — boxes, type, colours, rules, backgrounds — is the
 // same description the .odp writer uses (generated from the SDK's
 // odp_spec.rs), so the stage shows what the exported file contains.
 import SPEC from './slide-spec.js';
+import {
+  normalizeElement, makeElement, renderElement, sideBox, placementBox, placementOf,
+  containBox, bounds, isLine, resizeGeometry, snap, mediaId, mediaUrl, newElementId,
+  MAX_ELEMENTS, MAX_TABLE_ROWS, MAX_TABLE_COLS,
+} from './elements.js';
+import { createHistory, slideDelta } from './deck-state.js';
+import { slidesToPdf, printSlides, blobToDataUrl } from './pdf.js';
 
 export const IMPRESS_PLUGIN = 'impress';
 
@@ -151,12 +158,28 @@ async function createDeck(title = 'Untitled') {
 }
 
 async function saveDeck(id, { title, theme, slides }) {
-  const seq = ++saveSeq;
-  await apiFetch(`/api/presentations/${encodeURIComponent(id)}`, {
+  const res = await apiFetch(`/api/presentations/${encodeURIComponent(id)}`, {
     method: 'PUT',
     body: JSON.stringify({ title, theme, slides }),
   });
-  return seq;
+  return res?.data || {};
+}
+
+/** Autosave of the changed slides only (see deck-state.js `slideDelta`). */
+async function patchDeck(id, body) {
+  const res = await apiFetch(`/api/presentations/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(body),
+  });
+  return res?.data || {};
+}
+
+/** Store a picture with the deck: `{ src: 'media:<id>', width, height }`. */
+async function uploadPicture(deckId, blob, name) {
+  const form = new FormData();
+  form.append('file', blob, name || blob.name || 'picture');
+  const res = await apiFetch(`/api/presentations/${encodeURIComponent(deckId)}/media`, { method: 'POST', body: form });
+  return res?.data;
 }
 
 async function deleteDeck(id) {
@@ -178,6 +201,8 @@ function newSlide(layout = 'content') {
     transition: 'none',
     reveal: 'all',
     fit: 1,
+    image_side: 'none',
+    elements: [],
   };
 }
 
@@ -193,6 +218,8 @@ function normalizeSlide(s) {
   slide.attribution = String(slide.attribution || '');
   slide.notes = String(slide.notes || '');
   slide.fit = clampFit(slide.fit);
+  slide.image_side = ['left', 'right'].includes(slide.image_side) ? slide.image_side : 'none';
+  slide.elements = (Array.isArray(slide.elements) ? slide.elements : []).map(normalizeElement).filter(Boolean);
   return slide;
 }
 
@@ -211,7 +238,7 @@ function slideCount() {
 /** Render one slide as a DOM node (used by the stage and thumbnails).
  *  `editable` makes the stage slide's text contentEditable so it can be
  *  edited in place; thumbnails and the Present overlay render read-only. */
-function slideEl(slide, theme, editable = false) {
+function slideEl(slide, theme, editable = false, opts = {}) {
   const layout = SPEC.layouts[slide.layout] || SPEC.layouts.content;
   const pal = SPEC.themes[theme] || SPEC.themes.aurora;
   const el = h('div', `impress-slide impress-slide--${slide.layout}`);
@@ -227,19 +254,27 @@ function slideEl(slide, theme, editable = false) {
     : pal[bg.color];
   const fit = clampFit(slide.fit);
   const filled = (field) => String(slide[field] || '').trim() !== '';
+  const side = slide.image_side || 'none';
+  // A picture slide sets the layout's text in the half the picture leaves.
+  const sided = (b, keepWidth) => (side === 'none' ? b : { ...b, ...sideBox(side, b.x, b.w, keepWidth) });
+  const elOpts = { pal, dark: !!layout.dark, mediaSrc: opts.mediaSrc || mediaUrl, editable };
+  const elements = slide.elements || [];
+  // Objects marked `behind` sit between the background and the layout text.
+  for (const e of elements) if (e.behind) el.appendChild(renderElement(e, elOpts));
 
   // Accent rules: the file draws one only under a filled field; the editor
   // always does, as part of the empty field it introduces.
   for (const rule of layout.rules) {
     if (!editable && !filled(rule.with)) continue;
     const bar = h('div', 'impress-slide-rule');
-    place(bar, rule);
+    place(bar, sided(rule, true));
     bar.style.borderRadius = `${rule.radius}px`;
     bar.style.background = pal[rule.color];
     el.appendChild(bar);
   }
 
-  for (const box of layout.texts) {
+  for (const spec of layout.texts) {
+    const box = sided(spec, false);
     if (box.literal) {
       if (!editable && !filled(box.with)) continue;
       const mark = textBox(box, pal, fit);
@@ -263,6 +298,7 @@ function slideEl(slide, theme, editable = false) {
     wrap.appendChild(textField(slide, box.field, content, editable));
     el.appendChild(wrap);
   }
+  for (const e of elements) if (!e.behind) el.appendChild(renderElement(e, elOpts));
   return el;
 }
 
@@ -361,7 +397,7 @@ function measureFit() {
   apply(best);
   if (Math.abs(best - clampFit(slide.fit)) > 0.004) {
     slide.fit = best;
-    markDirty();
+    markDirty({ history: false });
     scheduleThumbRefresh();
   }
 }
@@ -418,7 +454,7 @@ function syncBullets(containerEl) {
   } else {
     slide.bullets = items;
   }
-  markDirty();
+  markDirty({ coalesce: true });
   scheduleThumbRefresh();
   scheduleFit();
 }
@@ -428,7 +464,7 @@ function wireTextField(node) {
     const slide = currentSlide();
     if (!slide) return;
     slide[node.dataset.field] = node.innerText;
-    markDirty();
+    markDirty({ coalesce: true });
     scheduleThumbRefresh();
     scheduleFit();
   });
@@ -443,17 +479,632 @@ function renderStage() {
   if (!stageEl || !current) return;
   resizeStage();
   stageEl.innerHTML = '';
+  editingId = null;
   const slide = current.slides[selIndex];
   if (slide) {
+    if (selectedId && !slide.elements.some((e) => e.id === selectedId)) selectedId = null;
     stageSlideNode = slideEl(slide, current.theme, true);
+    stageSlideNode.addEventListener('pointerdown', onStagePointerDown);
+    stageSlideNode.addEventListener('dblclick', onStageDblClick);
     stageEl.appendChild(stageSlideNode);
     fitSlide(stageEl, stageSlideNode);
+    renderSelection();
     // Fonts may still be loading: measure again once they are in.
     measureFit();
     document.fonts?.ready?.then(() => scheduleFit());
   } else {
     stageSlideNode = null;
+    selectedId = null;
   }
+}
+
+/* ── Objects on the stage (pictures, tables, text boxes, shapes) ── */
+
+let selectedId = null;   // the selected object of the stage slide
+let editingId = null;    // the object whose text is being typed
+let clipboardEl = null;  // Ctrl+C / Ctrl+V within the window
+let drag = null;         // the move/resize in progress
+
+function selectedElement() {
+  const slide = currentSlide();
+  return slide?.elements?.find((e) => e.id === selectedId) || null;
+}
+
+function stageScale() {
+  return stageEl && stageEl.clientWidth ? stageEl.clientWidth / 640 : 1;
+}
+
+function elementNode(id) {
+  return stageSlideNode?.querySelector(`.impress-el[data-el="${id}"]`) || null;
+}
+
+/** Redraw one object in place (a drag, an inspector change). */
+function redrawElement(e) {
+  const old = elementNode(e.id);
+  if (!old) return;
+  const slide = currentSlide();
+  const layout = SPEC.layouts[slide.layout] || SPEC.layouts.content;
+  const pal = SPEC.themes[current.theme] || SPEC.themes.aurora;
+  old.replaceWith(renderElement(e, { pal, dark: !!layout.dark, editable: true }));
+  renderSelection();
+}
+
+/** The selection frame with its handles, drawn in slide coordinates. */
+function renderSelection() {
+  stageSlideNode?.querySelector('.impress-sel')?.remove();
+  stageSlideNode?.querySelectorAll('.impress-el.is-selected').forEach((n) => n.classList.remove('is-selected'));
+  const e = selectedElement();
+  if (!e || !stageSlideNode) return;
+  elementNode(e.id)?.classList.add('is-selected');
+  const b = bounds(e);
+  const sel = h('div', 'impress-sel');
+  sel.style.left = `${b.x}px`;
+  sel.style.top = `${b.y}px`;
+  sel.style.width = `${b.w}px`;
+  sel.style.height = `${b.h}px`;
+  const s = stageScale();
+  sel.style.setProperty('--im-handle', `${10 / s}px`);
+  sel.style.setProperty('--im-hair', `${1.5 / s}px`);
+  if (isLine(e)) {
+    sel.classList.add('is-line');
+    const ends = [['p1', e.x, e.y], ['p2', e.x + e.w, e.y + e.h]];
+    for (const [name, x, y] of ends) {
+      const hd = h('span', 'impress-sel-handle');
+      hd.dataset.h = name;
+      hd.style.left = `${x - b.x}px`;
+      hd.style.top = `${y - b.y}px`;
+      sel.appendChild(hd);
+    }
+  } else if (editingId !== e.id) {
+    for (const name of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
+      const hd = h('span', `impress-sel-handle impress-sel-handle--${name}`);
+      hd.dataset.h = name;
+      sel.appendChild(hd);
+    }
+  }
+  stageSlideNode.appendChild(sel);
+}
+
+function selectElement(id) {
+  if (editingId && editingId !== id) stopEditing();
+  selectedId = id;
+  renderSelection();
+  renderObjectPanel();
+}
+
+function onStagePointerDown(ev) {
+  if (ev.button !== 0 || !current) return;
+  const slide = currentSlide();
+  const handle = ev.target.closest?.('.impress-sel-handle');
+  const node = ev.target.closest?.('.impress-el');
+  if (node && node.dataset.el === editingId) return; // typing inside it
+  if (!handle && !node) {
+    if (selectedId) selectElement(null);
+    return;
+  }
+  const id = handle ? selectedId : node.dataset.el;
+  const e = slide.elements.find((x) => x.id === id);
+  if (!e) return;
+  ev.preventDefault();
+  stageEl?.focus({ preventScroll: true });
+  if (id !== selectedId) selectElement(id);
+  drag = {
+    id,
+    handle: handle ? handle.dataset.h : null,
+    start: { x: e.x, y: e.y, w: e.w, h: e.h },
+    px: ev.clientX,
+    py: ev.clientY,
+    scale: stageScale(),
+    moved: false,
+  };
+  stageSlideNode.setPointerCapture?.(ev.pointerId);
+  stageSlideNode.addEventListener('pointermove', onStagePointerMove);
+  stageSlideNode.addEventListener('pointerup', onStagePointerUp);
+  stageSlideNode.addEventListener('pointercancel', onStagePointerUp);
+}
+
+function onStagePointerMove(ev) {
+  if (!drag) return;
+  const e = currentSlide()?.elements.find((x) => x.id === drag.id);
+  if (!e) return;
+  const dx = (ev.clientX - drag.px) / drag.scale;
+  const dy = (ev.clientY - drag.py) / drag.scale;
+  if (!drag.moved && Math.hypot(dx, dy) < 2) return;
+  drag.moved = true;
+  if (!drag.handle) {
+    const b = bounds({ ...e, ...drag.start });
+    const offX = drag.start.x - b.x;
+    const offY = drag.start.y - b.y;
+    const nx = ev.altKey ? b.x + dx : snap(b.x + dx, b.w, 640);
+    const ny = ev.altKey ? b.y + dy : snap(b.y + dy, b.h, 360);
+    e.x = Math.round(nx + offX);
+    e.y = Math.round(ny + offY);
+  } else {
+    const ratio = e.kind === 'image' ? !ev.shiftKey : ev.shiftKey;
+    const g = resizeGeometry(drag.start, drag.handle, dx, dy, { ratio: ratio && drag.handle.length === 2 });
+    Object.assign(e, { x: Math.round(g.x), y: Math.round(g.y), w: Math.round(g.w), h: Math.round(g.h) });
+  }
+  redrawElement(e);
+}
+
+function onStagePointerUp() {
+  if (!drag) return;
+  const moved = drag.moved;
+  drag = null;
+  stageSlideNode?.removeEventListener('pointermove', onStagePointerMove);
+  stageSlideNode?.removeEventListener('pointerup', onStagePointerUp);
+  stageSlideNode?.removeEventListener('pointercancel', onStagePointerUp);
+  if (moved) {
+    syncImageSide(currentSlide());
+    markDirty();
+    scheduleThumbRefresh();
+    renderObjectPanel();
+  }
+}
+
+function onStageDblClick(ev) {
+  // The pointer capture taken on pointerdown retargets click/dblclick to the
+  // slide itself: find what is really under the pointer.
+  const hit = document.elementFromPoint(ev.clientX, ev.clientY) || ev.target;
+  const node = hit.closest?.('.impress-el') || ev.target.closest?.('.impress-el');
+  if (!node) return;
+  const e = currentSlide()?.elements.find((x) => x.id === node.dataset.el);
+  if (!e || isLine(e) || e.kind === 'image') return;
+  startEditing(e.id, hit);
+}
+
+/** Type into a text box, a shape's label or a table's cells. */
+function startEditing(id, target = null) {
+  const e = currentSlide()?.elements.find((x) => x.id === id);
+  const node = elementNode(id);
+  if (!e || !node) return;
+  selectedId = id;
+  editingId = id;
+  renderSelection();
+  node.classList.add('is-editing');
+  const caretToEnd = (el) => {
+    el.focus({ preventScroll: true });
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(false);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  };
+  const onKey = (ev) => {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); stopEditing(); }
+  };
+  if (e.kind === 'table') {
+    const cells = [...node.querySelectorAll('td, th')];
+    for (const cell of cells) {
+      cell.contentEditable = 'true';
+      cell.spellcheck = true;
+      cell.addEventListener('keydown', onKey);
+      cell.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Tab') return;
+        ev.preventDefault();
+        const i = cells.indexOf(cell) + (ev.shiftKey ? -1 : 1);
+        if (cells[i]) caretToEnd(cells[i]);
+      });
+      cell.addEventListener('input', () => {
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        if (e.rows[r]) e.rows[r][c] = cell.innerText.replace(/\n$/, '');
+        markDirty({ coalesce: true });
+        scheduleThumbRefresh();
+      });
+    }
+    const start = target?.closest?.('td, th') || cells[0];
+    if (start) caretToEnd(start);
+    return;
+  }
+  const field = node.querySelector(e.kind === 'text' ? '.impress-el-text' : '.impress-el-label');
+  if (!field) return;
+  field.contentEditable = 'true';
+  field.spellcheck = true;
+  field.addEventListener('keydown', onKey);
+  field.addEventListener('input', () => {
+    e.text = field.innerText.replace(/\n$/, '');
+    markDirty({ coalesce: true });
+    scheduleThumbRefresh();
+  });
+  caretToEnd(field);
+}
+
+function stopEditing() {
+  if (!editingId) return;
+  const slide = currentSlide();
+  const i = slide?.elements.findIndex((x) => x.id === editingId) ?? -1;
+  editingId = null;
+  if (i >= 0) {
+    slide.elements[i] = normalizeElement(slide.elements[i]);
+    redrawElement(slide.elements[i]);
+  }
+  window.getSelection()?.removeAllRanges();
+  stageEl?.focus({ preventScroll: true });
+}
+
+/** A picture slide's side layout lasts while its side picture is there. */
+function syncImageSide(slide) {
+  if (!slide || slide.image_side === 'none') return;
+  const box = placementBox(slide.image_side);
+  const has = slide.elements.some((e) => e.kind === 'image' && placementOf(e) === slide.image_side && box);
+  if (!has) slide.image_side = 'none';
+}
+
+/** Add an object to the current slide and select it. */
+function addElement(e, { edit = false } = {}) {
+  const slide = currentSlide();
+  if (!slide || !e) return;
+  if (slide.elements.length >= MAX_ELEMENTS) {
+    toast(t('plugin.impress.toast.tooManyObjects', null, 'This slide has too many objects'), { type: 'error' });
+    return;
+  }
+  slide.elements.push(e);
+  selectedId = e.id;
+  markDirty();
+  renderStage();
+  renderStrip();
+  renderObjectPanel();
+  nav?.back();
+  if (edit) startEditing(e.id);
+}
+
+function insertObject(kind) {
+  if (!current) return;
+  if (kind === 'picture') { void pickPictures(); return; }
+  if (kind === 'generated') { void openGeneratedPictures(); return; }
+  addElement(makeElement(kind), { edit: kind === 'text' || kind === 'table' });
+}
+
+function removeSelected() {
+  const slide = currentSlide();
+  if (!slide || !selectedId) return;
+  slide.elements = slide.elements.filter((e) => e.id !== selectedId);
+  selectedId = null;
+  editingId = null;
+  syncImageSide(slide);
+  markDirty();
+  renderStage();
+  renderStrip();
+  renderObjectPanel();
+}
+
+function duplicateSelected() {
+  const e = selectedElement();
+  if (!e) return;
+  addElement(normalizeElement({ ...JSON.parse(JSON.stringify(e)), id: newElementId(), x: e.x + 16, y: e.y + 16, behind: false }));
+}
+
+/** Z-order: `front`, `back`, `forward`, `backward`. */
+function reorderSelected(where) {
+  const slide = currentSlide();
+  const i = slide?.elements.findIndex((e) => e.id === selectedId) ?? -1;
+  if (i < 0) return;
+  const list = slide.elements;
+  const [e] = list.splice(i, 1);
+  const to = { front: list.length, back: 0, forward: Math.min(list.length, i + 1), backward: Math.max(0, i - 1) }[where] ?? i;
+  list.splice(to, 0, e);
+  markDirty();
+  renderStage();
+  scheduleThumbRefresh();
+}
+
+/** Change the selected object (an inspector control). */
+function updateSelected(fn, { redraw = true, panel = false, coalesce = false } = {}) {
+  const slide = currentSlide();
+  const i = slide?.elements.findIndex((e) => e.id === selectedId) ?? -1;
+  if (i < 0) return;
+  fn(slide.elements[i], slide);
+  slide.elements[i] = normalizeElement(slide.elements[i]);
+  syncImageSide(slide);
+  markDirty({ coalesce });
+  if (redraw === 'full') renderStage();
+  else if (redraw) redrawElement(slide.elements[i]);
+  scheduleThumbRefresh();
+  if (panel) renderObjectPanel();
+}
+
+/** Place a picture by preset (the picture layouts). */
+function applyPlacement(e, slide, name, size = null) {
+  const p = placementBox(name);
+  if (!p) return;
+  let box = { x: p.x, y: p.y, w: p.w, h: p.h };
+  const pw = size?.width || 0;
+  const ph = size?.height || 0;
+  if (p.fit === 'contain' && pw && ph) box = containBox(p.x, p.y, p.w, p.h, pw, ph);
+  Object.assign(e, box, { fit: p.fit, behind: p.behind });
+  if (p.side !== 'none') {
+    // One picture per side: the previous side picture gives way.
+    slide.elements = slide.elements.filter((x) => x === e || !(x.kind === 'image' && placementOf(x) === p.side));
+    slide.image_side = p.side;
+  } else if (name === 'full') {
+    slide.image_side = 'none';
+  }
+}
+
+/* ── Pictures in ─────────────────────────────────────────────── */
+
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
+const extOf = (name) => String(name || '').split('.').pop().toLowerCase();
+const isImageFile = (f) => (f?.type || '').startsWith('image/') || IMAGE_EXTS.includes(extOf(f?.name));
+const pictureSizes = new Map(); // media id → { width, height }
+
+async function insertPictures(blobs, placement = 'center') {
+  if (!current || !currentSlide()) return;
+  for (const blob of blobs) {
+    try {
+      const pic = await uploadPicture(current.id, blob, blob.name);
+      if (!pic?.src) throw new Error('no picture');
+      pictureSizes.set(mediaId(pic.src), { width: pic.width, height: pic.height });
+      const slide = currentSlide();
+      const e = makeElement('image', { src: pic.src, alt: String(blob.name || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') });
+      applyPlacement(e, slide, placement, pic);
+      addElement(e);
+    } catch (err) {
+      toast(err.message || t('plugin.impress.toast.pictureFailed', null, 'Could not add the picture'), { type: 'error' });
+    }
+  }
+}
+
+async function pickPictures() {
+  const files = await pickFiles({ accept: IMAGE_EXTS.map((e) => `.${e}`).concat('image/*').join(','), multiple: true });
+  if (files.length) await insertPictures(files);
+}
+
+/** The pictures the AI made (`~/Pictures/Generated`), newest first. */
+async function openGeneratedPictures() {
+  let entries = [];
+  try {
+    const res = await apiFetch('/api/files/list?path=Pictures%2FGenerated');
+    entries = (res?.data?.entries || []).filter((x) => x && x.kind !== 'dir' && IMAGE_EXTS.includes(extOf(x.name)));
+    entries.sort((a, b) => String(b.modified || b.mtime || b.name).localeCompare(String(a.modified || a.mtime || a.name)));
+  } catch (_) { entries = []; }
+  const grid = h('div', 'impress-gen-grid');
+  const panel = floating({ title: t('plugin.impress.insert.generated', null, 'AI pictures'), label: t('plugin.impress.insert.generated', null, 'AI pictures'), body: [grid], key: 'impress-generated', removeOnClose: true });
+  if (!entries.length) {
+    grid.appendChild(emptyState({
+      title: t('plugin.impress.generated.empty', null, 'No AI pictures yet'),
+      body: t('plugin.impress.generated.emptyBody', null, 'Ask the assistant to make one, then pick it here.'),
+    }));
+  }
+  for (const entry of entries.slice(0, 60)) {
+    const item = controlButton();
+    item.classList.add('impress-gen-item');
+    item.title = entry.name;
+    item.setAttribute('aria-label', entry.name);
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = '';
+    img.src = `/api/files/thumb?path=${encodeURIComponent(entry.path)}&size=192`;
+    item.appendChild(img);
+    item.addEventListener('click', async () => {
+      panel.close();
+      try {
+        const file = await fileFromHome(entry.path, entry.name, `image/${extOf(entry.name) === 'jpg' ? 'jpeg' : extOf(entry.name)}`);
+        await insertPictures([file]);
+      } catch (err) {
+        toast(err.message || t('plugin.impress.toast.pictureFailed', null, 'Could not add the picture'), { type: 'error' });
+      }
+    });
+    grid.appendChild(item);
+  }
+  panel.open();
+}
+
+/* ── Object inspector ────────────────────────────────────────── */
+
+let objectPanelEl = null;
+
+const COLOR_CHOICES = [
+  ['auto', 'plugin.impress.color.auto', 'Text colour'],
+  ['accent', 'plugin.impress.color.accent', 'Accent'],
+  ['ink', 'plugin.impress.color.ink', 'Ink'],
+  ['body', 'plugin.impress.color.body', 'Grey'],
+  ['light', 'plugin.impress.color.light', 'White'],
+  ['darkA', 'plugin.impress.color.dark', 'Dark'],
+  ['none', 'plugin.impress.color.none', 'None'],
+];
+
+function colorSwatches(label, value, allowed, onChange) {
+  const slide = currentSlide();
+  const layout = SPEC.layouts[slide?.layout] || SPEC.layouts.content;
+  const pal = SPEC.themes[current?.theme] || SPEC.themes.aurora;
+  const options = COLOR_CHOICES.filter(([v]) => allowed.includes(v)).map(([v, key, fb]) => ({
+    value: v,
+    color: v === 'none' ? undefined : (v === 'auto' ? (layout.dark ? pal.onDark : pal.ink) : pal[v]),
+    label: t(key, null, fb),
+  }));
+  const known = options.some((o) => o.value === value);
+  if (!known && /^#/.test(String(value))) options.push({ value, color: value, label: value });
+  return panelField(label, swatches({ label, options, value, onChange }));
+}
+
+function panelField(label, control) {
+  const wrap = h('div', 'impress-field impress-obj-field');
+  wrap.appendChild(h('span', 'impress-field-label', label));
+  wrap.appendChild(control);
+  return wrap;
+}
+
+function numberInput(value, { min, max, step = 1, onChange }) {
+  const input = uiInput();
+  input.type = 'number';
+  input.classList.add('impress-field-input', 'impress-obj-number');
+  input.min = String(min);
+  input.max = String(max);
+  input.step = String(step);
+  input.value = String(value);
+  input.addEventListener('change', () => {
+    const n = Number(input.value);
+    if (Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)));
+  });
+  return input;
+}
+
+function toggleTool(iconName, label, active, onClick) {
+  const btn = toolButton(iconName, label, onClick);
+  btn.classList.toggle('is-active', !!active);
+  btn.setAttribute('aria-pressed', String(!!active));
+  return btn;
+}
+
+const KIND_LABELS = {
+  image: ['plugin.impress.object.picture', 'Picture'],
+  text: ['plugin.impress.object.text', 'Text box'],
+  table: ['plugin.impress.object.table', 'Table'],
+  rect: ['plugin.impress.object.rect', 'Rectangle'],
+  ellipse: ['plugin.impress.object.ellipse', 'Ellipse'],
+  line: ['plugin.impress.object.line', 'Line'],
+  arrow: ['plugin.impress.object.arrow', 'Arrow'],
+};
+
+/** The selected object's settings, above the slide's own. */
+function renderObjectPanel() {
+  if (!objectPanelEl) return;
+  const e = selectedElement();
+  // While an object is selected the inspector is about it: the slide's own
+  // settings step aside. On a wide window it keeps the height it had, so
+  // the stage does not jump when a selection comes and goes (it scrolls).
+  if (inspectorEl) {
+    const wide = !inspectorEl.closest('.impress-body')?.classList.contains('is-stacked');
+    if (e && wide && !inspectorEl.classList.contains('has-object')) inspectorEl.style.height = `${inspectorEl.offsetHeight}px`;
+    if (!e || !wide) inspectorEl.style.height = '';
+    inspectorEl.classList.toggle('has-object', !!e);
+  }
+  objectPanelEl.innerHTML = '';
+  objectPanelEl.hidden = !e;
+  const kindKey = e ? (e.kind === 'shape' ? e.shape : e.kind) : '';
+  const title = inspectorEl?.querySelector('.impress-inspector-title');
+  if (title) title.textContent = e ? labelOf(KIND_LABELS, kindKey) : t('plugin.impress.inspector.title', null, 'Slide');
+  if (!e) return;
+  const head = h('div', 'impress-obj-head');
+  head.appendChild(h('span', 'impress-field-label', labelOf(KIND_LABELS, kindKey)));
+  const tools = h('div', 'impress-obj-tools');
+  tools.append(
+    toolButton('ui/chevron-up', t('plugin.impress.object.forward', null, 'Bring forward'), () => reorderSelected('forward')),
+    toolButton('ui/chevron-down', t('plugin.impress.object.backward', null, 'Send backward'), () => reorderSelected('backward')),
+    toggleTool('ui/layers', t('plugin.impress.object.behind', null, 'Behind the slide text'), e.behind, () => updateSelected((x) => { x.behind = !x.behind; }, { redraw: 'full', panel: true })),
+    toolButton('ui/copy', t('plugin.impress.object.duplicate', null, 'Duplicate'), duplicateSelected),
+    toolButton('ui/trash', t('plugin.impress.object.delete', null, 'Delete object'), removeSelected, { danger: true }),
+  );
+  head.appendChild(tools);
+  objectPanelEl.appendChild(head);
+
+  const textControls = (withFill) => {
+    const row = h('div', 'impress-obj-row');
+    row.append(
+      panelField(t('plugin.impress.object.size', null, 'Size'), numberInput(e.size || 18, { min: 6, max: 160, onChange: (n) => updateSelected((x) => { x.size = n; }) })),
+      toggleTool('ui/bold', t('plugin.impress.object.bold', null, 'Bold'), e.bold, () => updateSelected((x) => { x.bold = !x.bold; }, { panel: true })),
+    );
+    if (e.kind === 'text') row.appendChild(toggleTool('ui/italic', t('plugin.impress.object.italic', null, 'Italic'), e.italic, () => updateSelected((x) => { x.italic = !x.italic; }, { panel: true })));
+    objectPanelEl.appendChild(row);
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.align', null, 'Alignment'), segmented({
+      label: t('plugin.impress.object.align', null, 'Alignment'),
+      value: e.align || (e.kind === 'text' ? 'left' : 'center'),
+      options: [
+        { value: 'left', icon: 'ui/align-left', label: t('plugin.impress.object.alignLeft', null, 'Left') },
+        { value: 'center', icon: 'ui/align-center', label: t('plugin.impress.object.alignCenter', null, 'Centre') },
+        { value: 'right', icon: 'ui/align-right', label: t('plugin.impress.object.alignRight', null, 'Right') },
+      ],
+      onChange: (v) => updateSelected((x) => { x.align = v; }),
+    })));
+    objectPanelEl.appendChild(colorSwatches(t('plugin.impress.object.color', null, 'Text colour'), e.color || (e.kind === 'text' ? 'auto' : 'light'),
+      ['auto', 'accent', 'ink', 'body', 'light', 'darkA'], (v) => updateSelected((x) => { x.color = v; })));
+    if (withFill) {
+      objectPanelEl.appendChild(colorSwatches(t('plugin.impress.object.fill', null, 'Fill'), e.fill, ['none', 'accent', 'light', 'body', 'darkA', 'ink'], (v) => updateSelected((x) => { x.fill = v; })));
+    }
+  };
+
+  if (e.kind === 'image') {
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.placement', null, 'Picture layout'), segmented({
+      label: t('plugin.impress.object.placement', null, 'Picture layout'),
+      value: placementOf(e),
+      options: [
+        { value: 'full', label: t('plugin.impress.placement.full', null, 'Full') },
+        { value: 'left', label: t('plugin.impress.placement.left', null, 'Left') },
+        { value: 'right', label: t('plugin.impress.placement.right', null, 'Right') },
+        { value: 'center', label: t('plugin.impress.placement.center', null, 'Framed') },
+      ],
+      onChange: (v) => updateSelected((x, slide) => applyPlacement(x, slide, v, pictureSizes.get(mediaId(x.src)) || naturalSize(x)), { redraw: 'full', panel: true }),
+    })));
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.fit', null, 'Fit'), segmented({
+      label: t('plugin.impress.object.fit', null, 'Fit'),
+      value: e.fit,
+      options: [
+        { value: 'contain', label: t('plugin.impress.fit.contain', null, 'Whole') },
+        { value: 'cover', label: t('plugin.impress.fit.cover', null, 'Fill') },
+      ],
+      onChange: (v) => updateSelected((x) => { x.fit = v; }),
+    })));
+    const alt = uiInput();
+    alt.classList.add('impress-field-input');
+    alt.value = e.alt || '';
+    alt.placeholder = t('plugin.impress.object.altPlaceholder', null, 'Describe the picture');
+    alt.addEventListener('change', () => updateSelected((x) => { x.alt = alt.value.trim(); }, { redraw: false }));
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.alt', null, 'Description'), alt));
+  } else if (e.kind === 'text') {
+    textControls(true);
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.valign', null, 'Vertical'), segmented({
+      label: t('plugin.impress.object.valign', null, 'Vertical'),
+      value: e.valign,
+      options: [
+        { value: 'top', label: t('plugin.impress.valign.top', null, 'Top') },
+        { value: 'middle', label: t('plugin.impress.valign.middle', null, 'Middle') },
+        { value: 'bottom', label: t('plugin.impress.valign.bottom', null, 'Bottom') },
+      ],
+      onChange: (v) => updateSelected((x) => { x.valign = v; }),
+    })));
+  } else if (e.kind === 'table') {
+    const row = h('div', 'impress-obj-row');
+    const rowsCtl = h('div', 'impress-obj-tools');
+    rowsCtl.append(
+      toolButton('ui/plus', t('plugin.impress.table.addRow', null, 'Add row'), () => updateSelected((x) => {
+        if (x.rows.length < MAX_TABLE_ROWS) { x.rows.push(Array(x.rows[0].length).fill('')); x.h += x.h / (x.rows.length - 1); }
+      }, { panel: true })),
+      toolButton('ui/minus', t('plugin.impress.table.removeRow', null, 'Remove row'), () => updateSelected((x) => {
+        if (x.rows.length > 1) { x.h -= x.h / x.rows.length; x.rows.pop(); }
+      }, { panel: true })),
+    );
+    const colsCtl = h('div', 'impress-obj-tools');
+    colsCtl.append(
+      toolButton('ui/plus', t('plugin.impress.table.addColumn', null, 'Add column'), () => updateSelected((x) => {
+        if (x.rows[0].length < MAX_TABLE_COLS) x.rows.forEach((r) => r.push(''));
+      }, { panel: true })),
+      toolButton('ui/minus', t('plugin.impress.table.removeColumn', null, 'Remove column'), () => updateSelected((x) => {
+        if (x.rows[0].length > 1) x.rows.forEach((r) => r.pop());
+      }, { panel: true })),
+    );
+    row.append(
+      panelField(t('plugin.impress.table.rows', null, 'Rows'), rowsCtl),
+      panelField(t('plugin.impress.table.columns', null, 'Columns'), colsCtl),
+    );
+    objectPanelEl.appendChild(row);
+    const opts = h('div', 'impress-obj-row');
+    opts.append(
+      panelField(t('plugin.impress.object.size', null, 'Size'), numberInput(e.size, { min: 6, max: 60, onChange: (n) => updateSelected((x) => { x.size = n; }) })),
+      toggleTool('ui/heading', t('plugin.impress.table.header', null, 'Header row'), e.header, () => updateSelected((x) => { x.header = !x.header; }, { panel: true })),
+    );
+    objectPanelEl.appendChild(opts);
+  } else if (e.kind === 'shape') {
+    const line = isLine(e);
+    if (!line) {
+      objectPanelEl.appendChild(colorSwatches(t('plugin.impress.object.fill', null, 'Fill'), e.fill, ['none', 'accent', 'light', 'body', 'darkA', 'ink'], (v) => updateSelected((x) => { x.fill = v; })));
+    }
+    objectPanelEl.appendChild(colorSwatches(t('plugin.impress.object.stroke', null, 'Outline'), e.stroke, ['none', 'accent', 'ink', 'body', 'light', 'darkA'], (v) => updateSelected((x) => { x.stroke = v; })));
+    objectPanelEl.appendChild(panelField(t('plugin.impress.object.strokeWidth', null, 'Outline width'),
+      numberInput(e.stroke_width, { min: 0.5, max: 24, step: 0.5, onChange: (n) => updateSelected((x) => { x.stroke_width = n; }) })));
+    if (!line && e.text) textControls(false);
+  }
+  if (e.kind !== 'image' && !isLine(e)) {
+    objectPanelEl.appendChild(h('p', 'impress-hint', t('plugin.impress.object.editHint', null, 'Double-click the object to type in it.')));
+  }
+}
+
+/** A stored picture's pixel size, read from its drawn image. */
+function naturalSize(e) {
+  const img = elementNode(e.id)?.querySelector('img');
+  return img?.naturalWidth ? { width: img.naturalWidth, height: img.naturalHeight } : null;
 }
 
 /** Draw the slide strip. `reveal` cascades the thumbnails in (a deck just
@@ -582,27 +1233,116 @@ function setStatus(mode) {
   ] : []);
 }
 
-function markDirty() {
+/* Undo/redo: every edit reaches markDirty, which records a snapshot (at
+ * once for a command, after a pause while typing). See deck-state.js. */
+const history = createHistory({ limit: 150 });
+let historyTimer = 0;
+let undoBtn = null;
+let redoBtn = null;
+
+function snapshot() {
+  return { json: JSON.stringify({ title: current.title, theme: current.theme, slides: current.slides }), sel: selIndex };
+}
+
+function commitHistory() {
+  window.clearTimeout(historyTimer);
+  historyTimer = 0;
+  if (current) history.commit(snapshot());
+  syncUndoButtons();
+}
+
+function syncUndoButtons() {
+  const live = current ? snapshot() : null;
+  if (undoBtn) undoBtn.disabled = !current || !history.canUndo(live);
+  if (redoBtn) redoBtn.disabled = !current || !history.canRedo();
+}
+
+function restoreSnapshot(snap) {
+  const d = JSON.parse(snap.json);
+  current.title = d.title;
+  current.theme = d.theme;
+  current.slides = (d.slides || []).map(normalizeSlide);
+  if (!current.slides.length) current.slides.push(newSlide('title'));
+  selIndex = Math.max(0, Math.min(snap.sel ?? selIndex, current.slides.length - 1));
+  selectedId = null;
+  editingId = null;
+  if (titleInput) titleInput.value = current.title;
+  if (themeSelect) themeSelect.value = current.theme;
+  markDirty({ history: false });
+  renderStrip();
+  renderStage();
+  renderInspector();
+  renderObjectPanel();
+  updateGlow();
+  syncUndoButtons();
+}
+
+function undo() {
+  if (!current) return;
+  if (editingId) stopEditing();
+  window.clearTimeout(historyTimer);
+  historyTimer = 0;
+  const snap = history.undo(snapshot());
+  if (snap) restoreSnapshot(snap);
+}
+
+function redo() {
+  if (!current) return;
+  if (editingId) stopEditing();
+  commitHistory();
+  const snap = history.redo();
+  if (snap) restoreSnapshot(snap);
+}
+
+function markDirty({ coalesce = false, history: record = true } = {}) {
   dirty = true;
   setStatus('dirty');
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => void persist(), 1200);
+  if (!record) return;
+  window.clearTimeout(historyTimer);
+  if (coalesce) {
+    historyTimer = window.setTimeout(commitHistory, 700);
+    syncUndoButtons();
+  } else {
+    commitHistory();
+  }
 }
+
+/* Autosave sends only the slides that changed since the last save
+ * (`slideDelta`); a structural change, or a deck that changed on the
+ * server meanwhile, sends the whole deck. */
+let savedSlides = null; // the slides as JSON, as last saved
 
 async function persist() {
   if (!current || !dirty) return;
   dirty = false;
+  window.clearTimeout(saveTimer);
   setStatus('saving');
+  const deck = current;
+  const title = titleInput.value.trim();
+  const jsons = deck.slides.map((s) => JSON.stringify(s));
   try {
-    await saveDeck(current.id, {
-      title: titleInput.value.trim(),
-      theme: current.theme,
-      slides: current.slides,
-    });
-    current.title = titleInput.value.trim();
-    current.updated_at = new Date().toISOString();
-    setStatus('saved');
+    const delta = slideDelta(savedSlides, jsons);
+    let res = null;
+    if (!delta.full) {
+      res = await patchDeck(deck.id, {
+        title,
+        theme: deck.theme,
+        count: jsons.length,
+        changes: delta.changes.map((index) => ({ index, slide: deck.slides[index] })),
+      });
+    }
+    if (delta.full || res?.stale) {
+      res = await saveDeck(deck.id, { title, theme: deck.theme, slides: deck.slides });
+    }
+    if (deck !== current) return;
+    savedSlides = jsons;
+    current.title = title;
+    current.updated_at = res?.updated_at || new Date().toISOString();
+    setStatus(dirty ? 'dirty' : 'saved');
   } catch (e) {
+    if (deck !== current) return;
     dirty = true;
     setStatus('dirty');
     toast(e.message || t('plugin.impress.toast.saveFailed', null, 'Save failed'), { type: 'error' });
@@ -621,6 +1361,9 @@ function updateGlow() {
 
 function selectSlide(i) {
   const prev = selIndex;
+  if (editingId) stopEditing();
+  if (prev !== i) selectedId = null;
+  renderObjectPanel();
   selIndex = Math.max(0, Math.min(i, slideCount() - 1));
   renderStrip();
   renderStage();
@@ -629,7 +1372,11 @@ function selectSlide(i) {
   if (selIndex !== prev && stageEl) void cardEnter(stageEl);
 }
 
-async function openDeck(deck) {
+/** Open a deck. `keepHistory` (an AI edit of the open deck) keeps the undo
+ *  steps and records the new state as one more, so the edit can be undone. */
+async function openDeck(deck, { keepHistory = false } = {}) {
+  const same = keepHistory && current && current.id === deck.id;
+  if (same) commitHistory();
   window.clearTimeout(saveTimer);
   dirty = false;
   saveSeq++;
@@ -643,16 +1390,22 @@ async function openDeck(deck) {
       slides: (full.slides || []).map(normalizeSlide),
       updated_at: full.updated_at,
     };
+    savedSlides = current.slides.map((sl) => JSON.stringify(sl));
     if (current.slides.length === 0) current.slides.push(newSlide('title'));
     titleInput.value = current.title;
     themeSelect.value = current.theme;
-    selIndex = 0;
-    renderStrip({ reveal: true });
+    selIndex = same ? Math.min(selIndex, current.slides.length - 1) : 0;
+    selectedId = null;
+    editingId = null;
+    if (same) history.commit(snapshot()); else history.reset(snapshot());
+    syncUndoButtons();
+    renderStrip({ reveal: !same });
     renderStage();
     renderInspector();
+    renderObjectPanel();
     setStatus('saved');
     updateGlow();
-    if (stageEl) void cardEnter(stageEl);
+    if (stageEl && !same) void cardEnter(stageEl);
   } catch (e) {
     toast(e.message || t('plugin.impress.toast.openFailed', null, 'Could not open presentation'), { type: 'error' });
   }
@@ -737,10 +1490,17 @@ function renderDeckMenuItems() {
       item.setAttribute('role', 'menuitem');
       if (deck.id === current?.id) item.classList.add('is-active');
 
+      // The first slide as a thumbnail, from the list metadata (`cover`):
+      // the list never loads a deck's slides.
+      const thumb = h('span', 'impress-deck-menu-thumb');
+      const mini = slideEl(normalizeSlide(deck.cover || newSlide('title')), deck.theme || 'aurora');
+      mini.style.transform = `scale(${56 / 640})`;
+      mini.setAttribute('aria-hidden', 'true');
+      thumb.appendChild(mini);
       const title = h('span', 'impress-deck-menu-title', deck.title);
       const meta = h('span', 'impress-deck-menu-time', `${deck.slide_count || 0} · ${formatMenuDate(deck.updated_at)}`);
       const check = h('span', 'impress-deck-menu-check');
-      item.append(title, meta, check);
+      item.append(thumb, title, meta, check);
       void setIcon(check, 'ui/check', { size: 13 });
 
       item.addEventListener('click', () => {
@@ -757,9 +1517,11 @@ function renderDeckMenuItems() {
     buttonType: true,
     items: [
       { icon: 'ui/plus', label: t('plugin.impress.menu.newDeck', null, 'New presentation'), onClick: () => void newDeck() },
-      { icon: 'ui/folder-open', label: t('plugin.impress.menu.importOdp', null, 'Import .odp'), onClick: pickOdpFile },
+      { icon: 'ui/folder-open', label: t('plugin.impress.menu.import', null, 'Import .odp or .pptx'), onClick: pickOdpFile },
       { icon: 'ui/save', label: t('plugin.impress.menu.saveNow', null, 'Save now'), onClick: () => void persist() },
-      { icon: 'ui/upload', label: t('plugin.impress.menu.saveToDocuments', null, 'Save to Documents'), onClick: () => void exportOdp() },
+      { icon: 'ui/upload', label: t('plugin.impress.menu.saveToDocuments', null, 'Save to Documents'), onClick: () => void exportAs('odp') },
+      { icon: 'ui/file', label: t('plugin.impress.menu.exportPdf', null, 'Export as PDF'), onClick: () => void exportAs('pdf') },
+      { icon: 'ui/download', label: t('plugin.impress.menu.exportPptx', null, 'Export as PowerPoint'), onClick: () => void exportAs('pptx') },
       { icon: 'ui/trash', label: t('plugin.impress.menu.deleteDeck', null, 'Delete presentation'), danger: true, onClick: () => void removeCurrent() },
     ],
   });
@@ -779,34 +1541,71 @@ function toggleDeckMenu() {
 
 /* ── Import / export ────────────────────────────────────────── */
 
+const MIME_PPTX = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+const MIME_ODP = 'application/vnd.oasis.opendocument.presentation';
+
 async function pickOdpFile() {
-  const [file] = await pickFiles({ accept: '.odp,application/vnd.oasis.opendocument.presentation' });
+  const [file] = await pickFiles({ accept: `.odp,.pptx,${MIME_ODP},${MIME_PPTX}` });
   if (file) void importOdp(file);
 }
 
+/** Import an .odp or .pptx (the plugin tells them apart by content). */
 async function importOdp(file) {
   const form = new FormData();
   form.append('file', file);
   try {
-    await apiFetch('/api/presentations/import', { method: 'POST', body: form });
+    const res = await apiFetch('/api/presentations/import', { method: 'POST', body: form });
     toast(t('plugin.impress.toast.imported', { name: file.name }, `Imported ${file.name}`), { type: 'info' });
     await refreshDecks();
-    await openNewest();
+    const id = res?.data?.id;
+    const found = id && decks.find((d) => d.id === id);
+    if (found) await openDeck(found); else await openNewest();
   } catch (e) {
-    toast(e.message || t('plugin.impress.toast.importFailed', null, 'Import failed — is this a valid .odp file?'), { type: 'error' });
+    toast(e.message || t('plugin.impress.toast.importFailed', null, 'Import failed: is this a valid .odp or .pptx file?'), { type: 'error' });
   }
 }
 
-async function exportOdp() {
+/** Save the deck as a file in Documents: `odp`, `pptx` or `pdf`. */
+async function exportAs(format, { name } = {}) {
   if (!current) return;
+  if (editingId) stopEditing();
+  if (dirty) await persist();
+  const fileName = name || `${current.title || 'presentation'}.${format}`;
   try {
-    const blob = await apiFetch(
-      `/api/presentations/${encodeURIComponent(current.id)}/export`,
-      { responseType: 'blob' },
-    );
-    await saveOrDownload(blob, { name: `${current.title || 'presentation'}.odp`, dir: 'Documents', app: 'Impress' });
+    const blob = format === 'pdf'
+      ? await renderPdf()
+      : await apiFetch(`/api/presentations/${encodeURIComponent(current.id)}/export?format=${format}`, { responseType: 'blob' });
+    if (!blob) return;
+    await saveOrDownload(blob, { name: fileName, dir: 'Documents', app: 'Impress' });
   } catch (e) {
-    toast(e.message || t('plugin.impress.toast.saveFailed', null, 'Save failed'), { type: 'error' });
+    toast(e.message || t('plugin.impress.toast.exportFailed', null, 'Export failed'), { type: 'error' });
+  }
+}
+
+/** The deck as a PDF blob, drawn like the stage. Null when the engine could
+ *  not draw it and the slides went to the print path instead. */
+async function renderPdf() {
+  const deck = current;
+  const media = new Map();
+  for (const slide of deck.slides) {
+    for (const e of slide.elements || []) {
+      if (e.kind !== 'image' || !e.src || media.has(mediaId(e.src))) continue;
+      try {
+        const blob = await apiFetch(mediaUrl(e.src), { responseType: 'blob' });
+        media.set(mediaId(e.src), await blobToDataUrl(blob));
+      } catch (_) { /* a missing picture leaves its box empty */ }
+    }
+  }
+  const render = (slide) => slideEl(slide, deck.theme, false, { mediaSrc: (src) => media.get(mediaId(src)) || '' });
+  toast(t('plugin.impress.toast.exportingPdf', null, 'Making the PDF'), { type: 'info' });
+  try {
+    await document.fonts?.ready;
+    const bytes = await slidesToPdf(deck.slides, render, { title: deck.title });
+    return new Blob([bytes], { type: 'application/pdf' });
+  } catch (_) {
+    printSlides(deck.slides.map(render), { title: deck.title });
+    toast(t('plugin.impress.toast.pdfPrint', null, 'Choose Save as PDF in the print dialog'), { type: 'info' });
+    return null;
   }
 }
 
@@ -1037,11 +1836,166 @@ function prevSlide() {
   }
 }
 
+/* ── Insert menu, keys, drops ────────────────────────────────── */
+
+let insertBtn = null;
+let insertPopup = null;
+let insertOpen = false;
+
+function closeInsertMenu() {
+  if (!insertOpen) return;
+  insertOpen = false;
+  insertPopup?.classList.add('hidden');
+  insertBtn?.setAttribute('aria-expanded', 'false');
+  document.removeEventListener('pointerdown', onInsertOutside, true);
+  document.removeEventListener('keydown', onInsertKey, true);
+}
+
+function onInsertOutside(e) {
+  if (insertPopup && !insertPopup.contains(e.target) && insertBtn && !insertBtn.contains(e.target)) closeInsertMenu();
+}
+
+function onInsertKey(e) {
+  if (e.key === 'Escape') closeInsertMenu();
+}
+
+function toggleInsertMenu() {
+  if (insertOpen) { closeInsertMenu(); return; }
+  if (!current) return;
+  if (!insertPopup) {
+    insertPopup = menuSurface({ className: 'impress-deck-menu impress-insert-menu', onEscape: closeInsertMenu });
+    document.body.appendChild(insertPopup);
+  }
+  insertPopup.innerHTML = '';
+  const entries = [
+    ['picture', 'ui/image', t('plugin.impress.insert.picture', null, 'Picture from Files')],
+    ['generated', 'ui/magic-wand', t('plugin.impress.insert.generated', null, 'AI pictures')],
+    ['table', 'ui/grid', t('plugin.impress.insert.table', null, 'Table')],
+    ['text', 'ui/type', t('plugin.impress.insert.text', null, 'Text box')],
+    ['rect', 'ui/marquee-rect', t('plugin.impress.object.rect', null, 'Rectangle')],
+    ['ellipse', 'ui/marquee-ellipse', t('plugin.impress.object.ellipse', null, 'Ellipse')],
+    ['line', 'ui/minus', t('plugin.impress.object.line', null, 'Line')],
+    ['arrow', 'ui/forward', t('plugin.impress.object.arrow', null, 'Arrow')],
+  ];
+  for (const [kind, iconName, label] of entries) {
+    const item = menuItem({ className: 'impress-deck-menu-item impress-insert-item', onClick: () => { closeInsertMenu(); insertObject(kind); } });
+    item.type = 'button';
+    item.setAttribute('role', 'menuitem');
+    const ic = h('span', 'impress-deck-menu-foot-icon');
+    void setIcon(ic, iconName, { size: 15 });
+    item.append(ic, h('span', 'impress-deck-menu-title', label));
+    insertPopup.appendChild(item);
+  }
+  insertOpen = true;
+  showDocumentMenu(insertPopup, insertBtn, onInsertOutside, onInsertKey);
+}
+
+/** The window's keys: slides, objects, undo/redo. */
+function onTileKey(e) {
+  if (presentIndex >= 0) return;
+  const mod = e.ctrlKey || e.metaKey;
+  const active = document.activeElement;
+  const tag = (active?.tagName || '').toLowerCase();
+  const inField = ['input', 'textarea', 'select'].includes(tag);
+  const key = e.key.toLowerCase();
+  if (mod && !e.altKey && (key === 'z' || key === 'y') && !inField) {
+    e.preventDefault();
+    if (key === 'y' || e.shiftKey) redo(); else undo();
+    return;
+  }
+  if (inField || active?.isContentEditable) return;
+  const sel = selectedElement();
+  if (sel) {
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); selectElement(null); return; }
+    if (e.key === 'Enter' && sel.kind !== 'image' && !isLine(sel)) { e.preventDefault(); startEditing(sel.id); return; }
+    if (mod && key === 'd') { e.preventDefault(); duplicateSelected(); return; }
+    if (mod && (key === 'c' || key === 'x')) {
+      clipboardEl = JSON.parse(JSON.stringify(sel));
+      if (key === 'x') removeSelected();
+      e.preventDefault();
+      return;
+    }
+    const step = e.shiftKey ? 10 : 1;
+    const nudge = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (nudge) {
+      e.preventDefault();
+      updateSelected((x) => { x.x += nudge[0]; x.y += nudge[1]; }, { coalesce: true });
+      return;
+    }
+  }
+  if (mod && key === 'v' && clipboardEl) {
+    e.preventDefault();
+    addElement(normalizeElement({ ...JSON.parse(JSON.stringify(clipboardEl)), id: newElementId(), x: clipboardEl.x + 16, y: clipboardEl.y + 16 }));
+    clipboardEl = { ...clipboardEl, x: clipboardEl.x + 16, y: clipboardEl.y + 16 };
+    return;
+  }
+  if (e.key === 'ArrowRight') { e.preventDefault(); selectSlide(selIndex + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); selectSlide(selIndex - 1); }
+}
+
+/** Pictures dropped on the stage (from Files or the desktop) or pasted. */
+function wireStageDrops(wrap) {
+  const accepts = (e) => {
+    const types = [...(e.dataTransfer?.types || [])];
+    return types.includes(SHINY_FILE_MIME) || types.includes('Files');
+  };
+  wrap.addEventListener('dragover', (e) => {
+    if (!accepts(e) || !current) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+    tileEl?.classList.add('is-dropping');
+  });
+  wrap.addEventListener('dragleave', (e) => {
+    if (!wrap.contains(e.relatedTarget)) tileEl?.classList.remove('is-dropping');
+  });
+  wrap.addEventListener('drop', (e) => {
+    if (!accepts(e) || !current) return;
+    e.preventDefault();
+    tileEl?.classList.remove('is-dropping');
+    const shiny = e.dataTransfer.getData(SHINY_FILE_MIME);
+    void (async () => {
+      let files = [...(e.dataTransfer.files || [])];
+      if (shiny) {
+        try {
+          const { path, name } = JSON.parse(shiny);
+          if (IMAGE_EXTS.includes(extOf(name))) files = [await fileFromHome(path, name, `image/${extOf(name) === 'jpg' ? 'jpeg' : extOf(name)}`)];
+          else if (/\.(odp|pptx)$/i.test(name)) { await importFromFiles(path, name); return; }
+          else files = [];
+        } catch (_) { files = []; }
+      }
+      const pictures = files.filter(isImageFile);
+      if (pictures.length) await insertPictures(pictures);
+      else toast(t('plugin.impress.toast.dropUnsupported', null, 'Drop pictures on the slide'), { type: 'info' });
+    })();
+  });
+  tileEl.addEventListener('paste', (e) => {
+    const active = document.activeElement;
+    if (active?.isContentEditable || ['input', 'textarea'].includes((active?.tagName || '').toLowerCase())) return;
+    const pics = [...(e.clipboardData?.files || [])].filter(isImageFile);
+    if (!pics.length || !current) return;
+    e.preventDefault();
+    void insertPictures(pics);
+  });
+}
+
+/** The window's own layout rules for the objects (scoped, see plugin.css). */
+function ensureStylesheet() {
+  const id = 'impress-plugin-css';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href = '/plugins/impress/plugin.css';
+  document.head.appendChild(link);
+}
+
 /* ── Tile lifecycle ─────────────────────────────────────────── */
 
 /** Create the Impress tile element (the plugin's window container). */
 export function mountImpressTile() {
   if (tileEl) return tileEl;
+  ensureStylesheet();
 
   tileEl = document.createElement('section');
   tileEl.className = 'tile impress-tile';
@@ -1109,7 +2063,13 @@ export function mountImpressTile() {
   inspectorBtn.dataset.keep = '';
   inspectorBtn.hidden = true;
 
-  bar.append(deckMenuBtn, titleInput, metaEl, spacer, themeSelect, newBtn, presentBtn, inspectorBtn);
+  undoBtn = iconButton({ icon: 'ui/undo', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.toolbar.undo', null, 'Undo'), className: 'impress-undo', onClick: undo });
+  redoBtn = iconButton({ icon: 'ui/redo', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.toolbar.redo', null, 'Redo'), className: 'impress-redo', onClick: redo });
+  undoBtn.disabled = true;
+  redoBtn.disabled = true;
+  insertBtn = menuButton({ icon: 'ui/shape', label: t('plugin.impress.toolbar.insert', null, 'Insert'), onClick: toggleInsertMenu, className: 'impress-insert-btn' });
+
+  bar.append(deckMenuBtn, titleInput, metaEl, spacer, undoBtn, redoBtn, insertBtn, themeSelect, newBtn, presentBtn, inspectorBtn);
   tileEl.appendChild(bar);
 
   /* Body: strip + stage + inspector (a grid while wide, a stack while narrow) */
@@ -1120,6 +2080,7 @@ export function mountImpressTile() {
   const stageWrap = h('div', 'impress-stage-wrap');
   stageWrapEl = stageWrap;
   stageEl = h('div', 'impress-stage');
+  stageEl.tabIndex = -1;
   stageEl.appendChild(emptyState({
     title: t('plugin.impress.empty.noDeck', null, 'No presentation'),
     body: t('plugin.impress.empty.noDeckBody', null, 'Create one, or ask the AI to build a deck.'),
@@ -1147,14 +2108,8 @@ export function mountImpressTile() {
 
   // Keyboard: left/right move slides (ignore when typing in a field). While
   // presenting, the overlay owns the keyboard (it lives on <body>).
-  tileEl.addEventListener('keydown', (e) => {
-    if (presentIndex >= 0) return;
-    const active = document.activeElement;
-    const tag = (active?.tagName || '').toLowerCase();
-    if (['input', 'textarea', 'select'].includes(tag) || active?.isContentEditable) return;
-    if (e.key === 'ArrowRight') { e.preventDefault(); selectSlide(selIndex + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); selectSlide(selIndex - 1); }
-  });
+  tileEl.addEventListener('keydown', onTileKey);
+  wireStageDrops(stageWrap);
 
   observeStageSize();
   void openNewest();
@@ -1171,6 +2126,11 @@ function buildInspector() {
   head.dataset.paneBar = '';
   head.appendChild(h('span', 'impress-inspector-title', t('plugin.impress.inspector.title', null, 'Slide')));
   panel.appendChild(head);
+
+  // The selected object's settings (hidden while nothing is selected).
+  objectPanelEl = h('div', 'impress-obj');
+  objectPanelEl.hidden = true;
+  panel.appendChild(objectPanelEl);
 
   const layoutField = field(t('plugin.impress.inspector.layout', null, 'Layout'), () => {
     layoutSelect = selectControl();
@@ -1250,7 +2210,7 @@ function buildInspector() {
   notesInput.addEventListener('input', () => {
     if (!current) return;
     current.slides[selIndex].notes = notesInput.value;
-    markDirty();
+    markDirty({ coalesce: true });
   });
   panel.appendChild(fieldNotes);
 
@@ -1344,6 +2304,17 @@ export function unmountImpressTile() {
   nav?.destroy();
   nav = null;
   inspectorBtn = null;
+  closeInsertMenu();
+  insertPopup?.remove();
+  insertPopup = null;
+  insertBtn = null;
+  undoBtn = null;
+  redoBtn = null;
+  objectPanelEl = null;
+  selectedId = null;
+  editingId = null;
+  drag = null;
+  window.clearTimeout(historyTimer);
   tileEl?.remove();
   tileEl = null;
   stripEl = null;
@@ -1385,7 +2356,10 @@ function onAgentActions(e) {
   window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: IMPRESS_PLUGIN } }));
 
   const created = slideActions.some((a) => a.action === 'slide_create' && a.result === 'ok');
-  const wrote = slideActions.some((a) => /^slide_(write|edit)$/.test(a.action) && a.result === 'ok');
+  const wrote = slideActions.some((a) => /^slide_(write|edit|image|table|shape|element)$/.test(a.action) && a.result === 'ok');
+  const exports = slideActions.filter((a) => a.action === 'slide_export' && a.result === 'ok' && a.data?.format);
+  const imported = slideActions.find((a) => a.action === 'slide_import' && a.result === 'ok');
+  if (exports.length) void runExports(exports);
   const read = slideActions.some((a) => a.action === 'slide_read' && a.result === 'ok');
   const deleted = slideActions.some((a) => a.action === 'slide_delete' && a.result === 'ok');
 
@@ -1393,7 +2367,7 @@ function onAgentActions(e) {
     .map((a) => a.data?.deck_id)
     .find((id) => !!id);
 
-  if (created) {
+  if (created || imported) {
     void refreshDecks().then(() => window.setTimeout(() => {
       if (dirty) return; // never clobber the user's unsaved edits
       if (touchedId) {
@@ -1414,7 +2388,7 @@ function onAgentActions(e) {
         if (found) void openDeck(found);
       } else if (wrote && current) {
         const full = decks.find((d) => d.id === current.id);
-        if (full) void openDeck(full);
+        if (full) void openDeck(full, { keepHistory: true });
       } else if (deleted) {
         void openNewest();
       }
@@ -1422,10 +2396,35 @@ function onAgentActions(e) {
   }
 }
 
+/** The AI's `slide_export`: the window saves the file to Documents. */
+async function runExports(exports) {
+  for (const ex of exports) {
+    const { deck_id: deckId, format, filename } = ex.data;
+    try {
+      if (format === 'pdf') {
+        if (!getImpressTileElement()) mountImpressTile();
+        // The PDF is drawn from the deck as the window shows it.
+        for (let i = 0; i < 40 && !current; i++) await new Promise((r) => setTimeout(r, 100));
+        if (current?.id !== deckId) {
+          await refreshDecks();
+          const found = decks.find((d) => d.id === deckId);
+          if (found) await openDeck(found);
+        }
+        await exportAs('pdf', { name: filename });
+      } else if (ex.data.url) {
+        const blob = await apiFetch(ex.data.url, { responseType: 'blob' });
+        await saveOrDownload(blob, { name: filename || `presentation.${format}`, dir: 'Documents', app: 'Impress' });
+      }
+    } catch (err) {
+      toast(err.message || t('plugin.impress.toast.exportFailed', null, 'Export failed'), { type: 'error' });
+    }
+  }
+}
+
 async function importFromFiles(path, name) {
   try {
     if (!getImpressTileElement()) mountImpressTile();
-    const file = await fileFromHome(path, name, 'application/vnd.oasis.opendocument.presentation');
+    const file = await fileFromHome(path, name, /\.pptx$/i.test(name) ? MIME_PPTX : MIME_ODP);
     await importOdp(file);
   } catch (e) {
     toast(e.message || t('plugin.impress.toast.openFileFailed', null, 'Could not open file'), { type: 'error' });
@@ -1455,6 +2454,10 @@ export function impressContextMenu(ctx) {
     { type: 'item', label: t('plugin.impress.ctx.newDeck', null, 'New presentation'), icon: 'ui/plus', onClick: () => void newDeck() },
     { type: 'item', label: t('plugin.impress.ctx.addSlide', null, 'Add slide'), icon: 'ui/plus', disabled: !hasDeck, onClick: () => addSlide() },
     { type: 'item', label: t('plugin.impress.ctx.saveNow', null, 'Save now'), icon: 'ui/save', disabled: !hasDeck || !dirty, onClick: () => void persist() },
+    { type: 'item', label: t('plugin.impress.insert.picture', null, 'Picture from Files'), icon: 'ui/image', disabled: !hasDeck, onClick: () => insertObject('picture') },
+    { type: 'item', label: t('plugin.impress.toolbar.undo', null, 'Undo'), icon: 'ui/undo', disabled: !hasDeck || !history.canUndo(snapshot()), onClick: undo },
+    { type: 'item', label: t('plugin.impress.toolbar.redo', null, 'Redo'), icon: 'ui/redo', disabled: !hasDeck || !history.canRedo(), onClick: redo },
+    { type: 'item', label: t('plugin.impress.menu.exportPdf', null, 'Export as PDF'), icon: 'ui/file', disabled: !hasDeck, onClick: () => void exportAs('pdf') },
     { type: 'separator' },
     {
       type: 'item',
