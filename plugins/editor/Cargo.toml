@@ -14,4 +14,10 @@ path = "src/main.rs"
 [dependencies]
 shiny-plugin-sdk = { path = "../../crates/shiny-plugin-sdk" }
 async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+axum = { version = "0.7", features = ["json", "query"] }
+tokio = { version = "1", features = ["fs", "rt", "macros"] }
+# Regex find and replace (the window's regex mode and `editor_patch`/`editor_find`).
+# Already in the workspace lock.
+regex = "1"

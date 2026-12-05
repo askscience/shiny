@@ -51,6 +51,14 @@
     Birthdays for the calendar with an optional reminder, a name and email
     search route for mail, and thirteen `contacts_*` tools ("scrivi a Marco"
     looks up the address first).
+  - **Editor**: a plain text and code editor with tabs, line numbers and
+    syntax highlighting (JS/TS, Rust, Python, JSON, HTML, CSS, Markdown,
+    shell, TOML, YAML, SQL, C and more). Find and replace with regex, go to
+    line, word wrap, font size, Markdown preview, recent files, phone layout.
+    Safe saving: unsaved-changes guard, detection of changes on disk, atomic
+    writes that keep line endings and encoding; files of several MB stay fast.
+    Tools `editor_open`, `editor_read`, `editor_write`, `editor_patch`,
+    `editor_find`, `editor_list_open`.
 - **Happy Walk: a livelier town** (the plugin is not published yet).
   - One size of cube for everything: houses, trees, cars and people are all
     built of the same 4 cm voxels. The models are now recipes in Rust

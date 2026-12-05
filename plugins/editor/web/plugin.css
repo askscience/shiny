@@ -1,0 +1,424 @@
+/**
+ * plugin.css: the Editor window.
+ *
+ * A code editor's surface (a gutter, rows of highlighted text under a
+ * transparent textarea, syntax colours) is domain content the core library
+ * does not express, so the window loads this file itself (`ensureStylesheet`
+ * in plugin.js), like the Browser. Everything is scoped under `.editor-tile`.
+ *
+ * The controls are core components (`toolButton`, `searchBar`, `chip`,
+ * `tabStrip`); nothing here restyles a `.ui-*` class. Colours are theme
+ * tokens only (syntax colours are mixed from the accent and the theme's
+ * status colours), so the editor follows the desktop theme and accent.
+ */
+
+.editor-tile {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+  --editor-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --editor-paper: var(--bg-elevated, var(--surface));
+  --editor-ink: var(--text);
+  --editor-muted: var(--muted);
+  --editor-current: color-mix(in srgb, var(--text) 5%, transparent);
+  --editor-select: color-mix(in srgb, var(--accent) 28%, transparent);
+  --editor-match: color-mix(in srgb, var(--warn, #d9a400) 30%, transparent);
+  --editor-match-current: color-mix(in srgb, var(--warn, #d9a400) 60%, transparent);
+  --editor-flash: color-mix(in srgb, var(--ok, #2f9e5f) 22%, transparent);
+
+  /* Syntax palette: one-dark/one-light hues mixed with the theme's text
+     colour, so they darken on light themes and lighten on dark ones, and a
+     touch of the accent on keywords. */
+  --syn-kw: color-mix(in srgb, var(--accent) 30%, color-mix(in srgb, #a626a4 65%, var(--text)));
+  --syn-str: color-mix(in srgb, #50a14f 70%, var(--text));
+  --syn-num: color-mix(in srgb, #c18401 72%, var(--text));
+  --syn-com: var(--muted);
+  --syn-type: color-mix(in srgb, #0184bc 68%, var(--text));
+  --syn-fn: color-mix(in srgb, #4078f2 68%, var(--text));
+  --syn-const: color-mix(in srgb, #e45649 68%, var(--text));
+  --syn-key: color-mix(in srgb, #e45649 58%, var(--text));
+  --syn-meta: color-mix(in srgb, #986801 60%, var(--muted));
+  --syn-tag: color-mix(in srgb, #e45649 68%, var(--text));
+  --syn-attr: color-mix(in srgb, #c18401 68%, var(--text));
+  --syn-var: color-mix(in srgb, #e45649 60%, var(--text));
+}
+
+.editor-tile .editor-newtab { flex: none; }
+
+/* The unsaved dot inside a tab label. */
+.editor-tile .editor-dirty-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+
+/* ── Toolbar, find bar, banner ─────────────────────────────── */
+
+.editor-tile .editor-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--editor-line);
+  min-width: 0;
+}
+.editor-tile .editor-toolbar-gap { flex: none; width: 10px; }
+
+.editor-tile .editor-pressable[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--ed-pill-hover, var(--glass-hover));
+}
+
+.editor-tile .editor-findbar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--editor-line);
+}
+.editor-tile .editor-findbar[hidden] { display: none; }
+.editor-tile .editor-find-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.editor-tile .editor-find-row[hidden] { display: none; }
+.editor-tile .editor-find-search { flex: 1 1 200px; min-width: 140px; }
+.editor-tile .editor-replace-input { flex: 1 1 200px; min-width: 140px; width: auto; }
+.editor-tile .editor-find-chip { font-family: var(--font-mono, ui-monospace, monospace); }
+.editor-tile .editor-find-count {
+  flex: none;
+  min-width: 64px;
+  font-size: 12px;
+  color: var(--editor-muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.editor-tile .editor-find-search:has(.is-invalid) { outline: 1px solid var(--error, #d0453a); border-radius: 999px; }
+
+.editor-tile .editor-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--warn, #d9a400) 14%, transparent);
+  border-bottom: 1px solid var(--editor-line);
+}
+.editor-tile .editor-banner[hidden] { display: none; }
+.editor-tile .editor-banner-icon {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn, #d9a400);
+}
+.editor-tile .editor-banner-text { flex: 1 1 auto; min-width: 0; }
+
+/* ── Body: editor and preview ──────────────────────────────── */
+
+.editor-tile .editor-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.editor-tile .editor-body.has-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.editor-tile .editor-body:not(.is-stacked):not(.has-preview) .editor-pane-preview { display: none; }
+
+.editor-tile .editor-pane-edit {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--editor-paper);
+}
+.editor-tile .editor-views { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+
+.editor-tile .editor-pane-preview {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--editor-line);
+  background: var(--editor-paper);
+}
+.editor-tile .editor-body.is-stacked .editor-pane-preview { border-left: 0; }
+.editor-tile .editor-preview-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 2px 10px;
+  font-size: 12px;
+  color: var(--editor-muted);
+  border-bottom: 1px solid var(--editor-line);
+}
+.editor-tile .editor-preview-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.editor-tile .editor-preview {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 24px 40px;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.editor-tile .editor-preview :where(h1, h2, h3, h4) { line-height: 1.25; margin: 1.2em 0 0.5em; }
+.editor-tile .editor-preview :where(h1, h2) { border-bottom: 1px solid var(--editor-line); padding-bottom: 0.25em; }
+.editor-tile .editor-preview :where(p, ul, ol, pre, blockquote, table) { margin: 0 0 0.9em; }
+.editor-tile .editor-preview :where(ul, ol) { padding-left: 1.6em; }
+.editor-tile .editor-preview a { color: var(--accent); }
+.editor-tile .editor-preview code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.9em;
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.editor-tile .editor-preview pre {
+  padding: 10px 12px;
+  overflow: auto;
+  border-radius: var(--radius-sm, 8px);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.editor-tile .editor-preview pre code { padding: 0; background: none; }
+.editor-tile .editor-preview blockquote {
+  padding-left: 12px;
+  border-left: 3px solid var(--editor-line);
+  color: var(--editor-muted);
+}
+.editor-tile .editor-preview table { border-collapse: collapse; }
+.editor-tile .editor-preview :where(td, th) { border: 1px solid var(--editor-line); padding: 4px 8px; }
+.editor-tile .editor-preview img { max-width: 100%; }
+
+/* ── Empty state ───────────────────────────────────────────── */
+
+.editor-tile .editor-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  overflow: auto;
+  background: var(--editor-paper);
+}
+.editor-tile .editor-empty[hidden] { display: none; }
+.editor-tile .editor-empty-actions { display: flex; gap: 6px; justify-content: center; }
+.editor-tile .editor-empty-recent { width: min(420px, 100%); display: flex; flex-direction: column; }
+
+/* ── The editor surface (view.js) ──────────────────────────── */
+
+.editor-tile .editor-view {
+  --editor-font-size: 14px;
+  --editor-lh: 22px;
+  --editor-pad: 10px;
+  --editor-digits: 2;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  font-family: var(--font-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+  font-size: var(--editor-font-size);
+  line-height: var(--editor-lh);
+  font-variant-ligatures: none;
+  tab-size: 4;
+  color: var(--editor-ink);
+}
+.editor-tile .editor-view[hidden] { display: none; }
+
+/* The scroller. */
+.editor-tile .editor-main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.editor-tile .editor-content {
+  display: flex;
+  align-items: stretch;
+  min-width: 100%;
+  min-height: 100%;
+  width: max-content;
+}
+
+/* Line numbers stay put while the text scrolls sideways. */
+.editor-tile .editor-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  flex: none;
+  width: calc(var(--editor-digits) * 1ch + 22px);
+  color: var(--editor-muted);
+  background: var(--editor-paper);
+  border-right: 1px solid var(--editor-line);
+  user-select: none;
+}
+.editor-tile .editor-gutter > div {
+  position: absolute;
+  left: 0;
+  right: 10px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--editor-lh);
+  opacity: 0.7;
+}
+.editor-tile .editor-gutter > .is-current { color: var(--editor-ink); opacity: 1; }
+
+.editor-tile .editor-area {
+  position: relative;
+  flex: none;
+  cursor: text;
+}
+
+.editor-tile .editor-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.editor-tile .editor-rows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  padding: 0 var(--editor-pad);
+  white-space: pre;
+}
+.editor-tile .editor-rows > div { min-height: var(--editor-lh); margin: 0 calc(-1 * var(--editor-pad)); padding: 0 var(--editor-pad); }
+.editor-tile .editor-view:not(.is-wrap) .editor-rows > div { height: var(--editor-lh); }
+.editor-tile .editor-rows > .is-current { background: var(--editor-current); }
+.editor-tile .editor-rows > .is-flash { background: var(--editor-flash); }
+.editor-tile .editor-view.is-wrap .editor-rows { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.editor-tile .editor-measure {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  top: 0;
+  left: 0;
+}
+
+/* The textarea draws only the caret and the selection; the rows show the
+   text. It is sized to its text by view.js and never scrolls by itself. */
+.editor-tile .editor-input {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  padding: 0 var(--editor-pad);
+  background: transparent;
+  color: transparent;
+  caret-color: var(--editor-ink);
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+  overflow: hidden;
+  overflow-wrap: normal;
+  -webkit-text-fill-color: transparent;
+  z-index: 1;
+}
+.editor-tile .editor-view.is-wrap .editor-input { white-space: pre-wrap; overflow-wrap: anywhere; }
+.editor-tile .editor-input::selection { background: var(--editor-select); color: transparent; -webkit-text-fill-color: transparent; }
+
+/* Token classes from core.js. */
+.editor-tile .tk-kw { color: var(--syn-kw); }
+.editor-tile .tk-str { color: var(--syn-str); }
+.editor-tile .tk-num { color: var(--syn-num); }
+.editor-tile .tk-com { color: var(--syn-com); font-style: italic; }
+.editor-tile .tk-type { color: var(--syn-type); }
+.editor-tile .tk-fn { color: var(--syn-fn); }
+.editor-tile .tk-const { color: var(--syn-const); }
+.editor-tile .tk-key { color: var(--syn-key); }
+.editor-tile .tk-meta { color: var(--syn-meta); }
+.editor-tile .tk-tag { color: var(--syn-tag); }
+.editor-tile .tk-attr { color: var(--syn-attr); }
+.editor-tile .tk-var { color: var(--syn-var); }
+.editor-tile .tk-head { color: var(--syn-kw); font-weight: 700; }
+.editor-tile .tk-strong { font-weight: 700; }
+.editor-tile .tk-em { font-style: italic; }
+.editor-tile .tk-code { color: var(--syn-str); }
+.editor-tile .tk-link { color: var(--syn-key); text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.editor-tile .tk-ins { color: var(--syn-str); background: color-mix(in srgb, var(--ok, #2f9e5f) 10%, transparent); }
+.editor-tile .tk-del { color: var(--syn-const); background: color-mix(in srgb, var(--error, #d0453a) 10%, transparent); }
+
+/* Decorations. */
+.editor-tile .dc-match { background: var(--editor-match); border-radius: 2px; }
+.editor-tile .dc-current { background: var(--editor-match-current); border-radius: 2px; }
+.editor-tile .dc-bracket { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); border-radius: 2px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.editor-tile .dc-unmatched { box-shadow: inset 0 -2px 0 var(--error, #d0453a); }
+
+/* ── Status line ───────────────────────────────────────────── */
+
+.editor-tile .editor-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  color: var(--editor-muted);
+  border-top: 1px solid var(--editor-line);
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.editor-tile .editor-status-pos { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.editor-tile .editor-status-lang {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.editor-tile .editor-status-lang:hover { background: var(--ed-pill-hover, var(--glass-hover)); color: var(--text); }
+.editor-tile .editor-status-meta { flex: none; white-space: pre; }
+
+/* ── Narrow windows and phone ──────────────────────────────── */
+
+@container plugin-window (max-width: 520px) {
+  .editor-tile .editor-status-meta { display: none; }
+  .editor-tile .editor-find-count { min-width: 44px; }
+}
+
+html[data-phone='1'] .editor-tile .editor-toolbar { display: none; }
+html[data-phone='1'] .editor-tile .editor-status { padding-bottom: 6px; }
+html[data-phone='1'] .editor-tile .editor-view { --editor-pad: 8px; }
+html[data-phone='1'] .editor-tile .editor-gutter { width: calc(var(--editor-digits) * 1ch + 14px); }
+html[data-phone='1'] .editor-tile .editor-gutter > div { right: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-tile .editor-rows > .is-flash { transition: none; }
+}

@@ -53,3 +53,17 @@ Each finished item gets a commit and a CHANGELOG entry; this table tracks it.
 |---|---|
 | A–G | in progress |
 | N1–N12 | scaffolded (workspace members, `publish = false`) |
+
+## Core follow-ups collected from the plugin work
+
+- A push channel for process plugins (`POST /api/notify` relayed on the
+  `/api/events` SSE, with an optional sound), so Clock, Tasks, Calendar and
+  Contacts reminders do not need to poll from `hud.js`.
+- File type openers: Files and the launcher map extensions to plugins in
+  `web/js/files.js` (`FILE_OPENERS`) and `launcher.js` (`openerOf`). Editor
+  (text/code), Reader (EPUB), Photos and Music need entries; better a manifest
+  field (`opens = [...]`).
+- Next alarm in the HUD clock chip (`GET /api/clock/next`).
+- Core icon mappings for the new plugins in `web/js/pluginIcon.js` (optional).
+- Mail compose autocomplete from `/api/contacts/search`; calendar showing tasks
+  (`/api/tasks/due`) and birthdays (`/api/contacts/birthdays`).

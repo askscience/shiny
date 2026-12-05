@@ -1,24 +1,16 @@
-//! Editor: plain text and code. Scaffold: to be filled in.
+//! Editor plugin: a plain text and code editor for files in the user's home.
+//!
+//! The window (`web/`) does the editing; this crate reads and writes the files
+//! inside the home sandbox, keeps the recent-files list and the open-tab
+//! session (with drafts of unsaved buffers), and gives the assistant the same
+//! abilities as tools (`editor_open`, `editor_read`, `editor_write`,
+//! `editor_patch`, `editor_find`, `editor_list_open`).
 
-use std::sync::Arc;
-use async_trait::async_trait;
-use shiny_plugin_sdk::{manifest::Manifest, plugin::Plugin, services::PluginCtx, tools::RegistryBuilder};
+pub mod edits;
+pub mod fsx;
+pub mod plugin;
+pub mod routes;
+pub mod store;
+pub mod tools;
 
-pub struct EditorPlugin;
-
-#[async_trait]
-impl Plugin for EditorPlugin {
-    fn manifest(&self) -> &Manifest {
-        static M: std::sync::OnceLock<Manifest> = std::sync::OnceLock::new();
-        M.get_or_init(|| Manifest::new("editor").description("Editor: plain text and code").summary("Editor: plain text and code").author("shiny"))
-    }
-
-    fn register(&self, _ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
-        builder.persona("");
-    }
-}
-
-#[no_mangle]
-pub extern "C" fn shiny_plugin_entry() -> *mut dyn Plugin {
-    Box::into_raw(Box::new(EditorPlugin))
-}
+pub use plugin::EditorPlugin;
