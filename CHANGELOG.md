@@ -38,7 +38,8 @@
   scrolls a long title only while playing and keeps its now-playing report
   running after the window reopens; the Clock suspends its audio when a ring
   ends; Mail's IMAP IDLE wakes once a second instead of four times; the Files
-  drive watch polls every 10 s instead of 4 s.
+  drive watch polls every 10 s instead of 4 s. Published as Studio 0.1.6,
+  Music 0.1.1, Mail 0.1.6, Clock 0.1.1, Files 0.1.5 and Capture 0.1.9.
 
 ## [0.3.7] - 2026-12-05
 
