@@ -141,6 +141,11 @@
   flex-direction: column;
   gap: 8px;
   min-width: 0;
+  /* The card is a button: keep its text inside its column whatever the
+     engine's button sizing (titles and authors overlapped the next card). */
+  width: 100%;
+  max-width: 100%;
+  white-space: normal;
   padding: 0;
   border: 0;
   background: none;
@@ -224,6 +229,8 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  width: 100%;
+  overflow: hidden;
 }
 
 .reader-card-title {

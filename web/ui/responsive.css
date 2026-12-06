@@ -15,6 +15,10 @@
 /* A segment is never narrower than its longest word: when the row runs out
    of room the segments wrap as a whole, never a word letter by letter. */
 .ui-segmented > button { min-width: min-content; overflow-wrap: normal; text-wrap: balance; }
+/* In a window bar the sections stay on one line: a two-line option made the
+   whole bar taller than the others (Reader's "In lettura"). */
+[data-window-bar] .ui-segmented { flex-wrap: nowrap; }
+[data-window-bar] .ui-segmented > button { white-space: nowrap; }
 .ui-select-option[aria-disabled="true"] { opacity: .5; cursor: default; }
 .ui-modal,.ui-sheet { box-sizing: border-box; padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
 .ui-modal-card,.ui-sheet-card { min-width: 0; max-width: 100%; max-height: calc(100dvh - 24px); box-sizing: border-box; }

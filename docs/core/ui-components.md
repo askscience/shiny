@@ -94,6 +94,12 @@ holds, in this order:
    window has an obvious primary action; the rest are icons with a
    tooltip. They fold into the bar's More menu when narrow.
 
+The bar's inset is the core's, not the window's: `tiles.css` gives every
+merged bar (tab strips aside) the same vertical padding and right inset,
+and an 8px gap while the window is wider than 700px, so a window's own bar
+rule cannot leave its search touching the edge. Sections never wrap onto
+two lines in a bar.
+
 The body has **no page title**: no large heading naming the window or the
 current section ("Notes", "Library", "Today", "Recordings"), and no mono
 count kicker beside it ("5 BOOKS"). The selected section in the bar or the

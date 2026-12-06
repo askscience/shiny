@@ -354,6 +354,23 @@ html[data-window-translucent="1"] .tile {
   background: transparent;
 }
 
+/* One inset for every window bar (docs/core/ui-components.md, Window
+   layout): the same height, the same breathing room after the last control
+   and between controls, whatever the plugin's own bar rule says. Tab strips
+   fill the row edge to edge and keep their own geometry. */
+.tile-header--merged > [data-window-bar]:not(.ui-tabstrip) {
+  align-items: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  padding-right: 10px;
+}
+
+/* A compact bar keeps each window's own tighter gap: its actions fold by
+   measured width, and every pixel counts there. */
+@container plugin-window (min-width: 701px) {
+  .tile-header--merged > [data-window-bar]:not(.ui-tabstrip) { gap: 8px; }
+}
+
 /* The header is `user-select: none`; merged bars host real inputs (document
    titles), which must stay selectable. */
 .tile-header--merged input,
@@ -1583,7 +1600,7 @@ html[data-window-background="0"] .tile-glow {
 }
 /* The pill takes the room the actions leave — also in a compact bar, where
    the library pins a bar's children (ui/responsive.css). */
-.yt-tile .tile-header--merged > .yt-bar > .ui-search { flex: 1 1 auto; min-width: 0; max-width: 460px; margin-right: auto; }
+.yt-tile .tile-header--merged > .yt-bar > .ui-search { flex: 1 1 auto; min-width: 0; max-width: 420px; margin-left: auto; }
 
 /* ── Pane stack: hero over the browse floor ────────────────── */
 .yt-shell {

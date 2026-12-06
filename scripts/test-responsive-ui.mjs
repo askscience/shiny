@@ -69,6 +69,12 @@ const server=http.createServer(async(req,res)=>{
     if(u.pathname.includes('/files/list')) data={entries:[],path:''};
     if(u.pathname==='/api/mail/status') data={accounts:[{id:'test',email:'person@example.test',label:'Personal account',verified:true}],configured:true,presets:[]};
     if(u.pathname==='/api/mail/message') data={subject:'HTML email',from:['person@example.test'],to:['you@example.test'],html:'<html><body style="font-family: Georgia, serif; color: rgb(123, 45, 67)"><p>Original message typography</p></body></html>'};
+    // Reader: long titles and authors, so a card that does not clip its text overlaps its neighbour.
+    if(u.pathname==='/api/reader/library') data={books:[
+      {book_id:'b1',title:'Controlling fracture cascades through twisting and quenching',authors:['Ronald H. Heisser','Vishal P. Patil','Norbert Stoop'],format:'pdf',progress:0.61},
+      {book_id:'b2',title:'Compressibility of randomized quantum measurement records reveals entanglement',authors:['Zaira Nazario','Nicola Dalla Pozza'],format:'epub',progress:0.02},
+      {book_id:'b3',title:'Einstein-Net: Error-Bounded Initial Data for Binary Black Holes',authors:['Luis Lehner','Juan Carrasquilla'],format:'epub',progress:0},
+      {book_id:'b4',title:'The Green Mummy',authors:['Fergus Hume'],format:'epub',finished:true}]};
     if(u.pathname==='/api/mail/folders') data={folders:[{name:'INBOX',count:3},{name:'Sent',count:0},{name:'Drafts',count:1},{name:'Archive',count:2}]};
     if(u.pathname==='/api/mail/list') data={messages:[{id:1,uid:1,subject:'A message with a long subject for mobile layouts',from:'person@example.test',date:'2026-10-17',seen:false}]};
     if(u.pathname==='/api/plugins') data=['word','calc','mail','browser'].map(name=>({name,description:'A useful plugin with a long description to exercise wrapping.',category:'Productivity',version:'1.0',api_level:1,surface:true}));
