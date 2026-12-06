@@ -10,6 +10,10 @@
   Touch Bar page fifteen times a second. At rest the grid now holds a still
   frame and its loop sleeps until the voice, a tool step or a settings
   change wakes it.
+- **The Touch Bar is only told about real changes**: the desktop sent it a
+  fresh snapshot on every mutation of the dock's DOM, even when the bar's
+  content was identical, and each one made the bar repaint and the shell grab
+  it at frame rate for most of a second. Identical snapshots are now dropped.
 
 ## [0.3.7] - 2026-12-05
 

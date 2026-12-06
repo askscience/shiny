@@ -317,15 +317,26 @@ function snapshot() {
   };
 }
 
-function publish() {
+/** The last snapshot sent, as JSON: the dock's DOM mutates far more often
+ *  than what the bar shows (attribute churn, a chip re-rendering the same
+ *  text), and every snapshot makes the bar repaint and the shell grab it at
+ *  frame rate for a moment. Only a different picture is worth sending. */
+let lastSent = '';
+
+function publish(force = false) {
   publishQueued = false;
   if (!linked) return;
   if (!isTouchBarActive(getTouchBarEnabled(), true)) {
     // Turned off in Settings: the bar goes back to an empty plate.
+    lastSent = '';
     post({ t: 'bye' });
     return;
   }
-  post({ t: 'state', state: snapshot() });
+  const state = snapshot();
+  const json = JSON.stringify(state);
+  if (!force && json === lastSent) return;
+  lastSent = json;
+  post({ t: 'state', state });
 }
 
 /** Coalesce a burst of changes (a window opening touches a dozen things). */
@@ -475,7 +486,7 @@ function onMessage({ data }) {
     case 'hello':
       if (!linked) link();
       void readSliders();
-      publish();
+      publish(true);
       break;
     case 'activity':
       noteActivity();
