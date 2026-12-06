@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-06
+
+### Added
+
+- **Local models and plugins pick the Radeon on their own**: with the panel
+  on the Intel GPU, Vulkan and OpenGL programs got the Intel GPU first. The
+  server now exports the discrete GPU once at start (`DRI_PRIME`,
+  `MESA_VK_DEVICE_SELECT`), so every plugin, local model and script it
+  starts uses the Radeon when it needs a GPU, with no per-plugin setting.
+
 ## [0.3.8] - 2026-12-06
 
 ### Added
