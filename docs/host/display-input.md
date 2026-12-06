@@ -97,7 +97,7 @@ sideways) with its own touch digitizer. The shell renders
 
 | Piece | Where | What it does |
 |---|---|---|
-| Off-screen view | `crates/liteaura/shim/liteaura.cpp` (`liteaura_qt_bar_create`) | A web view in the scene, left of the window, on the app profile. Its picture is grabbed only while it changes: a burst after a touch, a script or a title change, and for as long as frames keep differing. |
+| Off-screen view | `crates/liteaura/shim/liteaura.cpp` (`liteaura_qt_bar_create`) | A web view in the scene, left of the window, on the app profile. Its picture is grabbed only while it changes: a burst after a touch, a script or a title change, and for as long as frames keep differing. So nothing on the bar page may animate at rest: the dot grid sleeps once the assistant is idle. |
 | Panel, touch, Fn | [`crates/liteaura/src/touchbar.rs`](../../crates/liteaura/src/touchbar.rs) | A DRM dumb buffer and `DIRTYFB` per frame (turned a quarter); the digitizer's evdev events as `window.__shinyBarTouch`; the internal keyboard's `KEY_FN` as `window.__shinyBarFn`. |
 | The bar page | [`web/js/touchbarSurface/bar.js`](../../web/js/touchbarSurface/bar.js) | Draws what it is told, handles taps, swipes and sliders. |
 | The desktop side | [`web/js/touchbarHost.js`](../../web/js/touchbarHost.js) | Publishes a snapshot over a `BroadcastChannel` and does what was touched. The protocol is in [`barShared.js`](../../web/js/touchbarSurface/barShared.js). |

@@ -369,8 +369,35 @@ export function mountVoiceDots(host, { demo: isDemo = false, options = null, fac
     const s = getImmersive();
     return { effect: s.orb_effect, react: s.orb_react };
   }
-  const onPrefs = () => { prefs = readPrefs(); };
+  const onPrefs = () => { prefs = readPrefs(); wake(); };
   if (!options) window.addEventListener('desktop:immersive', onPrefs);
+
+  // At rest the live grid draws one still frame and stops: a wave that never
+  // ends kept the desktop page painting and, on the Touch Bar, the shell
+  // grabbing its page fifteen times a second, all day. Anything that can move
+  // it again wakes the loop; a slow check picks up a new theme colour.
+  let asleep = false;
+  let restAt = 0;
+  let nap = 0;
+  function wake() {
+    if (!asleep) return;
+    asleep = false;
+    clearInterval(nap);
+    nap = 0;
+    raf = requestAnimationFrame(frame);
+  }
+  function sleep(now) {
+    asleep = true;
+    restAt = now;
+    nap = setInterval(() => {
+      if (document.hidden || !g) return;
+      if (getComputedStyle(host).color !== color) { color = getComputedStyle(host).color; draw(restAt, false); }
+    }, 1500);
+  }
+  const wakers = isDemo ? [] : ['voice:state', 'voice:level', 'agent:step'];
+  for (const type of wakers) window.addEventListener(type, wake);
+  const onVisible = () => { if (!document.hidden) wake(); };
+  document.addEventListener('visibilitychange', onVisible);
 
   function layout() {
     const rect = host.getBoundingClientRect();
@@ -427,6 +454,7 @@ export function mountVoiceDots(host, { demo: isDemo = false, options = null, fac
       }
     }
     g = grid;
+    if (asleep) draw(restAt, false);
   }
 
   function drive() {
@@ -443,16 +471,29 @@ export function mountVoiceDots(host, { demo: isDemo = false, options = null, fac
     if (document.hidden || !g) return;
     const mode = drive();
     const settled = mode === 'idle' && wAudio < 0.01 && wTool < 0.01;
+    if (settled && !isDemo) {
+      // The last moving frame stays on screen: freeze it there.
+      cancelAnimationFrame(raf);
+      raf = 0;
+      sleep(lastDraw || now);
+      return;
+    }
     // At rest the shimmer needs a dozen frames a second, not sixty.
     if (settled && now - lastDraw < (reducedMotion.matches ? 1000 : 80)) return;
     lastDraw = now;
     if (now - colorAt > 500) { color = getComputedStyle(host).color; colorAt = now; }
+    draw(now, true, mode);
+  }
 
+  function draw(now, step, mode = 'idle') {
+    if (!g) return;
     const fx = EFFECTS[prefs.effect] || EFFECTS.glyph;
-    wAudio += ((mode === 'audio' ? 1 : 0) - wAudio) * 0.12;
-    wTool += ((mode === 'tool' ? 1 : 0) - wTool) * 0.12;
+    if (step) {
+      wAudio += ((mode === 'audio' ? 1 : 0) - wAudio) * 0.12;
+      wTool += ((mode === 'tool' ? 1 : 0) - wTool) * 0.12;
+    }
     const wIdle = 1 - Math.max(wAudio, wTool);
-    if (fx.frame) fx.frame(g, now, st, sig, mode, wAudio, wTool);
+    if (step && fx.frame) fx.frame(g, now, st, sig, mode, wAudio, wTool);
 
     const dpr = window.devicePixelRatio || 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -493,6 +534,9 @@ export function mountVoiceDots(host, { demo: isDemo = false, options = null, fac
     refresh: onPrefs,
     destroy() {
       cancelAnimationFrame(raf);
+      clearInterval(nap);
+      for (const type of wakers) window.removeEventListener(type, wake);
+      document.removeEventListener('visibilitychange', onVisible);
       ro?.disconnect();
       if (!options) window.removeEventListener('desktop:immersive', onPrefs);
       canvas.remove();

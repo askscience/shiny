@@ -859,9 +859,13 @@ step (the text bubble that hung above the bar is gone; the text chat shows
 steps in its own pending bubble). The grid
 runs edge to edge — five rows on a thin bar (more as it grows tall, pitch near
 7px), half a pitch in from every side, so the rounded ends clip the corner
-dots; on a side rail it runs along the bar's long side. At rest a faint wave
-crosses it at a dozen frames a second; a hidden page draws nothing, and reduced
-motion keeps the rest still (the dots still react). The colour is the bar's
+dots; on a side rail it runs along the bar's long side. At rest the grid
+holds still: once the voice and the tools have faded out it draws one last
+frame and its loop sleeps until a `voice:state`, `voice:level` or `agent:step`
+event, a settings change, a resize or the page showing again wakes it (a slow
+check repaints it on a theme colour change). A moving rest wave kept the page
+painting, and on the Touch Bar the shell grabbing, all day. Only the Settings
+preview loops on its own. The colour is the bar's
 `--voice-ink`, read as the host's `color`; an unhappy mic turns the dots (or
 the accent body) to `--error`.
 

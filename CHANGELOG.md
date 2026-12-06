@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Idle desktop no longer heats the machine**: the assistant's dot grid
+  (voice bar and Touch Bar) used to run a faint wave forever, repainting the
+  desktop page a dozen times a second and keeping the shell grabbing the
+  Touch Bar page fifteen times a second. At rest the grid now holds a still
+  frame and its loop sleeps until the voice, a tool step or a settings
+  change wakes it.
+
 ## [0.3.7] - 2026-12-05
 
 ### Added
