@@ -26,11 +26,18 @@ export function resetUserSession() {
   document.getElementById('app')?.classList.remove('panel-open');
 }
 
-export async function reloadUserSession() {
+/**
+ * Re-sync the signed-in user's state. `periodic` is the once-a-minute check:
+ * it skips the GPS fix (a high-accuracy `getCurrentPosition` woke geoclue and
+ * a Wi-Fi scan every minute; the boot, a return to the page and the
+ * navigator still take one), and the appearance and background refreshes
+ * are no-ops unless something changed.
+ */
+export async function reloadUserSession({ periodic = false } = {}) {
   await validateSession();
   refreshAppearance();
   refreshBackground();
-  await refreshGpsPosition();
+  if (!periodic) await refreshGpsPosition();
   const trip = await refreshActiveTrip();
   if (trip?.id) {
     await loadActiveRoute(trip.id);

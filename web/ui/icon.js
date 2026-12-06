@@ -138,33 +138,50 @@ export async function decorateSvg(svg, name) {
   return palette ? tintSvg(svg, palette) : svg;
 }
 
+/* Status chips call setIcon on every battery/audio/network event, mostly with
+   the icon they already show. Attributes and markup are only written when
+   they differ: a same-value write still repaints and wakes every observer of
+   the dock (the Touch Bar mirror). */
+function setAttr(el, name, value) {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
 function prepare(el, size, label) {
-  el.classList.add('ui-icon');
+  if (!el.classList.contains('ui-icon')) el.classList.add('ui-icon');
   if (size) {
-    el.style.width = `${size}px`;
-    el.style.height = `${size}px`;
+    const px = `${size}px`;
+    if (el.style.width !== px) el.style.width = px;
+    if (el.style.height !== px) el.style.height = px;
   }
   if (label) {
-    el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', label);
+    setAttr(el, 'role', 'img');
+    setAttr(el, 'aria-label', label);
   } else {
-    el.setAttribute('aria-hidden', 'true');
+    setAttr(el, 'aria-hidden', 'true');
   }
   return el;
 }
 
 /** Render (and remember) an icon's painter so it can be re-run on changes. */
 function paint(el, name) {
-  el.dataset.iconName = name;
+  if (el.dataset.iconName !== name) el.dataset.iconName = name;
   loadSvg(name).then(async (svg) => {
     if (!svg) {
       el.classList.add('ui-icon--missing');
       return;
     }
+    // A newer paint of a different icon may have started meanwhile.
+    if (el.dataset.iconName !== name) return;
     const palette = tintEnabled() ? await paletteFor(name) : null;
-    el.innerHTML = palette ? tintSvg(svg, palette) : svg;
-    if (palette) el.dataset.tintable = '1';
-    else delete el.dataset.tintable;
+    const markup = palette ? tintSvg(svg, palette) : svg;
+    // Skipped only when this exact markup is still what the element holds.
+    if (el._iconMarkup !== markup || !el.firstChild || el.firstChild !== el._iconNode) {
+      el.innerHTML = markup;
+      el._iconMarkup = markup;
+      el._iconNode = el.firstChild;
+    }
+    if (palette) { if (el.dataset.tintable !== '1') el.dataset.tintable = '1'; }
+    else if ('tintable' in el.dataset) delete el.dataset.tintable;
   });
 }
 

@@ -277,6 +277,15 @@ export function removeSummary(id) {
   window.dispatchEvent(new CustomEvent('artifact:dock', { detail: getDockSummaries() }));
 }
 
+let lastDockKey = '';
+// Every announcement (a local add, a reset to empty) is what the dock shows
+// now, so the comparison above is always against the latest one.
+if (typeof window !== 'undefined') {
+  window.addEventListener('artifact:dock', (e) => {
+    try { lastDockKey = JSON.stringify(e.detail ?? null); } catch (_) { lastDockKey = ''; }
+  });
+}
+
 export async function loadArtifacts() {
   activeDestinationKey = readActiveDestination();
   try {
@@ -296,7 +305,12 @@ export async function loadArtifacts() {
         }
       })
     );
-    window.dispatchEvent(new CustomEvent('artifact:dock', { detail: dock }));
+    // The dock and the trips menu rebuild on this event; the session refresh
+    // reloads once a minute, so only announce a dock that actually changed.
+    const key = JSON.stringify(dock);
+    if (key !== lastDockKey) {
+      window.dispatchEvent(new CustomEvent('artifact:dock', { detail: dock }));
+    }
     return dock;
   } catch (e) {
     if (e.status !== 401) {

@@ -14,6 +14,18 @@
   fresh snapshot on every mutation of the dock's DOM, even when the bar's
   content was identical, and each one made the bar repaint and the shell grab
   it at frame rate for most of a second. Identical snapshots are now dropped.
+- **The voice model is no longer loaded twice at boot**: two concurrent
+  voice preparations each loaded a Vosk model, the second leaking the first
+  (100-250 MB in the desktop page). A second caller now shares the one in
+  flight.
+- **Less idle work on the desktop page**: the top-bar clock and the status
+  icons are written only when they change (a same-value write repainted the
+  blurred bar and woke the dock observers every second); the once-a-minute
+  session refresh no longer reapplies an unchanged appearance and background
+  (a whole-page restyle), no longer takes a high-accuracy GPS fix (which woke
+  geoclue every minute) and only announces the dock when it changed.
+- **Capture's top-bar chip polls every 15 s at rest** instead of every 4 s,
+  and not at all while the page is hidden.
 
 ## [0.3.7] - 2026-12-05
 

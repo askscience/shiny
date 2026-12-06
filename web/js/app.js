@@ -230,7 +230,7 @@ async function initApp() {
   await openLiveInstaller();
 
   setInterval(() => {
-    if (!document.hidden) void reloadUserSession();
+    if (!document.hidden) void reloadUserSession({ periodic: true });
   }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) void reloadUserSession();

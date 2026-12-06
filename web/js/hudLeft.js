@@ -54,12 +54,15 @@ function weatherErrorText(code) {
 function formatClock() {
   const now = new Date();
   const locale = getLocale();
-  if (clockTimeEl) {
-    clockTimeEl.textContent = formatLocationTime(now, locationTimeZone, locale);
-  }
-  if (clockDateEl) {
-    clockDateEl.textContent = formatLocationDate(now, locationTimeZone, locale);
-  }
+  // Written only when the text changes: setting textContent replaces the
+  // node even with the same string, which repainted the blurred bar and woke
+  // every observer of the dock (the Touch Bar mirror) once a second.
+  setText(clockTimeEl, formatLocationTime(now, locationTimeZone, locale));
+  setText(clockDateEl, formatLocationDate(now, locationTimeZone, locale));
+}
+
+function setText(el, text) {
+  if (el && el.textContent !== text) el.textContent = text;
 }
 
 /** Open-Meteo's parallel `daily` arrays as one row per day. */

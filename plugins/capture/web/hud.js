@@ -26,13 +26,24 @@ let status = { active: false };
 let menu = null;
 let wasActive = false;
 
+/* While something records, the chip's clock ticks every second. At rest the
+   poll only catches a recording started outside this page (a hotkey, another
+   desktop): every 15 s, and not at all while the page is hidden. Starts from
+   this page or the agent arrive as `capture:changed` / `agent:actions`. */
 async function refresh() {
+  clearTimeout(timer);
+  timer = 0;
+  if (document.hidden && !status.active) return;
   try {
     const r = await apiFetch('/api/capture/status', { authRedirect: false });
     status = r?.data || { active: false };
   } catch (_) { /* server away */ }
   paint();
-  timer = setTimeout(refresh, status.active ? 1000 : 4000);
+  timer = setTimeout(refresh, status.active ? 1000 : 15000);
+}
+
+function onVisibility() {
+  if (!document.hidden && btn) refresh();
 }
 
 function paint() {
@@ -157,6 +168,7 @@ export function install() {
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('capture:changed', refreshNow);
   window.addEventListener('desktop:changed', onDesktopChanged);
+  document.addEventListener('visibilitychange', onVisibility);
   refresh();
 }
 
@@ -166,6 +178,7 @@ export function uninstall() {
   window.removeEventListener('agent:actions', onAgentActions);
   window.removeEventListener('capture:changed', refreshNow);
   window.removeEventListener('desktop:changed', onDesktopChanged);
+  document.removeEventListener('visibilitychange', onVisibility);
   if (wasActive) setQuiet(false, `${PLUGIN}-hud`);
   wasActive = false;
   btn?.remove();

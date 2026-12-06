@@ -160,44 +160,67 @@ export function applyBackground() {
   if (!el) return;
   const bg = getBackground();
 
-  el.classList.remove('bg-anim-aurora', 'bg-anim-shimmer');
-  el.style.backgroundImage = '';
-  el.style.backgroundSize = '';
-  el.style.backgroundPosition = '';
-  // Static by default — only the 'animated' mode adds a CSS animation class
-  // (its `!important` animation overrides this inline `none`).
-  el.style.animation = 'none';
-
+  // Work out the wanted state first, then touch only what differs: this runs
+  // on every session refresh (once a minute), and clearing and re-setting the
+  // inline styles restyled and repainted the full-screen layer under every
+  // blurred window even when nothing had changed.
+  // Static by default; only the 'animated' mode adds a CSS animation class
+  // (its `!important` animation overrides the inline `none`).
+  let image = '';
+  let size = '';
+  let position = '';
+  let anim = '';
   switch (bg.mode) {
     case 'gradient': {
-      // The user's own gradient is shown as chosen — no veil, on any theme.
-      el.style.backgroundImage = gradientToCss(getGradient());
-      el.style.backgroundSize = '100% 100%';
-      el.style.backgroundPosition = 'center';
+      // The user's own gradient is shown as chosen: no veil, on any theme.
+      image = gradientToCss(getGradient());
+      size = '100% 100%';
+      position = 'center';
       break;
     }
     case 'image': {
       // A built-in wallpaper wins when one is selected; otherwise fall back to
-      // the uploaded photo. Use the stored URL verbatim — it already carries a
+      // the uploaded photo. Use the stored URL verbatim: it already carries a
       // one-time cache-buster from upload. Re-appending a fresh `Date.now()`
-      // here would change the URL on every session refresh (reloadUserSession
-      // runs every minute) and make the photo flicker.
+      // here would change the URL on every session refresh and make the photo
+      // flicker.
       const preset = activePreset(bg);
       const src = preset ? preset.src : (bg.url || '/api/background');
       const scrim = preset ? scrimFor(preset) : uploadScrim();
-      el.style.backgroundImage = scrim
+      image = scrim
         ? `linear-gradient(${scrim}, ${scrim}), url("${src}")`
         : `url("${src}")`;
-      el.style.backgroundSize = 'cover';
-      el.style.backgroundPosition = 'center';
+      size = 'cover';
+      position = 'center';
       break;
     }
     case 'animated':
-      el.classList.add(bg.animation === 'shimmer' ? 'bg-anim-shimmer' : 'bg-anim-aurora');
+      anim = bg.animation === 'shimmer' ? 'bg-anim-shimmer' : 'bg-anim-aurora';
       break;
     default:
-      break; // none — static default mesh (no animation)
+      break; // none: static default mesh (no animation)
   }
+
+  for (const cls of ['bg-anim-aurora', 'bg-anim-shimmer']) {
+    if (cls !== anim && el.classList.contains(cls)) el.classList.remove(cls);
+  }
+  if (anim && !el.classList.contains(anim)) el.classList.add(anim);
+  setStyle(el, 'animation', 'none');
+  setStyle(el, 'backgroundImage', image);
+  setStyle(el, 'backgroundSize', size);
+  setStyle(el, 'backgroundPosition', position);
+}
+
+/** Write one inline style only when it changes. The browser normalises what
+ *  it stores (colours in a gradient, quotes), so the raw value last written
+ *  is remembered and compared, not what reading the style returns. */
+function setStyle(el, prop, value) {
+  const written = (el._bgWritten ||= {});
+  // Someone else clearing the style (a theme preview) forces a rewrite.
+  const present = el.style[prop] !== '';
+  if (written[prop] === value && present === (value !== '')) return;
+  el.style[prop] = value;
+  written[prop] = value;
 }
 
 /**

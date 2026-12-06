@@ -838,7 +838,18 @@ function scheduleWhisperRecovery() {
   }, WHISPER_RECOVERY_POLL_MS);
 }
 
-export async function prepareVoice() {
+/** The prepare in flight: boot and the first `ai:settings` both ask for one
+ *  within milliseconds, and two concurrent runs each loaded a Vosk model, the
+ *  second overwriting (and leaking) the first. A second caller shares it; a
+ *  settings change that lands meanwhile re-runs via `pendingReconfigure`. */
+let preparing = null;
+
+export function prepareVoice() {
+  if (!preparing) preparing = prepareVoiceOnce();
+  return preparing;
+}
+
+async function prepareVoiceOnce() {
   voicePreparing = true;
   try {
     return await prepareVoiceInner();
@@ -859,6 +870,8 @@ export async function prepareVoice() {
     }));
   } finally {
     voicePreparing = false;
+    // Cleared before the re-run below, so that one starts a fresh prepare.
+    preparing = null;
     // An engine/language change that arrived while this prepare was in flight
     // re-runs now (no-op when the prepare read the new values already).
     if (pendingReconfigure) maybeReconfigureVoice();
@@ -971,11 +984,23 @@ async function downloadVoskModel(lang) {
  * loaded for that language is reused — re-parsing the archive for every
  * long-press would be pure latency.
  */
+let voskLoading = null;
+let voskLoadingLang = '';
+
 async function loadVosk() {
   if (voskModel && voskLang === sttLang) {
     voskReady = true;
     return;
   }
+  // One model per language at a time: a second caller waits for the load in
+  // flight instead of starting another worker.
+  if (voskLoading && voskLoadingLang === sttLang) return voskLoading;
+  voskLoadingLang = sttLang;
+  voskLoading = loadVoskOnce().finally(() => { voskLoading = null; voskLoadingLang = ''; });
+  return voskLoading;
+}
+
+async function loadVoskOnce() {
   try {
     await ensureVosk();
     await initVosk(sttLang);

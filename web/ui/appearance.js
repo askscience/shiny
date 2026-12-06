@@ -230,6 +230,9 @@ export function applyAppearance({ accent = getAccent(), gradient = getGradient()
 
   applyFont();
 
+  // A preview (explicit accent/gradient) records what it painted, so the
+  // next refresh puts the stored look back.
+  appliedKey = appearanceKey(accent, gradient);
   const detail = { accent, gradient };
   window.dispatchEvent(new CustomEvent('appearance:change', { detail }));
   window.dispatchEvent(new CustomEvent('accent:change', { detail: { accent } })); // legacy
@@ -293,7 +296,23 @@ export function initAppearance({ getScope: scopeGetter } = {}) {
   window.addEventListener('theme:change', () => applyAppearance());
 }
 
-/** Re-apply after login / user switch (scope changed). */
+/** What the last applyAppearance() painted, to skip identical refreshes. */
+let appliedKey = '';
+
+function appearanceKey(accent = getAccent(), gradient = getGradient()) {
+  try {
+    return JSON.stringify([accent, gradient, getFont(), themeMode(), getThemeManifest()?.id ?? null]);
+  } catch (_) {
+    return '';
+  }
+}
+
+/** Re-apply after login / user switch (scope changed). The session refresh
+ *  calls this once a minute: when nothing changed it does nothing, because a
+ *  full apply rewrites every root variable (a whole-document restyle) and
+ *  fires `appearance:change`, which repaints every tinted icon. */
 export function refreshAppearance() {
+  const key = appearanceKey();
+  if (key && key === appliedKey) return;
   applyAppearance();
 }
