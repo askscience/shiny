@@ -12,7 +12,10 @@ import { apiFetch } from '../../js/api.js';
 import { revealInFiles } from '../../js/files.js';
 import { t } from '../../js/i18n.js';
 
-const POLL_MS = 4000;
+// A drive is mounted by the server on insertion; this poll only raises the
+// notification and refreshes the window's list, so a few seconds of delay are
+// fine. Every poll is a udisks round-trip in the Files process.
+const POLL_MS = 10000;
 const OPEN_PREFIX = 'files:open-volume:';
 
 let timer = null;

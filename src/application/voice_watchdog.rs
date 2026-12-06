@@ -134,7 +134,15 @@ async fn run(state: AppState) {
             spawn_whisper_sidecar(&state.config);
         }
 
-        if state.config.auto_start_qwen_tts
+        // Qwen3-TTS runs on demand (`QwenClient::synthesize` starts it): it is
+        // only kept alive while it was used recently, and stopped after
+        // `qwen_tts::IDLE_STOP` without a synthesis.
+        if !state.qwen_tts.recently_used() {
+            if state.qwen_tts.stop_if_idle() {
+                tracing::info!("Qwen3-TTS idle; stopped until the next synthesis");
+            }
+            qwen = Engine::new("Qwen3-TTS");
+        } else if state.config.auto_start_qwen_tts
             && crate::services::ai_switch::machine_on()
             && qwen.observe(state.qwen_tts.health().await.is_some(), now)
         {

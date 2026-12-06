@@ -47,7 +47,7 @@ core, the Vosk downloader and the browser all resolve languages through it.
 | faster-whisper | STT | Local Python (CTranslate2) | `voice/whisper_server.py`, `127.0.0.1:7789` | raw PCM in → JSON partials | yes |
 | Vosk | STT | Browser (WASM/Kaldi) | none — model served by core | `KaldiRecognizer` in-browser | fallback |
 | Supertonic | TTS | Local Python (`supertonic serve`) | `voice/start_supertonic.sh`, `127.0.0.1:7788` | JSON → `audio/wav` | yes |
-| Qwen3-TTS | TTS | Native `qwentts.cpp` (GGML) | `voice/start_qwen_tts.sh`, `127.0.0.1:7787` | JSON → streaming PCM | opt-in |
+| Qwen3-TTS | TTS | Native `qwentts.cpp` (GGML) | `voice/start_qwen_tts.sh`, `127.0.0.1:7787` | JSON → streaming PCM | opt-in, on demand: started by the first synthesis, stopped after 15 idle minutes |
 
 Source: `src/api/voice.rs`, `src/services/whisper.rs`, `src/services/qwen_tts.rs`,
 `crates/shiny-plugin-sdk/src/services.rs` (SupertonicClient).

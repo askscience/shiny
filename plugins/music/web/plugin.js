@@ -305,6 +305,10 @@ function setPlaying(on) {
   if (player.playing === on) return;
   player.playing = on;
   if (on) player.errors = 0;
+  // The periodic now-playing report runs only while something plays (it used
+  // to be started once at wiring and was lost after the window reopened).
+  if (on && !reportTimer) reportTimer = window.setInterval(scheduleReport, REPORT_MS);
+  else if (!on && reportTimer) { window.clearInterval(reportTimer); reportTimer = null; }
   renderPlayer();
   scheduleReport();
   if (player.kind === 'station') {
@@ -1140,7 +1144,9 @@ function renderPlayer() {
     if (!node.isConnected) return;
     node.textContent = title;
     const over = node.scrollWidth - node.clientWidth;
-    node.classList.toggle('is-scrolling', over > 8);
+    // The marquee is an infinite animation under a mask: it only runs while
+    // something plays, a paused player keeps the truncated title still.
+    node.classList.toggle('is-scrolling', over > 8 && !!player.playing);
     if (over > 8) node.style.setProperty('--scroll-dist', `${-(over + 28)}px`);
   });
   P.sub.textContent = playerSub();
@@ -3457,7 +3463,6 @@ export function wireMusicEvents() {
   window.addEventListener('artifact:action', onArtifactAction);
   window.addEventListener('agent:actions', onAgentActions);
   onOpenFromFiles(MUSIC_PLUGIN, (d) => openFromFiles(d));
-  reportTimer = window.setInterval(() => { if (player.playing) scheduleReport(); }, REPORT_MS);
 }
 
 /** Entries core splices into this window's right-click menu. */

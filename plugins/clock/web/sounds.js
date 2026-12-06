@@ -20,6 +20,21 @@ function audio() {
   return ctx;
 }
 
+/* Sounds playing now. When the last one ends the context is suspended: a
+   running AudioContext keeps an audio thread and an output stream open for
+   the rest of the session. The next sound resumes it. */
+let playing = 0;
+
+function begin(ac) {
+  playing += 1;
+  void ac.resume?.();
+}
+
+function end(ac) {
+  playing = Math.max(0, playing - 1);
+  if (!playing) void ac.suspend?.().catch?.(() => {});
+}
+
 /** One note: an oscillator through an envelope into `out`. */
 function note(ac, out, { freq, start, dur, type = 'sine', gain = 0.3, attack = 0.01 }) {
   const osc = ac.createOscillator();
@@ -79,13 +94,13 @@ const TONES = {
 export function preview(sound) {
   const ac = audio();
   if (!ac) return;
-  void ac.resume?.();
+  begin(ac);
   const tone = TONES[sound] || TONES.classic;
   const out = ac.createGain();
   out.gain.value = 0.9;
   out.connect(ac.destination);
   tone.play(ac, out, ac.currentTime + 0.05);
-  setTimeout(() => out.disconnect(), (tone.period + 2.5) * 1000);
+  setTimeout(() => { out.disconnect(); end(ac); }, (tone.period + 2.5) * 1000);
 }
 
 /**
@@ -95,7 +110,7 @@ export function preview(sound) {
 export function ring(sound, { maxMs = 60000 } = {}) {
   const ac = audio();
   if (!ac) return { stop() {} };
-  void ac.resume?.();
+  begin(ac);
   const tone = TONES[sound] || TONES.classic;
   const out = ac.createGain();
   out.connect(ac.destination);
@@ -125,7 +140,7 @@ export function ring(sound, { maxMs = 60000 } = {}) {
         out.gain.cancelScheduledValues(ac.currentTime);
         out.gain.setValueAtTime(0, ac.currentTime);
       } catch { /* the context may be closing */ }
-      setTimeout(() => out.disconnect(), 100);
+      setTimeout(() => { out.disconnect(); end(ac); }, 100);
     },
   };
   return handle;

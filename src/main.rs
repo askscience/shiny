@@ -40,11 +40,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     if config.auto_start_whisper && ai_on {
         spawn_whisper_sidecar(&config);
     }
-    // Qwen3-TTS is opt-in: the first start may build qwentts.cpp and fetch a
-    // ~600 MB model, which must never happen behind the user's back.
-    if config.auto_start_qwen_tts && ai_on {
-        spawn_qwen_tts_sidecar(&config);
-    }
+    // Qwen3-TTS is not started here: it runs on demand, from the first
+    // synthesis that asks for it (`QwenClient::synthesize`), and the watchdog
+    // stops it again when idle.
 
     // Migrate on a throwaway connection first, then open the pool: a pooled
     // connection must never see a schema change after it has cached a

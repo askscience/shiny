@@ -35,8 +35,10 @@ use crate::mail::{self, Account};
 /// Socket read timeout for ordinary commands. io-imap's 5 s default is too
 /// short for a slow provider answering a large FETCH.
 const COMMAND_READ_TIMEOUT: Duration = Duration::from_secs(45);
-/// Read timeout while idling: how often the wake flag is looked at.
-const IDLE_TICK: Duration = Duration::from_millis(250);
+/// Read timeout while idling: how often the wake flag is looked at. Each tick
+/// wakes the thread of every idling account; a second keeps an action on the
+/// idle connection snappy enough without four wakeups a second per account.
+const IDLE_TICK: Duration = Duration::from_millis(1000);
 /// A DONE that gets no answer within this long means the link is dead.
 const IDLE_DONE_GRACE: Duration = Duration::from_secs(30);
 

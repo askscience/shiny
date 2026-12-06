@@ -6260,6 +6260,10 @@ export function unmountStudioTile() {
   channels = new Map();
   masterNodes = null;
   stemBuffers = new Map();
+  // A live AudioContext keeps a real-time audio thread and an output stream
+  // open; the next playback creates a fresh one (audioCtxOr).
+  try { audioCtx?.close(); } catch (_) { /* already closed */ }
+  audioCtx = null;
   mixManifest = null;
   mixManifestSig = '';
   mixContentSig = '';

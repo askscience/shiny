@@ -37,6 +37,12 @@ use crate::services::output::{last_error_line};
 const SYNTH_TIMEOUT_SECS: u64 = 600;
 /// The health probe must never stall a status request when the sidecar is down.
 const HEALTH_TIMEOUT_SECS: u64 = 3;
+/// The engine runs on demand: started by the first synthesis, stopped after
+/// this long without one. Resident, it holds ~275 MB and a GPU context that
+/// keeps the discrete GPU awake, for an engine most sessions never call.
+pub const IDLE_STOP: std::time::Duration = std::time::Duration::from_secs(15 * 60);
+/// How long a synthesis waits for a freshly started engine to answer.
+const START_WAIT_SECS: u64 = 120;
 
 /// Upper bound on how many codec frames one character of text may produce.
 ///
@@ -110,6 +116,9 @@ pub struct QwenClient {
     client: reqwest::Client,
     models_dir: PathBuf,
     downloads: Arc<Mutex<HashMap<String, DownloadState>>>,
+    /// When the engine was last asked for (a synthesis, a start from
+    /// Settings); `None` until then. The watchdog stops it after [`IDLE_STOP`].
+    last_used: Arc<Mutex<Option<std::time::Instant>>>,
 }
 
 impl QwenClient {
@@ -123,7 +132,76 @@ impl QwenClient {
             client,
             models_dir,
             downloads: Arc::new(Mutex::new(HashMap::new())),
+            last_used: Arc::new(Mutex::new(None)),
         }
+    }
+
+    fn touch(&self) {
+        *self.last_used.lock().unwrap_or_else(|e| e.into_inner()) = Some(std::time::Instant::now());
+    }
+
+    /// Whether the engine was used within [`IDLE_STOP`].
+    pub fn recently_used(&self) -> bool {
+        self.last_used
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_some_and(|at| at.elapsed() < IDLE_STOP)
+    }
+
+    /// Whether a model is downloaded, so a synthesis could start the engine.
+    pub fn can_start(&self) -> bool {
+        self.active_model().is_some()
+    }
+
+    /// Stop the engine when it has not been used for [`IDLE_STOP`] (or never
+    /// since this server started). Returns whether anything was stopped.
+    pub fn stop_if_idle(&self) -> bool {
+        if self.recently_used() {
+            return false;
+        }
+        let pids = tts_server_pids();
+        for pid in &pids {
+            let _ = Command::new("kill").arg(pid.to_string()).status();
+        }
+        !pids.is_empty()
+    }
+
+    /// Start the engine if it is not answering, and wait until it does.
+    async fn ensure_running(&self) -> Result<(), String> {
+        if self.health().await.is_some() {
+            return Ok(());
+        }
+        if tts_server_pids().is_empty() {
+            self.launch()?;
+        }
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(START_WAIT_SECS);
+        while std::time::Instant::now() < deadline {
+            tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+            if self.health().await.is_some() {
+                return Ok(());
+            }
+        }
+        Err("Qwen3-TTS did not start in time".into())
+    }
+
+    /// Run the launcher (idempotent: it probes the port before starting).
+    fn launch(&self) -> Result<(), String> {
+        let port = url_port(&self.base_url).ok_or_else(|| "invalid QWEN_TTS_URL".to_string())?;
+        let mut child = Command::new("setsid")
+            .arg("bash")
+            .arg("voice/start_qwen_tts.sh")
+            .env("QWEN_TTS_PORT", port.to_string())
+            .env("QWEN_TTS_MODELS_DIR", self.models_dir.to_string_lossy().to_string())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .map_err(|e| format!("could not run the TTS launcher: {e}"))?;
+        // Reap the detached launcher so it never turns into a zombie.
+        std::thread::spawn(move || {
+            let _ = child.wait();
+        });
+        Ok(())
     }
 
     /// Ask the sidecar who it is. `None` when it is not answering.
@@ -146,7 +224,9 @@ impl QwenClient {
     /// Used by Settings → Voice and by anything that pauses TTS for an image
     /// job, so the voice always comes back.
     pub async fn restart(&self) -> Result<(), String> {
-        let port = url_port(&self.base_url).ok_or_else(|| "invalid QWEN_TTS_URL".to_string())?;
+        url_port(&self.base_url).ok_or_else(|| "invalid QWEN_TTS_URL".to_string())?;
+        // Asked for explicitly: it counts as a use, so the idle stop waits.
+        self.touch();
 
         let pids = tts_server_pids();
         if !pids.is_empty() {
@@ -157,22 +237,7 @@ impl QwenClient {
             }
             tokio::time::sleep(std::time::Duration::from_millis(600)).await;
         }
-
-        let mut child = Command::new("setsid")
-            .arg("bash")
-            .arg("voice/start_qwen_tts.sh")
-            .env("QWEN_TTS_PORT", port.to_string())
-            .env("QWEN_TTS_MODELS_DIR", self.models_dir.to_string_lossy().to_string())
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .map_err(|e| format!("could not run the TTS launcher: {e}"))?;
-        // Reap the detached launcher so it never turns into a zombie.
-        std::thread::spawn(move || {
-            let _ = child.wait();
-        });
-        Ok(())
+        self.launch()
     }
 
     pub fn model_present(&self, key: &str) -> bool {
@@ -317,6 +382,8 @@ impl QwenClient {
         }
         self.active_model()
             .ok_or_else(|| "Qwen3-TTS model is not downloaded".to_string())?;
+        self.touch();
+        self.ensure_running().await?;
         let speaker = voice.filter(|v| !v.is_empty()).unwrap_or("vivian");
 
         let (pcm, hit_cap) = self.request(text, lang, speaker).await?;

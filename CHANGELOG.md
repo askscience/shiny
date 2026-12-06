@@ -26,6 +26,19 @@
   geoclue every minute) and only announces the dock when it changed.
 - **Capture's top-bar chip polls every 15 s at rest** instead of every 4 s,
   and not at all while the page is hidden.
+- **Bluetooth no longer pushes an event every 3 s**: change detection for the
+  panel services compared snapshots that each carried a fresh `updated_at`,
+  so nothing ever compared equal. The timestamp is now left out.
+- **Qwen3-TTS runs on demand**: the server no longer starts it at boot; the
+  first synthesis that asks for it starts it, and it stops after 15 minutes
+  without one (it held ~275 MB and a context on the discrete GPU while unused).
+  Settings still reports it ready when its model is downloaded.
+- **Plugins idle more cheaply**: Studio stops after 10 idle minutes (freeing
+  its audio caches) and closes its AudioContext when its window closes; Music
+  scrolls a long title only while playing and keeps its now-playing report
+  running after the window reopens; the Clock suspends its audio when a ring
+  ends; Mail's IMAP IDLE wakes once a second instead of four times; the Files
+  drive watch polls every 10 s instead of 4 s.
 
 ## [0.3.7] - 2026-12-05
 

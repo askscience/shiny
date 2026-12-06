@@ -168,7 +168,17 @@ pub async fn voice_status(
 
     // Same for the optional Qwen3-TTS engine.
     let qwen_health = state.qwen_tts.health().await;
-    let qwen = if qwen_health.is_some() { "ready" } else { "unavailable" };
+    // On demand: a downloaded model on a machine that runs Qwen is "ready"
+    // even while the engine is stopped; the next synthesis starts it.
+    let qwen = if qwen_health.is_some()
+        || (state.config.auto_start_qwen_tts
+            && crate::services::ai_switch::machine_on()
+            && state.qwen_tts.can_start())
+    {
+        "ready"
+    } else {
+        "unavailable"
+    };
     let qwen_inventory = state.qwen_tts.inventory(qwen_health.as_ref());
 
     Ok(Json(VoiceStatusResponse {
