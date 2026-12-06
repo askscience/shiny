@@ -40,6 +40,11 @@ use shiny_plugin_sdk::routes::{HttpMethod, RouteHandler, RouteSpec};
 use shiny_plugin_sdk::services::{ConfigSnapshot, PluginCtx};
 use shiny_plugin_sdk::tools::{RegistryBuilder, Tool, ToolRequest, UiText};
 
+/// The idle stop of a process that has not served a user request yet (see
+/// `Supervisor::served`). Long enough for the desktop that just started to
+/// reach a plugin it needs, short enough not to keep a dozen idle processes.
+const UNUSED_IDLE_STOP: Duration = Duration::from_secs(90);
+
 /// Where a process plugin's executable lives inside its directory.
 pub fn executable_path(install_dir: &Path, name: &str) -> PathBuf {
     install_dir.join("bin").join(name)
@@ -123,6 +128,12 @@ pub struct Supervisor {
     in_flight: AtomicUsize,
     last_used: Mutex<Instant>,
     idle_stop: Mutex<Option<Duration>>,
+    /// The running process has served a user request (a route or a tool).
+    /// Until it has, its idle stop is at most [`UNUSED_IDLE_STOP`]: every
+    /// process plugin is started at boot to learn its tools and routes, and
+    /// the on-demand ones sat idle for their full idle stop (ten minutes,
+    /// some thirty of them) before going away.
+    served: AtomicBool,
     /// The running process's host-call token (`api::notify`).
     host_token: Mutex<Option<String>>,
     /// Start the process again at this time (Unix ms) after an idle stop.
@@ -158,6 +169,7 @@ impl Supervisor {
             in_flight: AtomicUsize::new(0),
             last_used: Mutex::new(Instant::now()),
             idle_stop: Mutex::new(None),
+            served: AtomicBool::new(false),
             host_token: Mutex::new(None),
             wake_at: Mutex::new(None),
             self_ref: weak.clone(),
@@ -305,6 +317,7 @@ impl Supervisor {
             }
         };
         *self.idle_stop.lock() = welcome.idle_stop_secs.map(Duration::from_secs);
+        self.served.store(false, Ordering::SeqCst);
         tracing::info!(
             "plugin '{}' process started (pid {pid}, protocol {}, sdk {})",
             self.name,
@@ -546,6 +559,11 @@ impl Supervisor {
                     .map(|d| (d / 2).clamp(Duration::from_secs(1), Duration::from_secs(30)))
                     .unwrap_or(Duration::from_secs(30));
                 if let Some(limit) = idle_stop {
+                    let limit = if supervisor.served.load(Ordering::SeqCst) {
+                        limit
+                    } else {
+                        limit.min(UNUSED_IDLE_STOP)
+                    };
                     let idle = supervisor.last_used.lock().elapsed();
                     if idle >= limit
                         && supervisor.in_flight.load(Ordering::SeqCst) == 0
@@ -621,6 +639,7 @@ impl Supervisor {
     /// Forward one user request to the process.
     async fn forward(&self, tag: &str, mut request: axum::extract::Request) -> Response {
         let flight = self.begin();
+        self.served.store(true, Ordering::SeqCst);
         let socket = match self.socket().await {
             Ok(socket) => socket,
             Err(error) => return unavailable(error),
@@ -1063,6 +1082,7 @@ impl Tool for RemoteTool {
             context: serde_json::to_value(req.ctx).unwrap_or_default(),
             os_home: req.os_home.map(str::to_string),
         };
+        self.supervisor.served.store(true, Ordering::SeqCst);
         let reply: proto::ToolReply = self
             .supervisor
             .call(proto::paths::TOOL, &call, TOOL_TIMEOUT)

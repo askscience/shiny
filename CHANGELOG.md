@@ -40,6 +40,16 @@
   ends; Mail's IMAP IDLE wakes once a second instead of four times; the Files
   drive watch polls every 10 s instead of 4 s. Published as Studio 0.1.6,
   Music 0.1.1, Mail 0.1.6, Clock 0.1.1, Files 0.1.5 and Capture 0.1.9.
+- **The wake-word model loads when it is first needed**: with Whisper as the
+  speech engine, the Vosk model for the wake word was loaded at boot and kept
+  for the whole session (100-200 MB in the desktop page). It now loads on the
+  first long-press (a moment of warming up) and is freed after 10 minutes
+  unused.
+- **Unused plugin processes stop after 90 seconds**: every process plugin is
+  started at boot to learn its tools and routes, and the on-demand ones then
+  waited their full idle stop (10 minutes) before going away. A process that
+  has not served a request yet now stops after 90 s; one in use keeps its own
+  idle stop.
 
 ## [0.3.7] - 2026-12-05
 

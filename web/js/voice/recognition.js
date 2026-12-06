@@ -889,6 +889,7 @@ async function prepareVoiceInner() {
 
   voiceLang = lang;
   sttEngine = getEffectiveSttEngine();
+  wakeVoskWanted = false;
   whisperModel = getWhisperModel();
 
   let status = await fetchVoiceStatus(lang);
@@ -951,15 +952,17 @@ async function prepareVoiceInner() {
       return;
     }
   } else if (getWakeWord()) {
-    // The wake listener runs on Vosk even when the command engine is Whisper,
-    // so its model has to be in place before the first long-press. Failing here
-    // is not fatal — the wake phase then falls back to the configured engine —
+    // The wake listener runs on Vosk even when the command engine is Whisper.
+    // Its archive is fetched now, but the model is only loaded when a wake
+    // session first starts (startSession): resident, it held 100-200 MB of
+    // the desktop page for a listener most sessions never arm. Failing here
+    // is not fatal (the wake phase then falls back to the configured engine),
     // so it is logged rather than toasted at a user who never asked for Vosk.
     try {
       if ((status?.vosk || 'missing') === 'missing') await downloadVoskModel(lang);
-      await loadVosk();
+      wakeVoskWanted = true;
     } catch (e) {
-      voskReady = false;
+      wakeVoskWanted = false;
       console.warn('Vosk model unavailable for the wake listener:', e);
     }
   }
@@ -984,6 +987,32 @@ async function downloadVoskModel(lang) {
  * loaded for that language is reused — re-parsing the archive for every
  * long-press would be pure latency.
  */
+/** Whisper is the command engine but the wake word wants Vosk: its model is
+ *  loaded by the first wake session, and dropped again after a while unused. */
+let wakeVoskWanted = false;
+const VOSK_WAKE_UNLOAD_MS = 10 * 60 * 1000;
+let voskUnloadTimer = 0;
+
+function cancelVoskUnload() {
+  clearTimeout(voskUnloadTimer);
+  voskUnloadTimer = 0;
+}
+
+/** After a session ends: when Vosk only serves the wake phase, free it once
+ *  it has gone unused for a while (the next wake session loads it again). */
+function scheduleVoskUnload() {
+  cancelVoskUnload();
+  if (!wakeVoskWanted || sttEngine === 'vosk' || !voskModel) return;
+  voskUnloadTimer = setTimeout(() => {
+    voskUnloadTimer = 0;
+    if (listening || sttEngine === 'vosk' || !voskModel) return;
+    voskModel.terminate?.();
+    voskModel = null;
+    voskLang = '';
+    voskReady = false;
+  }, VOSK_WAKE_UNLOAD_MS);
+}
+
 let voskLoading = null;
 let voskLoadingLang = '';
 
@@ -1047,7 +1076,8 @@ export async function startListening(mode) {
   // engine takes over the moment the phrase is heard (see
   // swapToCommandEngine). Every other session streams to the configured engine
   // for its whole life.
-  sessionEngine = mode === 'wake' && voskReady ? 'vosk' : sttEngine;
+  sessionEngine = mode === 'wake' && (voskReady || wakeVoskWanted) ? 'vosk' : sttEngine;
+  cancelVoskUnload();
   setSphereState(mode === 'single' ? 'listening' : 'conversation');
 
   try {
@@ -1061,8 +1091,14 @@ export async function startListening(mode) {
       try {
         await loadVosk();
       } catch (_) {
-        throw new Error(t('voice.modelLoadFailedHint', null,
-          'Speech model failed to load — pick another engine in Settings → Voice'));
+        if (mode === 'wake' && sttEngine !== 'vosk') {
+          // Only the wake phase wanted Vosk: listen on the command engine.
+          wakeVoskWanted = false;
+          sessionEngine = sttEngine;
+        } else {
+          throw new Error(t('voice.modelLoadFailedHint', null,
+            'Speech model failed to load — pick another engine in Settings → Voice'));
+        }
       }
       setSphereState(mode === 'single' ? 'listening' : 'conversation');
     }
@@ -1211,6 +1247,7 @@ export function stopListening() {
 
   listenToken++;
   listening = false;
+  scheduleVoskUnload();
   resetWakeState();
   resetEndpointing();
   clearSilenceTimer();

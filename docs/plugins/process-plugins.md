@@ -179,6 +179,13 @@ Contacts uses `wake_at` to keep its idle stop and still announce birthdays
 at 08:00. A process built with an older SDK answers 404 and is stopped as
 before.
 
+A process that has not served a user request (a route or a tool) since it
+started has an idle stop of at most 90 seconds, whatever it asked for: every
+process plugin is started at boot to learn its tools and routes, and an
+on-demand one should not then sit idle for its full idle stop. The first
+request switches it to its own idle stop. A process woken by `wake_at` that
+needs longer asks with `keep_awake`.
+
 ## Lifecycle
 
 The server's supervisor (`src/plugins/process.rs`):
