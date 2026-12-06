@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the internal panel on the Intel iGPU after resume
+After=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/liteaura/liteaura-igd-resume
+
+[Install]
+WantedBy=suspend.target hibernate.target hybrid-sleep.target suspend-then-hibernate.target

@@ -1,0 +1,37 @@
+#!/bin/sh
+# liteaura-igd-resume: run after every resume (liteaura-igd-resume.service)
+# on T2 MacBook Pros whose
+# internal panel runs on the Intel iGPU (apple_gmux.force_igd). After a
+# resume i915 restores the eDP pipe but the panel stays black until the
+# output is powered off and on again, so cycle DPMS on every X display.
+set -u
+
+panel_on_igd() {
+    for c in /sys/class/drm/card*-eDP-*; do
+        [ -e "$c" ] || continue
+        case "$(readlink -f "$c/device/device" 2>/dev/null)" in
+            */0000:00:02.0) return 0 ;;
+        esac
+    done
+    return 1
+}
+
+panel_on_igd || exit 0
+
+cycle_displays() {
+    sleep 1
+    for pid in $(pgrep -x Xorg); do
+        user=$(ps -o user= -p "$pid" | tr -d ' ')
+        display=$(tr '\0' '\n' < "/proc/$pid/cmdline" | grep -m1 -E '^:[0-9]+$')
+        [ -n "$user" ] && [ -n "$display" ] || continue
+        home=$(getent passwd "$user" | cut -d: -f6)
+        auth=$(tr '\0' '\n' < "/proc/$pid/cmdline" | grep -A1 -x -- -auth | tail -n +2)
+        [ -n "$auth" ] || auth="$home/.Xauthority"
+        runuser -u "$user" -- env DISPLAY="$display" XAUTHORITY="$auth" \
+            sh -c 'xset dpms force off; sleep 1; xset dpms force on' >/dev/null 2>&1
+        logger -t liteaura-igd-resume "panel refreshed on $display"
+    done
+}
+
+cycle_displays
+exit 0

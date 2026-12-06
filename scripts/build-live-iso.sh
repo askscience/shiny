@@ -498,6 +498,9 @@ stage_t2() {
     cp -a "$REPO/scripts/shiny-wait-drm.sh" "$ROOTFS/usr/local/lib/shiny/t2/scripts/"
     cp -a "$REPO/scripts/t2-audio" "$ROOTFS/usr/local/lib/shiny/t2/scripts/"
     cp -a "$REPO/scripts/touchbar" "$ROOTFS/usr/local/lib/shiny/t2/scripts/"
+    # Dual-GPU MacBook Pros: the installer runs install-t2-igd.sh, which
+    # needs its DKMS source and resume service next to it.
+    cp -a "$REPO/scripts/t2-igd" "$ROOTFS/usr/local/lib/shiny/t2/scripts/"
     install -m 0755 "$REPO/scripts/t2-audio/shiny-t2-audio-watchdog" "$ROOTFS/usr/local/bin/shiny-t2-audio-watchdog"
     install -d "$ROOTFS/etc/systemd/user"
     install -m 0644 "$REPO/scripts/live/overlay/etc/systemd/user/shiny-t2-audio-watchdog.service" \

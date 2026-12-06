@@ -48,6 +48,35 @@ slider disabled.
 
 ---
 
+## Which GPU drives the panel (dual-GPU T2 MacBook Pros)
+
+On a 16-inch MacBook Pro (MacBookPro16,1 / 16,4) the Radeon drives the panel
+by default, and while it does its memory clock is pinned at the maximum:
+about 14 W at idle, CPU package near 70 °C, fans up. With the panel on the
+Intel iGPU the Radeon drops to its lowest memory clock (about 4 W) and the
+package idles near 50 °C.
+
+[`scripts/install-t2-igd.sh`](../../scripts/install-t2-igd.sh) moves the
+panel to the iGPU. The installer runs it on every T2 install; it does nothing
+unless the model is a supported dual-GPU MacBook Pro (`--force` for other
+dual-GPU T2 Macs, `--uninstall` to go back). It writes:
+
+| Piece | What it does |
+|---|---|
+| `/etc/modprobe.d/liteaura-t2-igd.conf` | `options apple_gmux force_igd=1` (switch at probe) and `softdep amdgpu pre: apple_gmux`, so amdgpu never binds the panel first. |
+| `apple_gmux`, `i915` in `/etc/initramfs-tools/modules` | Both load from the initrd; amdgpu loads later from the rootfs. |
+| DKMS `liteaura-apple-gmux` ([`scripts/t2-igd/dkms`](../../scripts/t2-igd/dkms)) | linux-t2 7.3.5-1 shipped without `force_igd`; this is its exact apple-gmux source plus the parameter. It builds only for that kernel. |
+| `liteaura-igd-resume.service` | After a resume i915 restores the eDP pipe but the panel stays black until the output is powered off and on: the service cycles DPMS once after every sleep. |
+
+Check it with `cat /sys/kernel/debug/vgaswitcheroo/switch` (IGD `+`),
+`readlink -f /sys/class/drm/card*-eDP-1/device` (`0000:00:02.0`) and the
+Radeon's `hwmon/power1_average`. The Radeon stays available for work that
+asks for it: `DRI_PRIME=1` for OpenGL, the discrete device for Vulkan.
+The 15-inch models (15,1 / 15,3) are not enabled: they need an i915 lane
+quirk that linux-t2 7.3.5-1 lacks.
+
+---
+
 ## Keyboard backlight
 
 Same sysfs pattern for the keyboard LED (`kbd_backlight` on the T2 Mac;

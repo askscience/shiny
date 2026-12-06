@@ -622,6 +622,7 @@ fn configure_target(
     mount_chroot(target)?;
     if plan.is_t2() {
         copy_wireless_firmware(target);
+        use_igpu_for_panel(target);
     } else {
         drop_t2_kernel(target);
     }
@@ -694,6 +695,21 @@ fn copy_wireless_firmware(target: &Path) {
         if !to.exists() {
             let _ = install_file(&entry.path(), &to);
         }
+    }
+}
+
+/// Dual-GPU T2 MacBook Pros: drive the internal panel with the Intel iGPU so
+/// the Radeon can idle (about 10 W less, 20 °C cooler at rest). The script
+/// checks the model itself and does nothing on other Macs; a failure leaves
+/// the panel on the Radeon, which still works, so it never stops the install.
+const IGD_SCRIPT: &str = "/usr/local/lib/shiny/t2/scripts/install-t2-igd.sh";
+
+fn use_igpu_for_panel(target: &Path) {
+    if !target.join(IGD_SCRIPT.trim_start_matches('/')).exists() {
+        return;
+    }
+    if let Some(root) = target.to_str() {
+        let _ = run("chroot", &[root, IGD_SCRIPT]);
     }
 }
 
