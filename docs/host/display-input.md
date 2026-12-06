@@ -65,13 +65,24 @@ dual-GPU T2 Macs, `--uninstall` to go back). It writes:
 |---|---|
 | `/etc/modprobe.d/liteaura-t2-igd.conf` | `options apple_gmux force_igd=1` (switch at probe) and `softdep amdgpu pre: apple_gmux`, so amdgpu never binds the panel first. |
 | `apple_gmux`, `i915` in `/etc/initramfs-tools/modules` | Both load from the initrd; amdgpu loads later from the rootfs. |
-| DKMS `liteaura-apple-gmux` ([`scripts/t2-igd/dkms`](../../scripts/t2-igd/dkms)) | linux-t2 7.3.5-1 shipped without `force_igd`; this is its exact apple-gmux source plus the parameter. It builds only for that kernel. |
+| DKMS `liteaura-apple-gmux` ([`scripts/t2-igd/dkms`](../../scripts/t2-igd/dkms)) | linux-t2 7.3.5-1 shipped without `force_igd`; this is its exact apple-gmux source plus the parameter. It builds only for that kernel; 7.3.8-1 and later have `force_igd` themselves. |
 | `liteaura-igd-resume.service` | After a resume i915 restores the eDP pipe but the panel stays black until the output is powered off and on: the service cycles DPMS once after every sleep. |
 
 Check it with `cat /sys/kernel/debug/vgaswitcheroo/switch` (IGD `+`),
 `readlink -f /sys/class/drm/card*-eDP-1/device` (`0000:00:02.0`) and the
-Radeon's `hwmon/power1_average`. The Radeon stays available for work that
-asks for it: `DRI_PRIME=1` for OpenGL, the discrete device for Vulkan.
+Radeon's `hwmon/power1_average`.
+
+The Radeon stays available for work that needs it, chosen in one place:
+at start the server ([`src/services/gpu.rs`](../../src/services/gpu.rs))
+sees the panel on the Intel GPU and exports `DRI_PRIME=pci-0000_03_00_0`
+(OpenGL) and `MESA_VK_DEVICE_SELECT=1002:7340` (Vulkan: Mesa lists the
+Radeon first) in its own environment, before any thread starts. Every child
+it starts inherits them: process plugins, image and song generation, Qwen3
+TTS, scripts. A child that never opens the GPU leaves the Radeon asleep.
+Values already in the environment are kept. The desktop shell is started by
+the session script, not the server, so it stays on the Intel GPU; games that
+render inside the desktop page (WebGL) run there too. Ollama runs as its own
+service and already drops the integrated GPU by itself.
 The 15-inch models (15,1 / 15,3) are not enabled: they need an i915 lane
 quirk that linux-t2 7.3.5-1 lacks.
 

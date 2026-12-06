@@ -7,6 +7,7 @@ pub mod ollama;
 pub mod openai;
 pub mod web_search;
 pub mod gpsd;
+pub mod gpu;
 pub mod network;
 pub mod pointer;
 pub mod power;

@@ -4,8 +4,17 @@ use shiny::{api, api::AppState, config::Config, db};
 use std::sync::Arc;
 use tracing_subscriber::EnvFilter;
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Before the runtime starts any thread: every child (plugins, local
+    // models, scripts) inherits the discrete-GPU choice from this process.
+    shiny::services::gpu::prefer_discrete_gpu();
+    tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?
+        .block_on(run())
+}
+
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
     dotenvy::dotenv().ok();
     // A system installed under the former name `peakd` still sets `PEAKD_*`.
     liteaura_core::legacy::adopt_legacy_env();
