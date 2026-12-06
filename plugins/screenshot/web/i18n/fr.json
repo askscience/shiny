@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Écran entier",
   "plugin.screenshot.mode.region": "Zone",
   "plugin.screenshot.mode.window": "Fenêtre",
-  "plugin.screenshot.list.count.one": "{count} capture",
-  "plugin.screenshot.list.count.other": "{count} captures",
   "plugin.screenshot.list.saved": "Enregistrée",
   "plugin.screenshot.empty.title": "Aucune capture pour l'instant",
   "plugin.screenshot.empty.body": "Appuyez sur Impr. écran ou utilisez les boutons ci-dessus.",

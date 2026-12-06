@@ -69,6 +69,42 @@ modal, preserve focus and fit the viewport. Use them instead of blocking native
 `window.confirm`/`window.prompt`. Capture any editor selection before awaiting a
 dialog; focus moves into the dialog while it is open.
 
+## Window layout
+
+Every window is laid out the same way; Music is the reference. The window
+bar (the direct child marked `data-window-bar`, merged into the title bar)
+holds, in this order:
+
+1. **The sections**: the window's top-level switch (`segmented`, an icon on
+   every option) — Music's Library / Radio / Discover, Clock's Alarms /
+   Timers. A filter of the current list that changes what the whole window
+   shows (Notes / Archive / Trash, All / Reading / Finished) is a section
+   too. A window whose sections are many or nested keeps them in its rail
+   instead (Photos, Tasks), never in both places.
+2. **The search**: one `searchBar`, `flex: 1 1 auto; max-width: 420px;
+   margin-left: auto` from the window's wrapper class, its placeholder
+   saying what it searches. Not in a list column, not on a row of its own
+   under the bar. In a compact bar (700px or less, or a phone) the bar
+   never wraps: `responsive.css` lets the search shrink to a short pill
+   (64px at least) before any action folds, so a window needs no rule of
+   its own for that. A window with many sections may instead collapse its
+   search to the magnifier until it is used (Reader, Files).
+3. **The actions**: `toolButton`s, the primary one first. At most one
+   labelled button (`button({ icon, label })`, e.g. New note) when the
+   window has an obvious primary action; the rest are icons with a
+   tooltip. They fold into the bar's More menu when narrow.
+
+The body has **no page title**: no large heading naming the window or the
+current section ("Notes", "Library", "Today", "Recordings"), and no mono
+count kicker beside it ("5 BOOKS"). The selected section in the bar or the
+rail already says where you are; counts go in the rail next to the section
+(`badge`) or nowhere. What a body may show is content: the title of the
+open item (an album, an article, a note), an empty state, a pane's
+`[data-pane-bar]` with its Back. A list pane starts with the list.
+
+The responsive harness flags a heading of 20px or more in a window body
+outside an open item's view.
+
 ## Search
 
 `searchBar()` renders a soft pill in the grey of the window bar's own buttons
@@ -161,8 +197,7 @@ names them with `compactToolbar(row, { fold: '<selector>' })` (PDF's
 formatting row). A window applies the same helper to a
 secondary row it owns (`compactToolbar(row)`, as Word's formatting row does), and
 may move contextual actions onto its window bar while the bar is compact
-(`bar.__compact.isCompact()`, the `compact:change` event — Mail's message
-actions). The Browser, whose window bar is its tab strip, keeps its address
+(`bar.__compact.isCompact()`, the `compact:change` event). The Browser, whose window bar is its tab strip, keeps its address
 row to one line the same way and moves its page actions into its own menu. Desktop-wide bars are untouched. Tab strips that opt out keep the
 scrolling row below. Inputs and
 selects inside toolbars use compact widths instead of full-form width. Settings

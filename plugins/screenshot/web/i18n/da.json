@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Hele skærmen",
   "plugin.screenshot.mode.region": "Område",
   "plugin.screenshot.mode.window": "Vindue",
-  "plugin.screenshot.list.count.one": "{count} skærmbillede",
-  "plugin.screenshot.list.count.other": "{count} skærmbilleder",
   "plugin.screenshot.list.saved": "Gemt",
   "plugin.screenshot.empty.title": "Ingen skærmbilleder endnu",
   "plugin.screenshot.empty.body": "Tryk på Print Screen, eller brug knapperne ovenfor.",

@@ -37,6 +37,59 @@
   padding-inline: 4px;
 }
 
+.reader-sections {
+  flex: none;
+}
+
+/* The one search of each view (the library's window bar, Discover's bar). */
+.reader-winbar > .reader-search,
+.reader-discover-bar > .reader-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+.reader-winbar .reader-sort {
+  width: auto;
+  max-width: 170px;
+}
+
+/* Four sections do not fit by name in a narrow window: icons, as on a phone. */
+@container plugin-window (max-width: 700px) {
+  .reader-sections > button.has-icon > span:not(.ui-icon) {
+    display: none;
+  }
+}
+
+/* A narrow window or a phone has no room for a full search beside the
+   sections and the actions: the search shrinks to its magnifier and opens
+   over the sections (Discover: over the source) while it is selected or
+   holds a query. */
+@container plugin-window (max-width: 520px) {
+  /* Stronger than responsive.css's shrinking window-bar search: here the
+     search collapses to its magnifier instead. */
+  .reader-tile .tile-header--merged > .reader-winbar > .reader-search,
+  .reader-winbar > .reader-search,
+  .reader-discover-bar > .reader-search {
+    flex: 0 0 var(--search-size);
+    min-width: var(--search-size);
+    margin-left: auto;
+  }
+
+  .reader-tile .tile-header--merged > .reader-winbar > .reader-search:is(:focus-within, :has(input:not(:placeholder-shown))),
+  .reader-winbar > .reader-search:is(:focus-within, :has(input:not(:placeholder-shown))),
+  .reader-discover-bar > .reader-search:is(:focus-within, :has(input:not(:placeholder-shown))) {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .reader-winbar:has(> .reader-search:is(:focus-within, :has(input:not(:placeholder-shown)))) > .reader-sections,
+  .reader-discover-bar:has(> .reader-search:is(:focus-within, :has(input:not(:placeholder-shown)))) > .reader-discover-source {
+    display: none;
+  }
+}
+
 .reader-body {
   position: relative;
   flex: 1 1 auto;
@@ -67,29 +120,15 @@
   scrollbar-width: thin;
 }
 
-.reader-library-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 14px;
-}
-
-.reader-library-tools .reader-library-search {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-.reader-library-tools .reader-sort {
-  width: auto;
-  max-width: 190px;
-}
-
 .reader-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 136px), 1fr));
   gap: 20px 16px;
   padding: 4px 16px 28px;
+}
+
+.reader-library-scroll > .reader-grid {
+  padding-top: 16px;
 }
 
 .reader-grid .reader-empty {
@@ -744,8 +783,8 @@
   justify-content: flex-end;
 }
 
-/* The window bar's actions (import, Discover, look for new books) belong
-   to the library: a book on screen has its own bar. */
+/* The window bar (sections, search, import, Discover, look for new books,
+   sort) belongs to the library: a book or Discover has its own bar. */
 .reader-tile[data-pane="reader"] .reader-winbar,
 .reader-tile[data-pane="discover"] .reader-winbar {
   display: none;
@@ -870,10 +909,6 @@ html[data-phone] .reader-tts-bar .reader-spacer {
     padding-inline: 12px;
   }
 
-  .reader-library-tools {
-    padding-inline: 12px;
-  }
-
   .reader-panel {
     width: 100%;
     border-inline-start: 0;
@@ -921,16 +956,12 @@ html[data-phone] .reader-discover-bar .reader-bar-title {
   scrollbar-width: thin;
 }
 
-.reader-discover-tools {
-  padding-top: 6px;
-}
-
 .reader-discover-chips {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  padding: 0 16px 12px;
+  padding: 12px 16px;
   overflow-x: auto;
   scrollbar-width: none;
 }

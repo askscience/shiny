@@ -1,9 +1,9 @@
 import {
-  toolButton, toolbar, emptyState, toast, confirmDialog, largeTitle, paneStack,
+  toolButton, toolbar, emptyState, toast, confirmDialog, paneStack,
   menuSurface, menuItem, placePopover, icon, element as h, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
-import { t, tp, getLocale } from '../../js/i18n.js';
+import { t, getLocale } from '../../js/i18n.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import {
   PLUGIN, ensureStylesheet, getStatus, takeScreenshot, copyShot, saveShot, openInImage,
@@ -19,9 +19,9 @@ import { DELAYS } from './shapes.js';
  * fills the window and the editor slides in over it with the shared Back.
  *
  *   bar     capture: whole screen, a region, a window, and the delay
- *           (off, 3, 5, 10 s). On a phone the same actions sit in the
- *           bottom action bar.
- *   list    a large title with the count, then the shots, newest first:
+ *           (off, 3, 5, 10 s). The same bar on a phone, folded into
+ *           its More menu when it does not fit.
+ *   list    the shots, newest first (no page title):
  *           thumbnail, time, size, what was captured, saved or not.
  *   editor  its bar (copy, save, open in Image, delete), the drawing tools
  *           (editor.js) and the canvas.
@@ -50,7 +50,6 @@ let editorPane = null;
 let editorMeta = null;
 let editorEmpty = null;
 let nav = null;
-let hero = null;
 let editor = null;
 let releasePull = null;
 let delayBtns = [];
@@ -174,8 +173,6 @@ function updateRow(s) {
 
 function renderList() {
   if (!rowsEl) return;
-  hero?.setTitle(tr('meta.name', null, 'Screenshot'));
-  hero?.setMeta([shots.length ? tp('plugin.screenshot.list.count', shots.length, null, `${shots.length} screenshots`) : '']);
   rowsEl.replaceChildren();
   const supported = status?.supported !== false;
   for (const b of actionBtns) b.disabled = !supported || !!status?.remote;
@@ -382,8 +379,6 @@ function buildListPane() {
   listPane = h('div', 'shot-list');
   listScroll = h('div', 'shot-list-scroll');
   listPane.appendChild(listScroll);
-  hero = largeTitle({ title: tr('meta.name', null, 'Screenshot'), meta: [], scroller: listScroll });
-  listScroll.appendChild(hero.el);
   rowsEl = h('div', 'shot-rows');
   rowsEl.setAttribute('role', 'list');
   listScroll.appendChild(rowsEl);
@@ -440,7 +435,6 @@ export function mountScreenshotTile() {
       { id: 'editor', el: editorPane },
     ],
     onChange: ({ id, stacked }) => {
-      hero?.sync?.();
       if (stacked && id === 'list') void flush();
     },
   });
@@ -474,10 +468,9 @@ export function unmountScreenshotTile() {
   releasePull = null;
   editor?.destroy();
   nav?.destroy();
-  hero?.dispose?.();
   tileEl?.remove();
   tileEl = bodyEl = listPane = listScroll = rowsEl = editorPane = editorMeta = editorEmpty = null;
-  nav = hero = editor = null;
+  nav = editor = null;
   delayBtns = [];
   actionBtns = [];
   current = null;

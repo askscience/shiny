@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Ecrã inteiro",
   "plugin.screenshot.mode.region": "Área",
   "plugin.screenshot.mode.window": "Janela",
-  "plugin.screenshot.list.count.one": "{count} captura",
-  "plugin.screenshot.list.count.other": "{count} capturas",
   "plugin.screenshot.list.saved": "Guardada",
   "plugin.screenshot.empty.title": "Ainda não há capturas",
   "plugin.screenshot.empty.body": "Prima Print Screen ou use os botões acima.",

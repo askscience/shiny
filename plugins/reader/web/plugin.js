@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, segmented, emptyState, toast, confirmDialog,
-  promptDialog, largeTitle, paneStack, toolbar, menuSurface, placePopover, icon,
+  promptDialog, paneStack, toolbar, menuSurface, placePopover, icon,
   pullRefresh, selectControl, toggleRow, pushBack, spinner, modal, progress,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -23,9 +23,10 @@ import { openCoreWindowSection } from '../../js/tiles.js';
  * Three panes in a pane stack (ui paneStack), always one at a time: the
  * library (the floor), Discover and the open book.
  *
- *   library — a large title with the count, the search field, a Reading /
- *             All / Finished switch and the sort, then the covers in a grid
- *             (cover or a placeholder, title, author, progress). Import
+ *   library: the window bar holds the All / Reading / Finished / Papers
+ *             sections, the search, Import, Discover, Look for new books
+ *             and the sort; the body is the covers in a grid (cover or a
+ *             placeholder, title, author, progress). Import
  *             copies a file into ~/Books; the list rescans the library
  *             folders when it is stale (server side) and on pull/refresh.
  *   discover — find and download free e-books (discover.js): Project
@@ -78,7 +79,6 @@ let releasePull = null;
 // Library
 let libPane = null;
 let libScroll = null;
-let hero = null;
 let gridEl = null;
 let filterSwitch = null;
 let pdfOriginalBtn = null;
@@ -216,7 +216,6 @@ async function loadLibrary({ rescan = false } = {}) {
 
 function renderLibrary() {
   if (!gridEl) return;
-  hero?.setMeta([tp('plugin.reader.count.books', books.length, { count: books.length }, `${books.length} books`)]);
   gridEl.textContent = '';
   if (!books.length) {
     const searching = query.trim() || filter !== 'all';
@@ -1718,25 +1717,8 @@ function showDiscover() {
   if (nav.top?.() !== 'discover') nav.show('discover');
 }
 
-function buildLibraryPane() {
-  libPane = el('div', 'reader-library');
-  libScroll = el('div', 'reader-library-scroll');
-  libPane.appendChild(libScroll);
-  hero = largeTitle({ title: t('plugin.reader.library', null, 'Library'), meta: [], scroller: libScroll });
-  libScroll.appendChild(hero.el);
-
-  const tools = el('div', 'reader-library-tools');
-  const search = searchBar({
-    placeholder: t('plugin.reader.search', null, 'Search books'),
-    onInput: (value) => {
-      query = value;
-      window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(() => void loadLibrary(), 220);
-    },
-    onClear: () => { query = ''; void loadLibrary(); },
-    clearLabel: t('plugin.reader.searchClear', null, 'Clear search'),
-  });
-  search.classList.add('reader-library-search');
+/** The library's window bar: sections, search, actions (Music's layout). */
+function buildLibraryBar(bar) {
   filterSwitch = segmented({
     label: t('plugin.reader.filter.label', null, 'Show'),
     options: [
@@ -1748,6 +1730,21 @@ function buildLibraryPane() {
     value: filter,
     onChange: (v) => { filter = v; writePref(FILTER_KEY, v); void loadLibrary(); },
   });
+  filterSwitch.classList.add('reader-sections');
+  const search = searchBar({
+    placeholder: t('plugin.reader.search', null, 'Search books'),
+    onInput: (value) => {
+      query = value;
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => void loadLibrary(), 220);
+    },
+    onClear: () => { query = ''; void loadLibrary(); },
+    clearLabel: t('plugin.reader.searchClear', null, 'Clear search'),
+  });
+  search.classList.add('reader-search');
+  const importBtn = button({ icon: 'ui/upload', label: t('plugin.reader.action.import', null, 'Import'), variant: 'primary', size: 'sm', onClick: () => void importBooks() });
+  const discoverBtn = toolButton('ui/network', t('plugin.reader.discover.title', null, 'Discover'), () => showDiscover());
+  const rescanBtn = toolButton('ui/refresh', t('plugin.reader.action.rescan', null, 'Look for new books'), () => void loadLibrary({ rescan: true }));
   sortSelect = selectControl({
     label: t('plugin.reader.sort.label', null, 'Sort'),
     options: [
@@ -1760,8 +1757,14 @@ function buildLibraryPane() {
     onChange: (v) => { sort = v; writePref(SORT_KEY, v); void loadLibrary(); },
   });
   sortSelect.classList.add('reader-sort');
-  tools.append(search, filterSwitch, sortSelect);
-  libScroll.appendChild(tools);
+  sortSelect.dataset.foldable = '';
+  bar.append(filterSwitch, search, importBtn, discoverBtn, rescanBtn, sortSelect);
+}
+
+function buildLibraryPane() {
+  libPane = el('div', 'reader-library');
+  libScroll = el('div', 'reader-library-scroll');
+  libPane.appendChild(libScroll);
 
   gridEl = el('div', 'reader-grid');
   gridEl.setAttribute('role', 'list');
@@ -1921,14 +1924,7 @@ export function mountReaderTile() {
 
   const bar = el('div', 'reader-winbar');
   bar.dataset.windowBar = '';
-  const importLabel = t('plugin.reader.action.import', null, 'Import');
-  const importBtn = button({ icon: 'ui/upload', label: importLabel, variant: 'primary', size: 'sm', onClick: () => void importBooks() });
-  importBtn.dataset.keep = '';
-  const rescanBtn = button({ icon: 'ui/refresh', label: t('plugin.reader.action.rescan', null, 'Look for new books'), variant: 'ghost', size: 'sm', onClick: () => void loadLibrary({ rescan: true }) });
-  const discoverLabel = t('plugin.reader.discover.title', null, 'Discover');
-  const discoverBtn = button({ icon: 'ui/network', label: discoverLabel, variant: 'ghost', size: 'sm', onClick: () => showDiscover() });
-  discoverBtn.dataset.keep = '';
-  bar.append(importBtn, discoverBtn, rescanBtn);
+  buildLibraryBar(bar);
   tileEl.appendChild(bar);
 
   bodyEl = el('div', 'reader-body');
@@ -1944,7 +1940,6 @@ export function mountReaderTile() {
     ],
     compactWhen: () => true,
     onChange: ({ id }) => {
-      hero?.sync();
       // The window bar holds library actions: hidden while a book is open.
       if (tileEl) tileEl.dataset.pane = id;
       if (id === 'library' || id === 'discover') {
@@ -1995,8 +1990,6 @@ export function unmountReaderTile() {
   discover = null;
   nav?.destroy();
   nav = null;
-  hero?.dispose();
-  hero = null;
   tileEl?.remove();
   tileEl = null;
   bodyEl = libPane = libScroll = gridEl = filterSwitch = sortSelect = pdfOriginalBtn = reflowNote = null;

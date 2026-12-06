@@ -9,16 +9,17 @@ import {
  *
  * A mail surface backed by io-email routes (`/api/mail/*`): a folder rail and
  * the message list, plus a reader that opens beside the list when a message is
- * selected, under a window chrome with the account menu and live status. In a
+ * selected. The window bar follows the shared layout (ui-components.md,
+ * Window layout): the account menu (the window's section choice), the search
+ * over the downloaded mail, then the actions: New message first, the list
+ * filters (unread only, starred only, conversations), Sync and the accounts.
+ * The list starts with the rows (the selected folder in the rail says where
+ * you are); they cascade in through the shared `listReveal()` motion. In a
  * narrow window or on a phone the list and the reader are a pane stack
  * (`paneStack`): the rail is a strip across the top, the list the floor, and
- * the open message slides in over it with the shared Back; a bottom action
- * bar carries Compose for the thumb. The
- * list opens on a large folder title that hands over to the window bar as it
- * scrolls (a scroll-linked `--sc` 0…1 on the window element); rows cascade in
- * through the shared `listReveal()` motion. A compose modal and an account
- * manager handle sending and configuration; onboarding appears while no
- * provider works yet.
+ * the open message slides in over it with the shared Back; its actions are
+ * the reader's top bar. A compose modal and an account manager handle
+ * sending and configuration; onboarding appears while no provider works yet.
  *
  * The plugin keeps every account's INBOX current on its own (one IMAP
  * session per account, IDLE or polling); the window learns about it through
@@ -100,9 +101,10 @@ const PROVIDER_HELP = {
 };
 
 let tileEl = null;
-let chromeStatusEl = null;
-/** The folder name in the window bar — fades in as the large title scrolls away. */
-let chromeTitleEl = null;
+/** The window bar's search over the downloaded mail. */
+let searchEl = null;
+/** The window bar's list filters: { unread, starred, threads } toggles. */
+let filterBtns = null;
 let barAccountBtn = null;
 let barAccountLabel = null;
 let bodyEl = null;
@@ -111,7 +113,6 @@ let railHeadEl = null;
 let foldersEl = null;
 let shellEl = null;
 let scrollEl = null;
-let heroEl = null;
 let listEl = null;
 let readerEl = null;
 /** The reader's HTML-message frame, or null when the message is plain text. */
@@ -155,7 +156,6 @@ let searchTimer = null;
 // Set when fresh rows arrive (a folder loaded, a search answered): the next
 // renderMessages() plays the shared list cascade; selection re-renders don't.
 let revealRows = false;
-let scrollFrame = 0;
 
 /* Account picker popup (body-level). */
 let accountPopup = null;
@@ -181,7 +181,6 @@ let composeState = null;
 let composeSaveTimer = null;
 let composeSaving = Promise.resolve();
 let composeTitleEl = null;
-let listToolsEl = null;
 let moreMenu = null;
 
 /* ── API ────────────────────────────────────────────────────── */
@@ -436,26 +435,10 @@ function messagesLabel(count) {
     : t('plugin.mail.folder.noMessages', null, 'No messages');
 }
 
-function unreadLabel(count) {
-  return tp('plugin.mail.chrome.unread', count, { count });
-}
-
 function initialOf(value) {
   const text = String(value || '').trim();
   const match = text.match(/[\p{L}\p{N}]/u);
   return match ? match[0].toUpperCase() : '?';
-}
-
-function statusPill(text, tone = 'neutral', { dot = false, label = false } = {}) {
-  const node = h('span', `mail-status-pill mail-status-pill--${tone}${label ? ' mail-status-pill--label' : ''}`);
-  if (dot) {
-    const dotEl = h('span', 'mail-status-dot');
-    if (tone === 'ok') dotEl.classList.add('is-ok');
-    if (tone === 'error') dotEl.classList.add('is-error');
-    node.appendChild(dotEl);
-  }
-  node.appendChild(h('span', null, text));
-  return node;
 }
 
 function detailRow(label, value) {
@@ -497,6 +480,15 @@ async function syncNow() {
     toast(e.message || t('plugin.mail.toast.syncFailed', null, 'Mail sync failed'), { type: 'error' });
   }
   await refreshStatus({ keepFolder: true });
+}
+
+/** Forget the search (another folder, account or filter): the field empties
+ *  with it, so it never shows words the list no longer answers. */
+function clearSearch() {
+  activeQuery = '';
+  if (searchTimer) window.clearTimeout(searchTimer);
+  searchTimer = null;
+  if (searchEl?.input && searchEl.input.value) searchEl.input.value = '';
 }
 
 /** Debounced local search over the cached mail. */
@@ -544,7 +536,7 @@ async function loadFolders() {
       resetReader();
     }
     messageTotal = 0;
-    activeQuery = '';
+    clearSearch();
     renderFolders();
     await loadMessages();
   } catch (e) {
@@ -571,7 +563,8 @@ async function loadMessages({ quiet = false } = {}) {
   if (!account || busy) return;
   if (quiet && activeQuery) return;
   busy = true;
-  activeQuery = '';
+  if (activeQuery) clearSearch();
+  else activeQuery = '';
   try {
     const r = await listMessages(account.id, currentFolder);
     const shown = quiet ? Math.max(0, messages.length - (r?.messages || []).length) : 0;
@@ -683,22 +676,9 @@ function renderChrome() {
       : t('plugin.mail.bar.noAccount', null, 'No account');
   }
   if (barAccountBtn) barAccountBtn.setAttribute('aria-expanded', String(accountPopupOpen));
-  if (chromeTitleEl) chromeTitleEl.textContent = configured ? folderLabel(currentFolder) : '';
-  if (!chromeStatusEl) return;
-
-  chromeStatusEl.textContent = '';
-  const tone = !account ? 'neutral' : account.verified ? 'ok' : 'error';
-  const text = !account
-    ? t('plugin.mail.bar.noAccount', null, 'No account')
-    : account.verified
-      ? t('plugin.mail.status.connected', null, 'connected')
-      : t('plugin.mail.status.notVerified', null, 'not verified');
-  chromeStatusEl.appendChild(statusPill(text, tone, { dot: !!account, label: true }));
-
-  const unread = Number(currentFolderInfo()?.unread) || 0;
-  if (configured && unread > 0) {
-    chromeStatusEl.appendChild(statusPill(unreadLabel(unread), 'accent'));
-  }
+  // The search and the list filters only mean something over a mailbox.
+  if (searchEl) searchEl.hidden = !configured;
+  for (const b of Object.values(filterBtns || {})) b.hidden = !configured;
 }
 
 /** The home screen's badge: unread mail in the inbox (0 clears it). */
@@ -725,31 +705,8 @@ function renderRailHead() {
   );
 }
 
-/** The large folder title at the top of the list, with its mono count. */
-function renderHero() {
-  if (!heroEl) return;
-  heroEl.textContent = '';
-  const counts = [];
-  const unread = Number(currentFolderInfo()?.unread) || 0;
-  if (unread > 0) counts.push(tp('plugin.mail.hero.new', unread, { count: unread }));
-  counts.push(messagesLabel(messageTotal || messages.length));
-  heroEl.append(
-    h('h2', 'mail-hero-title', folderLabel(currentFolder)),
-    h('span', 'mail-hero-count', counts.join(' · ')),
-  );
-}
-
-/** Scroll-linked handover: `--sc` runs 0…1 over the first 56px of the list,
- *  fading the large title out and the window bar's title + hairline in. */
-function syncScroll() {
-  scrollFrame = 0;
-  if (!tileEl) return;
-  const y = configured && scrollEl ? scrollEl.scrollTop : 56;
-  tileEl.style.setProperty('--sc', String(Math.min(1, Math.max(0, y / 56)).toFixed(3)));
-}
-
+/** Near the end of the list the next page comes in. */
 function onListScroll() {
-  if (!scrollFrame) scrollFrame = window.requestAnimationFrame(syncScroll);
   if (scrollEl && messages.length < messageTotal && !activeQuery
     && scrollEl.scrollTop + scrollEl.clientHeight > scrollEl.scrollHeight - 240) {
     void loadMore();
@@ -1053,7 +1010,7 @@ function openAccountMenu() {
         currentMessage = null;
         messages = [];
         messageTotal = 0;
-        activeQuery = '';
+        clearSearch();
         resetReader();
         renderChrome();
         renderMessages();
@@ -1088,14 +1045,12 @@ function render() {
   footerEl = h('footer', 'mail-footer');
   shellEl = null;
   scrollEl = null;
-  heroEl = null;
   listEl = null;
 
   if (!configured) {
     renderSetup(bodyEl);
     bodyEl.appendChild(footerEl);
     renderFooter();
-    syncScroll();
     return;
   }
 
@@ -1120,20 +1075,9 @@ function render() {
   const stage = h('main', 'mail-stage');
   scrollEl = h('div', 'mail-scroll');
   scrollEl.addEventListener('scroll', onListScroll, { passive: true });
-  heroEl = h('header', 'mail-hero');
-  const search = searchBar({
-    placeholder: t('plugin.mail.search.placeholder', null, 'Search downloaded mail…'),
-    label: t('plugin.mail.search.label', null, 'Search mail'), onInput: onSearch,
-  });
-  const searchWrap = h('div', 'mail-search');
-  listToolsEl = h('div', 'mail-list-tools');
-  listToolsEl.setAttribute('role', 'group');
-  listToolsEl.setAttribute('aria-label', t('plugin.mail.list.view', null, 'View'));
-  searchWrap.append(search, listToolsEl);
-  renderListTools();
   listEl = h('div', 'mail-list');
   listEl.setAttribute('role', 'list');
-  scrollEl.append(heroEl, searchWrap, listEl);
+  scrollEl.append(listEl);
   stage.appendChild(scrollEl);
 
   readerEl = h('aside', 'mail-reader');
@@ -1158,7 +1102,6 @@ function render() {
   renderFolders();
   renderMessages();
   renderFooter();
-  syncScroll();
 }
 
 /** Editorial pill: a trailing arrow that nudges forward on hover. */
@@ -1364,31 +1307,37 @@ function buildAccountForm({ onboarding }) {
 
 /* ── Rendering: folders / messages / reader ─────────────────── */
 
-/** The list's view toggles: unread only, starred only, conversations. */
-function renderListTools() {
-  if (!listToolsEl) return;
-  listToolsEl.textContent = '';
-  const toggle = (iconName, label, on, onClick) => {
-    const b = toolButton(iconName, label, onClick, { className: 'mail-view-toggle' });
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-pressed', String(on));
-    return b;
-  };
-  listToolsEl.append(
-    toggle('ui/mail', t('plugin.mail.list.unreadOnly', null, 'Unread only'), listFilter === 'unread', () => setListFilter(listFilter === 'unread' ? 'all' : 'unread')),
-    toggle('ui/star', t('plugin.mail.list.starredOnly', null, 'Starred only'), listFilter === 'flagged', () => setListFilter(listFilter === 'flagged' ? 'all' : 'flagged')),
-    toggle('ui/message-circle', t('plugin.mail.list.conversations', null, 'Conversations'), threadView, () => {
+/** The window bar's list filters: unread only, starred only, conversations.
+ *  Icon toggles, built once with the bar; `syncFilterButtons` shows their state. */
+function buildFilterButtons() {
+  const toggle = (iconName, label, onClick) => toolButton(iconName, label, onClick, { className: 'mail-view-toggle' });
+  filterBtns = {
+    unread: toggle('ui/mail', t('plugin.mail.list.unreadOnly', null, 'Unread only'), () => setListFilter(listFilter === 'unread' ? 'all' : 'unread')),
+    starred: toggle('ui/star', t('plugin.mail.list.starredOnly', null, 'Starred only'), () => setListFilter(listFilter === 'flagged' ? 'all' : 'flagged')),
+    threads: toggle('ui/message-circle', t('plugin.mail.list.conversations', null, 'Conversations'), () => {
       threadView = !threadView;
       writePref('threads', threadView ? '1' : '0');
-      renderListTools();
+      syncFilterButtons();
+      if (scrollEl) scrollEl.scrollTop = 0;
       void loadMessages();
     }),
-  );
+  };
+  syncFilterButtons();
+  return Object.values(filterBtns);
+}
+
+function syncFilterButtons() {
+  if (!filterBtns) return;
+  const state = { unread: listFilter === 'unread', starred: listFilter === 'flagged', threads: threadView };
+  for (const [key, b] of Object.entries(filterBtns)) {
+    b.classList.toggle('is-on', state[key]);
+    b.setAttribute('aria-pressed', String(state[key]));
+  }
 }
 
 function setListFilter(filter) {
   listFilter = filter;
-  renderListTools();
+  syncFilterButtons();
   if (scrollEl) scrollEl.scrollTop = 0;
   void loadMessages();
 }
@@ -1435,10 +1384,9 @@ function renderFolders() {
       currentMessage = null;
       messages = [];
       messageTotal = 0;
-      activeQuery = '';
+      clearSearch();
       resetReader();
       if (scrollEl) scrollEl.scrollTop = 0;
-      syncScroll();
       renderFolders();
       renderMessages();
       void loadMessages();
@@ -1446,7 +1394,6 @@ function renderFolders() {
     foldersEl.appendChild(item);
   }
   renderRailHead();
-  renderHero();
   renderChrome();
   renderFooter();
 }
@@ -1520,7 +1467,6 @@ function renderMessages() {
   }
   revealRows = false;
   syncReaderOpen();
-  renderHero();
   renderChrome();
   renderFooter();
 }
@@ -1552,6 +1498,7 @@ function renderMessage(msg) {
   seenAddresses.addAny([...(msg.from || []), ...(msg.to || []), ...(msg.cc || [])]);
 
   const head = h('header', 'mail-reader-head');
+  head.dataset.contentTitle = '';
   head.append(
     h('span', 'mail-eyebrow', t('plugin.mail.reader.eyebrow', null, 'Message')),
     h('h2', 'mail-reader-subject', msg.subject || t('plugin.mail.list.noSubject', null, '(no subject)')),
@@ -2483,9 +2430,9 @@ export function mountMailTile() {
   tileEl = document.createElement('section');
   tileEl.className = 'tile mail-tile';
   tileEl.dataset.plugin = MAIL_PLUGIN;
-  tileEl.style.setProperty('--sc', '1');
 
-  /* Window chrome: account menu, live status and window actions. */
+  /* Window bar (ui-components.md, Window layout): the account menu, the
+     search, then the actions with New message first. */
   const chrome = h('div', 'mail-chrome');
   chrome.dataset.windowBar = '';
 
@@ -2495,15 +2442,27 @@ export function mountMailTile() {
     className: 'mail-account-btn',
   });
   barAccountLabel = barAccountBtn.caption;
-  chromeStatusEl = h('span', 'mail-chrome-status');
-  chromeTitleEl = h('span', 'mail-chrome-title');
-  chromeTitleEl.setAttribute('aria-hidden', 'true');
+  searchEl = searchBar({
+    placeholder: t('plugin.mail.search.placeholder', null, 'Search downloaded mail…'),
+    label: t('plugin.mail.search.label', null, 'Search mail'),
+    onInput: onSearch,
+    onClear: () => onSearch(''),
+  });
+  searchEl.classList.add('mail-chrome-search');
+  searchEl.hidden = true;
+  const compose = button({
+    icon: 'ui/plus', label: t('plugin.mail.toolbar.newMessage', null, 'New message'),
+    variant: 'primary', size: 'sm', onClick: () => openCompose(),
+  });
+  compose.dataset.keep = '';
+  const filters = buildFilterButtons();
+  for (const b of filters) b.hidden = true;
 
   chrome.append(
     barAccountBtn,
-    chromeTitleEl,
-    chromeStatusEl,
-    toolButton('ui/plus', t('plugin.mail.toolbar.newMessage', null, 'New message'), () => openCompose()),
+    searchEl,
+    compose,
+    ...filters,
     toolButton('ui/refresh', t('plugin.mail.toolbar.sync', null, 'Sync mail'), () => void syncNow()),
     toolButton('ui/user', t('plugin.mail.toolbar.accounts', null, 'Mail accounts'), openSettings),
   );
@@ -2530,10 +2489,10 @@ export function unmountMailTile() {
   paneStacked = false;
   tileEl?.remove();
   tileEl = null;
-  chromeStatusEl = null;
-  chromeTitleEl = null;
-  if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
+  if (searchTimer) window.clearTimeout(searchTimer);
+  searchTimer = null;
+  searchEl = null;
+  filterBtns = null;
   barAccountBtn = null;
   barAccountLabel = null;
   bodyEl = null;
@@ -2542,13 +2501,11 @@ export function unmountMailTile() {
   foldersEl = null;
   shellEl = null;
   scrollEl = null;
-  heroEl = null;
   listEl = null;
   readerEl = null;
   readerFrameEl = null;
   readerBarEl = null;
   readerActionBtns = null;
-  listToolsEl = null;
   accounts = [];
   starredCount = 0;
   folderRoles = {};

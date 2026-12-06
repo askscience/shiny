@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Teljes képernyő",
   "plugin.screenshot.mode.region": "Terület",
   "plugin.screenshot.mode.window": "Ablak",
-  "plugin.screenshot.list.count.one": "{count} képernyőkép",
-  "plugin.screenshot.list.count.other": "{count} képernyőkép",
   "plugin.screenshot.list.saved": "Mentve",
   "plugin.screenshot.empty.title": "Még nincs képernyőkép",
   "plugin.screenshot.empty.body": "Nyomd meg a Print Screen gombot, vagy használd a fenti gombokat.",

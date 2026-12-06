@@ -4,14 +4,15 @@ The window bar holds the view switch (Alarms, Timers, Stopwatch, World clock)
 and an add button for the current view. On phones the add button stays in
 the window bar as an icon; there is no bottom action bar, and the stopwatch
 keeps its Start and Lap buttons in the view. The last tab used is
-remembered (`localStorage` key `clock.tab`).
+remembered (`localStorage` key `clock.tab`). The body has no page title: the
+selected view in the bar names it, and each view starts with its content.
 
 ## Alarms
 
-- A large title shows when the next alarm rings ("in 7 h 12 min").
 - Ringing alarms and timers appear at the top with Snooze and Stop.
 - Each row shows the time, the label and repeat summary, an on/off toggle and
-  an edit button. Clicking a row opens the editor.
+  an edit button. An enabled alarm says when it rings next ("in 7 h 12 min").
+  Clicking a row opens the editor.
 - The editor has the time, weekday chips (names come from `Intl`), the label,
   the sound (with a preview button) and the snooze length (5 to 30 minutes),
   plus delete, cancel and save.
@@ -37,7 +38,6 @@ window closes. It belongs to this screen only and has no AI tool.
 
 ## World clock
 
-- A large title shows the local time and date.
 - Each city row shows a sun or moon icon (worked out from the sun's elevation when the
   city's coordinates are known), the country, Today/Yesterday/Tomorrow, the
   difference from here, the local time, and buttons to move it up or remove it.

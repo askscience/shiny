@@ -129,7 +129,7 @@ const server=http.createServer(async(req,res)=>{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
- const names=process.argv.slice(2);const plugins=names.length?names:['browser','calc','calculator','calendar','capture','files','image','impress','installer','mail','pdf','radio','studio','terminal','updates','word','youtube','settings','plugins','traveler','keyboard'];
+ const names=process.argv.slice(2);const plugins=names.length?names:['browser','calc','calculator','calendar','capture','files','image','impress','installer','mail','pdf','radio','studio','terminal','updates','word','youtube','settings','plugins','traveler','keyboard','clock','contacts','feeds','monitor','notes','photos','reader','recorder','screenshot','tasks'];
  for(const size of [{width:360,height:740},{width:740,height:360},{width:320,height:568},{width:1280,height:800,touch:false},{width:1280,height:800,touch:false,tileWidth:360}]){
  const context=await browser.newContext({viewport:{width:size.width,height:size.height},isMobile:size.touch!==false,hasTouch:size.touch!==false});
  for(const name of plugins){
@@ -369,10 +369,18 @@ try{
    // toolbar (overflow in More); a row of icons pinned to the bottom is a
    // regression. Players (media, read-aloud) are content and do not match.
    const actionBars=!phone?[]:[...root.querySelectorAll('.ui-actionbar,[class*="actionbar"],[class*="action-bar"],[class*="bottom-bar"]')].filter(e=>e.getClientRects().length&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden]')).map(e=>e.className);
-   return {over,bars,clipped,broken:[...new Set(broken)].slice(0,12),textButtons,titleBar,actionBars};
+   // Window layout (docs/core/ui-components.md): no page title in the body. A heading-like
+   // element of 20px or more outside the window bar names the window or section; content
+   // (an empty state, a timer, a calculator display) is not a heading.
+   const pageTitle=[...root.querySelectorAll('h1,h2,[class*="title"],[class*="heading"]')].filter(e=>{
+    if(!e.getClientRects().length||e.closest('[data-window-bar],[data-content-title],.tile-header,.ui-empty,[class*="empty"],.ui-modal,.ui-sheet,[role="dialog"]')) return false;
+    if(!(e.textContent||'').trim()) return false;
+    return parseFloat(getComputedStyle(e).fontSize)>=20;
+   }).map(e=>`${e.className||e.tagName}: ${(e.textContent||'').trim().slice(0,30)}`).slice(0,6);
+   return {over,bars,clipped,broken:[...new Set(broken)].slice(0,12),textButtons,titleBar,actionBars,pageTitle};
  });
  console.log(JSON.stringify({name,size,errors,...report}));
- if(errors.length || report.over.length || report.clipped.length || report.broken.length || fonts.length || report.textButtons.length || report.titleBar.length || report.actionBars.length) failures.push({name,size,errors,over:report.over,clipped:report.clipped,broken:report.broken,fonts,textButtons:report.textButtons,titleBar:report.titleBar,actionBars:report.actionBars});
+ if(errors.length || report.over.length || report.clipped.length || report.broken.length || fonts.length || report.textButtons.length || report.titleBar.length || report.actionBars.length || report.pageTitle.length) failures.push({name,size,errors,over:report.over,clipped:report.clipped,broken:report.broken,fonts,textButtons:report.textButtons,titleBar:report.titleBar,actionBars:report.actionBars,pageTitle:report.pageTitle});
  if(process.env.SHINY_UI_SCREENSHOTS) await page.screenshot({path:`${process.env.SHINY_UI_SCREENSHOTS}/${name}-${size.width}x${size.height}${size.tileWidth ? `-tile${size.tileWidth}` : ''}-${theme}.png`});
  if(name==='settings') {
   for(const id of ['account','appearance','desktop','assistant','voice','images','music','touchbar','remote','system']) {

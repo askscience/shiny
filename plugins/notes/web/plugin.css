@@ -29,9 +29,35 @@
 .notes-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   padding-inline: 4px;
+}
+
+/* Sections, then the search, then the actions (ui-components.md, Window layout). */
+.notes-bar .notes-views {
+  flex: none;
+}
+
+/* The merged title bar pins its children's size; the search still gives way. */
+.notes-bar .notes-search,
+.notes-tile .tile-header--merged > .notes-bar > .notes-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+/* A narrow window: the sections show their icons alone, as on a phone, so
+   the search keeps the room (the merged bar stays one line). */
+@container plugin-window (max-width: 520px) {
+  .notes-bar .notes-views > button.has-icon > span:not(.ui-icon) {
+    display: none;
+  }
+
+  .notes-bar .notes-search {
+    max-width: none;
+  }
 }
 
 /* ── Panes ──────────────────────────────────────────────────── */
@@ -63,26 +89,10 @@
   scrollbar-width: thin;
 }
 
-.notes-list-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px 10px;
-}
-
-.notes-list-tools .notes-search {
-  grid-column: 1 / -1;
-}
-
-.notes-list-tools .notes-views {
-  justify-self: start;
-}
-
 .notes-tags {
   display: flex;
   gap: 6px;
-  padding: 0 14px 10px;
+  padding: 10px 14px 0;
   overflow-x: auto;
   scrollbar-width: none;
 }

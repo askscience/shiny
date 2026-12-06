@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Ολόκληρη οθόνη",
   "plugin.screenshot.mode.region": "Περιοχή",
   "plugin.screenshot.mode.window": "Παράθυρο",
-  "plugin.screenshot.list.count.one": "{count} στιγμιότυπο",
-  "plugin.screenshot.list.count.other": "{count} στιγμιότυπα",
   "plugin.screenshot.list.saved": "Αποθηκεύτηκε",
   "plugin.screenshot.empty.title": "Δεν υπάρχουν ακόμη στιγμιότυπα",
   "plugin.screenshot.empty.body": "Πατήστε Print Screen ή χρησιμοποιήστε τα κουμπιά επάνω.",

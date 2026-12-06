@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, segmented, swatches, chip, emptyState, toast,
-  confirmDialog, largeTitle, metaLine, paneStack, toolbar, menuSurface, placePopover,
+  confirmDialog, metaLine, paneStack, toolbar, menuSurface, placePopover,
   listReveal, icon, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -20,12 +20,13 @@ import {
  * open note. Wide they sit side by side; narrow or on a phone the list
  * fills the window and the note slides in over it with the shared Back.
  *
- *   list  — a large title (Notes / Archive / Trash, with the count) that
- *           hands over to the window bar on scroll, the search field (SQLite
- *           FTS5 on the server: prefix matching, accents ignored, `#tag`
- *           filters), the Notes | Archive | Trash switch, a strip of tag
- *           chips, then the rows: pinned first, then by last change.
- *   note  — its bar (Write | Read, pin, colour, archive, export, delete; in
+ *   bar: (the window bar) the Notes | Archive | Trash sections, the
+ *           search field (SQLite FTS5 on the server: prefix matching,
+ *           accents ignored, `#tag` filters), New note, Import and, in the
+ *           trash, Empty the trash.
+ *   list: a strip of tag chips, then the rows: pinned first, then by
+ *           last change.
+ *   note: its bar (Write | Read, pin, colour, archive, export, delete; in
  *           the trash restore and delete for good), a formatting row while
  *           writing, the title and the markdown source. While writing in a
  *           wide pane the rendered note sits beside the source (live
@@ -68,7 +69,6 @@ let listPane = null;
 let listScroll = null;
 let notePane = null;
 let nav = null;
-let hero = null;
 let searchEl = null;
 let viewSwitch = null;
 let tagStrip = null;
@@ -189,12 +189,6 @@ function untitled() {
   return t('plugin.notes.untitled', null, 'New note');
 }
 
-function viewTitle() {
-  if (view === 'archive') return t('plugin.notes.view.archive', null, 'Archive');
-  if (view === 'trash') return t('plugin.notes.view.trash', null, 'Trash');
-  return t('plugin.notes.view.notes', null, 'Notes');
-}
-
 function isTrashed(n) {
   return !!n?.trashed;
 }
@@ -218,18 +212,12 @@ async function loadList() {
     if (seq !== loadSeq) return;
     toast(e.message || t('plugin.notes.toast.loadFailed', null, 'Could not load the notes'), { type: 'error' });
   }
-  renderHero();
+  renderTrashAction();
   renderTags();
   renderRows();
 }
 
-function renderHero() {
-  if (!hero) return;
-  hero.setTitle(viewTitle());
-  const n = view === 'archive' ? counts.archive : view === 'trash' ? counts.trash : counts.notes;
-  const parts = [tp('plugin.notes.count.notes', n || 0, null, `${n || 0} notes`)];
-  if (activeTag) parts.push(`#${activeTag}`);
-  hero.setMeta(parts);
+function renderTrashAction() {
   if (emptyTrashBtn) {
     emptyTrashBtn.hidden = view !== 'trash';
     emptyTrashBtn.disabled = !counts.trash;
@@ -381,7 +369,13 @@ function setView(next) {
   view = next;
   viewSwitch?.setValue(next, { silent: true });
   lastReveal = '';
+  showList();
   void loadList();
+}
+
+/** Narrow or on a phone: back to the list, where a section or a search shows its result. */
+function showList() {
+  if (nav?.isStacked?.() && nav.top?.() !== 'list') nav.back();
 }
 
 function setTag(tag) {
@@ -1053,39 +1047,6 @@ function buildListPane() {
   listScroll.className = 'notes-list-scroll';
   listPane.appendChild(listScroll);
 
-  hero = largeTitle({ title: viewTitle(), meta: [], scroller: listScroll });
-  listScroll.appendChild(hero.el);
-
-  const tools = document.createElement('div');
-  tools.className = 'notes-list-tools';
-  searchEl = searchBar({
-    placeholder: t('plugin.notes.search', null, 'Search notes'),
-    onInput: (value) => {
-      query = value;
-      window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(() => { lastReveal = ''; void loadList(); }, 220);
-    },
-    onClear: () => { query = ''; void loadList(); },
-    clearLabel: t('plugin.notes.searchClear', null, 'Clear search'),
-  });
-  searchEl.classList.add('notes-search');
-  viewSwitch = segmented({
-    label: t('plugin.notes.view.label', null, 'Show'),
-    options: [
-      { value: 'notes', label: t('plugin.notes.view.notes', null, 'Notes'), icon: 'ui/doc' },
-      { value: 'archive', label: t('plugin.notes.view.archive', null, 'Archive'), icon: 'ui/archive' },
-      { value: 'trash', label: t('plugin.notes.view.trash', null, 'Trash'), icon: 'ui/trash' },
-    ],
-    value: view,
-    onChange: setView,
-  });
-  viewSwitch.classList.add('notes-views');
-  emptyTrashBtn = toolButton('ui/trash', t('plugin.notes.action.emptyTrash', null, 'Empty the trash'), () => void emptyTrash(), { danger: true });
-  emptyTrashBtn.classList.add('notes-empty-trash');
-  emptyTrashBtn.hidden = true;
-  tools.append(searchEl, viewSwitch, emptyTrashBtn);
-  listScroll.appendChild(tools);
-
   tagStrip = document.createElement('div');
   tagStrip.className = 'notes-tags';
   tagStrip.setAttribute('role', 'group');
@@ -1100,6 +1061,42 @@ function buildListPane() {
 
   releasePull = pullRefresh(listScroll, () => loadList());
   return listPane;
+}
+
+/** The window bar: sections, search, then the actions (New note first). */
+function buildBar() {
+  const bar = document.createElement('div');
+  bar.className = 'notes-bar';
+  bar.dataset.windowBar = '';
+  viewSwitch = segmented({
+    label: t('plugin.notes.view.label', null, 'Show'),
+    options: [
+      { value: 'notes', label: t('plugin.notes.view.notes', null, 'Notes'), icon: 'ui/doc' },
+      { value: 'archive', label: t('plugin.notes.view.archive', null, 'Archive'), icon: 'ui/archive' },
+      { value: 'trash', label: t('plugin.notes.view.trash', null, 'Trash'), icon: 'ui/trash' },
+    ],
+    value: view,
+    onChange: setView,
+  });
+  viewSwitch.classList.add('notes-views');
+  searchEl = searchBar({
+    placeholder: t('plugin.notes.search', null, 'Search notes'),
+    onInput: (value) => {
+      query = value;
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => { lastReveal = ''; showList(); void loadList(); }, 220);
+    },
+    onClear: () => { query = ''; void loadList(); },
+    clearLabel: t('plugin.notes.searchClear', null, 'Clear search'),
+  });
+  searchEl.classList.add('notes-search');
+  const newBtn = button({ icon: 'ui/plus', label: t('plugin.notes.action.new', null, 'New note'), variant: 'primary', size: 'sm', onClick: () => void newNote() });
+  newBtn.dataset.keep = '';
+  const importBtn = toolButton('ui/upload', t('plugin.notes.action.import', null, 'Import'), () => void importFiles());
+  emptyTrashBtn = toolButton('ui/trash', t('plugin.notes.action.emptyTrash', null, 'Empty the trash'), () => void emptyTrash(), { danger: true });
+  emptyTrashBtn.hidden = true;
+  bar.append(viewSwitch, searchEl, newBtn, importBtn, emptyTrashBtn);
+  return bar;
 }
 
 function buildNotePane() {
@@ -1240,16 +1237,7 @@ export function mountNotesTile() {
   tileEl.className = 'tile notes-tile';
   tileEl.dataset.plugin = NOTES_PLUGIN;
 
-  const bar = document.createElement('div');
-  bar.className = 'notes-bar';
-  bar.dataset.windowBar = '';
-  const newLabel = t('plugin.notes.action.new', null, 'New note');
-  const importLabel = t('plugin.notes.action.import', null, 'Import');
-  const newBtn = button({ icon: 'ui/plus', label: newLabel, variant: 'primary', size: 'sm', onClick: () => void newNote() });
-  newBtn.dataset.keep = '';
-  const importBtn = button({ icon: 'ui/upload', label: importLabel, variant: 'ghost', size: 'sm', onClick: () => void importFiles() });
-  bar.append(newBtn, importBtn);
-  tileEl.appendChild(bar);
+  tileEl.appendChild(buildBar());
 
   bodyEl = document.createElement('div');
   bodyEl.className = 'notes-body';
@@ -1262,7 +1250,6 @@ export function mountNotesTile() {
       { id: 'note', el: notePane },
     ],
     onChange: ({ id, stacked }) => {
-      hero?.sync();
       // Back to the list on a phone: an untouched draft disappears.
       if (stacked && id === 'list') {
         void flush().then(() => dropIfEmpty(current));
@@ -1290,8 +1277,6 @@ export function unmountNotesTile() {
   viewSwitch?.destroy?.();
   nav?.destroy();
   nav = null;
-  hero?.dispose();
-  hero = null;
   tileEl?.remove();
   tileEl = null;
   bodyEl = listPane = listScroll = notePane = null;

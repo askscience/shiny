@@ -32,7 +32,7 @@
   min-width: 0;
   padding: 6px 10px;
 }
-.photos-bar .photos-search { flex: 1 1 240px; min-width: 120px; max-width: 460px; margin-inline-end: auto; }
+.photos-bar .photos-search { flex: 1 1 auto; min-width: 0; max-width: 420px; margin-left: auto; }
 .photos-tile button.is-active { background: var(--ed-pill); }
 
 /* ── Shell: rail + main ─────────────────────────────────────── */

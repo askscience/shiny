@@ -1,14 +1,15 @@
 import {
-  button, checkbox, confirmDialog, controlButton, emptyState, field, icon, input, largeTitle,
+  badge, button, checkbox, confirmDialog, controlButton, emptyState, field, icon, input,
   modal, paneStack, toolButton, searchBar, segmented, selectControl, swatches, textarea, toast,
   toggleRow, eyebrow, listReveal,
 } from '../../ui/index.js';
 /**
  * plugin.js — the Tasks window.
  *
- * Three panes in a ui paneStack: the rail (smart views, then the Inbox and
- * the user's lists), the stage (the large title of the view or list, the
- * quick-add field and the tasks) and the detail (the selected task's
+ * The window bar holds the search, New task and New list. Below it, three
+ * panes in a ui paneStack: the rail (smart views, then the Inbox and the
+ * user's lists, each with its open count), the stage (the quick-add field
+ * and the tasks; no page title) and the detail (the selected task's
  * fields, edited in place). Wide, the panes sit side by side, the detail
  * only while a task is open; narrow or on a phone the rail is the floor,
  * the stage slides over it (the window opens on it) and the detail over
@@ -41,8 +42,10 @@ let shellEl = null;
 let railEl = null;
 let railListEl = null;
 let stageEl = null;
-let stageBarTitleEl = null;
+let stageHeadTitleEl = null;
 let stageActionsEl = null;
+let quickRowEl = null;
+let searchEl = null;
 let scrollEl = null;
 let listEl = null;
 let quickInput = null;
@@ -52,7 +55,6 @@ let detailBodyEl = null;
 let detailBarEl = null;
 let undoEl = null;
 let nav = null;
-let hero = null;
 
 let lists = [];
 let counts = {};
@@ -180,8 +182,7 @@ function go(kind, id, { open = true } = {}) {
   current = { kind, id };
   if (kind !== 'search') {
     query = '';
-    const s = railEl?.querySelector('.ui-search input');
-    if (s) s.value = '';
+    if (searchEl?.input) searchEl.input.value = '';
   }
   renderRail();
   renderStageChrome();
@@ -191,7 +192,7 @@ function go(kind, id, { open = true } = {}) {
 
 /* ── Rail ───────────────────────────────────────────────────── */
 
-function navItem({ iconName, label, count, active, color, onClick, drop }) {
+function navItem({ iconName, label, count, tone, active, color, onClick, drop }) {
   const b = controlButton();
   b.classList.add('tasks-nav-item');
   if (active) { b.classList.add('is-active'); b.setAttribute('aria-current', 'page'); }
@@ -199,8 +200,8 @@ function navItem({ iconName, label, count, active, color, onClick, drop }) {
   ic.appendChild(icon(iconName, { size: 16 }));
   if (color) { ic.dataset.color = color; }
   const name = el('span', 'tasks-nav-label', label);
-  const n = el('span', 'tasks-nav-count', count ? String(count) : '');
-  b.append(ic, name, n);
+  b.append(ic, name);
+  if (count) b.appendChild(badge(String(count), { tone: tone || 'neutral' }));
   b.addEventListener('click', onClick);
   if (drop) wireDrop(b, drop);
   return b;
@@ -215,6 +216,7 @@ function renderRail() {
       iconName: v.icon,
       label: t(v.labelKey, null, v.fallback),
       count: v.id === 'completed' ? 0 : c[v.id] || 0,
+      tone: v.id === 'overdue' ? 'error' : null,
       active: current.kind === 'view' && current.id === v.id,
       onClick: () => go('view', v.id),
       drop: v.id === 'today' || v.id === 'completed' ? { view: v.id } : null,
@@ -238,9 +240,8 @@ function renderRail() {
 
 function renderStageChrome() {
   if (!stageEl) return;
-  const title = currentTitle();
-  stageBarTitleEl.textContent = title;
-  hero?.setTitle(title);
+  // The title only shows in the stacked stage's pane bar, next to Back.
+  stageHeadTitleEl.textContent = currentTitle();
   stageActionsEl.textContent = '';
   if (current.kind === 'list') {
     const toggle = toolButton('ui/check', showCompleted
@@ -265,15 +266,10 @@ function renderStageChrome() {
   quickInput.closest('.tasks-quick').hidden = !showQuick;
 }
 
-function openCount() {
-  return tasks.filter((x) => !x.completed).length;
-}
-
 function renderStage() {
   if (!listEl) return;
   renderStageChrome();
   const now = new Date();
-  hero?.setMeta([String(current.id === 'completed' ? tasks.length : openCount())]);
   listEl.textContent = '';
   if (!tasks.length) {
     const title = current.id === 'today'
@@ -915,6 +911,12 @@ function focusQuickAdd() {
 
 /* ── Tile lifecycle ─────────────────────────────────────────── */
 
+/** A list's actions: in the stacked stage's pane bar, else after the quick-add row's +. */
+function placeStageActions(stacked) {
+  const host = stacked ? stageHeadTitleEl?.parentElement : quickRowEl;
+  if (host && stageActionsEl && stageActionsEl.parentElement !== host) host.appendChild(stageActionsEl);
+}
+
 function ensureStylesheet() {
   const id = 'tasks-plugin-css';
   if (document.getElementById(id)) return;
@@ -932,26 +934,13 @@ export function mountTasksTile() {
   tileEl = el('section', 'tile tasks-tile');
   tileEl.dataset.plugin = TASKS_PLUGIN;
 
-  /* Window bar: the stage's title (fading in as the large title scrolls
-     away), New task and New list. */
+  /* Window bar: the search, then New task (the primary action) and New
+     list. The sections stay in the rail, they are nested with the lists. */
   const bar = el('div', 'tasks-bar');
   bar.dataset.windowBar = '';
-  stageBarTitleEl = el('div', 'tasks-bar-title');
   const newTaskLabel = t('plugin.tasks.action.newTask', null, 'New task');
   const newListLabel = t('plugin.tasks.action.newList', null, 'New list');
-  bar.append(
-    stageBarTitleEl,
-    button({ icon: 'ui/folder-plus', label: newListLabel, variant: 'ghost', size: 'sm', onClick: () => openListDialog() }),
-    button({ icon: 'ui/plus', label: newTaskLabel, variant: 'primary', size: 'sm', onClick: focusQuickAdd }),
-  );
-  tileEl.appendChild(bar);
-
-  shellEl = el('div', 'tasks-shell');
-
-  /* Rail */
-  railEl = el('nav', 'tasks-rail');
-  railEl.setAttribute('aria-label', t('plugin.tasks.rail.lists', null, 'Lists'));
-  const search = searchBar({
+  searchEl = searchBar({
     placeholder: t('plugin.tasks.search.placeholder', null, 'Search tasks'),
     onInput: (v) => {
       query = v.trim();
@@ -966,21 +955,33 @@ export function mountTasksTile() {
     },
     onClear: () => { query = ''; if (current.kind === 'search') go('view', 'today', { open: false }); },
   });
-  search.classList.add('tasks-search');
-  search.querySelector('input')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && query) nav?.show('stage'); });
-  railListEl = el('div', 'tasks-rail-list');
-  railEl.append(search, railListEl);
+  searchEl.classList.add('tasks-search');
+  searchEl.input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && query) nav?.show('stage'); });
+  bar.append(
+    searchEl,
+    button({ icon: 'ui/plus', label: newTaskLabel, variant: 'primary', size: 'sm', onClick: focusQuickAdd }),
+    toolButton('ui/folder-plus', newListLabel, () => openListDialog()),
+  );
+  tileEl.appendChild(bar);
 
-  /* Stage */
+  shellEl = el('div', 'tasks-shell');
+
+  /* Rail */
+  railEl = el('nav', 'tasks-rail');
+  railEl.setAttribute('aria-label', t('plugin.tasks.rail.lists', null, 'Lists'));
+  railListEl = el('div', 'tasks-rail-list');
+  railEl.append(railListEl);
+
+  /* Stage. Its head is the stacked pane's bar (Back, the view's name, the
+     list's actions); side by side it is hidden and the list's actions sit
+     at the end of the quick-add row. */
   stageEl = el('main', 'tasks-stage');
   const stageHead = el('div', 'tasks-stage-head');
   stageHead.dataset.paneBar = '';
-  const stageHeadTitle = el('span', 'tasks-stage-head-title');
+  stageHeadTitleEl = el('span', 'tasks-stage-head-title');
   stageActionsEl = el('div', 'tasks-stage-actions');
-  stageHead.append(stageHeadTitle, stageActionsEl);
+  stageHead.append(stageHeadTitleEl);
   scrollEl = el('div', 'tasks-scroll');
-  hero = largeTitle({ title: currentTitle(), meta: [], scroller: scrollEl });
-  hero.el.classList.add('tasks-hero');
   const quick = el('form', 'tasks-quick');
   quick.addEventListener('submit', (e) => { e.preventDefault(); void quickAdd(); });
   quickInput = input({
@@ -995,15 +996,12 @@ export function mountTasksTile() {
   addBtn.type = 'submit';
   quickPreviewEl = el('div', 'tasks-quick-preview');
   quickPreviewEl.hidden = true;
-  const quickRow = el('div', 'tasks-quick-row');
-  quickRow.append(quickInput, addBtn);
-  quick.append(quickRow, quickPreviewEl);
+  quickRowEl = el('div', 'tasks-quick-row');
+  quickRowEl.append(quickInput, addBtn, stageActionsEl);
+  quick.append(quickRowEl, quickPreviewEl);
   listEl = el('div', 'tasks-list');
-  scrollEl.append(hero.el, quick, listEl);
+  scrollEl.append(quick, listEl);
   stageEl.append(stageHead, scrollEl);
-  // The stage head's title mirrors the bar's: it is the stacked pane's bar.
-  const syncHeadTitle = () => { stageHeadTitle.textContent = stageBarTitleEl.textContent; };
-  new MutationObserver(syncHeadTitle).observe(stageBarTitleEl, { childList: true, characterData: true, subtree: true });
 
   /* Detail */
   detailEl = el('aside', 'tasks-detail');
@@ -1028,7 +1026,7 @@ export function mountTasksTile() {
     ],
     compactWhen: ({ width, phone }) => phone || (width > 0 && width <= 760),
     onChange: ({ id, stacked }) => {
-      hero?.sync();
+      placeStageActions(stacked);
       // Back from the detail closes the task.
       if (stacked && id !== 'detail' && selectedId) {
         flushSave();
@@ -1062,11 +1060,9 @@ export function unmountTasksTile() {
   hideUndo();
   nav?.destroy();
   nav = null;
-  hero?.dispose();
-  hero = null;
   tileEl?.remove();
   tileEl = null;
-  shellEl = railEl = railListEl = stageEl = stageBarTitleEl = stageActionsEl = null;
+  shellEl = railEl = railListEl = stageEl = stageHeadTitleEl = stageActionsEl = quickRowEl = searchEl = null;
   scrollEl = listEl = quickInput = quickPreviewEl = detailEl = detailBodyEl = detailBarEl = undoEl = null;
   selectedId = null;
 }

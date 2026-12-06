@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Schermo intero",
   "plugin.screenshot.mode.region": "Area",
   "plugin.screenshot.mode.window": "Finestra",
-  "plugin.screenshot.list.count.one": "{count} screenshot",
-  "plugin.screenshot.list.count.other": "{count} screenshot",
   "plugin.screenshot.list.saved": "Salvato",
   "plugin.screenshot.empty.title": "Ancora nessuno screenshot",
   "plugin.screenshot.empty.body": "Premi Stamp, oppure usa i pulsanti in alto.",

@@ -2996,10 +2996,9 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
 
 /* ─────────────────────────────────────────────────────────────
    Mail plugin window — IMAP/SMTP mail client (io-email backend).
-   Editorial mail: a folder rail and a hairline message list that opens
-   on a large folder title (handed over to the window bar on scroll via
-   --sc), a reader that takes a column only while a message is open, and
-   a mono footer. Small labels are mono capitals; buttons are grey pills.
+   Editorial mail: a folder rail and a hairline message list (no page
+   title: the selected folder says where you are), a reader that takes a
+   column only while a message is open, and a mono footer. Small labels are mono capitals; buttons are grey pills.
    ───────────────────────────────────────────────────────────── */
 .mail-tile {
   --mail-rail: 236px;
@@ -3025,19 +3024,15 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
 }
 
 /* ── Window chrome ─────────────────────────────────────────── */
-/* The large-title handover. `--sc` (0…1, set by the plugin from the list's
-   scrollTop / 56) fades the folder name into the window bar and gives the
-   merged header its hairline + tint; at 0 the bar melts into the window. */
 .mail-tile {
-  --sc: 1;
   /* Derived from the ink colour, so the hairline reads on a translucent
      window over any wallpaper (the opaque theme line vanishes there). */
   --mail-line: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
 .mail-tile > .tile-header--merged {
-  border-bottom-color: color-mix(in srgb, var(--mail-line) calc(var(--sc) * 100%), transparent);
-  background: color-mix(in srgb, var(--glass) calc(var(--sc) * 100%), transparent);
+  border-bottom-color: var(--mail-line);
+  background: var(--glass);
 }
 
 .mail-chrome {
@@ -3056,74 +3051,6 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
 
 .mail-chrome::-webkit-scrollbar {
   display: none;
-}
-
-.mail-chrome-title {
-  flex: 1 1 auto;
-  min-width: 8px;
-  overflow: hidden;
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: var(--sc);
-  pointer-events: none;
-}
-
-.mail-chrome-status {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-/* Status reads as small mono capitals, not as a chip. */
-.mail-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  min-height: 22px;
-  padding: 3px 6px;
-  border-radius: 6px;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  line-height: 1;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.mail-status-pill--ok {
-  color: var(--text-secondary);
-}
-
-.mail-status-pill--ok .mail-status-dot {
-  color: var(--ok);
-}
-
-.mail-status-pill--accent {
-  padding-inline: 8px;
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.mail-status-pill--error {
-  color: var(--error);
-}
-
-.mail-status-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: currentColor;
 }
 
 .mail-account-btn.ui-menu-trigger.ui-btn {
@@ -3379,8 +3306,7 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   background: transparent;
 }
 
-/* One scroller holds the large title, the search and the rows, so the
-   title scrolls away under the bar (see --sc above). */
+/* The list's scroller: the rows, then the next pages as they load. */
 .mail-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -3389,50 +3315,9 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   scrollbar-width: thin;
 }
 
-.mail-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  padding: 16px var(--mail-gutter) 12px;
-}
-
-.mail-hero-title {
-  min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: calc(1 - var(--sc));
-}
-
-.mail-hero-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.mail-search {
-  padding: 0 var(--mail-gutter) 10px;
-}
-
-.mail-search .ui-search {
-  width: 100%;
-}
-
 .mail-list {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--mail-line);
 }
 
 .mail-list > .ui-empty {
@@ -3530,7 +3415,6 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   .mail-row-from { grid-row: 1; grid-column: 2; }
   .mail-row-time { grid-row: 1; grid-column: 3; }
   .mail-row-subject { grid-row: 2; grid-column: 2 / 4; font-size: 12.5px; }
-  .mail-hero-title { font-size: 28px; }
 }
 
 /* ── Reader ────────────────────────────────────────────────── */

@@ -42,18 +42,13 @@
   padding: 6px 10px;
 }
 
-.tasks-bar-title {
+/* Specific enough to outrank the narrow window bar's `flex-shrink: 0`
+   (responsive.css): the search is what gives way, not the actions. */
+.tasks-tile .tasks-bar > .tasks-search.ui-search {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: var(--sc, 0);
-  pointer-events: none;
+  max-width: 420px;
+  margin-left: auto;
 }
 
 /* ── Panes ──────────────────────────────────────────────────── */
@@ -133,12 +128,6 @@
   white-space: nowrap;
 }
 
-.tasks-nav-count {
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-variant-numeric: tabular-nums;
-}
 
 /* A list's colour tints its icon (rail) or its chip (rows). */
 .tasks-tile [data-color='red'] { --tasks-color: var(--tasks-c-red); }
@@ -179,18 +168,16 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
-  visibility: hidden;
 }
 .tasks-stage-actions {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-.tasks-shell:not(.is-stacked) .tasks-stage-head { position: absolute; z-index: 1; inset-inline-end: 0; padding-top: 14px; }
-.tasks-shell:not(.is-stacked) .tasks-stage { position: relative; }
+.tasks-stage-actions:empty { display: none; }
+/* Side by side the rail already names the view: the head is the stacked pane's bar only. */
+.tasks-shell:not(.is-stacked) .tasks-stage-head { display: none; }
 .tasks-shell.is-stacked .tasks-stage-head { padding: 6px 10px 6px 6px; border-bottom: 1px solid var(--tasks-line); }
-.tasks-shell.is-stacked .tasks-stage-head-title { visibility: visible; }
-.tasks-tile:has(.tasks-shell.is-stacked) .tasks-bar-title { visibility: hidden; }
 
 .tasks-stage-actions .is-on,
 .tasks-detail-actions .is-on { color: var(--accent); }
@@ -203,13 +190,11 @@
   padding-bottom: 72px;
 }
 
-.tasks-hero { padding: 16px var(--tasks-gutter) 10px; }
-
 .tasks-quick {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 0 var(--tasks-gutter) 12px;
+  padding: 14px var(--tasks-gutter) 12px;
 }
 .tasks-quick[hidden] { display: none; }
 .tasks-quick-row {

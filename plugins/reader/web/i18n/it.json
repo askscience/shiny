@@ -4,7 +4,6 @@
   "plugin.reader.meta.category": "Media",
 
   "plugin.reader.appName": "Lettore",
-  "plugin.reader.library": "Libreria",
   "plugin.reader.untitled": "Senza titolo",
   "plugin.reader.finished": "Finito",
   "plugin.reader.chapterN": "Capitolo {n}",
@@ -16,8 +15,6 @@
   "plugin.reader.searchBook": "Cerca nel libro",
   "plugin.reader.searchClear": "Cancella la ricerca",
 
-  "plugin.reader.count.books.one": "{count} libro",
-  "plugin.reader.count.books.other": "{count} libri",
   "plugin.reader.count.highlights.one": "{count} evidenziazione",
   "plugin.reader.count.highlights.other": "{count} evidenziazioni",
   "plugin.reader.count.matches.one": "{count} risultato",

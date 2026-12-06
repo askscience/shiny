@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Plugin windows share one layout**, the one Music already had: the
+  window bar holds the sections, then the search, then the actions, and the
+  body starts with the content. Clock, Feeds, Notes, Reader, Recorder,
+  Screenshot, Tasks, Photos, Contacts and Mail lose their big page titles
+  and count labels; their searches and view switches move into the window
+  bar. In a narrow window the bar's search shrinks before any action folds.
+  The rule is written in docs/core/ui-components.md (Window layout), and the
+  responsive test flags a page title in a window body.
+
 ## [0.3.9] - 2026-12-06
 
 ### Added

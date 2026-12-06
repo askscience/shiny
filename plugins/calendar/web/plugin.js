@@ -1782,6 +1782,8 @@ export function mountCalendarTile() {
     get scrollTop() { return (nav?.isStacked() ? mainEl?.scrollTop : scrollEl?.scrollTop) || 0; },
   };
   hero = largeTitle({ title: '', meta: [], scroller: heroScroller });
+  // The viewed month is content (it changes with navigation), not a page title.
+  hero.el.dataset.contentTitle = '';
   hero.el.classList.add('calendar-hero');
   mainEl.appendChild(hero.el);
   viewEl = el('div', 'calendar-view');

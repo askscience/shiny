@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "An scáileán ar fad",
   "plugin.screenshot.mode.region": "Limistéar",
   "plugin.screenshot.mode.window": "Fuinneog",
-  "plugin.screenshot.list.count.one": "{count} ghabháil scáileáin",
-  "plugin.screenshot.list.count.other": "{count} gabháil scáileáin",
   "plugin.screenshot.list.saved": "Sábháilte",
   "plugin.screenshot.empty.title": "Níl aon ghabháil scáileáin fós",
   "plugin.screenshot.empty.body": "Brúigh Print Screen, nó úsáid na cnaipí thuas.",

@@ -11,18 +11,21 @@ export default { name: 'notes', mount, unmount, getElement, wireEvents, contextM
 
 ## Layout
 
-- **Window bar** (`.notes-bar[data-window-bar]`): New note (ink pill, kept
-  when the bar folds) and Import. Icons only in a compact bar or on a phone.
+- **Window bar** (`.notes-bar[data-window-bar]`), in the shared order: the
+  sections, the Notes | Archive | Trash `segmented` (icons alone in a window
+  520 px wide or less, or on a phone); the `searchBar` (debounced, server
+  FTS); then New note (ink pill, the one labelled action, kept when the bar
+  folds), Import (icon) and, in the trash, Empty the trash (icon). In a
+  window 520 px wide or less the search takes a line of its own. Labels
+  become tooltips in a compact bar or on a phone.
 - **Body** (`.notes-body`): a `paneStack` with the list as the floor and the
   open note as the second pane. Wide: two columns. Narrow (700 px or less) or
   on a phone: the note slides in over the list with the shared Back (Escape,
-  Android Back, edge swipe). A phone has no bottom action bar: New note and
-  Import stay in the window bar.
-- **List pane**: `largeTitle` (Notes / Archive / Trash with the note count and
-  the active `#tag`) handing over to the window bar on scroll; `searchBar`
-  (debounced, server FTS); the Notes | Archive | Trash `segmented` (icons
-  alone on a phone); in the trash an Empty-the-trash icon button; a strip of
-  `chip`s, one per tag, that filters; then the rows: colour dot, title, pin
+  Android Back, edge swipe); picking a section or searching slides it back
+  out to the list. A phone has no bottom action bar: New note and Import
+  stay in the window bar.
+- **List pane**: no title or count; a strip of `chip`s, one per tag, that
+  filters (the active one pressed); then the rows: colour dot, title, pin
   mark, excerpt (or the search passage with `<mark>` hits), mono date,
   checklist progress, tags, a picture mark. Pull to refresh on touch. A row's
   right-click menu: pin, archive, export entries, delete (restore and delete

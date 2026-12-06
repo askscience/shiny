@@ -6,21 +6,26 @@
 
 ## Layout
 
-A `paneStack` of three panes:
+The window bar follows the shared window layout
+(`docs/core/ui-components.md`): the search (`searchBar`, titles and notes),
+then New task (the one labelled, primary action) and New list (an icon).
+The sections stay in the rail, nested with the lists, so the bar has no
+section switch. Below it, a `paneStack` of three panes:
 
-1. **Rail**: search field, the smart views (Today, Upcoming, Overdue,
-   Completed) with counts, then the lists with colour, icon and open count.
-2. **Stage**: the view or list title (`largeTitle`), a quick-add field and
-   the tasks grouped by day (date views), by completion day (Completed) or
-   in the list's own order (lists, completed ones after the open ones when
-   shown). A list's header has icon buttons to show completed tasks, edit
-   the list and delete it.
+1. **Rail**: the smart views (Today, Upcoming, Overdue, Completed), then
+   the lists with colour and icon. Each shows its open count as a `badge`
+   (Overdue in the error tone), none when zero.
+2. **Stage**: no page title. It starts with the quick-add field, then the
+   tasks grouped by day (date views), by completion day (Completed) or in
+   the list's own order (lists, completed ones after the open ones when
+   shown). In a list, icon buttons to show completed tasks, edit the list
+   and delete it sit at the end of the quick-add row.
 3. **Detail** (when a task is selected): title, notes, due date and time,
    priority (`segmented`), list (`selectControl`), repeat and "every N",
    reminder toggle with a date and time, and the checklist. Edits save on
    their own after a short pause.
 
-The window bar holds New list and New task. A row shows the check ring
+A row shows the check ring
 (its colour and weight follow the priority), the title, and chips for the
 due date (red when overdue), reminder, repeat, checklist progress, notes
 and list.
@@ -28,9 +33,10 @@ and list.
 ## Phone layout
 
 Under 760px the stack is compact: one pane at a time, opening on the stage.
-The back button goes from detail to stage to rail; New list and New task
-stay in the window bar as icons, there is no bottom action bar and no title
-bar. Moving a task
+The back button goes from detail to stage to rail. The stacked stage's
+pane bar holds Back, the name of the view or list and, in a list, its
+icon buttons. The search, New task and New list stay in the window bar
+(the actions as icons), there is no bottom action bar and no title bar. Moving a task
 to another list uses the List field of the detail pane, since HTML5 drag
 and drop does not work on touch. Touch targets around the check are larger
 on coarse pointers.

@@ -31,7 +31,7 @@
   min-width: 0;
   padding: 6px 10px;
 }
-.contacts-bar .contacts-search { flex: 1 1 220px; min-width: 120px; max-width: 440px; margin-inline-end: auto; }
+.contacts-bar .contacts-search { flex: 1 1 auto; min-width: 0; max-width: 420px; margin-left: auto; }
 .contacts-bar .ui-tool.is-active { background: var(--ed-pill); }
 
 /* ── Panes ──────────────────────────────────────────────────── */

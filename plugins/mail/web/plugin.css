@@ -1,28 +1,21 @@
 /* Mail plugin: the parts added on top of the core `.mail-*` styles
-   (web/css/tiles.css): list view toggles, row badges, the reader's star,
-   overflow menu and conversation, the rich-text compose and the signature
-   editor. Loaded by plugin.js (ensureStylesheet). The compose and the menus
+   (web/css/tiles.css): the window bar's search and filter toggles, row
+   badges, the reader's star, overflow menu and conversation, the rich-text
+   compose and the signature editor. Loaded by plugin.js (ensureStylesheet). The compose and the menus
    live in body-level overlays, so their rules are scoped by their own
    `mail-*` classes rather than by `.mail-tile`. */
 
-/* ── List ─────────────────────────────────────────────────────── */
-.mail-tile .mail-search {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.mail-tile .mail-search > :first-child {
+/* ── Window bar ───────────────────────────────────────────────── */
+/* The account menu, the search, then the actions (ui-components.md, Window
+   layout). In a compact bar responsive.css lets the search shrink first. */
+.mail-tile .mail-chrome-search {
   flex: 1 1 auto;
   min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
 }
 
-.mail-tile .mail-list-tools {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 2px;
-}
-
+/* ── List ─────────────────────────────────────────────────────── */
 .mail-tile .mail-view-toggle.is-on,
 .mail-tile .mail-star-btn.is-on {
   background: var(--ed-pill-hover, var(--glass-hover));

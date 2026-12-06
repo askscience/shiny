@@ -34,6 +34,18 @@
   padding-inline: 4px;
 }
 
+/* The search, then the actions (ui-components.md, Window layout). The
+   merged-bar selector outranks the compact bar's `flex-shrink: 0` on its
+   children, so in a narrow window the search gives way first, down to a
+   width that still reads, and only then do the actions fold. */
+.recorder-bar .recorder-search,
+.recorder-tile .tile-header--merged > .recorder-bar > .recorder-search {
+  flex: 1 1 auto;
+  min-width: 120px;
+  max-width: 420px;
+  margin-left: auto;
+}
+
 /* ── Panes ──────────────────────────────────────────────────── */
 
 .recorder-body {
@@ -63,10 +75,6 @@
   scrollbar-width: thin;
 }
 
-.recorder-list-tools {
-  padding: 0 14px 10px;
-}
-
 .recorder-tags-strip,
 .recorder-tags {
   display: flex;
@@ -76,7 +84,7 @@
 }
 
 .recorder-tags-strip {
-  padding: 0 14px 10px;
+  padding: 10px 14px;
 }
 
 .recorder-tags-strip[hidden],

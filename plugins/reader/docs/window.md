@@ -2,10 +2,18 @@
 
 ## Library
 
-- Grid of covers (placeholder with initials and a stable hue when a book has
-  none), progress bar per book, search, filter (all, reading,
-  finished, papers) as a segmented control (icons), sort select, import button, drop files
-  to import, pull to refresh.
+- The window bar, in the order of the window layout rule
+  (`docs/core/ui-components.md`): the sections All, Reading, Finished and
+  Papers (a segmented control with an icon per option; icons only below
+  700px), the search ("Search books"), then the actions: Import (the one
+  labelled primary), Discover (globe) and Look for new books (refresh) as
+  icon buttons with tooltips, and the sort (Recently read, Title, Author,
+  Recently added) as a compact select that folds into More first.
+- Below 520px (a narrow window, a phone) the search is its magnifier; it
+  opens over the sections while it is selected or holds a query.
+- The body is the grid of covers, with no page title or count: placeholder
+  with initials and a stable hue when a book has none, progress bar per
+  book. Drop files to import, pull to refresh.
 - Import accepts PDFs too.
 - Context menu on a book: open, mark finished or not, open original PDF (PDFs), show in Files,
   remove from the library, delete the file (with confirmation).
@@ -18,9 +26,11 @@
   in the book view).
 - One minimal layout for every source, on phone and desktop: the bar holds
   Back, the source chip (a small menu: Project Gutenberg, Standard Ebooks,
-  arXiv, each catalogue, plus edit and remove for the current catalogue) and
-  + (add a catalogue); below it one search field; below it one chip row that
-  scrolls sideways and never wraps; then the results. No selects on screen.
+  arXiv, each catalogue, plus edit and remove for the current catalogue),
+  the search (title or author; keywords for arXiv) and + (add a catalogue);
+  below 520px the search is its magnifier and opens over the source chip.
+  Below the bar one chip row that scrolls sideways and never wraps; then the
+  results. No selects on screen.
 - The chip row starts with a filter chip (lit when filters differ from the
   defaults) that opens a sheet: the books' language for Gutenberg; for
   arXiv "search in" (all fields, title, author, abstract), the order (most
@@ -113,8 +123,8 @@
 `paneStack` (library, Discover, the book), icon-only buttons, no title bar,
 the side panel as a full pane and popovers as sheets. The read-aloud button
 stays in the bar (`data-keep`) while other actions fold into More; the
-player is a row of icons at the bottom, the speed readout hidden. The window
-bar's library actions (import, Discover, look for new books) are hidden while
-a book is open (`data-pane="reader"` on the tile), and on a phone the empty
-header row with them; the title keeps at least 96px on a phone or a narrow
+player is a row of icons at the bottom, the speed readout hidden. The library's
+window bar (sections, search, Import; Discover, Look for new books and the
+sort fold into More) is hidden while a book or Discover is open
+(`data-pane` on the tile), and on a phone the empty header row with it; the title keeps at least 96px on a phone or a narrow
 window, so other actions fold into More first.

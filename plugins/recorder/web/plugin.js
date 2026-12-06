@@ -1,10 +1,10 @@
 import {
   button, controlButton, toolButton, searchBar, chip, emptyState, toast, confirmDialog, promptDialog,
-  largeTitle, metaLine, paneStack, toolbar, selectControl, waveform, levelMeter, spinner,
+  metaLine, paneStack, toolbar, selectControl, waveform, levelMeter, spinner,
   progress, modal, field, input, toggleRow, eyebrow, icon, pullRefresh,
 } from '../../ui/index.js';
 import { apiFetch, apiRequest, getVoiceLang } from '../../js/api.js';
-import { t, tp, getLocale } from '../../js/i18n.js';
+import { t, getLocale } from '../../js/i18n.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import { pickFiles, revealInFiles } from '../../js/files.js';
 import { canRecord, createRecorder, decodeAudio, listInputs } from './engine.js';
@@ -20,10 +20,11 @@ import {
  * they sit side by side; narrow or on a phone the library fills the window
  * and the detail slides in over it with the shared Back.
  *
- *   library — a large title with the count, the search field (title, tags
- *             and transcript; a hit shows the matching line and opens the
- *             recording at that time), tag chips, the rows.
- *   detail  — either the recorder (the big record button, the timer, a
+ *   bar:      the search (title, tags and transcript; a hit shows the
+ *             matching line and opens the recording at that time), then
+ *             New recording, Import and Settings.
+ *   library:  tag chips, then the rows (no page title).
+ *   detail:   either the recorder (the big record button, the timer, a
  *             live waveform and level meter, pause/resume, the microphone
  *             choice) or a recording (waveform with scrubbing and trim
  *             handles, play/pause, skip, speed, and the transcript whose
@@ -54,7 +55,6 @@ let bodyEl = null;
 let nav = null;
 let listPane = null;
 let listScroll = null;
-let hero = null;
 let searchEl = null;
 let tagStrip = null;
 let rowsEl = null;
@@ -210,7 +210,6 @@ function allTags() {
 
 function renderList() {
   if (!rowsEl) return;
-  hero?.setMeta([tp('plugin.recorder.count', recordings.length, { count: recordings.length }, `${recordings.length} recordings`)]);
   const tags = allTags();
   if (activeTag && !tags.includes(activeTag)) tags.unshift(activeTag);
   tagStrip.textContent = '';
@@ -1292,24 +1291,6 @@ function buildListPane() {
   listScroll = document.createElement('div');
   listScroll.className = 'recorder-list-scroll';
   listPane.appendChild(listScroll);
-  hero = largeTitle({ title: t('plugin.recorder.title', null, 'Recordings'), meta: [], scroller: listScroll });
-  listScroll.appendChild(hero.el);
-
-  const tools = document.createElement('div');
-  tools.className = 'recorder-list-tools';
-  searchEl = searchBar({
-    placeholder: t('plugin.recorder.search', null, 'Search recordings and transcripts'),
-    onInput: (value) => {
-      query = value;
-      window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(() => void loadList(), 220);
-    },
-    onClear: () => { query = ''; void loadList(); },
-    clearLabel: t('plugin.recorder.searchClear', null, 'Clear search'),
-  });
-  searchEl.classList.add('recorder-search');
-  tools.appendChild(searchEl);
-  listScroll.appendChild(tools);
 
   tagStrip = document.createElement('div');
   tagStrip.className = 'recorder-tags-strip';
@@ -1356,7 +1337,22 @@ export function mountRecorderTile() {
   // Icon-only, as the other windows' bars (minimal UI); labels are tooltips.
   const newBtn = toolButton('ui/mic', newLabel, () => openCapture());
   newBtn.dataset.keep = '';
+  // The one search of the window, before the actions (docs/core/ui-components.md, Window layout).
+  searchEl = searchBar({
+    placeholder: t('plugin.recorder.search', null, 'Search recordings and transcripts'),
+    onInput: (value) => {
+      query = value;
+      // Stacked, the results are on the list: bring it back without moving the caret.
+      if (nav?.isStacked()) nav.reset();
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => void loadList(), 220);
+    },
+    onClear: () => { query = ''; void loadList(); },
+    clearLabel: t('plugin.recorder.searchClear', null, 'Clear search'),
+  });
+  searchEl.classList.add('recorder-search');
   bar.append(
+    searchEl,
     newBtn,
     toolButton('ui/upload', importLabel, () => void importFiles()),
     toolButton('ui/settings', settingsLabel, () => openSettings()),
@@ -1377,7 +1373,6 @@ export function mountRecorderTile() {
       { id: 'detail', el: detailPane },
     ],
     onChange: ({ id, stacked }) => {
-      hero?.sync();
       if (stacked && id === 'list' && audioEl && !audioEl.paused) audioEl.pause();
     },
   });
@@ -1408,8 +1403,6 @@ export function unmountRecorderTile() {
   wave?.destroy?.();
   nav?.destroy();
   nav = null;
-  hero?.dispose?.();
-  hero = null;
   tileEl?.remove();
   tileEl = null;
   bodyEl = listPane = listScroll = searchEl = tagStrip = rowsEl = detailPane = capView = playView = null;

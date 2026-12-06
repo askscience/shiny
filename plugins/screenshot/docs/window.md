@@ -8,8 +8,8 @@ flows live in `web/capture.js` (shared with `web/hud.js`).
 - **Window bar**: capture the whole screen (`ui/monitor`), a region
   (`ui/marquee-rect`), a window (`ui/window`, then click it), and the delay
   menu (`ui/history`: no delay, 3 s, 5 s, 10 s). Icon buttons only.
-- **List pane** (the floor of a `paneStack`): a large title with the count,
-  then the shots, newest first: thumbnail, what was captured (whole screen,
+- **List pane** (the floor of a `paneStack`): no page title, it starts with
+  the shots, newest first: thumbnail, what was captured (whole screen,
   region, or the window's title), time, output size, a check when saved.
   Right click: Edit, Copy, Save, Open in Image, Delete. Pull to refresh.
 - **Editor pane**: a bar (`[data-pane-bar]`) with the shot's description and

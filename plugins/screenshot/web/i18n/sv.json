@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Hela skärmen",
   "plugin.screenshot.mode.region": "Område",
   "plugin.screenshot.mode.window": "Fönster",
-  "plugin.screenshot.list.count.one": "{count} skärmbild",
-  "plugin.screenshot.list.count.other": "{count} skärmbilder",
   "plugin.screenshot.list.saved": "Sparad",
   "plugin.screenshot.empty.title": "Inga skärmbilder än",
   "plugin.screenshot.empty.body": "Tryck på Print Screen eller använd knapparna ovan.",

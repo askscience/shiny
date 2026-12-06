@@ -47,8 +47,11 @@
 @container plugin-window (max-width: 700px) {
   .tile-header--merged { align-items: center; }
   .tile-header--merged > [data-window-bar] { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; height: auto; min-height: 44px; }
-  .tile-header--merged > [data-window-bar] > :not(input,.ui-input,.ui-select-wrap) { flex-shrink: 0; }
+  .tile-header--merged > [data-window-bar] > :not(input,.ui-input,.ui-select-wrap,.ui-search) { flex-shrink: 0; }
   .tile-header--merged > [data-window-bar] > input { flex: 1 0 100px; width: 100px; }
+  /* The window's search (docs/core/ui-components.md, Window layout) gives way before
+     the actions fold: it shrinks to a short pill, the rest keep their size. */
+  .tile-header--merged > [data-window-bar] > .ui-search { flex: 1 1 160px; min-width: 64px; }
   /* Mail's rail strip, list floor and reader pane: the pane stack
      (`.mail-shell.is-stacked`, tiles.css). */
   .mail-onboarding { min-width: 0; padding: 18px 16px 24px; }
@@ -60,9 +63,7 @@
   .studio-panel { flex: 1 1 50%; }
 }
 @container plugin-window (max-width: 560px) {
-  .mail-chrome-status { display: none; }
   .mail-footer-note { display: none; }
-  .mail-hero { padding-top: 12px; }
   .calendar-month-label { min-width: 0; white-space: nowrap; }
   .calendar-grid,.calendar-weekdays { grid-template-columns: repeat(7,minmax(0,1fr)); }
   .calendar-day { min-width: 0; padding: 4px 2px; }
@@ -97,7 +98,7 @@
 }
 @media (max-height: 500px) {
   .tile .tile-header--merged > [data-window-bar] { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; min-height: 44px; }
-  .tile .tile-header--merged > [data-window-bar] > * { flex-shrink: 0; }
+  .tile .tile-header--merged > [data-window-bar] > :not(.ui-search) { flex-shrink: 0; }
   .calculator-pad { overflow-y: auto; }
   .calculator-tile .calculator-pad > .calculator-display,
   .calculator-tile .calculator-pad > .calculator-sci,
@@ -156,7 +157,7 @@
 .ui-compact-bar.is-compact .ui-btn:not(.ui-menu-trigger,.ui-btn--icon):has(> .ui-icon) { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; justify-content: center; border-radius: var(--radius-sm); }
 .ui-compact-bar.is-compact .ui-menu-trigger .ui-menu-trigger-label { display: none; }
 .ui-compact-bar.is-compact .ui-menu-trigger.ui-btn { padding: 0 6px; }
-.ui-compact-bar.is-compact :is(.mail-chrome-status, .mail-chrome-title, .calc-save-state, .impress-meta, .pdf-freshness, .word-state, .studio-status, .studio-time, .studio-beat, .studio-bar-sep, .studio-save-dot, .studio-menu-btn-chevron) { display: none; }
+.ui-compact-bar.is-compact :is(.calc-save-state, .impress-meta, .pdf-freshness, .word-state, .studio-status, .studio-time, .studio-beat, .studio-bar-sep, .studio-save-dot, .studio-menu-btn-chevron) { display: none; }
 .ui-compact-bar.is-compact .ui-segmented > button { padding: 4px 9px; font-size: 12px; }
 .ui-compact-bar.is-compact > input { flex: 1 1 60px; min-width: 60px; width: auto; }
 /* The window bar no longer needs to scroll once it folds; a bar that opted

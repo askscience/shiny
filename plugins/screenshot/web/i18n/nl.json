@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Hele scherm",
   "plugin.screenshot.mode.region": "Gebied",
   "plugin.screenshot.mode.window": "Venster",
-  "plugin.screenshot.list.count.one": "{count} schermafbeelding",
-  "plugin.screenshot.list.count.other": "{count} schermafbeeldingen",
   "plugin.screenshot.list.saved": "Opgeslagen",
   "plugin.screenshot.empty.title": "Nog geen schermafbeeldingen",
   "plugin.screenshot.empty.body": "Druk op Print Screen of gebruik de knoppen hierboven.",

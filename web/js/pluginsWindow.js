@@ -967,6 +967,7 @@ function renderManifest() {
 
   const object = slab(d);
   const head = el('div', 'pw-manifest-head');
+  head.dataset.contentTitle = '';
   head.append(
     eyebrow(d.kind === 'craft' ? (d.fresh ? t('plugins.featuredNew', null, 'New in the store') : 'Craft') : d.category || '', 'pw-kicker'),
     el('h3', 'pw-manifest-title', d.name),

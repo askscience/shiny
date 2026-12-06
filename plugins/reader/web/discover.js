@@ -114,28 +114,11 @@ export function createDiscover({ onOpenBook }) {
 
   const pane = el('div', 'reader-discover');
 
-  /* Bar: Back (the pane stack's), the source chip and + */
+  /* Bar: Back (the pane stack's), the source chip, the search and + */
   const sourceChip = chip({ label: '', onClick: (e) => sourceMenu(e.currentTarget) });
   sourceChip.classList.add('reader-discover-source');
   sourceChip.setAttribute('aria-haspopup', 'menu');
   sourceChip.appendChild(icon('ui/chevron-down', { size: 14 }));
-  const spacer = el('span', 'reader-spacer');
-  const addBtn = toolButton('ui/plus', tr('catalog.add', null, 'Add a catalogue'), () => openCatalogForm(null));
-  addBtn.classList.add('reader-discover-add');
-  addBtn.dataset.keep = '';
-  const bar = toolbar([sourceChip, spacer, addBtn], {
-    className: 'reader-bar reader-discover-bar',
-    label: tr('title', null, 'Discover'),
-    compact: true,
-  });
-  bar.dataset.paneBar = '';
-  pane.appendChild(bar);
-
-  /* Scroller: one search field, one chip row, the results */
-  const scroll = el('div', 'reader-discover-scroll');
-  pane.appendChild(scroll);
-
-  const tools = el('div', 'reader-library-tools reader-discover-tools');
   const search = searchBar({
     placeholder: tr('search', null, 'Title or author'),
     onInput: (value) => {
@@ -146,9 +129,21 @@ export function createDiscover({ onOpenBook }) {
     onClear: () => { query = ''; void reload(); },
     clearLabel: t('plugin.reader.searchClear', null, 'Clear search'),
   });
-  search.classList.add('reader-library-search');
-  tools.append(search);
-  scroll.appendChild(tools);
+  search.classList.add('reader-search');
+  const addBtn = toolButton('ui/plus', tr('catalog.add', null, 'Add a catalogue'), () => openCatalogForm(null));
+  addBtn.classList.add('reader-discover-add');
+  addBtn.dataset.keep = '';
+  const bar = toolbar([sourceChip, search, addBtn], {
+    className: 'reader-bar reader-discover-bar',
+    label: tr('title', null, 'Discover'),
+    compact: true,
+  });
+  bar.dataset.paneBar = '';
+  pane.appendChild(bar);
+
+  /* Scroller: one chip row, the results */
+  const scroll = el('div', 'reader-discover-scroll');
+  pane.appendChild(scroll);
 
   const chips = el('div', 'reader-discover-chips');
   chips.setAttribute('role', 'toolbar');

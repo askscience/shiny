@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Kogu ekraan",
   "plugin.screenshot.mode.region": "Ala",
   "plugin.screenshot.mode.window": "Aken",
-  "plugin.screenshot.list.count.one": "{count} ekraanipilt",
-  "plugin.screenshot.list.count.other": "{count} ekraanipilti",
   "plugin.screenshot.list.saved": "Salvestatud",
   "plugin.screenshot.empty.title": "Ekraanipilte veel pole",
   "plugin.screenshot.empty.body": "Vajuta Print Screen või kasuta ülal olevaid nuppe.",

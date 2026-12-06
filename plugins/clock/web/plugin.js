@@ -17,13 +17,13 @@
  */
 import {
   button, chip, confirmDialog, emptyState, field, hairlineList, hairlineRow,
-  icon, input, largeTitle, modal, progress, searchBar, segmented, select, toast, toggle, toolButton,
+  icon, input, modal, progress, searchBar, segmented, select, toast, toggle, toolButton,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { getLocale, t } from '../../js/i18n.js';
 import {
   BUILTIN_PRESETS, EVERY_DAY, clockLabel, dayShift, formatSpan, isDayAt, joinSpan, lapRows, localOffsetMinutes,
-  maskDays, offsetLabel, parseTimeInput, repeatKind, splitSpan, stopwatchElapsed, stopwatchLap, stopwatchNew,
+  maskDays, parseTimeInput, repeatKind, splitSpan, stopwatchElapsed, stopwatchLap, stopwatchNew,
   stopwatchParse, stopwatchPause, stopwatchReset, stopwatchRunning, stopwatchStart, timeIn, timerRemaining,
   untilParts, weekdayNames, zoneOffsetMinutes,
 } from './model.js';
@@ -40,7 +40,6 @@ let switchEl = null;
 let addBtn = null;
 let bodyEl = null;
 let views = {};
-let heroes = {};
 let tab = 'alarms';
 let tickTimer = null;
 let frame = 0;
@@ -203,14 +202,10 @@ function answerRing(r, op) {
   });
 }
 
-/** A view's scrolling body: its large title, then the content. */
-function viewShell(name, title, meta) {
+/** A view's scrolling body. The selected section in the bar names it, so it starts with the content. */
+function viewShell(name) {
   const view = views[name];
   view.textContent = '';
-  const hero = heroes[name];
-  hero.setTitle(title);
-  hero.setMeta(meta);
-  view.appendChild(hero.el);
   const content = el('div', 'clock-content');
   view.appendChild(content);
   return content;
@@ -218,15 +213,8 @@ function viewShell(name, title, meta) {
 
 /* Alarms */
 
-function nextAlarmMeta() {
-  const n = S.next?.next_alarm;
-  if (!n) return [t('plugin.clock.alarms.none', null, 'No alarm set')];
-  const at = n.at - S.skew;
-  return [t('plugin.clock.alarms.next', { time: formatInstant(n.at) }, 'Next: {time}'), untilLabel(at - now())];
-}
-
 function renderAlarms() {
-  const content = viewShell('alarms', t('plugin.clock.view.alarms', null, 'Alarms'), nextAlarmMeta());
+  const content = viewShell('alarms');
   const ring = ringingBox('alarm');
   if (ring) content.appendChild(ring);
   if (!S.alarms.length) {
@@ -373,10 +361,7 @@ function presetLabel(ms) {
 }
 
 function renderTimers() {
-  const live = S.timers.filter((x) => x.state !== 'done').length;
-  const content = viewShell('timers', t('plugin.clock.view.timers', null, 'Timers'), [
-    live ? t('plugin.clock.timers.running', { n: live }, 'Running: {n}') : t('plugin.clock.timers.none', null, 'No timer running'),
-  ]);
+  const content = viewShell('timers');
   const ring = ringingBox('timer');
   if (ring) content.appendChild(ring);
 
@@ -556,9 +541,7 @@ const swToggle = () => swDo(stopwatchRunning(stopwatch) ? stopwatchPause(stopwat
 const swSecondary = () => swDo(stopwatchRunning(stopwatch) ? stopwatchLap(stopwatch) : stopwatchReset());
 
 function renderStopwatch() {
-  const content = viewShell('stopwatch', t('plugin.clock.view.stopwatch', null, 'Stopwatch'), [
-    t('plugin.clock.stopwatch.laps', { n: stopwatch.laps.length }, 'Laps: {n}'),
-  ]);
+  const content = viewShell('stopwatch');
   content.classList.add('clock-stopwatch');
   swDisplay = el('div', 'clock-stopwatch-display');
   swDisplay.setAttribute('role', 'timer');
@@ -641,10 +624,7 @@ function diffLabel(minutes) {
 }
 
 function renderWorld() {
-  const d = new Date();
-  const localTitle = timeIn(undefined, d, locale());
-  const dateText = new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
-  const content = viewShell('world', localTitle, [dateText, `UTC${offsetLabel(localOffsetMinutes(d))}`]);
+  const content = viewShell('world');
   if (!S.cities.length) {
     content.appendChild(emptyState({
       icon: 'ui/network',
@@ -850,13 +830,10 @@ export function mountClockTile() {
 
   bodyEl = el('div', 'clock-body');
   views = {};
-  heroes = {};
   for (const v of VIEWS) {
     const view = el('div', 'clock-view');
     view.dataset.view = v;
     views[v] = view;
-    heroes[v] = largeTitle({ title: '', meta: [], scroller: view });
-    heroes[v].el.classList.add('clock-hero');
     bodyEl.appendChild(view);
   }
   tileEl.appendChild(bodyEl);
@@ -876,11 +853,9 @@ export function unmountClockTile() {
   alarmModal = timerModal = cityModal = null;
   alarmForm = timerForm = null;
   switchEl?.destroy?.();
-  for (const h of Object.values(heroes)) h.dispose?.();
   tileEl?.remove();
   tileEl = switchEl = addBtn = bodyEl = swDisplay = swLaps = null;
   views = {};
-  heroes = {};
   loadToken += 1;
 }
 

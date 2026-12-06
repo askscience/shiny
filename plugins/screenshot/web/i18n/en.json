@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Whole screen",
   "plugin.screenshot.mode.region": "Region",
   "plugin.screenshot.mode.window": "Window",
-  "plugin.screenshot.list.count.one": "{count} screenshot",
-  "plugin.screenshot.list.count.other": "{count} screenshots",
   "plugin.screenshot.list.saved": "Saved",
   "plugin.screenshot.empty.title": "No screenshots yet",
   "plugin.screenshot.empty.body": "Press Print Screen, or use the buttons above.",

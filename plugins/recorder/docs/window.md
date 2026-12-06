@@ -6,16 +6,16 @@
 (`toolbar`, `toolButton`, `button`, `searchBar`, `chip`, `selectControl`,
 `waveform`, `levelMeter`, `progress`, `emptyState`, `modal`, `field`,
 `toggleRow`, `confirmDialog`, `promptDialog`, `paneStack`,
-`largeTitle`, `pullRefresh`); the big record and play buttons and the
+`pullRefresh`); the big record and play buttons and the
 transcript times are domain controls (`controlButton`).
 
 ## Layout
 
-- **Window bar**: New recording (kept when the bar folds), Import audio,
-  Settings.
-- **Library** (the pane stack's floor): a large title with the count, the
-  search field (titles, tags and transcripts; a hit shows the matching line
-  with its time and opens the recording there), tag chips, rows (title,
+- **Window bar**: the search (titles, tags and transcripts; a hit shows the
+  matching line with its time and opens the recording there), then New
+  recording (kept when the bar folds), Import audio, Settings. Typing in a
+  stacked window brings the library back over the detail.
+- **Library** (the pane stack's floor): no page title; tag chips, then rows (title,
   length, excerpt or match, date and tags; a red dot while recording, a
   spinner while transcribing). Right-click a row for open, rename,
   transcribe, delete. Pull down to refresh on touch.

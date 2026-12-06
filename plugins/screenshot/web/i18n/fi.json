@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Koko näyttö",
   "plugin.screenshot.mode.region": "Alue",
   "plugin.screenshot.mode.window": "Ikkuna",
-  "plugin.screenshot.list.count.one": "{count} kuvakaappaus",
-  "plugin.screenshot.list.count.other": "{count} kuvakaappausta",
   "plugin.screenshot.list.saved": "Tallennettu",
   "plugin.screenshot.empty.title": "Ei vielä kuvakaappauksia",
   "plugin.screenshot.empty.body": "Paina Print Screen tai käytä yllä olevia painikkeita.",

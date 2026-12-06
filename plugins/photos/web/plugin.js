@@ -273,6 +273,13 @@ function goBack() {
 function renderHead() {
   if (!headEl) return;
   titleEl.textContent = viewTitle();
+  // A top-level section is already named by the selected rail item: no page
+  // title or count (docs/core/ui-components.md, Window layout). An album, a
+  // result set or a search is content and keeps its name.
+  const content = view.kind === 'album' || view.kind === 'results' || view.kind === 'search';
+  titleEl.hidden = !content;
+  subEl.hidden = !content;
+  headEl.toggleAttribute('data-content-title', content);
   backBtn.hidden = !view.prev;
   headActionsEl.textContent = '';
   const add = (iconName, key, fallback, onClick, opts = {}) => {

@@ -19,27 +19,32 @@ The window wears the editorial skin shared by Dusk and Ink (after the
 `web/theme-lab/v4/` Mail mockup): hairlines instead of panels, small mono
 capitals for labels and metadata, grey pill buttons with a trailing arrow.
 
-- **Chrome** (`data-window-bar`, merged with the window controls by
-  `ensureWindowChrome` in `web/js/tiles.js`): account menu, the current folder
-  name (`.mail-chrome-title`), mono status labels, compose / sync / account
-  actions.
+- **Window bar** (`data-window-bar`, merged with the window controls by
+  `ensureWindowChrome` in `web/js/tiles.js`), in the shared order
+  (`docs/core/ui-components.md`, Window layout): the account menu (the
+  window's section choice), the search over the downloaded mail
+  (`searchBar`, sized by `.mail-chrome-search`; a clear button empties it),
+  then the actions: **New message** (the one labelled, primary button,
+  pinned with `data-keep`), three icon toggles for the list (unread only,
+  starred only, and the conversation view: one row per thread with a count
+  badge, remembered in `localStorage` `mail.threads`), Sync and Mail
+  accounts. The search and the toggles hide while no mailbox is set up.
+  Picking another folder or account, or a filter, empties the search.
 - **Folder rail**: mono `MAILBOX` eyebrow, account name and address, folders as
   plain rows (glyph, name, unread count in mono accent; the active folder is a
   grey pill), and a Mail accounts pill.
-- **Message list** (`.mail-scroll`, one scroller): a large folder title
-  (`.mail-hero`, display font 34px) with a mono count (`2 NEW · 14 MESSAGES`),
-  the search field, then 58px hairline rows — unread dot (accent), sender,
-  subject + preview on one ellipsised line, mono time. When the list is
-  narrower than 520px (reader open, small window) each row folds onto two
-  lines (container query `mail-list`). Next to the search, three icon
-  toggles: unread only, starred only, and the conversation view (one row per
-  thread with a count badge; remembered in `localStorage` `mail.threads`).
-  Starred rows show a star; more rows load as the list scrolls near its end.
+- **Message list** (`.mail-scroll`): no page title, it starts with the rows
+  (the selected folder in the rail says where you are). 58px hairline rows:
+  unread dot (accent), sender, subject + preview on one ellipsised line, mono
+  time. When the list is narrower than 520px (reader open, small window) each
+  row folds onto two lines (container query `mail-list`). Starred rows show a
+  star; more rows load as the list scrolls near its end.
   The rail lists a **Starred** pseudo-folder (starred mail of every folder)
   under the Inbox; folders get their glyph from the server's SPECIAL-USE
   roles. A message in the Drafts folder opens in the composer.
 - **Reader**: takes a column only while a message is selected
-  (`.mail-shell.has-reader`); subject head, Reply / Forward pills, icon tools
+  (`.mail-shell.has-reader`); subject head (the open message's title, marked
+  `data-content-title`), Reply / Forward pills, icon tools
   for Archive, Delete (to Trash; a confirmation only when it is for good) and
   Star, a More menu (Reply all, Mark unread, Move to a folder) and a close
   button, mono From / To / Date keys, the rest of the conversation as folded
@@ -87,18 +92,12 @@ non-pane sibling). In a window up to 700px wide, or on a phone, the shell is a
 column (`.mail-shell.is-stacked`): the folder rail is a strip across the top,
 the list is the floor and picking a message slides the reader in over it with
 the shared Back at the start of its actions row (its own Close hides there);
-Back, Escape, Android's Back and the edge swipe close the message. Every
+Back, Escape, Android's Back and the edge swipe close the message. The window
+bar stays one line: the search shrinks to a short pill first
+(`responsive.css`), then the trailing actions fold into its More menu, and the
+account menu shows its chevron alone. Every
 button in the window, the composer and the account manager has an icon, so a
 phone shows icons alone.
-
-### Large-title handover
-
-`syncScroll()` writes `--sc` (0…1 = `scrollTop / 56` of `.mail-scroll`) on the
-window element. CSS uses it to fade the large title out
-(`opacity: calc(1 - var(--sc))`), the bar's folder name in (`opacity: var(--sc)`),
-and the merged header's hairline and tint in — the header is targeted as
-`.mail-tile > .tile-header--merged`, so no hook in `tiles.js` is needed. With no
-list (onboarding) `--sc` stays 1, i.e. an ordinary header.
 
 ### Motion
 
@@ -109,7 +108,7 @@ re-renders for selection or read state do not replay it.
 Onboarding (while no account is verified), the account manager and the composer
 reuse the same grammar. Styles live in core's `web/css/tiles.css` (the Mail
 section, keyed by the `mail-*` prefix, the stacked layout included); the
-parts added later (view toggles, row badges, thread, overflow menu, composer
+parts added later (the bar's search and view toggles, row badges, thread, overflow menu, composer
 editor) live in the plugin's own `web/plugin.css`, loaded by
 `ensureStylesheet()`; the remaining narrow-window rules live in
 `web/ui/responsive.css`; strings in `web/i18n/*.json` (26 locales).

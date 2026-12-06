@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "L-iskrin kollu",
   "plugin.screenshot.mode.region": "Żona",
   "plugin.screenshot.mode.window": "Tieqa",
-  "plugin.screenshot.list.count.one": "{count} screenshot",
-  "plugin.screenshot.list.count.other": "{count} screenshots",
   "plugin.screenshot.list.saved": "Issejvjat",
   "plugin.screenshot.empty.title": "Għad m'hemm l-ebda screenshot",
   "plugin.screenshot.empty.body": "Agħfas Print Screen, jew uża l-buttuni ta' fuq.",

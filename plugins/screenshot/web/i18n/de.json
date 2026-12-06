@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Ganzer Bildschirm",
   "plugin.screenshot.mode.region": "Bereich",
   "plugin.screenshot.mode.window": "Fenster",
-  "plugin.screenshot.list.count.one": "{count} Bildschirmfoto",
-  "plugin.screenshot.list.count.other": "{count} Bildschirmfotos",
   "plugin.screenshot.list.saved": "Gespeichert",
   "plugin.screenshot.empty.title": "Noch keine Bildschirmfotos",
   "plugin.screenshot.empty.body": "Drücke Druck oder nutze die Schaltflächen oben.",

@@ -15,8 +15,6 @@
   "plugin.screenshot.mode.full": "Цял екран",
   "plugin.screenshot.mode.region": "Област",
   "plugin.screenshot.mode.window": "Прозорец",
-  "plugin.screenshot.list.count.one": "{count} снимка",
-  "plugin.screenshot.list.count.other": "{count} снимки",
   "plugin.screenshot.list.saved": "Запазена",
   "plugin.screenshot.empty.title": "Още няма снимки",
   "plugin.screenshot.empty.body": "Натиснете Print Screen или използвайте бутоните горе.",

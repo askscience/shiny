@@ -32,6 +32,16 @@
   padding-inline: 4px;
 }
 
+/* The search, then the actions (ui-components.md, Window layout). */
+/* The merged title bar pins its children's size; the search still gives way. */
+.feeds-bar .feeds-search,
+.feeds-tile .tile-header--merged > .feeds-bar > .feeds-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
+}
+
 .feeds-refresh.is-spinning svg {
   animation: feeds-spin 0.9s linear infinite;
 }
@@ -209,14 +219,6 @@
 }
 
 /* ── Items ──────────────────────────────────────────────────── */
-
-.feeds-items-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  padding: 0 14px 10px;
-}
 
 .feeds-rows {
   display: flex;

@@ -1,6 +1,6 @@
 import {
   button, controlButton, toolButton, searchBar, emptyState, toast, confirmDialog, promptDialog,
-  largeTitle, metaLine, eyebrow, paneStack, icon, pullRefresh, modal, field, input,
+  metaLine, eyebrow, paneStack, icon, pullRefresh, modal, field, input,
   select, toggleRow, slider, spinner, listReveal,
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -15,15 +15,15 @@ import * as M from './model.js';
  *
  * Three panes in a pane stack (ui paneStack):
  *
- *   feeds   — the smart views (Unread, All, Starred, Podcasts, Queue,
+ *   feeds: the smart views (Unread, All, Starred, Podcasts, Queue,
  *             Downloads) with counts, then the folders and subscriptions
  *             with their unread counts. Right-click a feed or folder for its
  *             actions (mark read, refresh, edit, unsubscribe).
- *   items   — a large title, the search field (SQLite FTS5 on the server),
- *             then the articles and episodes of the chosen view, newest
- *             first, loaded page by page. Rows that scroll out above the
- *             top are marked read (a setting).
- *   article — the bar (star, read, open original in the Browser, full
+ *   items: the articles and episodes of the chosen view, newest first,
+ *             loaded page by page; the window bar's search (SQLite FTS5 on
+ *             the server) narrows them. Rows that scroll out above the top
+ *             are marked read (a setting).
+ *   article: the bar (star, read, open original in the Browser, full
  *             text, and for episodes play, queue, download), the title and
  *             the sanitized content (the server rebuilds it from an allow
  *             list; images come through its proxy, lazily).
@@ -56,7 +56,6 @@ let feedsPane = null;
 let sideList = null;
 let itemsPane = null;
 let itemsScroll = null;
-let hero = null;
 let searchEl = null;
 let rowsEl = null;
 let moreEl = null;
@@ -182,14 +181,21 @@ async function loadOverview() {
   try {
     const data = await api('/api/feeds');
     if (!tileEl || !data) return;
-    overview = data;
+    // An answer missing a part (an older or partial server) keeps the empty one.
+    overview = {
+      ...data,
+      feeds: data.feeds || [],
+      folders: data.folders || [],
+      counts: data.counts || {},
+      settings: data.settings || {},
+    };
   } catch (e) {
     fail(e, 'plugin.feeds.toast.loadFailed', 'Could not load the feeds');
   }
   if (scope.kind === 'feed' && !feedById(scope.id)) scope = { kind: 'view', id: 'unread' };
   if (scope.kind === 'folder' && !folderById(scope.id)) scope = { kind: 'view', id: 'unread' };
   renderSidebar();
-  renderHero();
+  renderScope();
 }
 
 function feedIcon(feed, size = 18) {
@@ -350,7 +356,7 @@ function selectScope(next, { show = true } = {}) {
   query = '';
   if (searchEl?.input) searchEl.input.value = '';
   renderSidebar();
-  renderHero();
+  renderScope();
   void loadItems({ reset: true });
   if (show) nav?.show('items');
 }
@@ -390,29 +396,12 @@ async function loadItems({ reset = false } = {}) {
     if (seq === loadSeq) loading = false;
   }
   renderRows();
-  renderHero();
   scheduleProgressPoll();
 }
 
-function renderHero() {
-  if (!hero) return;
-  hero.setTitle(scopeTitle());
-  const parts = [];
-  const counts = overview.counts || {};
-  if (scope.kind === 'feed') {
-    const f = feedById(scope.id);
-    if (f) parts.push(tp('plugin.feeds.count.unread', f.unread || 0, null, `${f.unread || 0} unread`));
-    if (f?.error) parts.push(t('plugin.feeds.feedError', null, 'Not updating'));
-  } else if (scope.kind === 'folder') {
-    const g = M.groupFeeds(overview.feeds, overview.folders).groups.find((x) => x.folder_id === scope.id);
-    parts.push(tp('plugin.feeds.count.unread', g?.unread || 0, null, `${g?.unread || 0} unread`));
-  } else if (scope.id === 'unread' || scope.id === 'all') {
-    parts.push(tp('plugin.feeds.count.unread', counts.unread || 0, null, `${counts.unread || 0} unread`));
-  } else {
-    parts.push(tp('plugin.feeds.count.items', items.length, null, `${items.length} items`));
-  }
-  if (query.trim()) parts.push(`"${query.trim()}"`);
-  hero.setMeta(parts);
+/** The list names its scope for assistive technology; the rail shows it. */
+function renderScope() {
+  rowsEl?.setAttribute('aria-label', scopeTitle());
 }
 
 function rowFor(it) {
@@ -676,7 +665,6 @@ async function setRead(it, read) {
   adjustUnread(it.feed_id, read ? -1 : 1);
   repaintRow(it.item_id);
   renderSidebar();
-  renderHero();
   renderArticleBar();
   try {
     const data = await api('/api/feeds/items/mark', 'POST', { item_ids: [it.item_id], read });
@@ -703,7 +691,6 @@ async function flushRead() {
   const ids = [...pendingRead];
   pendingRead = new Set();
   renderSidebar();
-  renderHero();
   try {
     const data = await api('/api/feeds/items/mark', 'POST', { item_ids: ids, read: true });
     if (data?.counts) overview.counts = data.counts;
@@ -1597,24 +1584,6 @@ function buildItemsPane() {
   itemsScroll.className = 'feeds-items-scroll';
   itemsScroll.addEventListener('scroll', onItemsScroll, { passive: true });
   itemsPane.appendChild(itemsScroll);
-  hero = largeTitle({ title: scopeTitle(), meta: [], scroller: itemsScroll });
-  itemsScroll.appendChild(hero.el);
-  const tools = document.createElement('div');
-  tools.className = 'feeds-items-tools';
-  searchEl = searchBar({
-    placeholder: t('plugin.feeds.search', null, 'Search articles'),
-    onInput: (value) => {
-      query = value;
-      window.clearTimeout(searchTimer);
-      searchTimer = window.setTimeout(() => { void loadItems({ reset: true }); renderHero(); }, 250);
-    },
-    onClear: () => { query = ''; void loadItems({ reset: true }); renderHero(); },
-    clearLabel: t('plugin.feeds.searchClear', null, 'Clear search'),
-  });
-  searchEl.classList.add('feeds-search');
-  const markAll = toolButton('ui/check', t('plugin.feeds.action.markAllRead', null, 'Mark all as read'), () => void markAllRead());
-  tools.append(searchEl, markAll);
-  itemsScroll.appendChild(tools);
   rowsEl = document.createElement('div');
   rowsEl.className = 'feeds-rows';
   rowsEl.setAttribute('role', 'list');
@@ -1664,19 +1633,35 @@ export function mountFeedsTile() {
   const bar = document.createElement('div');
   bar.className = 'feeds-bar';
   bar.dataset.windowBar = '';
-  const addLabel = t('plugin.feeds.action.add', null, 'Add a feed');
-  const addBtn = button({ icon: 'ui/plus', label: addLabel, variant: 'primary', size: 'sm', onClick: openAddDialog });
+  // The views and subscriptions live in the rail: the bar is the search, then the actions.
+  searchEl = searchBar({
+    placeholder: t('plugin.feeds.search', null, 'Search articles'),
+    onInput: (value) => {
+      query = value;
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => {
+        if (nav?.isStacked() && nav.top() !== 'items') nav.show('items');
+        void loadItems({ reset: true });
+      }, 250);
+    },
+    onClear: () => { query = ''; void loadItems({ reset: true }); },
+    clearLabel: t('plugin.feeds.searchClear', null, 'Clear search'),
+  });
+  searchEl.classList.add('feeds-search');
+  const addBtn = button({ icon: 'ui/plus', label: t('plugin.feeds.action.add', null, 'Add a feed'), variant: 'primary', size: 'sm', onClick: openAddDialog });
   addBtn.dataset.keep = '';
-  const refreshBtn = button({ icon: 'ui/refresh', label: t('plugin.feeds.action.refresh', null, 'Refresh'), variant: 'ghost', size: 'sm', onClick: () => void refresh() });
+  const markAllBtn = toolButton('ui/check', t('plugin.feeds.action.markAllRead', null, 'Mark all as read'), () => void markAllRead());
+  const refreshBtn = toolButton('ui/refresh', t('plugin.feeds.action.refresh', null, 'Refresh'), () => void refresh());
   refreshBtn.classList.add('feeds-refresh');
-  const settingsBtn = button({ icon: 'ui/settings', label: t('plugin.feeds.action.settings', null, 'Settings'), variant: 'ghost', size: 'sm', onClick: openSettings });
-  bar.append(addBtn, refreshBtn, settingsBtn);
+  const settingsBtn = toolButton('ui/settings', t('plugin.feeds.action.settings', null, 'Settings'), openSettings);
+  bar.append(searchEl, addBtn, markAllBtn, refreshBtn, settingsBtn);
   tileEl.appendChild(bar);
 
   bodyEl = document.createElement('div');
   bodyEl.className = 'feeds-body';
   bodyEl.append(buildFeedsPane(), buildItemsPane(), buildArticlePane());
   tileEl.appendChild(bodyEl);
+  renderScope();
 
   nav = paneStack(bodyEl, {
     panes: [
@@ -1685,7 +1670,6 @@ export function mountFeedsTile() {
       { id: 'article', el: articlePane },
     ],
     compactWhen: ({ width, phone }) => phone || width <= 760,
-    onChange: () => hero?.sync(),
   });
 
   tileEl.appendChild(buildPlayer());
@@ -1727,8 +1711,6 @@ export function unmountFeedsTile() {
   releasePull = null;
   nav?.destroy();
   nav = null;
-  hero?.dispose();
-  hero = null;
   tileEl?.remove();
   tileEl = null;
   bodyEl = feedsPane = sideList = itemsPane = itemsScroll = searchEl = rowsEl = moreEl = null;
