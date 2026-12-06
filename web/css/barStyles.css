@@ -65,7 +65,7 @@ html[data-bar-style='isles'] .hud-header-main {
 }
 
 /* `:where` keeps the id out of the specificity, so the per-pill rules below win. */
-html[data-bar-style='isles'] :where(.hud-group--time, .hud-group--apps, #hud-top) {
+html[data-bar-style='isles'] :where(.hud-group--time, .hud-group--window, .hud-group--apps, #hud-top) {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -128,6 +128,9 @@ html[data-bar-style='isles'][data-bar-pos='center'] .hud-group--apps { margin-in
    far end of the top row on its own. */
 html[data-bar-style='isles'][data-bar-pos='split'] #hud-top { margin-left: auto; }
 html[data-bar-style='isles'][data-bar-pos='split'] .hud-group--apps { margin-inline: 0; }
+/* The focused window's menu is an isle of its own beside the time. */
+html[data-bar-style='isles'][data-bar-pos='split'] .hud-group--window { margin-left: var(--desktop-gap, 10px); }
+html[data-bar-style='isles'][data-bar-pos='split'] .hud-window-menu-trigger { margin-left: 0; }
 
 /* ═══ Strip ═══════════════════════════════════════════════════ */
 

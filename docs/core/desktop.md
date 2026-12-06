@@ -770,6 +770,19 @@ app's own toolbars. The desktop leaves both bands
 dock hangs above the dock's centre, and the chat thread keeps clear of it. On a
 phone `effectiveImmersive()` forces `top`, so the split never reaches it.
 
+The free start of a split bar's top half shows the **focused window's menu**
+(`web/js/hudWindowMenu.js`, `.hud-group--window` right after the time group,
+an isle of its own in `isles`, left out in `capsule`). The trigger is the
+window's icon and name; it follows `desktop:changed`, `windows:changed` and a
+click that raises a floating window. The menu is read from the window when it
+opens, never declared by the plugin: the sections (a `.ui-segmented` or the
+tabs of a `.ui-tabstrip` in its `[data-window-bar]`, the current one checked),
+a Search row that focuses the bar's search, every labelled button of the bar
+including the ones `compactToolbar` folded into "More" (`overflowList()`), then
+Full screen and Close. A row closes the menu and clicks the window's own
+control, so a control with its own popover opens it in the window. A window
+with no window bar gets only the window rows.
+
 The bar's **style** is a separate choice (`bar_style`, Settings → Appearance →
 "Top bar style"), published as `data-bar-style` and drawn entirely by
 `web/css/barStyles.css` (loaded after the theme's `app.css`). The DOM and the

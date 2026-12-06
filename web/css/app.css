@@ -273,6 +273,22 @@ html[data-hud-percent='0'] .hud-battery-pct { display: none; }
 }
 .ui-hud-menu-popup.network-menu,
 .ui-hud-menu-popup.bluetooth-menu { --hud-menu-width: 320px; }
+
+/* The focused window's menu at the start of a split bar's top half
+   (js/hudWindowMenu.js). Only the split bar has room for it: every other
+   position, the phone and the capsule style leave it out. */
+.hud-group--window[hidden],
+html:not([data-bar-pos='split']) .hud-group--window,
+html[data-phone='1'] .hud-group--window,
+html[data-bar-style='capsule'] .hud-group--window { display: none !important; }
+.hud-window-menu-trigger { flex: 0 1 auto; min-width: 0; max-width: 260px; margin-left: 4px; }
+.hud-window-menu-icon { display: inline-flex; flex: none; }
+.hud-window-menu-icon > * { width: 16px; height: 16px; }
+.ui-hud-menu-popup.window-menu { --hud-menu-width: 280px; }
+/* Rows borrow the window's own glyphs: one size, and a blank keeps the
+   titles aligned when a control has no icon. */
+.window-menu .hud-menu-row > .hud-menu-icon { width: 17px; height: 17px; }
+.hud-window-menu-blank { display: inline-block; }
 .hud-menu-body {
   flex: 1;
   min-height: 0;

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Window menu in the split top bar.** With the top bar split (status on
+  top, apps in the bottom dock), the free left side of the top bar shows the
+  focused window's icon and name. A click opens a menu with that window's
+  sections, its search, every action of its window bar (also the ones a
+  narrow window folded into "More"), then Full screen and Close. It is read
+  from the window itself, so every plugin has it without changes.
+
 ### Fixed
 
 - **Menu headings are no longer cut in half.** In a menu taller than the

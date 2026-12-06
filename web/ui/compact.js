@@ -238,6 +238,9 @@ export function compactToolbar(bar, { compactWhen = null, fold = FOLD } = {}) {
   const api = {
     refresh,
     isCompact: () => compact,
+    /** The "More" menu's list (the folded actions, in bar order), or null
+     *  before anything folded. The split bar's window menu reads it. */
+    overflowList: () => list,
     destroy() {
       ro?.disconnect();
       mo?.disconnect();

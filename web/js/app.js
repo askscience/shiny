@@ -28,6 +28,7 @@ import { initHudBattery } from './hudBattery.js';
 import { initHudPower } from './powerMenu.js';
 import { initHudDividers } from './hudDivider.js';
 import { initHudDock } from './hudDock.js';
+import { initHudWindowMenu } from './hudWindowMenu.js';
 import { initHudPlugins, openPlugin } from './hudPlugins.js';
 import { initPluginHud } from './pluginHud.js';
 import { initPluginNotify } from './pluginNotify.js';
@@ -92,6 +93,8 @@ async function boot() {
   initHudDividers();
   // A split bar keeps the tray and the voice bar in a dock on the bottom edge.
   initHudDock();
+  // …and the free start of its top half shows the focused window's menu.
+  initHudWindowMenu();
   // Interface language before anything can render text — the sign-in screen is
   // static markup that showLogin() reveals as-is, so the catalogs have to be
   // in hand before the first reveal (the splash still covers the app here).

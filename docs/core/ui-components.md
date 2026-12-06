@@ -116,6 +116,13 @@ open item (an album, an article, a note), an empty state, a pane's
 The responsive harness flags a heading of 20px or more in a window body
 outside an open item's view.
 
+
+With the top bar split, the bar's start shows the focused window's menu, built
+from its window bar (web/js/hudWindowMenu.js): its sections, its search and
+every labelled action, the folded ones too. Give every icon-only action an
+`aria-label` or `title` (the shared buttons do) and keep section switches as
+`segmented`, and the menu needs nothing from the plugin.
+
 ## Search
 
 `searchBar()` renders a soft pill in the grey of the window bar's own buttons
