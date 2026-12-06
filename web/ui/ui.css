@@ -784,6 +784,10 @@ html[data-phone="1"] .ui-swatch { width: 36px; height: 36px; }
   backdrop-filter: blur(var(--glass-blur-panel)) saturate(var(--glass-saturate));
   -webkit-backdrop-filter: blur(var(--glass-blur-panel)) saturate(var(--glass-saturate));
 }
+/* Rows keep their height and the menu scrolls: an ellipsised heading would
+   otherwise shrink under its capitals once the menu outgrows max-height. */
+.ui-menu > *,
+.ui-autocomplete > * { flex-shrink: 0; }
 .ui-menu-item {
   display: flex;
   align-items: center;

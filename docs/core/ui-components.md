@@ -56,6 +56,11 @@ name. `menuSurface({ className, onEscape })` and `menuItem({ label, onClick,
 disabled, className })` provide a shared menu with arrow/Home/End navigation.
 Call `.focusFirst()` after showing and positioning the surface; Escape restores
 focus. The owner updates `aria-expanded` when opening/closing its menu.
+A menu longer than its max-height scrolls: every direct child of `.ui-menu`,
+`.ctx-menu` and the top-bar menus keeps its height (`flex-shrink: 0`), so a
+heading or label with an ellipsis is never squeezed under its capitals. A
+plugin that needs an inner scrolling list gives that list its own
+`max-height` instead of relying on the menu to shrink it.
 
 Do not assign `className` after creating a shared control: that discards its
 base classes. Use `classList.add()` for layout hooks. If a reusable component is

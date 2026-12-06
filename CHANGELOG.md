@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Menu headings are no longer cut in half.** In a menu taller than the
+  space it is allowed (right-click menus on a plugin, document menus, Calc's
+  popups, the top-bar menus), the browser squeezed the small-capitals
+  headings to a sliver and showed only the top of the letters. Menu rows now
+  keep their height and the menu scrolls instead.
+
 ## [0.4.0] - 2026-12-06
 
 ### Changed

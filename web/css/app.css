@@ -1243,6 +1243,12 @@ html[data-hud-weather-text='0'] .hud-meteo:not(.unavailable) #hud-meteo-label { 
   animation: hudMenuIn var(--duration-fast) var(--ease-out);
 }
 .ctx-menu::-webkit-scrollbar { display: none; }
+/* A menu taller than its max-height scrolls; it never squeezes its rows. A
+   flex item with overflow:hidden (a heading's ellipsis) may otherwise shrink
+   below its text and show only the top of the capitals. */
+.ctx-menu > *,
+.hud-menu-body > *,
+.ui-hud-menu-popup > :not(.hud-menu-body) { flex-shrink: 0; }
 
 .ctx-menu-item {
   display: flex;
