@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-06
+
 ### Changed
 
 - **Plugin windows share one layout**, the one Music already had: the
@@ -11,7 +13,11 @@
   and count labels; their searches and view switches move into the window
   bar. In a narrow window the bar's search shrinks before any action folds.
   The rule is written in docs/core/ui-components.md (Window layout), and the
-  responsive test flags a page title in a window body.
+  responsive test flags a page title in a window body. Every window bar has
+  the same inset, and its sections stay on one line. Published plugins:
+  Calendar 0.1.4, Clock 0.1.2, Contacts 0.1.1, Feeds 0.1.1, Mail 0.1.7,
+  Notes 0.1.1, Photos 0.1.1, Reader 0.1.1, Recorder 0.1.1, Screenshot
+  0.1.1, Tasks 0.1.1.
 
 ## [0.3.9] - 2026-12-06
 
