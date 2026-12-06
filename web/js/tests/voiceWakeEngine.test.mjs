@@ -160,13 +160,16 @@ async function prepared(engine) {
   setSttEngine(engine);
   setWakeWord(true);
   await recognition.prepareVoice();
-  assert.ok(voskModelLoads > 0, 'prepareVoice loads the Vosk model for the wake listener');
 }
 
 /* ── 1. Whisper selected: the wake phase still runs on Vosk ──── */
 
+// With Whisper as the engine the wake model is not loaded at boot (it held
+// 100-200 MB of the desktop page for nothing): the first wake session loads it.
 await prepared('whisper');
+assert.equal(voskModelLoads, 0, 'prepareVoice leaves the wake model unloaded with Whisper');
 await recognition.startListening('wake');
+assert.ok(voskModelLoads > 0, 'the first wake session loads the Vosk model');
 assert.equal(micAcquisitions, 1);
 
 const voskFramesBeforeIdle = voskFrames;
