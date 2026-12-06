@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.3.8] - 2026-12-06
+
+### Added
+
+- **16-inch MacBook Pros run cool at rest**: on MacBookPro16,1 and 16,4 the
+  installer moves the internal panel to the Intel iGPU, so the Radeon drops
+  from about 14 W to 4 W at idle and the CPU idles near 50 °C instead of
+  70 °C. The Radeon is still there for games and local models. The panel
+  comes back on its own after the lid is opened. Existing installs: run
+  `sudo scripts/install-t2-igd.sh` from the repository and reboot.
+
 ### Fixed
 
 - **Idle desktop no longer heats the machine**: the assistant's dot grid
