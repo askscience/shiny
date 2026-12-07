@@ -1,6 +1,6 @@
 name = "pdf"
-version = "0.3.6"
-min_host = "0.4.2"
+version = "0.3.7"
+min_host = "0.4.3"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

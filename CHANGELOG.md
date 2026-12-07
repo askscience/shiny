@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-07
+
+### Published plugins
+
+These need LiteAura 0.4.3 (`min_host`): Browser 0.3.1, Calculator 0.1.5,
+Calendar 0.1.6, Capture 0.2.0, Contacts 0.1.3, Files 0.1.7, Impress 0.1.8,
+Mail 0.1.9, Monitor 0.1.1, Music 0.1.3, PDF 0.3.7, Studio 0.1.8, Word 0.1.8,
+YouTube 0.1.4.
+
 ### Added
 
 - Browser: Netflix, Disney+, Prime Video and other protected streaming
