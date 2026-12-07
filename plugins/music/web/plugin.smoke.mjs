@@ -578,12 +578,22 @@ check('a downloadable result offers Download', dmenu.some((e) => e.label === 'Do
 dmenu.find((e) => e.label === 'Download').onClick();
 await settle();
 check('Download posts the discover id', calls.posts.some((p) => p.url === '/api/music/discover/download' && p.body.id === 'archive:t:gd77/d1t01.mp3'));
+check('a result offers Go to artist', dmenu.some((e) => e.label === 'Go to artist'));
+const artistLink = tile.querySelectorAll('.music-row-link')[0];
+check('the artist in a row is a link', artistLink?.textContent === 'Grateful Dead');
 tile.querySelector('.music-back').dispatch('click');
 await settle();
 check('Back returns to the same grid without reloading it', calls.fetches.filter((u) => u.startsWith('/api/music/discover/browse')).length === archiveBrowses
   && tile.querySelectorAll('.music-card')[0] === cells[0]);
 check('the grid keeps its scroll position', tile.querySelector('.music-scroll').scrollTop === 420);
 check('on the grid there is no Back at all', tile.querySelector('.music-back').hidden === true && backHandlers.length === 0);
+// An Archive artist has no page of their own: their name is searched instead.
+tile.querySelectorAll('.music-card')[0].dispatch('click');
+await settle();
+tile.querySelectorAll('.music-row-link')[0].dispatch('click');
+await settle();
+check('an Archive artist opens a Discover search for the name', calls.fetches.at(-1).startsWith('/api/music/discover/browse')
+  && calls.fetches.at(-1).includes('q=Grateful%20Dead'), calls.fetches.slice(-2).join(' '));
 
 // Jamendo appears once a key is saved in the settings.
 tile.querySelectorAll('.ui-tool').find((b) => b.title === 'Settings').dispatch('click');

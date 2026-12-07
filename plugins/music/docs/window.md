@@ -100,6 +100,14 @@ when the licence allows it) and Open the source page; links open through
 the desktop's `openUrl`. The desktop language goes along as `lang` so
 suggestions can follow it.
 
+A track's artist opens their tracks: the artist in a row's subtitle is a
+link, and the track menu and the About page have Go to artist. Audius and
+Jamendo artists open a detail page like a collection (their picture, name
+and tracks, most played first, up to 100); the Internet Archive has no
+artist pages, so its artists turn into a Discover search for the name. On
+the artist's own page the name is plain text and the menu leaves the entry
+out.
+
 The settings page (the gear in Discover, the folder button in the library)
 holds the music folders, the online lookup switch and the Jamendo client ID:
 a password field with a short hint, icon buttons to save, test (one Jamendo
@@ -115,8 +123,8 @@ the masked key shows as the placeholder.
 - Playlist: rename, delete (asks first; the songs stay).
 - Station: play, favourite.
 - Discover track card: play, play next, add to the queue, add to a playlist,
-  favourite, about this track, download (when the licence allows it), open
-  the source page.
+  favourite, go to artist, about this track, download (when the licence
+  allows it), open the source page.
 - Discover collection card: open, play, shuffle, add to the queue, open the
   source page.
 - Window (right-click on the frame): play or pause, next, previous, stop,

@@ -287,6 +287,9 @@
 }
 
 .music-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-row-link { all: unset; cursor: pointer; border-radius: 4px; }
+.music-row-link:hover { color: var(--text, inherit); text-decoration: underline; }
+.music-row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* The star stays quiet until it is on (or the row is hovered). */
 .music-track .music-fav:not(.is-on) { opacity: 0; }

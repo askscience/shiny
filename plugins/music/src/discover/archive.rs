@@ -227,6 +227,7 @@ pub fn parse_item(v: &Json) -> Option<(DCollection, Vec<DTrack>)> {
                 source_id: format!("{ident}/{name}"),
                 title,
                 artist,
+                artist_id: String::new(),
                 album: album.clone(),
                 genre: genre.clone(),
                 track_no,

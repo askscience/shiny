@@ -2663,6 +2663,7 @@ function dItem(x) {
     source: x.source || '',
     title: x.title || '',
     artist: x.artist || '',
+    artistId: x.artist_id || '',
     album: x.album || '',
     art: x.artwork || x.cover_url || '',
     duration: x.duration_s ?? Math.round((x.duration_ms || 0) / 1000),
@@ -2754,6 +2755,27 @@ async function downloadDiscover(item) {
 }
 
 /** Menu entries every streamed track has (results and stored rows). */
+/**
+ * A streamed track's artist: their page on the source (Audius and Jamendo
+ * have one: their tracks, most played first), or, where the source has no
+ * artist pages (the Internet Archive), a Discover search for the name.
+ */
+function openDiscoverArtist(item) {
+  if (item.artistId) {
+    if (ui.detail?.id === item.artistId) return;
+    openDetail({ kind: 'dcollection', id: item.artistId, title: item.artist });
+    return;
+  }
+  if (!item.artist || !search) return;
+  ui.detail = null;
+  ui.trail = [];
+  search.input.value = item.artist;
+  ui.query = item.artist;
+  renderNav();
+  void renderContent();
+  syncBack();
+}
+
 function streamEntries(item) {
   const out = [
     { type: 'item', label: m('discover.about', null, 'About this track'), icon: 'ui/info', onClick: () => openDetail({ kind: 'dtrack', track: item.raw }) },
@@ -2776,6 +2798,9 @@ async function discoverMenu(item, items, i, x, y) {
       icon: 'ui/star',
       onClick: () => void favoriteDiscover(item, !item.favorite),
     },
+    ...(item.artist && ui.detail?.id !== item.artistId
+      ? [{ type: 'item', label: m('action.goToArtist', null, 'Go to artist'), icon: 'ui/user', onClick: () => openDiscoverArtist(item) }]
+      : []),
     { type: 'separator' },
     ...streamEntries(item),
   ], x, y);
@@ -2817,7 +2842,25 @@ function discoverList(raw) {
     name.textContent = item.title;
     const sub = document.createElement('div');
     sub.className = 'music-row-sub';
-    sub.textContent = [item.artist || unknownArtist(), item.license].filter(Boolean).join(' · ');
+    // The artist opens their tracks (not on their own page, where it would
+    // open itself again).
+    if (item.artist && ui.detail?.id !== item.artistId) {
+      const who = document.createElement('button');
+      who.type = 'button';
+      who.className = 'music-row-link';
+      who.textContent = item.artist;
+      who.title = m('action.goToArtist', null, 'Go to artist');
+      who.addEventListener('click', (e) => { e.stopPropagation(); openDiscoverArtist(item); });
+      who.addEventListener('keydown', (e) => e.stopPropagation());
+      sub.append(who);
+      if (item.license) {
+        const lic = document.createElement('span');
+        lic.textContent = ` · ${item.license}`;
+        sub.append(lic);
+      }
+    } else {
+      sub.textContent = [item.artist || unknownArtist(), item.license].filter(Boolean).join(' · ');
+    }
     main.append(name, sub);
     const dur = document.createElement('span');
     dur.className = 'music-track-dur';
@@ -3050,6 +3093,7 @@ function renderDTrack(d) {
     toolButton('ui/play', m('action.play', null, 'Play'), () => void playDiscover([item])),
     toolButton('ui/list-ordered', m('action.addToQueue', null, 'Add to queue'), () => void queueDiscover([item], 'end')),
   ];
+  if (item.artist) actions.push(toolButton('ui/user', m('action.goToArtist', null, 'Go to artist'), () => openDiscoverArtist(item)));
   if (item.downloadable) actions.push(toolButton('ui/download', m('discover.download', null, 'Download'), () => void downloadDiscover(item)));
   if (item.pageUrl) actions.push(toolButton('ui/link', m('discover.sourcePage', null, 'Open the source page'), () => openLink(item.pageUrl)));
   setHead(item.title, sourceName(item.source), actions);

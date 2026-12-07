@@ -86,6 +86,9 @@ pub struct DTrack {
     pub source_id: String,
     pub title: String,
     pub artist: String,
+    /// The artist's page as a discover id (`audius:u:<user>`,
+    /// `jamendo:r:<artist>`), empty when the source has none (Archive).
+    pub artist_id: String,
     pub album: String,
     pub genre: String,
     pub track_no: i64,
@@ -106,7 +109,7 @@ pub struct DTrack {
 }
 
 /// A group of tracks: an Archive item (a concert, an album), an Audius
-/// playlist, a Jamendo album.
+/// playlist, a Jamendo album, or an artist's tracks on Audius or Jamendo.
 #[derive(Debug, Clone, Default, Serialize)]
 pub struct DCollection {
     pub id: String,
@@ -134,9 +137,12 @@ pub struct Page {
 pub enum Ref {
     Track(Source, String),
     Collection(Source, String),
+    /// An artist's page: their tracks, most played first.
+    Artist(Source, String),
 }
 
-/// Parse `<source>:<t|p|a|i>:<id>`. An Archive track id is
+/// Parse `<source>:<t|p|a|i|u|r>:<id>` (`u` an Audius user, `r` a Jamendo
+/// artist). An Archive track id is
 /// `<identifier>/<file>` (identifiers never hold a `/`).
 pub fn parse_id(id: &str) -> Option<Ref> {
     let mut parts = id.trim().splitn(3, ':');
@@ -150,6 +156,7 @@ pub fn parse_id(id: &str) -> Option<Ref> {
         (Source::Audius, "t") | (Source::Jamendo, "t") if valid_plain_id(rest) => Some(Ref::Track(source, rest.into())),
         (Source::Audius, "p") | (Source::Jamendo, "a") if valid_plain_id(rest) => Some(Ref::Collection(source, rest.into())),
         (Source::Archive, "i") if archive::valid_identifier(rest) => Some(Ref::Collection(source, rest.into())),
+        (Source::Audius, "u") | (Source::Jamendo, "r") if valid_plain_id(rest) => Some(Ref::Artist(source, rest.into())),
         (Source::Archive, "t") => {
             let (ident, file) = rest.split_once('/')?;
             if archive::valid_identifier(ident) && !file.is_empty() && !file.split('/').any(|p| p == ".." || p.is_empty()) {
@@ -394,17 +401,30 @@ pub async fn browse(db: &Db, uid: &str, source: Source, q: &Query) -> Result<Pag
 
 /// A collection's tracks.
 pub async fn collection(db: &Db, uid: &str, id: &str) -> Result<(DCollection, Vec<DTrack>), AppError> {
-    let Some(Ref::Collection(source, sid)) = parse_id(id) else {
-        return Err(AppError::BadRequest(format!("not a collection id: {id}")));
-    };
-    usable(db, uid, source)?;
-    let out = match source {
-        Source::Audius => audius::playlist(&sid).await?,
-        Source::Archive => archive::item(&sid).await?,
-        Source::Jamendo => {
-            let key = jamendo_key(db, uid).unwrap_or_default();
-            jamendo::album(&key, &sid).await?
+    let out = match parse_id(id) {
+        Some(Ref::Collection(source, sid)) => {
+            usable(db, uid, source)?;
+            match source {
+                Source::Audius => audius::playlist(&sid).await?,
+                Source::Archive => archive::item(&sid).await?,
+                Source::Jamendo => {
+                    let key = jamendo_key(db, uid).unwrap_or_default();
+                    jamendo::album(&key, &sid).await?
+                }
+            }
         }
+        Some(Ref::Artist(source, sid)) => {
+            usable(db, uid, source)?;
+            match source {
+                Source::Audius => audius::artist(&sid).await?,
+                Source::Jamendo => {
+                    let key = jamendo_key(db, uid).unwrap_or_default();
+                    jamendo::artist(&key, &sid).await?
+                }
+                Source::Archive => return Err(AppError::BadRequest(format!("not a collection id: {id}"))),
+            }
+        }
+        _ => return Err(AppError::BadRequest(format!("not a collection id: {id}"))),
     };
     remember(&out.1);
     Ok(out)
@@ -471,7 +491,7 @@ pub async fn resolve(db: &Db, uid: &str, ids: &[String]) -> Result<Vec<DTrack>, 
                     None => out.push(fetch_track(db, uid, source, &sid).await?),
                 }
             }
-            Some(Ref::Collection(..)) => out.extend(collection(db, uid, id).await?.1),
+            Some(Ref::Collection(..) | Ref::Artist(..)) => out.extend(collection(db, uid, id).await?.1),
             None => return Err(AppError::BadRequest(format!("not a discover id: {id}"))),
         }
     }
@@ -776,6 +796,9 @@ mod tests {
         assert_eq!(parse_id("audius:p:DOPRl"), Some(Ref::Collection(Source::Audius, "DOPRl".into())));
         assert_eq!(parse_id("jamendo:t:1532771"), Some(Ref::Track(Source::Jamendo, "1532771".into())));
         assert_eq!(parse_id("jamendo:a:145774"), Some(Ref::Collection(Source::Jamendo, "145774".into())));
+        assert_eq!(parse_id("audius:u:nlGNe"), Some(Ref::Artist(Source::Audius, "nlGNe".into())));
+        assert_eq!(parse_id("jamendo:r:7872"), Some(Ref::Artist(Source::Jamendo, "7872".into())));
+        assert_eq!(parse_id("archive:u:x"), None);
         assert_eq!(
             parse_id("archive:i:gd77-05-08.sbd.hicks.4982.sbeok.shnf"),
             Some(Ref::Collection(Source::Archive, "gd77-05-08.sbd.hicks.4982.sbeok.shnf".into()))

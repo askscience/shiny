@@ -159,6 +159,10 @@ pub fn parse_track(v: &Json) -> Option<DTrack> {
         source_id: id.clone(),
         title,
         artist: s(v, "artist_name"),
+        artist_id: {
+            let a = s(v, "artist_id");
+            if !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()) { format!("jamendo:r:{a}") } else { String::new() }
+        },
         album: s(v, "album_name"),
         genre,
         track_no: v.get("position").and_then(|x| x.as_i64()).unwrap_or(0),
@@ -271,6 +275,43 @@ pub async fn album(key: &str, id: &str) -> Result<(DCollection, Vec<DTrack>), Ap
     Ok((info, list))
 }
 
+/// An artist's page: their tracks, most popular first, and the artist's
+/// name and picture.
+pub async fn artist(key: &str, id: &str) -> Result<(DCollection, Vec<DTrack>), AppError> {
+    let url = format!(
+        "{API}/tracks/?client_id={}&format=json&artist_id={}&limit=100&order=popularity_total&include=musicinfo+licenses&imagesize=300&audioformat=mp31",
+        percent_encode(key),
+        percent_encode(id)
+    );
+    let list = tracks(&url).await?;
+    let meta = get_json(&format!(
+        "{API}/artists/?client_id={}&format=json&id={}",
+        percent_encode(key),
+        percent_encode(id)
+    ))
+    .await
+    .ok();
+    let found = meta.as_ref().and_then(|v| v.pointer("/results/0")).cloned().unwrap_or(Json::Null);
+    let name = Some(s(&found, "name")).filter(|n| !n.is_empty()).or_else(|| list.first().map(|t| t.artist.clone())).unwrap_or_default();
+    if name.is_empty() && list.is_empty() {
+        return Err(AppError::NotFound("Jamendo has no such artist".into()));
+    }
+    let image = s(&found, "image");
+    let info = DCollection {
+        id: format!("jamendo:r:{id}"),
+        source: "jamendo".into(),
+        title: name,
+        artist: String::new(),
+        year: String::new(),
+        artwork: if image.starts_with("https://") { image } else { list.first().map(|t| t.artwork.clone()).unwrap_or_default() },
+        tracks: list.len() as i64,
+        license: String::new(),
+        license_url: String::new(),
+        page_url: format!("https://www.jamendo.com/artist/{id}"),
+    };
+    Ok((info, list))
+}
+
 /// Whether Jamendo accepts this client ID (one tiny request).
 pub async fn test_key(key: &str) -> Result<(), String> {
     if !valid_key(key) {
@@ -291,7 +332,7 @@ mod tests {
             "headers": { "status": "success", "code": 0, "results_count": 2 },
             "results": [
                 {
-                    "id": "1532771", "name": "Lazy Afternoon", "duration": 183, "artist_name": "Trio",
+                    "id": "1532771", "name": "Lazy Afternoon", "duration": 183, "artist_name": "Trio", "artist_id": "7872",
                     "album_name": "Sunday", "album_id": "145774", "position": 3,
                     "album_image": "https://usercontent.jamendo.com/?type=album&id=145774&width=300",
                     "audio": "https://prod-1.storage.jamendo.com/?trackid=1532771&format=mp31&from=app-abc123xyz",
@@ -316,6 +357,8 @@ mod tests {
         assert_eq!(tracks.len(), 2);
         let t = &tracks[0];
         assert_eq!(t.id, "jamendo:t:1532771");
+        assert_eq!(t.artist_id, "jamendo:r:7872");
+        assert_eq!(tracks[1].artist_id, "", "no artist id in the answer");
         assert_eq!(t.license, "CC BY-NC-SA 3.0");
         assert_eq!(t.genre, "jazz");
         assert_eq!(t.track_no, 3);

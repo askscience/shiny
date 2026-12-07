@@ -125,6 +125,8 @@ pub fn parse_track(v: &Json, host: &str) -> Option<DTrack> {
         return None;
     }
     let artist = v.get("user").map(|u| s(u, "name")).unwrap_or_default();
+    let user_id = v.get("user").map(|u| s(u, "id")).unwrap_or_default();
+    let artist_id = if super::valid_plain_id(&user_id) { format!("audius:u:{user_id}") } else { String::new() };
     let permalink = s(v, "permalink");
     let page_url = if permalink.starts_with('/') { format!("https://audius.co{permalink}") } else { String::new() };
     let license = s(v, "license");
@@ -135,6 +137,7 @@ pub fn parse_track(v: &Json, host: &str) -> Option<DTrack> {
         source_id: id.clone(),
         title,
         artist,
+        artist_id,
         album: String::new(),
         genre: s(v, "genre"),
         track_no: 0,
@@ -244,6 +247,44 @@ pub async fn playlist(id: &str) -> Result<(DCollection, Vec<DTrack>), AppError> 
     Ok((info, tracks))
 }
 
+/// An artist's page: their name and picture, and their tracks, most played
+/// first.
+pub async fn artist(id: &str) -> Result<(DCollection, Vec<DTrack>), AppError> {
+    let host = host().await;
+    let meta = get_json(&format!("{host}/v1/users/{}?app_name={APP_NAME}", percent_encode(id))).await?;
+    let user = meta.get("data").ok_or_else(|| AppError::NotFound("artist not found".into()))?;
+    let list = get_json(&format!(
+        "{host}/v1/users/{}/tracks?app_name={APP_NAME}&sort_method=plays&limit=100",
+        percent_encode(id)
+    ))
+    .await?;
+    let tracks = parse_tracks(&list, &host);
+    Ok((parse_artist(id, user, tracks.len()), tracks))
+}
+
+/// The artist's card from `/v1/users/{id}` (pure, for tests).
+pub fn parse_artist(id: &str, user: &Json, tracks: usize) -> DCollection {
+    let picture = user.get("profile_picture");
+    let artwork = ["480x480", "150x150", "1000x1000"]
+        .iter()
+        .find_map(|k| picture.and_then(|a| a.get(*k)).and_then(|x| x.as_str()).filter(|u| u.starts_with("https://")))
+        .unwrap_or("")
+        .to_string();
+    let handle = s(user, "handle");
+    DCollection {
+        id: format!("audius:u:{id}"),
+        source: "audius".into(),
+        title: s(user, "name"),
+        artist: String::new(),
+        year: String::new(),
+        artwork,
+        tracks: tracks as i64,
+        license: String::new(),
+        license_url: String::new(),
+        page_url: if super::valid_plain_id(&handle) { format!("https://audius.co/{handle}") } else { String::new() },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -256,7 +297,7 @@ mod tests {
                 "duration": 226, "is_streamable": true, "is_stream_gated": false, "license": null,
                 "permalink": "/malaver/sinto-music-django-style",
                 "artwork": { "150x150": "https://cdn.example/150.jpg", "480x480": "https://cdn.example/480.jpg" },
-                "user": { "name": "malaver" }
+                "user": { "id": "nlGNe", "name": "malaver", "handle": "malaver" }
             },
             { "id": "gated1", "title": "Gated", "is_stream_gated": true, "user": { "name": "x" } },
             { "id": "nostream", "title": "Nope", "is_streamable": false },
@@ -269,12 +310,26 @@ mod tests {
     }
 
     #[test]
+    fn an_artist_page_has_their_name_picture_and_link() {
+        let user = json!({ "id": "nlGNe", "name": "malaver", "handle": "malaver",
+            "profile_picture": { "150x150": "https://cdn.example/p150.jpg", "480x480": "https://cdn.example/p480.jpg" } });
+        let c = parse_artist("nlGNe", &user, 12);
+        assert_eq!(c.id, "audius:u:nlGNe");
+        assert_eq!(c.title, "malaver");
+        assert_eq!(c.artwork, "https://cdn.example/p480.jpg");
+        assert_eq!(c.tracks, 12);
+        assert_eq!(c.page_url, "https://audius.co/malaver");
+        assert!(parse_artist("x", &json!({ "name": "a", "handle": "../x" }), 0).page_url.is_empty());
+    }
+
+    #[test]
     fn tracks_parse_and_skip_what_cannot_stream() {
         let tracks = parse_tracks(&sample(), "https://api.audius.co");
         assert_eq!(tracks.len(), 2);
         let t = &tracks[0];
         assert_eq!(t.id, "audius:t:Q4WOa29");
         assert_eq!(t.artist, "malaver");
+        assert_eq!(t.artist_id, "audius:u:nlGNe");
         assert_eq!(t.duration_s, 226);
         assert_eq!(t.artwork, "https://cdn.example/480.jpg");
         assert_eq!(t.page_url, "https://audius.co/malaver/sinto-music-django-style");

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Music: in Discover the artist of a track opens their tracks. The name in
+  a row is a link, and the track menu and About page have Go to artist.
+  Audius and Jamendo show the artist's picture and tracks, most played
+  first; for the Internet Archive the name is searched.
+
 ### Changed
 
 - Every plugin window follows the same layout as Music, Clock and Reader:
