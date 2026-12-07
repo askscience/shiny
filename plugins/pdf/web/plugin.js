@@ -1447,6 +1447,23 @@ async function openNewest() {
   else showEmptyWindow();
 }
 
+/** The document the launcher's search handed to this window, if any. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== PDF_PLUGIN || typeof pending.pdf_id !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.pdf_id : null;
+}
+
+/** Open one document by id; the newest one when it is gone. */
+async function openById(id) {
+  await refreshDocs();
+  const found = docs.find((d) => (d.pdf_id || d.id) === id)
+    || await fetchPdf(id).then((m) => (m ? { ...m, pdf_id: id } : null)).catch(() => null);
+  if (found) await openDoc(found);
+  else await openNewest();
+}
+
 async function pickPdfFile() {
   const files = await pickFiles({ accept: '.pdf,application/pdf', multiple: true });
   for (const f of files || []) await importPdf(f);
@@ -1867,7 +1884,8 @@ export function mountPdfTile() {
   tileEl.appendChild(status);
 
   updateNav();
-  void openNewest();
+  const handed = takeHandOff();
+  void (handed ? openById(handed) : openNewest());
   return tileEl;
 }
 
@@ -1955,6 +1973,12 @@ export function wirePdfEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== PDF_PLUGIN || typeof d.pdf_id !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === PDF_PLUGIN) window.__pendingPluginFocus = null;
+    if (d.pdf_id !== currentPdf?.pdf_id) void openById(d.pdf_id).catch(() => {});
+  });
   onOpenFromFiles(PDF_PLUGIN, (d) => importFromFiles(d.path, d.name));
   document.addEventListener('pointerdown', (e) => {
     if (floatBar && !floatBar.contains(e.target) && !e.target.closest?.('.pdf-addtext, .pdf-text-layer, .pdf-ink-layer')) closeFloatBar();

@@ -25,6 +25,11 @@
   passwords). Mail takes part too but starts off: you turn it on in Settings.
   A trip picked in the search shows its route on the map.
 
+### Fixed
+
+- Letters typed while the launcher is still opening are no longer lost: they
+  go into its search field.
+
 ## [0.4.1] - 2026-12-07
 
 ### Added

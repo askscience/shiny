@@ -59,6 +59,8 @@ let plugins = [];
 let recents = [];
 let recentsAt = 0;
 let query = '';
+/** Keys were typed before the search field was built (see onKey). */
+let typedEarly = false;
 /** The last rendered data, so a refresh that changed nothing keeps the DOM. */
 let signature = '';
 /** The Files module (for its thumbnails), once loaded. */
@@ -260,7 +262,7 @@ async function runSearch(q) {
   const seq = ++searchSeq;
   try {
     const res = await apiFetch(`/api/search/local?q=${encodeURIComponent(q)}`, { authRedirect: false });
-    if (seq !== searchSeq || !open) return;
+    if (seq !== searchSeq || !staged) return;
     found = { q, hits: Array.isArray(res?.data?.hits) ? res.data.hits : [], indexing: !!res?.data?.indexing };
   } catch (_) {
     if (seq !== searchSeq) return;
@@ -718,7 +720,14 @@ function render() {
   }
   body.append(BUILD[prefs.style]({ windows, recents: recentList }));
   renderResults();
-  if (focusWasIn) body.querySelector('.launcher-search-input')?.focus();
+  const input = body.querySelector('.launcher-search-input');
+  if (typedEarly && input) {
+    // Keys typed before the field existed: show them and search.
+    typedEarly = false;
+    input.focus();
+    filter();
+    scheduleSearch();
+  } else if (focusWasIn) input?.focus();
 }
 
 /** Apply the query: non-matching items step back (the layout never jumps). */
@@ -811,6 +820,26 @@ function onKey(e) {
     closeLauncher();
     return;
   }
+  // Typing anywhere searches: send the key to the field, also while the
+  // panel is still sliding in, so the first letters are not lost.
+  const input = body.querySelector('.launcher-search-input');
+  const closing = document.documentElement.dataset.launcher === 'closing';
+  if (!launching && !closing && document.activeElement !== input
+      && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // Type the key ourselves: a field focused during keydown does not
+    // always receive that key's character, and on a first opening the
+    // field may not exist yet (render() takes the query when it builds it).
+    e.preventDefault();
+    if (!input) {
+      query += e.key;
+      typedEarly = true;
+      return;
+    }
+    input.focus();
+    input.value += e.key;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    return;
+  }
   if (!open || launching) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
     // Left/right move the caret while typing; up/down always pick.
@@ -826,11 +855,6 @@ function onKey(e) {
     e.preventDefault();
     pick(item);
     return;
-  }
-  // Typing anywhere searches: send the key to the field.
-  const input = body.querySelector('.launcher-search-input');
-  if (input && document.activeElement !== input && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    input.focus();
   }
 }
 
@@ -895,6 +919,7 @@ export function endLauncher(openAtEnd) {
   staged = false;
   launching = false;
   query = '';
+  typedEarly = false;
   clearTimeout(searchTimer);
   searchSeq += 1;
   found = { q: '', hits: [], indexing: false };
