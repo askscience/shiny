@@ -14,6 +14,7 @@ pub mod locations;
 pub mod diary;
 pub mod chat;
 pub mod search;
+pub mod local_search;
 pub mod agent;
 pub mod voice;
 pub mod insights;
@@ -693,6 +694,9 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/auth/logout", post(auth::logout))
         .route("/api/auth/verify-password", post(auth::verify_password_route))
         .route("/api/preferences", get(preferences::get_preferences).put(preferences::put_preferences))
+        .route("/api/search/local", get(local_search::search))
+        .route("/api/search/local/status", get(local_search::status))
+        .route("/api/search/local/rebuild", post(local_search::rebuild))
         .route("/api/greeter-look", put(auth::publish_greeter_look))
         // Installed font families — the appearance "Global font" picker and the
         // Writer's font menu read the live fontconfig list (see fonts.rs).
@@ -873,6 +877,11 @@ pub fn build_router(state: AppState) -> Router {
         .route(
             "/api/notify",
             post(notify::notify).layer(axum::extract::DefaultBodyLimit::max(notify::MAX_BODY)),
+        )
+        // A plugin's changes to the desktop search, with its host token.
+        .route(
+            "/api/search/items",
+            post(local_search::items).layer(axum::extract::DefaultBodyLimit::max(32 * 1024 * 1024)),
         )
         .route("/api/health/live", get(health::live))
         .route("/api/health/ready", get(health::ready))

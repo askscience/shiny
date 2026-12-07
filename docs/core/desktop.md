@@ -931,6 +931,11 @@ other overlay needs a fresh swipe, and a sideways swipe dismisses the overlay
 before switching. `window.__shinyGesture(dir)` is a console hook for testing
 without the native reader; `Ctrl+Alt+arrows` do the same from the keyboard.
 
+The launcher's search field filters the plugins and, from two characters,
+asks the desktop search for files, folders and what the plugins hold (notes
+and more), grouped by source. What it may look in is chosen in Settings >
+Appearance > Launcher > Search; see [desktop-search.md](desktop-search.md).
+
 ### Continuous gestures
 
 The shell sends a swipe as a lifecycle — `detail: { phase, axis, direction,

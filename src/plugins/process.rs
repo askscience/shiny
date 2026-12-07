@@ -586,6 +586,17 @@ impl Supervisor {
     }
 
     /// JSON control call, starting the process when needed.
+    /// Every item of one user the plugin offers to the desktop search
+    /// (starting the process when it is stopped). A plugin built before the
+    /// desktop search answers 404, which reads as "nothing offered".
+    pub async fn search_items(&self, user_id: &str) -> Result<proto::SearchItemsReply, AppError> {
+        let body = proto::SearchItemsRequest {
+            user_id: user_id.to_string(),
+        };
+        self.call(proto::paths::SEARCH_ITEMS, &body, Duration::from_secs(60))
+            .await
+    }
+
     async fn call<Req: Serialize, Resp: DeserializeOwned>(
         &self,
         path: &str,

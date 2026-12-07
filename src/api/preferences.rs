@@ -35,6 +35,15 @@ pub async fn put_preferences(
     if let Some(value) = body.get(crate::services::ai_switch::PREF_KEY) {
         crate::services::ai_switch::on_preference_change(value);
     }
+    // What the desktop search may keep changed: apply it now (what is no
+    // longer allowed leaves the index before this returns).
+    if body
+        .get(crate::services::local_search::settings::KEY)
+        .is_some()
+    {
+        let home = crate::services::local_search::home_for(&state, &traveler);
+        crate::services::local_search::apply_settings(&state, &traveler.id, home).await?;
+    }
 
     Ok(Json(serde_json::json!({ "success": true })))
 }

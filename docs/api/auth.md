@@ -162,7 +162,10 @@ Authenticated. Read or update the caller's profile (name, avatar, …). The
 Authenticated. Read or write the caller's key/value preferences (a JSON object).
 Preferences drive appearance, theme, desktop layout, voice language, power mode,
 remote autostart, "remember workspace", etc. The `manager.session_remember`
-helper reads `session.remember`; power reads its own keys.
+helper reads `session.remember`; power reads its own keys. Writing
+`search.settings` applies the desktop search choice before the request returns
+(what is no longer allowed leaves the index; see
+[desktop-search.md](../core/desktop-search.md)).
 
 ```bash
 curl -s localhost:8080/api/preferences -H "Authorization: Bearer $TOKEN"

@@ -408,6 +408,7 @@ pub fn create(db: &Db, uid: &str, new: NewNote) -> Result<Note, AppError> {
     )?;
     let note = get(db, uid, &id)?.ok_or_else(|| AppError::Internal("note vanished".into()))?;
     index_note(db, uid, &note)?;
+    crate::search::changed(uid, &note);
     Ok(note)
 }
 
@@ -464,6 +465,7 @@ pub fn update(db: &Db, uid: &str, id: &str, p: Patch) -> Result<Note, AppError> 
     let note = get(db, uid, id)?.ok_or_else(|| AppError::NotFound("note not found".into()))?;
     if touched {
         index_note(db, uid, &note)?;
+        crate::search::changed(uid, &note);
     }
     Ok(note)
 }
@@ -492,7 +494,9 @@ pub fn trash(db: &Db, uid: &str, id: &str) -> Result<Note, AppError> {
         &format!("UPDATE notes SET trashed_at = {NOW} WHERE id = ?1 AND user_id = ?2 AND trashed_at IS NULL"),
         &[Value::text(id), Value::text(uid)],
     )?;
-    get(db, uid, id)?.ok_or_else(|| AppError::NotFound("note not found".into()))
+    let note = get(db, uid, id)?.ok_or_else(|| AppError::NotFound("note not found".into()))?;
+    crate::search::changed(uid, &note);
+    Ok(note)
 }
 
 pub fn restore(db: &Db, uid: &str, id: &str) -> Result<Note, AppError> {
@@ -500,7 +504,9 @@ pub fn restore(db: &Db, uid: &str, id: &str) -> Result<Note, AppError> {
         "UPDATE notes SET trashed_at = NULL WHERE id = ?1 AND user_id = ?2",
         &[Value::text(id), Value::text(uid)],
     )?;
-    get(db, uid, id)?.ok_or_else(|| AppError::NotFound("note not found".into()))
+    let note = get(db, uid, id)?.ok_or_else(|| AppError::NotFound("note not found".into()))?;
+    crate::search::changed(uid, &note);
+    Ok(note)
 }
 
 /// Remove a note for good, with its pictures and its index row.
@@ -509,6 +515,7 @@ pub fn purge(db: &Db, uid: &str, id: &str) -> Result<bool, AppError> {
     if n > 0 {
         db.execute("DELETE FROM notes_attachments WHERE note_id = ?1", &[Value::text(id)])?;
         unindex(db, id)?;
+        crate::search::gone(uid, vec![id.to_string()]);
     }
     Ok(n > 0)
 }

@@ -54,6 +54,7 @@ impl Plugin for NotesPlugin {
             .context_line("Notes: enabled. The Notes window holds the user's markdown notes; use the notes_* tools when the user asks to write something down.");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     async fn on_load(&self, ctx: Arc<PluginCtx>) {

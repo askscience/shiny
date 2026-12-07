@@ -279,6 +279,18 @@ impl PluginManager {
         self.inner.loader.snapshot()
     }
 
+    /// The default desktop-search level one plugin declares (`search` in its
+    /// `plugin.toml`), when it offers anything.
+    pub fn search_for(&self, name: &str) -> Option<String> {
+        self.inner.loader.search_for(name)
+    }
+
+    /// Plugins that offer items to the desktop search: name, version, default
+    /// level.
+    pub fn searchable(&self) -> Vec<(String, String, String)> {
+        self.inner.loader.searchable()
+    }
+
     /// Category for one installed plugin (declared in its `plugin.toml`).
     pub fn category_for(&self, name: &str) -> Option<String> {
         self.inner.loader.category_for(name)

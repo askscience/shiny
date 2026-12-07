@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- The launcher's search finds more than plugins: the files and folders of
+  your home, and your notes, as you type, grouped by where they come from.
+  Picking a result opens it where it belongs: a file in its app, a folder in
+  Files, a note in Notes on that note.
+- Settings > Appearance > Launcher > Search decides what the search may look
+  in: the whole search on or off, files (off, names, or names and contents),
+  hidden files, folders to leave out, and each plugin (off, titles, or titles
+  and contents). By default only names and titles are kept, never contents.
+  What you turn off leaves the index at once, and the index stays on this
+  computer.
+- Plugins can offer their items to the search (`search` in `plugin.toml`,
+  `RegistryBuilder::search` and `shiny_plugin_sdk::search` in the SDK). Notes
+  is the first.
+
 ## [0.4.1] - 2026-12-07
 
 ### Added

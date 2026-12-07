@@ -963,3 +963,17 @@ html:is([data-orb-style='dark'], [data-orb-style='light']) .orb-preview {
     transition: none;
   }
 }
+
+/* ── Settings > Launcher > Search (js/settings/search.js) ─────── */
+.settings-search-add { display: flex; gap: 8px; align-items: center; }
+.settings-search-add > .ui-input { flex: 1; min-width: 0; }
+.settings-search-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.settings-search-chips.hidden { display: none; }
+.settings-search-plugins { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 24px; row-gap: 2px; margin-top: 4px; }
+.settings-search-plugins > .ui-list-item { padding-inline: 0; }
+.settings-search-plugins .ui-select-wrap { flex: none; width: 190px; }
+.settings-search-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-search-status-text { font-size: 13px; color: var(--muted); }
+.ui-control-card.hidden, .settings-field.hidden { display: none; }
+.settings-field.is-disabled, .ui-toggle-row.is-disabled { opacity: 0.45; }
+@media (max-width: 560px) { .settings-search-plugins .ui-select-wrap { width: 150px; } }

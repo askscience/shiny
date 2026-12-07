@@ -36,7 +36,8 @@ import { apiFetch } from './api.js';
 import { createTransition, clamp01 } from './gestureTransition.js';
 import { refreshActivePlugins, refreshPluginCatalog } from './activePlugins.js';
 import { pluginIconEl } from './pluginIcon.js';
-import { effectiveLauncher as getLauncher } from './preferences.js';
+import { effectiveLauncher as getLauncher, getSearchSettings } from './preferences.js';
+import { openPluginWith } from './pluginNotify.js';
 import { pluginForFile, openWithPlugin } from './files.js';
 import { openCoreWindow } from './tiles.js';
 import { setIcon } from '../ui/index.js';
@@ -65,6 +66,13 @@ let filesModule = null;
 let launching = false;
 /** The catalog has been read at least once (no "no plugins" flash before). */
 let loaded = false;
+/** The desktop search's answer for `found.q` (files, notes, mail…). */
+let found = { q: '', hits: [], indexing: false };
+let searchTimer = 0;
+let searchSeq = 0;
+/** The desktop search starts at this many characters. */
+const SEARCH_MIN = 2;
+const SEARCH_DEBOUNCE = 160;
 
 /* ── Small helpers ───────────────────────────────────────────── */
 
@@ -207,22 +215,145 @@ function chooseRecent(entry) {
 /** Run the picked item: it swells towards the user, then the launcher goes. */
 function pick(item) {
   if (!item || launching) return;
-  const { plugin, path, window: win } = item.dataset;
-  const entry = path ? recents.find((r) => r.path === path) : null;
-  const swell = !(plugin && active.has(plugin)) && !win;
+  const { plugin, path, window: win, result } = item.dataset;
+  const hit = result != null ? found.hits[Number(result)] : null;
+  const entry = path && !hit ? recents.find((r) => r.path === path) : null;
+  const swell = !hit && !(plugin && active.has(plugin)) && !win;
   launching = true;
   if (swell) {
     panel.classList.add('is-launching');
     item.classList.add('is-launch');
   }
   const go = () => {
-    if (win) window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: win } }));
+    if (hit) openHit(hit);
+    else if (win) window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: win } }));
     else if (entry) chooseRecent(entry);
     else if (plugin) void choosePlugin(plugin);
     closeLauncher();
   };
   if (swell) setTimeout(go, 180);
   else go();
+}
+
+/* ── Desktop search ──────────────────────────────────────────────
+   Typing filters the plugins at once; from SEARCH_MIN characters the
+   server's index answers too (GET /api/search/local): the home's files and
+   what the plugins offer, within what Settings > Launcher allows. The
+   answers fill each layout's results block, grouped by where they come
+   from. */
+
+function scheduleSearch() {
+  clearTimeout(searchTimer);
+  const q = query.trim();
+  if (q.length < SEARCH_MIN || !getSearchSettings().enabled) {
+    searchSeq += 1;
+    if (found.hits.length || found.q) {
+      found = { q: '', hits: [], indexing: false };
+      renderResults();
+    }
+    return;
+  }
+  searchTimer = setTimeout(() => void runSearch(q), SEARCH_DEBOUNCE);
+}
+
+async function runSearch(q) {
+  const seq = ++searchSeq;
+  try {
+    const res = await apiFetch(`/api/search/local?q=${encodeURIComponent(q)}`, { authRedirect: false });
+    if (seq !== searchSeq || !open) return;
+    found = { q, hits: Array.isArray(res?.data?.hits) ? res.data.hits : [], indexing: !!res?.data?.indexing };
+  } catch (_) {
+    if (seq !== searchSeq) return;
+    found = { q, hits: [], indexing: false };
+  }
+  renderResults();
+  // The first search of a session starts the index: ask again once it may
+  // have something.
+  if (found.indexing && !found.hits.length) {
+    searchTimer = setTimeout(() => { if (query.trim() === q) void runSearch(q); }, 1500);
+  }
+}
+
+function sourceLabel(source) {
+  if (source === 'files') return t('launcher.files', null, 'Files');
+  return t(`plugin.${source}.app`, null, label(source));
+}
+
+/** A passage with the matched words (between \u0002 and \u0003) marked. */
+function snippetEl(text) {
+  const span = h('span', 'launcher-snippet');
+  const parts = String(text).split(/([\u0002\u0003])/);
+  let mark = null;
+  for (const part of parts) {
+    if (part === '\u0002') { mark = h('mark'); continue; }
+    if (part === '\u0003') { if (mark) span.append(mark); mark = null; continue; }
+    if (!part) continue;
+    if (mark) mark.append(part); else span.append(part);
+  }
+  if (mark) span.append(mark);
+  return span;
+}
+
+function resultItem(hit, index) {
+  const btn = h('button', 'launcher-pick launcher-recent launcher-recent--row launcher-result');
+  btn.type = 'button';
+  btn.dataset.result = String(index);
+  btn.title = hit.subtitle ? `${hit.title} · ${hit.subtitle}` : hit.title;
+  const thumb = h('span', 'launcher-thumb');
+  const isFile = hit.source === 'files';
+  if (isFile && hit.kind === 'folder') thumb.appendChild(glyph('ui/folder', 22));
+  else if (isFile) thumb.appendChild(pluginIconEl(pluginForFile(hit.title) || 'files', { size: 24, fallback: 'ui/file' }));
+  else thumb.appendChild(pluginIconEl(hit.source, { size: 24, fallback: 'ui/puzzle' }));
+  const text = h('span', 'launcher-text');
+  text.append(h('b', '', hit.title));
+  if (hit.snippet) text.append(snippetEl(hit.snippet));
+  else if (hit.subtitle) text.append(h('span', '', hit.subtitle));
+  btn.append(thumb, text);
+  return btn;
+}
+
+/** Fill every results block of the current layout. */
+function renderResults() {
+  if (!body) return;
+  const blocks = body.querySelectorAll('.launcher-results');
+  const q = query.trim();
+  const live = q.length >= SEARCH_MIN && found.q === q;
+  for (const block of blocks) {
+    block.textContent = '';
+    if (!live || (!found.hits.length && !found.indexing)) {
+      block.classList.add('hidden');
+      continue;
+    }
+    block.classList.remove('hidden');
+    const groups = new Map();
+    found.hits.forEach((hit, i) => {
+      if (!groups.has(hit.source)) groups.set(hit.source, []);
+      groups.get(hit.source).push([hit, i]);
+    });
+    for (const [source, list] of groups) {
+      block.append(sectionHead(sourceLabel(source), list.length));
+      for (const [hit, i] of list) block.append(resultItem(hit, i));
+    }
+    if (found.indexing && !found.hits.length) {
+      block.append(h('p', 'launcher-results-note launcher-mono', t('launcher.indexing', null, 'Indexing your files…')));
+    }
+  }
+  filter();
+}
+
+/** Open a search result where it belongs. */
+function openHit(hit) {
+  const args = (hit.open && typeof hit.open === 'object') ? hit.open : {};
+  if (hit.source === 'files') {
+    const file = { path: args.path || hit.key, name: args.name || hit.title };
+    if (args.dir || hit.kind === 'folder') {
+      void openWithPlugin({ plugin: 'files', ...file, dir: true });
+      return;
+    }
+    chooseRecent(file);
+    return;
+  }
+  void openPluginWith(hit.source, args);
 }
 
 /* ── Building blocks ─────────────────────────────────────────── */
@@ -239,6 +370,7 @@ function searchField(placeholder) {
   input.addEventListener('input', () => {
     query = input.value;
     filter();
+    scheduleSearch();
   });
   const count = h('span', 'launcher-search-count launcher-mono');
   wrap.append(glyph('ui/search', 16), input, count);
@@ -381,6 +513,15 @@ function windowItem(tile, width) {
   return btn;
 }
 
+/** Where a layout shows the desktop search's answers (filled by
+ *  renderResults, hidden while there is nothing to show). */
+function resultsBlock() {
+  const block = h('div', 'launcher-results hidden');
+  block.setAttribute('role', 'group');
+  block.setAttribute('aria-label', t('launcher.results', null, 'Search results'));
+  return block;
+}
+
 function openTiles() {
   return [...document.querySelectorAll('#tile-grid > .tile[data-plugin]')]
     .filter((tile) => tile.dataset.plugin);
@@ -405,7 +546,7 @@ function categoryOf(p) {
 
 function buildGrid(ctx) {
   const wrap = h('div', 'lg-wrap');
-  wrap.append(rv(searchField(t('launcher.search', null, 'Search')), 0));
+  wrap.append(rv(searchField(t('launcher.search', null, 'Search')), 0), resultsBlock());
   if (ctx.windows.length) {
     const strip = h('div', 'launcher-strip lg-windows');
     ctx.windows.slice(0, 5).forEach((tile, i) => strip.append(rv(windowItem(tile, 200), 0.05 + i * 0.04)));
@@ -458,6 +599,7 @@ function buildSheet(ctx) {
     sheet.classList.add('is-wide');
   }
   const cats = h('div', 'ls-cats');
+  cats.append(resultsBlock());
   const groups = new Map();
   for (const p of plugins) {
     const cat = categoryOf(p);
@@ -501,6 +643,7 @@ function buildCommand(ctx) {
   }
   list.append(rv(sectionHead(t('launcher.plugins', null, 'Plugins'), plugins.length), d()));
   plugins.forEach((p) => list.append(rv(pluginItem(p, 'row'), d())));
+  list.append(resultsBlock());
   list.append(h('p', 'launcher-empty lc-empty hidden', t('launcher.noResults', null, 'Nothing matches.')));
   const foot = h('footer', 'lc-foot launcher-mono');
   foot.append(
@@ -522,7 +665,7 @@ function buildMosaic(ctx) {
     h('span', 'launcher-mono lm-date', date),
     searchField(t('launcher.search', null, 'Search')),
   );
-  wrap.append(rv(head, 0));
+  wrap.append(rv(head, 0), resultsBlock());
   const grid = h('div', 'lm-grid');
   if (ctx.windows.length) {
     grid.append(rv(h('div', 'launcher-section launcher-mono lm-label', t('launcher.windows', null, 'Open windows')), 0.06));
@@ -574,7 +717,7 @@ function render() {
     return;
   }
   body.append(BUILD[prefs.style]({ windows, recents: recentList }));
-  filter();
+  renderResults();
   if (focusWasIn) body.querySelector('.launcher-search-input')?.focus();
 }
 
@@ -585,6 +728,7 @@ function filter() {
   const picks = body.querySelectorAll('.launcher-pick');
   let hits = 0;
   for (const item of picks) {
+    if (item.classList.contains('launcher-result')) continue;
     const match = !q || (item.dataset.search || '').includes(q);
     item.classList.toggle('is-off', !match);
     if (match) hits += 1;
@@ -600,11 +744,13 @@ function filter() {
       }
       head.classList.toggle('hidden', !any);
     }
-    const none = !body.querySelector('.lc-list > .launcher-pick:not(.is-off)');
+    const none = !body.querySelector('.lc-list > .launcher-pick:not(.is-off), .lc-list .launcher-result');
     body.querySelector('.lc-empty')?.classList.toggle('hidden', !none);
   }
+  const own = body.querySelectorAll('.launcher-pick:not(.launcher-result)').length;
+  const more = body.querySelectorAll('.launcher-result').length;
   for (const count of body.querySelectorAll('.launcher-search-count')) {
-    count.textContent = q ? `${hits} / ${picks.length}` : '';
+    count.textContent = q ? `${hits + more} / ${own + more}` : '';
   }
   const sel = body.querySelector('.launcher-pick.is-sel');
   if (!sel || sel.classList.contains('is-off')) select(q ? visiblePicks()[0] : null);
@@ -749,6 +895,9 @@ export function endLauncher(openAtEnd) {
   staged = false;
   launching = false;
   query = '';
+  clearTimeout(searchTimer);
+  searchSeq += 1;
+  found = { q: '', hits: [], indexing: false };
   panel?.classList.add('hidden');
   panel?.classList.remove('is-launching');
   document.body.classList.remove('launcher-active');

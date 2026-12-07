@@ -79,6 +79,11 @@ pub mod paths {
     /// Empty body → [`super::IdleReply`]. Asked before an idle stop; a plugin
     /// that answers 404 (older SDKs) is stopped as before.
     pub const IDLE: &str = "/_shiny/idle";
+    /// [`super::SearchItemsRequest`] → [`super::SearchItemsReply`]: every
+    /// item of one user the plugin offers to the desktop search, for a full
+    /// rebuild of its part of the index. A plugin that answers 404 (older
+    /// SDKs) or registers no provider offers nothing.
+    pub const SEARCH_ITEMS: &str = "/_shiny/search-items";
     /// Prefix shared by every control endpoint.
     pub const PREFIX: &str = "/_shiny/";
 }
@@ -261,6 +266,117 @@ pub struct IdleReply {
     /// reminder due later still fires on time.
     #[serde(default)]
     pub wake_at_ms: Option<i64>,
+}
+
+/// One thing the desktop search can find and open: a note, a mail, a
+/// document, an event. The plugin sends everything it has; the host keeps
+/// only what the user lets it keep (nothing, the title and subtitle, or the
+/// body too) and searches it on the user's behalf.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct SearchItem {
+    /// The plugin's own id for the item, stable across edits.
+    pub key: String,
+    /// What it is (`note`, `mail`, `document`), shown as a hint and used to
+    /// pick an icon.
+    #[serde(default)]
+    pub kind: String,
+    pub title: String,
+    /// A second line: a sender, a date, a folder.
+    #[serde(default)]
+    pub subtitle: String,
+    /// The searchable content (plain text). Kept only when the user allows
+    /// contents for this plugin; the host trims it.
+    #[serde(default)]
+    pub body: String,
+    /// The window's hand-off when the item is opened: the plugin's window
+    /// receives these args, like a notification's action.
+    #[serde(default)]
+    pub open: Value,
+    /// Last change, Unix seconds (newer items win ties).
+    #[serde(default)]
+    pub updated: i64,
+}
+
+/// The longest [`SearchItem::body`] a plugin sends; the host trims again.
+pub const SEARCH_BODY_LIMIT: usize = 16 * 1024;
+
+impl SearchItem {
+    /// An item with a key, a kind and a title; the rest by the setters.
+    pub fn new(key: impl Into<String>, kind: impl Into<String>, title: impl Into<String>) -> Self {
+        SearchItem {
+            key: key.into(),
+            kind: kind.into(),
+            title: title.into(),
+            ..Default::default()
+        }
+    }
+
+    pub fn subtitle(mut self, subtitle: impl Into<String>) -> Self {
+        self.subtitle = subtitle.into();
+        self
+    }
+
+    /// The searchable text, cut at [`BODY_LIMIT`] on a character boundary.
+    pub fn body(mut self, body: impl AsRef<str>) -> Self {
+        self.body = clip(body.as_ref(), SEARCH_BODY_LIMIT).to_string();
+        self
+    }
+
+    /// The args the plugin's window receives when the item is opened.
+    pub fn open(mut self, args: Value) -> Self {
+        self.open = args;
+        self
+    }
+
+    /// Last change, Unix seconds.
+    pub fn updated(mut self, secs: i64) -> Self {
+        self.updated = secs;
+        self
+    }
+}
+
+/// `text` cut to at most `max` bytes, on a character boundary.
+pub fn clip(text: &str, max: usize) -> &str {
+    if text.len() <= max {
+        return text;
+    }
+    let mut end = max;
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[..end]
+}
+
+/// Host → plugin, [`paths::SEARCH_ITEMS`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SearchItemsRequest {
+    pub user_id: String,
+}
+
+/// Plugin → host, reply to [`SearchItemsRequest`]. `supported` is false when
+/// the plugin registered no search provider.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SearchItemsReply {
+    #[serde(default)]
+    pub supported: bool,
+    #[serde(default)]
+    pub items: Vec<SearchItem>,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
+/// Plugin → host, `POST /api/search/items` with the plugin's host token: what
+/// changed since the last full list, for one user. `clear` drops every item
+/// of the plugin first.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct SearchUpdate {
+    pub user_id: String,
+    #[serde(default)]
+    pub clear: bool,
+    #[serde(default)]
+    pub put: Vec<SearchItem>,
+    #[serde(default)]
+    pub remove: Vec<String>,
 }
 
 /// Generic acknowledgement for calls that return nothing.

@@ -9,6 +9,7 @@ import { getBackground, setBackground, renderBackgroundPresets, uploadBackground
 import { pickFiles } from '../files.js';
 import { el, field, sliderField, pageHeading, pageTabs } from './controls.js';
 import { stylePreview, windowPreview, barPreview, launcherPreview } from './previews.js';
+import { buildSearchControls } from './search.js';
 import { mountVoiceDots, orbEffectOptions } from '../voiceDots.js';
 import { revealRegion, disposeMotion } from '../../ui/motion.js';
 
@@ -532,6 +533,8 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       }),
       recents,
       windows,
+      // What its search field may look in (files, notes, mail…).
+      ...buildSearchControls({ cleanups, page: 'launcher' }),
     ];
   }
 

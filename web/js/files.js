@@ -220,7 +220,7 @@ export function pluginForFile(name) {
  *  goes to its successor (an older plugin's code, a server reply). */
 const RETIRED_OPENERS = { image: 'photos' };
 
-export async function openWithPlugin({ plugin, path, name }) {
+export async function openWithPlugin({ plugin, path, name, dir = false }) {
   plugin = RETIRED_OPENERS[plugin] || plugin;
   if (!plugin || !path) return false;
   try {
@@ -229,7 +229,9 @@ export async function openWithPlugin({ plugin, path, name }) {
     // Not installed (or activation failed) — the caller can fall back to preview.
     return false;
   }
-  const detail = { plugin, path, name };
+  // `dir`: a folder (the launcher's search), which Files opens instead of
+  // revealing in its parent.
+  const detail = dir ? { plugin, path, name, dir: true } : { plugin, path, name };
   window.__pendingFileOpen = { ...detail, ts: Date.now() };
   window.dispatchEvent(new CustomEvent('plugins:changed', { detail: { opened: plugin } }));
   window.dispatchEvent(new CustomEvent('files:open', { detail }));

@@ -142,6 +142,8 @@ pub struct RegistryBuilder<'a> {
     /// Context lines contributed to the per-request system prompt
     /// (e.g. "Active trip: Paris Adventure").
     pub context_lines: Vec<String>,
+    /// What the plugin offers to the desktop search (`search.rs`).
+    pub search: Option<crate::search::SearchProvider>,
     pub phantom: std::marker::PhantomData<&'a ()>,
 }
 
@@ -154,6 +156,7 @@ impl<'a> RegistryBuilder<'a> {
             skills_md: String::new(),
             persona: String::new(),
             context_lines: Vec::new(),
+            search: None,
             phantom: std::marker::PhantomData,
         }
     }
@@ -210,6 +213,18 @@ impl<'a> RegistryBuilder<'a> {
 
     pub fn context_line(&mut self, line: impl Into<String>) -> &mut Self {
         self.context_lines.push(line.into());
+        self
+    }
+
+    /// Offer one user's items to the desktop search (see `search.rs`).
+    pub fn search<F, Fut>(&mut self, provider: F) -> &mut Self
+    where
+        F: Fn(Arc<crate::services::PluginCtx>, String) -> Fut + Send + Sync + 'static,
+        Fut: std::future::Future<Output = Result<Vec<crate::search::SearchItem>, crate::errors::AppError>>
+            + Send
+            + 'static,
+    {
+        self.search = Some(crate::search::provider(provider));
         self
     }
 }

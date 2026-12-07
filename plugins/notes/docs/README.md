@@ -58,6 +58,17 @@ file of its own (`002_fts.sql`): on a SQLite without FTS5 only it fails and
 search falls back to `LIKE`. At load the index is rebuilt if it does not hold
 exactly one row per note.
 
+## Desktop search
+
+Notes takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns a note outside the trash into an item: its display
+title, its tags as the subtitle, its markdown as the body (kept only when the
+user allows contents for Notes) and `{ "note": id }` to open it. The store
+sends each change as it is written (create, edit, trash, restore, delete);
+the full list answers a rebuild. The window opens a note handed to it from
+the launcher (`showNote`, from `plugin:focus` or `window.__pendingPluginFocus`).
+
 ## Source layout
 
 ```

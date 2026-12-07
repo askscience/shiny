@@ -186,6 +186,16 @@ on-demand one should not then sit idle for its full idle stop. The first
 request switches it to its own idle stop. A process woken by `wake_at` that
 needs longer asks with `keep_awake`.
 
+## Desktop search
+
+A plugin can offer its items (notes, mails, documents) to the launcher's
+search: `search = "titles"` in `plugin.toml` (the default level; `"off"` for
+private data), `builder.search(provider)` for one user's full list (asked on
+`/_shiny/search-items`), and `shiny_plugin_sdk::search::put_soon` /
+`remove_soon` after each write (`POST /api/search/items` with the host
+token). The server keeps only what the user allows. See
+[desktop-search.md](../core/desktop-search.md).
+
 ## Lifecycle
 
 The server's supervisor (`src/plugins/process.rs`):

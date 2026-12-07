@@ -29,6 +29,7 @@ small number of areas; each area has its own index and cross-links.
 | [Chat](core/chat.md) | Conversations, message history, memory. |
 | [Voice](core/voice.md) | faster-whisper / Vosk STT, Supertonic / Qwen TTS, the voice bar. |
 | [Desktop](core/desktop.md) | Window manager, workspaces, layouts, focus mode, HUD, launcher, gestures. |
+| [Desktop search](core/desktop-search.md) | The launcher's search over files and plugin items: the per-user index, what the user lets in, how a plugin takes part. |
 | [Web UI](core/web-ui.md) | The frontend module graph and UI component library. |
 | [Shared UI components](core/ui-components.md) | Component APIs, mobile layouts, fonts and browser verification. |
 | [Interface language](core/i18n.md) | JSON catalogs, `t()`/`tp()`, the language model (voice follows the interface), adding a language. |

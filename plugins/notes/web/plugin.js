@@ -1258,7 +1258,10 @@ export function mountNotesTile() {
   });
 
   setCurrent(null);
-  void loadList();
+  void loadList().then(() => {
+    const id = takeHandOff();
+    if (id) void showNote(id);
+  });
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('visibilitychange', onHide);
   return tileEl;
@@ -1325,11 +1328,45 @@ async function onAgentActions(e) {
   await loadList();
 }
 
+/* ── Opening a note from outside (the launcher's search) ─────── */
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== NOTES_PLUGIN || typeof pending.note !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.note : null;
+}
+
+/** Show one note, switching to the view that holds it. */
+async function showNote(id) {
+  if (!tileEl) return;
+  if (dirty) await flush();
+  try {
+    const full = await apiGet(id);
+    if (!full || !tileEl) return;
+    const target = isTrashed(full) ? 'trash' : full.archived ? 'archive' : 'notes';
+    if (target !== view) {
+      view = target;
+      viewSwitch?.setValue(view, { silent: true });
+      await loadList();
+    }
+    setCurrent(full);
+    nav?.show('note');
+  } catch (_) { /* gone meanwhile */ }
+}
+
 let wired = false;
 export function wireNotesEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', (e) => void onAgentActions(e));
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== NOTES_PLUGIN || typeof d.note !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === NOTES_PLUGIN) window.__pendingPluginFocus = null;
+    void showNote(d.note);
+  });
   window.addEventListener('beforeunload', () => { if (dirty) void flush(); });
 }
 

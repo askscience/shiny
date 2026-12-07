@@ -82,6 +82,9 @@ export default {
 - **Double-click** opens a file: known types open in their owning app
   (`onOpenFromFiles`/`openWithPlugin` in
   [`web/js/files.js`](../../../web/js/files.js)), otherwise the OS handler.
+- **Opened from elsewhere** (`files:open` for `files`): a file is revealed in
+  its folder and previewed; a folder (`dir: true`, the launcher's search)
+  opens in place.
 - **Space** opens the quick-look: images, PDF (vendored PDF.js), Office
   documents (via `/render`), text mini, and a streaming video player using
   byte-ranged `/raw`.

@@ -2214,8 +2214,10 @@ export function mountFilesTile() {
   void loadBookmarks();
   if (pendingReveal) {
     const path = pendingReveal;
+    const dir = pendingRevealDir;
     pendingReveal = null;
-    void revealFile({ path });
+    pendingRevealDir = false;
+    void revealFile({ path, dir });
   } else {
     void load();
   }
@@ -2371,15 +2373,22 @@ function onAgentActions(e) {
 
 /** A file asked for while the window was not mounted yet (see revealFile). */
 let pendingReveal = null;
+let pendingRevealDir = false;
 
 /**
  * Show one file: open its folder, select it and quick-look it. Files is the
  * opener of last resort — the launcher hands it recent files no other app
  * owns (video, text, audio…) through the same `files:open` path the apps use.
  */
-async function revealFile({ path }) {
+async function revealFile({ path, dir }) {
   if (!path) return;
-  if (!mounted) { pendingReveal = path; return; }
+  // A folder (from the launcher's search) opens in place.
+  if (dir) {
+    if (!mounted) { pendingReveal = path; pendingRevealDir = true; return; }
+    await navigate(path);
+    return;
+  }
+  if (!mounted) { pendingReveal = path; pendingRevealDir = false; return; }
   await navigate(parentOf(path));
   const entry = allEntries.find((en) => en.path === path);
   if (!entry || !mounted) return;

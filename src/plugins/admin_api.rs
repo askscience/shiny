@@ -40,6 +40,10 @@ struct PluginListEntry {
     /// Capabilities declared in `plugin.toml` (e.g. "open-urls"), used by the
     /// frontend to let the user pick a handler (the link handler, …).
     capabilities: Vec<String>,
+    /// What the plugin offers to the desktop search by default (`off`,
+    /// `titles`, `contents`), absent when it offers nothing.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    search: Option<String>,
 }
 
 /// GET /api/plugins — every authenticated user sees the same installed list
@@ -95,6 +99,7 @@ pub async fn list(
             PluginListEntry {
                 category,
                 capabilities: state.plugins.capabilities_for(&m.name),
+                search: state.plugins.search_for(&m.name),
                 digest: state.plugins.live_digest(&m.name).map(|d| d.all).unwrap_or_default(),
                 name: m.name,
                 version: m.version.to_string(),

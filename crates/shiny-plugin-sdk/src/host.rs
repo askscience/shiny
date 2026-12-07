@@ -142,6 +142,11 @@ pub struct Receipt {
     pub delivered: usize,
 }
 
+/// The host's loopback URL and this process's token, when host calls work.
+pub(crate) fn host_call_target() -> Option<(String, String)> {
+    host()
+}
+
 fn host() -> Option<(String, String)> {
     let url = std::env::var(proto::HOST_URL_ENV).ok().filter(|v| !v.is_empty())?;
     let token = std::env::var(proto::HOST_TOKEN_ENV).ok().filter(|v| !v.is_empty())?;

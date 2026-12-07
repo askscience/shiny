@@ -1484,6 +1484,62 @@ export function applyLauncher() {
   window.dispatchEvent(new CustomEvent('launcher:change', { detail: s }));
 }
 
+/* ── Desktop search (the launcher's search field) ──────────────
+ * What the launcher searches besides the plugins: the home's files and what
+ * the plugins offer (notes, mail, documents). The server keeps one index per
+ * user and enforces this choice before storing anything
+ * (src/services/local_search/settings.rs reads the same key): a source that
+ * is off is emptied at once. Light by default: file names and titles, no
+ * contents, no hidden files; mail starts off (its plugin declares it).
+ * ───────────────────────────────────────────────────────────── */
+
+const SEARCH_KEY = 'search.settings';
+/** `off` keeps nothing, `titles` names and titles, `contents` the text too. */
+export const SEARCH_LEVELS = ['off', 'titles', 'contents'];
+
+const DEFAULT_SEARCH = {
+  enabled: true,
+  files: 'titles',
+  hidden: false,
+  exclude: [],
+  /** Per plugin; a plugin missing here uses the level it declares. */
+  plugins: {},
+};
+
+export function getSearchSettings() {
+  const stored = readJson(scopedKey(SEARCH_KEY), {});
+  const src = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+  const d = DEFAULT_SEARCH;
+  const level = (v, fallback) => (v === 'names' ? 'titles' : (SEARCH_LEVELS.includes(v) ? v : fallback));
+  const plugins = {};
+  if (src.plugins && typeof src.plugins === 'object') {
+    for (const [name, v] of Object.entries(src.plugins)) {
+      if (SEARCH_LEVELS.includes(v)) plugins[name] = v;
+    }
+  }
+  return {
+    enabled: src.enabled === undefined ? d.enabled : src.enabled !== false,
+    files: level(src.files, d.files),
+    hidden: src.hidden === true,
+    exclude: Array.isArray(src.exclude) ? src.exclude.filter((p) => typeof p === 'string' && p.trim()) : [],
+    plugins,
+  };
+}
+
+/** The level one plugin is searched at, given the level it declares. */
+export function searchLevelFor(name, declared = 'off', settings = getSearchSettings()) {
+  if (!settings.enabled) return 'off';
+  return settings.plugins[name] || (SEARCH_LEVELS.includes(declared) ? declared : 'off');
+}
+
+export function setSearchSettings(patch) {
+  const merged = { ...getSearchSettings(), ...patch };
+  const raw = JSON.stringify(merged);
+  localStorage.setItem(scopedKey(SEARCH_KEY), raw);
+  persist(SEARCH_KEY, raw);
+  window.dispatchEvent(new CustomEvent('search:settings', { detail: merged }));
+}
+
 // Turning a phone (or resizing a window across the breakpoint) swaps the
 // effective chrome and launcher; the stored choices are untouched.
 MOBILE_QUERY?.addEventListener?.('change', () => {

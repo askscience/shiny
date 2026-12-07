@@ -51,7 +51,7 @@ The shell is split by concern. Grouped:
 | `tiles.js` | Tile grid, window chrome creation, `ensureWindowChrome`, the eye button, glow wiring. |
 | `fullscreen.js`, `fullscreenBubble.js` | Fullscreen handoff and the glass exit bubble. |
 | `overview.js` | Window overview (all open windows, live). |
-| `launcher.js` | Plugin/app grid launcher. |
+| `launcher.js` | Plugin/app grid launcher; its search field also shows the desktop search's results (files, notes...), see [desktop-search.md](desktop-search.md). |
 | `viewport.js` | Viewport/scale handling. |
 | `gestures.js` | Maps `trackpad:gesture` events onto the desktop. |
 | `contextMenu.js` | The single right-click menu engine. |

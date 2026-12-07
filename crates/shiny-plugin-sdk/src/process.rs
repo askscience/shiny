@@ -107,6 +107,7 @@ struct Registered {
     /// Name and every alias → the tool.
     tools: HashMap<String, Arc<dyn Tool>>,
     routes: HashMap<String, RouteHandler>,
+    search: Option<crate::search::SearchProvider>,
 }
 
 struct Server {
@@ -166,6 +167,7 @@ async fn serve(plugin: Arc<dyn Plugin>, options: Options, socket: &str) -> std::
         .route(proto::paths::USER_REGISTERED, post(user_registered))
         .route(proto::paths::TOOL, post(tool))
         .route(proto::paths::IDLE, post(idle))
+        .route(proto::paths::SEARCH_ITEMS, post(search_items))
         .layer(axum::extract::DefaultBodyLimit::max(64 * 1024 * 1024));
     let app: Router = control.fallback(route).with_state(server);
 
@@ -253,7 +255,7 @@ async fn hello(
         });
     }
     *server.registered.write().unwrap_or_else(|e| e.into_inner()) =
-        Some(Arc::new(Registered { ctx, tools, routes }));
+        Some(Arc::new(Registered { ctx, tools, routes, search: builder.search.take() }));
 
     Json(proto::Welcome {
         protocol: version,
@@ -303,6 +305,42 @@ async fn unload(State(server): State<Arc<Server>>) -> Json<proto::Done> {
 /// when to start it again (`host::keep_awake`, `host::wake_at`).
 async fn idle() -> Json<proto::IdleReply> {
     Json(crate::host::idle_reply())
+}
+
+/// Every item of one user, for the host's search index (`search.rs`).
+async fn search_items(
+    State(server): State<Arc<Server>>,
+    Json(body): Json<proto::SearchItemsRequest>,
+) -> Json<proto::SearchItemsReply> {
+    let Some(reg) = server.registered() else {
+        return Json(proto::SearchItemsReply {
+            error: not_ready().error,
+            ..Default::default()
+        });
+    };
+    let Some(provider) = reg.search.clone() else {
+        return Json(proto::SearchItemsReply::default());
+    };
+    let result = std::panic::AssertUnwindSafe(provider(reg.ctx.clone(), body.user_id))
+        .catch_unwind()
+        .await;
+    Json(match result {
+        Ok(Ok(items)) => proto::SearchItemsReply {
+            supported: true,
+            items,
+            error: None,
+        },
+        Ok(Err(error)) => proto::SearchItemsReply {
+            supported: true,
+            items: Vec::new(),
+            error: Some(error_to_wire(error).message),
+        },
+        Err(panic) => proto::SearchItemsReply {
+            supported: true,
+            items: Vec::new(),
+            error: Some(panic_message(&*panic)),
+        },
+    })
 }
 
 async fn user_registered(

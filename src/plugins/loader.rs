@@ -22,6 +22,10 @@ pub struct LoadedPlugin {
     /// reason as `category`: the frontend resolves features like the link
     /// handler from these declarations instead of hardcoding plugin names.
     pub capabilities: Vec<String>,
+    /// What the plugin offers to the desktop search by default (`search` in
+    /// `plugin.toml`: `off`, `titles` or `contents`); `None` when it offers
+    /// nothing. The user's choice in Settings overrides the level.
+    pub search: Option<String>,
     /// `web` for a plugin that is only a static web app (no cdylib). The shell
     /// mounts those in an iframe instead of importing a `web/plugin.js`.
     pub kind: PluginKind,
@@ -91,6 +95,7 @@ impl PluginKind {
 pub(crate) struct HostExtras {
     pub category: Option<String>,
     pub capabilities: Vec<String>,
+    pub search: Option<String>,
     pub kind: PluginKind,
     pub runtime: PluginRuntime,
 }
@@ -123,6 +128,8 @@ struct ManifestExtras {
     category: Option<String>,
     #[serde(default)]
     capabilities: Vec<String>,
+    #[serde(default)]
+    search: Option<String>,
     #[serde(default)]
     kind: Option<String>,
     #[serde(default)]
@@ -188,6 +195,14 @@ pub(crate) fn parse_extras(manifest_text: &str) -> HostExtras {
         Some("hybrid") => PluginKind::Hybrid,
         _ => PluginKind::Native,
     };
+    let search = extras
+        .as_ref()
+        .and_then(|e| e.search.as_deref())
+        .map(str::trim)
+        .and_then(|level| match level {
+            "off" | "titles" | "contents" => Some(level.to_string()),
+            _ => None,
+        });
     let extras_runtime_owned = extras.as_ref().and_then(|e| e.runtime.clone());
     let extras_runtime = extras_runtime_owned.as_deref().map(str::trim);
     let capabilities = extras
@@ -201,7 +216,7 @@ pub(crate) fn parse_extras(manifest_text: &str) -> HostExtras {
         Some("process") => PluginRuntime::Process,
         _ => PluginRuntime::Dylib,
     };
-    HostExtras { category, capabilities, kind, runtime }
+    HostExtras { category, capabilities, search, kind, runtime }
 }
 
 pub struct Loader {
@@ -353,6 +368,22 @@ impl Loader {
             .find(|p| p.manifest.name == name)
             .map(|p| p.capabilities.clone())
             .unwrap_or_default()
+    }
+
+    /// The default search level a loaded plugin declares, when it offers
+    /// anything to the desktop search.
+    pub fn search_for(&self, name: &str) -> Option<String> {
+        self.loaded.read().iter()
+            .find(|p| p.manifest.name == name)
+            .and_then(|p| p.search.clone())
+    }
+
+    /// Every loaded plugin that offers items to the desktop search, with its
+    /// version and default level.
+    pub fn searchable(&self) -> Vec<(String, String, String)> {
+        self.loaded.read().iter()
+            .filter_map(|p| p.search.clone().map(|level| (p.manifest.name.clone(), p.manifest.version.to_string(), level)))
+            .collect()
     }
 
     /// What kind of plugin this is (native cdylib or web app).
@@ -604,6 +635,7 @@ impl Loader {
             manifest: manifest.clone(),
             category: extras.category,
             capabilities: extras.capabilities,
+            search: extras.search,
             kind: extras.kind,
             runtime: extras.runtime,
             supervisor,
