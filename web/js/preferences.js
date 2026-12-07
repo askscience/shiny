@@ -840,6 +840,43 @@ export function applyHudChips() {
   root.dataset.hudPercent = ds.hudPercent;
 }
 
+/* ── Plugins kept in the bar (the tray) ──────────────────────
+ * Like a dock: the tray shows the plugins the user keeps there, plus any
+ * plugin whose window is open, which leaves again when it closes. The list is
+ * per user, in the order the plugins were added. Until the user changes it,
+ * a short default set stands in (only the installed ones show).
+ * ───────────────────────────────────────────────────────────── */
+
+const HUD_PINNED_KEY = 'hud.pinned';
+export const DEFAULT_PINNED_PLUGINS = ['browser', 'files', 'terminal', 'mail', 'calendar', 'music', 'notes', 'word'];
+
+/** The kept plugins, or the default set while the user never chose. */
+export function getPinnedPlugins() {
+  const raw = localStorage.getItem(scopedKey(HUD_PINNED_KEY));
+  if (raw != null) {
+    try {
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return list.filter((n) => typeof n === 'string' && n);
+    } catch (_) { /* a broken value falls back to the default */ }
+  }
+  return [...DEFAULT_PINNED_PLUGINS];
+}
+
+export function isPluginPinned(name) {
+  return getPinnedPlugins().includes(name);
+}
+
+/** Keep a plugin in the bar or take it out; the tray follows (`hud:pinned`). */
+export function setPluginPinned(name, pinned) {
+  if (!name) return;
+  const list = getPinnedPlugins().filter((n) => n !== name);
+  if (pinned) list.push(name);
+  const raw = JSON.stringify(list);
+  localStorage.setItem(scopedKey(HUD_PINNED_KEY), raw);
+  persist(HUD_PINNED_KEY, raw);
+  window.dispatchEvent(new CustomEvent('hud:pinned', { detail: { name, pinned: !!pinned } }));
+}
+
 /* ── Clock + weather chip content (top bar) ──────────────────
  * The clock's date and the weather's description are optional text parts:
  * hiding them leaves the time and the icon + degrees. Applied as data

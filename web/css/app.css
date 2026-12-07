@@ -1259,6 +1259,8 @@ html[data-hud-weather-text='0'] .hud-meteo:not(.unavailable) #hud-meteo-label { 
   animation: hudMenuIn var(--duration-fast) var(--ease-out);
 }
 .ctx-menu::-webkit-scrollbar { display: none; }
+/* Over the launcher (z 46), which a right-click on one of its plugins opens it from. */
+:root[data-launcher] .ctx-menu { z-index: 48; }
 /* A menu taller than its max-height scrolls; it never squeezes its rows. A
    flex item with overflow:hidden (a heading's ellipsis) may otherwise shrink
    below its text and show only the top of the capitals. */

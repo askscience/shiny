@@ -204,6 +204,17 @@ the surface down, exits fullscreen when needed and POSTs
 never touches `enabled`: deactivate stays in the Plugins page, both context
 menus and the AI tools, and the tray can reopen a closed-but-active window.
 
+The tray (`web/js/hudPlugins.js`) works like a dock. It shows the plugins the
+user keeps in the bar, `hud.pinned` in the user's preferences (an array of
+names in the order they were added; until the user changes it,
+`DEFAULT_PINNED_PLUGINS` in `preferences.js` stands in), then, after a
+separator, every other plugin whose window is open (`windows:changed`), which
+leaves the tray when its window closes. A plugin without a window shows only
+when kept. The underline means running: the window is open, or a windowless
+plugin is on. "Keep in the bar" is in the launcher's and the tray's
+right-click menus and in the Plugins window ("In the bar");
+`setPluginPinned()` saves it and fires `hud:pinned`, which repaints the tray.
+
 Opening and closing move in the user's motion language
 ([web UI → Motion languages](web-ui.md#motion-languages)). `renderTiles()`
 plays `windowEnter()` for a window that appears after the desktop's first

@@ -46,7 +46,9 @@ import {
 } from '../ui/index.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { pickFiles } from './files.js';
-import { getPluginLayout, setPluginLayout, getStoreAutoUpdate, setStoreAutoUpdate } from './preferences.js';
+import {
+  getPluginLayout, setPluginLayout, getStoreAutoUpdate, setStoreAutoUpdate, isPluginPinned, setPluginPinned,
+} from './preferences.js';
 import {
   loadStore, refreshStore, installCraftApp, setCraftMcp, craftAppBusy, storeSnapshot,
   storeWaitingForNetwork, storeLoadFailed,
@@ -1023,6 +1025,12 @@ function renderManifest() {
     const sw = toggle({ checked: d.active, onChange: (v) => void onPluginAction(v ? 'activate' : 'deactivate', d.id) });
     sw.setAttribute('aria-label', t('plugins.turnedOn', null, 'Turned on'));
     settings.appendChild(settingRow(t('plugins.turnedOn', null, 'Turned on'), sw));
+  }
+  if (d.kind === 'plugin' || d.installed) {
+    // Kept in the bar like a dock; an open window shows in the bar anyway.
+    const bar = toggle({ checked: isPluginPinned(d.id), onChange: (v) => setPluginPinned(d.id, v) });
+    bar.setAttribute('aria-label', t('plugins.inBar', null, 'In the bar'));
+    settings.appendChild(settingRow(t('plugins.inBar', null, 'In the bar'), bar));
   }
   const p = plugins.find((x) => x.name === d.id);
   const hasWindow = d.kind === 'craft' ? d.installed

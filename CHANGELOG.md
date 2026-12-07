@@ -10,6 +10,13 @@
   sections, its search, every action of its window bar (also the ones a
   narrow window folded into "More"), then Full screen and Close. It is read
   from the window itself, so every plugin has it without changes.
+- **The plugin bar works like a dock.** It no longer lists every installed
+  plugin: it shows the ones you keep there, and a plugin with an open window
+  joins it after a separator and leaves when the window closes. "Keep in the
+  bar" is in the right-click menu of the launcher and of the bar's icons, and
+  in each plugin's page in the Plugins window ("In the bar"). Until you
+  change it, the bar keeps Browser, Files, Terminal, Mail, Calendar, Music,
+  Notes and Word (the installed ones).
 
 ### Fixed
 

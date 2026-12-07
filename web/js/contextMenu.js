@@ -61,7 +61,9 @@ import { openTextInput, closeChat, isTextInputOpen } from './textInput.js';
 import { startListening, cancelListening, isListening } from './voice.js';
 import { getSphereState, waitForVoiceReady } from './sphere.js';
 import { readClipboardText } from './clipboard.js';
-import { getAiName, getWakeWord, setWakeWord, getThink, setThink, isAiEnabled } from './preferences.js';
+import {
+  getAiName, getWakeWord, setWakeWord, getThink, setThink, isAiEnabled, isPluginPinned, setPluginPinned,
+} from './preferences.js';
 import { canThink } from './thinkToggle.js';
 import { notifyMenuChange } from './menuState.js';
 import { t } from './i18n.js';
@@ -551,6 +553,34 @@ function windowMenu(name, ctx = {}) {
   ];
 }
 
+/** Keep a plugin in the bar (the tray), like a dock; checked while it is. */
+function pinItem(name) {
+  const pinned = isPluginPinned(name);
+  return {
+    type: 'item',
+    label: t('ctx.keepInBar', null, 'Keep in the bar'),
+    icon: 'ui/pin',
+    checked: pinned,
+    onClick: () => setPluginPinned(name, !pinned),
+  };
+}
+
+/** Launcher plugin → open it, keep it in the bar. */
+function launcherMenu(btn) {
+  const name = btn?.dataset?.plugin;
+  if (!name) return null;
+  return [
+    { type: 'heading', label: label(name) },
+    {
+      type: 'item',
+      label: t('plugins.open', null, 'Open'),
+      icon: 'ui/expand',
+      onClick: () => btn.click(),
+    },
+    pinItem(name),
+  ];
+}
+
 /** Top-bar plugin tray icon → plugin menu. Lifecycle only: the app's own
  *  actions live in its window menu. */
 function trayMenu(btn) {
@@ -611,6 +641,10 @@ function trayMenu(btn) {
       onClick: () => void activatePlugin(name),
     });
   }
+  // Last before the lifecycle's end: in or out of the bar.
+  const at = items.findIndex((it) => it.label === t('ctx.deactivate'));
+  if (at > 0) items.splice(at, 0, pinItem(name), { type: 'separator' });
+  else items.push({ type: 'separator' }, pinItem(name));
   return items;
 }
 
@@ -911,6 +945,17 @@ export function initContextMenu() {
     const tray = target.closest?.('.hud-plugin-btn');
     if (tray) {
       const entries = trayMenu(tray);
+      if (!entries) return;
+      e.preventDefault();
+      closeAllMenus();
+      openMenu(entries, e.clientX, e.clientY);
+      return;
+    }
+
+    // A plugin in the launcher → open it, keep it in the bar.
+    const pick = target.closest?.('.launcher-plugin');
+    if (pick) {
+      const entries = launcherMenu(pick);
       if (!entries) return;
       e.preventDefault();
       closeAllMenus();
