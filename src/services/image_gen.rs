@@ -47,6 +47,11 @@ use std::time::{Duration, Instant};
 use serde_json::{json, Value};
 use crate::services::output::{last_error_line, last_log_error};
 
+/// Video memory the engine needs free on the AMD GPU before it starts: the
+/// first diffusion segment alone wants about 630 MB (Qwen-Image 2.1 at
+/// `--max-vram 3`), so less than this always fails.
+const GPU_MIN_FREE_MB: u64 = 1024;
+
 // Shared with the song generator — one implementation, see `services::media`.
 pub use crate::services::media::{files_home, human_bytes};
 
@@ -573,6 +578,9 @@ impl ImageGenClient {
             .sd_cli
             .as_ref()
             .ok_or_else(|| "sd-cli is not available on this machine (Z_IMAGE_SD_CLI unset and no build found)".to_string())?;
+        // A full card makes sd-cli fail in its first step with a bare
+        // "sampling failed": say who holds the memory instead.
+        crate::services::media::check_amd_vram(GPU_MIN_FREE_MB)?;
 
         // Keep the graphs legal: sane bounds, family-specific alignment
         // (Z-Image 16 px, Qwen-Image 32 px).

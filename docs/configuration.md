@@ -87,7 +87,12 @@ Two local model families are offered in Settings → Images: Z-Image Turbo
 One `sd-cli` process runs per image (nothing stays resident — the text encoder
 lives on the CPU, the diffusion graph is staged inside an explicit planner
 budget). Weights are fetched on demand; the assistant's `generate_image` tool
-asks in chat before downloading. See [agent](core/agent.md) and the
+asks in chat before downloading. Before an image or a song starts, the
+server checks that the AMD GPU has at least 1 GB of video memory free
+(`services::media::check_amd_vram`); when another program fills it, the tool
+answers `gpu-busy:` with the free memory and the
+programs that hold it, instead of failing inside the engine. See
+[agent](core/agent.md) and the
 [Z-Image benchmark notes](../benchmarks/z-image/README.md) /
 [Qwen-Image benchmark notes](../benchmarks/qwen-image-2.1/README.md).
 

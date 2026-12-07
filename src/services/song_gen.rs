@@ -455,6 +455,8 @@ impl SongGenClient {
 
         // One engine and one GPU at a time.
         let _job = self.job_lock.lock().map_err(|_| "song job lock poisoned".to_string())?;
+        // A full card fails the engine in its first step: say who holds it.
+        crate::services::media::check_amd_vram(1024)?;
 
         let dir_out = req.home.join("Music").join("Generated");
         std::fs::create_dir_all(&dir_out)
