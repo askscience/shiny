@@ -1479,7 +1479,6 @@
   "launcher.files": "Fájlok",
   "launcher.indexing": "Fájlok indexelése…",
   "launcher.results": "Keresési találatok",
-  "settings.search.heading": "Keresés",
   "settings.search.enabled": "Keresés a fájlokban és a bővítményekben",
   "settings.search.enabledHint": "Az indító gépelés közben megtalálja a fájlokat, jegyzeteket, leveleket és dokumentumokat. Az index ezen a számítógépen marad.",
   "settings.search.files": "Fájlok",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Nevek",
   "settings.search.level.namesContents": "Nevek és tartalom",
   "settings.search.level.titles": "Címek",
-  "settings.search.level.titlesContents": "Címek és tartalom"
+  "settings.search.level.titlesContents": "Címek és tartalom",
+  "settings.section.search": "Keresés",
+  "settings.section.search.desc": "Mit olvashat és tárolhat az indító keresése ezen a számítógépen.",
+  "settings.search.filesHeading": "A saját mappa fájljai",
+  "settings.search.level": "Mit tároljon",
+  "settings.appearance.launcher.searchLink": "Hol keres a keresés"
 }

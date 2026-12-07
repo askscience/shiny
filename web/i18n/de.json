@@ -1479,7 +1479,6 @@
   "launcher.files": "Dateien",
   "launcher.indexing": "Dateien werden indiziert…",
   "launcher.results": "Suchergebnisse",
-  "settings.search.heading": "Suche",
   "settings.search.enabled": "Dateien und Plugins durchsuchen",
   "settings.search.enabledHint": "Der Launcher findet Dateien, Notizen, E-Mails und Dokumente, während du tippst. Der Index bleibt auf diesem Computer.",
   "settings.search.files": "Dateien",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Namen",
   "settings.search.level.namesContents": "Namen und Inhalte",
   "settings.search.level.titles": "Titel",
-  "settings.search.level.titlesContents": "Titel und Inhalte"
+  "settings.search.level.titlesContents": "Titel und Inhalte",
+  "settings.section.search": "Suche",
+  "settings.section.search.desc": "Was die Suche des Launchers auf diesem Computer lesen und behalten darf.",
+  "settings.search.filesHeading": "Dateien im Home-Ordner",
+  "settings.search.level": "Was behalten wird",
+  "settings.appearance.launcher.searchLink": "Worin die Suche sucht"
 }

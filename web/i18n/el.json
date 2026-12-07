@@ -1479,7 +1479,6 @@
   "launcher.files": "Αρχεία",
   "launcher.indexing": "Ευρετηρίαση των αρχείων σας…",
   "launcher.results": "Αποτελέσματα αναζήτησης",
-  "settings.search.heading": "Αναζήτηση",
   "settings.search.enabled": "Αναζήτηση σε αρχεία και πρόσθετα",
   "settings.search.enabledHint": "Ο εκκινητής βρίσκει αρχεία, σημειώσεις, αλληλογραφία και έγγραφα καθώς πληκτρολογείτε. Το ευρετήριο μένει σε αυτόν τον υπολογιστή.",
   "settings.search.files": "Αρχεία",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Ονόματα",
   "settings.search.level.namesContents": "Ονόματα και περιεχόμενο",
   "settings.search.level.titles": "Τίτλοι",
-  "settings.search.level.titlesContents": "Τίτλοι και περιεχόμενο"
+  "settings.search.level.titlesContents": "Τίτλοι και περιεχόμενο",
+  "settings.section.search": "Αναζήτηση",
+  "settings.section.search.desc": "Τι μπορεί να διαβάζει και να κρατά η αναζήτηση της εκκίνησης σε αυτόν τον υπολογιστή.",
+  "settings.search.filesHeading": "Αρχεία του προσωπικού φακέλου",
+  "settings.search.level": "Τι κρατιέται",
+  "settings.appearance.launcher.searchLink": "Πού ψάχνει η αναζήτηση"
 }

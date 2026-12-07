@@ -1,4 +1,4 @@
-import { icon, toast, button, input, select, slider, toggleRow, listThemes, getActiveTheme, getThemeManifest, applyAppearance, getAccent, setAccent, getGradient, setGradient, accentPresets, gradientPresets, gradientToCss, getFont, setFont, FONT_THEME, iconsetOptions, getIconsetChoice, setIconset, tintEnabled, setTint, refreshIcons, switchTheme } from '../../ui/index.js';
+import { icon, toast, button, input, select, slider, toggleRow, listThemes, getActiveTheme, getThemeManifest, applyAppearance, getAccent, setAccent, getGradient, setGradient, accentPresets, gradientPresets, gradientToCss, getFont, setFont, FONT_THEME, iconsetOptions, getIconsetChoice, setIconset, tintEnabled, setTint, refreshIcons, switchTheme, listItem } from '../../ui/index.js';
 import { refreshPluginIcons } from '../pluginIcon.js';
 import { listFonts } from '../fonts.js';
 import { t } from '../i18n.js';
@@ -9,7 +9,7 @@ import { getBackground, setBackground, renderBackgroundPresets, uploadBackground
 import { pickFiles } from '../files.js';
 import { el, field, sliderField, pageHeading, pageTabs } from './controls.js';
 import { stylePreview, windowPreview, barPreview, launcherPreview } from './previews.js';
-import { buildSearchControls } from './search.js';
+import { selectSettingsSection } from '../settingsWindow.js';
 import { mountVoiceDots, orbEffectOptions } from '../voiceDots.js';
 import { revealRegion, disposeMotion } from '../../ui/motion.js';
 
@@ -533,8 +533,13 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       }),
       recents,
       windows,
-      // What its search field may look in (files, notes, mail…).
-      ...buildSearchControls({ cleanups, page: 'launcher' }),
+      // What its search field may look in lives in Settings > Search.
+      listItem({
+        leading: 'ui/search',
+        title: t('settings.appearance.launcher.searchLink', null, 'What the search looks in'),
+        trailing: 'ui/chevron-right',
+        onClick: () => selectSettingsSection('search'),
+      }),
     ];
   }
 

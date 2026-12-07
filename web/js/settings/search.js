@@ -1,9 +1,9 @@
 /**
  * settings/search.js — what the launcher's search may look in.
  *
- * Settings > Appearance > Launcher, under the launcher's own options. The
- * user chooses, source by source, what the desktop search keeps in its index
- * on this computer:
+ * Settings > Search, a section of its own: what is read and kept is a privacy
+ * choice, not a look. The user chooses, source by source, what the desktop
+ * search keeps in its index on this computer:
  *
  *   - the whole search (off: the launcher only filters its plugins, and the
  *     index is emptied);
@@ -24,7 +24,7 @@ import { t, formatNumber } from '../i18n.js';
 import { iconButton, input, listItem, select, toggleRow, chip } from '../../ui/index.js';
 import { getSearchSettings, setSearchSettings, searchLevelFor } from '../preferences.js';
 import { pluginIconEl } from '../pluginIcon.js';
-import { el, field, pageHeading } from './controls.js';
+import { el, field, heading } from './controls.js';
 
 function pluginLabel(name) {
   return t(`plugin.${name}.app`, null, name.charAt(0).toUpperCase() + name.slice(1));
@@ -50,8 +50,8 @@ function levelSelect(value, { files = false } = {}, onChange) {
   return control;
 }
 
-/** The launcher page's search group: headings and controls, in order. */
-export function buildSearchControls({ cleanups, page = 'launcher' }) {
+/** The Search section: its groups and controls, in order. */
+export function createSearchSection({ cleanups }) {
   const settings = getSearchSettings();
   let status = null;
   let pollTimer = 0;
@@ -65,7 +65,7 @@ export function buildSearchControls({ cleanups, page = 'launcher' }) {
   });
 
   const files = levelSelect(settings.files, { files: true }, (value) => { setSearchSettings({ files: value }); sync(); });
-  const filesField = field(t('settings.search.files', null, 'Files'), files, {
+  const filesField = field(t('settings.search.level', null, 'What to keep'), files, {
     hint: t('settings.search.filesHint', null, 'Contents: text, documents and PDFs up to 8 MB are read to find the words inside.'),
   });
 
@@ -121,8 +121,7 @@ export function buildSearchControls({ cleanups, page = 'launcher' }) {
 
   // One row per plugin that offers something to the search.
   const pluginList = el('div', 'settings-search-plugins');
-  const pluginsField = field(t('settings.search.plugins', null, 'In the plugins'), pluginList);
-  pluginsField.classList.add('ui-control-card--wide');
+  const pluginsHeading = heading(t('settings.search.plugins', null, 'In the plugins'));
 
   // What the index holds, and a rebuild.
   const statusText = el('span', 'settings-search-status-text');
@@ -158,7 +157,9 @@ export function buildSearchControls({ cleanups, page = 'launcher' }) {
         trailing: control,
       }));
     }
-    pluginsField.classList.toggle('hidden', !sources.length);
+    // No plugin takes part: the whole group steps out.
+    pluginsHeading.closest('.ui-control-group, .settings-group')?.classList.toggle('hidden', !sources.length);
+    pluginList.parentElement?.classList.toggle('hidden', !sources.length);
   }
 
   function renderStatus() {
@@ -187,7 +188,7 @@ export function buildSearchControls({ cleanups, page = 'launcher' }) {
   /** The whole search off: the rest of the group steps back. */
   function sync() {
     const on = getSearchSettings().enabled;
-    for (const node of [filesField, hidden, excludeField, pluginsField]) {
+    for (const node of [filesField, hidden, excludeField, pluginList]) {
       node.classList.toggle('is-disabled', !on);
       node.inert = !on;
     }
@@ -204,12 +205,13 @@ export function buildSearchControls({ cleanups, page = 'launcher' }) {
   void loadStatus();
 
   return [
-    pageHeading(t('settings.search.heading', null, 'Search'), page),
     enabled,
+    statusRow,
+    heading(t('settings.search.filesHeading', null, 'Home files')),
     filesField,
     hidden,
     excludeField,
-    pluginsField,
-    statusRow,
+    pluginsHeading,
+    pluginList,
   ];
 }

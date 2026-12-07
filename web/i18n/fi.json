@@ -1479,7 +1479,6 @@
   "launcher.files": "Tiedostot",
   "launcher.indexing": "Tiedostoja indeksoidaan…",
   "launcher.results": "Hakutulokset",
-  "settings.search.heading": "Haku",
   "settings.search.enabled": "Hae tiedostoista ja liitännäisistä",
   "settings.search.enabledHint": "Käynnistin löytää tiedostot, muistiinpanot, sähköpostit ja asiakirjat kirjoittaessasi. Hakemisto pysyy tällä tietokoneella.",
   "settings.search.files": "Tiedostot",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Nimet",
   "settings.search.level.namesContents": "Nimet ja sisältö",
   "settings.search.level.titles": "Otsikot",
-  "settings.search.level.titlesContents": "Otsikot ja sisältö"
+  "settings.search.level.titlesContents": "Otsikot ja sisältö",
+  "settings.section.search": "Haku",
+  "settings.section.search.desc": "Mitä käynnistimen haku saa lukea ja säilyttää tällä tietokoneella.",
+  "settings.search.filesHeading": "Kotikansion tiedostot",
+  "settings.search.level": "Mitä säilytetään",
+  "settings.appearance.launcher.searchLink": "Mistä haku etsii"
 }

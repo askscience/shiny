@@ -1515,7 +1515,6 @@
   "launcher.files": "Files",
   "launcher.indexing": "Indexing your files…",
   "launcher.results": "Search results",
-  "settings.search.heading": "Search",
   "settings.search.enabled": "Search files and plugins",
   "settings.search.enabledHint": "The launcher finds files, notes, mail and documents as you type. The index stays on this computer.",
   "settings.search.files": "Files",
@@ -1534,5 +1533,10 @@
   "settings.search.level.names": "Names",
   "settings.search.level.namesContents": "Names and contents",
   "settings.search.level.titles": "Titles",
-  "settings.search.level.titlesContents": "Titles and contents"
+  "settings.search.level.titlesContents": "Titles and contents",
+  "settings.section.search": "Search",
+  "settings.section.search.desc": "What the launcher's search may read and keep on this computer.",
+  "settings.search.filesHeading": "Home files",
+  "settings.search.level": "What to keep",
+  "settings.appearance.launcher.searchLink": "What the search looks in"
 }

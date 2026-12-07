@@ -1479,7 +1479,6 @@
   "launcher.files": "Failid",
   "launcher.indexing": "Failide indekseerimine…",
   "launcher.results": "Otsingutulemused",
-  "settings.search.heading": "Otsing",
   "settings.search.enabled": "Otsi failidest ja pluginatest",
   "settings.search.enabledHint": "Käivitaja leiab trükkimise ajal faile, märkmeid, kirju ja dokumente. Indeks jääb sellesse arvutisse.",
   "settings.search.files": "Failid",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Nimed",
   "settings.search.level.namesContents": "Nimed ja sisu",
   "settings.search.level.titles": "Pealkirjad",
-  "settings.search.level.titlesContents": "Pealkirjad ja sisu"
+  "settings.search.level.titlesContents": "Pealkirjad ja sisu",
+  "settings.section.search": "Otsing",
+  "settings.section.search.desc": "Mida käivitaja otsing tohib selles arvutis lugeda ja hoida.",
+  "settings.search.filesHeading": "Kodukausta failid",
+  "settings.search.level": "Mida hoida",
+  "settings.appearance.launcher.searchLink": "Kust otsing otsib"
 }

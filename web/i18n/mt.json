@@ -1536,7 +1536,6 @@
   "launcher.files": "Fajls",
   "launcher.indexing": "Qed jiġu indiċjati l-fajls…",
   "launcher.results": "Riżultati tat-tiftix",
-  "settings.search.heading": "Tiftix",
   "settings.search.enabled": "Fittex fil-fajls u fil-plugins",
   "settings.search.enabledHint": "Il-launcher isib fajls, noti, posta u dokumenti waqt li tikteb. L-indiċi jibqa' fuq dan il-kompjuter.",
   "settings.search.files": "Fajls",
@@ -1555,5 +1554,10 @@
   "settings.search.level.names": "Ismijiet",
   "settings.search.level.namesContents": "Ismijiet u kontenut",
   "settings.search.level.titles": "Titli",
-  "settings.search.level.titlesContents": "Titli u kontenut"
+  "settings.search.level.titlesContents": "Titli u kontenut",
+  "settings.section.search": "Tfittxija",
+  "settings.section.search.desc": "Dak li t-tfittxija tal-launcher tista' taqra u żżomm fuq dan il-kompjuter.",
+  "settings.search.filesHeading": "Fajls tal-folder personali",
+  "settings.search.level": "X'għandu jinżamm",
+  "settings.appearance.launcher.searchLink": "Fejn tfittex it-tfittxija"
 }

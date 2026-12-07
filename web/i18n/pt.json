@@ -1497,7 +1497,6 @@
   "launcher.files": "Ficheiros",
   "launcher.indexing": "A indexar os seus ficheiros…",
   "launcher.results": "Resultados da pesquisa",
-  "settings.search.heading": "Pesquisa",
   "settings.search.enabled": "Pesquisar em ficheiros e plugins",
   "settings.search.enabledHint": "O lançador encontra ficheiros, notas, emails e documentos enquanto escreve. O índice fica neste computador.",
   "settings.search.files": "Ficheiros",
@@ -1516,5 +1515,10 @@
   "settings.search.level.names": "Nomes",
   "settings.search.level.namesContents": "Nomes e conteúdo",
   "settings.search.level.titles": "Títulos",
-  "settings.search.level.titlesContents": "Títulos e conteúdo"
+  "settings.search.level.titlesContents": "Títulos e conteúdo",
+  "settings.section.search": "Pesquisa",
+  "settings.section.search.desc": "O que a pesquisa do lançador pode ler e guardar neste computador.",
+  "settings.search.filesHeading": "Ficheiros da pasta pessoal",
+  "settings.search.level": "O que guardar",
+  "settings.appearance.launcher.searchLink": "Onde a pesquisa procura"
 }

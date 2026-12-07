@@ -1517,7 +1517,6 @@
   "launcher.files": "Soubory",
   "launcher.indexing": "Indexování souborů…",
   "launcher.results": "Výsledky hledání",
-  "settings.search.heading": "Hledání",
   "settings.search.enabled": "Hledat v souborech a pluginech",
   "settings.search.enabledHint": "Spouštěč najde soubory, poznámky, poštu a dokumenty už během psaní. Index zůstává v tomto počítači.",
   "settings.search.files": "Soubory",
@@ -1536,5 +1535,10 @@
   "settings.search.level.names": "Názvy",
   "settings.search.level.namesContents": "Názvy a obsah",
   "settings.search.level.titles": "Nadpisy",
-  "settings.search.level.titlesContents": "Nadpisy a obsah"
+  "settings.search.level.titlesContents": "Nadpisy a obsah",
+  "settings.section.search": "Hledání",
+  "settings.section.search.desc": "Co smí hledání spouštěče na tomto počítači číst a uchovávat.",
+  "settings.search.filesHeading": "Soubory v domovské složce",
+  "settings.search.level": "Co uchovat",
+  "settings.appearance.launcher.searchLink": "Kde hledání hledá"
 }

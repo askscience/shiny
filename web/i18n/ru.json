@@ -1517,7 +1517,6 @@
   "launcher.files": "Файлы",
   "launcher.indexing": "Индексация файлов…",
   "launcher.results": "Результаты поиска",
-  "settings.search.heading": "Поиск",
   "settings.search.enabled": "Искать в файлах и плагинах",
   "settings.search.enabledHint": "Лаунчер находит файлы, заметки, почту и документы прямо во время ввода. Индекс остаётся на этом компьютере.",
   "settings.search.files": "Файлы",
@@ -1536,5 +1535,10 @@
   "settings.search.level.names": "Названия",
   "settings.search.level.namesContents": "Названия и содержимое",
   "settings.search.level.titles": "Заголовки",
-  "settings.search.level.titlesContents": "Заголовки и содержимое"
+  "settings.search.level.titlesContents": "Заголовки и содержимое",
+  "settings.section.search": "Поиск",
+  "settings.section.search.desc": "Что поиск лаунчера может читать и хранить на этом компьютере.",
+  "settings.search.filesHeading": "Файлы домашней папки",
+  "settings.search.level": "Что хранить",
+  "settings.appearance.launcher.searchLink": "Где ищет поиск"
 }

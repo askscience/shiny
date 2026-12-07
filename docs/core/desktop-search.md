@@ -19,7 +19,8 @@ server enforces that choice before anything is stored.
   none); a folder opens in Files (`openWithPlugin({ dir: true })`); a plugin's
   item opens its window with the item's `open` args (`openPluginWith`), so
   Notes opens on the right note.
-- **Settings > Appearance > Launcher > Search** (`web/js/settings/search.js`):
+- **Settings > Search**, a section of its own (`web/js/settings/search.js`;
+  Appearance > Launcher links to it):
   - the whole search on or off;
   - the home's files: off, names, or names and contents;
   - hidden files;

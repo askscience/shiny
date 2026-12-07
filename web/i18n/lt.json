@@ -1517,7 +1517,6 @@
   "launcher.files": "Failai",
   "launcher.indexing": "Indeksuojami jūsų failai…",
   "launcher.results": "Paieškos rezultatai",
-  "settings.search.heading": "Paieška",
   "settings.search.enabled": "Ieškoti failuose ir papildiniuose",
   "settings.search.enabledHint": "Leistuvas randa failus, pastabas, laiškus ir dokumentus jums rašant. Indeksas lieka šiame kompiuteryje.",
   "settings.search.files": "Failai",
@@ -1536,5 +1535,10 @@
   "settings.search.level.names": "Pavadinimai",
   "settings.search.level.namesContents": "Pavadinimai ir turinys",
   "settings.search.level.titles": "Antraštės",
-  "settings.search.level.titlesContents": "Antraštės ir turinys"
+  "settings.search.level.titlesContents": "Antraštės ir turinys",
+  "settings.section.search": "Paieška",
+  "settings.section.search.desc": "Ką paleidiklio paieška gali skaityti ir laikyti šiame kompiuteryje.",
+  "settings.search.filesHeading": "Namų aplanko failai",
+  "settings.search.level": "Ką laikyti",
+  "settings.appearance.launcher.searchLink": "Kur ieško paieška"
 }

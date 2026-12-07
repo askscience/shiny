@@ -1479,7 +1479,6 @@
   "launcher.files": "Bestanden",
   "launcher.indexing": "Je bestanden worden geïndexeerd…",
   "launcher.results": "Zoekresultaten",
-  "settings.search.heading": "Zoeken",
   "settings.search.enabled": "Zoeken in bestanden en plugins",
   "settings.search.enabledHint": "De launcher vindt bestanden, notities, mail en documenten terwijl je typt. De index blijft op deze computer.",
   "settings.search.files": "Bestanden",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Namen",
   "settings.search.level.namesContents": "Namen en inhoud",
   "settings.search.level.titles": "Titels",
-  "settings.search.level.titlesContents": "Titels en inhoud"
+  "settings.search.level.titlesContents": "Titels en inhoud",
+  "settings.section.search": "Zoeken",
+  "settings.section.search.desc": "Wat de zoekfunctie van de launcher op deze computer mag lezen en bewaren.",
+  "settings.search.filesHeading": "Bestanden in de thuismap",
+  "settings.search.level": "Wat bewaard wordt",
+  "settings.appearance.launcher.searchLink": "Waarin de zoekfunctie zoekt"
 }

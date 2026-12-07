@@ -8,7 +8,7 @@
   your home, and your notes, as you type, grouped by where they come from.
   Picking a result opens it where it belongs: a file in its app, a folder in
   Files, a note in Notes on that note.
-- Settings > Appearance > Launcher > Search decides what the search may look
+- A new Settings > Search section decides what the search may look
   in: the whole search on or off, files (off, names, or names and contents),
   hidden files, folders to leave out, and each plugin (off, titles, or titles
   and contents). By default only names and titles are kept, never contents.

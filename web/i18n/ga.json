@@ -1536,7 +1536,6 @@
   "launcher.files": "Comhaid",
   "launcher.indexing": "Do chomhaid á n-innéacsú…",
   "launcher.results": "Torthaí cuardaigh",
-  "settings.search.heading": "Cuardach",
   "settings.search.enabled": "Cuardaigh i gcomhaid agus i mbreiseáin",
   "settings.search.enabledHint": "Aimsíonn an tosaitheoir comhaid, nótaí, ríomhphost agus doiciméid agus tú ag clóscríobh. Fanann an t-innéacs ar an ríomhaire seo.",
   "settings.search.files": "Comhaid",
@@ -1555,5 +1554,10 @@
   "settings.search.level.names": "Ainmneacha",
   "settings.search.level.namesContents": "Ainmneacha agus ábhar",
   "settings.search.level.titles": "Teidil",
-  "settings.search.level.titlesContents": "Teidil agus ábhar"
+  "settings.search.level.titlesContents": "Teidil agus ábhar",
+  "settings.section.search": "Cuardach",
+  "settings.section.search.desc": "An méid is féidir le cuardach an lainseálaí a léamh agus a choinneáil ar an ríomhaire seo.",
+  "settings.search.filesHeading": "Comhaid an fhillteáin bhaile",
+  "settings.search.level": "Cad a choinneáil",
+  "settings.appearance.launcher.searchLink": "Cá gcuardaíonn an cuardach"
 }

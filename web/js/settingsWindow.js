@@ -11,6 +11,7 @@
  *   Appearance — theme, accent, gradient, interface language, window surface,
  *                top bar, background
  *   Desktop    — tiling layout
+ *   Search     — what the launcher's search may read and keep
  *   Mouse & touchpad — pointer speed, tap to click, scrolling, buttons
  *   Assistant  — name, provider, model
  *   Voice      — language, speech recognition, speech output
@@ -32,7 +33,7 @@ import { getTraveler, getVoiceLang } from './api.js';
 import {
   getAiName, getAiProvider, getDesktopLayout, getImageModel, getImageQuality,
   getOllamaModel, getOpenAiModel, getRemember, getSongQuality, getSttEngine,
-  getTouchBarEnabled, getTtsEngine, getUiLocale, getWakeWord,
+  getTouchBarEnabled, getTtsEngine, getUiLocale, getWakeWord, getSearchSettings,
 } from './preferences.js';
 import { el, panel } from './settings/controls.js';
 import { createResources } from './resources.js';
@@ -42,6 +43,7 @@ import { createVoiceSection } from './settings/voice.js';
 import { createImageSection } from './settings/image.js';
 import { createMusicSection } from './settings/music.js';
 import { createDesktopSection } from './settings/desktop.js';
+import { createSearchSection } from './settings/search.js';
 import { createPointerSection } from './settings/pointer.js';
 import { createSystemSection } from './settings/system.js';
 import { createTouchBarSection } from './settings/touchbar.js';
@@ -71,6 +73,13 @@ const SECTION_DEFS = [
     descKey: 'settings.section.desktop.desc',
     icon: 'ui/monitor',
     build: createDesktopSection,
+  },
+  {
+    id: 'search',
+    labelKey: 'settings.section.search',
+    descKey: 'settings.section.search.desc',
+    icon: 'ui/search',
+    build: createSearchSection,
   },
   {
     id: 'pointer',
@@ -265,6 +274,16 @@ function sectionDetails(id) {
       manifestRow(t('settings.manifest.layout', null, 'Layout'), layoutLabel(layout.mode)),
       manifestRow(t('settings.desktop.masterSize', null, 'Main window size'), `${Math.round(layout.master_ratio * 100)}%`),
       manifestRow(t('settings.manifest.gap', null, 'Gap'), `${layout.gap}px`),
+    ];
+  }
+  if (id === 'search') {
+    const search = getSearchSettings();
+    const files = { off: t('settings.search.level.off', null, 'Off'), titles: t('settings.search.level.names', null, 'Names'), contents: t('settings.search.level.namesContents', null, 'Names and contents') };
+    return [
+      manifestRow(t('settings.section.search', null, 'Search'), search.enabled
+        ? t('settings.manifest.on', null, 'On')
+        : t('settings.manifest.off', null, 'Off')),
+      manifestRow(t('settings.search.filesHeading', null, 'Home files'), search.enabled ? files[search.files] || files.titles : files.off),
     ];
   }
   if (id === 'assistant') {

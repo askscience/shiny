@@ -1479,7 +1479,6 @@
   "launcher.files": "Файлове",
   "launcher.indexing": "Индексиране на файловете…",
   "launcher.results": "Резултати от търсенето",
-  "settings.search.heading": "Търсене",
   "settings.search.enabled": "Търсене във файлове и добавки",
   "settings.search.enabledHint": "Стартерът намира файлове, бележки, поща и документи, докато пишете. Индексът остава на този компютър.",
   "settings.search.files": "Файлове",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Имена",
   "settings.search.level.namesContents": "Имена и съдържание",
   "settings.search.level.titles": "Заглавия",
-  "settings.search.level.titlesContents": "Заглавия и съдържание"
+  "settings.search.level.titlesContents": "Заглавия и съдържание",
+  "settings.section.search": "Търсене",
+  "settings.section.search.desc": "Какво може търсенето на стартера да чете и пази на този компютър.",
+  "settings.search.filesHeading": "Файлове в домашната папка",
+  "settings.search.level": "Какво да се пази",
+  "settings.appearance.launcher.searchLink": "Къде търси търсенето"
 }

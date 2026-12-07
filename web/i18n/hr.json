@@ -1498,7 +1498,6 @@
   "launcher.files": "Datoteke",
   "launcher.indexing": "Indeksiranje datoteka…",
   "launcher.results": "Rezultati pretraživanja",
-  "settings.search.heading": "Pretraživanje",
   "settings.search.enabled": "Pretraži datoteke i dodatke",
   "settings.search.enabledHint": "Pokretač pronalazi datoteke, bilješke, poštu i dokumente dok tipkate. Indeks ostaje na ovom računalu.",
   "settings.search.files": "Datoteke",
@@ -1517,5 +1516,10 @@
   "settings.search.level.names": "Nazivi",
   "settings.search.level.namesContents": "Nazivi i sadržaj",
   "settings.search.level.titles": "Naslovi",
-  "settings.search.level.titlesContents": "Naslovi i sadržaj"
+  "settings.search.level.titlesContents": "Naslovi i sadržaj",
+  "settings.section.search": "Pretraživanje",
+  "settings.section.search.desc": "Što pretraživanje pokretača smije čitati i čuvati na ovom računalu.",
+  "settings.search.filesHeading": "Datoteke u osobnoj mapi",
+  "settings.search.level": "Što čuvati",
+  "settings.appearance.launcher.searchLink": "Gdje pretraživanje traži"
 }

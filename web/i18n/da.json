@@ -1479,7 +1479,6 @@
   "launcher.files": "Filer",
   "launcher.indexing": "Indekserer dine filer…",
   "launcher.results": "Søgeresultater",
-  "settings.search.heading": "Søgning",
   "settings.search.enabled": "Søg i filer og plugins",
   "settings.search.enabledHint": "Launcheren finder filer, noter, mails og dokumenter, mens du skriver. Indekset bliver på denne computer.",
   "settings.search.files": "Filer",
@@ -1498,5 +1497,10 @@
   "settings.search.level.names": "Navne",
   "settings.search.level.namesContents": "Navne og indhold",
   "settings.search.level.titles": "Titler",
-  "settings.search.level.titlesContents": "Titler og indhold"
+  "settings.search.level.titlesContents": "Titler og indhold",
+  "settings.section.search": "Søgning",
+  "settings.section.search.desc": "Hvad starterens søgning må læse og gemme på denne computer.",
+  "settings.search.filesHeading": "Filer i hjemmemappen",
+  "settings.search.level": "Hvad der gemmes",
+  "settings.appearance.launcher.searchLink": "Hvor søgningen leder"
 }

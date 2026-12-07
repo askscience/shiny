@@ -1498,7 +1498,6 @@
   "launcher.files": "Fișiere",
   "launcher.indexing": "Se indexează fișierele…",
   "launcher.results": "Rezultatele căutării",
-  "settings.search.heading": "Căutare",
   "settings.search.enabled": "Caută în fișiere și pluginuri",
   "settings.search.enabledHint": "Lansatorul găsește fișiere, notițe, e-mailuri și documente în timp ce tastezi. Indexul rămâne pe acest computer.",
   "settings.search.files": "Fișiere",
@@ -1517,5 +1516,10 @@
   "settings.search.level.names": "Nume",
   "settings.search.level.namesContents": "Nume și conținut",
   "settings.search.level.titles": "Titluri",
-  "settings.search.level.titlesContents": "Titluri și conținut"
+  "settings.search.level.titlesContents": "Titluri și conținut",
+  "settings.section.search": "Căutare",
+  "settings.section.search.desc": "Ce poate citi și păstra căutarea lansatorului pe acest computer.",
+  "settings.search.filesHeading": "Fișierele din dosarul personal",
+  "settings.search.level": "Ce se păstrează",
+  "settings.appearance.launcher.searchLink": "Unde caută căutarea"
 }

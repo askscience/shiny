@@ -1498,7 +1498,6 @@
   "launcher.files": "Faili",
   "launcher.indexing": "Failu indeksēšana…",
   "launcher.results": "Meklēšanas rezultāti",
-  "settings.search.heading": "Meklēšana",
   "settings.search.enabled": "Meklēt failos un spraudņos",
   "settings.search.enabledHint": "Palaidējs atrod failus, piezīmes, e-pastus un dokumentus, kamēr rakstāt. Indekss paliek šajā datorā.",
   "settings.search.files": "Faili",
@@ -1517,5 +1516,10 @@
   "settings.search.level.names": "Nosaukumi",
   "settings.search.level.namesContents": "Nosaukumi un saturs",
   "settings.search.level.titles": "Virsraksti",
-  "settings.search.level.titlesContents": "Virsraksti un saturs"
+  "settings.search.level.titlesContents": "Virsraksti un saturs",
+  "settings.section.search": "Meklēšana",
+  "settings.section.search.desc": "Ko palaidēja meklēšana drīkst lasīt un glabāt šajā datorā.",
+  "settings.search.filesHeading": "Mājas mapes faili",
+  "settings.search.level": "Ko glabāt",
+  "settings.appearance.launcher.searchLink": "Kur meklēšana meklē"
 }
