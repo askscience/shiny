@@ -63,12 +63,8 @@ pub fn item(
         .and_then(Value::as_array)
         .map_or(0, Vec::len);
     let bars = length_beats / 4.0;
-    let subtitle = format!(
-        "{} BPM · {} bars · {} tracks",
-        round2(bpm),
-        round2(bars),
-        tracks
-    );
+    // Numbers and signs only: the server does not know the reader's language.
+    let subtitle = format!("{} BPM · {} × 4/4 · ♪ {}", round2(bpm), round2(bars), tracks);
     SearchItem::new(id, "project", title)
         .subtitle(subtitle)
         .body(names.join("\n"))
@@ -122,13 +118,13 @@ mod tests {
         assert_eq!(it.key, "a1");
         assert_eq!(it.kind, "project");
         assert_eq!(it.title, "Night Drive");
-        assert_eq!(it.subtitle, "122.5 BPM · 16 bars · 3 tracks");
+        assert_eq!(it.subtitle, "122.5 BPM · 16 × 4/4 · ♪ 3");
         assert_eq!(it.body, "Drums\nBass");
         assert_eq!(it.open, json!({ "project": "a1" }));
         assert_eq!(it.updated, 7);
 
         let empty = item("a2", "Blank", 120.0, 32.0, "not json", 0);
-        assert_eq!(empty.subtitle, "120 BPM · 8 bars · 0 tracks");
+        assert_eq!(empty.subtitle, "120 BPM · 8 × 4/4 · ♪ 0");
         assert!(empty.body.is_empty());
     }
 }

@@ -297,6 +297,13 @@ function snippetEl(text) {
   return span;
 }
 
+/** Does the title hold every word typed (as a word start)? */
+function titleHasQuery(title) {
+  const words = norm(query.trim()).split(/\s+/).filter(Boolean);
+  const inTitle = norm(String(title || '')).split(/[^\p{L}\p{N}]+/u);
+  return words.length > 0 && words.every((w) => inTitle.some((t) => t.startsWith(w)));
+}
+
 function resultItem(hit, index) {
   const btn = h('button', 'launcher-pick launcher-recent launcher-recent--row launcher-result');
   btn.type = 'button';
@@ -309,7 +316,10 @@ function resultItem(hit, index) {
   else thumb.appendChild(pluginIconEl(hit.source, { size: 24, fallback: 'ui/puzzle' }));
   const text = h('span', 'launcher-text');
   text.append(h('b', '', hit.title));
-  if (hit.snippet) text.append(snippetEl(hit.snippet));
+  // A passage helps when the words matched somewhere else than the title;
+  // when the title already shows them, the subtitle (a date, a folder, a
+  // sender) says more.
+  if (hit.snippet && !titleHasQuery(hit.title)) text.append(snippetEl(hit.snippet));
   else if (hit.subtitle) text.append(h('span', '', hit.subtitle));
   btn.append(thumb, text);
   return btn;
@@ -763,7 +773,9 @@ function filter() {
     count.textContent = q ? `${hits + more} / ${own + more}` : '';
   }
   const sel = body.querySelector('.launcher-pick.is-sel');
-  if (!sel || sel.classList.contains('is-off')) select(q ? visiblePicks()[0] : null);
+  // The first match is marked, not scrolled to: it is at the top already,
+  // and scrolling while the panel slides in would push the field away.
+  if (!sel || sel.classList.contains('is-off')) select(q ? visiblePicks()[0] : null, { scroll: false });
 }
 
 /* ── Keyboard ────────────────────────────────────────────────── */
@@ -772,11 +784,11 @@ function visiblePicks() {
   return body ? [...body.querySelectorAll('.launcher-pick:not(.is-off)')] : [];
 }
 
-function select(item) {
+function select(item, { scroll = true } = {}) {
   for (const el of body?.querySelectorAll('.launcher-pick.is-sel') || []) el.classList.remove('is-sel');
   if (!item) return;
   item.classList.add('is-sel');
-  item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (scroll) item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /** Arrow navigation by geometry, so it works in every layout. */

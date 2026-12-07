@@ -113,6 +113,8 @@ and builds it again.
    An item is `SearchItem::new(key, kind, title).subtitle(..).body(..)
    .open(json!({ .. })).updated(secs)`. Always send the body; the server
    drops it when the user does not allow contents.
+   The plugin does not know the reader's language, so a subtitle holds
+   names, dates, numbers and signs, never words (`♪ 12`, not "12 tracks").
 
 3. After each write, send the change without waiting for it:
    `search::put_soon(uid, vec![item])`, `search::remove_soon(uid, keys)`.

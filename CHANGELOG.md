@@ -32,6 +32,10 @@
 - Plugin names read the same everywhere: the search results and settings and
   the notifications no longer translate some of them (Calendario, Contatti)
   while the dock shows the others as they are; PDF is spelled PDF.
+- In the launcher's results, an item whose title already shows the typed words
+  keeps its subtitle (an event's date, a file's folder) instead of a passage,
+  and subtitles carry dates, numbers and signs rather than English words. On
+  phones the search field no longer slides out of view when results arrive.
 
 ## [0.4.1] - 2026-12-07
 

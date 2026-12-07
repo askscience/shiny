@@ -39,12 +39,10 @@ pub struct StationRow {
     pub updated: i64,
 }
 
+/// The number of tracks: a note and a number, no words (the server does not
+/// know the reader's language).
 fn track_label(n: i64) -> String {
-    if n == 1 {
-        "1 track".into()
-    } else {
-        format!("{n} tracks")
-    }
+    format!("♪ {n}")
 }
 
 /// One playlist as an item; `tracks` is its "artist - title" lines.
@@ -223,7 +221,7 @@ mod tests {
         assert_eq!(it.key, format!("playlist:{pl}"));
         assert_eq!(it.kind, "playlist");
         assert_eq!(it.title, "Evening");
-        assert_eq!(it.subtitle, "1 track");
+        assert_eq!(it.subtitle, "♪ 1");
         assert_eq!(it.body, "Miles Davis - So What");
         assert_eq!(it.open, json!({ "playlist": pl }));
         assert!(it.updated > 0);

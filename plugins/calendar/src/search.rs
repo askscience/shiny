@@ -36,23 +36,27 @@ fn calendar_name(db: &Db, calendar_id: &str) -> String {
     .unwrap_or_default()
 }
 
-/// "2026-12-05 09:00-10:00 · Work", "2026-12-05 to 2026-12-07", "repeats".
+/// "2026-12-05 09:00-10:00 · Work", "2026-12-05 → 2026-12-07", "↻" for a
+/// series. Built on the server, which does not know the reader's language:
+/// dates, times and signs only, no words.
 fn subtitle(ev: &Event, calendar: &str) -> String {
-    let mut when = ev.date.clone();
-    if ev.end_date != ev.date {
-        when = format!("{} to {}", ev.date, ev.end_date);
-    }
-    if !ev.all_day && !ev.start_time.is_empty() {
-        when.push(' ');
-        when.push_str(&ev.start_time);
-        if !ev.end_time.is_empty() {
-            when.push('-');
-            when.push_str(&ev.end_time);
+    let timed = !ev.all_day && !ev.start_time.is_empty();
+    let when = if ev.end_date != ev.date {
+        if timed && !ev.end_time.is_empty() {
+            format!("{} {} → {} {}", ev.date, ev.start_time, ev.end_date, ev.end_time)
+        } else {
+            format!("{} → {}", ev.date, ev.end_date)
         }
-    }
+    } else if timed && !ev.end_time.is_empty() {
+        format!("{} {}-{}", ev.date, ev.start_time, ev.end_time)
+    } else if timed {
+        format!("{} {}", ev.date, ev.start_time)
+    } else {
+        ev.date.clone()
+    };
     let mut parts = vec![when];
     if ev.is_master() {
-        parts.push("repeats".into());
+        parts.push("↻".into());
     }
     if !calendar.is_empty() {
         parts.push(calendar.to_string());
@@ -70,7 +74,7 @@ fn body(ev: &Event) -> String {
 
 pub fn item(ev: &Event, calendar: &str, updated: i64) -> SearchItem {
     let title = if ev.title.trim().is_empty() {
-        "(untitled)"
+        "(…)"
     } else {
         ev.title.trim()
     };
@@ -244,6 +248,6 @@ mod tests {
         assert_ne!(ov.id, ev.id);
         let (master, _) = resolve(&db, "u1", &ov.id).unwrap().unwrap();
         assert_eq!(master.id, ev.id);
-        assert!(subtitle(&master, "").contains("repeats"));
+        assert!(subtitle(&master, "").contains('↻'));
     }
 }

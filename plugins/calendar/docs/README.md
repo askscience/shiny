@@ -112,7 +112,7 @@ Calendar takes part in the launcher's search (`search = "titles"` in
 `src/search.rs` turns each event into an item keyed by its id. A recurring
 series is one item (its master row); an occurrence edited on its own belongs
 to its series and is not an item, unless its series is gone. The title is
-the event's title, the subtitle its date, time, "repeats" for a series and
+the event's title, the subtitle its date, time, "↻" for a series and
 the calendar's name, the body its location and description (kept only when
 the user allows contents for Calendar). `open` is
 `{ "event_id": id, "date": "YYYY-MM-DD" }`.

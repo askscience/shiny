@@ -27,12 +27,10 @@ use shiny_plugin_sdk::search::{put_soon, remove_soon, SearchItem};
 use shiny_plugin_sdk::services::PluginCtx;
 use shiny_plugin_sdk::util::as_text;
 
+/// The number of photos and videos: a number, no words (the server does not
+/// know the reader's language).
 fn count_label(n: i64) -> String {
-    if n == 1 {
-        "1 item".into()
-    } else {
-        format!("{n} items")
-    }
+    n.to_string()
 }
 
 /// One album (`store::albums` row) as an item.
@@ -223,7 +221,7 @@ mod tests {
         assert_eq!(a[0].key, format!("album:{album}"));
         assert_eq!(a[0].kind, "album");
         assert_eq!(a[0].title, "Summer");
-        assert_eq!(a[0].subtitle, "2 items");
+        assert_eq!(a[0].subtitle, "2");
         assert_eq!(a[0].open, json!({ "album": album }));
 
         let p = places(&db, uid).unwrap();
@@ -231,7 +229,7 @@ mod tests {
         assert_eq!(p[0].key, "place:Lisboa|Portugal");
         assert_eq!(p[0].kind, "place");
         assert_eq!(p[0].title, "Lisboa");
-        assert_eq!(p[0].subtitle, "Portugal · 1 item");
+        assert_eq!(p[0].subtitle, "Portugal · 1");
         assert_eq!(
             p[0].open,
             json!({ "place": "Lisboa", "country": "Portugal" })

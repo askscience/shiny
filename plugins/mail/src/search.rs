@@ -169,7 +169,7 @@ fn item_from_row(r: &[Value]) -> SearchItem {
     );
     let subject = as_text(&r[4]);
     let title = if subject.trim().is_empty() {
-        "(no subject)".to_string()
+        "(…)".to_string()
     } else {
         subject.trim().to_string()
     };
