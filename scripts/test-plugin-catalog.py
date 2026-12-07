@@ -110,7 +110,8 @@ class Merge(unittest.TestCase):
 class Repository(unittest.TestCase):
     def test_the_repository_plugins_are_process_plugins_with_valid_versions(self):
         plugins = catalog.repo_plugins()
-        self.assertIn("image", plugins)
+        self.assertIn("photos", plugins)
+        self.assertNotIn("image", plugins)
         self.assertNotIn("hello", plugins)
         for library in ("terminal", "updates", "installer"):
             self.assertNotIn(library, plugins)
