@@ -12,7 +12,15 @@ async fn loads_photos_with_its_editor() {
 
     let names = state.plugins.tools().list();
     // The editor's tools keep their names inside Photos.
-    for tool in ["image_list", "image_get", "image_edit", "image_export", "image_delete", "photos_search", "photos_show"] {
+    for tool in [
+        "image_list",
+        "image_get",
+        "image_edit",
+        "image_export",
+        "image_delete",
+        "photos_search",
+        "photos_show",
+    ] {
         assert!(
             names.iter().any(|t| t == tool),
             "{tool} registered; got {names:?}"
