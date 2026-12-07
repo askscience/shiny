@@ -36,7 +36,7 @@ scrolls the pad instead. Styles: the "Calculator plugin window" section of
 
 1. If `tileEl` already exists, returns it (singleton).
 2. Creates `<section class="tile calculator-tile" data-plugin="calculator">`.
-3. Builds the **top bar** (`div.calculator-bar`, marked `dataset.windowBar = ''` so core merges it into the window controls; no plate at rest): a spacer, a History toggle (`ui/history`, `.calculator-history-toggle`) and a Scientific toggle (`ui/scientific`). An "on" toggle is a grey pill fill (`--ed-pill`) with `aria-pressed`, not an accent box.
+3. Builds the **top bar** (`div.calculator-bar`, marked `dataset.windowBar = ''` so core merges it into the window controls; no plate at rest): a spacer, the DEG/RAD word (a shared text `button`, `.calculator-angle`, marked `data-text-ok` and `data-keep`), a History toggle (`ui/history`, `.calculator-history-toggle`) and a Scientific toggle (`ui/scientific`). An "on" toggle is a grey pill fill (`--ed-pill`) with `aria-pressed`, not an accent box.
 4. Builds the **body** (`div.calculator-body`, the pane stack's root) and the **pad** (`div.calculator-pad`, the floor pane).
 5. Builds the **display** (`div.calculator-display` with `.calculator-display-expr` and `.calculator-display-result`) in the pad.
 6. Builds the **scientific pad** (`div.calculator-sci hidden`) via `buildSciPad()`. Hidden by default; `toggleSci()` flips `is-active`.
@@ -56,6 +56,7 @@ There is **no polling** in this window.
 section.tile.calculator-tile[data-plugin=calculator]
 ├── div.calculator-bar[data-window-bar]
 │   ├── div.calculator-bar-spacer
+│   ├── button.ui-btn.calculator-angle (DEG / RAD)
 │   ├── button.calculator-bar-btn.calculator-history-toggle (History)
 │   └── button.calculator-bar-btn (Scientific)
 └── div.calculator-body.ui-panes                (paneStack root; .is-stacked while narrow)
@@ -184,6 +185,6 @@ Returns entries core wraps with separators/window management: **Equals**
 
 ## UI library imports
 
-`../../ui/index.js`: `toolbar`, `toolButton`, `controlButton`, `emptyState`,
+`../../ui/index.js`: `toolbar`, `toolButton`, `button`, `controlButton`, `emptyState`,
 `toast`, `setTileGlow`, `glowGradient`, `icon`, `eyebrow`, `hairlineList`,
 `listReveal`, `rollNumber`, `paneStack`. `../../js/api.js`: `apiFetch`.

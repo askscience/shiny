@@ -340,7 +340,8 @@ function setSelecting(on) {
 function renderSelBar() {
   if (!selBarEl) return;
   selBarEl.hidden = !selecting;
-  filtersEl.hidden = selecting;
+  // "All" alone filters nothing: the row shows once there is a choice.
+  filtersEl.hidden = selecting || filtersEl.children.length < 2;
   if (!selecting) return;
   selCountEl.textContent = tp('plugin.contacts.count.selected', selection.size, null, `${selection.size} selected`);
   for (const b of selBarEl.querySelectorAll('[data-needs]')) {

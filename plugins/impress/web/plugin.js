@@ -1,7 +1,7 @@
 import {
   menuSurface, menuItem, confirmDialog, menuButton, toolbar, field as uiField,
   textarea as uiTextarea, element as h, input as uiInput, selectControl,
-  button, iconButton, toolButton, paneStack,
+  button, toolButton, paneStack,
   emptyState, toast, setTileGlow, glowGradient,
   setIcon, listReveal, cardEnter, metaLine, segmented, swatches, floating, controlButton,
 } from '../../ui/index.js';
@@ -2062,36 +2062,31 @@ export function mountImpressTile() {
     updateGlow();
   });
 
-  const newBtn = button({ label: t('plugin.impress.toolbar.new', null, 'New'), icon: 'ui/plus', iconSize: 14, variant: 'ghost', size: 'sm', onClick: () => void newDeck() });
-  newBtn.classList.add('impress-new');
-  newBtn.title = t('plugin.impress.toolbar.newDeck', null, 'New presentation');
+  // Present is the window's one labelled action; New is an icon beside it.
+  const newBtn = toolButton('ui/file', t('plugin.impress.toolbar.newDeck', null, 'New presentation'), () => void newDeck(), { className: 'impress-new' });
 
   presentBtn = button({ label: t('plugin.impress.toolbar.present', null, 'Present'), icon: 'ui/present', iconSize: 14, variant: 'ghost', size: 'sm', arrow: true, onClick: startPresent });
   presentBtn.classList.add('impress-present-pill');
 
   // Narrow: the inspector is a pane over the stage, opened from here. Wide,
   // it sits under the stage and the button steps out of the bar.
-  inspectorBtn = iconButton({
-    icon: 'ui/properties', iconSize: 15, variant: 'ghost', size: 'sm',
-    label: t('plugin.impress.toolbar.inspector', null, 'Slide settings'),
-    className: 'impress-inspector-btn',
-    onClick: () => nav?.show('inspector'),
-  });
+  inspectorBtn = toolButton('ui/properties', t('plugin.impress.toolbar.inspector', null, 'Slide settings'),
+    () => nav?.show('inspector'), { className: 'impress-inspector-btn' });
   inspectorBtn.dataset.keep = '';
   inspectorBtn.hidden = true;
 
-  undoBtn = iconButton({ icon: 'ui/undo', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.toolbar.undo', null, 'Undo'), className: 'impress-undo', onClick: undo });
-  redoBtn = iconButton({ icon: 'ui/redo', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.toolbar.redo', null, 'Redo'), className: 'impress-redo', onClick: redo });
+  undoBtn = toolButton('ui/undo', t('plugin.impress.toolbar.undo', null, 'Undo'), undo, { className: 'impress-undo' });
+  redoBtn = toolButton('ui/redo', t('plugin.impress.toolbar.redo', null, 'Redo'), redo, { className: 'impress-redo' });
   undoBtn.disabled = true;
   redoBtn.disabled = true;
   insertBtn = menuButton({ icon: 'ui/shape', label: t('plugin.impress.toolbar.insert', null, 'Insert'), onClick: toggleInsertMenu, className: 'impress-insert-btn' });
 
   // Phone: Add slide sits in the bar (the inspector, which holds it on a
   // wide window, is a pane there). Early in the bar so it is the last to fold.
-  const addSlideBtn = iconButton({ icon: 'ui/plus', iconSize: 15, variant: 'ghost', size: 'sm', label: t('plugin.impress.ops.addSlide', null, 'Add slide'), className: 'impress-add-slide', onClick: addSlide });
+  const addSlideBtn = toolButton('ui/plus', t('plugin.impress.ops.addSlide', null, 'Add slide'), addSlide, { className: 'impress-add-slide' });
   addSlideBtn.hidden = document.documentElement.dataset.phone !== '1';
 
-  bar.append(deckMenuBtn, titleInput, metaEl, spacer, addSlideBtn, undoBtn, redoBtn, insertBtn, themeSelect, newBtn, presentBtn, inspectorBtn);
+  bar.append(deckMenuBtn, titleInput, metaEl, spacer, addSlideBtn, undoBtn, redoBtn, insertBtn, themeSelect, presentBtn, newBtn, inspectorBtn);
   tileEl.appendChild(bar);
 
   /* Body: strip + stage + inspector (a grid while wide, a stack while narrow) */

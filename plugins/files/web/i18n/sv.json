@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Växla vy",
   "plugin.files.toolbar.viewOptions": "Vyalternativ",
   "plugin.files.toolbar.pathActions": "Åtgärder för sökvägen",
-  "plugin.files.search.placeholder": "Sök…",
+  "plugin.files.search.placeholder": "Sök filer",
   "plugin.files.search.clear": "Rensa",
   "plugin.files.empty.noResults": "Inga träffar",
   "plugin.files.empty.trash": "Papperskorgen är tom",

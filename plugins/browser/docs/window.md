@@ -173,8 +173,8 @@ re-pushes (and reloads the open page) when that save lands.
   `refreshHomeTheme()` re-reads the palette a few times (a theme's stylesheet
   lands after its event) and rebuilds open home tabs from `tab.homeData`
   without refetching and without the entrance cascade.
-- **Home layout.** A mono date eyebrow, a 34 px display title ("Home") and a
-  mono meta line (`N bookmarks · N stories`); bookmarks as grey square tiles
+- **Home layout.** A mono date eyebrow and then the content, with no page
+  title and no counts (see `docs/core/ui-components.md`, Window layout); bookmarks as grey square tiles
   (favicon, letter fallback) with mono captions; the news as hairline rows with
   a grey thumbnail tile, mono `SOURCE · 2H · TOPIC` meta, headline and snippet;
   Refresh is a grey pill whose arrow is CSS (`::after`), so the handler's

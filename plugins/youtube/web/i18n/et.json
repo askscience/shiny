@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Järgmine",
   "plugin.youtube.grid.becauseYouWatched": "Järgmine · kuna vaatasid “{title}”",
-  "plugin.youtube.grid.forYou": "Sulle",
   "plugin.youtube.grid.showAll": "Näita kõiki: {category}",
   "plugin.youtube.grid.untitled": "Video",
 

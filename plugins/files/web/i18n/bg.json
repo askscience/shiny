@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Смени изгледа",
   "plugin.files.toolbar.viewOptions": "Опции за изгледа",
   "plugin.files.toolbar.pathActions": "Действия с пътя",
-  "plugin.files.search.placeholder": "Търсене…",
+  "plugin.files.search.placeholder": "Търсене на файлове",
   "plugin.files.search.clear": "Изчисти",
   "plugin.files.empty.noResults": "Няма намерени резултати",
   "plugin.files.empty.trash": "Кошчето е празно",

@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Nessun messaggio",
   "plugin.mail.empty.nothingIn": "Niente in {folder}.",
   "plugin.mail.empty.noSearchResults": "Nessun messaggio corrisponde a “{query}”.",
-  "plugin.mail.rail.eyebrow": "Casella",
-  "plugin.mail.rail.title": "Posta",
   "plugin.mail.rail.sub": "Nessun account collegato",
   "plugin.mail.folder.inbox": "Posta in arrivo",
   "plugin.mail.folder.sent": "Inviati",

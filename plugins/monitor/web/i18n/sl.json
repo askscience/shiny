@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Iskanje procesov",
   "plugin.monitor.tree": "Drevo",
-  "plugin.monitor.countOf": "{shown} od {total}",
   "plugin.monitor.noMatch": "Noben proces se ne ujema",
   "plugin.monitor.sortBy": "Razvrsti po: {col}",
   "plugin.monitor.col.name": "Ime",

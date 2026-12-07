@@ -1,5 +1,16 @@
 # Shared UI components
 
+**The UI is shared.** Every plugin window is built from this library
+(`web/ui`) and laid out by the [Window layout](#window-layout) below, so
+all windows look and behave as one system. Music, Clock and Reader are the
+reference windows: their window bar holds the sections as a `segmented`
+switch with an icon on every option (Music's Library / Radio / Discover),
+then the `searchBar`, then the actions as `toolButton`s with at most one
+labelled button. Copy their structure, not a neighbour's private look-alike:
+no custom tab strips, hand-made pills, private buttons or private search
+inputs. When a window needs a control the library lacks, add it here (and
+to the inventory below) and use it from there; never ship a private copy.
+
 All first-party window controls come from `web/ui/index.js`. Plugin code owns
 its data, actions and domain content. The UI library owns reusable controls,
 keyboard and touch interaction, theme tokens and responsive control sizing.
@@ -98,6 +109,18 @@ holds, in this order:
    labelled button (`button({ icon, label })`, e.g. New note) when the
    window has an obvious primary action; the rest are icons with a
    tooltip. They fold into the bar's More menu when narrow.
+
+A window whose bar would not fit on a phone keeps the actions it needs
+most and lets the rest fold: mark the switch `data-keep` when its sections
+are the main way around (Music, Clock, Monitor, YouTube), or
+`data-foldable` when a few pinned actions matter more (Calendar keeps New
+event and its month arrows, the view switch folds whole into More).
+Contextual tools of one section (Monitor's process search and Tree) sit in
+the bar too, shown only while that section is open. Document windows
+(Word, PDF, Impress, Calc, Studio) start their bar with the document menu
+and title instead of sections; a view switch they have is a `segmented`
+with icons as well. A window whose top bar is a `tabStrip` (Browser,
+Editor, Terminal) keeps its address or tool row under the strip.
 
 The bar's inset is the core's, not the window's: `tiles.css` gives every
 merged bar (tab strips aside) the same vertical padding and right inset,

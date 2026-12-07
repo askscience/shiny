@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Ebda messaġġ",
   "plugin.mail.empty.nothingIn": "Xejn fi {folder}.",
   "plugin.mail.empty.noSearchResults": "L-ebda messaġġ ma jaqbel ma' “{query}”.",
-  "plugin.mail.rail.eyebrow": "Kaxxa tal-mail",
-  "plugin.mail.rail.title": "Mail",
   "plugin.mail.rail.sub": "L-ebda kont ikkonnettjat",
   "plugin.mail.folder.inbox": "Inbox",
   "plugin.mail.folder.sent": "Mibgħuta",

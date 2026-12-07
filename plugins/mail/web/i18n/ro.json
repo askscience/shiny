@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Niciun mesaj",
   "plugin.mail.empty.nothingIn": "Nimic în {folder}.",
   "plugin.mail.empty.noSearchResults": "Niciun mesaj nu se potrivește cu „{query}”.",
-  "plugin.mail.rail.eyebrow": "Căsuță poștală",
-  "plugin.mail.rail.title": "Mail",
   "plugin.mail.rail.sub": "Niciun cont conectat",
   "plugin.mail.folder.inbox": "Mesaje primite",
   "plugin.mail.folder.sent": "Trimise",

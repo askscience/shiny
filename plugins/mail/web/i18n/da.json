@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Ingen meddelelser",
   "plugin.mail.empty.nothingIn": "Intet i {folder}.",
   "plugin.mail.empty.noSearchResults": "Ingen meddelelser matcher “{query}”.",
-  "plugin.mail.rail.eyebrow": "Postkasse",
-  "plugin.mail.rail.title": "Mail",
   "plugin.mail.rail.sub": "Ingen konto forbundet",
   "plugin.mail.folder.inbox": "Indbakke",
   "plugin.mail.folder.sent": "Sendt",

@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Folyamatok keresése",
   "plugin.monitor.tree": "Fa",
-  "plugin.monitor.countOf": "{shown} / {total}",
   "plugin.monitor.noMatch": "Nincs egyező folyamat",
   "plugin.monitor.sortBy": "Rendezés: {col}",
   "plugin.monitor.col.name": "Név",

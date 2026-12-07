@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Weergave wisselen",
   "plugin.files.toolbar.viewOptions": "Weergaveopties",
   "plugin.files.toolbar.pathActions": "Acties voor pad",
-  "plugin.files.search.placeholder": "Zoeken…",
+  "plugin.files.search.placeholder": "Bestanden zoeken",
   "plugin.files.search.clear": "Wissen",
   "plugin.files.empty.noResults": "Geen resultaten gevonden",
   "plugin.files.empty.trash": "De prullenbak is leeg",

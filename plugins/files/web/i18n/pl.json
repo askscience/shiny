@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Przełącz widok",
   "plugin.files.toolbar.viewOptions": "Opcje widoku",
   "plugin.files.toolbar.pathActions": "Działania na ścieżce",
-  "plugin.files.search.placeholder": "Szukaj…",
+  "plugin.files.search.placeholder": "Szukaj plików",
   "plugin.files.search.clear": "Wyczyść",
   "plugin.files.empty.noResults": "Brak wyników",
   "plugin.files.empty.trash": "Kosz jest pusty",

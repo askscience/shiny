@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Every plugin window follows the same layout as Music, Clock and Reader:
+  sections in the window bar as a switch with icons, then the search, then
+  icon actions with at most one labelled button, and no page titles or
+  counts in the body. Calendar, Calculator, Capture, Impress, Word, PDF,
+  YouTube, Monitor, Browser, Mail, Contacts, Files and Studio were brought
+  in line; the docs say the interface is shared and name the references.
+
 ## [0.4.2] - 2026-12-07
 
 ### Added

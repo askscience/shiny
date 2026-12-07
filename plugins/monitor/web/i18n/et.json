@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Otsi protsesse",
   "plugin.monitor.tree": "Puu",
-  "plugin.monitor.countOf": "{shown} / {total}",
   "plugin.monitor.noMatch": "Ükski protsess ei vasta",
   "plugin.monitor.sortBy": "Sordi: {col}",
   "plugin.monitor.col.name": "Nimi",

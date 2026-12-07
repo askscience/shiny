@@ -5,10 +5,10 @@
   "plugin.youtube.player.title": "YouTube player",
 
   "plugin.youtube.search.placeholder": "Search YouTube…",
+  "plugin.youtube.sections": "Sections",
 
   "plugin.youtube.grid.upNext": "Up next",
   "plugin.youtube.grid.becauseYouWatched": "Up next · because you watched “{title}”",
-  "plugin.youtube.grid.forYou": "For you",
   "plugin.youtube.grid.showAll": "Show all {category}",
   "plugin.youtube.grid.untitled": "Video",
 

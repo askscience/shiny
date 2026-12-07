@@ -206,7 +206,7 @@ function titleText() {
   const d = M.parseIso(selectedDate);
   if (view === 'month') return `${monthName(d.getMonth())} ${d.getFullYear()}`;
   if (view === 'day') return dayLabel(selectedDate);
-  if (view === 'agenda') return t('plugin.calendar.view.agenda', null, 'Agenda');
+  // Week and agenda: the dates shown (the section name is already in the bar).
   const { from, to } = viewRange();
   const a = M.parseIso(from);
   const b = M.parseIso(to);
@@ -448,14 +448,10 @@ function renderHero() {
   if (!hero) return;
   const d = M.parseIso(selectedDate);
   const key = `${view}:${d.getFullYear()}-${d.getMonth()}`;
-  const title = view === 'agenda' ? t('plugin.calendar.view.agenda', null, 'Agenda') : monthName(d.getMonth());
+  const title = monthName(d.getMonth());
   hero.setTitle(title, { decode: !!shownTitleKey && shownTitleKey !== key });
   shownTitleKey = key;
-  const inRange = view === 'month'
-    ? events.filter((it) => it.date <= M.addDays(`${d.getFullYear()}-${M.pad(d.getMonth() + 1)}-01`, 40)
-      && M.endDateOf(it) >= `${d.getFullYear()}-${M.pad(d.getMonth() + 1)}-01`).length
-    : events.length;
-  hero.setMeta([String(d.getFullYear()), tp('plugin.calendar.count.events', inRange)]);
+  hero.setMeta([String(d.getFullYear())]);
 }
 
 /** Ambient glow from theme tokens, placed by the selected day. */
@@ -683,7 +679,7 @@ function renderDetail() {
   if (!detailEl || !detailHeadEl) return;
   const dayItems = M.sortItems(M.itemsOn(items, selectedDate));
   detailHeadEl.textContent = dayLabel(selectedDate);
-  detailMetaEl?.set([tp('plugin.calendar.count.events', dayItems.length)]);
+  detailMetaEl?.set([]);
   detailEl.textContent = '';
   if (!dayItems.length) {
     detailEl.appendChild(emptyState({
@@ -1739,15 +1735,9 @@ export function mountCalendarTile() {
 
   const bar = el('div', 'calendar-bar');
   bar.dataset.windowBar = '';
-  const prevBtn = button({ icon: 'ui/chevron-left', variant: 'ghost', size: 'sm', onClick: () => step(-1) });
-  prevBtn.classList.add('calendar-nav-btn');
-  prevBtn.title = t('plugin.calendar.toolbar.previous', null, 'Previous');
-  prevBtn.setAttribute('aria-label', prevBtn.title);
+  const prevBtn = toolButton('ui/chevron-left', t('plugin.calendar.toolbar.previous', null, 'Previous'), () => step(-1));
   prevBtn.dataset.keep = '';
-  const nextBtn = button({ icon: 'ui/chevron-right', variant: 'ghost', size: 'sm', onClick: () => step(1) });
-  nextBtn.classList.add('calendar-nav-btn');
-  nextBtn.title = t('plugin.calendar.toolbar.next', null, 'Next');
-  nextBtn.setAttribute('aria-label', nextBtn.title);
+  const nextBtn = toolButton('ui/chevron-right', t('plugin.calendar.toolbar.next', null, 'Next'), () => step(1));
   nextBtn.dataset.keep = '';
   monthLabelEl = el('div', 'calendar-month-label');
 
@@ -1766,10 +1756,13 @@ export function mountCalendarTile() {
     onChange: (v) => setView(v),
   });
   viewSwitch.classList.add('calendar-views');
+  // A phone has no room for both the switch and the month arrows: the arrows
+  // stay and the switch folds whole into the More menu (ui/compact.js).
   viewSwitch.dataset.foldable = '';
-  const todayBtn = button({ icon: 'ui/history', label: t('plugin.calendar.toolbar.today', null, 'Today'), variant: 'ghost', size: 'sm', onClick: gotoToday });
-  const calsBtn = button({ icon: 'ui/layers', label: t('plugin.calendar.calendars.title', null, 'Calendars'), variant: 'ghost', size: 'sm', onClick: openCalendars });
-  bar.append(prevBtn, nextBtn, monthLabelEl, newBtn, viewSwitch, todayBtn, calsBtn);
+  const todayBtn = toolButton('ui/history', t('plugin.calendar.toolbar.today', null, 'Today'), gotoToday);
+  const calsBtn = toolButton('ui/layers', t('plugin.calendar.calendars.title', null, 'Calendars'), openCalendars);
+  // Window layout: the sections first, then the actions (primary first).
+  bar.append(viewSwitch, monthLabelEl, newBtn, prevBtn, nextBtn, todayBtn, calsBtn);
   tileEl.appendChild(bar);
 
   scrollEl = el('div', 'calendar-scroll');

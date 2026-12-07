@@ -1601,6 +1601,12 @@ html[data-window-background="0"] .tile-glow {
 /* The pill takes the room the actions leave — also in a compact bar, where
    the library pins a bar's children (ui/responsive.css). */
 .yt-tile .tile-header--merged > .yt-bar > .ui-search { flex: 1 1 auto; min-width: 0; max-width: 420px; margin-left: auto; }
+/* Four sections do not fit by name in a narrow window: icons, as on a phone
+   (the same rule as Music's sections). */
+@container plugin-window (max-width: 560px) {
+  .yt-sections > button.has-icon > span:not(.ui-icon) { display: none; }
+  .yt-sections > button.has-icon { padding: 6px 10px; min-width: 40px; }
+}
 
 /* ── Pane stack: hero over the browse floor ────────────────── */
 .yt-shell {
@@ -3186,7 +3192,7 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 2px 10px 18px;
+  padding: 2px 10px 12px;
 }
 
 /* Small mono capitals: the label voice of the editorial skin. */
@@ -3197,19 +3203,6 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   font-weight: 400;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-}
-
-.mail-rail-title {
-  margin: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .mail-rail-sub {
@@ -4092,25 +4085,6 @@ html[data-phone='1'] .impress-anim-apply { width: 44px; height: 44px; min-height
   color: var(--text);
 }
 .calculator-bar-btn.ui-btn.is-active:hover { background: var(--ed-pill-hover); }
-/* DEG / RAD: the angle unit in use, as a word, toggled by a click. */
-.calculator-angle {
-  height: 32px;
-  min-width: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-pill, 999px);
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: background var(--motion-feedback) var(--motion-ease);
-}
-.calculator-angle:hover { background: var(--glass-hover); color: var(--text); }
-.calculator-angle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
 .calculator-display {
   flex: 1 1 auto;
   min-height: 112px;
@@ -4320,7 +4294,6 @@ html[data-phone='1'] .calculator-sci .calculator-key { min-height: 38px; }
   background: transparent;
 }
 
-.calendar-nav-btn.ui-btn { width: 32px; height: 32px; padding: 0; justify-content: center; }
 
 /* The bar's month title: hidden at rest, fades in as the large title
    scrolls away (--sc is set on the window by largeTitle()). */
@@ -4643,28 +4616,10 @@ html[data-phone='1'] .calculator-sci .calculator-key { min-height: 38px; }
 }
 .studio-title::placeholder { color: var(--muted); }
 
-/* Browser/menu button — the left-hand list opener, same shape as Word/Calc's
-   `*-doc-btn` (icon + chevron, 32px tall; height comes from the unified block). */
-.studio-menu-btn {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 999px;
-  background: var(--studio-pill);
-  color: var(--text);
-  cursor: pointer;
-  transition: background var(--motion-feedback) var(--motion-ease);
-}
-.studio-menu-btn:hover { background: var(--studio-pill-hover); }
+/* Browser button: the shared menuButton, like Word/Calc's document menu;
+   open, it turns ink like Studio's other "on" controls. */
+.studio-menu-btn { flex: none; }
 .studio-menu-btn[aria-expanded='true'] { background: var(--studio-ink); color: var(--studio-ink-text); }
-.studio-menu-btn[aria-expanded='true'] .studio-menu-btn-chevron { color: inherit; }
-.studio-menu-btn-icon { display: inline-flex; color: inherit; }
-.studio-menu-btn-icon .ui-icon { width: 15px; height: 15px; }
-.studio-menu-btn-chevron { display: inline-flex; color: var(--muted); }
-.studio-menu-btn-chevron .ui-icon { width: 12px; height: 12px; }
 
 /* Selects are flat grey pills; number/text fields are hairline-underlined. */
 .studio-tile .studio-select {
@@ -6162,7 +6117,7 @@ html[data-phone='1'] .studio-footer { display: none; }
 }
 
 /* In-bar icon tools match Studio's 32px transport buttons. */
-.calendar-nav-btn, .calculator-bar-btn { width: 32px; height: 32px; }
+.calculator-bar-btn { width: 32px; height: 32px; }
 /* ─────────────────────────────────────────────────────────────
    Terminal plugin — the host shell window (xterm.js surface).
    Chrome (tab strip/status) follows the theme like every other window; the
@@ -7498,8 +7453,9 @@ button.files-path-crumb:hover { color: var(--text); }
    sized here — the pill's own metrics, font and ring belong to the library. */
 .files-search.ui-search {
   --search-plate: var(--files-btn);
-  flex: 0 1 200px;
+  flex: 1 1 auto;
   min-width: 120px;
+  max-width: 420px;
   margin-left: auto;
 }
 .files-search.ui-search { --search-plate-hover: var(--files-btn-hover); }

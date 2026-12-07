@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Няма писма",
   "plugin.mail.empty.nothingIn": "Няма нищо в {folder}.",
   "plugin.mail.empty.noSearchResults": "Няма писма, отговарящи на “{query}”.",
-  "plugin.mail.rail.eyebrow": "Пощенска кутия",
-  "plugin.mail.rail.title": "Поща",
   "plugin.mail.rail.sub": "Няма свързан акаунт",
   "plugin.mail.folder.inbox": "Входящи",
   "plugin.mail.folder.sent": "Изпратени",

@@ -30,7 +30,8 @@ capitals for labels and metadata, grey pill buttons with a trailing arrow.
   badge, remembered in `localStorage` `mail.threads`), Sync and Mail
   accounts. The search and the toggles hide while no mailbox is set up.
   Picking another folder or account, or a filter, empties the search.
-- **Folder rail**: mono `MAILBOX` eyebrow, account name and address, folders as
+- **Folder rail**: the account's address (no title: the account menu in the
+  bar names the mailbox), folders as
   plain rows (glyph, name, unread count in mono accent; the active folder is a
   grey pill), and a Mail accounts pill.
 - **Message list** (`.mail-scroll`): no page title, it starts with the rows

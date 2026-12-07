@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Scoránaigh an t-amharc",
   "plugin.files.toolbar.viewOptions": "Roghanna amhairc",
   "plugin.files.toolbar.pathActions": "Gníomhartha an chosáin",
-  "plugin.files.search.placeholder": "Cuardaigh…",
+  "plugin.files.search.placeholder": "Cuardaigh comhaid",
   "plugin.files.search.clear": "Glan",
   "plugin.files.empty.noResults": "Níor aimsíodh aon toradh",
   "plugin.files.empty.trash": "Tá an Bosca Bruscair folamh",

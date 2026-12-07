@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Перемкнути вигляд",
   "plugin.files.toolbar.viewOptions": "Параметри вигляду",
   "plugin.files.toolbar.pathActions": "Дії зі шляхом",
-  "plugin.files.search.placeholder": "Пошук…",
+  "plugin.files.search.placeholder": "Пошук файлів",
   "plugin.files.search.clear": "Очистити",
   "plugin.files.empty.noResults": "Нічого не знайдено",
   "plugin.files.empty.trash": "Кошик порожній",

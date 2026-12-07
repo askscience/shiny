@@ -935,7 +935,7 @@ function buildHeader() {
   pathbarEl.className = 'files-pathbar';
 
   searchWrap = searchBar({
-    placeholder: t('plugin.files.search.placeholder', null, 'Search…'),
+    placeholder: t('plugin.files.search.placeholder', null, 'Search files'),
     label: t('plugin.files.toolbar.search', null, 'Search'),
   });
   searchWrap.classList.add('files-search');

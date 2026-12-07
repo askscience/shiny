@@ -282,16 +282,14 @@ function buildBar() {
   });
   recBtn.classList.add('capture-rec');
   recBtn.dataset.keep = '';
-  liveBtn = button({
-    icon: 'ui/broadcast', label: t('plugin.capture.action.live', null, 'Go live'), variant: 'ghost', size: 'sm',
-    onClick: () => (isActive() ? stop() : start({ live: true })),
-  });
-  liveBtn.classList.add('capture-live');
+  // One labelled button (Record); Go live is an icon action beside it.
+  liveBtn = toolButton('ui/broadcast', t('plugin.capture.action.live', null, 'Go live'),
+    () => (isActive() ? stop() : start({ live: true })), { className: 'capture-live' });
   pauseBtn = toolButton('ui/pause', t('plugin.capture.action.pause', null, 'Pause'), togglePause);
   stopBtn = toolButton('ui/stop', t('plugin.capture.action.stop', null, 'Stop'), stop);
   const markBtn = toolButton('ui/pin', t('plugin.capture.action.marker', null, 'Add marker'), () => addMarker());
   markBtn.classList.add('capture-mark');
-  const bar = toolbar([viewSwitch, h('span', 'capture-bar-spacer'), timerEl, markBtn, pauseBtn, stopBtn, liveBtn, recBtn], {
+  const bar = toolbar([viewSwitch, h('span', 'capture-bar-spacer'), timerEl, markBtn, pauseBtn, stopBtn, recBtn, liveBtn], {
     className: 'capture-bar', label: t('plugin.capture.title', null, 'Capture'),
   });
   bar.dataset.windowBar = '';

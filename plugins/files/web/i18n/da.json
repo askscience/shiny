@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Skift visning",
   "plugin.files.toolbar.viewOptions": "Visningsindstillinger",
   "plugin.files.toolbar.pathActions": "Handlinger for stien",
-  "plugin.files.search.placeholder": "Søg…",
+  "plugin.files.search.placeholder": "Søg i filer",
   "plugin.files.search.clear": "Ryd",
   "plugin.files.empty.noResults": "Ingen resultater fundet",
   "plugin.files.empty.trash": "Papirkurven er tom",

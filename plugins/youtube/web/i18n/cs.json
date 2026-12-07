@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Následuje",
   "plugin.youtube.grid.becauseYouWatched": "Následuje · protože jste sledovali “{title}”",
-  "plugin.youtube.grid.forYou": "Pro vás",
   "plugin.youtube.grid.showAll": "Zobrazit vše: {category}",
   "plugin.youtube.grid.untitled": "Video",
 

@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Næste",
   "plugin.youtube.grid.becauseYouWatched": "Næste · fordi du så “{title}”",
-  "plugin.youtube.grid.forYou": "Til dig",
   "plugin.youtube.grid.showAll": "Vis alle {category}",
   "plugin.youtube.grid.untitled": "Video",
 

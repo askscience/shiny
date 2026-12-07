@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Ei viestejä",
   "plugin.mail.empty.nothingIn": "Ei mitään kansiossa {folder}.",
   "plugin.mail.empty.noSearchResults": "Mikään viesti ei vastaa hakua “{query}”.",
-  "plugin.mail.rail.eyebrow": "Postilaatikko",
-  "plugin.mail.rail.title": "Sähköposti",
   "plugin.mail.rail.sub": "Tiliä ei ole yhdistetty",
   "plugin.mail.folder.inbox": "Saapuneet",
   "plugin.mail.folder.sent": "Lähetetyt",

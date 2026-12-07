@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Vaheta vaadet",
   "plugin.files.toolbar.viewOptions": "Vaatevalikud",
   "plugin.files.toolbar.pathActions": "Asukohatee toimingud",
-  "plugin.files.search.placeholder": "Otsi…",
+  "plugin.files.search.placeholder": "Otsi faile",
   "plugin.files.search.clear": "Tühjenda",
   "plugin.files.empty.noResults": "Tulemusi ei leitud",
   "plugin.files.empty.trash": "Prügikast on tühi",

@@ -2285,21 +2285,14 @@ function homeDocument(news, saved = [], { palette = homePalette(), animate = tru
   const refresh = t('plugin.browser.home.refresh', null, 'Refresh');
   const refreshing = t('plugin.browser.home.refreshing', null, 'Refreshing…');
   const bookmarkHeading = t('plugin.browser.bookmarks.title', null, 'Bookmarks');
-  const title = t('plugin.browser.home.title', null, 'Home');
   const bookmarkList = (Array.isArray(saved) ? saved : []).filter((b) => b?.url);
-  const meta = [
-    bookmarkList.length
-      ? tp('plugin.browser.home.metaBookmarks', bookmarkList.length, null, `${bookmarkList.length} bookmarks`)
-      : '',
-    personal ? tp('plugin.browser.home.metaStories', cards.length, null, `${cards.length} stories`) : '',
-  ].filter(Boolean);
   // Each revealed block carries its place in the cascade (`--i`).
   let step = 0;
   const rv = () => `rv" style="--i:${step++}`;
+  // No page title or counts (docs/core/ui-components.md, Window layout): the
+  // page opens on today's date, then the content.
   const head = `<header class="hero">
       <div class="eyebrow ${rv()}">${escapeHtml(homeDateLabel())}</div>
-      <h1 class="title ${rv()}">${escapeHtml(title)}</h1>
-      ${meta.length ? `<div class="eyebrow meta-line ${rv()}">${meta.map(escapeHtml).join(' · ')}</div>` : ''}
     </header>`;
   const savedGrid = bookmarkList.length
     ? `<section class="saved">
@@ -2340,8 +2333,6 @@ function homeDocument(news, saved = [], { palette = homePalette(), animate = tru
   .eyebrow{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.5px;
            letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
   .hero{margin-bottom:36px}
-  .title{margin:6px 0 8px;font-family:var(--font-display,var(--font-body));font-size:34px;
-         font-weight:600;letter-spacing:-.045em;line-height:1.05;color:var(--text)}
   .hair{border:0;border-top:1px solid color-mix(in srgb,var(--text) 9%,transparent);margin:0}
   .section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;
                 min-height:32px;padding-bottom:10px;margin-bottom:14px;

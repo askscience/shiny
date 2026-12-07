@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Nav vēstuļu",
   "plugin.mail.empty.nothingIn": "Mapē {folder} nekā nav.",
   "plugin.mail.empty.noSearchResults": "Nav vēstuļu, kas atbilst “{query}”.",
-  "plugin.mail.rail.eyebrow": "Pastkaste",
-  "plugin.mail.rail.title": "Pasts",
   "plugin.mail.rail.sub": "Nav pievienota konta",
   "plugin.mail.folder.inbox": "Iesūtne",
   "plugin.mail.folder.sent": "Nosūtītās",

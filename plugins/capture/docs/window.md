@@ -7,9 +7,10 @@ core `web/css/tiles.css` (window) and `web/css/app.css` (chip).
 
 ## Window
 
-One bar merged with the window controls: **Record | Library | Edit**, then,
-while recording, the timer, *Add marker*, *Pause*, *Stop*; otherwise *Go
-live* and *Record*.
+One bar merged with the window controls: the sections **Record | Library |
+Edit** (`segmented`, an icon each), then, while recording, the timer, *Add
+marker*, *Pause*, *Stop*; otherwise *Record* (the one labelled button) and
+*Go live* (a `toolButton`).
 
 - **Record**: the preview, twice a second: before recording the source as it
   looks now (the screen, the chosen window or the region, from

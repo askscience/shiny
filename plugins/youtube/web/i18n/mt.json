@@ -6,7 +6,6 @@
   "plugin.youtube.search.placeholder": "Fittex fuq YouTube…",
   "plugin.youtube.grid.upNext": "Li jmiss",
   "plugin.youtube.grid.becauseYouWatched": "Li jmiss · għax rajt “{title}”",
-  "plugin.youtube.grid.forYou": "Għalik",
   "plugin.youtube.grid.showAll": "Uri kollox: {category}",
   "plugin.youtube.grid.untitled": "Video",
   "plugin.youtube.empty.noResults": "Ma nstab ebda video",

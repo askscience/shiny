@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Nézet váltása",
   "plugin.files.toolbar.viewOptions": "Nézet beállításai",
   "plugin.files.toolbar.pathActions": "Elérési út műveletei",
-  "plugin.files.search.placeholder": "Keresés…",
+  "plugin.files.search.placeholder": "Fájlok keresése",
   "plugin.files.search.clear": "Törlés",
   "plugin.files.empty.noResults": "Nincs találat",
   "plugin.files.empty.trash": "A kuka üres",

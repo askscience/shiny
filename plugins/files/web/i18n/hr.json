@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Prebaci prikaz",
   "plugin.files.toolbar.viewOptions": "Opcije prikaza",
   "plugin.files.toolbar.pathActions": "Radnje sa stazom",
-  "plugin.files.search.placeholder": "Pretraži…",
+  "plugin.files.search.placeholder": "Pretraži datoteke",
   "plugin.files.search.clear": "Očisti",
   "plugin.files.empty.noResults": "Nema pronađenih rezultata",
   "plugin.files.empty.trash": "Smeće je prazno",

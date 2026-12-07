@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Εναλλαγή προβολής",
   "plugin.files.toolbar.viewOptions": "Επιλογές προβολής",
   "plugin.files.toolbar.pathActions": "Ενέργειες διαδρομής",
-  "plugin.files.search.placeholder": "Αναζήτηση…",
+  "plugin.files.search.placeholder": "Αναζήτηση αρχείων",
   "plugin.files.search.clear": "Εκκαθάριση",
   "plugin.files.empty.noResults": "Δεν βρέθηκαν αποτελέσματα",
   "plugin.files.empty.trash": "Ο κάδος είναι άδειος",

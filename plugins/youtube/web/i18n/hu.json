@@ -6,7 +6,6 @@
   "plugin.youtube.search.placeholder": "Keresés a YouTube-on…",
   "plugin.youtube.grid.upNext": "Következik",
   "plugin.youtube.grid.becauseYouWatched": "Következik · mert ezt nézte meg: „{title}”",
-  "plugin.youtube.grid.forYou": "Önnek ajánlott",
   "plugin.youtube.grid.showAll": "Összes megjelenítése: {category}",
   "plugin.youtube.grid.untitled": "Videó",
   "plugin.youtube.empty.noResults": "Nem található videó",

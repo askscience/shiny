@@ -19,7 +19,7 @@
   "plugin.files.toolbar.pathActions": "Azioni sul percorso",
   "plugin.files.toolbar.label": "Barra di File",
   "plugin.files.toolbar.done": "Fatto",
-  "plugin.files.search.placeholder": "Cerca…",
+  "plugin.files.search.placeholder": "Cerca file",
   "plugin.files.search.clear": "Cancella",
   "plugin.files.empty.noResults": "Nessun risultato",
   "plugin.files.empty.trash": "Il cestino è vuoto",

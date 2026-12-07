@@ -20,13 +20,22 @@ export default {
 
 ## Bar
 
-`div.calendar-bar[data-window-bar]`: previous/next (move by a month, a week
-or three days, a day, or 30 days depending on the view), the title
-(`.calendar-month-label`), New event (`ui/plus`), the view switch
-(`segmented`, icons `ui/grid`, `ui/arranger`, `ui/calendar`, `ui/list`,
-`data-foldable`), Today (`ui/history`) and Calendars (`ui/layers`). On a phone
-the bar folds to icons, with what does not fit (Today, Calendars) in its More
-menu; there is no bottom action bar. The chosen view is kept in `localStorage` (`calendar.view`).
+`div.calendar-bar[data-window-bar]`, laid out like every window (see
+`docs/core/ui-components.md`, Window layout): the view switch first, as the
+window's sections (`segmented`, icons `ui/grid`, `ui/arranger`,
+`ui/calendar`, `ui/list`, `data-foldable`), then the title
+(`.calendar-month-label`, the dates shown), then the actions: New event
+(`ui/plus`, the one labelled button), previous/next (`toolButton`s that move
+by a month, a week or three days, a day, or 30 days depending on the view),
+Today (`ui/history`) and Calendars (`ui/layers`), both `toolButton`s. On a
+phone the bar folds to icons, with what does not fit (Today, Calendars,
+then the view switch, whole) in its More menu, so New event and the arrows
+stay in reach; there is no bottom action bar. The chosen view is kept in
+`localStorage` (`calendar.view`).
+
+Only the Month view shows the large month title (with the year, no count);
+Week, Day and Agenda name their dates in the bar's title. The day detail's
+head is the date alone.
 
 ## Views
 

@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Hledat procesy",
   "plugin.monitor.tree": "Strom",
-  "plugin.monitor.countOf": "{shown} z {total}",
   "plugin.monitor.noMatch": "Žádný proces neodpovídá",
   "plugin.monitor.sortBy": "Seřadit podle: {col}",
   "plugin.monitor.col.name": "Název",

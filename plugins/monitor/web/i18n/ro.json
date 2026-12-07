@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Caută procese",
   "plugin.monitor.tree": "Arbore",
-  "plugin.monitor.countOf": "{shown} din {total}",
   "plugin.monitor.noMatch": "Niciun proces nu corespunde",
   "plugin.monitor.sortBy": "Sortează după {col}",
   "plugin.monitor.col.name": "Nume",

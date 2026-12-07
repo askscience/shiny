@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Переключить вид",
   "plugin.files.toolbar.viewOptions": "Параметры вида",
   "plugin.files.toolbar.pathActions": "Действия с путём",
-  "plugin.files.search.placeholder": "Поиск…",
+  "plugin.files.search.placeholder": "Поиск файлов",
   "plugin.files.search.clear": "Очистить",
   "plugin.files.empty.noResults": "Ничего не найдено",
   "plugin.files.empty.trash": "Корзина пуста",

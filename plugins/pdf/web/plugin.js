@@ -1735,8 +1735,8 @@ export function mountPdfTile() {
   viewSwitch = segmented({
     label: t('plugin.pdf.view.label', null, 'View'),
     options: [
-      { value: 'write', label: t('plugin.pdf.view.text', null, 'Text') },
-      { value: 'pdf', label: t('plugin.pdf.view.pdf', null, 'PDF') },
+      { value: 'write', label: t('plugin.pdf.view.text', null, 'Text'), icon: 'ui/type' },
+      { value: 'pdf', label: t('plugin.pdf.view.pdf', null, 'PDF'), icon: 'ui/file' },
     ],
     value: 'pdf',
     onChange: (v) => setView(v),

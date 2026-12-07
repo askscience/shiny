@@ -39,11 +39,12 @@ export default {
 The window follows the editorial language (Dusk / Ink) while keeping the DAW's
 density; its styles live in `web/css/tiles.css` (the Studio sections).
 
-- **Top bar**: browser pill (icon + chevron; ink while the browser is open),
+- **Top bar**: browser pill (the shared `menuButton`, icon + chevron; ink
+  while the browser is open),
   project title, then the **views** as one `segmented()` control with icons —
   Arranger, Launcher, both side by side, SynthMe, WaveMe — then transport
-  (stop/play/loop/metronome as round icon pills; *on* = grey pill, playing =
-  ink), beat dot, time and BPM in `--font-mono` (hairline-underlined BPM field,
+  (stop/play/loop/metronome as `toolButton`s, like every bar action; *on* =
+  grey pill, playing = ink), beat dot, time and BPM in `--font-mono` (hairline-underlined BPM field,
   mono `BPM` label), export (`ui/download`), save (`ui/save`) and a mono
   uppercase status (`SAVED` / `UNSAVED` / `RENDERING…`, decoded when it
   changes) next to the accent save dot.

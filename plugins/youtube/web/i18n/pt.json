@@ -6,7 +6,6 @@
   "plugin.youtube.search.placeholder": "Pesquisar no YouTube…",
   "plugin.youtube.grid.upNext": "A seguir",
   "plugin.youtube.grid.becauseYouWatched": "A seguir · porque você assistiu a “{title}”",
-  "plugin.youtube.grid.forYou": "Para você",
   "plugin.youtube.grid.showAll": "Mostrar tudo em {category}",
   "plugin.youtube.grid.untitled": "Vídeo",
   "plugin.youtube.empty.noResults": "Nenhum vídeo encontrado",

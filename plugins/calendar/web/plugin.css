@@ -29,12 +29,11 @@
 .calendar-detail-item { box-shadow: inset 3px 0 0 var(--cal-color); }
 .calendar-repeat-mark { display: inline-block; margin-right: 4px; vertical-align: -1px; opacity: 0.7; }
 
-/* Only the month view has the day detail and the large title. */
+/* Only the month view has the day detail and the large month title; the
+   other views name their dates in the bar. */
 .calendar-tile:not([data-view="month"]) .calendar-detail { display: none; }
-.calendar-tile[data-view="week"] .calendar-hero,
-.calendar-tile[data-view="day"] .calendar-hero { display: none; }
-.calendar-tile[data-view="week"] .calendar-month-label,
-.calendar-tile[data-view="day"] .calendar-month-label { opacity: 1; }
+.calendar-tile:not([data-view="month"]) .calendar-hero { display: none; }
+.calendar-tile:not([data-view="month"]) .calendar-month-label { opacity: 1; }
 .calendar-view { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
 
 /* Week/day: the grid fills the window and scrolls inside. */

@@ -161,7 +161,7 @@
 .ui-compact-bar.is-compact .ui-btn:not(.ui-menu-trigger,.ui-btn--icon):has(> .ui-icon) { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; justify-content: center; border-radius: var(--radius-sm); }
 .ui-compact-bar.is-compact .ui-menu-trigger .ui-menu-trigger-label { display: none; }
 .ui-compact-bar.is-compact .ui-menu-trigger.ui-btn { padding: 0 6px; }
-.ui-compact-bar.is-compact :is(.calc-save-state, .impress-meta, .pdf-freshness, .word-state, .studio-status, .studio-time, .studio-beat, .studio-bar-sep, .studio-save-dot, .studio-menu-btn-chevron) { display: none; }
+.ui-compact-bar.is-compact :is(.calc-save-state, .impress-meta, .pdf-freshness, .word-state, .studio-status, .studio-time, .studio-beat, .studio-bar-sep, .studio-save-dot) { display: none; }
 .ui-compact-bar.is-compact .ui-segmented > button { padding: 4px 9px; font-size: 12px; }
 .ui-compact-bar.is-compact > input { flex: 1 1 60px; min-width: 60px; width: auto; }
 /* The window bar no longer needs to scroll once it folds; a bar that opted

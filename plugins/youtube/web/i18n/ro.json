@@ -6,7 +6,6 @@
   "plugin.youtube.search.placeholder": "Caută pe YouTube…",
   "plugin.youtube.grid.upNext": "Urmează",
   "plugin.youtube.grid.becauseYouWatched": "Urmează · pentru că ai vizionat “{title}”",
-  "plugin.youtube.grid.forYou": "Pentru tine",
   "plugin.youtube.grid.showAll": "Arată toate {category}",
   "plugin.youtube.grid.untitled": "Videoclip",
   "plugin.youtube.empty.noResults": "Niciun videoclip găsit",

@@ -29,8 +29,8 @@ export default {
   round-cornered grey square back/forward buttons, a plain breadcrumb
   ("Home / Documents": ancestors muted and clickable, the current folder in
   500 weight, a small chevron for the path actions — new folder, upload, copy
-  path, hidden files), a grey search field with its glyph on the right
-  (typing searches the whole home after two characters; Escape clears;
+  path, hidden files), the shared `searchBar` on the bar's grey plate
+  ("Search files", up to 420px wide, as in every window; typing searches the whole home after two characters; Escape clears;
   Ctrl+F / Ctrl+L focus it), the grid/list switcher with its options chevron
   as one grey group, and the flat app menu (new folder, upload, shared links,
   select, hidden files, view, empty trash). While the bar is compact the

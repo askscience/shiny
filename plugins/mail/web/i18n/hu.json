@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Nincsenek üzenetek",
   "plugin.mail.empty.nothingIn": "Nincs semmi a(z) {folder} mappában.",
   "plugin.mail.empty.noSearchResults": "Nincs a(z) „{query}” keresésnek megfelelő üzenet.",
-  "plugin.mail.rail.eyebrow": "Postafiók",
-  "plugin.mail.rail.title": "Levelezés",
   "plugin.mail.rail.sub": "Nincs csatlakoztatott fiók",
   "plugin.mail.folder.inbox": "Beérkezett",
   "plugin.mail.folder.sent": "Elküldött",

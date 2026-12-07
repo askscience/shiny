@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Processen zoeken",
   "plugin.monitor.tree": "Boom",
-  "plugin.monitor.countOf": "{shown} van {total}",
   "plugin.monitor.noMatch": "Geen proces gevonden",
   "plugin.monitor.sortBy": "Sorteren op {col}",
   "plugin.monitor.col.name": "Naam",

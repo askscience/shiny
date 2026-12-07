@@ -1,7 +1,7 @@
 import {
   confirmDialog, slider as uiSlider, toolbar, dial, element as h, input as uiInput,
   selectControl, controlButton, toast, icon, setIcon, button, searchBar, setTileGlow,
-  glowGradient, toolButton, segmented, listReveal, decodeText, eyebrow, paneStack,
+  glowGradient, toolButton, menuButton, segmented, listReveal, decodeText, eyebrow, paneStack,
   levelMeter, drawWaveform, wireZoomGestures,
 } from '../../ui/index.js';
 
@@ -5891,40 +5891,43 @@ export function mountStudioTile() {
     b.title = t(hintKey, null, hint);
   });
 
-  const stopBtn = button({ variant: 'ghost', icon: 'ui/stop', label: '', onClick: () => { stopPlayback(); stopAllLauncher(); } });
-  stopBtn.classList.add('studio-transport');
+  // Bar actions are the shared toolButton (studio-transport adds the on
+  // state); the hint and the accessible name are set per button below.
+  const transportButton = (iconName, onClick, classes) => {
+    const b = toolButton(iconName, '', onClick, { className: classes.join(' ') });
+    b.removeAttribute('title');
+    return b;
+  };
+  const stopBtn = transportButton('ui/stop', () => { stopPlayback(); stopAllLauncher(); }, ['studio-transport']);
   stopBtn.title = t('plugin.studio.toolbar.stop', null, 'Stop');
   stopBtn.setAttribute('aria-label', t('plugin.studio.toolbar.stop', null, 'Stop'));
 
-  playBtn = button({ variant: 'ghost', icon: 'ui/play', label: '', onClick: () => {
+  playBtn = transportButton('ui/play', () => {
     if (arrPlaying) { stopPlayback(); return; }
     if (panels.arranger) void renderArrangementAndPlay();
     else launchScene(0);
-  } });
-  playBtn.classList.add('studio-transport', 'studio-transport--play');
+  }, ['studio-transport', 'studio-transport--play']);
   // Play (which also stops) stays on a compact bar; the rest may fold.
   playBtn.dataset.keep = '';
   playBtn.title = t('plugin.studio.toolbar.playHint', null, 'Play (Arranger) / Launch scene 1 (Launcher)');
   playBtn.setAttribute('aria-label', t('plugin.studio.toolbar.play', null, 'Play'));
 
-  loopBtn = button({ variant: 'ghost', icon: 'ui/loop', label: '', onClick: () => {
+  loopBtn = transportButton('ui/loop', () => {
     arrLoop = !arrLoop;
     if (arrPlaying) { const beat = currentBeat(); stopSources(); if (mixManifest) beginTransport(mixManifest, beat); }
     updateTransport();
     renderArranger();
-  } });
-  loopBtn.classList.add('studio-transport');
+  }, ['studio-transport']);
   loopBtn.title = t('plugin.studio.toolbar.loop', null, 'Loop arrangement');
   loopBtn.setAttribute('aria-label', t('plugin.studio.toolbar.loop', null, 'Loop arrangement'));
 
-  metroBtn = button({ variant: 'ghost', icon: 'ui/metronome', label: '', onClick: () => {
+  metroBtn = transportButton('ui/metronome', () => {
     metroOn = !metroOn;
     if (!metroOn) metroStop();
     else if (arrPlaying) metroStart(arrPlayStart, arrangement.bpm, arrStartBeat);
     else if (clockRunning) metroStart(clockT0, launcher.bpm);
     updateTransport();
-  } });
-  metroBtn.classList.add('studio-transport');
+  }, ['studio-transport']);
   metroBtn.title = t('plugin.studio.toolbar.metronome', null, 'Metronome');
   metroBtn.setAttribute('aria-label', t('plugin.studio.toolbar.metronome', null, 'Metronome'));
 
@@ -5969,68 +5972,52 @@ export function mountStudioTile() {
     markDirty();
   });
 
-  const exportBtn = button({ variant: 'ghost', icon: 'ui/download', label: '', onClick: () => void exportWav() });
-  exportBtn.classList.add('studio-transport');
+  const exportBtn = transportButton('ui/download', () => void exportWav(), ['studio-transport']);
   exportBtn.title = t('plugin.studio.toolbar.exportMaster2', null, 'Export the master to Music/Studio (Ctrl+Shift+E)');
   exportBtn.setAttribute('aria-label', t('plugin.studio.toolbar.exportLabel', null, 'Export WAV to Music'));
 
-  aiBtnEl = button({ variant: 'ghost', icon: 'ui/magic-wand', label: '', onClick: () => {
+  aiBtnEl = transportButton('ui/magic-wand', () => {
     if (!overlayOpen('ai', aiPanelEl)) openAiPanel(); else closeAiPanel();
-  } });
-  aiBtnEl.classList.add('studio-transport', 'studio-ai-btn');
+  }, ['studio-transport', 'studio-ai-btn']);
   aiBtnEl.title = t('plugin.studio.toolbar.ai', null, 'AI song: generate a full song with the local music model');
   aiBtnEl.setAttribute('aria-label', t('plugin.studio.toolbar.aiLabel', null, 'AI song'));
 
-  const mixBtn = button({ variant: 'ghost', icon: 'ui/channels', label: '', onClick: () => openDetail('mixer') });
-  mixBtn.classList.add('studio-transport');
+  const mixBtn = transportButton('ui/channels', () => openDetail('mixer'), ['studio-transport']);
   mixBtn.title = t('plugin.studio.toolbar.mixer', null, 'Mixer');
   mixBtn.setAttribute('aria-label', t('plugin.studio.toolbar.mixer', null, 'Mixer'));
 
   // The detail panel (Editor / Devices / Mixer): the way into its pane while
   // the shell is stacked — the only time the bar shows it (tiles.css); wide,
   // the panel sits under the body with its own rail.
-  detailBtn = button({ variant: 'ghost', icon: 'ui/properties', label: '', onClick: () => {
+  detailBtn = transportButton('ui/properties', () => {
     if (paneStacked) openDetail();
     else { detailOpen = !detailOpen; renderDetail(); }
-  } });
-  detailBtn.classList.add('studio-transport', 'studio-detail-btn');
+  }, ['studio-transport', 'studio-detail-btn']);
   detailBtn.dataset.keep = '';
   detailBtn.title = t('plugin.studio.panel.pages', null, 'Detail panel');
   detailBtn.setAttribute('aria-label', t('plugin.studio.panel.pages', null, 'Detail panel'));
 
-  const newBtn = button({ variant: 'ghost', icon: 'ui/file', label: '', onClick: () => void newProject() });
-  newBtn.classList.add('studio-transport');
+  const newBtn = transportButton('ui/file', () => void newProject(), ['studio-transport']);
   newBtn.title = t('plugin.studio.project.new', null, 'New project');
   newBtn.setAttribute('aria-label', t('plugin.studio.project.new', null, 'New project'));
-  const projBtn = button({ variant: 'ghost', icon: 'ui/folder-open', label: '', onClick: () => { void refreshArrangements().then(renderBrowser).catch(() => {}); openBrowser('arrangements'); } });
-  projBtn.classList.add('studio-transport');
+  const projBtn = transportButton('ui/folder-open', () => { void refreshArrangements().then(renderBrowser).catch(() => {}); openBrowser('arrangements'); }, ['studio-transport']);
   projBtn.title = t('plugin.studio.project.openHint', null, 'Open a project (Browser → Projects)');
   projBtn.setAttribute('aria-label', t('plugin.studio.project.openLabel', null, 'Open project'));
-  const saveAsBtn = button({ variant: 'ghost', icon: 'ui/copy', label: '', onClick: () => void saveProjectAs().catch((e) => toast(e.message, { type: 'error' })) });
-  saveAsBtn.classList.add('studio-transport');
+  const saveAsBtn = transportButton('ui/copy', () => void saveProjectAs().catch((e) => toast(e.message, { type: 'error' })), ['studio-transport']);
   saveAsBtn.title = t('plugin.studio.project.saveAs', null, 'Save as a new project');
   saveAsBtn.setAttribute('aria-label', t('plugin.studio.project.saveAs', null, 'Save as a new project'));
-  const saveBtn = button({ variant: 'ghost', icon: 'ui/save', label: '', onClick: () => saveProjectNow() });
-  saveBtn.classList.add('studio-transport');
+  const saveBtn = transportButton('ui/save', () => saveProjectNow(), ['studio-transport']);
   saveBtn.title = t('plugin.studio.toolbar.saveProject', null, 'Save project');
   saveBtn.setAttribute('aria-label', t('plugin.studio.toolbar.saveProject', null, 'Save project'));
 
   // The left-hand list opener (patterns / instruments / effects / presets),
   // shaped like Word/Calc's documents menu (icon + chevron).
-  browserBtn = controlButton();
-  browserBtn.type = 'button';
-  browserBtn.className = 'studio-menu-btn';
+  browserBtn = menuButton({
+    icon: 'ui/search', label: t('plugin.studio.toolbar.browser', null, 'Browser'),
+    onClick: toggleBrowser, className: 'studio-menu-btn',
+  });
   browserBtn.setAttribute('aria-haspopup', 'true');
-  browserBtn.setAttribute('aria-expanded', 'false');
-  browserBtn.setAttribute('aria-label', t('plugin.studio.toolbar.browser', null, 'Browser'));
   browserBtn.title = t('plugin.studio.toolbar.browserHint', null, 'Browser (patterns, instruments, effects, presets)');
-  const browserIcon = h('span', 'studio-menu-btn-icon');
-  browserBtn.appendChild(browserIcon);
-  void setIcon(browserIcon, 'ui/search', { size: 15 });
-  const browserChevron = h('span', 'studio-menu-btn-chevron');
-  browserBtn.appendChild(browserChevron);
-  void setIcon(browserChevron, 'ui/chevron-down', { size: 12 });
-  browserBtn.addEventListener('click', toggleBrowser);
 
   statusEl = h('span', 'studio-status');
   saveDotEl = h('span', 'studio-save-dot');

@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Naslednje",
   "plugin.youtube.grid.becauseYouWatched": "Naslednje · ker ste gledali “{title}”",
-  "plugin.youtube.grid.forYou": "Za vas",
   "plugin.youtube.grid.showAll": "Pokaži vse: {category}",
   "plugin.youtube.grid.untitled": "Videoposnetek",
 

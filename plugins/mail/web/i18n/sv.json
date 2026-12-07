@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Inga meddelanden",
   "plugin.mail.empty.nothingIn": "Inget i {folder}.",
   "plugin.mail.empty.noSearchResults": "Inga meddelanden matchar “{query}”.",
-  "plugin.mail.rail.eyebrow": "Brevlåda",
-  "plugin.mail.rail.title": "E-post",
   "plugin.mail.rail.sub": "Inget konto anslutet",
   "plugin.mail.folder.inbox": "Inkorg",
   "plugin.mail.folder.sent": "Skickat",

@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Αναζήτηση διεργασιών",
   "plugin.monitor.tree": "Δέντρο",
-  "plugin.monitor.countOf": "{shown} από {total}",
   "plugin.monitor.noMatch": "Καμία διεργασία δεν ταιριάζει",
   "plugin.monitor.sortBy": "Ταξινόμηση κατά {col}",
   "plugin.monitor.col.name": "Όνομα",

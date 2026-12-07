@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Нет писем",
   "plugin.mail.empty.nothingIn": "В папке {folder} ничего нет.",
   "plugin.mail.empty.noSearchResults": "Нет писем, соответствующих «{query}».",
-  "plugin.mail.rail.eyebrow": "Почтовый ящик",
-  "plugin.mail.rail.title": "Почта",
   "plugin.mail.rail.sub": "Аккаунт не подключён",
   "plugin.mail.folder.inbox": "Входящие",
   "plugin.mail.folder.sent": "Отправленные",

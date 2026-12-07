@@ -2,9 +2,9 @@
 
 ## Layout
 
-- **Bar:**
-  - search, with live accent-insensitive filtering;
-  - New contact;
+- **Bar** (the shared Window layout, `docs/core/ui-components.md`):
+  - search (`searchBar`), with live accent-insensitive filtering;
+  - New contact (the one labelled button; the rest are `toolButton`s);
   - selection mode;
   - import .vcf;
   - export all;
@@ -16,6 +16,7 @@
 - **List pane:**
   - Filter chips: All, Favourites, and one chip per group. Right-click a
     group chip to rename it; an empty name removes the group from everyone.
+    The row is hidden while All is the only chip (no favourites, no groups).
   - Favourites first, then sections by letter with sticky headers, and an
     A to Z rail at the edge. Tap or drag the rail to jump.
   - The sort follows the family-name or given-name setting.

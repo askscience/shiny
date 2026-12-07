@@ -1,5 +1,5 @@
 import {
-  mediaCard, controlButton, toolButton, chip, searchBar, emptyState, spinner, setTileGlow, glowUrl,
+  mediaCard, controlButton, toolButton, segmented, chip, searchBar, emptyState, spinner, setTileGlow, glowUrl,
   glowFromImageUrl, metaLine, listReveal, cardEnter, decodeText, paneStack, promptDialog, confirmDialog, toast,
 } from '../../ui/index.js';
 /**
@@ -46,7 +46,7 @@ const BG_KEY = 'youtube.background';
 
 let tileEl = null;
 let barEl = null;        // window bar: search + Home + Refresh (merged with the title row)
-let homeBtn = null;
+let sectionSwitch = null; // Home / History / Queue / Playlists in the window bar
 let refreshBtn = null;
 let shellEl = null;      // pane stack root (hero + browse)
 let browseEl = null;     // the floor pane: chips + grid label + grid
@@ -110,7 +110,6 @@ function renderHero() {
   playerWrapEl?.classList.toggle('hidden', !playing);
   infoEl?.classList.toggle('hidden', !playing);
   frameEl?.classList.toggle('hidden', !playing);
-  if (homeBtn) homeBtn.disabled = playing;
   placeGrid();
 
   if (playing) {
@@ -442,8 +441,10 @@ async function showView(next) {
   const seq = ++viewSeq;
   if (searchEl?.input) searchEl.input.value = '';
   setCategoriesVisible(false);
+  syncSection();
   if (current) stopPlayback();
-  renderGrid(null, null, { label: viewLabel(next) });
+  // The section is named by the bar's switch; only an open playlist has a title.
+  renderGrid(null, null, { label: next.kind === 'playlist' ? viewLabel(next) : '' });
   let items = [];
   try {
     if (next.kind === 'history') {
@@ -464,6 +465,12 @@ async function showView(next) {
   }
   if (seq !== viewSeq || !tileEl) return;
   renderLibraryGrid(items, next);
+}
+
+/** Show the current view in the bar's section switch. */
+function syncSection() {
+  const section = !view ? 'home' : view.kind === 'playlist' ? 'playlists' : view.kind;
+  sectionSwitch?.setValue?.(section, { silent: true });
 }
 
 function viewLabel(v) {
@@ -523,7 +530,7 @@ function libraryActions(v, items) {
 function renderLibraryGrid(items, v) {
   if (!gridEl) return;
   const list = Array.isArray(items) ? items : [];
-  setGridLabel(viewLabel(v), list.length || null, libraryActions(v, list));
+  setGridLabel(v.kind === 'playlist' ? viewLabel(v) : '', null, libraryActions(v, list));
   gridEl.classList.remove('yt-grid--shelves');
   gridEl.innerHTML = '';
   if (!list.length) {
@@ -609,7 +616,7 @@ function setGridLabel(label, count = null, actions = []) {
   }
   gridLabelCountEl.textContent = count ? String(count).padStart(2, '0') : '';
   gridLabelEl.title = text;
-  gridLabelEl.classList.toggle('hidden', !text);
+  gridLabelEl.classList.toggle('hidden', !text && !actions.length);
 }
 
 function renderGrid(results, term, { label = '' } = {}) {
@@ -648,6 +655,7 @@ function renderGrid(results, term, { label = '' } = {}) {
 
 async function runSearch(text) {
   view = null;
+  syncSection();
   const term = (text || '').trim();
   if (!term) {
     lastResults = [];
@@ -721,7 +729,8 @@ function renderCategories(cats) {
 async function loadHomepage() {
   if (!tileEl || current) return;
   view = null;
-  renderGrid(null, null, { label: t('plugin.youtube.grid.forYou', null, 'For you') }); // spinner while shelves load
+  syncSection();
+  renderGrid(null, null); // spinner while shelves load
   const [cats, home] = await Promise.all([
     apiFetch('/api/youtube/categories?limit=20').catch(() => null),
     apiFetch('/api/youtube/home?per_category=12&max_categories=20').catch(() => null),
@@ -733,14 +742,14 @@ async function loadHomepage() {
     renderHome(sections);
   } else {
     const list = resultList(home);
-    renderGrid(list, null, { label: t('plugin.youtube.grid.forYou', null, 'For you') });
+    renderGrid(list, null);
   }
 }
 
 /** Category shelves — a clickable label plus one row of videos per category. */
 function renderHome(sections) {
   if (!gridEl) return;
-  setGridLabel(t('plugin.youtube.grid.forYou', null, 'For you'));
+  setGridLabel('');
   gridEl.classList.add('yt-grid--shelves');
   gridEl.innerHTML = '';
   const shelves = [];
@@ -779,6 +788,7 @@ function renderHome(sections) {
 async function openCategory(name) {
   if (!name) return;
   view = null;
+  syncSection();
   if (searchEl?.input) searchEl.input.value = name;
   setCategoriesVisible(false);
   renderGrid(null, null);
@@ -904,20 +914,32 @@ export function mountYoutubeTile() {
     setCategoriesVisible(v.trim() === '' && !current);
     searchTimer = window.setTimeout(() => void runSearch(v), 350);
   });
-  homeBtn = toolButton('ui/home', t('plugin.youtube.menu.home', null, 'Home'), () => {
-    if (searchEl?.input) searchEl.input.value = '';
-    lastResults = [];
-    void loadHomepage();
+  // The sections, as in every window: the homepage and the three library views.
+  sectionSwitch = segmented({
+    label: t('plugin.youtube.sections', null, 'YouTube'),
+    options: [
+      { value: 'home', label: t('plugin.youtube.menu.home', null, 'Home'), icon: 'ui/home' },
+      { value: 'history', label: t('plugin.youtube.history.title', null, 'History'), icon: 'ui/history' },
+      { value: 'queue', label: t('plugin.youtube.queue.title', null, 'Queue'), icon: 'ui/list' },
+      { value: 'playlists', label: t('plugin.youtube.playlist.title', null, 'Playlists'), icon: 'ui/list-ordered' },
+    ],
+    value: 'home',
+    onChange: (v) => {
+      if (v === 'home') {
+        if (current) stopPlayback();
+        if (searchEl?.input) searchEl.input.value = '';
+        lastResults = [];
+        void loadHomepage();
+      } else {
+        void showView({ kind: v });
+      }
+    },
   });
+  sectionSwitch.classList.add('yt-sections');
+  sectionSwitch.dataset.keep = '';
   refreshBtn = toolButton('ui/refresh', t('plugin.youtube.menu.refresh', null, 'Refresh results'),
     () => void (view ? showView(view) : runSearch(searchEl?.input?.value || '')));
-  const historyBtn = toolButton('ui/history', t('plugin.youtube.history.title', null, 'History'),
-    () => void showView({ kind: 'history' }));
-  const queueBtn = toolButton('ui/list', t('plugin.youtube.queue.title', null, 'Queue'),
-    () => void showView({ kind: 'queue' }));
-  const listsBtn = toolButton('ui/list-ordered', t('plugin.youtube.playlist.title', null, 'Playlists'),
-    () => void showView({ kind: 'playlists' }));
-  barEl.append(searchEl, homeBtn, refreshBtn, historyBtn, queueBtn, listsBtn);
+  barEl.append(sectionSwitch, searchEl, refreshBtn);
   tileEl.appendChild(barEl);
 
   /* Pane stack: the hero (player) over the browse floor. */
@@ -1040,7 +1062,8 @@ export function unmountYoutubeTile() {
   tileEl?.remove();
   tileEl = null;
   barEl = null;
-  homeBtn = null;
+  sectionSwitch?.destroy?.();
+  sectionSwitch = null;
   refreshBtn = null;
   shellEl = null;
   browseEl = null;

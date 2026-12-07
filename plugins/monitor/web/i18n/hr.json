@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Traži procese",
   "plugin.monitor.tree": "Stablo",
-  "plugin.monitor.countOf": "{shown} od {total}",
   "plugin.monitor.noMatch": "Nijedan proces ne odgovara",
   "plugin.monitor.sortBy": "Poredaj po {col}",
   "plugin.monitor.col.name": "Naziv",

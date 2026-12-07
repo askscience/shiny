@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Cuardaigh próisis",
   "plugin.monitor.tree": "Crann",
-  "plugin.monitor.countOf": "{shown} as {total}",
   "plugin.monitor.noMatch": "Níl próiseas ar bith ag teacht leis",
   "plugin.monitor.sortBy": "Sórtáil de réir {col}",
   "plugin.monitor.col.name": "Ainm",

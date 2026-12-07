@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Hierna",
   "plugin.youtube.grid.becauseYouWatched": "Hierna · omdat je naar “{title}” hebt gekeken",
-  "plugin.youtube.grid.forYou": "Voor jou",
   "plugin.youtube.grid.showAll": "Alle {category} tonen",
   "plugin.youtube.grid.untitled": "Video",
 

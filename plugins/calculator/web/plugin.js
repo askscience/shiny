@@ -1,5 +1,5 @@
 import {
-  toolbar, toolButton, controlButton, emptyState, toast, setTileGlow, glowGradient,
+  toolbar, toolButton, controlButton, button, emptyState, toast, setTileGlow, glowGradient,
   icon, eyebrow, hairlineList, listReveal, rollNumber, paneStack,
 } from '../../ui/index.js';
 
@@ -243,7 +243,7 @@ function toggleAngle() {
 function paintAngle() {
   if (!angleBtn) return;
   const deg = angleMode === 'deg';
-  angleBtn.textContent = deg ? 'DEG' : 'RAD';
+  angleBtn.setLabel(deg ? 'DEG' : 'RAD');
   const label = deg
     ? t('plugin.calculator.toolbar.angleDeg', null, 'Angles in degrees. Switch to radians')
     : t('plugin.calculator.toolbar.angleRad', null, 'Angles in radians. Switch to degrees');
@@ -510,10 +510,9 @@ export function mountCalculatorTile() {
   historyToggleBtn.setAttribute('aria-pressed', 'false');
   sciToggleBtn.setAttribute('aria-pressed', 'false');
   // DEG / RAD: a word, not an icon, so the unit in use is always in view.
-  angleBtn = controlButton();
-  angleBtn.type = 'button';
-  angleBtn.className = 'calculator-bar-btn calculator-angle';
-  angleBtn.addEventListener('click', toggleAngle);
+  angleBtn = button({ label: 'DEG', variant: 'ghost', size: 'sm', onClick: toggleAngle, className: 'calculator-angle' });
+  angleBtn.dataset.textOk = '';
+  angleBtn.dataset.keep = '';
   paintAngle();
   bar.append(spacer, angleBtn, historyToggleBtn, sciToggleBtn);
   tileEl.appendChild(bar);

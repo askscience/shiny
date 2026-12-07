@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Ieškoti procesų",
   "plugin.monitor.tree": "Medis",
-  "plugin.monitor.countOf": "{shown} iš {total}",
   "plugin.monitor.noMatch": "Neatitinka joks procesas",
   "plugin.monitor.sortBy": "Rikiuoti pagal {col}",
   "plugin.monitor.col.name": "Pavadinimas",

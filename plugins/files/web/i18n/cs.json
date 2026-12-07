@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Přepnout zobrazení",
   "plugin.files.toolbar.viewOptions": "Možnosti zobrazení",
   "plugin.files.toolbar.pathActions": "Akce s cestou",
-  "plugin.files.search.placeholder": "Hledat…",
+  "plugin.files.search.placeholder": "Hledat soubory",
   "plugin.files.search.clear": "Vymazat",
   "plugin.files.empty.noResults": "Nenalezeny žádné výsledky",
   "plugin.files.empty.trash": "Koš je prázdný",

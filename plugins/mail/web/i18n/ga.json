@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Níl aon teachtaireacht ann",
   "plugin.mail.empty.nothingIn": "Níl aon rud in {folder}.",
   "plugin.mail.empty.noSearchResults": "Níl aon teachtaireacht a mheaitseálann “{query}”.",
-  "plugin.mail.rail.eyebrow": "Bosca poist",
-  "plugin.mail.rail.title": "Ríomhphost",
   "plugin.mail.rail.sub": "Níl aon chuntas ceangailte",
   "plugin.mail.folder.inbox": "Bosca isteach",
   "plugin.mail.folder.sent": "Seolta",

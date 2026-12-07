@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Немає листів",
   "plugin.mail.empty.nothingIn": "У теці {folder} нічого немає.",
   "plugin.mail.empty.noSearchResults": "Немає листів, що відповідають «{query}».",
-  "plugin.mail.rail.eyebrow": "Поштова скринька",
-  "plugin.mail.rail.title": "Пошта",
   "plugin.mail.rail.sub": "Обліковий запис не під'єднано",
   "plugin.mail.folder.inbox": "Вхідні",
   "plugin.mail.folder.sent": "Надіслані",

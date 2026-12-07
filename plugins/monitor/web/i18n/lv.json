@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Meklēt procesus",
   "plugin.monitor.tree": "Koks",
-  "plugin.monitor.countOf": "{shown} no {total}",
   "plugin.monitor.noMatch": "Neviens process neatbilst",
   "plugin.monitor.sortBy": "Kārtot pēc {col}",
   "plugin.monitor.col.name": "Nosaukums",

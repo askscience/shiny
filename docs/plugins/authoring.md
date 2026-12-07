@@ -2,6 +2,25 @@
 
 ## Shared interface contract
 
+**The UI is shared.** A plugin window does not design its own chrome: it is
+built from the core UI library (`web/ui`, imported through `ui/index.js`)
+and follows the [Window layout](../core/ui-components.md#window-layout).
+Music, Clock and Reader are the reference windows; read one of them
+(`plugins/music/web/plugin.js`, `plugins/clock/web/plugin.js`,
+`plugins/reader/web/plugin.js`) before writing a window. In short:
+
+- one window bar, the direct child marked `data-window-bar`, holding in
+  order the sections (`segmented`, an icon on every option), the search
+  (one `searchBar`, sized from the window's wrapper class) and the actions
+  (`toolButton`s, the primary first, at most one labelled `button`);
+- no page title or count kicker in the body: the list or the open item
+  starts right under the bar;
+- panes through `paneStack`, so a phone shows one at a time, with no title
+  bar and no bottom action bar;
+- no private look-alikes (tab strips, pills, buttons, search inputs). A
+  control the library lacks is added to `web/ui` and documented in
+  [ui-components.md](../core/ui-components.md), then used from there.
+
 See the [shared component inventory](../core/ui-components.md) for the complete API,
 responsive window rules, system-font policy and browser verification commands.
 Use `toolButton`, `menuButton`, `toolbar`, `dial` and `mediaCard` for their reusable
@@ -259,6 +278,9 @@ Rules:
 - `mount()` returns a `section.tile <name>-tile` element with
   `data-plugin="<name>"`. Core tiles it, applies focus/fullscreen, and calls
   `unmount()` on deactivation.
+- **The window follows the shared Window layout** (sections, search,
+  actions in one `data-window-bar`; Music, Clock and Reader are the
+  references). See the [contract above](#shared-interface-contract).
 - **Plugins reuse core controls.** Build with the core UI library
   (`import { button, icon, notify } from '../../../ui/index.js'`) and core's
   `web/css/tiles.css` keyed by your class prefix. Plugin stylesheets may arrange
@@ -312,6 +334,9 @@ boolean when the file exists.
 - [ ] Migrations are idempotent and **never edited after being applied**.
 - [ ] `skills_md`/`persona` are set if the plugin contributes them.
 - [ ] `web/icon.svg` follows the plugin icon style, or an `apps/<name>` mapping exists.
+- [ ] The window bar follows the [Window layout](../core/ui-components.md#window-layout):
+      sections as `segmented` with icons, one `searchBar`, `toolButton` actions
+      with at most one labelled button, no page title or count in the body.
 - [ ] Window surfaces have a smoke test (`node --check web/plugin.js`; see
       `plugins/browser/web/plugin.smoke.mjs`).
 - [ ] A link-handler plugin declares `capabilities = ["open-urls"]` and

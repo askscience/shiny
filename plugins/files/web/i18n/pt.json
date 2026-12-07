@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Alternar visualização",
   "plugin.files.toolbar.viewOptions": "Opções de visualização",
   "plugin.files.toolbar.pathActions": "Ações do caminho",
-  "plugin.files.search.placeholder": "Pesquisar…",
+  "plugin.files.search.placeholder": "Pesquisar ficheiros",
   "plugin.files.search.clear": "Limpar",
   "plugin.files.empty.noResults": "Nenhum resultado encontrado",
   "plugin.files.empty.trash": "A lixeira está vazia",

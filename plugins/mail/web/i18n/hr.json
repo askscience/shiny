@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Nema poruka",
   "plugin.mail.empty.nothingIn": "Nema ničega u mapi {folder}.",
   "plugin.mail.empty.noSearchResults": "Nijedna poruka ne odgovara upitu “{query}”.",
-  "plugin.mail.rail.eyebrow": "Poštanski sandučić",
-  "plugin.mail.rail.title": "Pošta",
   "plugin.mail.rail.sub": "Nijedan račun nije povezan",
   "plugin.mail.folder.inbox": "Ulazna pošta",
   "plugin.mail.folder.sent": "Poslano",

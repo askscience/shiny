@@ -49,7 +49,7 @@ let procsEl = null;
 let listEl = null;
 let listHeadEl = null;
 let detailEl = null;
-let countEl = null;
+let spacerEl = null;
 let treeBtn = null;
 let searchEl = null;
 let nav = null;
@@ -568,7 +568,6 @@ function renderProcesses() {
   const L = loc();
   const cmp = compareProcs(sort.key, sort.dir);
   const rows = tree ? buildTree(processes, cmp, query) : flatRows(processes, cmp, query);
-  countEl.textContent = t('plugin.monitor.countOf', { shown: formatNumber(rows.length, L), total: formatNumber(procMeta.total, L) }, `${rows.length} of ${procMeta.total}`);
   const scroll = listEl.scrollTop;
   const frag = document.createDocumentFragment();
   if (!rows.length) {
@@ -726,10 +725,19 @@ function renderError() {
   }
 }
 
+/** The search and Tree belong to Processes; Overview keeps the bar bare. */
+function syncBarTools() {
+  const procs = view === 'processes';
+  if (searchEl) searchEl.hidden = !procs;
+  if (treeBtn) treeBtn.hidden = !procs;
+  if (spacerEl) spacerEl.hidden = procs;
+}
+
 function setView(next) {
   view = next === 'processes' ? 'processes' : 'overview';
   try { localStorage.setItem(VIEW_KEY, view); } catch (_) { /* private mode */ }
   if (viewSwitch && viewSwitch.value !== view) viewSwitch.setValue?.(view, { silent: true });
+  syncBarTools();
   overviewEl.hidden = view !== 'overview';
   procsEl.hidden = view !== 'processes';
   tileEl.dataset.view = view;
@@ -794,7 +802,9 @@ export function mountMonitorTile() {
   tileEl = element('section', 'tile monitor-tile');
   tileEl.dataset.plugin = MONITOR_PLUGIN;
 
-  /* Window bar: the view switch, then (phone) refresh and pause. */
+  /* Window bar (docs/core/ui-components.md, Window layout): the view switch,
+     the process search and Tree (Processes only), then (phone) refresh and
+     pause. */
   viewSwitch = segmented({
     label: t('plugin.monitor.view', null, 'View'),
     value: view,
@@ -804,15 +814,24 @@ export function mountMonitorTile() {
     ],
     onChange: (v) => setView(v),
   });
-  viewSwitch.dataset.foldable = '';
+  viewSwitch.dataset.keep = '';
   pauseBtn = toolButton('ui/pause', t('plugin.monitor.pause', null, 'Pause'), () => setPaused(!paused));
   pauseBtn.dataset.keep = '';
   // Phone only: Refresh sits in the bar too (a desktop has it in the
   // window's context menu).
   const refreshBtn = toolButton('ui/refresh', t('plugin.monitor.refresh', null, 'Refresh'), () => refreshNow());
   refreshBtn.classList.add('monitor-phone-only');
-  const spacer = element('span', 'monitor-bar-spacer');
-  barEl = toolbar([viewSwitch, spacer, refreshBtn, pauseBtn], { className: 'monitor-bar', label: t('plugin.monitor.title', null, 'Monitor') });
+  spacerEl = element('span', 'monitor-bar-spacer');
+  searchEl = searchBar({
+    placeholder: t('plugin.monitor.search', null, 'Search processes'),
+    onInput: (value) => { query = value; renderProcesses(); },
+    onClear: () => { query = ''; renderProcesses(); },
+  });
+  searchEl.classList.add('monitor-search');
+  treeBtn = toolButton('ui/layers', t('plugin.monitor.tree', null, 'Tree'), () => setTree(!tree));
+  treeBtn.setAttribute('aria-pressed', String(tree));
+  treeBtn.classList.toggle('is-active', tree);
+  barEl = toolbar([viewSwitch, spacerEl, searchEl, treeBtn, refreshBtn, pauseBtn], { className: 'monitor-bar', label: t('plugin.monitor.title', null, 'Monitor') });
   barEl.dataset.windowBar = '';
   tileEl.append(barEl);
 
@@ -826,24 +845,12 @@ export function mountMonitorTile() {
   /* Processes: list pane and detail pane. */
   procsEl = element('div', 'monitor-procs');
   const listPane = element('div', 'monitor-list-pane');
-  searchEl = searchBar({
-    placeholder: t('plugin.monitor.search', null, 'Search processes'),
-    onInput: (value) => { query = value; renderProcesses(); },
-    onClear: () => { query = ''; renderProcesses(); },
-  });
-  searchEl.classList.add('monitor-search');
-  treeBtn = toolButton('ui/layers', t('plugin.monitor.tree', null, 'Tree'), () => setTree(!tree));
-  treeBtn.setAttribute('aria-pressed', String(tree));
-  treeBtn.classList.toggle('is-active', tree);
-  countEl = element('span', 'monitor-count ui-meta');
-  const tools = element('div', 'monitor-list-tools');
-  tools.append(searchEl, treeBtn, countEl);
   listHeadEl = element('div', 'monitor-list-head');
   listHeadEl.setAttribute('role', 'row');
   listEl = element('div', 'monitor-list');
   listEl.setAttribute('role', 'grid');
   listEl.setAttribute('aria-label', t('plugin.monitor.processes', null, 'Processes'));
-  listPane.append(tools, listHeadEl, listEl);
+  listPane.append(listHeadEl, listEl);
 
   detailEl = element('div', 'monitor-detail-pane');
   const detailBar = element('div', 'monitor-detail-bar');
@@ -862,6 +869,7 @@ export function mountMonitorTile() {
   overviewEl.hidden = view !== 'overview';
   procsEl.hidden = view !== 'processes';
   tileEl.dataset.view = view;
+  syncBarTools();
   renderHead();
   renderDetail();
   setPaused(false);
@@ -883,7 +891,7 @@ export function unmountMonitorTile() {
   listEl = null;
   listHeadEl = null;
   detailEl = null;
-  countEl = null;
+  spacerEl = null;
   treeBtn = null;
   searchEl = null;
   nav = null;

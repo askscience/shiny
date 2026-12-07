@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Seuraavaksi",
   "plugin.youtube.grid.becauseYouWatched": "Seuraavaksi · koska katsoit “{title}”",
-  "plugin.youtube.grid.forYou": "Sinulle",
   "plugin.youtube.grid.showAll": "Näytä kaikki {category}",
   "plugin.youtube.grid.untitled": "Video",
 

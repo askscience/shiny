@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Δεν υπάρχουν μηνύματα",
   "plugin.mail.empty.nothingIn": "Τίποτε στον φάκελο {folder}.",
   "plugin.mail.empty.noSearchResults": "Κανένα μήνυμα δεν ταιριάζει με “{query}”.",
-  "plugin.mail.rail.eyebrow": "Γραμματοκιβώτιο",
-  "plugin.mail.rail.title": "Αλληλογραφία",
   "plugin.mail.rail.sub": "Δεν έχει συνδεθεί λογαριασμός",
   "plugin.mail.folder.inbox": "Εισερχόμενα",
   "plugin.mail.folder.sent": "Απεσταλμένα",

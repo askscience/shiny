@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Comută vizualizarea",
   "plugin.files.toolbar.viewOptions": "Opțiuni de vizualizare",
   "plugin.files.toolbar.pathActions": "Acțiuni pentru cale",
-  "plugin.files.search.placeholder": "Caută…",
+  "plugin.files.search.placeholder": "Caută fișiere",
   "plugin.files.search.clear": "Golește",
   "plugin.files.empty.noResults": "Niciun rezultat",
   "plugin.files.empty.trash": "Coșul de gunoi este gol",

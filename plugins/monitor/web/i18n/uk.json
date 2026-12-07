@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Пошук процесів",
   "plugin.monitor.tree": "Дерево",
-  "plugin.monitor.countOf": "{shown} з {total}",
   "plugin.monitor.noMatch": "Немає відповідних процесів",
   "plugin.monitor.sortBy": "Сортувати за: {col}",
   "plugin.monitor.col.name": "Назва",

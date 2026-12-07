@@ -19,8 +19,9 @@ export default {
   deck menu, the title, a mono meta (`5 SLIDES · AURORA · SAVED 14:02`, or
   `UNSAVED` / `SAVING`), **Undo** / **Redo** icon buttons (`ui/undo`,
   `ui/redo`), the **Insert** menu button (`ui/shape`), the theme select (hairline-underlined, translated
-  names, folds into More when narrow), a grey **New** pill (`ui/plus`), the
-  **Present →** pill (`ui/present`) and, only while the body is stacked, a
+  names, folds into More when narrow), the **Present →** pill (`ui/present`,
+  the window's one labelled button), New presentation (a `toolButton`,
+  `ui/file`) and, only while the body is stacked, a
   `ui/properties` button that opens the inspector pane. The file actions
   (new, import `ui/folder-open`, save now `ui/save`, Save to Documents
   `ui/upload`, delete) live in the deck menu's footer

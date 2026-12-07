@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Cambiar la vista",
   "plugin.files.toolbar.viewOptions": "Opciones de vista",
   "plugin.files.toolbar.pathActions": "Acciones de la ruta",
-  "plugin.files.search.placeholder": "Buscar…",
+  "plugin.files.search.placeholder": "Buscar archivos",
   "plugin.files.search.clear": "Borrar",
   "plugin.files.empty.noResults": "No se han encontrado resultados",
   "plugin.files.empty.trash": "La papelera está vacía",

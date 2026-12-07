@@ -15,7 +15,7 @@ export default {
 
 ## Layout
 
-- **Window bar**: documents menu, title, **Text | PDF** switch (documents
+- **Window bar**: documents menu, title, **Text | PDF** switch (`segmented`, icons `ui/type` and `ui/file`; documents
   written in the old editor), in PDF view page navigation, zoom (click % = fit width), the markup
   tools — comment (C), text box (T), draw (D), shape (R), link (L) — and the
   Comments panel toggle; undo / redo; for documents, "PDF up to date / not

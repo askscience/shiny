@@ -2261,8 +2261,8 @@ function buildBar() {
   viewSwitch = segmented({
     label: t('plugin.word.view.label', null, 'View'),
     options: [
-      { value: 'page', label: t('plugin.word.view.page', null, 'Page') },
-      { value: 'preview', label: t('plugin.word.view.preview', null, 'Preview') },
+      { value: 'page', label: t('plugin.word.view.page', null, 'Page'), icon: 'ui/file' },
+      { value: 'preview', label: t('plugin.word.view.preview', null, 'Preview'), icon: 'ui/eye' },
     ],
     value: view,
     onChange: (v) => setView(v),
@@ -2271,10 +2271,10 @@ function buildBar() {
   // A narrow window folds the switch whole into the More menu (ui/compact.js).
   viewSwitch.dataset.foldable = '';
 
-  const aiBtn = button({ label: t('plugin.word.ai.button', null, 'AI'), icon: 'ui/brain', iconSize: 14, variant: 'ghost', size: 'sm', onClick: () => openAiMenu(aiBtn) });
+  // New is the window's one labelled button; AI is an icon like the rest.
+  const aiBtn = tool('ai', 'ui/brain', t('plugin.word.ai.button', null, 'AI'), () => openAiMenu(aiBtn));
   aiBtn.classList.add('word-ai');
   aiBtn.setAttribute('aria-haspopup', 'menu');
-  aiBtn.addEventListener('mousedown', (e) => e.preventDefault());
   const designBtn = tool('design', 'ui/palette', t('plugin.word.toolbar.design', null, 'Design'), () => void openDesignDialog());
   const exportBtn = tool('export', 'ui/download', t('plugin.word.toolbar.export', null, 'Export'), () => openExportMenu(exportBtn));
   exportBtn.setAttribute('aria-haspopup', 'menu');

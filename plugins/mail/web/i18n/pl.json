@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Brak wiadomości",
   "plugin.mail.empty.nothingIn": "Nic nie ma w {folder}.",
   "plugin.mail.empty.noSearchResults": "Żadna wiadomość nie pasuje do „{query}”.",
-  "plugin.mail.rail.eyebrow": "Skrzynka",
-  "plugin.mail.rail.title": "Poczta",
   "plugin.mail.rail.sub": "Brak połączonego konta",
   "plugin.mail.folder.inbox": "Odebrane",
   "plugin.mail.folder.sent": "Wysłane",

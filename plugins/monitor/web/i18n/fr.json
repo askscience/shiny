@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Rechercher des processus",
   "plugin.monitor.tree": "Arbre",
-  "plugin.monitor.countOf": "{shown} sur {total}",
   "plugin.monitor.noMatch": "Aucun processus ne correspond",
   "plugin.monitor.sortBy": "Trier par {col}",
   "plugin.monitor.col.name": "Nom",

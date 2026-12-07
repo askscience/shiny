@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Geen berichten",
   "plugin.mail.empty.nothingIn": "Niets in {folder}.",
   "plugin.mail.empty.noSearchResults": "Geen berichten die overeenkomen met “{query}”.",
-  "plugin.mail.rail.eyebrow": "Postvak",
-  "plugin.mail.rail.title": "Mail",
   "plugin.mail.rail.sub": "Geen account verbonden",
   "plugin.mail.folder.inbox": "Postvak IN",
   "plugin.mail.folder.sent": "Verzonden",

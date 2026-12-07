@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Pārslēgt skatu",
   "plugin.files.toolbar.viewOptions": "Skata opcijas",
   "plugin.files.toolbar.pathActions": "Ceļa darbības",
-  "plugin.files.search.placeholder": "Meklēt…",
+  "plugin.files.search.placeholder": "Meklēt failus",
   "plugin.files.search.clear": "Notīrīt",
   "plugin.files.empty.noResults": "Nav atrasts neviens rezultāts",
   "plugin.files.empty.trash": "Atkritne ir tukša",

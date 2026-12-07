@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Ni sporočil",
   "plugin.mail.empty.nothingIn": "V mapi {folder} ni ničesar.",
   "plugin.mail.empty.noSearchResults": "Nobeno sporočilo se ne ujema z “{query}”.",
-  "plugin.mail.rail.eyebrow": "Poštni predal",
-  "plugin.mail.rail.title": "Pošta",
   "plugin.mail.rail.sub": "Noben račun ni povezan",
   "plugin.mail.folder.inbox": "Prejeto",
   "plugin.mail.folder.sent": "Poslano",

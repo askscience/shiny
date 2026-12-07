@@ -19,7 +19,7 @@
   "plugin.files.toolbar.pathActions": "Path actions",
   "plugin.files.toolbar.label": "Files toolbar",
   "plugin.files.toolbar.done": "Done",
-  "plugin.files.search.placeholder": "Search…",
+  "plugin.files.search.placeholder": "Search files",
   "plugin.files.search.clear": "Clear",
   "plugin.files.empty.noResults": "No results found",
   "plugin.files.empty.trash": "Trash is empty",

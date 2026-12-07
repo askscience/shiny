@@ -525,9 +525,9 @@ check('viewport has a frames container', !!frameWrap);
 check('one tab is open on mount', frames().length === 1, String(frames().length));
 check('the home surface is sandboxed', frames()[0]?.attrs?.sandbox === 'allow-scripts');
 check('the home surface lists news', String(frames()[0]?.srcdoc || '').includes('https://example.com/aurora-alert'));
-check('the home surface carries its own theme root and the editorial title',
+check('the home surface carries its own theme root and no page title',
   /:root\{color-scheme:(dark|light);/.test(String(frames()[0]?.srcdoc || ''))
-  && String(frames()[0]?.srcdoc || '').includes('<h1 class="title'));
+  && !String(frames()[0]?.srcdoc || '').includes('<h1'));
 check('the home frame is marked as the local start page', frames()[0]?.dataset?.home === '');
 
 /* Navigation: a URL submit reaches the server and opens a native view. */

@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Perjungti rodinį",
   "plugin.files.toolbar.viewOptions": "Rodinio parinktys",
   "plugin.files.toolbar.pathActions": "Kelio veiksmai",
-  "plugin.files.search.placeholder": "Ieškoti…",
+  "plugin.files.search.placeholder": "Ieškoti failų",
   "plugin.files.search.clear": "Išvalyti",
   "plugin.files.empty.noResults": "Nerasta rezultatų",
   "plugin.files.empty.trash": "Šiukšlinė tuščia",

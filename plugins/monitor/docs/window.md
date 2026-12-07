@@ -6,8 +6,12 @@
 
 ## Window bar
 
-A segmented switch, **Overview** and **Processes** (icons alone on a
-phone), and **Pause**, which stops polling until it is pressed again. The
+Laid out like every window (`docs/core/ui-components.md`, Window layout):
+the sections, a segmented switch **Overview** and **Processes** (icons
+alone on a phone, `data-keep`); in Processes, the process search
+(`searchBar`: name, command, user or PID) and **Tree** (children under
+their parents; a search keeps a match's ancestors); then **Pause**, which
+stops polling until it is pressed again (and Refresh, on a phone). The
 view, the sort and the tree choice are kept in `localStorage`.
 
 ## Overview
@@ -41,8 +45,8 @@ A list pane and a detail pane (`paneStack`): side by side when the window
 is wide, one at a time when it is narrow or on a phone (the detail slides
 in with a Back button).
 
-- A search field (name, command, user or PID), **Tree** (children under
-  their parents; a search keeps a match's ancestors) and the count.
+- The list starts with its column headers: the search and Tree are in the
+  window bar, and there is no count.
 - Column headers sort (Name, User, CPU, Memory, PID; a second press
   reverses). Narrow, User and PID move under the name.
 - The detail shows the command line, PID, parent, user, state, CPU,

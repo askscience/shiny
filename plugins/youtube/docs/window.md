@@ -18,10 +18,12 @@ export default {
 Editorial (the Dusk/Ink skin; styles in the `YouTube plugin window` block of
 `web/css/tiles.css`):
 
-- **Window bar** (`data-window-bar`, merged with the window controls) — the
-  shared search pill, then **Home** (`ui/home`, disabled while a video plays)
-  and **Refresh results** (`ui/refresh`) as icon tools; narrow, the tile
-  manager folds them.
+- **Window bar** (`data-window-bar`, merged with the window controls), laid
+  out like every window (`docs/core/ui-components.md`, Window layout): the
+  sections **Home**, **History**, **Queue** and **Playlists** (`segmented`,
+  icons `ui/home`, `ui/history`, `ui/list`, `ui/list-ordered`, `data-keep`;
+  icons alone on a phone), the shared search pill, then **Refresh results**
+  (`ui/refresh`, a `toolButton`). Home while a video plays stops it.
 - **Hero** (only while a video plays) — the 16:9 embed (true black, small
   radius, no shadow; capped at ~60 % of the window height), a large display
   title and a mono `CHANNEL · DURATION` meta line, and an `ui/arrow-left`
@@ -36,8 +38,10 @@ Editorial (the Dusk/Ink skin; styles in the `YouTube plugin window` block of
   and restores the previous grid, as the Back pill did.
 - **Chips** — the idle homepage adds the user's top categories as shared
   `chip()`s under the bar.
-- **Grid label** — mono uppercase ("FOR YOU", "UP NEXT · BECAUSE YOU WATCHED
-  …") with a muted two-digit count; a changed label decodes in.
+- **Grid label**: no page title for a section (the switch names it). It
+  shows content only: an open playlist's name, a category, "UP NEXT ·
+  BECAUSE YOU WATCHED …" while a video plays (mono uppercase, a changed
+  label decodes in), and the view's actions on its right.
 - **Cells** — a rounded 16:9 thumbnail box with the duration as a dark media
   badge, then the title (body) and a mono meta line (number · channel) below,
   as in Files. The video playing gets an ink outline. Grids and homepage
@@ -48,8 +52,8 @@ Editorial (the Dusk/Ink skin; styles in the `YouTube plugin window` block of
 
 - An embedded player loads `https://www.youtube.com/embed/<id>` when a video
   plays.
-- The **home** surface (shown when idle) lists topic chips and a "For you"
-  shelf of 12 videos per category, loaded from `/api/youtube/home` and
+- The **home** surface (shown when idle) lists topic chips and a shelf of
+  12 videos per category, loaded from `/api/youtube/home` and
   `/api/youtube/categories`; it refreshes after each search/watch.
 - `wireYoutubeEvents` listens for agent playback so an AI play starts the
   embed, follows the library tools (`youtube_history`, `youtube_queue`,
@@ -57,9 +61,9 @@ Editorial (the Dusk/Ink skin; styles in the `YouTube plugin window` block of
 
 ## Library: history, queue, playlists
 
-- Three bar buttons open library views in the browse grid: **History**
-  (`ui/history`), **Queue** (`ui/list`) and **Playlists** (`ui/list-ordered`).
-  The grid label gets the view's icon actions on its right: clear history;
+- Three of the bar's sections open library views in the browse grid:
+  **History**, **Queue** and **Playlists** (an open playlist keeps
+  Playlists selected). The grid label gets the view's icon actions on its right: clear history;
   play or clear the queue; new playlist; and inside a playlist play, rename,
   delete and back to all playlists. Empty views show an `emptyState`.
 - Every video card has a menu, from its `ui/more` corner button (always

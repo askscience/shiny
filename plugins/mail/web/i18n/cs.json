@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Žádné zprávy",
   "plugin.mail.empty.nothingIn": "Ve složce {folder} nic není.",
   "plugin.mail.empty.noSearchResults": "Hledání „{query}“ neodpovídají žádné zprávy.",
-  "plugin.mail.rail.eyebrow": "Schránka",
-  "plugin.mail.rail.title": "Pošta",
   "plugin.mail.rail.sub": "Není připojen žádný účet",
   "plugin.mail.folder.inbox": "Doručená pošta",
   "plugin.mail.folder.sent": "Odeslaná pošta",

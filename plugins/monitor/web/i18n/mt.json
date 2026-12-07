@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Fittex proċessi",
   "plugin.monitor.tree": "Siġra",
-  "plugin.monitor.countOf": "{shown} minn {total}",
   "plugin.monitor.noMatch": "L-ebda proċess ma jaqbel",
   "plugin.monitor.sortBy": "Issortja skont {col}",
   "plugin.monitor.col.name": "Isem",

@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Søg i processer",
   "plugin.monitor.tree": "Træ",
-  "plugin.monitor.countOf": "{shown} af {total}",
   "plugin.monitor.noMatch": "Ingen processer matcher",
   "plugin.monitor.sortBy": "Sorter efter {col}",
   "plugin.monitor.col.name": "Navn",

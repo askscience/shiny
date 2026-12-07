@@ -62,7 +62,6 @@
   "plugin.monitor.gpuShort": "GPU",
   "plugin.monitor.search": "Hae prosesseja",
   "plugin.monitor.tree": "Puu",
-  "plugin.monitor.countOf": "{shown} / {total}",
   "plugin.monitor.noMatch": "Ei vastaavia prosesseja",
   "plugin.monitor.sortBy": "Lajittele: {col}",
   "plugin.monitor.col.name": "Nimi",

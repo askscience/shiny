@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Ansicht wechseln",
   "plugin.files.toolbar.viewOptions": "Ansichtsoptionen",
   "plugin.files.toolbar.pathActions": "Pfadaktionen",
-  "plugin.files.search.placeholder": "Suchen…",
+  "plugin.files.search.placeholder": "Dateien suchen",
   "plugin.files.search.clear": "Leeren",
   "plugin.files.empty.noResults": "Keine Ergebnisse gefunden",
   "plugin.files.empty.trash": "Der Papierkorb ist leer",

@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Kirju pole",
   "plugin.mail.empty.nothingIn": "Kaustas {folder} pole midagi.",
   "plugin.mail.empty.noSearchResults": "Päringule „{query}” vastavaid kirju pole.",
-  "plugin.mail.rail.eyebrow": "Postkast",
-  "plugin.mail.rail.title": "Meil",
   "plugin.mail.rail.sub": "Kontot pole ühendatud",
   "plugin.mail.folder.inbox": "Sisendkaust",
   "plugin.mail.folder.sent": "Saadetud",

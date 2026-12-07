@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Nėra laiškų",
   "plugin.mail.empty.nothingIn": "Aplanke {folder} nieko nėra.",
   "plugin.mail.empty.noSearchResults": "Nėra laiškų, atitinkančių “{query}”.",
-  "plugin.mail.rail.eyebrow": "Pašto dėžutė",
-  "plugin.mail.rail.title": "Paštas",
   "plugin.mail.rail.sub": "Neprijungta jokia paskyra",
   "plugin.mail.folder.inbox": "Gautieji",
   "plugin.mail.folder.sent": "Išsiųsti",

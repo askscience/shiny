@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "Aucun message",
   "plugin.mail.empty.nothingIn": "Rien dans {folder}.",
   "plugin.mail.empty.noSearchResults": "Aucun message ne correspond à “{query}”.",
-  "plugin.mail.rail.eyebrow": "Boîte aux lettres",
-  "plugin.mail.rail.title": "Courrier",
   "plugin.mail.rail.sub": "Aucun compte connecté",
   "plugin.mail.folder.inbox": "Boîte de réception",
   "plugin.mail.folder.sent": "Envoyés",

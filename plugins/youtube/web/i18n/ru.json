@@ -8,7 +8,6 @@
 
   "plugin.youtube.grid.upNext": "Далее",
   "plugin.youtube.grid.becauseYouWatched": "Далее · потому что вы смотрели “{title}”",
-  "plugin.youtube.grid.forYou": "Для вас",
   "plugin.youtube.grid.showAll": "Показать все: {category}",
   "plugin.youtube.grid.untitled": "Видео",
 

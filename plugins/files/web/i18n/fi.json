@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Vaihda näkymää",
   "plugin.files.toolbar.viewOptions": "Näkymän asetukset",
   "plugin.files.toolbar.pathActions": "Polun toiminnot",
-  "plugin.files.search.placeholder": "Etsi…",
+  "plugin.files.search.placeholder": "Etsi tiedostoja",
   "plugin.files.search.clear": "Tyhjennä",
   "plugin.files.empty.noResults": "Ei tuloksia",
   "plugin.files.empty.trash": "Roskakori on tyhjä",

@@ -99,8 +99,6 @@
   "plugin.mail.empty.noMessages": "No hay mensajes",
   "plugin.mail.empty.nothingIn": "No hay nada en {folder}.",
   "plugin.mail.empty.noSearchResults": "Ningún mensaje coincide con “{query}”.",
-  "plugin.mail.rail.eyebrow": "Buzón",
-  "plugin.mail.rail.title": "Correo",
   "plugin.mail.rail.sub": "No hay ninguna cuenta conectada",
   "plugin.mail.folder.inbox": "Bandeja de entrada",
   "plugin.mail.folder.sent": "Enviados",

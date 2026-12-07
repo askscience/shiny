@@ -17,7 +17,7 @@
   "plugin.files.toolbar.toggleView": "Preklopi pogled",
   "plugin.files.toolbar.viewOptions": "Možnosti pogleda",
   "plugin.files.toolbar.pathActions": "Dejanja poti",
-  "plugin.files.search.placeholder": "Iskanje…",
+  "plugin.files.search.placeholder": "Iskanje datotek",
   "plugin.files.search.clear": "Počisti",
   "plugin.files.empty.noResults": "Ni zadetkov",
   "plugin.files.empty.trash": "Smetnjak je prazen",

@@ -694,11 +694,9 @@ function renderRailHead() {
   if (!railHeadEl) return;
   const account = pickAccount();
   railHeadEl.textContent = '';
+  // No title here: the account menu in the window bar already names the
+  // mailbox (docs/core/ui-components.md, Window layout). The address stays.
   railHeadEl.append(
-    h('span', 'mail-eyebrow', t('plugin.mail.rail.eyebrow', null, 'Mailbox')),
-    h('h2', 'mail-rail-title', account
-      ? (account.label || account.email)
-      : t('plugin.mail.rail.title', null, 'Mail')),
     h('p', 'mail-rail-sub', account
       ? account.email
       : t('plugin.mail.rail.sub', null, 'No account connected')),
