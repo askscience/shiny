@@ -30,6 +30,7 @@ import { notify } from '../ui/index.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { ring } from './notifySounds.js';
 import { createDeduper, noticeText, presentation } from './pluginNotifyModel.js';
+import { pluginName } from './pluginName.js';
 
 export const CAPABILITY = 'plugin-notify';
 const ALARM_RING_MS = 120000;
@@ -54,8 +55,7 @@ export function pushSupported() {
 }
 
 function appLabel(name) {
-  const fallback = name.charAt(0).toUpperCase() + name.slice(1);
-  return t(`plugin.${name}.app`, null, t(`plugin.${name}.appName`, null, fallback));
+  return pluginName(name);
 }
 
 /** Open `plugin`'s window and hand it `args` (see the header). */

@@ -28,6 +28,7 @@ import { toast, icon } from '../../ui/index.js';
 import { pluginIconEl } from '../pluginIcon.js';
 import { isMobileScreen, MOBILE_QUERY } from '../viewport.js';
 import { t } from '../i18n.js';
+import { pluginName } from '../pluginName.js';
 
 let workspaces = [];      // [{ id, windows: [pluginName], focus, fullscreen }]
 let activeWs = null;      // active workspace id
@@ -841,7 +842,7 @@ export function setLayout(patch) {
 }
 
 function label(name) {
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : name;
+  return pluginName(name);
 }
 
 /* ── Layout engine (master / stack / windows) ───────────────── */

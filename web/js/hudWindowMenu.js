@@ -30,6 +30,7 @@ import { coreWindowTitle, isCoreWindow } from './coreWindows.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { controlButton, icon } from '../ui/index.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 let group = null;
 let trigger = null;
@@ -49,7 +50,7 @@ const menu = createMenu({
 
 function windowTitle(name) {
   if (isCoreWindow(name)) return coreWindowTitle(name);
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return pluginName(name);
 }
 
 function tileFor(name) {

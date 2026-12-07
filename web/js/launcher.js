@@ -42,6 +42,7 @@ import { pluginForFile, openWithPlugin } from './files.js';
 import { openCoreWindow } from './tiles.js';
 import { setIcon } from '../ui/index.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 /** How many recent files each layout shows. */
 const RECENT_COUNT = { grid: 6, sheet: 5, command: 5, mosaic: 4 };
@@ -79,7 +80,7 @@ const SEARCH_DEBOUNCE = 160;
 /* ── Small helpers ───────────────────────────────────────────── */
 
 function label(name) {
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return pluginName(name);
 }
 
 function h(tag, className = '', text = null) {
@@ -278,7 +279,7 @@ async function runSearch(q) {
 
 function sourceLabel(source) {
   if (source === 'files') return t('launcher.files', null, 'Files');
-  return t(`plugin.${source}.app`, null, label(source));
+  return label(source);
 }
 
 /** A passage with the matched words (between \u0002 and \u0003) marked. */

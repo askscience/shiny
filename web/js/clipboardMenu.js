@@ -23,6 +23,7 @@ import { previewText, relativeTime } from './clipboardShared.js';
 import { createMenu } from './menuFactory.js';
 import { getFocus } from './desktop.js';
 import { t, tp } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 let bodyEl = null;
 let headCountEl = null;
@@ -96,7 +97,7 @@ function buildPopup() {
 function sourceLabel(source) {
   if (!source || source === 'app') return t('clip.sourceDesktop');
   // Anything else is a plugin or app name — a proper noun, shown as-is.
-  return source.charAt(0).toUpperCase() + source.slice(1);
+  return pluginName(source);
 }
 
 function render() {

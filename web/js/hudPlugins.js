@@ -24,6 +24,7 @@ import { pluginIconEl } from './pluginIcon.js';
 import { isPluginFocused } from './desktop.js';
 import { getPinnedPlugins } from './preferences.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 const trayEl = document.getElementById('hud-plugins');
 
@@ -32,7 +33,7 @@ let activeSet = new Set(); // session-active names
 let openSet = new Set();   // plugins with a window on the desktop
 
 function label(name) {
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return pluginName(name);
 }
 
 /** Accessible name for a tray icon — "active" (running) and "focused" (in focus

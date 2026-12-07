@@ -47,6 +47,7 @@ import { PHONE_QUERY, MOBILE_PORTRAIT_QUERY } from './viewport.js';
 import { compactToolbar } from '../ui/compact.js';
 import { createWorkspaceSlide } from './desktop/workspaceSlide.js';
 import { createTransition } from './gestureTransition.js';
+import { pluginName } from './pluginName.js';
 
 const MAP_TILE_PLUGIN = 'traveler';
 
@@ -90,7 +91,7 @@ let lastWsIndex = null;        // last workspace index seen (for slide direction
 let slide = null;              // the workspace carousel (desktop/workspaceSlide.js)
 
 function pluginLabel(name) {
-  return isCoreWindow(name) ? coreWindowTitle(name) : name.charAt(0).toUpperCase() + name.slice(1);
+  return isCoreWindow(name) ? coreWindowTitle(name) : pluginName(name);
 }
 
 /** Which windows belong on the desktop right now: the open set, filtered to

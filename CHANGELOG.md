@@ -29,6 +29,9 @@
 
 - Letters typed while the launcher is still opening are no longer lost: they
   go into its search field.
+- Plugin names read the same everywhere: the search results and settings and
+  the notifications no longer translate some of them (Calendario, Contatti)
+  while the dock shows the others as they are; PDF is spelled PDF.
 
 ## [0.4.1] - 2026-12-07
 

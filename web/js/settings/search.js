@@ -25,9 +25,10 @@ import { iconButton, input, listItem, select, toggleRow, chip } from '../../ui/i
 import { getSearchSettings, setSearchSettings, searchLevelFor } from '../preferences.js';
 import { pluginIconEl } from '../pluginIcon.js';
 import { el, field, heading } from './controls.js';
+import { pluginName } from '../pluginName.js';
 
 function pluginLabel(name) {
-  return t(`plugin.${name}.app`, null, name.charAt(0).toUpperCase() + name.slice(1));
+  return pluginName(name);
 }
 
 function levelSelect(value, { files = false } = {}, onChange) {

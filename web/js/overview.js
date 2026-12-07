@@ -32,6 +32,7 @@ import { createTransition, clamp01 } from './gestureTransition.js';
 import { gridLayout, motionFor, blurFor, LABEL_H, LABEL_H_PHONE } from './overviewGrid.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 /** Pointer travel (px) that turns a tap into a scroll. */
 const DRAG_PX = 8;
@@ -78,7 +79,7 @@ function windowTitle(el) {
   const text = el.querySelector(':scope > .tile-header .tile-header-title')?.textContent?.trim();
   if (text) return text;
   const name = el.dataset.plugin || '';
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return pluginName(name);
 }
 
 /* ── Cards ────────────────────────────────────────────────────── */

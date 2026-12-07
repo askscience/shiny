@@ -18,12 +18,13 @@ import { closeCoreWindow, closePluginWindow } from './tiles.js';
 import { fullscreenWindow, exitWindowFullscreen } from './fullscreen.js';
 import { icon } from '../ui/index.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 let bubble = null;
 let initialized = false;
 
 function pluginLabel(name) {
-  return isCoreWindow(name) ? coreWindowTitle(name) : name.charAt(0).toUpperCase() + name.slice(1);
+  return isCoreWindow(name) ? coreWindowTitle(name) : pluginName(name);
 }
 
 function makeButton(className, iconName, label) {

@@ -67,6 +67,7 @@ import {
 import { canThink } from './thinkToggle.js';
 import { notifyMenuChange } from './menuState.js';
 import { t } from './i18n.js';
+import { pluginName } from './pluginName.js';
 
 /* ── Popup engine ─────────────────────────────────────────────── */
 
@@ -426,7 +427,7 @@ function buildMenu(entries) {
 /* ── Menu definitions ─────────────────────────────────────────── */
 
 function label(name) {
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : name;
+  return pluginName(name);
 }
 
 function moveToWorkspaceItems(name) {

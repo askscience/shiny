@@ -40,6 +40,7 @@ import { isTouchBarActive } from './touchbarShared.js';
 import {
   CHANNEL, backlightFor, clamp01, normalizeContextItems,
 } from './touchbarSurface/barShared.js';
+import { pluginName } from './pluginName.js';
 
 let channel = null;
 let talk = null;
@@ -103,7 +104,7 @@ function textOf(el, selector) {
 
 function windowTitle(name) {
   if (isCoreWindow(name)) return coreWindowTitle(name);
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return pluginName(name);
 }
 
 /** The focused window's controls. */
