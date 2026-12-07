@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-07
+
 ### Added
 
 - The launcher's search finds more than plugins: the files and folders of
@@ -36,6 +38,13 @@
   keeps its subtitle (an event's date, a file's folder) instead of a passage,
   and subtitles carry dates, numbers and signs rather than English words. On
   phones the search field no longer slides out of view when results arrive.
+
+### Published plugins
+
+These need LiteAura 0.4.2 (`min_host`): Browser 0.3.0, Calc 0.1.7,
+Calendar 0.1.5, Contacts 0.1.2, Files 0.1.6, Impress 0.1.7, Mail 0.1.8,
+Music 0.1.2, Notes 0.1.2, PDF 0.3.6, Photos 0.2.1, Reader 0.1.2, Recorder
+0.1.2, Studio 0.1.7, Tasks 0.1.2, Traveler 0.1.3, Word 0.1.7.
 
 ## [0.4.1] - 2026-12-07
 
