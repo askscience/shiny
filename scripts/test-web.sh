@@ -13,7 +13,7 @@ for file in plugins/*/web/*.test.mjs; do
     printf '== %s\n' "$file"
     node "$file"
 done
-for file in plugins/*/web/plugin.smoke.mjs; do
+for file in plugins/*/web/plugin.smoke.mjs plugins/*/web/*/*.smoke.mjs; do
     [ -f "$file" ] || continue
     printf '== %s\n' "$file"
     node --experimental-vm-modules "$file"

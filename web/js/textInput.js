@@ -574,7 +574,7 @@ function makeImageBlock(src, name, alt) {
   open.appendChild(icon('ui/magic-wand', { size: 16 }));
   open.addEventListener('click', () => {
     import('./files.js')
-      .then((m) => m.openWithPlugin({ plugin: 'image', path: `Pictures/Generated/${name}`, name }))
+      .then((m) => m.openWithPlugin({ plugin: 'photos', path: `Pictures/Generated/${name}`, name }))
       .catch(() => {});
   });
 

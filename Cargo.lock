@@ -7233,25 +7233,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shiny-image-plugin"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "axum",
- "image 0.24.9",
- "image-webp",
- "photon-rs",
- "rusttype",
- "serde",
- "serde_json",
- "shiny-plugin-sdk",
- "sqlx",
- "tokio",
- "ttf-parser",
- "uuid",
-]
-
-[[package]]
 name = "shiny-impress-plugin"
 version = "0.1.2"
 dependencies = [
@@ -7457,14 +7438,20 @@ dependencies = [
  "axum",
  "chrono",
  "image 0.24.9",
+ "image-webp",
  "kamadak-exif",
+ "photon-rs",
  "reqwest 0.12.28",
+ "rusttype",
  "serde",
  "serde_json",
  "shiny-osm",
  "shiny-plugin-sdk",
+ "sqlx",
  "tempfile",
  "tokio",
+ "ttf-parser",
+ "uuid",
  "zip 0.6.6",
 ]
 

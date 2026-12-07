@@ -8352,7 +8352,7 @@ html[data-phone='1'] .files-main { min-height: 0; }
 }
 
 /* ════════════════════════════════════════════════════════════════
-   Image plugin — minimal photo editor, editorial.
+   Photos editor (formerly the Image plugin), minimal and editorial.
    Window bar (display title over a mono meta line) + borderless canvas
    + a flat bottom dock on a hairline (mono eyebrows, grey square look
    tiles named in mono, rotary dials, grey pill one-clicks).

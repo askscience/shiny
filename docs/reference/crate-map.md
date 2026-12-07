@@ -50,7 +50,6 @@ ecosystem. See the plugin's `docs/` folder and
 | `plugins/mail` | `libshiny_mail_plugin` | Office |
 | `plugins/calendar` | `libshiny_calendar_plugin` | Office |
 | `plugins/calculator` | `libshiny_calculator_plugin` | Office |
-| `plugins/image` | `libshiny_image_plugin` | Media |
 | `plugins/studio` | `libshiny_studio_plugin` | Media |
 | `plugins/music` | `shiny-plugin-music` (process plugin) | Media |
 | `plugins/youtube` | `libshiny_youtube_plugin` | Media |

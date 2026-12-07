@@ -568,7 +568,7 @@ pub async fn execute_action(
                         });
                         if open {
                             data["open_file"] = json!({
-                                "plugin": "image",
+                                "plugin": "photos",
                                 "path": res.rel_path,
                                 "name": res.file,
                             });

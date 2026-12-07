@@ -173,12 +173,12 @@ export const FILE_OPENERS = {
   odp: 'impress',
   pptx: 'impress',
   pdf: 'pdf',
-  png: 'image',
-  jpg: 'image',
-  jpeg: 'image',
-  gif: 'image',
-  webp: 'image',
-  bmp: 'image',
+  png: 'photos',
+  jpg: 'photos',
+  jpeg: 'photos',
+  gif: 'photos',
+  webp: 'photos',
+  bmp: 'photos',
   ics: 'calendar',
   vcf: 'contacts',
   epub: 'reader',
@@ -216,7 +216,12 @@ export function pluginForFile(name) {
  * mounts, then hands it the file. If the app is already mounted it reacts to
  * `files:open`; if it mounts a moment later it drains `window.__pendingFileOpen`.
  */
+/** Plugins that were folded into another: an open asked of the old name
+ *  goes to its successor (an older plugin's code, a server reply). */
+const RETIRED_OPENERS = { image: 'photos' };
+
 export async function openWithPlugin({ plugin, path, name }) {
+  plugin = RETIRED_OPENERS[plugin] || plugin;
   if (!plugin || !path) return false;
   try {
     await apiFetch('/api/plugins/activate', { method: 'POST', body: JSON.stringify({ name: plugin }) });

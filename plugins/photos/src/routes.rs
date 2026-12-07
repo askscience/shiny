@@ -19,7 +19,7 @@ use crate::store::Filter;
 use crate::{library, media, ops, paths, places, store, stream, thumbs};
 
 pub fn specs() -> Vec<RouteSpec> {
-    vec![
+    let mut specs = vec![
         RouteSpec::get("/api/photos/library", "library"),
         RouteSpec::post("/api/photos/library/scan", "scan"),
         RouteSpec::get("/api/photos/library/folders", "folders"),
@@ -43,7 +43,10 @@ pub fn specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/photos/albums/:id/add", "album_add"),
         RouteSpec::post("/api/photos/albums/:id/remove", "album_remove"),
         RouteSpec::post("/api/photos/export", "export"),
-    ]
+    ];
+    // The photo editor (formerly the Image plugin) keeps its own paths.
+    specs.extend(crate::editor::route_specs());
+    specs
 }
 
 /* ── helpers ─────────────────────────────────────────────────── */
@@ -384,6 +387,7 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
                 .body(axum::body::Body::from(zip))
                 .map_err(|e| AppError::Internal(e.to_string()))
         }),
-        _ => return None,
+        // Everything else is the editor's (`image_*` tags).
+        _ => return crate::editor::routes::handle(ctx, tag),
     })
 }

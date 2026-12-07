@@ -66,7 +66,7 @@ More examples:
 - `photos_rotate`: `{ id, direction?: "right"|"left", turns? }`. JPEG photos are rotated losslessly in the file; other formats are rotated in the library only.
 - `photos_trash`: `action` is `trash` (default), `restore`, `delete` or `empty`, with `ids`. Trashed photos go to the Files trash and can be restored. `delete` and `empty` remove files for good: only when the user explicitly asks, and say so first.
 - `photos_export`: copy photos into a folder of the home to share them: `{ ids, folder: "~/Desktop/Rome" }`.
-- To edit a photo, open it with `photos_show` and tell the user about the "Edit in Image" button, or use the Image plugin's tools with the photo's path from `photos_get`.
+- To edit a photo, open it with `photos_show` and tell the user about the "Edit" button, or use the editor's `image_*` tools with the photo's path from `photos_get`.
 
 ## The library
 

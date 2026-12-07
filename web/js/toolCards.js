@@ -70,7 +70,7 @@ const FAMILIES = [
 const PLUGIN_BY_PREFIX = [
   ['music_', 'music'], ['radio_', 'radio'], ['calendar_', 'calendar'], ['mail_', 'mail'], ['file_', 'files'],
   ['calculator_', 'calculator'], ['terminal_', 'terminal'], ['browser_', 'browser'],
-  ['youtube_', 'youtube'], ['image_', 'image'], ['doc_', 'word'], ['slide_', 'impress'],
+  ['youtube_', 'youtube'], ['image_', 'photos'], ['doc_', 'word'], ['slide_', 'impress'],
   ['pdf_', 'pdf'], ['calc_', 'calc'], ['studio_', 'studio'], ['updates_', 'updates'],
 ];
 

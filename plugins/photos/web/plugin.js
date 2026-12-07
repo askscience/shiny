@@ -18,7 +18,12 @@ import {
  * A photo opens in the viewer, a lightbox over the window: zoom (wheel,
  * pinch, double click) and pan, swipe or arrow keys to move, the info
  * panel (EXIF, a map), slideshow, video playback, rotate, favourite,
- * share and export, add to an album, "Edit in Image", trash and restore.
+ * share and export, add to an album, Edit, trash and restore.
+ *
+ * Edit opens the photo editor (`editor/`, formerly the Image plugin) as a
+ * layer over the window, above the viewer, with its own bar and a Back.
+ * Files' "open with" for pictures, a generated picture and the assistant's
+ * `image_*` edits open it too, on that picture.
  *
  * Everything goes through `/api/photos/*` (docs/routes.md); the same
  * operations are agent tools, and their outcomes arrive as `agent:actions`:
@@ -28,10 +33,12 @@ import {
 import { apiFetch } from '../../js/api.js';
 import { t, tp, getLocale } from '../../js/i18n.js';
 import { openContextMenu } from '../../js/contextMenu.js';
-import { openWithPlugin, downloadBlob } from '../../js/files.js';
+import { onOpenFromFiles, downloadBlob } from '../../js/files.js';
+import { compactToolbar } from '../../ui/compact.js';
 import { ensureLeaflet } from '../../js/vendorLoader.js';
 import { MAP_TILE_URL } from '../../js/map.js';
 import * as M from './model.js';
+import * as editor from './editor/editor.js';
 
 export const PHOTOS_PLUGIN = 'photos';
 const PREF_LEVEL = 'photos.level';
@@ -77,6 +84,9 @@ let frame = 0;
 let resizeObs = null;
 let releaseBack = null;
 let placesMap = null;
+let editorEl = null;             // the editor layer, built on first use
+let editorRelease = null;
+let pendingEdit = null;          // { path, name } or { newest: true } before the window mounted
 
 /* ── Helpers ────────────────────────────────────────────────── */
 
@@ -1114,6 +1124,8 @@ function buildViewer() {
   viewerEl.setAttribute('aria-label', t('plugin.photos.viewer.label', null, 'Photo viewer'));
   viewerEl.tabIndex = -1;
   const bar = el('div', 'photos-viewer-bar');
+  // The top bar's window menu reads the viewer's actions while it is open.
+  bar.dataset.windowMenuSource = '';
   const close = toolButton('ui/arrow-left', t('plugin.photos.viewer.close', null, 'Back to the photos'), () => closeViewer());
   const titles = el('div', 'photos-viewer-titles');
   viewerTitle = el('span', 'photos-viewer-title');
@@ -1460,8 +1472,57 @@ async function rotate(turns) {
 
 async function editInImage(it) {
   if (!it?.home_path) return;
-  const ok = await openWithPlugin({ plugin: 'image', path: it.home_path, name: it.name });
-  if (!ok) toast(t('plugin.photos.toast.noImageApp', null, 'The Image app is not installed'), { type: 'error' });
+  await openEditorOn(it.home_path, it.name);
+}
+
+/* ── The editor layer ───────────────────────────────────────── */
+
+/** Build the editor layer once, inside the window. Its bar folds what does
+ *  not fit into a More menu, like the window bar. */
+function ensureEditor() {
+  if (editorEl || !tileEl) return editorEl;
+  editorEl = editor.mountEditor({ onBack: () => closeEditor(), onShow: () => showEditor() });
+  tileEl.appendChild(editorEl);
+  const bar = editorEl.querySelector('.image-appbar');
+  if (bar) compactToolbar(bar);
+  return editorEl;
+}
+
+function showEditor() {
+  if (!ensureEditor()) return;
+  if (!editorEl.hidden) return;
+  stopSlideshow();
+  editorEl.hidden = false;
+  tileEl.classList.add('has-editor');
+  editorRelease?.();
+  editorRelease = pushBack(() => { closeEditor(); return true; });
+  // The canvas had no size while hidden.
+  requestAnimationFrame(() => { editor.zoomToFit(); });
+}
+
+function closeEditor() {
+  if (!editorEl || editorEl.hidden) return;
+  editorEl.hidden = true;
+  tileEl?.classList.remove('has-editor');
+  editorRelease?.();
+  editorRelease = null;
+  // A copy saved from the editor lands in Pictures: show it.
+  void loadStatus();
+  schedulePoll();
+}
+
+/** Open a home file in the editor (a new editor document over a copy). */
+async function openEditorOn(path, name) {
+  if (!tileEl) { pendingEdit = { path, name }; return; }
+  showEditor();
+  await editor.openFromHome(path, name);
+}
+
+/** Bring the editor up on the picture it last worked on. */
+async function openEditorOnNewest() {
+  if (!tileEl) { pendingEdit = { newest: true }; return; }
+  showEditor();
+  await editor.openNewest();
 }
 
 function toggleInfo() {
@@ -1748,6 +1809,12 @@ export function mountPhotosTile() {
   const pending = takePendingShow();
   if (pending) applyShow(pending);
   else void loadView();
+  // A picture asked for before the window existed (Files, the assistant).
+  if (pendingEdit) {
+    const edit = pendingEdit;
+    pendingEdit = null;
+    setTimeout(() => void (edit.newest ? openEditorOnNewest() : openEditorOn(edit.path, edit.name)), 0);
+  }
   return tileEl;
 }
 
@@ -1757,6 +1824,9 @@ export function unmountPhotosTile() {
   clearTimeout(pollTimer);
   clearTimeout(searchTimer);
   stopSlideshow();
+  closeEditor();
+  if (editorEl) editor.unmountEditor();
+  editorEl = null;
   closeViewer();
   destroyPlacesMap();
   resizeObs?.disconnect();
@@ -1812,6 +1882,16 @@ function applyShow(data) {
 }
 
 function onAgentActions(e) {
+  // The editor's tools: build the layer first, so its own listener (wired
+  // after this one) finds it and opens the picture they touched.
+  const edits = (e.detail || []).filter((a) => /^image_/.test(a?.action || '') && a?.result !== 'error');
+  if (edits.length) {
+    if (tileEl) showEditor();
+    else {
+      pendingEdit = { newest: true };
+      window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: PHOTOS_PLUGIN } }));
+    }
+  }
   const actions = (e.detail || []).filter((a) => /^photos_/.test(a?.action || '') && a?.result !== 'error');
   if (!actions.length) return;
   const show = [...actions].reverse().find((a) => a.action === 'photos_show');
@@ -1832,9 +1912,14 @@ export function wirePhotosEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  editor.wireEditorEvents();
+  // Pictures opened from Files (and generated ones) open in the editor.
+  onOpenFromFiles(PHOTOS_PLUGIN, (d) => openEditorOn(d.path, d.name));
 }
 
 export function photosContextMenu() {
+  // The editor's own entries while it is open.
+  if (editorEl && !editorEl.hidden) return editor.editorContextMenu();
   return [
     { type: 'item', label: t('plugin.photos.action.scan', null, 'Look for new photos'), icon: 'ui/refresh', onClick: () => void scanNow(false) },
     { type: 'item', label: t('plugin.photos.action.slideshow', null, 'Slideshow'), icon: 'ui/present', onClick: () => { if (isGridView() && items.length) openViewer(0, { slideshow: true }); } },

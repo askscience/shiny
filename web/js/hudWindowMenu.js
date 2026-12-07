@@ -13,6 +13,9 @@
  *     ones a narrow window folded into the "More" menu (ui/compact.js);
  *   - the window itself: full screen and close.
  *
+ * A layer that covers the window (Photos' viewer and editor) marks its bar
+ * `data-window-menu-source`; while it is on screen, the menu reads that bar.
+ *
  * Nothing is copied or declared twice: a row is a click on the window's own
  * control, so a plugin gets the menu by having a window bar, and the bar stays
  * the place where its tools live. The menu is read when it opens, so it is
@@ -123,6 +126,19 @@ function readBar(bar) {
   return { sections, actions, search };
 }
 
+/**
+ * The bar the window shows now: a layer that covers the window (a viewer, an
+ * editor) marks its own bar `data-window-menu-source`, and while it is on
+ * screen its tools are the window's; otherwise the window bar.
+ */
+function activeBar(tile) {
+  if (!tile) return null;
+  for (const bar of tile.querySelectorAll('[data-window-menu-source]')) {
+    if (bar.getClientRects().length) return bar;
+  }
+  return tile.querySelector('[data-window-bar]');
+}
+
 /** The control's own icon, so the row looks like the button it presses. */
 function leadFor(node) {
   const glyph = node.querySelector('.ui-icon');
@@ -165,7 +181,7 @@ function render() {
   body.replaceChildren();
   const name = focusedWindow();
   if (!name) { menu.close(); return; }
-  const bar = tileFor(name)?.querySelector('[data-window-bar]');
+  const bar = activeBar(tileFor(name));
   const { sections, actions, search } = bar ? readBar(bar) : { sections: [], actions: [], search: null };
 
   if (sections.length) {

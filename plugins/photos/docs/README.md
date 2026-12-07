@@ -76,8 +76,9 @@ albums and in a full-screen viewer.
 
 ## Limits
 
-- "Edit in Image" opens the photo in the Image plugin, which reads files
-  through `/api/files/raw`: it is offered only for photos inside the home.
+- "Edit" opens the photo in the built-in editor ([editor.md](editor.md)),
+  which reads files through `/api/files/raw`: it is offered only for photos
+  inside the home.
 - HEIC needs libheif's command line tools or an `ffmpeg` built with HEIF.
 - Places are named only while online names are on; with them off, the map
   and the coordinates still work.

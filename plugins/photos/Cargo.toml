@@ -33,5 +33,14 @@ kamadak-exif = "0.6"
 # do not compress). Same version Files uses.
 zip = { version = "0.6", default-features = false }
 
+# The photo editor (formerly the Image plugin): pixel operations, text
+# overlays (glyphs and font names), lossless WebP export, ids and SQL.
+photon-rs = { version = "0.3.3", default-features = false }
+rusttype = "0.9"
+ttf-parser = "0.15"
+image-webp = "0.2"
+uuid = { version = "1", features = ["v4", "serde"] }
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite-unbundled", "chrono", "uuid"] }
+
 [dev-dependencies]
 tempfile = "3"

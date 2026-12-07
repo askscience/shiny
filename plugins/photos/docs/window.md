@@ -56,8 +56,8 @@ A photo or video opens in a lightbox over the window.
 - **Videos** play in a `<video>` element from `/file/:id` with range
   requests.
 - **Actions**: favourite (`f`), rotate left and right (lossless for JPEG),
-  info, "Edit in Image" (opens the photo in the Image plugin; photos inside
-  the home only), share (the system share sheet when available, otherwise a
+  info, "Edit" (opens the photo in the editor layer, see
+  [editor-window.md](editor-window.md); photos inside the home only), share (the system share sheet when available, otherwise a
   download), and a menu with add to album, use as album cover, download,
   copy to folder and remove from album; trash (`Delete`) or restore.
 

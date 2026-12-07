@@ -18,6 +18,16 @@
   change it, the bar keeps Browser, Files, Terminal, Mail, Calendar, Music,
   Notes and Word (the installed ones).
 
+### Changed
+
+- Photos and Image are one plugin. Photos 0.2.0 includes the photo editor
+  that was Image: "Edit" in the viewer opens the picture in the editor, over
+  the Photos window, and Back returns to the viewer. Pictures opened from
+  Files and images made by the AI open in the Photos editor, without being
+  added to the library. The editor's tools and routes keep their names
+  (`image_*`, `/api/images`), and documents made in Image are still there.
+  Image is retired on its own: Photos replaces it on the next update.
+
 ### Fixed
 
 - **Menu headings are no longer cut in half.** In a menu taller than the

@@ -1559,77 +1559,6 @@
       "hello"
     ]
   },
-  "image": {
-    "api_level": 1,
-    "routes": [
-      {
-        "auth": "auth",
-        "method": "Delete",
-        "path": "/api/images/:id"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images/:id"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images/:id/data"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images/:id/export"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images/:id/looks"
-      },
-      {
-        "auth": "auth",
-        "method": "Get",
-        "path": "/api/images/:id/render"
-      },
-      {
-        "auth": "auth",
-        "method": "Post",
-        "path": "/api/images"
-      },
-      {
-        "auth": "auth",
-        "method": "Post",
-        "path": "/api/images/:id/apply"
-      }
-    ],
-    "tools": [
-      "apply_effect",
-      "apply_filter",
-      "delete_image",
-      "export_image",
-      "get_image",
-      "image_annotate",
-      "image_crop",
-      "image_delete",
-      "image_edit",
-      "image_export",
-      "image_get",
-      "image_info",
-      "image_list",
-      "image_save_copy",
-      "image_undo",
-      "images",
-      "list_images",
-      "remove_image",
-      "save_image_as"
-    ]
-  },
   "impress": {
     "api_level": 1,
     "routes": [
@@ -2583,7 +2512,42 @@
       {
         "auth": "auth",
         "method": "Delete",
+        "path": "/api/images/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
         "path": "/api/photos/albums/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images/:id/data"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images/:id/export"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images/:id/looks"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/images/:id/render"
       },
       {
         "auth": "auth",
@@ -2629,6 +2593,16 @@
         "auth": "auth",
         "method": "Get",
         "path": "/api/photos/thumb/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/images"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/images/:id/apply"
       },
       {
         "auth": "auth",
@@ -2697,6 +2671,23 @@
       }
     ],
     "tools": [
+      "apply_effect",
+      "apply_filter",
+      "delete_image",
+      "export_image",
+      "get_image",
+      "image_annotate",
+      "image_crop",
+      "image_delete",
+      "image_edit",
+      "image_export",
+      "image_get",
+      "image_info",
+      "image_list",
+      "image_save_copy",
+      "image_undo",
+      "images",
+      "list_images",
       "open_photos",
       "photo_search",
       "photos_album",
@@ -2711,6 +2702,8 @@
       "photos_search",
       "photos_show",
       "photos_trash",
+      "remove_image",
+      "save_image_as",
       "search_photos",
       "show_photos"
     ]

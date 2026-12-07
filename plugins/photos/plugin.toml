@@ -1,12 +1,18 @@
 name = "photos"
-version = "0.1.1"
+version = "0.2.0"
+# Takes over from Image (its editor lives here now): needs a server that
+# understands `replaces`.
+min_host = "0.3.7"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
-description = "Photos: your photo library by date and place"
-summary = "Photos: your photo library by date and place"
+description = "Photos: your photo library by date and place, with a photo editor: adjustments, film looks, crop and resize, text and drawing"
+summary = "Photos: your library by date and place, and a photo editor"
 author = "shiny"
 migrations_dir = "migrations"
 skills_dir = "skills"
 web_dir = "web"
 category = "Media"
+# The Image plugin's editor moved into Photos: an install of Image is
+# replaced by Photos (activation carried over, Image uninstalled).
+replaces = ["image"]

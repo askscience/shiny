@@ -503,3 +503,22 @@ html[data-phone='1'] .photos-cell { border-radius: 0; }
 html[data-phone='1'] .photos-bar .photos-search { flex-basis: 120px; }
 html[data-phone='1'] .photos-viewer-titles { display: none; }
 html[data-phone='1'] .photos-viewer-actions { max-width: none; flex: 1 1 auto; justify-content: flex-end; }
+
+/* ── The editor layer (editor/editor.js, formerly the Image window) ──
+   Over the whole window, above the viewer, in the window's own surface. Its
+   bar is a row of the layer, not merged into the window header; the rest of
+   the editor's look is the core stylesheet's `image-*` block and
+   editor/editor.css. */
+.photos-tile > .photos-editor {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg-elevated);
+}
+.photos-tile > .photos-editor[hidden] { display: none; }
+.photos-editor > .image-appbar {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--image-line);
+}
