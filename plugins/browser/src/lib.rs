@@ -42,6 +42,7 @@ pub mod sites;
 pub mod suggest;
 pub mod tools;
 pub mod vault;
+pub mod widevine;
 pub mod zoom;
 
 pub use plugin::BrowserPlugin;

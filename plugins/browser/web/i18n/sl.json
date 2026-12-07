@@ -119,6 +119,7 @@
   "plugin.browser.passwords.saveFailed": "Tega gesla ni bilo mogoče shraniti.",
   "plugin.browser.passwords.deleteConfirm": "Izbrišem shranjeno geslo za {site}?",
   "plugin.browser.menu.news": "Novice na domači strani",
+  "plugin.browser.menu.drm": "Zaščitena vsebina (DRM)",
   "plugin.browser.home.searchesAndSites": "Iz vaših iskanj in najpogosteje obiskanih spletnih mest",
   "plugin.browser.passwords.generate": "Predlagaj močno geslo",
   "plugin.browser.passwords.notNow": "Ne zdaj",
@@ -167,5 +168,6 @@
   "plugin.browser.print.unsupported": "Za tiskanje je potreben novejši LiteAura",
   "plugin.browser.print.working": "Tiskanje…",
   "plugin.browser.print.saved": "{name} shranjeno v Prenose",
-  "plugin.browser.print.failed": "Strani ni bilo mogoče natisniti"
+  "plugin.browser.print.failed": "Strani ni bilo mogoče natisniti",
+  "plugin.browser.drm.nextStart": "Velja od naslednjega zagona"
 }

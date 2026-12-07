@@ -119,6 +119,7 @@
   "plugin.browser.passwords.saveFailed": "Nie udało się zapisać tego hasła.",
   "plugin.browser.passwords.deleteConfirm": "Usunąć zapisane hasło dla {site}?",
   "plugin.browser.menu.news": "Wiadomości na stronie startowej",
+  "plugin.browser.menu.drm": "Treści chronione (DRM)",
   "plugin.browser.home.searchesAndSites": "Na podstawie Twoich wyszukiwań i najczęściej odwiedzanych witryn",
   "plugin.browser.passwords.generate": "Zaproponuj silne hasło",
   "plugin.browser.passwords.notNow": "Nie teraz",
@@ -167,5 +168,6 @@
   "plugin.browser.print.unsupported": "Drukowanie wymaga nowszej wersji LiteAura",
   "plugin.browser.print.working": "Drukowanie…",
   "plugin.browser.print.saved": "Zapisano {name} w Pobranych",
-  "plugin.browser.print.failed": "Nie udało się wydrukować strony"
+  "plugin.browser.print.failed": "Nie udało się wydrukować strony",
+  "plugin.browser.drm.nextStart": "Obowiązuje od następnego uruchomienia"
 }

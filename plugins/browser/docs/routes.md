@@ -330,7 +330,7 @@ Tag `browser_settings` · `routes.rs` → `settings_route`.
 
 ```json
 { "adblock": true, "incognito": false, "search_engine": "duckduckgo", "news": true,
-  "downloads_dir": "/home/<user>/.shiny/home/<id>/Downloads", "rules": 12345 }
+  "drm": true, "downloads_dir": "/home/<user>/.shiny/home/<id>/Downloads", "rules": 12345 }
 ```
 
 Also creates the downloads directory (`tokio::fs::create_dir_all`) and reports
@@ -349,8 +349,13 @@ Tag `browser_settings_set` · `routes.rs` → `settings_set`.
 **Request** (all optional; omitted fields are left unchanged):
 
 ```json
-{ "adblock": false, "incognito": true, "search_engine": "brave", "news": false }
+{ "adblock": false, "incognito": true, "search_engine": "brave", "news": false, "drm": false }
 ```
+
+`drm` is the browser menu's Protected content switch: off writes the `off`
+marker in the Widevine directory, on removes it and starts the download when
+the module is missing (see the README, "Protected content (DRM)"). It is
+per OS user, not per account, and the shell applies it at its next start.
 
 `news` is the browser menu's News switch: off stops the related-news engine
 behind the home page.
@@ -358,7 +363,7 @@ behind the home page.
 `search_engine` must be one of `duckduckgo`, `brave`, `google`, `bing`; an
 unknown name is ignored and the stored value kept.
 
-**Response** `data`: `{ "adblock": …, "incognito": …, "search_engine": "…", "news": … }`.
+**Response** `data`: `{ "adblock": …, "incognito": …, "search_engine": "…", "news": …, "drm": … }`.
 
 ---
 

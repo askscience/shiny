@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Kon dit wachtwoord niet opslaan.",
   "plugin.browser.passwords.deleteConfirm": "Het opgeslagen wachtwoord voor {site} verwijderen?",
   "plugin.browser.menu.news": "Nieuws op de startpagina",
+  "plugin.browser.menu.drm": "Beschermde inhoud (DRM)",
   "plugin.browser.home.searchesAndSites": "Uit je zoekopdrachten en de sites die je het vaakst bezoekt",
   "plugin.browser.passwords.generate": "Sterk wachtwoord voorstellen",
   "plugin.browser.passwords.notNow": "Niet nu",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Voor afdrukken is een nieuwere LiteAura nodig",
   "plugin.browser.print.working": "Bezig met afdrukken…",
   "plugin.browser.print.saved": "{name} opgeslagen in Downloads",
-  "plugin.browser.print.failed": "De pagina kon niet worden afgedrukt"
+  "plugin.browser.print.failed": "De pagina kon niet worden afgedrukt",
+  "plugin.browser.drm.nextStart": "Geldt vanaf de volgende start"
 }

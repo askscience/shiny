@@ -6995,6 +6995,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "shiny-filter",
  "shiny-plugin-sdk",
  "shiny-vault",
@@ -7003,6 +7004,7 @@ dependencies = [
  "url",
  "uuid",
  "zeroize",
+ "zip 0.6.6",
 ]
 
 [[package]]

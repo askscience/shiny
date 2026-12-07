@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Salasanaa ei voitu tallentaa.",
   "plugin.browser.passwords.deleteConfirm": "Poistetaanko sivuston {site} tallennettu salasana?",
   "plugin.browser.menu.news": "Uutiset kotisivulla",
+  "plugin.browser.menu.drm": "Suojattu sisältö (DRM)",
   "plugin.browser.home.searchesAndSites": "Hakujesi ja useimmin käyttämiesi sivustojen perusteella",
   "plugin.browser.passwords.generate": "Ehdota vahvaa salasanaa",
   "plugin.browser.passwords.notNow": "Ei nyt",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Tulostus vaatii uudemman LiteAuran",
   "plugin.browser.print.working": "Tulostetaan…",
   "plugin.browser.print.saved": "{name} tallennettiin Latauksiin",
-  "plugin.browser.print.failed": "Sivua ei voitu tulostaa"
+  "plugin.browser.print.failed": "Sivua ei voitu tulostaa",
+  "plugin.browser.drm.nextStart": "Tulee voimaan seuraavassa käynnistyksessä"
 }

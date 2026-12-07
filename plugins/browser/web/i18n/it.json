@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Impossibile salvare questa password.",
   "plugin.browser.passwords.deleteConfirm": "Eliminare la password salvata per {site}?",
   "plugin.browser.menu.news": "Notizie nella pagina iniziale",
+  "plugin.browser.menu.drm": "Contenuti protetti (DRM)",
   "plugin.browser.home.searchesAndSites": "Dalle tue ricerche e dai siti che visiti di più",
   "plugin.browser.passwords.generate": "Suggerisci una password sicura",
   "plugin.browser.passwords.notNow": "Non ora",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "Per stampare serve una versione più recente di LiteAura",
   "plugin.browser.print.working": "Stampa in corso…",
   "plugin.browser.print.saved": "{name} salvato in Download",
-  "plugin.browser.print.failed": "Impossibile stampare la pagina"
+  "plugin.browser.print.failed": "Impossibile stampare la pagina",
+  "plugin.browser.drm.nextStart": "Vale dal prossimo avvio"
 }

@@ -139,6 +139,10 @@ impl Plugin for BrowserPlugin {
         // executor, where this cdylib's own Tokio has no reactor (a bare
         // `tokio::spawn` panics across the dlopen boundary and aborts the
         // server — PLUGINS.md §15).
+        // Protected content: fetch the Widevine module in the background
+        // (on by default; retries while offline). See `widevine.rs`.
+        crate::widevine::start(crate::widevine::base_dir());
+
         let load_ctx = ctx.clone();
         shiny_plugin_sdk::rt::spawn(async move {
             let filter = crate::filter::ensure_loaded(&load_ctx).await;

@@ -119,6 +119,7 @@
   "plugin.browser.passwords.saveFailed": "Toto heslo se nepodařilo uložit.",
   "plugin.browser.passwords.deleteConfirm": "Smazat uložené heslo pro {site}?",
   "plugin.browser.menu.news": "Novinky na domovské stránce",
+  "plugin.browser.menu.drm": "Chráněný obsah (DRM)",
   "plugin.browser.home.searchesAndSites": "Podle vašich hledání a nejnavštěvovanějších webů",
   "plugin.browser.passwords.generate": "Navrhnout silné heslo",
   "plugin.browser.passwords.notNow": "Teď ne",
@@ -167,5 +168,6 @@
   "plugin.browser.print.unsupported": "Tisk vyžaduje novější LiteAura",
   "plugin.browser.print.working": "Tisk…",
   "plugin.browser.print.saved": "{name} uloženo do Stažených",
-  "plugin.browser.print.failed": "Stránku nelze vytisknout"
+  "plugin.browser.print.failed": "Stránku nelze vytisknout",
+  "plugin.browser.drm.nextStart": "Platí od příštího spuštění"
 }

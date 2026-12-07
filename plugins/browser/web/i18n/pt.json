@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Não foi possível salvar esta senha.",
   "plugin.browser.passwords.deleteConfirm": "Excluir a senha salva de {site}?",
   "plugin.browser.menu.news": "Notícias na página inicial",
+  "plugin.browser.menu.drm": "Conteúdo protegido (DRM)",
   "plugin.browser.home.searchesAndSites": "Com base nas suas pesquisas e nos sites que você mais visita",
   "plugin.browser.passwords.generate": "Sugerir uma palavra-passe forte",
   "plugin.browser.passwords.notNow": "Agora não",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "Para imprimir é preciso um LiteAura mais recente",
   "plugin.browser.print.working": "A imprimir…",
   "plugin.browser.print.saved": "{name} guardado em Transferências",
-  "plugin.browser.print.failed": "Não foi possível imprimir a página"
+  "plugin.browser.print.failed": "Não foi possível imprimir a página",
+  "plugin.browser.drm.nextStart": "Aplica-se no próximo arranque"
 }

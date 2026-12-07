@@ -500,6 +500,10 @@ struct SettingsBody {
     /// Related news on/off (the browser menu's "News" switch).
     #[serde(default)]
     news: Option<bool>,
+    /// Protected content (Widevine) on/off. Machine-wide for this OS user: the
+    /// shell reads it at start.
+    #[serde(default)]
+    drm: Option<bool>,
 }
 
 /// The directory downloads should land in.
@@ -536,6 +540,7 @@ fn settings_route(ctx: Arc<PluginCtx>) -> RouteHandler {
                 "incognito": current.incognito,
                 "search_engine": current.search_engine,
                 "news": current.news,
+                "drm": crate::widevine::enabled(&crate::widevine::base_dir()),
                 "downloads_dir": dir.to_string_lossy(),
                 "rules": filter::rules(),
             })))
@@ -558,11 +563,16 @@ fn settings_set(ctx: Arc<PluginCtx>) -> RouteHandler {
                 body.search_engine.as_deref(),
                 body.news,
             );
+            let drm_dir = crate::widevine::base_dir();
+            if let Some(on) = body.drm {
+                crate::widevine::set_enabled(&drm_dir, on);
+            }
             Ok(ok(json!({
                 "adblock": next.adblock,
                 "incognito": next.incognito,
                 "search_engine": next.search_engine,
                 "news": next.news,
+                "drm": crate::widevine::enabled(&drm_dir),
             })))
         }
     })

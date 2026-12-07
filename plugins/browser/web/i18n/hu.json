@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Nem sikerült menteni ezt a jelszót.",
   "plugin.browser.passwords.deleteConfirm": "Törli a(z) {site} webhelyhez mentett jelszót?",
   "plugin.browser.menu.news": "Hírek a kezdőlapon",
+  "plugin.browser.menu.drm": "Védett tartalom (DRM)",
   "plugin.browser.home.searchesAndSites": "A keresései és a leggyakrabban látogatott webhelyei alapján",
   "plugin.browser.passwords.generate": "Erős jelszó javaslása",
   "plugin.browser.passwords.notNow": "Most nem",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "A nyomtatáshoz újabb LiteAura kell",
   "plugin.browser.print.working": "Nyomtatás…",
   "plugin.browser.print.saved": "{name} mentve a Letöltésekbe",
-  "plugin.browser.print.failed": "Az oldalt nem sikerült kinyomtatni"
+  "plugin.browser.print.failed": "Az oldalt nem sikerült kinyomtatni",
+  "plugin.browser.drm.nextStart": "A következő indítástól érvényes"
 }

@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Seda parooli ei saanud salvestada.",
   "plugin.browser.passwords.deleteConfirm": "Kas kustutada saidi {site} salvestatud parool?",
   "plugin.browser.menu.news": "Uudised avalehel",
+  "plugin.browser.menu.drm": "Kaitstud sisu (DRM)",
   "plugin.browser.home.searchesAndSites": "Sinu otsingutest ja enim külastatud saitidelt",
   "plugin.browser.passwords.generate": "Soovita tugevat parooli",
   "plugin.browser.passwords.notNow": "Mitte praegu",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Printimiseks on vaja uuemat LiteAurat",
   "plugin.browser.print.working": "Prinditakse…",
   "plugin.browser.print.saved": "{name} salvestati allalaadimistesse",
-  "plugin.browser.print.failed": "Lehte ei saanud printida"
+  "plugin.browser.print.failed": "Lehte ei saanud printida",
+  "plugin.browser.drm.nextStart": "Kehtib järgmisest käivitusest"
 }

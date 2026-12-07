@@ -119,6 +119,7 @@
   "plugin.browser.passwords.saveFailed": "Не вдалося зберегти цей пароль.",
   "plugin.browser.passwords.deleteConfirm": "Видалити збережений пароль для {site}?",
   "plugin.browser.menu.news": "Новини на головній сторінці",
+  "plugin.browser.menu.drm": "Захищений вміст (DRM)",
   "plugin.browser.home.searchesAndSites": "За вашими пошуками та сайтами, які ви відвідуєте найчастіше",
   "plugin.browser.passwords.generate": "Запропонувати надійний пароль",
   "plugin.browser.passwords.notNow": "Не зараз",
@@ -167,5 +168,6 @@
   "plugin.browser.print.unsupported": "Для друку потрібна новіша версія LiteAura",
   "plugin.browser.print.working": "Друк…",
   "plugin.browser.print.saved": "{name} збережено в Завантаженнях",
-  "plugin.browser.print.failed": "Не вдалося надрукувати сторінку"
+  "plugin.browser.print.failed": "Не вдалося надрукувати сторінку",
+  "plugin.browser.drm.nextStart": "Діє з наступного запуску"
 }

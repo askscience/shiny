@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Parola nu a putut fi salvată.",
   "plugin.browser.passwords.deleteConfirm": "Ștergi parola salvată pentru {site}?",
   "plugin.browser.menu.news": "Știri pe pagina de start",
+  "plugin.browser.menu.drm": "Conținut protejat (DRM)",
   "plugin.browser.home.searchesAndSites": "Din căutările tale și site-urile pe care le vizitezi cel mai des",
   "plugin.browser.passwords.generate": "Sugerează o parolă puternică",
   "plugin.browser.passwords.notNow": "Nu acum",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "Tipărirea necesită un LiteAura mai nou",
   "plugin.browser.print.working": "Se tipărește…",
   "plugin.browser.print.saved": "{name} a fost salvat în Descărcări",
-  "plugin.browser.print.failed": "Pagina nu a putut fi tipărită"
+  "plugin.browser.print.failed": "Pagina nu a putut fi tipărită",
+  "plugin.browser.drm.nextStart": "Se aplică de la următoarea pornire"
 }

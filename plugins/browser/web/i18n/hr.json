@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Nije moguće spremiti ovu lozinku.",
   "plugin.browser.passwords.deleteConfirm": "Izbrisati spremljenu lozinku za {site}?",
   "plugin.browser.menu.news": "Vijesti na početnoj stranici",
+  "plugin.browser.menu.drm": "Zaštićeni sadržaj (DRM)",
   "plugin.browser.home.searchesAndSites": "Iz vaših pretraga i stranica koje najčešće posjećujete",
   "plugin.browser.passwords.generate": "Predloži jaku lozinku",
   "plugin.browser.passwords.notNow": "Ne sada",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "Za ispis je potreban noviji LiteAura",
   "plugin.browser.print.working": "Ispisivanje…",
   "plugin.browser.print.saved": "{name} spremljeno u Preuzimanja",
-  "plugin.browser.print.failed": "Stranicu nije moguće ispisati"
+  "plugin.browser.print.failed": "Stranicu nije moguće ispisati",
+  "plugin.browser.drm.nextStart": "Vrijedi od sljedećeg pokretanja"
 }

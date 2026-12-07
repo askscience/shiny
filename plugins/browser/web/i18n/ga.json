@@ -121,6 +121,7 @@
   "plugin.browser.passwords.saveFailed": "Níorbh fhéidir an pasfhocal seo a shábháil.",
   "plugin.browser.passwords.deleteConfirm": "Scrios an pasfhocal sábháilte do {site}?",
   "plugin.browser.menu.news": "Nuacht ar an leathanach baile",
+  "plugin.browser.menu.drm": "Ábhar cosanta (DRM)",
   "plugin.browser.home.searchesAndSites": "Ó do chuardaigh agus ó na suíomhanna is mó a dtugann tú cuairt orthu",
   "plugin.browser.passwords.generate": "Mol pasfhocal láidir",
   "plugin.browser.passwords.notNow": "Ní anois",
@@ -169,5 +170,6 @@
   "plugin.browser.print.unsupported": "Teastaíonn leagan níos nuaí de LiteAura le priontáil",
   "plugin.browser.print.working": "Á phriontáil…",
   "plugin.browser.print.saved": "Sábháladh {name} in Íoslódálacha",
-  "plugin.browser.print.failed": "Níorbh fhéidir an leathanach a phriontáil"
+  "plugin.browser.print.failed": "Níorbh fhéidir an leathanach a phriontáil",
+  "plugin.browser.drm.nextStart": "I bhfeidhm ón gcéad tosú eile"
 }

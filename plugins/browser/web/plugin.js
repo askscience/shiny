@@ -364,6 +364,8 @@ let browserSettings = {
   searchEngine: 'duckduckgo',
   /** Related news on the home page; off stops the news engine. */
   news: true,
+  /** Protected content (Widevine, for Netflix and the like). */
+  drm: true,
 };
 
 /** Live downloads, newest first, keyed by the shell's id. */
@@ -1179,6 +1181,7 @@ async function loadSettings() {
     browserSettings.downloadsDir = d.downloads_dir || '';
     browserSettings.searchEngine = d.search_engine || 'duckduckgo';
     browserSettings.news = d.news !== false;
+    browserSettings.drm = d.drm !== false;
   } catch (_) {
     /* defaults stay in place */
   }
@@ -1647,9 +1650,22 @@ function buildBrowserMenu() {
   );
   news.addEventListener('click', () => setNewsEnabled(!browserSettings.news));
 
+  // Protected content: the Widevine module streaming sites need. On by
+  // default; the shell reads it at start, so a change applies from the next.
+  const drm = controlButton();
+  drm.type = 'button';
+  drm.className = 'browser-menu-item browser-check-item browser-drm-toggle';
+  drm.setAttribute('role', 'menuitemcheckbox');
+  drm.append(
+    icon('ui/check', { size: 14, className: 'browser-check-mark' }),
+    labelSpan(t('plugin.browser.menu.drm', null, 'Protected content (DRM)')),
+  );
+  drm.addEventListener('click', () => setDrmEnabled(!browserSettings.drm));
+
   menu.append(
     popoverSeparator(),
     news,
+    drm,
     popoverSeparator(),
     menuItem('ui/search', t('plugin.browser.find.title', null, 'Find in page'), () => {
       closeBrowserMenu();
@@ -1698,6 +1714,22 @@ function updateEngineChecks() {
     news.classList.toggle('is-active', browserSettings.news);
     news.setAttribute('aria-checked', String(browserSettings.news));
   }
+  const drm = browserMenu.querySelector('.browser-drm-toggle');
+  if (drm) {
+    drm.classList.toggle('is-active', browserSettings.drm);
+    drm.setAttribute('aria-checked', String(browserSettings.drm));
+  }
+}
+
+/** Switch protected content on/off; the shell picks it up at its next start. */
+function setDrmEnabled(on) {
+  browserSettings.drm = on;
+  updateEngineChecks();
+  void apiFetch('/api/browser/settings', {
+    method: 'POST',
+    body: JSON.stringify({ drm: on }),
+  }).catch(() => {});
+  toast(t('plugin.browser.drm.nextStart', null, 'Applies from the next start'), { type: 'info', duration: 3000 });
 }
 
 /** Switch related news on/off, persist it, and refresh every open Home tab. */

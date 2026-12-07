@@ -119,6 +119,7 @@
   "plugin.browser.passwords.saveFailed": "Nepavyko išsaugoti šio slaptažodžio.",
   "plugin.browser.passwords.deleteConfirm": "Ištrinti išsaugotą svetainės {site} slaptažodį?",
   "plugin.browser.menu.news": "Naujienos pradžios puslapyje",
+  "plugin.browser.menu.drm": "Apsaugotas turinys (DRM)",
   "plugin.browser.home.searchesAndSites": "Pagal jūsų paieškas ir dažniausiai lankomas svetaines",
   "plugin.browser.passwords.generate": "Pasiūlyti saugų slaptažodį",
   "plugin.browser.passwords.notNow": "Ne dabar",
@@ -167,5 +168,6 @@
   "plugin.browser.print.unsupported": "Spausdinimui reikia naujesnės LiteAura",
   "plugin.browser.print.working": "Spausdinama…",
   "plugin.browser.print.saved": "{name} išsaugotas atsisiuntimuose",
-  "plugin.browser.print.failed": "Nepavyko išspausdinti puslapio"
+  "plugin.browser.print.failed": "Nepavyko išspausdinti puslapio",
+  "plugin.browser.drm.nextStart": "Galioja nuo kito paleidimo"
 }

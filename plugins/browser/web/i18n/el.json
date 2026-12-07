@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Δεν ήταν δυνατή η αποθήκευση αυτού του κωδικού.",
   "plugin.browser.passwords.deleteConfirm": "Διαγραφή του αποθηκευμένου κωδικού για το {site};",
   "plugin.browser.menu.news": "Ειδήσεις στην αρχική σελίδα",
+  "plugin.browser.menu.drm": "Προστατευμένο περιεχόμενο (DRM)",
   "plugin.browser.home.searchesAndSites": "Από τις αναζητήσεις σας και τους ιστότοπους που επισκέπτεστε συχνότερα",
   "plugin.browser.passwords.generate": "Πρόταση ισχυρού κωδικού",
   "plugin.browser.passwords.notNow": "Όχι τώρα",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Η εκτύπωση χρειάζεται νεότερο LiteAura",
   "plugin.browser.print.working": "Εκτύπωση…",
   "plugin.browser.print.saved": "Το {name} αποθηκεύτηκε στις Λήψεις",
-  "plugin.browser.print.failed": "Δεν ήταν δυνατή η εκτύπωση της σελίδας"
+  "plugin.browser.print.failed": "Δεν ήταν δυνατή η εκτύπωση της σελίδας",
+  "plugin.browser.drm.nextStart": "Ισχύει από την επόμενη εκκίνηση"
 }

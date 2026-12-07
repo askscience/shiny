@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Dieses Passwort konnte nicht gespeichert werden.",
   "plugin.browser.passwords.deleteConfirm": "Das gespeicherte Passwort für {site} löschen?",
   "plugin.browser.menu.news": "Nachrichten auf der Startseite",
+  "plugin.browser.menu.drm": "Geschützte Inhalte (DRM)",
   "plugin.browser.home.searchesAndSites": "Aus Ihren Suchanfragen und den am häufigsten besuchten Websites",
   "plugin.browser.passwords.generate": "Sicheres Passwort vorschlagen",
   "plugin.browser.passwords.notNow": "Nicht jetzt",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Zum Drucken wird ein neueres LiteAura benötigt",
   "plugin.browser.print.working": "Wird gedruckt…",
   "plugin.browser.print.saved": "{name} in Downloads gespeichert",
-  "plugin.browser.print.failed": "Die Seite konnte nicht gedruckt werden"
+  "plugin.browser.print.failed": "Die Seite konnte nicht gedruckt werden",
+  "plugin.browser.drm.nextStart": "Gilt ab dem nächsten Start"
 }

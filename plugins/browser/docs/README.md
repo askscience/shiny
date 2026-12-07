@@ -145,6 +145,7 @@ drops the stale `browser_history` table.
 | `src/sites.rs` | Most visited sites, RSS/Atom feed discovery + parsing, site cards for the shelf |
 | `src/vault.rs` | Password vault: key wrapping, unlock/idle lock/throttle, sealed entries, bulk import, origin matching |
 | `src/import.rs` | Import from other browsers: installed profiles' history and bookmarks, password CSV and bookmarks HTML |
+| `src/widevine.rs` | Protected content: downloads the Widevine module (Mozilla's list, Google's file, SHA-512 checked) for the shell |
 | `web/plugin.js` | The window surface (chrome + native-view IPC + core occluder holes + home shelf + tab switcher) |
 | `web/passwords.js` | The password manager popover and the page scripts that fill/read login forms |
 | `web/passwords.test.mjs` | Page-script checks: origin guard, field choice, events, escaping, watching a form, strong passwords |
@@ -317,3 +318,32 @@ Ctrl+G, Escape while finding, the zoom keys, Ctrl+P and Print Screen as a
 `shortcut` view event, which runs the same handler as a key typed in the window
 (on an older shell the shortcuts work while the window's own chrome has focus,
 and the menu always works).
+
+## Protected content (DRM)
+
+Streaming sites (Netflix, Disney+, Prime Video, Spotify's web player) need
+the Widevine module. Google does not allow anyone to ship it, so LiteAura
+fetches it the way Firefox does, and it is **on by default**:
+
+- `src/widevine.rs` starts with the plugin (`on_load`). It reads Mozilla's
+  `widevinecdm.json` (the list Firefox uses) for the current Linux x86_64
+  build, downloads the CRX3 file from Google's hosts only, checks its
+  SHA-512, and unpacks the library, manifest and licence in Chrome's layout
+  into `$XDG_DATA_HOME/shiny/widevine/<version>/` (default
+  `~/.local/share/shiny/widevine`, `WIDEVINE_DIR` overrides it). A version
+  counts once its `.complete` marker is written; older versions are removed.
+  When the list cannot be read and nothing is installed, a pinned build is
+  tried instead.
+- While offline it retries every ten minutes; once installed it checks the
+  list once a day and installs a newer version.
+- The shell (`crates/liteaura/src/widevine.rs`) looks in the same directory
+  before Qt starts and passes the newest complete library to Chromium with
+  `--widevine-path`. Chromium reads its switches once, so a fresh download
+  works from the next start of the shell.
+- The browser menu's **Protected content (DRM)** switch (`drm` in
+  `/api/browser/settings`) turns it off by writing an `off` file there; the
+  module stays on disk so turning it back on needs no download. Both
+  processes run as the same user, as with the ad-filter cache.
+
+Widevine on Linux is level L3 (software), so Netflix streams at up to 720p,
+as in Chrome and Firefox on Linux.

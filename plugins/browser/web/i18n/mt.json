@@ -121,6 +121,7 @@
   "plugin.browser.passwords.saveFailed": "Din il-password ma setgħetx tiġi salvata.",
   "plugin.browser.passwords.deleteConfirm": "Tħassar il-password salvata għal {site}?",
   "plugin.browser.menu.news": "Aħbarijiet fil-paġna ewlenija",
+  "plugin.browser.menu.drm": "Kontenut protett (DRM)",
   "plugin.browser.home.searchesAndSites": "Mit-tiftixiet tiegħek u mis-siti li żżur l-aktar",
   "plugin.browser.passwords.generate": "Ipproponi password b'saħħitha",
   "plugin.browser.passwords.notNow": "Mhux issa",
@@ -169,5 +170,6 @@
   "plugin.browser.print.unsupported": "Biex tipprintja trid verżjoni aktar ġdida ta' LiteAura",
   "plugin.browser.print.working": "Qed jipprintja…",
   "plugin.browser.print.saved": "{name} ġie ssejvjat f'Downloads",
-  "plugin.browser.print.failed": "Il-paġna ma setgħetx tiġi pprintjata"
+  "plugin.browser.print.failed": "Il-paġna ma setgħetx tiġi pprintjata",
+  "plugin.browser.drm.nextStart": "Japplika mill-bidu li jmiss"
 }

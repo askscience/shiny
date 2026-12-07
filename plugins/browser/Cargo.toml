@@ -37,4 +37,8 @@ parking_lot = "0.12"
 zeroize = "1"
 base64 = "0.22"
 # Checks the login password through core's `/api/auth/verify-password`.
+# Protected content (src/widevine.rs): the Widevine download's SHA-512 and
+# the zip inside its CRX3 file.
+sha2 = "0.10"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-native-roots"] }

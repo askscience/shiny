@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Kunde inte spara lösenordet.",
   "plugin.browser.passwords.deleteConfirm": "Ta bort det sparade lösenordet för {site}?",
   "plugin.browser.menu.news": "Nyheter på startsidan",
+  "plugin.browser.menu.drm": "Skyddat innehåll (DRM)",
   "plugin.browser.home.searchesAndSites": "Från dina sökningar och webbplatserna du besöker mest",
   "plugin.browser.passwords.generate": "Föreslå ett starkt lösenord",
   "plugin.browser.passwords.notNow": "Inte nu",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "Utskrift kräver en nyare LiteAura",
   "plugin.browser.print.working": "Skriver ut…",
   "plugin.browser.print.saved": "{name} sparad i Hämtade filer",
-  "plugin.browser.print.failed": "Sidan kunde inte skrivas ut"
+  "plugin.browser.print.failed": "Sidan kunde inte skrivas ut",
+  "plugin.browser.drm.nextStart": "Gäller från nästa start"
 }

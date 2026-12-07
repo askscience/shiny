@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Nevarēja saglabāt šo paroli.",
   "plugin.browser.passwords.deleteConfirm": "Dzēst saglabāto paroli vietnei {site}?",
   "plugin.browser.menu.news": "Jaunumi sākumlapā",
+  "plugin.browser.menu.drm": "Aizsargāts saturs (DRM)",
   "plugin.browser.home.searchesAndSites": "No jūsu meklējumiem un visbiežāk apmeklētajām vietnēm",
   "plugin.browser.passwords.generate": "Ieteikt drošu paroli",
   "plugin.browser.passwords.notNow": "Ne tagad",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "Drukāšanai vajag jaunāku LiteAura",
   "plugin.browser.print.working": "Drukā…",
   "plugin.browser.print.saved": "{name} saglabāts lejupielādēs",
-  "plugin.browser.print.failed": "Lapu neizdevās izdrukāt"
+  "plugin.browser.print.failed": "Lapu neizdevās izdrukāt",
+  "plugin.browser.drm.nextStart": "Darbojas no nākamās palaišanas"
 }

@@ -29,6 +29,7 @@ mod i18n;
 mod keys;
 mod shim;
 mod touchbar;
+mod widevine;
 mod youtube;
 
 use std::ffi::{c_char, c_void, CStr};
@@ -161,6 +162,9 @@ fn linux_main() -> i32 {
     // Without this, a HiDPI panel would scale twice.
     std::env::set_var("QT_SCALE_FACTOR", "1");
     std::env::set_var("QT_AUTO_SCREEN_SCALE_FACTOR", "0");
+
+    // Protected content: the Widevine module the Browser plugin downloads.
+    widevine::apply();
 
     if cfg.devtools {
         // QtWebEngine's devtools live in Chromium; expose them on loopback.

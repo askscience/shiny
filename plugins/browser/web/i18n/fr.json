@@ -117,6 +117,7 @@
   "plugin.browser.passwords.saveFailed": "Impossible d'enregistrer ce mot de passe.",
   "plugin.browser.passwords.deleteConfirm": "Supprimer le mot de passe enregistré pour {site} ?",
   "plugin.browser.menu.news": "Actualités sur la page d'accueil",
+  "plugin.browser.menu.drm": "Contenu protégé (DRM)",
   "plugin.browser.home.searchesAndSites": "D'après vos recherches et les sites que vous visitez le plus",
   "plugin.browser.passwords.generate": "Suggérer un mot de passe fort",
   "plugin.browser.passwords.notNow": "Pas maintenant",
@@ -165,5 +166,6 @@
   "plugin.browser.print.unsupported": "L’impression nécessite une version plus récente de LiteAura",
   "plugin.browser.print.working": "Impression…",
   "plugin.browser.print.saved": "{name} enregistré dans Téléchargements",
-  "plugin.browser.print.failed": "Impossible d’imprimer la page"
+  "plugin.browser.print.failed": "Impossible d’imprimer la page",
+  "plugin.browser.drm.nextStart": "S'applique au prochain démarrage"
 }

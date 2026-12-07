@@ -115,6 +115,7 @@
   "plugin.browser.passwords.saveFailed": "Тази парола не можа да се запази.",
   "plugin.browser.passwords.deleteConfirm": "Да се изтрие ли запазената парола за {site}?",
   "plugin.browser.menu.news": "Новини на началната страница",
+  "plugin.browser.menu.drm": "Защитено съдържание (DRM)",
   "plugin.browser.home.searchesAndSites": "От търсенията ви и най-посещаваните ви сайтове",
   "plugin.browser.passwords.generate": "Предложи силна парола",
   "plugin.browser.passwords.notNow": "Не сега",
@@ -163,5 +164,6 @@
   "plugin.browser.print.unsupported": "За печат е нужна по-нова версия на LiteAura",
   "plugin.browser.print.working": "Печат…",
   "plugin.browser.print.saved": "{name} е запазен в Изтегляния",
-  "plugin.browser.print.failed": "Страницата не може да бъде отпечатана"
+  "plugin.browser.print.failed": "Страницата не може да бъде отпечатана",
+  "plugin.browser.drm.nextStart": "Важи от следващото стартиране"
 }
