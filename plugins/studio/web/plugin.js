@@ -6209,6 +6209,8 @@ export function mountStudioTile() {
   void loadCatalog();
   requestAnimationFrame(() => { if (tileEl?.isConnected) { readCanvasColors(); redrawClipPreviews(); } });
   void consumePendingAiTrack().catch(() => {});
+  const handedProject = takeProjectHandOff();
+  if (handedProject) void openProject(handedProject);
   window.addEventListener('keydown', onStudioKeydown);
   window.addEventListener('theme:change', onStudioThemeChange);
   window.addEventListener('appearance:change', onStudioThemeChange);
@@ -6295,6 +6297,20 @@ export function wireStudioEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  // A project picked in the launcher's search: `{ name, project: id }`.
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== STUDIO_PLUGIN || typeof d.project !== 'string' || !tileEl || !arrangement) return;
+    if (window.__pendingPluginFocus?.name === STUDIO_PLUGIN) window.__pendingPluginFocus = null;
+    void openProject(d.project);
+  });
+}
+/** The project the launcher handed over before the window mounted, once. */
+function takeProjectHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== STUDIO_PLUGIN || typeof pending.project !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.project : null;
 }
 function onAgentActions(e) {
   const actions = e.detail || [];

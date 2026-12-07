@@ -442,6 +442,8 @@ pub struct ScanReport {
 /// with [`begin_scan`] first.
 pub async fn scan(db: &Db, uid: &str, home: &Path, full: bool) -> Result<ScanReport, AppError> {
     let result = scan_inner(db, uid, home, full).await;
+    // New, changed or gone photos move album counts and places.
+    crate::search::refresh(db, uid);
     let now = now_secs();
     match &result {
         Ok(rep) => update_status(uid, |s| {

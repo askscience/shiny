@@ -279,6 +279,13 @@ pub fn delete_account(db: &Db, uid: &str, id: &str) -> Result<(), AppError> {
         return Err(AppError::NotFound("mail account not found".into()));
     }
     crate::session::stop(id);
+    // Its messages leave the desktop search (read before the rows go).
+    if let Ok(rows) = db.query(
+        "SELECT id FROM mail_messages WHERE account_id = ?1 AND user_id = ?2",
+        &[Value::text(id), Value::text(uid)],
+    ) {
+        crate::search::gone(uid, rows.iter().map(|r| shiny_plugin_sdk::util::as_text(&r[0])).collect());
+    }
     // The account's cache, folder list, sync state, drafts and signature go
     // with it (best effort: the account row is already gone).
     for sql in [

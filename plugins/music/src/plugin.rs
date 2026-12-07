@@ -42,6 +42,7 @@ impl Plugin for MusicPlugin {
             .context_line("Music: enabled. The Music window plays the user's music library (artists, albums, playlists), internet radio and free legal streaming (Discover).");
         builder.routes(crate::routes::route_specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

@@ -52,6 +52,7 @@ pub async fn create(
     .await
     .map_err(AppError::Database)?;
 
+    crate::services::local_search::invalidate(&state, &traveler.id, "traveler").await;
     Ok(Json(TripResponse {
         success: true,
         data: trip,
@@ -147,6 +148,7 @@ pub async fn update(
     .await
     .map_err(AppError::Database)?;
 
+    crate::services::local_search::invalidate(&state, &traveler.id, "traveler").await;
     Ok(Json(TripResponse {
         success: true,
         data: updated,
@@ -191,6 +193,7 @@ pub async fn start_trip(
     .await
     .map_err(AppError::Database)?;
 
+    crate::services::local_search::invalidate(&state, &traveler.id, "traveler").await;
     Ok(Json(TripResponse {
         success: true,
         data: updated,
@@ -241,6 +244,7 @@ pub async fn end_trip(
         .generate_for_date(&traveler.id, &today)
         .await;
 
+    crate::services::local_search::invalidate(&state, &traveler.id, "traveler").await;
     Ok(Json(TripResponse {
         success: true,
         data: updated,

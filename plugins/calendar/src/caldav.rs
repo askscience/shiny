@@ -198,7 +198,9 @@ pub fn update_account(
 pub fn remove_account(db: &Db, uid: &str, id: &str) -> Result<Account, AppError> {
     let acc = get_account(db, uid, id)?;
     for c in store::list_calendars(db, uid)?.into_iter().filter(|c| c.account_id == acc.id) {
+        let ids = crate::search::ids_where(db, "calendar_id = ?1", &[Value::text(&c.id)]);
         db.execute("DELETE FROM calendar_events WHERE calendar_id = ?1", &[Value::text(&c.id)])?;
+        crate::search::gone(uid, ids);
         db.execute("DELETE FROM calendar_tombstones WHERE calendar_id = ?1", &[Value::text(&c.id)])?;
         db.execute("DELETE FROM calendar_calendars WHERE id = ?1", &[Value::text(&c.id)])?;
     }
@@ -639,7 +641,9 @@ async fn run_sync(db: &Db, acc: &Account) -> Result<SyncReport, String> {
     }
     // Calendars the server no longer has go, with their events.
     for c in local.iter().filter(|c| !keep.contains(&c.id)) {
+        let ids = crate::search::ids_where(db, "calendar_id = ?1", &[Value::text(&c.id)]);
         let _ = db.execute("DELETE FROM calendar_events WHERE calendar_id = ?1", &[Value::text(&c.id)]);
+        crate::search::gone(uid, ids);
         let _ = db.execute("DELETE FROM calendar_tombstones WHERE calendar_id = ?1", &[Value::text(&c.id)]);
         let _ = db.execute("DELETE FROM calendar_calendars WHERE id = ?1", &[Value::text(&c.id)]);
     }
@@ -794,14 +798,21 @@ async fn sync_calendar(db: &Db, client: &Client, cal: &store::Calendar, remote: 
         local.insert(as_text(&r[0]), (as_text(&r[1]), as_int(&r[2]) != 0));
     }
     let mut removed = 0;
+    let mut dropped: Vec<String> = Vec::new();
     for (href, (_, dirty)) in &local {
         if !server.contains_key(href) && !dirty {
+            dropped.extend(crate::search::ids_where(
+                db,
+                "calendar_id = ?1 AND href = ?2",
+                &[Value::text(&cal.id), Value::text(href)],
+            ));
             removed += db
                 .execute("DELETE FROM calendar_events WHERE calendar_id = ?1 AND href = ?2", &[Value::text(&cal.id), Value::text(href)])
                 .map_err(err)?
                 .min(1);
         }
     }
+    crate::search::gone(uid, dropped);
     let wanted: Vec<String> = server
         .iter()
         .filter(|(href, etag)| match local.get(*href) {
@@ -850,6 +861,8 @@ async fn sync_calendar(db: &Db, client: &Client, cal: &store::Calendar, remote: 
                 .filter(|u| !rows.iter().any(|row| &row.uid == u))
                 .collect();
             for u in stale {
+                let ids = crate::search::ids_where(db, "calendar_id = ?1 AND uid = ?2", &[Value::text(&cal.id), Value::text(&u)]);
+                crate::search::gone(uid, ids);
                 db.execute("DELETE FROM calendar_events WHERE calendar_id = ?1 AND uid = ?2", &[Value::text(&cal.id), Value::text(&u)])
                     .map_err(err)?;
             }

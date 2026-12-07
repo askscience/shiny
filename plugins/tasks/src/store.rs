@@ -166,6 +166,7 @@ pub fn update_list(
         return Err(AppError::BadRequest("the Inbox cannot be changed".into()));
     }
     let mut cur = get_list(db, uid, id)?.ok_or_else(|| AppError::NotFound("List not found".into()))?;
+    let old_name = cur.name.clone();
     if let Some(n) = name {
         cur.name = clean_list_name(db, uid, n, Some(id))?;
     }
@@ -179,6 +180,10 @@ pub fn update_list(
         "UPDATE tasks_lists SET name = ?1, color = ?2, icon = ?3, updated_at = datetime('now') WHERE id = ?4 AND user_id = ?5",
         &[t(&cur.name), t(&cur.color), t(&cur.icon), t(id), t(uid)],
     )?;
+    if cur.name != old_name {
+        // The list name is in each task's search subtitle.
+        crate::search::refresh(db, uid, &task_ids_in_list(db, uid, id)?);
+    }
     Ok(cur)
 }
 
@@ -189,6 +194,7 @@ pub fn delete_list(db: &Db, uid: &str, id: &str, delete_tasks: bool) -> Result<(
         return Err(AppError::BadRequest("the Inbox cannot be deleted".into()));
     }
     let list = get_list(db, uid, id)?.ok_or_else(|| AppError::NotFound("List not found".into()))?;
+    let ids = task_ids_in_list(db, uid, id)?;
     let n = if delete_tasks {
         db.execute(
             "DELETE FROM tasks_subtasks WHERE user_id = ?1 AND task_id IN (SELECT id FROM tasks_items WHERE user_id = ?1 AND list_id = ?2)",
@@ -203,7 +209,17 @@ pub fn delete_list(db: &Db, uid: &str, id: &str, delete_tasks: bool) -> Result<(
         )?
     };
     db.execute("DELETE FROM tasks_lists WHERE id = ?1 AND user_id = ?2", &[t(id), t(uid)])?;
+    if delete_tasks {
+        crate::search::gone(uid, ids);
+    } else {
+        crate::search::refresh(db, uid, &ids);
+    }
     Ok((list, n))
+}
+
+fn task_ids_in_list(db: &Db, uid: &str, list_id: &str) -> Result<Vec<String>, AppError> {
+    let rows = db.query("SELECT id FROM tasks_items WHERE user_id = ?1 AND list_id = ?2", &[t(uid), t(list_id)])?;
+    Ok(rows.iter().map(|r| as_text(&r[0])).collect())
 }
 
 pub fn reorder_lists(db: &Db, uid: &str, ids: &[String]) -> Result<(), AppError> {
@@ -591,7 +607,9 @@ pub fn create_task(db: &Db, uid: &str, input: &TaskInput, now: NaiveDateTime) ->
     if let Some(subs) = &input.subtasks {
         replace_subtasks(db, uid, &id, subs)?;
     }
-    get_task(db, uid, &id)?.ok_or_else(|| AppError::Internal("task vanished after insert".into()))
+    let task = get_task(db, uid, &id)?.ok_or_else(|| AppError::Internal("task vanished after insert".into()))?;
+    crate::search::changed(uid, &[&task]);
+    Ok(task)
 }
 
 pub fn update_task(db: &Db, uid: &str, id: &str, input: &TaskInput, now: NaiveDateTime) -> Result<Task, AppError> {
@@ -662,13 +680,16 @@ pub fn update_task(db: &Db, uid: &str, id: &str, input: &TaskInput, now: NaiveDa
     if let Some(subs) = &input.subtasks {
         replace_subtasks(db, uid, id, subs)?;
     }
-    get_task(db, uid, id)?.ok_or_else(|| AppError::NotFound("Task not found".into()))
+    let task = get_task(db, uid, id)?.ok_or_else(|| AppError::NotFound("Task not found".into()))?;
+    crate::search::changed(uid, &[&task]);
+    Ok(task)
 }
 
 pub fn delete_task(db: &Db, uid: &str, id: &str) -> Result<Task, AppError> {
     let task = get_task(db, uid, id)?.ok_or_else(|| AppError::NotFound("Task not found".into()))?;
     db.execute("DELETE FROM tasks_subtasks WHERE task_id = ?1 AND user_id = ?2", &[t(id), t(uid)])?;
     db.execute("DELETE FROM tasks_items WHERE id = ?1 AND user_id = ?2", &[t(id), t(uid)])?;
+    crate::search::gone(uid, vec![id.to_string()]);
     Ok(task)
 }
 
@@ -728,11 +749,15 @@ pub fn set_completed(
         )?;
         let next = if next_id.is_empty() { None } else { get_task(db, uid, &next_id)? };
         let task = get_task(db, uid, id)?.ok_or_else(|| AppError::NotFound("Task not found".into()))?;
+        let mut touched = vec![&task];
+        touched.extend(next.as_ref());
+        crate::search::changed(uid, &touched);
         Ok((task, next))
     } else {
         if !cur.spawned_id.is_empty() {
             db.execute("DELETE FROM tasks_subtasks WHERE task_id = ?1 AND user_id = ?2", &[t(&cur.spawned_id), t(uid)])?;
             db.execute("DELETE FROM tasks_items WHERE id = ?1 AND user_id = ?2", &[t(&cur.spawned_id), t(uid)])?;
+            crate::search::gone(uid, vec![cur.spawned_id.clone()]);
         }
         // A reminder still ahead fires again after a reopen.
         let ahead = !cur.remind_at.is_empty() && cur.remind_at > fmt_moment(now);
@@ -744,6 +769,7 @@ pub fn set_completed(
             &[Value::Int(ahead as i64), t(id), t(uid)],
         )?;
         let task = get_task(db, uid, id)?.ok_or_else(|| AppError::NotFound("Task not found".into()))?;
+        crate::search::changed(uid, &[&task]);
         Ok((task, None))
     }
 }
@@ -768,6 +794,10 @@ pub fn reorder(db: &Db, uid: &str, ids: &[String], list_id: Option<&str>) -> Res
                 &[Value::Int(i as i64), t(id), t(uid)],
             )?,
         };
+    }
+    if list_id.is_some() {
+        // Dragged into another list: the subtitle names the list.
+        crate::search::refresh(db, uid, ids);
     }
     Ok(n)
 }

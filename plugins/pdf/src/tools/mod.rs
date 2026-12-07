@@ -306,6 +306,7 @@ impl Tool for PdfDelete {
             return Ok(ActionOutcome::error("pdf_delete", "PDF not found"));
         }
         crate::store::forget(ctx, req.traveler_id, &id)?;
+        crate::search::gone(req.traveler_id, &id);
         Ok(ActionOutcome::ok("pdf_delete", json!({ "pdf_id": id })))
     }
 }

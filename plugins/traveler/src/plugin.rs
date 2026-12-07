@@ -43,6 +43,7 @@ impl Plugin for TravelerPlugin {
             .persona(PERSONA)
             .skills(include_str!("../skills/traveler-api-tools.md"))
             .context_line("Map: enabled — OpenStreetMap background is active.");
+        builder.search(crate::search::all);
         for tool in crate::tools::all_tools() {
             builder.tool_arc(shiny_plugin_sdk::tools::bridged(tool));
         }

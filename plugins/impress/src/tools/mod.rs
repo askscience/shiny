@@ -385,11 +385,7 @@ impl Tool for SlideDelete {
                  whole presentation/deck.",
             ));
         }
-        let changed = ctx.db().execute(
-            "DELETE FROM presentations WHERE id = ?1 AND user_id = ?2",
-            &[shiny_plugin_sdk::db::Value::text(&deck_id), shiny_plugin_sdk::db::Value::text(req.traveler_id)],
-        )?;
-        if changed == 0 {
+        if !store::delete(ctx, req.traveler_id, &deck_id)? {
             return Ok(ActionOutcome::error("slide_delete", "Presentation not found"));
         }
         Ok(ActionOutcome::ok("slide_delete", json!({ "deck_id": deck_id })))

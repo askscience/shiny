@@ -115,6 +115,7 @@ fn doc_create(ctx: Arc<PluginCtx>) -> RouteHandler {
                  VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))",
                 &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(odt_bytes), Value::text(design.to_json())],
             )?;
+            crate::search::refresh(&ctx, &uid, &id);
 
             Ok(ok(json!({ "id": id, "title": title, "updated_at": "now" })))
         }
@@ -204,6 +205,7 @@ fn doc_save(ctx: Arc<PluginCtx>) -> RouteHandler {
             if changed == 0 {
                 return Err(AppError::NotFound("Document not found".into()));
             }
+            crate::search::refresh(&ctx, &uid, &id);
             Ok(ok(json!({ "success": true })))
         }
     })
@@ -222,6 +224,7 @@ fn doc_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
             if changed == 0 {
                 return Err(AppError::NotFound("Document not found".into()));
             }
+            crate::search::gone(&uid, &id);
             Ok(ok(json!({ "success": true })))
         }
     })
@@ -457,6 +460,7 @@ fn doc_import(ctx: Arc<PluginCtx>) -> RouteHandler {
                  VALUES (?1, ?2, ?3, ?4, datetime('now'), datetime('now'))",
                 &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(odt_bytes)],
             )?;
+            crate::search::refresh(&ctx, &uid, &id);
 
             Ok(ok(json!({ "id": id, "title": title })))
         }

@@ -1818,7 +1818,12 @@ export function mountCalendarTile() {
   }
 
   render();
-  void loadCalendars().catch(() => {}).finally(() => void load());
+  void loadCalendars().catch(() => {}).finally(() => {
+    // Opened from the desktop search: go to that event instead.
+    const handOff = takeHandOff();
+    if (handOff) void showEvent(handOff.event_id, handOff.date);
+    else void load();
+  });
   return tileEl;
 }
 
@@ -1868,11 +1873,47 @@ function onAgentActions(e) {
   if (panel?.dlg.isOpen?.()) void refreshPanel();
 }
 
+/** The event a launcher search result handed to a window opening now. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== CALENDAR_PLUGIN || typeof pending.event_id !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending : null;
+}
+
+/** Show one event: its day, with the event open. */
+async function showEvent(id, date) {
+  if (!tileEl) return;
+  let when = /^\d{4}-\d{2}-\d{2}$/.test(date || '') ? date : '';
+  if (!when) {
+    try {
+      when = (await api(`/api/calendar/events/${encodeURIComponent(id)}`))?.date || '';
+    } catch (_) {
+      when = '';
+    }
+  }
+  if (!tileEl) return;
+  if (!when) { void load(); return; }
+  selectedDate = when;
+  await load();
+  if (!tileEl || selectedDate !== when) return;
+  if (view === 'month') nav?.show('day');
+  const item = M.itemsOn(items, when).find((i) => i.kind === 'event' && (i.event_id === id || i.series_id === id));
+  if (item) openEdit(item);
+}
+
 let wired = false;
 export function wireCalendarEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  // A desktop search result for an event in an open window.
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== CALENDAR_PLUGIN || typeof d.event_id !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === CALENDAR_PLUGIN) window.__pendingPluginFocus = null;
+    void showEvent(d.event_id, d.date);
+  });
   // A task ticked here, in Tasks or from a reminder: redraw the extras.
   window.addEventListener('tasks:changed', () => { if (tileEl) void load(); });
   // An .ics opened from Files lands here.

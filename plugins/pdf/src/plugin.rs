@@ -68,6 +68,7 @@ impl Plugin for PdfPlugin {
             .skills(include_str!("../skills/pdf.md"))
             .context_line("PDF: enabled — the PDF window opens, reads and annotates .pdf files stored server-side. New documents are written in Word (doc_create, then doc_export as pdf).");
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::PdfList) as Arc<dyn Tool>,
             Arc::new(crate::tools::PdfRead) as Arc<dyn Tool>,

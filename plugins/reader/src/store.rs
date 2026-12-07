@@ -219,11 +219,14 @@ pub fn upsert(db: &Db, uid: &str, s: &Scanned<'_>, unhide: bool) -> Result<BookR
             &p,
         )?;
     }
-    by_path(db, uid, s.path)?.ok_or_else(|| AppError::Internal("book not saved".into()))
+    let row = by_path(db, uid, s.path)?.ok_or_else(|| AppError::Internal("book not saved".into()))?;
+    crate::search::changed(db, uid, &row.id);
+    Ok(row)
 }
 
 pub fn set_missing(db: &Db, uid: &str, id: &str, missing: bool) -> Result<(), AppError> {
     db.execute("UPDATE reader_books SET missing = ?3 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id), Value::Int(missing as i64)])?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -270,6 +273,7 @@ pub fn set_meta(db: &Db, uid: &str, id: &str, title: &str, authors: &[String], i
     if !identifier.is_empty() {
         db.execute("UPDATE reader_books SET identifier = ?3 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id), Value::text(identifier)])?;
     }
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -340,6 +344,8 @@ pub struct Position {
 
 pub fn set_position(db: &Db, uid: &str, id: &str, p: &Position) -> Result<BookRow, AppError> {
     let finished = p.progress >= 0.995;
+    // Reading a removed book brings it back to the library (and the search).
+    let was_hidden = get(db, uid, id)?.is_some_and(|b| b.hidden);
     let n = db.execute(
         &format!(
             "UPDATE reader_books SET pos_chapter = ?3, pos_offset = ?4, pos_fraction = ?5, progress = ?6, \
@@ -358,6 +364,9 @@ pub fn set_position(db: &Db, uid: &str, id: &str, p: &Position) -> Result<BookRo
     if n == 0 {
         return Err(AppError::NotFound("book not found".into()));
     }
+    if was_hidden {
+        crate::search::changed(db, uid, id);
+    }
     get(db, uid, id)?.ok_or_else(|| AppError::NotFound("book not found".into()))
 }
 
@@ -369,6 +378,7 @@ pub fn set_finished(db: &Db, uid: &str, id: &str, finished: bool) -> Result<Book
 /// Mark the book opened now (without moving its position).
 pub fn touch(db: &Db, uid: &str, id: &str) -> Result<(), AppError> {
     db.execute(&format!("UPDATE reader_books SET opened_at = {NOW}, hidden = 0 WHERE user_id = ?1 AND id = ?2"), &[Value::text(uid), Value::text(id)])?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -382,6 +392,11 @@ pub fn remove(db: &Db, uid: &str, id: &str, purge: bool) -> Result<bool, AppErro
     } else {
         db.execute("UPDATE reader_books SET hidden = 1 WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])?
     };
+    if purge {
+        crate::search::gone(uid, id);
+    } else {
+        crate::search::changed(db, uid, id);
+    }
     Ok(n > 0)
 }
 
@@ -425,6 +440,7 @@ pub fn add_bookmark(db: &Db, uid: &str, book_id: &str, chapter: i64, offset: i64
             Value::text(excerpt.chars().take(300).collect::<String>()),
         ],
     )?;
+    crate::search::changed(db, uid, book_id);
     bookmarks(db, uid, book_id)?
         .into_iter()
         .find(|b| b["bookmark_id"] == id)
@@ -432,7 +448,12 @@ pub fn add_bookmark(db: &Db, uid: &str, book_id: &str, chapter: i64, offset: i64
 }
 
 pub fn delete_bookmark(db: &Db, uid: &str, id: &str) -> Result<bool, AppError> {
-    Ok(db.execute("DELETE FROM reader_bookmarks WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])? > 0)
+    let book = db.query("SELECT book_id FROM reader_bookmarks WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])?;
+    let n = db.execute("DELETE FROM reader_bookmarks WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])?;
+    if let Some(r) = book.first() {
+        crate::search::changed(db, uid, &as_text(&r[0]));
+    }
+    Ok(n > 0)
 }
 
 /* ── Highlights ───────────────────────────────────────────── */
@@ -503,6 +524,7 @@ pub fn add_highlight(db: &Db, uid: &str, book_id: &str, h: &NewHighlight<'_>) ->
             Value::text(color_or_default(Some(h.color))),
         ],
     )?;
+    crate::search::changed(db, uid, book_id);
     get_highlight(db, uid, &id)?.ok_or_else(|| AppError::Internal("highlight not saved".into()))
 }
 
@@ -517,11 +539,17 @@ pub fn update_highlight(db: &Db, uid: &str, id: &str, note: Option<&str>, color:
         &format!("UPDATE reader_highlights SET note = ?3, color = ?4, updated_at = {NOW} WHERE user_id = ?1 AND id = ?2"),
         &[Value::text(uid), Value::text(id), Value::text(note), Value::text(color)],
     )?;
+    crate::search::changed(db, uid, cur["book_id"].as_str().unwrap_or(""));
     get_highlight(db, uid, id)?.ok_or_else(|| AppError::NotFound("highlight not found".into()))
 }
 
 pub fn delete_highlight(db: &Db, uid: &str, id: &str) -> Result<bool, AppError> {
-    Ok(db.execute("DELETE FROM reader_highlights WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])? > 0)
+    let cur = get_highlight(db, uid, id)?;
+    let n = db.execute("DELETE FROM reader_highlights WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])?;
+    if let Some(h) = cur {
+        crate::search::changed(db, uid, h["book_id"].as_str().unwrap_or(""));
+    }
+    Ok(n > 0)
 }
 
 /// Highlights and notes of a book as a markdown document.

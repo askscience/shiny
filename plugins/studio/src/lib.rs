@@ -15,6 +15,7 @@ pub mod mix;
 pub mod plugin;
 pub mod routes;
 pub mod routes_mix;
+pub mod search;
 pub mod store;
 pub mod tools;
 pub mod voices;

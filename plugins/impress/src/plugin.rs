@@ -49,6 +49,7 @@ impl Plugin for ImpressPlugin {
                 "Impress: enabled. The Impress window edits slide decks (pictures, tables, shapes) and exports .odp, .pptx and PDF.",
             );
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::SlideCreate) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::SlideWrite) as Arc<dyn shiny_plugin_sdk::tools::Tool>,

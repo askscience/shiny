@@ -40,6 +40,7 @@ async fn store(ctx: &PluginCtx, req: &ToolRequest<'_>, doc_id: &str, doc: &Docum
         .bind(req.traveler_id)
         .execute(ctx.pool().await)
         .await?;
+    crate::search::refresh(ctx, req.traveler_id, doc_id);
     Ok(())
 }
 

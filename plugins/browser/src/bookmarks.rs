@@ -67,13 +67,49 @@ pub fn list(ctx: &Arc<PluginCtx>, user_id: &str, limit: usize) -> Vec<Bookmark> 
         .collect()
 }
 
+/// Every bookmark of a user for the desktop search (up to `limit`), newest
+/// first. Empty on failure, like [`list`].
+pub fn list_all(ctx: &Arc<PluginCtx>, user_id: &str, limit: usize) -> Vec<Bookmark> {
+    let sql = format!(
+        "SELECT id, url, title, created_at FROM {TABLE}
+         WHERE traveler_id = ?1
+         ORDER BY created_at DESC, rowid DESC
+         LIMIT ?2"
+    );
+    ctx.db()
+        .query(
+            &sql,
+            &[Value::text(user_id.to_string()), Value::Int(limit as i64)],
+        )
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(bookmark_row)
+        .collect()
+}
+
 /// Save `url` for a user, returning the resulting row.
 ///
 /// Adding a URL that is already saved is not an error: the existing row is
 /// kept and its title refreshed when one is supplied, so the toolbar's heart is
 /// idempotent. Returns `None` only when the row cannot be written or read back
-/// (a broken database, or an empty URL).
+/// (a broken database, or an empty URL). The desktop search hears about the
+/// saved row.
 pub fn add(
+    ctx: &Arc<PluginCtx>,
+    user_id: &str,
+    url: &str,
+    title: Option<&str>,
+) -> Option<Bookmark> {
+    let saved = save(ctx, user_id, url, title);
+    if let Some(bookmark) = &saved {
+        crate::search::changed(user_id, std::slice::from_ref(bookmark));
+    }
+    saved
+}
+
+/// [`add`] without telling the desktop search, for an import that sends
+/// all its rows at once.
+pub fn save(
     ctx: &Arc<PluginCtx>,
     user_id: &str,
     url: &str,
@@ -151,13 +187,17 @@ pub fn count(ctx: &Arc<PluginCtx>, user_id: &str) -> usize {
 /// unreadable) — never fatal.
 pub fn remove(ctx: &Arc<PluginCtx>, user_id: &str, id: &str) -> bool {
     let sql = format!("DELETE FROM {TABLE} WHERE traveler_id = ?1 AND id = ?2");
-    matches!(
+    let removed = matches!(
         ctx.db().execute(
             &sql,
             &[Value::text(user_id.to_string()), Value::text(id.to_string())],
         ),
         Ok(changed) if changed > 0
-    )
+    );
+    if removed {
+        crate::search::gone(user_id, id);
+    }
+    removed
 }
 
 fn find_by_url(ctx: &Arc<PluginCtx>, user_id: &str, url: &str) -> Option<Bookmark> {

@@ -92,6 +92,23 @@ Per user (`recorder_settings`): `folder` (home-relative, default
 `Recordings`), `export_folder` (default `Music`), `auto_transcribe`
 (default on). Folders must stay inside the home and outside the trash.
 
+## Desktop search
+
+Recorder takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+The audio file is already in the files index; `src/search.rs` offers one item
+per finished voice memo with what only Recorder knows: the memo's title as
+the title, its local date, length and tags as the subtitle
+("2026-12-05 14:03 · 3:12 · #idea") and the transcript as the body (kept only
+when the user allows contents for Recorder). Opening it hands
+`{ "memo": id }` to the window, which shows that memo in the player
+(`showMemo`; not while a recording is in progress).
+
+The store sends each change as it is written: a recording finished or
+recovered, an import, a rename, new tags, a trim, a finished transcription,
+a delete. A memo still being recorded is not offered. The full list answers
+a rebuild.
+
 ## Tests
 
 - `cargo test -p shiny-recorder-plugin`: transcript segments, trim of words

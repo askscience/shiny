@@ -61,7 +61,11 @@ pub async fn save(pool: &SqlitePool, user: &str, id: &str, title: &str, wb: &Wor
     .bind(user)
     .execute(pool)
     .await?;
-    Ok(done.rows_affected() > 0)
+    let saved = done.rows_affected() > 0;
+    if saved {
+        crate::search::changed(user, id, title, wb);
+    }
+    Ok(saved)
 }
 
 pub async fn insert(pool: &SqlitePool, user: &str, title: &str, wb: &Workbook) -> Result<String, AppError> {
@@ -81,6 +85,7 @@ pub async fn insert(pool: &SqlitePool, user: &str, title: &str, wb: &Workbook) -
     .bind(wb.to_json())
     .execute(pool)
     .await?;
+    crate::search::changed(user, &id, title, wb);
     Ok(id)
 }
 
@@ -100,7 +105,11 @@ pub async fn delete(pool: &SqlitePool, user: &str, id: &str) -> Result<bool, App
         .bind(user)
         .execute(pool)
         .await?;
-    Ok(done.rows_affected() > 0)
+    let deleted = done.rows_affected() > 0;
+    if deleted {
+        crate::search::gone(user, id);
+    }
+    Ok(deleted)
 }
 
 /// What kind of spreadsheet file the bytes are: `xlsx`, `ods`, or None.

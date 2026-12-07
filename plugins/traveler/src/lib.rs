@@ -6,6 +6,7 @@ pub mod models;
 pub mod navigation;
 pub mod osm;
 pub mod plugin;
+pub mod search;
 pub mod story;
 pub mod tools;
 

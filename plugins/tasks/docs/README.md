@@ -95,6 +95,24 @@ Example: `buy milk tomorrow 9am !high #shopping` gives the title "buy
 milk", due tomorrow at 09:00, high priority, in the Shopping list (created
 if missing), reminding at 09:00.
 
+## Desktop search
+
+Tasks takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns every task, open or done, into an item of kind `task`:
+its title, the list name and the due date (and time) as the subtitle, the
+notes and the subtask titles as the body (kept only when the user allows
+contents for Tasks) and `{ "task_id": id }` to open it. The store sends each
+change as it is written, so routes and agent tools share the hooks:
+`create_task`, `update_task`, `set_completed` (with the next occurrence of a
+repeating task, or its removal on reopen), `delete_task`, and the list
+writes that change a task's subtitle (`update_list` on a rename,
+`delete_list`, `reorder` into another list). The full list (the 20000 most
+recently changed tasks) answers a rebuild. The window opens a task handed
+to it from the launcher through `focusTask`, from `plugin:focus` or
+`window.__pendingPluginFocus`, the same path Calendar and pushed reminders
+use.
+
 ## Build and test
 
 ```

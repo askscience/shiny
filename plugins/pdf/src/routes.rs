@@ -241,6 +241,7 @@ fn pdf_import(ctx: Arc<PluginCtx>) -> RouteHandler {
                  VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))",
                 &[Value::text(&id), Value::text(&uid), Value::text(&title), Value::blob(data), Value::Int(count as i64)],
             )?;
+            crate::search::refresh(&ctx, &uid, &id);
 
             let updated_at = store::updated_at(&ctx, &uid, &id);
             Ok(ok(json!({ "pdf_id": id, "title": title, "page_count": count, "updated_at": updated_at })))
@@ -313,6 +314,7 @@ fn pdf_rename(ctx: Arc<PluginCtx>) -> RouteHandler {
             if changed == 0 {
                 return Err(AppError::NotFound("PDF not found".into()));
             }
+            crate::search::refresh(&ctx, &uid, &id);
             Ok(ok(json!({ "pdf_id": id, "title": title })))
         }
     })
@@ -334,6 +336,7 @@ fn pdf_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
                 return Err(AppError::NotFound("PDF not found".into()));
             }
             store::forget(&ctx, &uid, &id)?;
+            crate::search::gone(&uid, &id);
             Ok(ok(json!({ "pdf_id": id, "deleted": true })))
         }
     })
@@ -868,6 +871,7 @@ fn pdf_extract(ctx: Arc<PluginCtx>) -> RouteHandler {
                  VALUES (?1, ?2, ?3, ?4, ?5, datetime('now'), datetime('now'))",
                 &[Value::text(&new_id), Value::text(&uid), Value::text(&title), Value::blob(out), Value::Int(count as i64)],
             )?;
+            crate::search::refresh(&ctx, &uid, &new_id);
             let updated_at = store::updated_at(&ctx, &uid, &new_id);
             Ok(ok(json!({ "pdf_id": new_id, "title": title, "page_count": count, "updated_at": updated_at })))
         }
@@ -946,6 +950,7 @@ fn pdf_set_source(ctx: Arc<PluginCtx>) -> RouteHandler {
                      WHERE id = ?3 AND user_id = ?4",
                     &[Value::text(&title), Value::text(&content), Value::text(&id), Value::text(&uid)],
                 )?;
+                crate::search::refresh(&ctx, &uid, &id);
                 return Ok(ok(json!({ "pdf_id": id, "title": title, "pdf_stale": true, "updated_at": store::updated_at(&ctx, &uid, &id) })));
             }
             let opts = ops::CreateOptions { title: Some(title.clone()), page_numbers };
@@ -956,11 +961,13 @@ fn pdf_set_source(ctx: Arc<PluginCtx>) -> RouteHandler {
                 Ok::<_, AppError>((b, c))
             })
             .await?;
-            let count = commit_bytes_with_count(&ctx, &uid, &id, bytes, count, "Edit content")?;
+            // The title and source first: the commit then sends the document
+            // to the desktop search with both current.
             ctx.db().execute(
                 "UPDATE pdf_documents SET title = ?1, source = ?2, source_format = ?3, page_numbers = ?4 WHERE id = ?5 AND user_id = ?6",
                 &[Value::text(&title), Value::text(&src), Value::text(&fmt), Value::Int(page_numbers as i64), Value::text(&id), Value::text(&uid)],
             )?;
+            let count = commit_bytes_with_count(&ctx, &uid, &id, bytes, count, "Edit content")?;
             Ok(ok(edited(&ctx, &uid, &id, count, json!({ "title": title }))?))
         }
     })

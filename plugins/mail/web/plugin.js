@@ -2471,7 +2471,12 @@ export function mountMailTile() {
   bodyEl = h('div', 'mail-body');
   tileEl.appendChild(bodyEl);
 
-  void refreshStatus().finally(() => pollChanges());
+  void refreshStatus().finally(() => {
+    pollChanges();
+    // A message picked in the launcher's search before the window opened.
+    const pending = takeHandOff();
+    if (pending) void showMessage(pending);
+  });
   startChangesPolling();
   return tileEl;
 }
@@ -2561,11 +2566,53 @@ function onAgentActions(e) {
   }
 }
 
+/* ── Hand-off from the desktop search ───────────────────────── */
+
+/** Open args `{ account, folder, message }` waiting from before the window
+ *  mounted (the launcher's search), taken once and only while fresh. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== MAIL_PLUGIN || pending.message == null) return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending : null;
+}
+
+/** Show one cached message: its account, its folder, then the reader. */
+async function showMessage({ account, folder, message }) {
+  if (!tileEl) return;
+  const acct = accounts.find((a) => a.id === account);
+  if (!acct) return;
+  const switching = currentAccount?.id !== acct.id;
+  currentAccount = acct;
+  if (folder) currentFolder = folder;
+  selectedMessageId = null;
+  currentMessage = null;
+  clearSearch();
+  if (switching) {
+    messages = [];
+    messageTotal = 0;
+    resetReader();
+    renderChrome();
+    await loadFoldersAndMessages();
+  } else {
+    renderFolders();
+    await loadMessages();
+  }
+  await openMessage(keyOf(currentFolder, String(message)));
+}
+
 let wired = false;
 export function wireMailEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  // The launcher's search picked a message while the window is open.
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== MAIL_PLUGIN || d.message == null || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === MAIL_PLUGIN) window.__pendingPluginFocus = null;
+    void showMessage(d);
+  });
   // Links clicked inside the reader's sandboxed frame (the bridge above).
   window.addEventListener('message', onReaderFrameMessage);
 }

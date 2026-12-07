@@ -567,6 +567,7 @@ pub fn create_album(db: &Db, uid: &str, name: &str) -> Result<i64, AppError> {
         "SELECT id FROM photos_albums WHERE user_id = ?1 ORDER BY id DESC LIMIT 1",
         &[Value::text(uid)],
     )?;
+    crate::search::albums_changed(db, uid);
     Ok(rows.first().map(|r| as_int(&r[0])).unwrap_or(0))
 }
 
@@ -583,6 +584,7 @@ pub fn rename_album(db: &Db, uid: &str, id: i64, name: &str) -> Result<(), AppEr
         "UPDATE photos_albums SET name = ?3, updated_at = ?4 WHERE user_id = ?1 AND id = ?2",
         &[Value::text(uid), Value::Int(id), Value::text(clean_name(name)?), Value::Int(now_secs())],
     )?;
+    crate::search::albums_changed(db, uid);
     Ok(())
 }
 
@@ -590,6 +592,7 @@ pub fn delete_album(db: &Db, uid: &str, id: i64) -> Result<(), AppError> {
     own_album(db, uid, id)?;
     db.execute("DELETE FROM photos_album_items WHERE album_id = ?1", &[Value::Int(id)])?;
     db.execute("DELETE FROM photos_albums WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::Int(id)])?;
+    crate::search::albums_changed(db, uid);
     Ok(())
 }
 
@@ -617,6 +620,7 @@ pub fn album_add(db: &Db, uid: &str, id: i64, items: &[i64]) -> Result<usize, Ap
     }
     db.execute("UPDATE photos_albums SET updated_at = ?2 WHERE id = ?1", &[Value::Int(id), Value::Int(now)])?;
     db.execute("COMMIT", &[])?;
+    crate::search::albums_changed(db, uid);
     Ok(n)
 }
 
@@ -634,6 +638,7 @@ pub fn album_remove(db: &Db, uid: &str, id: i64, items: &[i64]) -> Result<usize,
         )?;
     }
     db.execute("UPDATE photos_albums SET updated_at = ?2 WHERE id = ?1", &[Value::Int(id), Value::Int(now_secs())])?;
+    crate::search::albums_changed(db, uid);
     Ok(n)
 }
 

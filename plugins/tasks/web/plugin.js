@@ -1088,7 +1088,8 @@ function onTasksChanged() {
 }
 
 /* Another app asks to show one task: `plugin:focus` with
-   `{ name: 'tasks', task_id }` (Calendar, a pushed reminder). A request that
+   `{ name: 'tasks', task_id }` (Calendar, a pushed reminder, the desktop
+   search). A request that
    arrives before the window mounts waits for it. */
 let pendingFocusId = null;
 
@@ -1119,7 +1120,11 @@ async function focusTask(id) {
 function onFocus(e) {
   if (e.detail?.name !== 'tasks') return;
   const id = e.detail.task_id;
-  if (typeof id === 'string' && id) void focusTask(id);
+  if (typeof id !== 'string' || !id) return;
+  // The same hand-off may also wait in `__pendingPluginFocus` (launcher,
+  // desktop search): take it here so the next mount does not open it again.
+  if (tileEl && window.__pendingPluginFocus?.name === 'tasks') window.__pendingPluginFocus = null;
+  void focusTask(id);
 }
 
 /** A hand-off left for a window that was not mounted yet (core's pushed

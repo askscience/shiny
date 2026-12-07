@@ -137,7 +137,7 @@ pub fn playlist_tracks(db: &Db, uid: &str, id: &str) -> Result<Vec<library::Trac
     Ok(ids.iter().filter_map(|i| by_id.get(i.as_str()).map(|t| (*t).clone())).collect())
 }
 
-fn write_items(db: &Db, id: &str, ids: &[String]) -> Result<(), AppError> {
+fn write_items(db: &Db, uid: &str, id: &str, ids: &[String]) -> Result<(), AppError> {
     db.execute("DELETE FROM music_playlist_items WHERE playlist_id = ?1", &[Value::text(id)])?;
     for (pos, track) in ids.iter().take(MAX_PLAYLIST).enumerate() {
         db.execute(
@@ -149,6 +149,7 @@ fn write_items(db: &Db, id: &str, ids: &[String]) -> Result<(), AppError> {
         "UPDATE music_playlists SET updated_at = datetime('now') WHERE id = ?1",
         &[Value::text(id)],
     )?;
+    crate::search::playlist_changed(db, uid, id);
     Ok(())
 }
 
@@ -161,7 +162,7 @@ pub fn compact_all_playlists(db: &Db, uid: &str) -> Result<(), AppError> {
         .collect();
     for id in ids {
         let items = playlist_track_ids(db, &id)?;
-        write_items(db, &id, &items)?;
+        write_items(db, uid, &id, &items)?;
     }
     Ok(())
 }
@@ -174,7 +175,7 @@ pub fn create_playlist(db: &Db, uid: &str, name: &str, ids: &[String]) -> Result
         &[Value::text(&id), Value::text(uid), Value::text(&name)],
     )?;
     let ids = own_ids(db, uid, ids)?;
-    write_items(db, &id, &ids)?;
+    write_items(db, uid, &id, &ids)?;
     Ok(id)
 }
 
@@ -197,6 +198,7 @@ pub fn rename_playlist(db: &Db, uid: &str, id: &str, name: &str) -> Result<(), A
         "UPDATE music_playlists SET name = ?1, updated_at = datetime('now') WHERE id = ?2",
         &[Value::text(name), Value::text(id)],
     )?;
+    crate::search::playlist_changed(db, uid, id);
     Ok(())
 }
 
@@ -204,6 +206,7 @@ pub fn delete_playlist(db: &Db, uid: &str, id: &str) -> Result<(), AppError> {
     owned(db, uid, id)?;
     db.execute("DELETE FROM music_playlist_items WHERE playlist_id = ?1", &[Value::text(id)])?;
     db.execute("DELETE FROM music_playlists WHERE id = ?1", &[Value::text(id)])?;
+    crate::search::playlist_gone(uid, id);
     Ok(())
 }
 
@@ -211,7 +214,7 @@ pub fn delete_playlist(db: &Db, uid: &str, id: &str) -> Result<(), AppError> {
 pub fn set_playlist_tracks(db: &Db, uid: &str, id: &str, ids: &[String]) -> Result<(), AppError> {
     owned(db, uid, id)?;
     let ids = own_ids(db, uid, ids)?;
-    write_items(db, id, &ids)
+    write_items(db, uid, id, &ids)
 }
 
 /// Insert tracks at `position` (end when absent or past the end).
@@ -222,7 +225,7 @@ pub fn add_to_playlist(db: &Db, uid: &str, id: &str, ids: &[String], position: O
     let at = position.unwrap_or(items.len()).min(items.len());
     let n = add.len();
     items.splice(at..at, add);
-    write_items(db, id, &items)?;
+    write_items(db, uid, id, &items)?;
     Ok(n)
 }
 
@@ -244,7 +247,7 @@ pub fn remove_from_playlist(
         .map(|(_, t)| t)
         .collect();
     let removed = before - kept.len();
-    write_items(db, id, &kept)?;
+    write_items(db, uid, id, &kept)?;
     Ok(removed)
 }
 
@@ -257,7 +260,7 @@ pub fn move_in_playlist(db: &Db, uid: &str, id: &str, from: usize, to: usize) ->
     let t = items.remove(from);
     let to = to.min(items.len());
     items.insert(to, t);
-    write_items(db, id, &items)
+    write_items(db, uid, id, &items)
 }
 
 /* ── Radio stations ──────────────────────────────────────────── */
@@ -324,6 +327,7 @@ pub fn station_played(db: &Db, uid: &str, s: &StationInfo) -> Result<(), AppErro
          WHERE user_id = ?1 AND stationuuid = ?2",
         &[Value::text(uid), Value::text(clip(&s.stationuuid, 64))],
     )?;
+    crate::search::station_changed(db, uid, &clip(&s.stationuuid, 64), false);
     Ok(())
 }
 
@@ -333,6 +337,7 @@ pub fn set_station_favorite(db: &Db, uid: &str, s: &StationInfo, on: bool) -> Re
         "UPDATE music_stations SET favorite = ?3 WHERE user_id = ?1 AND stationuuid = ?2",
         &[Value::text(uid), Value::text(clip(&s.stationuuid, 64)), Value::Int(on as i64)],
     )?;
+    crate::search::station_changed(db, uid, &clip(&s.stationuuid, 64), true);
     Ok(())
 }
 

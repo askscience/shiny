@@ -54,7 +54,9 @@ async fn start_trip_internal(pool: &SqlitePool, traveler_id: &str, id: &str) -> 
         .bind(id)
         .execute(pool)
         .await?;
-    fetch_trip(pool, traveler_id, id).await
+    let trip = fetch_trip(pool, traveler_id, id).await?;
+    crate::search::trip_changed(traveler_id, &trip);
+    Ok(trip)
 }
 
 /* ── create_trip ────────────────────────────────────────────── */
@@ -86,7 +88,9 @@ impl Tool for CreateTrip {
 
         let had_active = fetch_active_trip(ctx.pool().await, req.traveler_id).await?.is_some();
         let trip = if had_active {
-            fetch_trip(ctx.pool().await, req.traveler_id, &trip.id).await?
+            let trip = fetch_trip(ctx.pool().await, req.traveler_id, &trip.id).await?;
+            crate::search::trip_changed(req.traveler_id, &trip);
+            trip
         } else {
             start_trip_internal(ctx.pool().await, req.traveler_id, &trip.id).await?
         };
@@ -187,6 +191,7 @@ impl Tool for EndTrip {
         let _ = diary::generate_for_date(ctx, req.traveler_id, &today).await;
 
         let trip = fetch_trip(ctx.pool().await, req.traveler_id, &id).await?;
+        crate::search::trip_changed(req.traveler_id, &trip);
         Ok(ActionOutcome::ok("end_trip", json!({ "trip": trip })))
     }
 }

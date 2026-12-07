@@ -105,6 +105,30 @@ same scheme as Mail; key in `data/calendar.key` or
   on export and push), so other clients may alert as well; attendees and attachments are
   not modelled and are lost when an event edited here is pushed back.
 
+## Desktop search
+
+Calendar takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each event into an item keyed by its id. A recurring
+series is one item (its master row); an occurrence edited on its own belongs
+to its series and is not an item, unless its series is gone. The title is
+the event's title, the subtitle its date, time, "repeats" for a series and
+the calendar's name, the body its location and description (kept only when
+the user allows contents for Calendar). `open` is
+`{ "event_id": id, "date": "YYYY-MM-DD" }`.
+
+The store sends each change as it is written: `create_event`,
+`update_event` and `delete_event` refresh the ids they touched (a split
+series adds its new master), `write_resources` sends one batch for an ICS
+import or a CalDAV pull, `update_calendar` refreshes a renamed calendar's
+events and `delete_calendar` removes them. In `caldav.rs`, removing an
+account, a calendar the server dropped, resources gone from the server and
+stale UIDs of a pulled resource are removed from the index too. The full
+list (`all`, at most 20000 events, most recently changed first) answers a
+rebuild. The window opens an event handed to it from the launcher
+(`showEvent`, from `plugin:focus` or `window.__pendingPluginFocus`): it goes
+to the event's day and opens the event's dialog.
+
 ## Source layout
 
 ```
@@ -118,6 +142,7 @@ plugins/calendar/
 ├── src/reminders.rs                 reminder scan and delivery
 ├── src/ics.rs                       iCalendar read/write
 ├── src/caldav.rs, crypto.rs         CalDAV accounts and sync
+├── src/search.rs                    desktop search items
 ├── src/routes.rs, tools/mod.rs      REST routes, agent tools
 └── web/plugin.js, plugin.css, model.js, hud.js, i18n/
 ```

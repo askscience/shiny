@@ -258,7 +258,9 @@ pub fn row_from_parsed(uid: &str, msg: &Json, seen: bool, flagged: bool, answere
 pub fn upsert_message(db: &Db, user_id: &str, account_id: &str, folder: &str, uid: &str, msg: &Json) -> Result<(), AppError> {
     let flags = flags_of(db, user_id, account_id, folder, uid)?.unwrap_or((false, false, false));
     let row = row_from_parsed(uid, msg, flags.0, flags.1, flags.2, 0);
-    upsert(db, user_id, account_id, folder, &row)
+    upsert(db, user_id, account_id, folder, &row)?;
+    crate::search::refresh(db, user_id, account_id, folder, &[uid.to_string()]);
+    Ok(())
 }
 
 /// (seen, flagged, answered) of a cached row.
@@ -358,10 +360,13 @@ pub fn delete_uids(db: &Db, user_id: &str, account_id: &str, folder: &str, uids:
             &[Value::text(user_id), Value::text(account_id), Value::text(&folder), Value::text(uid)],
         )?;
     }
+    crate::search::gone(user_id, uids.iter().map(|u| crate::search::key(account_id, &folder, u)).collect());
     Ok(n)
 }
 
 /// Forget a whole folder (its UIDVALIDITY changed: every UID is void).
+/// The search index is the caller's job (`sync::sync_folder` sends what was
+/// dropped and not fetched again, so a remove never races a put).
 pub fn purge_folder(db: &Db, user_id: &str, account_id: &str, folder: &str) -> Result<usize, AppError> {
     db.execute(
         "DELETE FROM mail_messages WHERE user_id = ?1 AND account_id = ?2 AND folder = ?3",

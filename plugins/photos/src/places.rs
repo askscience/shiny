@@ -157,6 +157,9 @@ pub async fn fill(db: &Db, max: usize) -> usize {
         }
     }
     RUNNING.store(false, Ordering::SeqCst);
+    if done > 0 {
+        crate::search::places_named(db);
+    }
     done
 }
 

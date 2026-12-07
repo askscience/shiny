@@ -104,7 +104,13 @@ pub fn delete_account(db: &Db, user: &str, id: &str, keep_contacts: bool) -> Res
             &[Value::text(user), Value::text(id)],
         )?;
     } else {
+        let ids: Vec<String> = db
+            .query("SELECT id FROM contacts_contacts WHERE user_id = ?1 AND account_id = ?2", &[Value::text(user), Value::text(id)])?
+            .iter()
+            .map(|r| as_text(&r[0]))
+            .collect();
         db.execute("DELETE FROM contacts_contacts WHERE user_id = ?1 AND account_id = ?2", &[Value::text(user), Value::text(id)])?;
+        crate::search::gone(user, ids);
     }
     db.execute("DELETE FROM contacts_tombstones WHERE user_id = ?1 AND account_id = ?2", &[Value::text(user), Value::text(id)])?;
     let n = db.execute("DELETE FROM contacts_accounts WHERE user_id = ?1 AND id = ?2", &[Value::text(user), Value::text(id)])?;
@@ -347,9 +353,31 @@ fn set_remote(db: &Db, id: &str, href: &str, etag: &str) -> Result<(), AppError>
     Ok(())
 }
 
+/// What a sync changed locally, for the desktop search (sent in one batch
+/// when the sync ends, even on an error).
+#[derive(Default)]
+struct Touched {
+    written: Vec<String>,
+    deleted: Vec<String>,
+}
+
+impl Touched {
+    fn flush(self, db: &Db, user: &str) {
+        let mut contacts = Vec::with_capacity(self.written.len());
+        for id in &self.written {
+            if let Ok(Some(c)) = store::get(db, user, id) {
+                contacts.push(c);
+            }
+        }
+        crate::search::changed_many(user, &contacts);
+        crate::search::gone(user, self.deleted);
+    }
+}
+
 /// Write a downloaded card over the local contact `id` (or a new one).
-fn store_card(db: &Db, user: &str, acc: &Account, existing: Option<&str>, href: &str, etag: &str, data: &str) -> Result<(), AppError> {
-    let Some(card) = vcard::parse(data).into_iter().next() else { return Ok(()) };
+/// Returns the local contact's id.
+fn store_card(db: &Db, user: &str, acc: &Account, existing: Option<&str>, href: &str, etag: &str, data: &str) -> Result<Option<String>, AppError> {
+    let Some(card) = vcard::parse(data).into_iter().next() else { return Ok(None) };
     let mut c = card.contact;
     c.account_id = Some(acc.id.clone());
     match existing {
@@ -357,20 +385,23 @@ fn store_card(db: &Db, user: &str, acc: &Account, existing: Option<&str>, href: 
             let cur = store::require(db, user, id)?;
             c.id = cur.id;
             if c.uid.is_empty() { c.uid = cur.uid; }
-            store::update(db, user, &c, false)?;
+            store::update_quiet(db, user, &c, false)?;
         }
         None => {
-            store::insert(db, user, &mut c)?;
+            store::insert_quiet(db, user, &mut c)?;
         }
     }
     let photo = card.photo.and_then(|b| crate::photo::normalize(&b).ok());
     store::set_photo_quiet(db, user, &c.id, photo)?;
-    set_remote(db, &c.id, href, etag)
+    set_remote(db, &c.id, href, etag)?;
+    Ok(Some(c.id))
 }
 
 /// Two-way sync of one account.
 pub async fn sync(db: &Db, user: &str, acc: &Account) -> Result<Report, AppError> {
-    let result = sync_inner(db, user, acc).await;
+    let mut touched = Touched::default();
+    let result = sync_inner(db, user, acc, &mut touched).await;
+    touched.flush(db, user);
     let (err, ok) = match &result { Ok(_) => (String::new(), true), Err(e) => (e.to_string(), false) };
     db.execute(
         "UPDATE contacts_accounts SET last_error = ?1, last_sync = CASE WHEN ?2 = 1 THEN datetime('now') ELSE last_sync END WHERE id = ?3",
@@ -379,7 +410,7 @@ pub async fn sync(db: &Db, user: &str, acc: &Account) -> Result<Report, AppError
     result
 }
 
-async fn sync_inner(db: &Db, user: &str, acc: &Account) -> Result<Report, AppError> {
+async fn sync_inner(db: &Db, user: &str, acc: &Account, touched: &mut Touched) -> Result<Report, AppError> {
     let client = Client::new(&acc.username, &acc.password)?;
     let book = if acc.addressbook_url.is_empty() { client.discover(&acc.url).await? } else { acc.addressbook_url.clone() };
     let base = Url::parse(&book).map_err(|_| AppError::BadRequest("invalid address book URL".into()))?;
@@ -468,7 +499,7 @@ async fn sync_inner(db: &Db, user: &str, acc: &Account) -> Result<Report, AppErr
                 .filter(|c| c.account_id.as_deref() == Some(acc.id.as_str()))
                 .map(|c| c.id)
         });
-        store_card(db, user, acc, existing.as_deref(), &p, &etag, &data)?;
+        touched.written.extend(store_card(db, user, acc, existing.as_deref(), &p, &etag, &data)?);
         report.downloaded += 1;
     }
 
@@ -477,6 +508,7 @@ async fn sync_inner(db: &Db, user: &str, acc: &Account) -> Result<Report, AppErr
         let p = path_of(&as_text(&r[1]));
         if !remote_paths.contains(&p) && shiny_plugin_sdk::util::as_int(&r[3]) == 0 {
             db.execute("DELETE FROM contacts_contacts WHERE id = ?1 AND user_id = ?2", &[Value::text(as_text(&r[0])), Value::text(user)])?;
+            touched.deleted.push(as_text(&r[0]));
             report.deleted_local += 1;
         }
     }

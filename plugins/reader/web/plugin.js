@@ -1960,10 +1960,22 @@ export function mountReaderTile() {
   document.addEventListener('keydown', onKeydown);
   void loadSettings().then(() => {
     void loadLibrary();
+    const handed = takeHandOff();
+    if (handed) { void openBook({ book_id: handed }); return; }
     const reopen = readPref(OPEN_KEY, '');
     if (reopen && !book && !fileOpening) void openBook({ book_id: reopen });
   });
   return tileEl;
+}
+
+/* ── Opening a book from outside (the launcher's search) ─────── */
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== READER_PLUGIN || typeof pending.book !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.book : null;
 }
 
 /** Deactivated: save the position and drop the window. */
@@ -2080,6 +2092,13 @@ export function wireReaderEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', (e) => void onAgentActions(e));
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== READER_PLUGIN || typeof d.book !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === READER_PLUGIN) window.__pendingPluginFocus = null;
+    if (book?.book_id === d.book) nav?.show('reader');
+    else void openBook({ book_id: d.book });
+  });
   onOpenFromFiles(READER_PLUGIN, (d) => {
     window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: READER_PLUGIN } }));
     fileOpening = true;

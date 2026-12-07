@@ -57,6 +57,7 @@ impl Plugin for TasksPlugin {
                 "Tasks: enabled. The Tasks window keeps the user's to-dos in lists, with due dates, reminders and repeats.",
             );
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::TasksAdd) as Arc<dyn Tool>,
             Arc::new(crate::tools::TasksList) as Arc<dyn Tool>,

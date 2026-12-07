@@ -241,6 +241,10 @@ pub fn update_calendar(
         "UPDATE calendar_calendars SET name = ?1, color = ?2, hidden = ?3, updated_at = datetime('now') WHERE id = ?4 AND user_id = ?5",
         &[Value::text(&name), Value::text(&color), Value::Int(hidden as i64), Value::text(&cal.id), Value::text(uid)],
     )?;
+    if name != cal.name {
+        // The calendar's name is in its events' subtitles.
+        crate::search::refresh_calendar(db, uid, &cal.id);
+    }
     get_calendar(db, uid, &cal.id)?.ok_or_else(|| AppError::NotFound("Calendar not found".into()))
 }
 
@@ -251,7 +255,9 @@ pub fn delete_calendar(db: &Db, uid: &str, id: &str) -> Result<Calendar, AppErro
     if cal.is_default {
         return Err(bad("the default calendar cannot be deleted"));
     }
+    let ids = crate::search::ids_where(db, "calendar_id = ?1 AND user_id = ?2", &[Value::text(&cal.id), Value::text(uid)]);
     db.execute("DELETE FROM calendar_events WHERE calendar_id = ?1 AND user_id = ?2", &[Value::text(&cal.id), Value::text(uid)])?;
+    crate::search::gone(uid, ids);
     db.execute("DELETE FROM calendar_tombstones WHERE calendar_id = ?1", &[Value::text(&cal.id)])?;
     db.execute("DELETE FROM calendar_calendars WHERE id = ?1 AND user_id = ?2", &[Value::text(&cal.id), Value::text(uid)])?;
     Ok(cal)
@@ -765,6 +771,7 @@ pub fn create_event(db: &Db, uid: &str, p: &Patch) -> Result<Event, AppError> {
     ev.sequence = -1;
     mark_changed(db, &mut ev)?;
     ev.save(db)?;
+    crate::search::refresh(db, uid, [&ev.id]);
     Ok(ev)
 }
 
@@ -820,6 +827,21 @@ pub fn update_event(
     scope: Scope,
     p: &Patch,
 ) -> Result<Event, AppError> {
+    let before = get_event(db, uid, id)?.map(|e| e.parent_id).unwrap_or_default();
+    let ev = update_event_at(db, uid, id, occurrence, scope, p)?;
+    // A split series has a new master; an override's series changed too.
+    crate::search::refresh(db, uid, [id, before.as_str(), ev.id.as_str(), ev.parent_id.as_str()]);
+    Ok(ev)
+}
+
+fn update_event_at(
+    db: &Db,
+    uid: &str,
+    id: &str,
+    occurrence: Option<&str>,
+    scope: Scope,
+    p: &Patch,
+) -> Result<Event, AppError> {
     ensure_default(db, uid)?;
     let target = get_event(db, uid, id)?.ok_or_else(|| AppError::NotFound("Event not found".into()))?;
     let cal = writable_calendar(db, uid, &target.calendar_id)?;
@@ -855,7 +877,7 @@ pub fn update_event(
             let delta = days_between(&target.date, &new);
             q.date = add_days(&rid, delta);
         }
-        return update_event(db, uid, &master.id, Some(&rid), scope, &q);
+        return update_event_at(db, uid, &master.id, Some(&rid), scope, &q);
     }
 
     if !target.is_master() || scope == Scope::All {
@@ -870,7 +892,7 @@ pub fn update_event(
         Scope::This => {
             // An existing override for this date is edited in place.
             if let Some(existing) = overrides_of(db, &target.id)?.into_iter().find(|o| o.recurrence_id == occ) {
-                return update_event(db, uid, &existing.id, None, Scope::This, p);
+                return update_event_at(db, uid, &existing.id, None, Scope::This, p);
             }
             let mut ov = target.clone();
             ov.id = uuid::Uuid::new_v4().to_string();
@@ -1078,6 +1100,13 @@ pub struct Deleted {
 
 /// Delete an event, one occurrence, or an occurrence and the rest.
 pub fn delete_event(db: &Db, uid: &str, id: &str, occurrence: Option<&str>, scope: Scope) -> Result<Deleted, AppError> {
+    let before = get_event(db, uid, id)?.map(|e| e.parent_id).unwrap_or_default();
+    let d = delete_event_at(db, uid, id, occurrence, scope)?;
+    crate::search::refresh(db, uid, [id, before.as_str(), d.event_id.as_str()]);
+    Ok(d)
+}
+
+fn delete_event_at(db: &Db, uid: &str, id: &str, occurrence: Option<&str>, scope: Scope) -> Result<Deleted, AppError> {
     ensure_default(db, uid)?;
     let target = get_event(db, uid, id)?.ok_or_else(|| AppError::NotFound("Event not found".into()))?;
     writable_calendar(db, uid, &target.calendar_id)?;
@@ -1096,7 +1125,7 @@ pub fn delete_event(db: &Db, uid: &str, id: &str, occurrence: Option<&str>, scop
                 m.save(db)?;
                 return Ok(Deleted { event_id: target.id, title, scope, occurrence_date: target.recurrence_id });
             }
-            return delete_event(db, uid, &master.id, Some(&target.recurrence_id), scope);
+            return delete_event_at(db, uid, &master.id, Some(&target.recurrence_id), scope);
         }
         // An orphan override is a plain event.
     }
@@ -1130,7 +1159,7 @@ pub fn delete_event(db: &Db, uid: &str, id: &str, occurrence: Option<&str>, scop
         }
         Scope::Following => {
             if occ <= target.date {
-                return delete_event(db, uid, &target.id, None, Scope::All);
+                return delete_event_at(db, uid, &target.id, None, Scope::All);
             }
             let mut m = target;
             let mut rule = m.rule().ok_or_else(|| bad("not a recurring event"))?;
@@ -1177,6 +1206,7 @@ pub fn write_resources(db: &Db, uid: &str, calendar_id: &str, rows: Vec<Event>, 
         }
     }
     let (mut created, mut updated) = (0, 0);
+    let mut touched: Vec<String> = Vec::new();
     for (ical_uid, mut group) in groups {
         let existing = resource_rows(db, calendar_id, &ical_uid)?;
         let keep_href = existing.first().map(|e| (e.href.clone(), e.etag.clone())).unwrap_or_default();
@@ -1216,12 +1246,16 @@ pub fn write_resources(db: &Db, uid: &str, calendar_id: &str, rows: Vec<Event>, 
         for e in &existing {
             if !kept.contains(e.id.as_str()) {
                 db.execute("DELETE FROM calendar_events WHERE id = ?1", &[Value::text(&e.id)])?;
+                touched.push(e.id.clone());
             }
         }
         for r in &group {
             r.save(db)?;
+            touched.push(r.id.clone());
         }
     }
+    // One batch for the whole import or pull.
+    crate::search::refresh(db, uid, touched);
     Ok((created, updated))
 }
 

@@ -1283,7 +1283,7 @@ function onAgentActions(e) {
 
 /* Another app asks to show one contact: `plugin:focus` with
    `{ name: 'contacts', contact_id }` (Calendar's birthdays, a pushed
-   birthday notice). A request that arrives before the window mounts waits
+   birthday notice, a result of the desktop search). A request that arrives before the window mounts waits
    for it. */
 let pendingFocusId = null;
 
@@ -1291,6 +1291,8 @@ function onFocus(e) {
   if (e.detail?.name !== CONTACTS_PLUGIN) return;
   const id = e.detail.contact_id;
   if (typeof id !== 'string' || !id) return;
+  // The launcher's search may also leave the same request pending.
+  if (window.__pendingPluginFocus?.name === CONTACTS_PLUGIN) window.__pendingPluginFocus = null;
   if (tileEl) void openContact(id);
   else pendingFocusId = id;
 }

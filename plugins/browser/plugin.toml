@@ -16,3 +16,4 @@ web_dir = "web"
 category = "Web"
 
 capabilities = ["open-urls"]
+search = "titles"

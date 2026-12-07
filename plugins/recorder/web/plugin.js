@@ -1381,10 +1381,30 @@ export function mountRecorderTile() {
   renderCapture();
   document.addEventListener('keydown', onKeydown);
   void loadStatus().then(() => { if (current) renderPlayer(); });
-  void loadList();
+  void loadList().then(() => {
+    const id = takeHandOff();
+    if (id) void showMemo(id);
+  });
   void refreshDevices();
   navigator.mediaDevices?.addEventListener?.('devicechange', refreshDevices);
   return tileEl;
+}
+
+/* ── Opening a memo from outside (the launcher's search) ─────── */
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== RECORDER_PLUGIN || typeof pending.memo !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.memo : null;
+}
+
+/** Show one memo in the player, unless a recording is in progress. */
+async function showMemo(id) {
+  if (!tileEl) return;
+  if (rec && (rec.state === 'recording' || rec.state === 'paused')) return;
+  await openRecording(id);
 }
 
 /** Deactivated: a recording in progress is stopped and saved, not lost. */
@@ -1458,6 +1478,12 @@ export function wireRecorderEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', (e) => void onAgentActions(e));
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== RECORDER_PLUGIN || typeof d.memo !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === RECORDER_PLUGIN) window.__pendingPluginFocus = null;
+    void showMemo(d.memo);
+  });
 }
 
 /** Entries core splices into this window's right-click menu. */

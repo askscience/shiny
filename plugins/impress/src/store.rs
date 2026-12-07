@@ -68,6 +68,7 @@ pub fn insert(ctx: &PluginCtx, uid: &str, title: &str, theme: &str, slides: &[De
             Value::text(odp::normalize_theme(theme)),
         ],
     )?;
+    crate::search::changed(uid, &id, &clean_title(title), slides);
     Ok(id)
 }
 
@@ -86,7 +87,18 @@ pub fn save(ctx: &PluginCtx, uid: &str, id: &str, title: &str, theme: &str, slid
     if changed == 0 {
         return Err(AppError::NotFound("Presentation not found".into()));
     }
+    crate::search::changed(uid, id, &clean_title(title), slides);
     Ok(())
+}
+
+/// Delete a deck (its pictures go with it, see the migrations). False when
+/// there was no such deck.
+pub fn delete(ctx: &PluginCtx, uid: &str, id: &str) -> Result<bool, AppError> {
+    let changed = ctx.db().execute("DELETE FROM presentations WHERE id = ?1 AND user_id = ?2", &[Value::text(id), Value::text(uid)])?;
+    if changed > 0 {
+        crate::search::gone(uid, id);
+    }
+    Ok(changed > 0)
 }
 
 pub fn updated_at(ctx: &PluginCtx, uid: &str, id: &str) -> Result<String, AppError> {

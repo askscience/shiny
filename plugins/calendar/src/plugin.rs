@@ -62,6 +62,7 @@ impl Plugin for CalendarPlugin {
             .context_line("Calendar: enabled. Calendars with colours, recurring and multi-day events, reminders, ICS import/export and CalDAV sync; the window shows month, week, day and agenda views.");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

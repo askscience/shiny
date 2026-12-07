@@ -82,7 +82,16 @@ pub fn find_by_uid(db: &Db, user: &str, uid: &str) -> Result<Option<Contact>, Ap
 }
 
 /// Insert a new contact; fills `id`, `uid` (when empty) and the timestamps.
+/// Tells the desktop search.
 pub fn insert(db: &Db, user: &str, c: &mut Contact) -> Result<(), AppError> {
+    insert_quiet(db, user, c)?;
+    crate::search::changed(user, c);
+    Ok(())
+}
+
+/// [`insert`] without telling the desktop search: for bulk writers that send
+/// one batch at the end (`crate::search::changed_many`).
+pub fn insert_quiet(db: &Db, user: &str, c: &mut Contact) -> Result<(), AppError> {
     if c.id.is_empty() { c.id = uuid::Uuid::new_v4().to_string(); }
     if c.uid.is_empty() { c.uid = format!("urn:uuid:{}", uuid::Uuid::new_v4()); }
     let (sf, sg) = c.sort_keys();
@@ -115,8 +124,18 @@ pub fn insert(db: &Db, user: &str, c: &mut Contact) -> Result<(), AppError> {
 }
 
 /// Save a contact's fields. `mark_dirty`: the change is the user's (it must
-/// reach the CardDAV server), not one the sync itself wrote.
+/// reach the CardDAV server), not one the sync itself wrote. Tells the
+/// desktop search.
 pub fn update(db: &Db, user: &str, c: &Contact, mark_dirty: bool) -> Result<(), AppError> {
+    update_quiet(db, user, c, mark_dirty)?;
+    if let Some(stored) = get(db, user, &c.id)? {
+        crate::search::changed(user, &stored);
+    }
+    Ok(())
+}
+
+/// [`update`] without telling the desktop search (bulk writers batch it).
+pub fn update_quiet(db: &Db, user: &str, c: &Contact, mark_dirty: bool) -> Result<(), AppError> {
     let (sf, sg) = c.sort_keys();
     let changed = db.execute(
         "UPDATE contacts_contacts SET uid = ?1, prefix = ?2, given_name = ?3, middle_name = ?4, \
@@ -173,8 +192,17 @@ fn add_tombstone(db: &Db, user: &str, account: &str, href: &str, etag: &str) -> 
 }
 
 /// Delete a contact. One that lives on a CardDAV server leaves a tombstone so
-/// the next sync deletes it there too.
+/// the next sync deletes it there too. Tells the desktop search.
 pub fn delete(db: &Db, user: &str, id: &str) -> Result<bool, AppError> {
+    let gone = delete_quiet(db, user, id)?;
+    if gone {
+        crate::search::gone(user, vec![id.to_string()]);
+    }
+    Ok(gone)
+}
+
+/// [`delete`] without telling the desktop search (bulk writers batch it).
+pub fn delete_quiet(db: &Db, user: &str, id: &str) -> Result<bool, AppError> {
     let cur = db.query(
         "SELECT account_id, remote_href, remote_etag FROM contacts_contacts WHERE id = ?1 AND user_id = ?2",
         &[Value::text(id), Value::text(user)],
@@ -305,33 +333,35 @@ pub fn groups(db: &Db, user: &str) -> Result<Vec<(String, usize)>, AppError> {
 /// number of contacts changed.
 pub fn rename_group(db: &Db, user: &str, from: &str, to: &str) -> Result<usize, AppError> {
     let from_f = fold(from.trim());
-    let mut n = 0;
+    let mut done = Vec::new();
     for mut c in list(db, user)? {
         if !c.groups.iter().any(|g| fold(g) == from_f) { continue; }
         let mut next: Vec<String> = c.groups.iter().filter(|g| fold(g) != from_f).cloned().collect();
         if !to.trim().is_empty() { next.push(to.trim().to_string()); }
         c.groups = clean_groups(next);
-        update(db, user, &c, true)?;
-        n += 1;
+        update_quiet(db, user, &c, true)?;
+        done.extend(get(db, user, &c.id)?);
     }
-    Ok(n)
+    crate::search::changed_many(user, &done);
+    Ok(done.len())
 }
 
 /// Add (or remove) a group on several contacts.
 pub fn assign_group(db: &Db, user: &str, ids: &[String], group: &str, add: bool) -> Result<usize, AppError> {
     let gf = fold(group.trim());
     if gf.is_empty() { return Err(AppError::BadRequest("group required".into())); }
-    let mut n = 0;
+    let mut done = Vec::new();
     for id in ids {
         let Some(mut c) = get(db, user, id)? else { continue };
         let has = c.groups.iter().any(|g| fold(g) == gf);
         if add == has { continue; }
         if add { c.groups.push(group.trim().to_string()); } else { c.groups.retain(|g| fold(g) != gf); }
         c.groups = clean_groups(c.groups);
-        update(db, user, &c, true)?;
-        n += 1;
+        update_quiet(db, user, &c, true)?;
+        done.extend(get(db, user, &c.id)?);
     }
-    Ok(n)
+    crate::search::changed_many(user, &done);
+    Ok(done.len())
 }
 
 /* ── Settings ─────────────────────────────────────────────────── */

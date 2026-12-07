@@ -2708,6 +2708,30 @@ function openCoreUrl(url) {
   openInNewTab(null, url);
 }
 
+/** Only web pages are handed over from the desktop search. */
+function searchUrl(value) {
+  return typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
+}
+
+/** The desktop search's hand-off (`openPluginWith('browser', { url })`). */
+function onPluginFocus(e) {
+  const d = e.detail;
+  const url = d?.name === BROWSER_PLUGIN ? searchUrl(d.url) : null;
+  if (!url) return;
+  if (window.__pendingPluginFocus?.name === BROWSER_PLUGIN) window.__pendingPluginFocus = null;
+  openCoreUrl(url);
+}
+
+/** A hand-off left for a window that mounts a moment later, once. */
+function takeSearchHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== BROWSER_PLUGIN) return null;
+  const url = searchUrl(pending.url);
+  if (!url) return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? url : null;
+}
+
 /* ── Link preview ─────────────────────────────────────────────── */
 
 /**
@@ -3584,6 +3608,9 @@ export function mountBrowserTile() {
   startShieldPoll();
   // One tab, on its home surface.
   createTab({});
+  // A bookmark picked in the launcher's search before this window mounted.
+  const handed = takeSearchHandOff();
+  if (handed && !pendingCoreOpen) pendingCoreOpen = handed;
   // A link clicked before this window mounted now has somewhere to go.
   if (pendingCoreOpen) {
     const url = pendingCoreOpen;
@@ -3685,6 +3712,8 @@ export function wireBrowserEvents() {
   window.addEventListener('agent:actions', onAgentActions);
   // Links clicked anywhere in the app (core hands over `url:open`).
   onOpenUrl(BROWSER_PLUGIN, openCoreUrl);
+  // A bookmark picked in the launcher's search (`{ name, url }`).
+  window.addEventListener('plugin:focus', onPluginFocus);
   // A pick in the top-bar Clipboard menu → paste into the focused page.
   window.addEventListener('clipboard:paste', onClipboardPaste);
   // The home shelf talks back through postMessage (card clicks, refresh).

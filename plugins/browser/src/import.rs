@@ -586,9 +586,12 @@ pub fn add_history(ctx: &PluginCtx, user_id: &str, visits: &[Visit]) -> Result<u
 /// Add bookmarks (an address already saved keeps its row).
 pub fn add_bookmarks(ctx: &Arc<PluginCtx>, user_id: &str, marks: &[Mark]) -> usize {
     let before = bookmarks::count(ctx, user_id);
-    for (url, title) in marks {
-        let _ = bookmarks::add(ctx, user_id, url, title.as_deref());
-    }
+    let saved: Vec<bookmarks::Bookmark> = marks
+        .iter()
+        .filter_map(|(url, title)| bookmarks::save(ctx, user_id, url, title.as_deref()))
+        .collect();
+    // One update for the desktop search instead of one per row.
+    crate::search::changed(user_id, &saved);
     bookmarks::count(ctx, user_id).saturating_sub(before)
 }
 

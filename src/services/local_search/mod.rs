@@ -83,6 +83,15 @@ pub fn home_for(state: &AppState, traveler: &crate::models::Traveler) -> PathBuf
     crate::services::media::files_home(&traveler.id, os_home.as_deref())
 }
 
+/// Something outside a plugin changed that plugin's data (the core's own
+/// trip and diary routes write Traveler's tables): its items are fetched
+/// again at the next refresh. Errors are only logged.
+pub async fn invalidate(state: &AppState, user_id: &str, source: &str) {
+    if let Err(e) = store::forget_fingerprint(&state.pool, user_id, source).await {
+        tracing::debug!("local search: invalidate {source} failed: {e}");
+    }
+}
+
 /// Is a refresh task running for this user (busy or only checking)?
 pub fn is_refreshing(user_id: &str) -> bool {
     runs().lock().get(user_id).is_some_and(|r| r.running)

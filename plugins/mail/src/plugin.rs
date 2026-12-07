@@ -65,6 +65,7 @@ impl Plugin for MailPlugin {
                 "Mail: enabled — read and send email from the user's configured mail accounts.",
             );
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::MailStatus) as Arc<dyn Tool>,
             Arc::new(crate::tools::MailList) as Arc<dyn Tool>,

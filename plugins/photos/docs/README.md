@@ -57,6 +57,37 @@ albums and in a full-screen viewer.
 - **Export.** A zip download of the selection (stored, up to 512 MB) or a
   copy into a folder of the home.
 
+## Desktop search
+
+Photos takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+The photos themselves are already in the files index, so `src/search.rs`
+offers what only the library knows:
+
+- each album the user made (`album:<id>`, kind `album`): its name and the
+  number of items in it; opening it hands `{ "album": id }` to the window,
+  which shows the album;
+- each named place of the user's photos (`place:<name>|<country>`, kind
+  `place`, the groups of the Places view): the place name, its country and
+  count, so "Lisbon" finds the place; opening it hands
+  `{ "place": name, "country": country }`, and the window shows the photos
+  of that place as its Places row does (or the Places view if the place has
+  gone).
+
+The editor's documents are not offered: they are copies of pictures that
+have a file in the home already.
+
+Albums and places are views over the whole library, so after a write
+`search::refresh` lists them again and sends only what differs from what the
+process sent last, removing what went away. It runs after album edits
+(`store.rs`), a scan (`library::scan`), trash, restore and permanent delete
+(`ops.rs`), and after the place names pass (`places::fill`, for every user
+with geotagged photos). After a restart the first refresh sends everything
+again, and a place that disappeared before that stays in the index until the
+next full rebuild. The full list answers a rebuild. The window opens an
+album or a place handed to it from the launcher (`takeHandOff` on mount, or
+the `plugin:focus` listener in `wirePhotosEvents`).
+
 ## Files
 
 | Path | Role |
@@ -69,6 +100,7 @@ albums and in a full-screen viewer.
 | `src/store.rs` | Filters, listings, items, albums, places, cameras |
 | `src/places.rs` | Nominatim reverse and forward geocoding |
 | `src/ops.rs` | Trash, restore, rotate, export |
+| `src/search.rs` | Albums and places for the desktop search |
 | `src/stream.rs` | Range-aware file streaming (videos) |
 | `src/routes.rs` | REST routes |
 | `src/tools/mod.rs` | Agent tools |

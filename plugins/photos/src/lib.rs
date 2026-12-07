@@ -14,6 +14,7 @@ pub mod paths;
 pub mod places;
 pub mod plugin;
 pub mod routes;
+pub mod search;
 pub mod store;
 pub mod stream;
 pub mod thumbs;

@@ -11,6 +11,9 @@ skills_dir = "skills"
 web_dir = "web"
 migrations_dir = "migrations"
 category = "Media"
+# Playlists and saved radio stations in the desktop search (not the
+# tracks: their files are in the files index already).
+search = "titles"
 # Takes over from the published radio plugin: a server that understands this
 # installs music, carries each user's activation over and removes radio.
 replaces = ["radio"]

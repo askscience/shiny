@@ -97,6 +97,11 @@ pub async fn generate_for_date(
     .execute(ctx.pool().await)
     .await?;
 
+    let mut indexed = entry.clone();
+    indexed.title = Some(title);
+    indexed.created_at = Some(chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string());
+    crate::search::diary_changed(traveler_id, &indexed);
+
     Ok(entry)
 }
 

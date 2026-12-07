@@ -16,6 +16,7 @@ pub mod reading;
 pub mod reflow;
 pub mod routes;
 pub mod routes_discover;
+pub mod search;
 pub mod store;
 pub mod tools;
 

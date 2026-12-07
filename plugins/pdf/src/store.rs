@@ -39,6 +39,7 @@ fn write(ctx: &PluginCtx, uid: &str, id: &str, bytes: Vec<u8>, count: usize) -> 
     if changed == 0 {
         return Err(AppError::NotFound("PDF not found".into()));
     }
+    crate::search::refresh(ctx, uid, id);
     Ok(())
 }
 

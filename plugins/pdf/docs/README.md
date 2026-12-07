@@ -58,6 +58,22 @@ Category: **Office**. See the [plugin docs index](../../../docs/plugins/README.m
   PDF stays here. The assistant does the same with `pdf_to_word`, then Word's
   `doc_import { path }`.
 
+## Desktop search
+
+PDF takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each stored document into an item: its title, its first
+line as the subtitle, its text as the body (kept only when the user allows
+contents for PDF) and `{ "pdf_id": id }` to open it. The text is the stored
+HTML for documents written in the old editor (their PDF may be out of date),
+else the text of the first 12 pages of the PDF. Every write sends the document
+again: `store` after each commit, undo and redo, the routes after import,
+rename, extract and a new source, and `search::gone` after a delete from the
+route or the tool. The row is read back and the PDF read on a blocking
+thread, so an edit never waits for it. The full list answers a rebuild. The
+window opens a document handed to it from the launcher (`openById`, from
+`plugin:focus` or `window.__pendingPluginFocus`).
+
 ## Build, test, install
 
 ```bash

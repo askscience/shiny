@@ -1807,7 +1807,9 @@ export function mountPhotosTile() {
   void reloadAlbums();
   // A pending `photos_show` (the window opened for it) takes over.
   const pending = takePendingShow();
+  const hit = pending ? null : takeHandOff();
   if (pending) applyShow(pending);
+  else if (hit) void showSearchHit(hit);
   else void loadView();
   // A picture asked for before the window existed (Files, the assistant).
   if (pendingEdit) {
@@ -1848,6 +1850,45 @@ export function unmountPhotosTile() {
 
 export function getPhotosTileElement() {
   return tileEl;
+}
+
+/* ── Opening an album or a place from outside (the launcher's search) ── */
+
+/** The search hit's args (`{ album }` or `{ place, country }`), if any. */
+function searchHitOf(d) {
+  if (!d || d.name !== PHOTOS_PLUGIN) return null;
+  if (Number.isInteger(d.album)) return { album: d.album };
+  if (typeof d.place === 'string' && d.place) return { place: d.place, country: typeof d.country === 'string' ? d.country : '' };
+  return null;
+}
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  const hit = searchHitOf(pending);
+  if (!hit) return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? hit : null;
+}
+
+/** Show an album, or the photos of a named place (as its Places row does). */
+async function showSearchHit(hit) {
+  if (!tileEl) return;
+  closeEditor();
+  if (hit.album != null) {
+    await reloadAlbums();
+    if (!tileEl) return;
+    setView(albums.some((a) => a.id === hit.album) ? { kind: 'album', albumId: hit.album } : { kind: 'albums' });
+    return;
+  }
+  let place = null;
+  try {
+    const data = await api.places();
+    place = (data?.places || []).find((p) => p.name === hit.place && (p.country || '') === hit.country) || null;
+  } catch (_) { /* fall back to the Places view */ }
+  if (!tileEl) return;
+  if (place) setView({ kind: 'results', title: placeName(place), filter: { place_key: place.keys.join(';') } });
+  else setView({ kind: 'places' });
 }
 
 /* ── AI wiring ──────────────────────────────────────────────── */
@@ -1912,6 +1953,12 @@ export function wirePhotosEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const hit = searchHitOf(e.detail);
+    if (!hit || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === PHOTOS_PLUGIN) window.__pendingPluginFocus = null;
+    void showSearchHit(hit);
+  });
   editor.wireEditorEvents();
   // Pictures opened from Files (and generated ones) open in the editor.
   onOpenFromFiles(PHOTOS_PLUGIN, (d) => openEditorOn(d.path, d.name));

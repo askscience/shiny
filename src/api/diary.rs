@@ -141,11 +141,14 @@ pub async fn generate(
         .generate_for_date(&traveler.id, &date)
         .await
     {
-        Ok(entry) => Ok(Json(DiaryGenerateResponse {
+        Ok(entry) => {
+            crate::services::local_search::invalidate(&state, &traveler.id, "traveler").await;
+            Ok(Json(DiaryGenerateResponse {
             success: true,
             message: "Diary entry generated".into(),
             data: Some(entry),
-        })),
+            }))
+        }
         Err(e) => Ok(Json(DiaryGenerateResponse {
             success: false,
             message: format!("Failed to generate diary: {}", e),

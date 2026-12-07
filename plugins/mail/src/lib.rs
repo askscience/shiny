@@ -9,6 +9,7 @@ pub mod imap;
 pub mod mail;
 pub mod plugin;
 pub mod routes;
+pub mod search;
 pub mod session;
 pub mod sync;
 pub mod tools;

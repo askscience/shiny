@@ -89,6 +89,7 @@ tools.
 | `src/covers.rs` | Cover cache on disk |
 | `src/stream.rs` | Range requests for audio |
 | `src/store.rs` | Favourites, plays, playlists, radio stations |
+| `src/search.rs` | Playlists and saved stations for the desktop search |
 | `src/state.rs` | The window's now-playing report |
 | `src/routes.rs`, `src/radio_routes.rs` | REST routes |
 | `src/radio_browser.rs` | Radio Browser client |
@@ -98,6 +99,29 @@ tools.
 | `skills/music.md` | The assistant's skill |
 | `web/plugin.js`, `web/plugin.css` | The window |
 | `web/i18n/*.json` | Window strings in every language |
+
+## Desktop search
+
+Music takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+The tracks are files in the home, already in the files index, so
+`src/search.rs` offers what only the player knows:
+
+- each playlist (`playlist:<id>`, kind `playlist`): its name, the number of
+  tracks, and its tracks as "artist - title" lines in the body (kept only
+  when the user allows contents for Music); opening it hands
+  `{ "playlist": id }` and the window opens the playlist;
+- each saved (favourite) radio station (`station:<uuid>`, kind `station`):
+  its name, country and genres; opening it hands `{ "station": uuid }`, and
+  the window switches to the Radio favourites and plays the station.
+
+The store sends each change as it is written: playlists made, filled,
+reordered, renamed, deleted or compacted after a scan removed tracks
+(`write_items`, `rename_playlist`, `delete_playlist`), stations saved or
+unsaved (`set_station_favorite`), and a saved station's details refreshed by
+a play (`station_played`). The full list answers a rebuild. The window
+handles the hand-off in `showSearchHit` (on mount through `takeHandOff`, and
+from the `plugin:focus` listener in `wireMusicEvents`).
 
 ## Tests
 

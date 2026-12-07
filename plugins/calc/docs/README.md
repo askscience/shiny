@@ -32,6 +32,18 @@ Part of the office suite with [`word`](../../word/docs/README.md) and
 - The Calc window ([window.md](window.md)): sheet tabs, a formatting row,
   a virtual grid, charts drawn as SVG.
 
+## Desktop search
+
+Calc takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each spreadsheet into an item: its title, the sheet
+names as the subtitle, the text of its cells as the body (formulas left out,
+kept only when the user allows contents for Calc) and `{ "sheet_id": id }` to
+open it. `store::insert`, `store::save` and `store::delete` send each change,
+so the routes and the tools both keep the index current; the full list
+answers a rebuild. The window opens a spreadsheet handed to it from the
+launcher (`openById`, from `plugin:focus` or `window.__pendingPluginFocus`).
+
 ## Source layout
 
 ```
@@ -46,6 +58,7 @@ plugins/calc/
 │   ├── numfmt.rs     number formats (model, format codes, date serials)
 │   ├── workbook.rs   the workbook model: sheets, formats, charts, sort, filter
 │   ├── store.rs      the table, CSV import, file sniffing
+│   ├── search.rs     what the desktop search gets
 │   ├── xlsx.rs       .xlsx codec (values, formulas, styles, charts)
 │   ├── ods_io.rs     .ods codec (values, formulas, styles, filters, freeze)
 │   ├── routes.rs     REST routes

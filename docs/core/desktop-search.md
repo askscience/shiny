@@ -121,6 +121,10 @@ and builds it again.
    `window.__pendingPluginFocus` when the window mounts and listen to
    `plugin:focus` (see `plugins/notes/web/plugin.js` `showNote`).
 
+When the core itself writes a plugin's tables (the trip and diary routes write
+Traveler's), it calls `local_search::invalidate(state, user, plugin)`: the
+next refresh asks that plugin for its full list again.
+
 A plugin built before the desktop search answers 404 to the full-list call;
 the server records it and asks again after the plugin's next update. Notes is
 the reference (`plugins/notes/src/search.rs`).

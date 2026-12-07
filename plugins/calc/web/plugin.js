@@ -578,6 +578,23 @@ async function openNewest() {
   else { current = null; syncEmpty(); }
 }
 
+/** The spreadsheet the launcher's search handed to this window, if any. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== CALC_PLUGIN || typeof pending.sheet_id !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.sheet_id : null;
+}
+
+/** Open one spreadsheet by id; the newest one when it is gone. */
+async function openById(id) {
+  docs = await listDocs();
+  // The list holds the newest 200: an older one is fetched on its own.
+  const found = docs.find((d) => d.id === id) || await fetchDoc(id).catch(() => null);
+  if (found) await openDoc(found);
+  else await openNewest();
+}
+
 async function newDoc() {
   try {
     const created = await createDoc();
@@ -2574,7 +2591,8 @@ export function mountCalcTile() {
   document.addEventListener('cut', onCut);
   document.addEventListener('paste', onPaste);
 
-  void openNewest().catch(() => syncEmpty());
+  const handed = takeHandOff();
+  void (handed ? openById(handed) : openNewest()).catch(() => syncEmpty());
   return tileEl;
 }
 
@@ -2672,6 +2690,12 @@ export function wireCalcEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== CALC_PLUGIN || typeof d.sheet_id !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === CALC_PLUGIN) window.__pendingPluginFocus = null;
+    if (d.sheet_id !== current?.id) void openById(d.sheet_id).catch(() => {});
+  });
   onOpenFromFiles(CALC_PLUGIN, (d) => importFromFiles(d.path, d.name));
   window.addEventListener('beforeunload', (e) => {
     if (current && dirty) {

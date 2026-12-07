@@ -11,3 +11,5 @@ skills_dir = "skills"
 web_dir = "web"
 
 category = "Office"
+# Private: out of the desktop search until the user turns it on.
+search = "off"

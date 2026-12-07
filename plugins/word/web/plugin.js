@@ -413,6 +413,22 @@ async function openNewest() {
   else showEmpty();
 }
 
+/** The document the launcher's search handed to this window, if any. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== WORD_PLUGIN || typeof pending.doc_id !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.doc_id : null;
+}
+
+/** Open one document by id; the newest one when it is gone. */
+async function openById(id) {
+  await refreshDocs();
+  const found = docs.find((d) => d.id === id) || await fetchDoc(id).then((d) => (d ? { ...d, id } : null)).catch(() => null);
+  if (found) await openDoc(found);
+  else await openNewest();
+}
+
 function showEmpty() {
   currentDoc = null;
   notes = [];
@@ -2652,7 +2668,8 @@ export function mountWordTile() {
   window.addEventListener('pagehide', flushSave);
 
   if (zoomFit) requestAnimationFrame(() => fitWidth()); else setZoom(zoom);
-  void openNewest();
+  const handed = takeHandOff();
+  void (handed ? openById(handed) : openNewest());
   return tileEl;
 }
 
@@ -2742,6 +2759,12 @@ export function wireWordEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== WORD_PLUGIN || typeof d.doc_id !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === WORD_PLUGIN) window.__pendingPluginFocus = null;
+    if (d.doc_id !== currentDoc?.id) void openById(d.doc_id).catch(() => {});
+  });
   onOpenFromFiles(WORD_PLUGIN, (d) => importFromFiles(d.path, d.name));
   window.addEventListener('beforeunload', (e) => {
     if (currentDoc && dirty) { e.preventDefault(); e.returnValue = ''; }

@@ -73,6 +73,7 @@ impl Plugin for StudioPlugin {
             .skills(include_str!("../skills/studio.md"))
             .context_line("Studio: enabled — a DAW: compose patterns/arrangements, put generate_song results on audio tracks (studio_import_audio), mix (sends, inserts, master), measure (studio_mix_analyze) and export (studio_export).");
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::StudioList) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::StudioCreate) as Arc<dyn shiny_plugin_sdk::tools::Tool>,

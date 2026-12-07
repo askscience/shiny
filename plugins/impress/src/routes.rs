@@ -192,11 +192,7 @@ fn deck_delete(ctx: Arc<PluginCtx>) -> RouteHandler {
         async move {
             let uid = user_id(&req)?;
             let id = take_path(&req)?;
-            let changed = ctx.db().execute(
-                "DELETE FROM presentations WHERE id = ?1 AND user_id = ?2",
-                &[Value::text(&id), Value::text(&uid)],
-            )?;
-            if changed == 0 {
+            if !store::delete(&ctx, &uid, &id)? {
                 return Err(AppError::NotFound("Presentation not found".into()));
             }
             Ok(ok(json!({ "success": true })))

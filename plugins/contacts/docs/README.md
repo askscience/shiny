@@ -118,6 +118,30 @@ Syncs run when the window opens (accounts last synced more than 15 minutes
 ago), from the window's sync button, and from `contacts_sync`. There is no
 background timer, because the process stops when idle.
 
+## Desktop search
+
+Contacts takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each contact into an item of kind `contact`: the display
+name as the title, the job title and organisation (or the first email, or the
+first phone) as the subtitle, and the nickname, department, emails, phones,
+addresses, websites, groups, birthday and notes as the body (kept only when
+the user allows contents for Contacts). Picking it opens the window with
+`{ "contact_id": id }`.
+
+`store::insert`, `store::update` and `store::delete` send each change as it is
+written, so the routes, the tools and a merge follow without extra code. Bulk
+writers use `insert_quiet`, `update_quiet` and `delete_quiet` and send one
+batch at the end: the vCard import (`ops::import`), the group rename and
+assignment, the CardDAV sync (`carddav::sync` collects what it wrote and
+deleted and sends it even when the sync fails halfway) and the removal of an
+account with its contacts. The full list (up to 20000 contacts, the most
+recently changed first) answers a rebuild.
+
+The window opens a contact handed to it by `plugin:focus` or
+`window.__pendingPluginFocus` (`onFocus`, `takePendingFocus`), the same
+hand-off Calendar's birthdays and pushed notices use.
+
 ## Source layout
 
 | File | Role |
@@ -133,6 +157,7 @@ background timer, because the process stops when idle.
 | `src/dupes.rs` | Duplicate suggestions and merging |
 | `src/photo.rs` | Photo decode, square crop, resize, JPEG |
 | `src/carddav.rs` | Accounts, CardDAV client, discovery, sync |
+| `src/search.rs` | Items for the desktop search |
 | `src/crypto.rs` | Password encryption |
 | `src/home.rs` | Confined reads and writes in the user's home (tools) |
 | `src/routes.rs`, `src/tools/mod.rs` | HTTP routes and agent tools |

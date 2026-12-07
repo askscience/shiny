@@ -48,6 +48,7 @@ impl Plugin for CalcPlugin {
                 "Calc: enabled. The Calc window edits spreadsheets (workbooks with several sheets, formats, charts).",
             );
         builder.routes(route_specs());
+        builder.search(crate::search::all);
         builder.tools([
             Arc::new(crate::tools::CalcCreate) as Arc<dyn shiny_plugin_sdk::tools::Tool>,
             Arc::new(crate::tools::CalcWrite) as Arc<dyn shiny_plugin_sdk::tools::Tool>,

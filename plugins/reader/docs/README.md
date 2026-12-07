@@ -253,6 +253,27 @@ dark), `font` (book, serif, sans, mono), `size` (70 to 200%), `line_height`
 (1.0 to 2.4), `margins` (narrow, normal, wide), `layout` (paged, scroll),
 `justify`, `publisher_styles`.
 
+## Desktop search
+
+Reader takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+The book files are already in the files index, so Reader offers what only it
+knows: one item per book in the library (not removed, file still there),
+built in `src/search.rs`. The title (or the file name) is the title, the
+authors the subtitle, and the body holds the user's highlights and their
+notes, the labels of their bookmarks and the book's description (kept only
+when the user allows contents for Reader). Opening it hands `{ "book": id }`
+to the window.
+
+The store sends each change as it is written: a scan, an import, a download
+or an open (`upsert`, `set_meta`, `touch`, `set_missing`, `set_position` when
+it brings a removed book back), a removal (`remove`), and every highlight and
+bookmark write. Changes are gathered for under half a second and sent
+together, so a scan of a large library is a few calls. The full list answers
+a rebuild. The window opens a book handed to it from the launcher
+(`takeHandOff` on mount, or the `plugin:focus` listener in
+`wireReaderEvents`).
+
 ## Tests
 
 - `cargo test -p shiny-reader-plugin` (parsing, sanitizing, store, search,

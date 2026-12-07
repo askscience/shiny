@@ -94,6 +94,10 @@ impl Plugin for BrowserPlugin {
             (HttpMethod::Post, "/api/browser/zoom", "browser_zoom_set"),
         ].map(|(method, path, tag)| RouteSpec::new(method, path, tag)));
 
+        // The desktop search: bookmarks only; history, downloads and
+        // passwords stay out.
+        builder.search(crate::search::all);
+
         // A URL the window should be showing right now, for the UI to poll.
         builder.tools([
             Arc::new(crate::tools::BrowserOpen) as Arc<dyn shiny_plugin_sdk::tools::Tool>,

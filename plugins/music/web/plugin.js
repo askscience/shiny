@@ -3373,6 +3373,8 @@ export function mountMusicTile() {
   });
   wireMediaSession();
   catchUpAgentActions();
+  const hit = takeHandOff();
+  if (hit) void showSearchHit(hit);
   return tileEl;
 }
 
@@ -3456,12 +3458,58 @@ async function openFromFiles(d) {
   playNow(tracks);
 }
 
+/* ── Opening a playlist or a station from outside (the launcher's search) ── */
+
+/** The search hit's args (`{ playlist }` or `{ station }`), if any. */
+function searchHitOf(d) {
+  if (!d || d.name !== MUSIC_PLUGIN) return null;
+  if (typeof d.playlist === 'string' && d.playlist) return { playlist: d.playlist };
+  if (typeof d.station === 'string' && d.station) return { station: d.station };
+  return null;
+}
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  const hit = searchHitOf(pending);
+  if (!hit) return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? hit : null;
+}
+
+/** Open a playlist, or play a saved station on the Radio favourites. */
+async function showSearchHit(hit) {
+  if (!tileEl) return;
+  if (hit.playlist) {
+    if (ui.detail?.kind === 'playlist' && ui.detail.id === hit.playlist) panes?.show('content');
+    else openDetail({ kind: 'playlist', id: hit.playlist });
+    return;
+  }
+  const mine = await loadMine();
+  const station = [...mine.favorites, ...mine.recent].find((s) => s.stationuuid === hit.station);
+  if (!tileEl) return;
+  ui.radio.filter = 'favorites';
+  ui.radio.tag = null;
+  save(STORE.radio, ui.radio);
+  setSection('radio');
+  if (!station) return;
+  // The saved queue comes back first, so the station is not replaced by it.
+  await restoring.catch(() => {});
+  if (tileEl) playStation(station);
+}
+
 let wired = false;
 export function wireMusicEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('artifact:action', onArtifactAction);
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const hit = searchHitOf(e.detail);
+    if (!hit || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === MUSIC_PLUGIN) window.__pendingPluginFocus = null;
+    void showSearchHit(hit);
+  });
   onOpenFromFiles(MUSIC_PLUGIN, (d) => openFromFiles(d));
 }
 

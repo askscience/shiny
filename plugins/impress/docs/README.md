@@ -125,6 +125,20 @@ Fonts are Inter Display (titles, quotes) and Inter, falling back to DejaVu
 Sans. A machine without Inter shows the file in its fallback font, with
 different line breaks.
 
+## Desktop search
+
+Impress takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each presentation into an item: its title, the cover's
+subtitle as the subtitle, the slides' text as the body (titles, bullets,
+columns, body text, text boxes, table cells, picture descriptions and speaker
+notes, kept only when the user allows contents for Impress) and
+`{ "deck_id": id }` to open it. `store::insert`, `store::save` and
+`store::delete` send each change, so the routes, the import and the tools
+all keep the index current; the full list answers a rebuild. The window opens
+a deck handed to it from the launcher (`openById`, from `plugin:focus` or
+`window.__pendingPluginFocus`).
+
 ## Source layout
 
 ```
@@ -134,6 +148,7 @@ plugins/impress/
 ├── migrations/001_init.sql     presentations
 ├── migrations/002_media_and_meta.sql  presentation_media, slide_count/cover
 ├── src/{lib,plugin,routes,store,tools/mod}.rs
+├── src/search.rs               what the desktop search gets
 ├── src/model.rs                DeckSlide, elements, geometry, colours
 ├── src/{odpx,pptx,package}.rs  .odp objects, .pptx, zip/picture helpers
 └── web/

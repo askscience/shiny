@@ -1417,6 +1417,23 @@ async function openNewest() {
   if (list.length) await openDeck(list[0]);
 }
 
+/** The deck the launcher's search handed to this window, if any. */
+function takeHandOff() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== IMPRESS_PLUGIN || typeof pending.deck_id !== 'string') return null;
+  window.__pendingPluginFocus = null;
+  return Date.now() - (pending.ts || 0) < 60000 ? pending.deck_id : null;
+}
+
+/** Open one deck by id, saving the open one first; the newest when it is gone. */
+async function openById(id) {
+  if (current && dirty) await persist();
+  decks = await listDecks();
+  const found = decks.find((d) => d.id === id) || await fetchDeck(id).catch(() => null);
+  if (found) await openDeck(found);
+  else if (decks.length) await openDeck(decks[0]);
+}
+
 async function newDeck() {
   try {
     const created = await createDeck();
@@ -2112,7 +2129,8 @@ export function mountImpressTile() {
   wireStageDrops(stageWrap);
 
   observeStageSize();
-  void openNewest();
+  const handed = takeHandOff();
+  void (handed ? openById(handed) : openNewest());
   updateGlow();
   return tileEl;
 }
@@ -2436,6 +2454,12 @@ export function wireImpressEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== IMPRESS_PLUGIN || typeof d.deck_id !== 'string' || !tileEl) return;
+    if (window.__pendingPluginFocus?.name === IMPRESS_PLUGIN) window.__pendingPluginFocus = null;
+    if (d.deck_id !== current?.id) void openById(d.deck_id).catch(() => {});
+  });
   onOpenFromFiles(IMPRESS_PLUGIN, (d) => importFromFiles(d.path, d.name));
   window.addEventListener('beforeunload', (e) => {
     if (current && dirty) {

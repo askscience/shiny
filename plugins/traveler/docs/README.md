@@ -96,6 +96,30 @@ Because both sides write the same `trips`, `locations`, `diary_entries` and
 `saved_artifacts` tables, a trip started from the map is visible to `get_active_trip`
 and vice-versa.
 
+## Desktop search
+
+Traveler takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` offers two kinds of items:
+
+- `trip` (key `trip:<id>`): the trip name, its dates (or its status when it
+  has not started) as the subtitle and its description as the body;
+- `diary` (key `diary:<id>`): the entry title (or its date), the date as the
+  subtitle and the entry text as the body. Diary text is private: the host
+  keeps it only when the user allows contents for Traveler.
+
+The plugin's own write paths send each change as it happens (`create_trip`,
+`start_trip`, `end_trip` in `src/tools/trips.rs`, and
+`diary::generate_for_date`); the full list answers a rebuild. Core's own trip
+and diary routes (`src/api/trips.rs`, `src/api/diary.rs`) write the same
+tables and call `local_search::invalidate`, so the next search asks Traveler
+for its full list again.
+
+Items carry `{ "trip": id }` or `{ "diary": id, "date": date }` as their open
+args. Traveler has no window of its own (see [window.md](window.md)); the core
+map (`web/js/map.js` `showTrip`) draws a picked trip's route and fits the map
+to it. A diary item opens the map only, since there is no diary view yet.
+
 ## Source layout
 
 ```

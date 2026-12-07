@@ -202,6 +202,17 @@ pub async fn set_fingerprint(
     Ok(())
 }
 
+/// Forget what a source was indexed with, so the next refresh asks for its
+/// full list again.
+pub async fn forget_fingerprint(pool: &SqlitePool, user: &str, source: &str) -> Result<(), AppError> {
+    sqlx::query("DELETE FROM search_sources WHERE user_id = ? AND source = ?")
+        .bind(user)
+        .bind(source)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
 /// How many items each source holds for a user.
 pub async fn counts(pool: &SqlitePool, user: &str) -> Result<Vec<(String, i64)>, AppError> {
     Ok(sqlx::query_as(

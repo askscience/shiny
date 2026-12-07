@@ -34,6 +34,7 @@ impl Plugin for ContactsPlugin {
             .context_line("Contacts: enabled. Look people up with contacts_search before writing, calling or inviting them.");
         builder.routes(crate::routes::specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

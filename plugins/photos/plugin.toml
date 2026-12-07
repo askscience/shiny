@@ -13,6 +13,9 @@ migrations_dir = "migrations"
 skills_dir = "skills"
 web_dir = "web"
 category = "Media"
+# Albums and named places in the desktop search (not the photos: their
+# files are in the files index already).
+search = "titles"
 # The Image plugin's editor moved into Photos: an install of Image is
 # replaced by Photos (activation carried over, Image uninstalled).
 replaces = ["image"]

@@ -59,6 +59,7 @@ impl Plugin for RecorderPlugin {
             .context_line("Recorder: enabled. The Recorder window holds the user's voice memos with transcripts; use the recorder_* tools for them.");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     async fn on_load(&self, ctx: Arc<PluginCtx>) {

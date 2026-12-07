@@ -8,6 +8,7 @@ pub mod templates;
 
 pub mod plugin;
 pub mod routes;
+pub mod search;
 pub mod tools;
 
 pub use plugin::WordPlugin;

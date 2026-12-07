@@ -258,6 +258,7 @@ pub fn create(db: &Db, uid: &str, id: &str, title: &str, path: &str, mime: &str,
         "INSERT INTO recorder_recordings (id, user_id, title, path, mime, state) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
         &[Value::text(id), Value::text(uid), Value::text(title), Value::text(path), Value::text(mime), Value::text(state)],
     )?;
+    crate::search::changed(db, uid, id);
     must_get(db, uid, id)
 }
 
@@ -281,6 +282,7 @@ pub fn finish(db: &Db, uid: &str, id: &str, size: i64, duration: f64, peaks: Opt
             peaks.map(Value::text).unwrap_or(Value::Null),
         ],
     )?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -289,6 +291,7 @@ pub fn set_title_path(db: &Db, uid: &str, id: &str, title: &str, path: &str) -> 
         &format!("UPDATE recorder_recordings SET title = ?3, path = ?4, updated_at = {NOW} WHERE user_id = ?1 AND id = ?2"),
         &[Value::text(uid), Value::text(id), Value::text(title), Value::text(path)],
     )?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -297,6 +300,7 @@ pub fn set_tags(db: &Db, uid: &str, id: &str, tags: &[String]) -> Result<(), App
         &format!("UPDATE recorder_recordings SET tags = ?3, updated_at = {NOW} WHERE user_id = ?1 AND id = ?2"),
         &[Value::text(uid), Value::text(id), Value::text(transcript::store_tags(tags))],
     )?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -329,6 +333,7 @@ pub fn replace_audio(db: &Db, uid: &str, id: &str, path: &str, mime: &str, size:
             Value::text(plain),
         ],
     )?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
@@ -354,11 +359,14 @@ pub fn set_transcript(db: &Db, uid: &str, id: &str, words: &[Word], lang: &str) 
             Value::text(lang),
         ],
     )?;
+    crate::search::changed(db, uid, id);
     Ok(())
 }
 
 pub fn delete(db: &Db, uid: &str, id: &str) -> Result<bool, AppError> {
-    Ok(db.execute("DELETE FROM recorder_recordings WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])? > 0)
+    let n = db.execute("DELETE FROM recorder_recordings WHERE user_id = ?1 AND id = ?2", &[Value::text(uid), Value::text(id)])?;
+    crate::search::gone(uid, id);
+    Ok(n > 0)
 }
 
 /* ── Housekeeping ───────────────────────────────────────────── */

@@ -111,6 +111,18 @@ pub fn import(db: &Db, user: &str, text: &str, account: Option<&str>) -> Result<
         return Err(AppError::BadRequest("no contacts found in the vCard data".into()));
     }
     let mut rep = ImportReport::default();
+    // Written quietly and sent to the desktop search in one batch, even when
+    // a later card fails.
+    let result = import_cards(db, user, cards, account, &mut rep);
+    let mut written = Vec::with_capacity(rep.ids.len());
+    for id in &rep.ids {
+        written.extend(store::get(db, user, id)?);
+    }
+    crate::search::changed_many(user, &written);
+    result.map(|_| rep)
+}
+
+fn import_cards(db: &Db, user: &str, cards: Vec<vcard::Card>, account: Option<String>, rep: &mut ImportReport) -> Result<(), AppError> {
     for card in cards.into_iter().take(20_000) {
         let mut c = card.contact;
         let existing = store::find_by_uid(db, user, &c.uid)?;
@@ -127,12 +139,12 @@ pub fn import(db: &Db, user: &str, text: &str, account: Option<&str>) -> Result<
                     rep.skipped += 1;
                     continue;
                 }
-                store::update(db, user, &c, true)?;
+                store::update_quiet(db, user, &c, true)?;
                 rep.updated += 1;
             }
             None => {
                 c.account_id = account.clone();
-                store::insert(db, user, &mut c)?;
+                store::insert_quiet(db, user, &mut c)?;
                 rep.created += 1;
             }
         }
@@ -143,7 +155,7 @@ pub fn import(db: &Db, user: &str, text: &str, account: Option<&str>) -> Result<
         }
         rep.ids.push(c.id);
     }
-    Ok(rep)
+    Ok(())
 }
 
 /// Contacts to export: the ids given, else a group, else everyone.

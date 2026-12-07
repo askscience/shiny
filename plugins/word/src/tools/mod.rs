@@ -116,6 +116,7 @@ impl Tool for DocCreate {
         .bind(design.to_json())
         .execute(ctx.pool().await)
         .await?;
+        crate::search::refresh(ctx, req.traveler_id, &id);
 
         let mut data = json!({ "doc_id": id, "title": title });
         if let Some(t) = template {
@@ -180,6 +181,7 @@ impl Tool for DocWrite {
         if result.rows_affected() == 0 {
             return Err(AppError::NotFound("Document not found".into()));
         }
+        crate::search::refresh(ctx, req.traveler_id, &doc_id);
 
         Ok(ActionOutcome::ok(
             "doc_write",
@@ -277,6 +279,7 @@ impl Tool for DocEdit {
         .bind(req.traveler_id)
         .execute(ctx.pool().await)
         .await?;
+        crate::search::refresh(ctx, req.traveler_id, &doc_id);
 
         Ok(ActionOutcome::ok(
             "doc_edit",
@@ -342,6 +345,7 @@ impl Tool for DocAppend {
         .bind(req.traveler_id)
         .execute(ctx.pool().await)
         .await?;
+        crate::search::refresh(ctx, req.traveler_id, &doc_id);
 
         Ok(ActionOutcome::ok(
             "doc_append",
@@ -463,6 +467,7 @@ impl Tool for DocDelete {
         if result.rows_affected() == 0 {
             return Ok(ActionOutcome::error("doc_delete", "Document not found"));
         }
+        crate::search::gone(req.traveler_id, &doc_id);
         Ok(ActionOutcome::ok("doc_delete", json!({ "doc_id": doc_id })))
     }
 }
@@ -708,6 +713,7 @@ impl Tool for DocInsertImage {
             .bind(req.traveler_id)
             .execute(ctx.pool().await)
             .await?;
+        crate::search::refresh(ctx, req.traveler_id, &doc_id);
 
         let mut data = json!({ "doc_id": doc_id, "title": title });
         if !placed {
@@ -773,6 +779,7 @@ impl Tool for DocImport {
         .bind(&odt_bytes)
         .execute(ctx.pool().await)
         .await?;
+        crate::search::refresh(ctx, req.traveler_id, &id);
         Ok(ActionOutcome::ok("doc_import", json!({ "doc_id": id, "title": title })))
     }
 }

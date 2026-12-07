@@ -111,6 +111,21 @@ row, not inside the ZIP. `migrations/002_design.sql` adds
 `design TEXT NOT NULL DEFAULT '{}'`: the JSON `Design` applied on export. Every query is scoped by `user_id`, so one user can
 never see another's documents.
 
+## Desktop search
+
+Word takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each document into an item: its title, its first line
+as the subtitle, the text of its paragraphs and table cells as the body (note
+and comment markers left out, kept only when the user allows contents for
+Word) and `{ "doc_id": id }` to open it. Every write sends the document again
+(`search::refresh` after create, save, import and the tools that change the
+text; `search::gone` after a delete): it reads the row back and parses the
+`.odt` on a blocking thread, so a save never waits for it. Design changes are
+not sent, since they change neither the title nor the text. The full list
+answers a rebuild. The window opens a document handed to it from the launcher
+(`openById`, from `plugin:focus` or `window.__pendingPluginFocus`).
+
 ## Source layout
 
 ```
@@ -127,6 +142,7 @@ plugins/word/
 │   ├── engine.rs           # WordCraft codecs, design, compose, export, preview, pictures
 │   ├── extras.rs           # footnotes, endnotes, comments (markers, .odt, exports)
 │   ├── find.rs             # find and replace on the document model
+│   ├── search.rs           # what the desktop search gets
 │   ├── templates.rs        # starting documents
 │   ├── plugin.rs           # WordPlugin, route_specs(), register(), entry
 │   ├── routes.rs           # REST handlers (bridge from core to plugin)

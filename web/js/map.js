@@ -836,7 +836,7 @@ export function getCurrentPosition() {
   return { ...currentPos, heading: currentHeading };
 }
 
-export async function loadActiveRoute(tripId) {
+export async function loadActiveRoute(tripId, { fit = false } = {}) {
   if (!tripId) {
     clearNavigation();
     return;
@@ -855,6 +855,24 @@ export async function loadActiveRoute(tripId) {
     const points = res.data.map((p) => [p.lat, p.lon]);
     if (points.length > 1) {
       routeLayer = L.polyline(points, { color: mapColors().accent, weight: 3, opacity: 0.5 }).addTo(map);
+      if (fit) map.fitBounds(routeLayer.getBounds(), { ...getPanelFitPadding(), maxZoom: 15 });
     }
   } catch (_) {}
 }
+
+/**
+ * A trip picked in the launcher's search (`openPluginWith('traveler',
+ * { trip })`): draw its route and fit the map to it. The map is created
+ * when the traveler window mounts, so wait for it a few seconds.
+ */
+async function showTrip(tripId) {
+  for (let i = 0; !map && i < 60; i++) await new Promise((r) => setTimeout(r, 100));
+  if (!map) return;
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name === 'traveler' && pending.trip === tripId) window.__pendingPluginFocus = null;
+  await loadActiveRoute(tripId, { fit: true });
+}
+
+window.addEventListener('plugin:focus', (e) => {
+  if (e.detail?.name === 'traveler' && e.detail.trip) void showTrip(e.detail.trip);
+});

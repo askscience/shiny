@@ -45,6 +45,7 @@ impl Plugin for PhotosPlugin {
         let mut tools = crate::tools::all();
         tools.extend(crate::editor::tools());
         builder.tools(tools);
+        builder.search(crate::search::all);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

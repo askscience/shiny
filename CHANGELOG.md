@@ -17,6 +17,13 @@
 - Plugins can offer their items to the search (`search` in `plugin.toml`,
   `RegistryBuilder::search` and `shiny_plugin_sdk::search` in the SDK). Notes
   is the first.
+- More plugins join the search, each opening on the item you pick: contacts,
+  calendar events, tasks, Word documents, spreadsheets, presentations, PDFs,
+  books with their highlights, voice memos with their transcripts, photo
+  albums and places, playlists and saved radio stations, Studio projects,
+  trips and diary entries, and browser bookmarks (never the history or
+  passwords). Mail takes part too but starts off: you turn it on in Settings.
+  A trip picked in the search shows its route on the map.
 
 ## [0.4.1] - 2026-12-07
 

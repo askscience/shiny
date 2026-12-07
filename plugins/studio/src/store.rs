@@ -329,6 +329,7 @@ pub async fn insert_arrangement(
     .bind(cfg_json)
     .execute(pool)
     .await?;
+    crate::search::changed(user_id, id, title, bpm, length_beats, cfg_json);
     Ok(())
 }
 
@@ -356,7 +357,11 @@ pub async fn update_arrangement(
     .bind(cfg_json)
     .execute(pool)
     .await?;
-    Ok(res.rows_affected() > 0)
+    let changed = res.rows_affected() > 0;
+    if changed {
+        crate::search::changed(user_id, id, title, bpm, length_beats, cfg_json);
+    }
+    Ok(changed)
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -434,6 +439,7 @@ pub async fn delete_arrangement(pool: &SqlitePool, id: &str, user_id: &str) -> s
         .execute(pool)
         .await?;
     if res.rows_affected() > 0 {
+        crate::search::gone(user_id, id);
         Ok(title)
     } else {
         Ok(None)

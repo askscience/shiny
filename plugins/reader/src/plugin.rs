@@ -74,6 +74,7 @@ impl Plugin for ReaderPlugin {
             .context_line("Reader: enabled. The Reader window holds the user's e-books (~/Books); use the reader_* tools for anything about the book they are reading (reader_read_aloud reads it aloud with the desktop voice); reader_discover and reader_download find and download free e-books (Project Gutenberg, Standard Ebooks, their OPDS catalogues) and arXiv papers (source \"arxiv\"; saved readable with formulas, reader_read gives their sections); reader_open with reflow reads a PDF as flowing text.");
         builder.routes(route_specs());
         builder.tools(crate::tools::all());
+        builder.search(crate::search::all);
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

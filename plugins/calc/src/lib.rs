@@ -6,6 +6,7 @@ pub mod numfmt;
 pub mod ods_io;
 pub mod plugin;
 pub mod routes;
+pub mod search;
 pub mod store;
 pub mod tools;
 pub mod workbook;

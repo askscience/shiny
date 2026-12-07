@@ -74,6 +74,9 @@ pub fn trash(db: &Db, uid: &str, home: &Path, ids: &[i64]) -> Result<usize, AppE
         )?;
         n += 1;
     }
+    if n > 0 {
+        crate::search::refresh(db, uid);
+    }
     Ok(n)
 }
 
@@ -93,6 +96,9 @@ pub fn prune_trash(db: &Db, uid: &str, home: &Path) -> Result<usize, AppError> {
         thumbs::forget(&cache, *id);
     }
     library::remove_items(db, uid, &gone)?;
+    if !gone.is_empty() {
+        crate::search::refresh(db, uid);
+    }
     Ok(gone.len())
 }
 
@@ -129,6 +135,7 @@ pub fn restore(db: &Db, uid: &str, home: &Path, ids: &[i64]) -> Result<Vec<Strin
         )?;
         out.push(paths::display(home, &dest));
     }
+    crate::search::refresh(db, uid);
     Ok(out)
 }
 
@@ -148,6 +155,9 @@ pub fn delete_forever(db: &Db, uid: &str, home: &Path, ids: &[i64]) -> Result<us
         gone.push(*id);
     }
     library::remove_items(db, uid, &gone)?;
+    if !gone.is_empty() {
+        crate::search::refresh(db, uid);
+    }
     Ok(gone.len())
 }
 

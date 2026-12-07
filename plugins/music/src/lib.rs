@@ -14,6 +14,7 @@ pub mod plugin;
 pub mod radio_browser;
 pub mod radio_routes;
 pub mod routes;
+pub mod search;
 pub mod state;
 pub mod store;
 pub mod stream;

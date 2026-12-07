@@ -19,6 +19,7 @@ pub mod fonts;
 pub mod ops;
 pub mod plugin;
 pub mod routes;
+pub mod search;
 pub mod store;
 pub mod stream_edit;
 pub mod tools;

@@ -10,3 +10,5 @@ migrations_dir = "migrations"
 skills_dir = "skills"
 web_dir = "web"
 category = "Media"
+# Books in the library (with highlights and notes) in the desktop search.
+search = "titles"

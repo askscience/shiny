@@ -267,6 +267,20 @@ Full detail in [`tools.md`](tools.md).
 
 Full detail in [`routes.md`](routes.md).
 
+## Desktop search
+
+The Browser takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md))
+with bookmarks only. History, downloads, the password vault and passwords are
+never offered. `src/search.rs` turns a bookmark into an item: its title (or
+its address), the host as the subtitle, the full address as the body and
+`{ "url": address }` to open it. `src/bookmarks.rs` sends each change as it is
+written (`add`, `remove`); an import saves its rows with `bookmarks::save` and
+sends them in one update. The full list answers a rebuild. The window opens a
+picked bookmark in a new tab (`onPluginFocus` and `takeSearchHandOff` in
+`web/plugin.js`, which reuse `openCoreUrl`); only `http` and `https` addresses
+are accepted from the hand-off.
+
 ## Cross-references
 
 - [`architecture.md`](architecture.md) — module map and data flows.

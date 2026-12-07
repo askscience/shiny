@@ -92,6 +92,29 @@ OAuth2 (XOAUTH2) is not supported: Gmail, Outlook.com, Yahoo, iCloud and
 Fastmail work with app passwords, and the add-account form explains how to
 make one for the chosen provider.
 
+## Desktop search
+
+Mail takes part in the launcher's search with `search = "off"` in
+`plugin.toml`: mail is private, so nothing reaches the index until the user
+turns Mail on in Settings (see
+[desktop-search.md](../../../docs/core/desktop-search.md)). `src/search.rs`
+turns a cached message into an item keyed by its cache row id
+(`account:folder:uid`): the subject as the title, the sender and the date as
+the subtitle, and the plain text as the body (quoted lines and the "wrote:"
+line above them dropped, HTML stripped when there is no text part). The host
+keeps the body only when the user also allows contents. Messages in the
+Trash, Junk and Drafts folders stay out. The full list sends the 20000 newest
+messages.
+
+The index follows the cache: `cache::delete_uids` removes what is moved,
+deleted or expunged; `cache::upsert_message` sends a message fetched on
+demand; `sync::sync_folder` sends what each sync wrote in batches of 200 and
+removes what a UIDVALIDITY purge dropped; `mail::delete_account` removes the
+account's messages. An item opens with `{ "account", "folder", "message" }`
+(the account id, the folder and the UID); the window switches to that account
+and folder and opens the message (`showMessage`, from `plugin:focus` or
+`window.__pendingPluginFocus`).
+
 ## Source layout
 
 ```
@@ -100,7 +123,7 @@ plugins/mail/
 ├── skills/mail.md
 ├── migrations/{001_init.sql,002_cache.sql,003_threads_flags_drafts_fts.sql}
 ├── src/{lib,plugin,routes,tools/mod,mail,cache,crypto,attach}.rs
-├── src/{imap,session,sync,compose,drafts}.rs
+├── src/{imap,session,sync,compose,drafts,search}.rs
 └── web/{plugin.js,plugin.css,compose-html.js,compose-html.test.mjs,icon.svg}
 ```
 

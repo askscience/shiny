@@ -51,6 +51,7 @@ impl Plugin for WordPlugin {
             .context_line(
                 "Word: enabled — THE app for writing documents (letters, reports, invoices, notes): stored as open .odt files with footnotes and comments; they export as .docx or PDF with a design (doc_design, doc_export).",
             );
+        builder.search(crate::search::all);
         builder.routes(route_specs());
         builder.tools([
             Arc::new(crate::tools::DocCreate) as Arc<dyn shiny_plugin_sdk::tools::Tool>,

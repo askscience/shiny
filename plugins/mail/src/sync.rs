@@ -323,6 +323,9 @@ pub async fn sync_folder(db: &Db, user_id: &str, a: Account, folder: String) -> 
     })
     .await?;
 
+    // A purge drops every cached UID: what is not fetched again leaves the
+    // search index after the batch (see below).
+    let purged: HashSet<String> = if delta.purge { cache::cached_uids(db, user_id, &a.id, &folder)? } else { HashSet::new() };
     let known: HashSet<String> = if delta.purge { HashSet::new() } else { cache::cached_uids(db, user_id, &a.id, &folder)? };
     let first_sync = prior.is_none();
     let mut new_mail: Vec<NewMail> = Vec::new();
@@ -367,6 +370,17 @@ pub async fn sync_folder(db: &Db, user_id: &str, a: Account, folder: String) -> 
     if new_count + repaired + gone.len() + flag_changes > 0 || delta.purge {
         bump_with(user_id, new_mail);
     }
+    // The desktop search: what was written, in batches; what a purge dropped
+    // for good. `delete_uids` already sent the expunged ones.
+    let written: Vec<String> = parsed.iter().filter(|(_, m)| m.is_some()).map(|(f, _)| f.uid.to_string()).collect();
+    let written_set: HashSet<&String> = written.iter().collect();
+    let dropped: Vec<String> = purged
+        .iter()
+        .filter(|u| !written_set.contains(u))
+        .map(|u| crate::search::key(&a.id, &folder, u))
+        .collect();
+    crate::search::gone(user_id, dropped);
+    crate::search::refresh(db, user_id, &a.id, &folder, &written);
     let total = cache::total(db, user_id, &a.id, &folder)?;
     Ok(json!({
         "account": a.email,

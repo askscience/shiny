@@ -79,6 +79,21 @@ On `register()` (`src/plugin.rs`) Studio installs:
   (`dsp::sampler::set_dir`).
 - **3 migrations** — `001_init.sql`, `002_arrangements.sql`, `003_presets.sql`.
 
+## Desktop search
+
+Studio takes part in the launcher's search (`search = "titles"` in
+`plugin.toml`, see [desktop-search.md](../../../docs/core/desktop-search.md)).
+`src/search.rs` turns each project (a saved arrangement) into an item: its
+title, a subtitle with tempo, length in bars and track count, its track names
+as the body and `{ "project": id }` to open it. Saved patterns are not offered:
+they are library clips that go into the open project, not documents of their
+own. The store sends each change as it is written (`insert_arrangement`,
+`update_arrangement`, `delete_arrangement`), so the window's routes and the
+agent tools are both covered; the full list answers a rebuild. The window opens
+a project handed to it from the launcher with `openProject`, from
+`plugin:focus` or `window.__pendingPluginFocus` (it still asks before dropping
+unsaved edits).
+
 ## Architecture summary
 
 ```
