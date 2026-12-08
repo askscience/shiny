@@ -1122,6 +1122,7 @@ export function setWidgetStore(store) {
   const raw = JSON.stringify(normalizeWidgetStore(store));
   localStorage.setItem(scopedKey(DESKTOP_WIDGETS_KEY), raw);
   persist(DESKTOP_WIDGETS_KEY, raw);
+  window.dispatchEvent(new CustomEvent('widgets:store'));
 }
 
 /* ── Wearable face (per-user, server-backed) ──────────────────

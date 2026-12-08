@@ -388,6 +388,7 @@ function syncRow(name) {
 function fitRow() {
   if (!rowEl) return;
   const more = rowEl.querySelector('.hud-window-menubar-more');
+  if (!more) return; // the row was emptied before this frame ran
   const items = [...rowEl.children].filter((n) => n !== more);
   for (const item of items) item.hidden = false;
   more.hidden = true;

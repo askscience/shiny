@@ -220,6 +220,8 @@ async function mountEntry(item, entry) {
     entry.impl = impl;
     entry.body.textContent = '';
     entry.ctrl = impl.mount(entry.body, ctxFor(item, entry)) || null;
+    // The edit tools were drawn before the module arrived: add its cog now.
+    if (editing) decorate(entry, { ...(currentItem(item.id) || item), ...entry.size });
   } catch (err) {
     console.warn(`widget ${item.plugin}/${item.widget} failed`, err);
     unavailable(entry.body, t('widgets.unavailable', null, 'Widget not available'));
@@ -793,7 +795,10 @@ export function initWidgets() {
   ensurePhoneBlock();
 
   void loadDefs().then(queueRender);
-  window.addEventListener('preferences:loaded', () => { store = getWidgetStore(); queueRender(); });
+  const reread = () => { store = getWidgetStore(); queueRender(); renderBar(); };
+  window.addEventListener('preferences:loaded', reread);
+  // Whoever wrote the layout (this module included), draw what is stored.
+  window.addEventListener('widgets:store', reread);
   window.addEventListener('plugins:changed', () => void loadDefs(true).then(() => { renderPanel(); queueRender(); }));
   window.addEventListener('desktop:changed', queueRender);
   window.addEventListener('resize', queueRender);

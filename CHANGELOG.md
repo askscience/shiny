@@ -15,6 +15,10 @@
   widgets with `web/widgets.json` and `web/widget.js`
   (docs/core/widgets.md).
 
+### Fixed
+
+- The window menu bar no longer throws when the window is resized while its row is being rebuilt.
+
 ## [0.4.5] - 2026-12-08
 
 ### Published plugins
