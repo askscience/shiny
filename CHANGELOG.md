@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-08
+
+### Published plugins
+
+These need LiteAura 0.4.6 (`min_host`), which lists plugin widgets:
+Music 0.1.5, Videos 0.1.1, Calendar 0.1.7, Tasks 0.1.3 and Monitor 0.1.2,
+each with its desktop widget.
+
 ### Added
 
 - Desktop widgets: live cards on the desktop, under the windows, and on the

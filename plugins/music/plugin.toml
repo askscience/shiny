@@ -1,6 +1,6 @@
 name = "music"
-version = "0.1.4"
-min_host = "0.4.5"
+version = "0.1.5"
+min_host = "0.4.6"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

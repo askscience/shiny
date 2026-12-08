@@ -1,6 +1,6 @@
 name = "videos"
-version = "0.1.0"
-min_host = "0.4.5"
+version = "0.1.1"
+min_host = "0.4.6"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

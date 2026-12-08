@@ -11,7 +11,7 @@ a missing file means a missing card, never an error.
 |---|---|
 | Plugin name | `monitor` |
 | Category | `System` |
-| Version / API level | `0.1.0` / `1` |
+| Version / API level | `0.1.2` / `1` |
 | Runtime | `process` (`bin/shiny-plugin-monitor`), idle-stopped after ten minutes |
 | Crate | `shiny-monitor-plugin` |
 | Database | none (sort, view and tree preferences live in the window's `localStorage`) |
