@@ -188,5 +188,15 @@
   "plugin.music.meta.stations.many": "{n} stazzjon",
   "plugin.music.meta.stations.other": "{n} stazzjonijiet",
   "plugin.music.discover.moods": "Burdati",
-  "plugin.music.filter.remove": "Neħħi l-filtru"
+  "plugin.music.filter.remove": "Neħħi l-filtru",
+  "plugin.music.section.home": "Dar",
+  "plugin.music.home.forYou": "Għalik",
+  "plugin.music.home.yourMusic": "Il-mużika tiegħek",
+  "plugin.music.home.trendingNo": "Nru {n} fit-tendenzi · {source}",
+  "plugin.music.home.mix": "Taħlita",
+  "plugin.music.home.lastPlayed": "L-aħħar indaqq",
+  "plugin.music.home.added": "Miżjuda reċentement",
+  "plugin.music.home.stations": "Radju · {country}",
+  "plugin.music.home.empty": "Għad m’hemm xejn",
+  "plugin.music.action.listen": "Isma’"
 }

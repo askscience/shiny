@@ -245,3 +245,14 @@ html[data-phone='1'] .ui-segmented > button.has-icon > span:not(.ui-icon) { disp
 html[data-phone='1'] .ui-segmented > button.has-icon { padding: 8px 10px; min-width: 44px; justify-content: center; }
 .ui-segmented > button.has-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 html[data-phone='1'] .ui-dialog-actions { justify-content: flex-end; gap: 12px; }
+
+/* Showcase home (heroBanner, shelf): smaller cards and banner in a narrow window or phone. */
+@container plugin-window (max-width: 560px) {
+  .ui-hero { height: 230px; border-radius: var(--radius-md, 14px); }
+  .ui-shelf { --shelf-card: 220px; }
+  .ui-shelf--poster { --shelf-card: 128px; }
+  .ui-shelf--square { --shelf-card: 136px; }
+  .ui-shelf--round { --shelf-card: 88px; }
+  .ui-shelf-head { margin: 18px 0 8px; }
+  .ui-shelf-arrows { display: none; }
+}

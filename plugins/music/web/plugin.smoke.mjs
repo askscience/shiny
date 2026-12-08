@@ -295,6 +295,26 @@ const stubs = {
     if (onClick) el.addEventListener('click', onClick);
     return el;
   },
+  heroBanner: ({ items = [], className } = {}) => {
+    const el = makeElement('section');
+    el.className = `ui-hero ${className || ''}`;
+    el.items = items;
+    return el;
+  },
+  shelf: ({ title, items = [], size } = {}) => {
+    const el = makeElement('section');
+    el.className = `ui-shelf ui-shelf--${size || 'wide'}`;
+    el.title = title;
+    el.append(...items);
+    return el;
+  },
+  shelfCard: ({ title, onClick } = {}) => {
+    const el = makeElement('div');
+    el.className = 'ui-shelf-card';
+    el.textContent = title;
+    if (onClick) el.addEventListener('click', onClick);
+    return el;
+  },
   getLocale: () => 'it',
   openUrl: async (url) => { calls.links.push(url); return true; },
   confirmDialog: async () => true,
@@ -370,6 +390,18 @@ check('the window is a music tile', tile.className.includes('music-tile'));
 check('the window bar is marked for the shell', !!tile.querySelector('[data-window-bar]'));
 check('the stylesheet is loaded from the plugin', head.children.some((c) => String(c.href).includes('/plugins/music/plugin.css')));
 check('the library status is read', calls.fetches.includes('/api/music/library'));
+
+/* ── The window opens on the home (the showcase) ─────────────── */
+check('the window opens on the home', tile.className.includes('music-tile--home'));
+const homeEl = tile.querySelector('.music-home');
+check('the home has topic chips', (homeEl?.querySelectorAll('.ui-chip') || []).length >= 5);
+const heroEl = homeEl?.querySelector('.ui-hero');
+check('the banner shows the top trending tracks', heroEl?.items?.length >= 1 && heroEl.items[0].title === DISCOVER_TRACKS[0].title, heroEl?.items?.[0]?.title);
+const shelvesEl = homeEl?.querySelectorAll('.ui-shelf') || [];
+check('the home has shelves (stations among them)', shelvesEl.length >= 2 && shelvesEl.some((x) => x.className.includes('ui-shelf--round')), String(shelvesEl.length));
+check('a restored station keeps the player pill on screen', !tile.className.includes('music-tile--idle'));
+tile.querySelector('.music-sections').setValue('library');
+await settle();
 check('a player bar is drawn', !!tile.querySelector('.music-player'));
 
 const station = JSON.parse(storage.get('music.station') || 'null');

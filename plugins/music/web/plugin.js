@@ -2,6 +2,7 @@ import {
   mediaCard, icon, iconButton, toolButton, searchBar, segmented, slider, paneStack,
   emptyState, spinner, toast, notify, setTileGlowFromUrl, listReveal, decodeText,
   toggleRow, input, confirmDialog, promptDialog, chip, pushBack, sheet, modal,
+  heroBanner, shelf, shelfCard,
 } from '../../ui/index.js';
 /**
  * The Music plugin's window: one player for the user's own music library, for
@@ -136,7 +137,7 @@ const GENRE_FB = {
   jazz: 'Jazz', lofi: 'Lo-fi', metal: 'Metal', pop: 'Pop', reggae: 'Reggae', rock: 'Rock', soundtrack: 'Soundtrack', world: 'World',
 };
 const MOOD_FB = { relaxed: 'Relaxed', happy: 'Happy', sad: 'Sad', energetic: 'Energetic', romantic: 'Romantic', dark: 'Dark', epic: 'Epic' };
-const SECTIONS = ['library', 'radio', 'discover'];
+const SECTIONS = ['home', 'library', 'radio', 'discover'];
 /** Details that belong to a section: opening one switches to it. */
 const LIBRARY_DETAILS = new Set(['album', 'artist', 'genre', 'playlist', 'folder']);
 const DISCOVER_DETAILS = new Set(['dcollection', 'dtrack']);
@@ -928,7 +929,9 @@ function loadRadio() {
 }
 
 const ui = {
-  section: SECTIONS.includes(load(STORE.section, 'library')) ? load(STORE.section, 'library') : 'library',
+  // The window always opens on the home (the showcase); the saved section is
+  // where "Your music" and the other chips lead.
+  section: 'home',
   discover: loadDiscover(),
   sources: null,           // the Discover sources this user can use (Jamendo needs a key)
   libView: LIB_VIEWS.some((v) => v.id === load(STORE.libView, '')) ? load(STORE.libView, 'albums') : 'albums',
@@ -1129,6 +1132,7 @@ function renderPlayer() {
   tileEl.classList.toggle('music-tile--active', active);
   tileEl.classList.toggle('music-tile--live', isStation && player.playing);
   tileEl.classList.toggle('music-tile--station', isStation);
+  tileEl.classList.toggle('music-tile--idle', !active && !player.queue.length);
 
   const title = playerTitle();
   if (title !== lastTitle) {
@@ -1628,13 +1632,14 @@ function onBack() {
 
 /** The window bar and classes for the section, without a redraw. */
 function applySection(section) {
-  ui.section = SECTIONS.includes(section) ? section : 'library';
+  ui.section = SECTIONS.includes(section) ? section : 'home';
   save(STORE.section, ui.section);
   if (search) {
     search.input.placeholder = {
       radio: m('search.radio', null, 'Stations or genres'),
       discover: m('search.discover', null, 'Search free music'),
       library: m('search.library', null, 'Songs, albums, artists'),
+      home: m('search.library', null, 'Songs, albums, artists'),
     }[ui.section];
   }
   sectionSwitch?.setValue(ui.section, { silent: true });
@@ -1643,10 +1648,12 @@ function applySection(section) {
   if (discoverSettingsBtn) discoverSettingsBtn.hidden = ui.section !== 'discover';
   tileEl?.classList.toggle('music-tile--radio', ui.section === 'radio');
   tileEl?.classList.toggle('music-tile--discover', ui.section === 'discover');
+  tileEl?.classList.toggle('music-tile--home', ui.section === 'home');
   buildPanes();
 }
 
 function setSection(section) {
+  ui.backHome = false;
   applySection(section);
   ui.detail = null;
   ui.trail = [];
@@ -1660,9 +1667,12 @@ function setSection(section) {
 function openDetail(detail) {
   const want = LIBRARY_DETAILS.has(detail.kind) ? 'library' : DISCOVER_DETAILS.has(detail.kind) ? 'discover' : ui.section;
   if (ui.section !== want) {
+    // A page opened from the home goes back to the home.
+    const fromHome = ui.section === 'home';
     applySection(want);
     ui.detail = null;
     ui.trail = [];
+    ui.backHome = fromHome;
   }
   if (ui.detail) ui.trail.push(ui.detail);
   ui.detail = detail;
@@ -1674,6 +1684,11 @@ function openDetail(detail) {
 }
 
 function goBack() {
+  if (!ui.trail.length && ui.backHome) {
+    ui.backHome = false;
+    setSection('home');
+    return;
+  }
   ui.detail = ui.trail.pop() || null;
   renderNav();
   void renderContent();
@@ -1725,6 +1740,7 @@ async function renderContent({ fresh = false } = {}) {
     if (ui.detail?.kind === 'settings') node = await renderSettings(stale);
     else if (ui.section === 'radio') node = await renderRadio(stale);
     else if (ui.section === 'discover') node = await renderDiscover(stale);
+    else if (ui.section === 'home' && !ui.detail && !ui.query) node = await renderHome(stale);
     else if (ui.detail) node = await renderDetail(ui.detail, stale);
     else if (ui.query) node = await renderSearch(stale);
     else node = await renderLibraryView(stale);
@@ -2642,6 +2658,164 @@ async function renderRadio(stale) {
   return f.node;
 }
 
+/* ── Home: the showcase that opens with the window ─────────── */
+
+/** Topic chips on the home: each one opens the section or the Discover filter it names. */
+const HOME_CHIPS = [
+  { key: 'home.forYou', fb: 'For you' },
+  { key: 'home.yourMusic', fb: 'Your music', go: () => setSection('library') },
+  { key: 'section.radio', fb: 'Radio', go: () => setSection('radio') },
+  { key: 'discover.trending', fb: 'Trending', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: null, mood: null }) },
+  { key: 'discover.mood.relaxed', fb: 'Relaxed', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: null, mood: 'relaxed' }) },
+  { key: 'discover.mood.energetic', fb: 'Energetic', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: null, mood: 'energetic' }) },
+  { key: 'discover.genre.jazz', fb: 'Jazz', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: 'jazz', mood: null }) },
+  { key: 'discover.genre.electronic', fb: 'Electronic', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: 'electronic', mood: null }) },
+  { key: 'discover.genre.lofi', fb: 'Lo-fi', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: 'lofi', mood: null }) },
+  { key: 'discover.genre.classical', fb: 'Classical', go: () => openDiscoverHome({ source: 'audius', view: 'trending', genre: 'classical', mood: null }) },
+];
+
+function openDiscoverHome(patch) {
+  Object.assign(ui.discover, patch);
+  save(STORE.discover, ui.discover);
+  setSection('discover');
+}
+
+/** Albums of the recently played tracks, newest first, one card each. */
+function recentAlbums(tracks) {
+  const seen = new Set();
+  const out = [];
+  for (const tr of tracks) {
+    if (tr.source || !tr.album) continue;
+    const artist = tr.album_artist || tr.artist || '';
+    const key = `${tr.album}\u0001${artist}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name: tr.album, artist, cover_url: tr.cover_url });
+  }
+  return out;
+}
+
+const settled = (r) => (r.status === 'fulfilled' ? r.value : null);
+
+/**
+ * The home: topic chips, a banner (the top trending tracks on Audius, or the
+ * music played last when the sources are out of reach), then shelves: albums
+ * played lately (or added lately), the popular stations of the country, the
+ * trending tracks and the library's albums. Every shelf loads on its own and
+ * an empty one is left out.
+ */
+async function renderHome(stale) {
+  setHead('', '');
+  const [recentR, albumsR, trendR, radioR] = await Promise.allSettled([
+    get('/api/music/recent'),
+    get('/api/music/albums?sort=added&limit=40'),
+    get(`/api/music/discover/browse?${qs({ source: 'audius', lang: getLocale?.() || '', limit: 24 })}`),
+    get(`/api/music/radio/search?${qs({ country: radioCountry(), limit: 16 })}`),
+  ]);
+  if (stale()) return null;
+  const recent = settled(recentR)?.tracks || [];
+  const albums = settled(albumsR)?.albums || [];
+  const trending = (settled(trendR)?.tracks || []).map((x) => ({ type: 'track', ...dItem(x) }));
+  const stations = (settled(radioR)?.stations || []).map(stationFrom);
+
+  const root = document.createElement('div');
+  root.className = 'music-home';
+
+  const chips = document.createElement('div');
+  chips.className = 'music-home-chips';
+  HOME_CHIPS.forEach((c, i) => chips.appendChild(chip({
+    label: m(c.key, null, c.fb),
+    active: i === 0,
+    onClick: () => c.go?.(),
+  })));
+  root.appendChild(chips);
+
+  const heroItems = trending.slice(0, 5).map((it, i) => ({
+    cover: it.art,
+    kicker: m('home.trendingNo', { n: i + 1, source: sourceName(it.source || 'audius') }, `No. ${i + 1} trending · ${sourceName(it.source || 'audius')}`),
+    kickerIcon: 'ui/music',
+    title: it.title,
+    meta: [it.artist, it.raw?.genre].filter(Boolean).join(' · '),
+    actions: [
+      { label: m('action.listen', null, 'Listen'), icon: 'ui/play', primary: true, onClick: () => void playDiscover(trending, { start: i }) },
+      { label: m('home.mix', null, 'Mix'), icon: 'ui/shuffle', onClick: () => void playDiscover(trending, { start: i, shuffle: true }) },
+    ],
+  }));
+  if (!heroItems.length && recent.length) {
+    const tr = recent[0];
+    heroItems.push({
+      cover: tr.cover_url,
+      kicker: m('home.lastPlayed', null, 'Played last'),
+      kickerIcon: 'ui/history',
+      title: tr.title,
+      meta: trackSub(tr),
+      actions: [{ label: m('action.listen', null, 'Listen'), icon: 'ui/play', primary: true, onClick: () => playTracks(recent, { start: 0 }) }],
+    });
+  }
+  if (heroItems.length) root.appendChild(heroBanner({ items: heroItems, className: 'music-home-hero' }));
+
+  const shelves = [];
+  const recentAl = recentAlbums(recent);
+  const albumCard = (a) => shelfCard({
+    title: a.name || unknownAlbum(),
+    subtitle: a.artist || unknownArtist(),
+    src: a.cover_url,
+    fallbackIcon: 'ui/music',
+    onClick: () => openDetail({ kind: 'album', name: a.name, artist: a.artist }),
+    onMenu: (x, y) => albumMenu(a, x, y),
+  });
+  if (recentAl.length) shelves.push(shelf({ title: m('view.recent', null, 'Recently played'), size: 'square', items: recentAl.slice(0, 20).map(albumCard) }));
+  else if (albums.length) shelves.push(shelf({ title: m('home.added', null, 'Added lately'), size: 'square', items: albums.slice(0, 20).map(albumCard) }));
+  if (stations.length) {
+    shelves.push(shelf({
+      title: m('home.stations', { country: countryName(radioCountry()) }, `Radio · ${countryName(radioCountry())}`),
+      size: 'round',
+      items: stations.map((st) => {
+        const card = shelfCard({
+          title: st.name,
+          src: st.favicon,
+          fallbackIcon: 'ui/broadcast',
+          current: player.kind === 'station' && player.station?.stationuuid === st.stationuuid,
+          onClick: () => playStation(st),
+          onMenu: (x, y) => stationMenu(st, x, y),
+        });
+        card.dataset.stationuuid = st.stationuuid || '';
+        return card;
+      }),
+    }));
+  }
+  if (trending.length > 5) {
+    shelves.push(shelf({
+      title: m('discover.trending', null, 'Trending'),
+      size: 'square',
+      items: trending.slice(5).map((it, k) => {
+        const card = shelfCard({
+          title: it.title,
+          subtitle: it.artist || unknownArtist(),
+          src: it.art,
+          fallbackIcon: 'ui/music',
+          current: currentTrack()?.discover_id === it.did,
+          onClick: () => void playDiscover(trending, { start: k + 5 }),
+          onMenu: (x, y) => void discoverMenu(it, trending, k + 5, x, y),
+        });
+        card.dataset.discoverId = it.did;
+        return card;
+      }),
+    }));
+  }
+  if (recentAl.length && albums.length) shelves.push(shelf({ title: m('home.added', null, 'Added lately'), size: 'square', items: albums.slice(0, 20).map(albumCard) }));
+  root.append(...shelves);
+
+  if (!heroItems.length && !shelves.length) {
+    root.appendChild(ui.summary && !ui.summary.tracks ? emptyLibrary() : statusBox(emptyState({
+      icon: 'ui/music',
+      title: m('home.empty', null, 'Nothing to show yet'),
+      body: m('error.tryAgain', null, 'Try again in a moment'),
+    })));
+  }
+  return root;
+}
+
 /* ── Discover: free, legal streaming ────────────────────────── */
 
 const sourceName = (id) => DISCOVER_SOURCES.find((x) => x.id === id)?.name || id;
@@ -3335,6 +3509,7 @@ export function mountMusicTile() {
   sectionSwitch = segmented({
     label: m('title', null, 'Music'),
     options: [
+      { value: 'home', label: m('section.home', null, 'Home'), icon: 'ui/home' },
       { value: 'library', label: m('section.library', null, 'Library'), icon: 'ui/music' },
       { value: 'radio', label: m('section.radio', null, 'Radio'), icon: 'ui/broadcast' },
       { value: 'discover', label: m('section.discover', null, 'Discover'), icon: 'ui/network' },
@@ -3355,6 +3530,7 @@ export function mountMusicTile() {
       ui.query = value.trim();
       ui.detail = null;
       ui.trail = [];
+      if (ui.query && ui.section === 'home') applySection('library');
       renderNav();
       if (ui.query && ui.section === 'library') panes?.show('content');
       void renderContent();

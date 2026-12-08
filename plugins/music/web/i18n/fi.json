@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} asema",
   "plugin.music.meta.stations.other": "{n} asemaa",
   "plugin.music.discover.moods": "Tunnelmat",
-  "plugin.music.filter.remove": "Poista suodatin"
+  "plugin.music.filter.remove": "Poista suodatin",
+  "plugin.music.section.home": "Koti",
+  "plugin.music.home.forYou": "Sinulle",
+  "plugin.music.home.yourMusic": "Musiikkisi",
+  "plugin.music.home.trendingNo": "Nro {n} trendeissä · {source}",
+  "plugin.music.home.mix": "Miksaus",
+  "plugin.music.home.lastPlayed": "Viimeksi kuunneltu",
+  "plugin.music.home.added": "Äskettäin lisätyt",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Ei vielä mitään näytettävää",
+  "plugin.music.action.listen": "Kuuntele"
 }

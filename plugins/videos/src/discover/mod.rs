@@ -1,6 +1,6 @@
 //! Discover: free, legal videos to stream next to the library.
 //!
-//! Four sources, none needing a key:
+//! Seven sources, none needing a key:
 //!
 //! - **Internet Archive** (`archive.rs`): public-domain feature films,
 //!   cartoons, the Prelinger archive, classic TV, silent films.
@@ -10,6 +10,13 @@
 //! - **Wikimedia Commons** (`commons.rs`): freely licensed videos (nature,
 //!   space, history), played from Wikimedia's own WebM transcodes.
 //! - **NASA** (`nasa.rs`): the NASA Image and Video Library, public domain.
+//! - **TED** (`ted.rs`): TED's video podcast feeds (MP4, CC BY-NC-ND 4.0).
+//! - **Video podcasts** (`podcast.rs`, feeds read by `feed.rs`): shows found
+//!   through the iTunes Search API, a starter list, the user's subscriptions.
+//! - **YouTube** (`youtube.rs`, ranked by `youtube_suggest.rs`): search,
+//!   "up next" and a personal home; it plays in YouTube's embed player, so
+//!   its videos carry `kind: "youtube"` and it is not in [`SOURCES`] (the
+//!   window reaches it through `/api/videos/youtube/...`).
 //!
 //! Results are [`DVideo`]s with ids `<source>:<source id>` (`archive:night_of_the_living_dead`,
 //! `peertube:video.blender.org/<uuid>`, `commons:<page id>`, `nasa:<nasa id>`).
@@ -22,8 +29,13 @@
 
 pub mod archive;
 pub mod commons;
+pub mod feed;
 pub mod nasa;
 pub mod peertube;
+pub mod podcast;
+pub mod ted;
+pub mod youtube;
+pub mod youtube_suggest;
 
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
@@ -47,9 +59,13 @@ pub enum Source {
     Peertube,
     Commons,
     Nasa,
+    Ted,
+    Podcast,
+    Youtube,
 }
 
-pub const SOURCES: &[Source] = &[Source::Archive, Source::Peertube, Source::Commons, Source::Nasa];
+/// The sources the window browses alike (all play in a `<video>`).
+pub const SOURCES: &[Source] = &[Source::Archive, Source::Peertube, Source::Commons, Source::Nasa, Source::Ted, Source::Podcast];
 
 impl Source {
     pub fn parse(s: &str) -> Option<Source> {
@@ -58,6 +74,9 @@ impl Source {
             "peertube" | "sepia" => Some(Source::Peertube),
             "commons" | "wikimedia" | "wikimedia commons" | "wikipedia" => Some(Source::Commons),
             "nasa" => Some(Source::Nasa),
+            "ted" => Some(Source::Ted),
+            "podcast" | "podcasts" => Some(Source::Podcast),
+            "youtube" | "yt" => Some(Source::Youtube),
             _ => None,
         }
     }
@@ -68,6 +87,9 @@ impl Source {
             Source::Peertube => "peertube",
             Source::Commons => "commons",
             Source::Nasa => "nasa",
+            Source::Ted => "ted",
+            Source::Podcast => "podcast",
+            Source::Youtube => "youtube",
         }
     }
 
@@ -77,6 +99,9 @@ impl Source {
             Source::Peertube => "PeerTube",
             Source::Commons => "Wikimedia Commons",
             Source::Nasa => "NASA",
+            Source::Ted => "TED",
+            Source::Podcast => "Video podcasts",
+            Source::Youtube => "YouTube",
         }
     }
 
@@ -87,6 +112,17 @@ impl Source {
             Source::Peertube => peertube::VIEWS,
             Source::Commons => commons::VIEWS,
             Source::Nasa => nasa::VIEWS,
+            Source::Ted => ted::VIEWS,
+            Source::Podcast => podcast::VIEWS,
+            Source::Youtube => youtube::VIEWS,
+        }
+    }
+
+    /// How its videos play: `video` (a `<video>`) or `youtube` (the embed).
+    pub fn kind(self) -> &'static str {
+        match self {
+            Source::Youtube => "youtube",
+            _ => "video",
         }
     }
 }
@@ -113,6 +149,21 @@ pub struct DVideo {
     pub stream_url: String,
     /// A subtitle file (SRT or WebVTT) the source offers, if any.
     pub captions_url: String,
+    /// How it plays: `video` or `youtube` (then `stream_url` is the embed).
+    pub kind: String,
+    /// Unix seconds it was published, when the source dates it (podcasts).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub published: i64,
+    /// The show or feed it belongs to (podcasts, TED).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub show: String,
+    /// Who to credit besides the author (TED).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub attribution: String,
+}
+
+fn is_zero(n: &i64) -> bool {
+    *n == 0
 }
 
 /// A page of results.
@@ -161,6 +212,9 @@ pub fn parse_id(id: &str) -> Option<(Source, String)> {
         Source::Peertube => peertube::split_id(rest).is_some(),
         Source::Commons => rest.chars().all(|c| c.is_ascii_digit()) && rest.len() <= 12,
         Source::Nasa => nasa::valid_id(rest),
+        Source::Ted => ted::valid_id(rest),
+        Source::Podcast => podcast::split_id(rest).is_some(),
+        Source::Youtube => youtube::valid_id(rest),
     };
     ok.then(|| (source, rest.to_string()))
 }
@@ -262,7 +316,7 @@ fn seen() -> &'static Mutex<HashMap<String, DVideo>> {
     S.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
-fn remember(videos: &[DVideo]) {
+pub(crate) fn remember(videos: &[DVideo]) {
     if let Ok(mut s) = seen().lock() {
         if s.len() > 4000 {
             s.clear();
@@ -284,7 +338,16 @@ pub async fn browse(source: Source, q: &Query) -> Result<Page, AppError> {
         Source::Peertube => peertube::browse(q).await?,
         Source::Commons => commons::browse(q).await?,
         Source::Nasa => nasa::browse(q).await?,
+        Source::Ted => ted::browse(q).await?,
+        Source::Podcast => podcast::browse(q).await?,
+        Source::Youtube => youtube::browse(q).await?,
     };
+    let mut page = page;
+    for v in &mut page.videos {
+        if v.kind.is_empty() {
+            v.kind = source.kind().into();
+        }
+    }
     remember(&page.videos);
     Ok(page)
 }
@@ -298,7 +361,20 @@ pub async fn detail(id: &str) -> Result<DVideo, AppError> {
         Source::Peertube => peertube::detail(&sid).await?,
         Source::Commons => commons::detail(&sid).await?,
         Source::Nasa => nasa::detail(&sid, known.as_ref()).await?,
+        // A podcast episode or a talk the list already had needs no fetch.
+        Source::Ted | Source::Podcast if known.as_ref().is_some_and(|k| safe_https(&k.stream_url).is_some()) => {
+            known.clone().unwrap_or_default()
+        }
+        Source::Ted => ted::detail(&sid).await?,
+        Source::Podcast => podcast::detail(&sid).await?,
+        Source::Youtube => match known.clone() {
+            Some(k) => k,
+            None => youtube::detail(&sid).await?,
+        },
     };
+    if v.kind.is_empty() {
+        v.kind = source.kind().into();
+    }
     if let Some(k) = known {
         if v.artwork.is_empty() {
             v.artwork = k.artwork;
@@ -379,6 +455,12 @@ pub async fn resolve(db: &Db, uid: &str, ids: &[String]) -> Result<(Vec<Item>, u
                 continue;
             }
         }
+        // An episode's feed URL may only be in the table (after a restart).
+        if let Some((Source::Podcast, sid)) = parse_id(id) {
+            if let Some((fkey, _)) = podcast::split_id(&sid) {
+                podcast::url_from_db(db, fkey);
+            }
+        }
         match detail(id).await {
             Ok(v) => {
                 let row = store(db, uid, &v)?;
@@ -425,6 +507,11 @@ mod tests {
         assert!(parse_id("commons:File:x.webm").is_none());
         assert!(parse_id("nasa:NDTV000908_Apollo Digest").is_some());
         assert!(parse_id("youtube:abc").is_none());
+        assert_eq!(parse_id("youtube:dQw4w9WgXcQ"), Some((Source::Youtube, "dQw4w9WgXcQ".into())));
+        assert_eq!(parse_id("ted:126384"), Some((Source::Ted, "126384".into())));
+        assert!(parse_id("ted:../x").is_none());
+        assert!(parse_id("podcast:0123456789abcdef/fedcba9876543210").is_some());
+        assert!(parse_id("podcast:https://x.org/feed").is_none());
         assert!(parse_id("nasa:").is_none());
     }
 

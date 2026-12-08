@@ -188,5 +188,15 @@
   "plugin.music.meta.stations.many": "{n} stáisiún",
   "plugin.music.meta.stations.other": "{n} stáisiún",
   "plugin.music.discover.moods": "Meoin",
-  "plugin.music.filter.remove": "Bain an scagaire"
+  "plugin.music.filter.remove": "Bain an scagaire",
+  "plugin.music.section.home": "Baile",
+  "plugin.music.home.forYou": "Duitse",
+  "plugin.music.home.yourMusic": "Do cheol",
+  "plugin.music.home.trendingNo": "Uimh. {n} sa treocht · {source}",
+  "plugin.music.home.mix": "Meascán",
+  "plugin.music.home.lastPlayed": "Seinnte go deireanach",
+  "plugin.music.home.added": "Curtha leis le déanaí",
+  "plugin.music.home.stations": "Raidió · {country}",
+  "plugin.music.home.empty": "Níl aon rud le taispeáint fós",
+  "plugin.music.action.listen": "Éist"
 }

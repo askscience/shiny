@@ -508,3 +508,31 @@ body.fs-active #tile-grid .videos-tile.videos-tile--fullscreen > .tile-header--m
   .videos-row-art { width: 88px; height: 50px; }
   .videos-prevbtn { display: none; }
 }
+
+/* ── Home (showcase) ────────────────────────────────────────── */
+
+.videos-tile--home .videos-head { display: none; }
+.videos-showcase { display: flex; flex-direction: column; min-width: 0; padding-top: 10px; }
+.videos-home-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 20px 14px;
+  margin: 0 -20px;
+}
+.videos-home-chips::-webkit-scrollbar { display: none; }
+.videos-home-chips > .ui-chip { flex: none; }
+.videos-shelf-slot:empty, .videos-hero-slot:empty { display: none; }
+
+/* ── YouTube: its own player, under the window's top bar ────── */
+
+.videos-embed { display: none; position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.videos-player.is-embed .videos-embed { display: block; top: 52px; height: calc(100% - 52px); }
+.videos-player.is-embed .videos-video,
+.videos-player.is-embed .videos-pbottom,
+.videos-player.is-embed .videos-busy { display: none; }
+.videos-player.is-embed .videos-ptop { opacity: 1; pointer-events: auto; background: #000; }
+.videos-player.is-embed { cursor: auto; }
+.videos-topfull { display: none; margin-left: auto; }
+.videos-player.is-embed .videos-topfull { display: inline-flex; }

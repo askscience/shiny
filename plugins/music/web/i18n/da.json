@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} station",
   "plugin.music.meta.stations.other": "{n} stationer",
   "plugin.music.discover.moods": "Stemninger",
-  "plugin.music.filter.remove": "Fjern filteret"
+  "plugin.music.filter.remove": "Fjern filteret",
+  "plugin.music.section.home": "Hjem",
+  "plugin.music.home.forYou": "Til dig",
+  "plugin.music.home.yourMusic": "Din musik",
+  "plugin.music.home.trendingNo": "Nr. {n} på trend · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Senest afspillet",
+  "plugin.music.home.added": "Tilføjet for nylig",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Intet at vise endnu",
+  "plugin.music.action.listen": "Lyt"
 }

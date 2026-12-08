@@ -1109,3 +1109,198 @@ html[data-motion='depth'] .ui-panes.is-stacked .ui-pane:not(.is-floor) { transit
 .ui-autocomplete-title { font-size: 13px; line-height: 1.3; }
 .ui-autocomplete-sub { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
 @media (pointer: coarse) { .ui-autocomplete-option { min-height: 44px; } }
+
+/* ── Showcase home: heroBanner, shelf, shelfCard (media windows) ─────── */
+
+.ui-hero {
+  position: relative;
+  flex: none;
+  height: clamp(220px, 28cqw, 400px);
+  border-radius: var(--radius-lg, 20px);
+  overflow: hidden;
+  background: var(--glass-strong);
+  container-type: inline-size;
+}
+.ui-hero-stage { position: absolute; inset: 0; display: flex; align-items: center; gap: clamp(16px, 3cqw, 36px); padding: 0 clamp(18px, 3.4cqw, 44px); }
+.ui-hero-bg { position: absolute; inset: 0; }
+.ui-hero-bg img { width: 100%; height: 100%; object-fit: cover; display: block; animation: uiHeroIn 600ms var(--motion-ease) both; }
+.ui-hero:not(.ui-hero--cover) .ui-hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Media scrim: the text sits on the picture, whatever the theme. */
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.36) 45%, transparent 78%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.5), transparent 45%);
+}
+.ui-hero--cover .ui-hero-bg { inset: -48px; }
+.ui-hero--cover .ui-hero-bg img { filter: blur(48px) saturate(1.4) brightness(0.6); }
+.ui-hero-cover {
+  position: relative;
+  flex: none;
+  width: clamp(120px, 20cqw, 230px);
+  aspect-ratio: 1;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+.ui-hero-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-hero:not(.ui-hero--cover) .ui-hero-text { align-self: flex-end; padding-bottom: clamp(18px, 3cqw, 38px); }
+.ui-hero-text { position: relative; min-width: 0; max-width: min(620px, 70cqw); color: #fff; }
+.ui-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.86;
+}
+.ui-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.2cqw, 38px);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 10px 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ui-hero-meta { font-size: 14px; opacity: 0.86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ui-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform var(--motion-feedback) var(--motion-ease), background var(--motion-feedback) var(--motion-ease);
+}
+.ui-hero-btn:hover { background: rgba(255, 255, 255, 0.3); }
+.ui-hero-btn:active { transform: scale(0.96); }
+.ui-hero-btn.is-primary { background: #fff; color: #000; }
+.ui-hero-btn.is-round { width: 40px; padding: 0; justify-content: center; }
+.ui-hero-btn:focus-visible, .ui-hero-dot:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.ui-hero-dots { position: absolute; right: 24px; bottom: 22px; display: flex; gap: 6px; }
+.ui-hero-dots[hidden] { display: none; }
+.ui-hero-dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: width var(--motion-reveal) var(--motion-ease); }
+.ui-hero-dot.is-active { width: 24px; background: #fff; }
+@keyframes uiHeroIn { from { opacity: 0.4; transform: scale(1.02); } }
+@container (max-width: 520px) {
+  .ui-hero-cover { display: none; }
+  .ui-hero-meta { white-space: normal; }
+  .ui-hero-dots { right: 16px; bottom: 14px; }
+}
+
+.ui-shelf { --shelf-card: 280px; display: flex; flex-direction: column; min-width: 0; }
+.ui-shelf--poster { --shelf-card: 170px; }
+.ui-shelf--square { --shelf-card: 168px; }
+.ui-shelf--round { --shelf-card: 112px; }
+.ui-shelf-head { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; }
+.ui-shelf-title {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-shelf-arrows { flex: none; display: flex; gap: 4px; }
+.ui-shelf-arrows[hidden] { display: none; }
+.ui-shelf-arrows .ui-btn { border-radius: 50%; background: var(--glass-strong); }
+.ui-shelf-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--shelf-card);
+  gap: 14px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.ui-shelf-track::-webkit-scrollbar { display: none; }
+.ui-shelf-card { min-width: 0; scroll-snap-align: start; cursor: pointer; outline: none; }
+.ui-shelf-card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--glass-strong);
+  color: var(--muted);
+  transition: transform var(--motion-feedback) var(--motion-ease), box-shadow var(--motion-feedback) var(--motion-ease);
+}
+.ui-shelf--poster .ui-shelf-card-art { aspect-ratio: 2 / 3; }
+.ui-shelf--square .ui-shelf-card-art { aspect-ratio: 1; border-radius: 10px; }
+.ui-shelf--round .ui-shelf-card-art { aspect-ratio: 1; border-radius: 50%; background: var(--bg-elevated, var(--surface)); border: 1px solid var(--glass-border); }
+.ui-shelf-card-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-shelf--round .ui-shelf-card-art img { inset: 18%; width: 64%; height: 64%; object-fit: contain; }
+.ui-shelf-card:hover .ui-shelf-card-art { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16); }
+.ui-shelf-card:focus-visible .ui-shelf-card-art { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ui-shelf-card.is-current .ui-shelf-card-title { color: var(--accent); }
+.ui-shelf-card-badge,
+.ui-shelf-card-dur {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.ui-shelf-card-badge { left: 7px; top: 7px; }
+.ui-shelf-card-dur { right: 7px; bottom: 7px; font-variant-numeric: tabular-nums; }
+.ui-shelf-card-live { position: absolute; left: 50%; bottom: 8px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--danger, #e33); }
+.ui-shelf-card-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.35); }
+.ui-shelf-card-progress > span { display: block; height: 100%; background: var(--danger, #e33); }
+.ui-shelf-card-more.ui-btn {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity var(--motion-feedback) var(--motion-ease);
+}
+.ui-shelf-card:hover .ui-shelf-card-more, .ui-shelf-card-more:focus-visible { opacity: 1; }
+@media (hover: none) { .ui-shelf-card-more.ui-btn { display: none; } }
+.ui-shelf-card-text { padding-top: 8px; min-width: 0; }
+.ui-shelf--round .ui-shelf-card-text { text-align: center; }
+.ui-shelf-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ui-shelf-card-sub { margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-hero-bg img { animation: none; }
+  .ui-shelf-card-art { transition: none; }
+}

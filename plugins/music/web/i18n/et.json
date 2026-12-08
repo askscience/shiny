@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} jaam",
   "plugin.music.meta.stations.other": "{n} jaama",
   "plugin.music.discover.moods": "Meeleolud",
-  "plugin.music.filter.remove": "Eemalda filter"
+  "plugin.music.filter.remove": "Eemalda filter",
+  "plugin.music.section.home": "Avaleht",
+  "plugin.music.home.forYou": "Sulle",
+  "plugin.music.home.yourMusic": "Sinu muusika",
+  "plugin.music.home.trendingNo": "Nr {n} trendides · {source}",
+  "plugin.music.home.mix": "Miks",
+  "plugin.music.home.lastPlayed": "Viimati kuulatud",
+  "plugin.music.home.added": "Hiljuti lisatud",
+  "plugin.music.home.stations": "Raadio · {country}",
+  "plugin.music.home.empty": "Veel pole midagi näidata",
+  "plugin.music.action.listen": "Kuula"
 }

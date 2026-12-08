@@ -180,5 +180,15 @@
   "plugin.music.meta.stations.few": "{n} stații",
   "plugin.music.meta.stations.other": "{n} de stații",
   "plugin.music.discover.moods": "Stări",
-  "plugin.music.filter.remove": "Elimină filtrul"
+  "plugin.music.filter.remove": "Elimină filtrul",
+  "plugin.music.section.home": "Acasă",
+  "plugin.music.home.forYou": "Pentru tine",
+  "plugin.music.home.yourMusic": "Muzica ta",
+  "plugin.music.home.trendingNo": "Nr. {n} în tendințe · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Ascultat ultima dată",
+  "plugin.music.home.added": "Adăugate recent",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Încă nimic de afișat",
+  "plugin.music.action.listen": "Ascultă"
 }

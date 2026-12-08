@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} zender",
   "plugin.music.meta.stations.other": "{n} zenders",
   "plugin.music.discover.moods": "Stemmingen",
-  "plugin.music.filter.remove": "Filter verwijderen"
+  "plugin.music.filter.remove": "Filter verwijderen",
+  "plugin.music.section.home": "Start",
+  "plugin.music.home.forYou": "Voor jou",
+  "plugin.music.home.yourMusic": "Jouw muziek",
+  "plugin.music.home.trendingNo": "Nr. {n} trending · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Laatst beluisterd",
+  "plugin.music.home.added": "Onlangs toegevoegd",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Nog niets te tonen",
+  "plugin.music.action.listen": "Luisteren"
 }

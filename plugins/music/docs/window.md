@@ -5,14 +5,21 @@ module's version query, so an update never meets a cached stylesheet) is the
 Music window. Its default export is the usual surface
 `{ name: 'music', icon, mount, unmount, getElement, wireEvents, contextMenu }`.
 Controls come from `web/ui` (`segmented`, `searchBar`, `toolButton`,
-`iconButton`, `slider`, `mediaCard`, `paneStack`, `emptyState`, `toggleRow`, `chip`, `sheet`, `modal`,
+`iconButton`, `slider`, `mediaCard`, `heroBanner`, `shelf`, `shelfCard`, `paneStack`, `emptyState`, `toggleRow`, `chip`, `sheet`, `modal`,
 dialogs); icons from the catalogue (`ui/shuffle`, `ui/skip-next`,
 `ui/skip-previous` and `ui/repeat-one` were added to it for this window).
 Every string is in `web/i18n`.
 
 ## Layout
 
-- **Window bar** (`data-window-bar`): the Library | Radio | Discover switch
+- **Home** (the window always opens here): a showcase with no head. A chip
+  row (For you, Your music, Radio, Discover), a hero banner of Audius
+  trending tracks (cover art, Listen and Mix), then horizontal shelves:
+  recently played albums, albums added lately, stations as round logos and
+  trending tracks. Each shelf appears once it has something; a card plays or
+  opens its detail page, and Back from there returns home. Searching from
+  Home searches the library.
+- **Window bar** (`data-window-bar`): the Home | Library | Radio | Discover switch
   (icons alone on a phone), the search field (songs, albums and artists;
   stations by name; or free music in the current source), and in the
   library a rescan button (it spins while a scan runs) and the folders page,
@@ -32,7 +39,9 @@ Every string is in `web/i18n`.
   rename, delete), then cover grids, track lists or a detail page (album,
   artist, genre, playlist, folder) with a back button. Track rows show the
   number, title, artist and album, duration, a star and a menu.
-- **Player bar**: cover, title (a marquee when it is long) and meta, the star,
+- **Player bar**: a floating pill over the content's bottom edge (rounded,
+  blurred, at most 920 px wide), hidden while nothing plays and the queue is
+  empty; when it shows, the content and the queue keep room for it. Cover, title (a marquee when it is long) and meta, the star,
   shuffle, previous, play or pause, next, repeat (off, all, one), stop, the
   position slider with times (a "Live" mark for a station), mute and volume,
   and the queue button.

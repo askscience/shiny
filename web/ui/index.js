@@ -55,7 +55,7 @@ export {
 } from './components/glow.js';
 
 export { dial } from './components/dial.js';
-export { mediaCard } from './components/media.js';
+export { mediaCard, heroBanner, shelf, shelfCard } from './components/media.js';
 export { confirmDialog, promptDialog } from './components/dialog.js';
 export { menuSurface, menuItem } from './components/menu.js';
 export { autocomplete } from './components/autocomplete.js';

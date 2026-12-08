@@ -4,7 +4,9 @@
 
 `videos` is one player for the user's own video files (a library indexed from
 `~/Videos` and any folders they add) and for free, legal streaming
-(**Discover**: the Internet Archive, PeerTube, Wikimedia Commons and NASA).
+(**Discover**: the Internet Archive, PeerTube, Wikimedia Commons, NASA,
+TED and video podcasts) and for **YouTube**, played in YouTube's own embed
+player.
 It mirrors the Music plugin: the same window shape, the same kind of tools.
 Paid services (Netflix, Disney+, Prime Video) are not in it: their terms
 allow them only in their own players, so they stay in the Browser.
@@ -16,10 +18,10 @@ allow them only in their own players, so they stay in the Browser.
 | **Runtime** | `process` (`shiny-plugin-videos`) |
 | **Rust crate** | `shiny-videos-plugin` |
 | **Agent tools** | 7, see [tools.md](./tools.md) |
-| **REST routes** | 34 under `/api/videos`, see [routes.md](./routes.md) |
+| **REST routes** | 46 under `/api/videos`, see [routes.md](./routes.md) |
 | **Window surface** | yes, see [window.md](./window.md) |
-| **Database tables** | 6, see [architecture.md](./architecture.md) |
-| **Dependencies** | `shiny-plugin-sdk`, `reqwest` (rustls), `axum`, `tokio`, `sha2`, `hex`, `serde`, `uuid`; ffmpeg and ffprobe on the system (optional) |
+| **Database tables** | 9, see [architecture.md](./architecture.md) |
+| **Dependencies** | `shiny-plugin-sdk`, `reqwest` (rustls), `axum`, `tokio`, `futures`, `roxmltree`, `chrono`, `url`, `sha2`, `hex`, `serde`, `uuid`; ffmpeg and ffprobe on the system (optional) |
 
 ## What it does
 
@@ -29,7 +31,10 @@ allow them only in their own players, so they stay in the Browser.
   ffprobe (length, size, codecs, embedded text subtitles). Titles, shows,
   seasons, episodes and years come from the file names (`Show S01E02`,
   `Show 1x02`, a `Season 2` folder, `Film (1968)`).
-- **Browsing.** Home (continue watching, shows, recently added), Continue
+- **Home.** The window opens on a showcase: chips, a hero banner of
+  YouTube picks, and shelves from every source (continue watching, YouTube
+  topics, shows, films, podcasts, NASA, TED). See [window.md](./window.md).
+- **Browsing.** Overview (continue watching, shows, recently added), Continue
   watching, Shows (episodes by season with the next one to watch), Films,
   Folders, Recently watched and Favourites, plus search over titles, shows
   and file names.
@@ -66,9 +71,23 @@ allow them only in their own players, so they stay in the Browser.
     in VP9 WebM;
   - **NASA** (images.nasa.gov): space, earth, Mars, the Moon, launches,
     telescopes, with captions.
+  - **TED** (TED's video podcast feeds): talks by topic and TED-Ed, MP4,
+    CC BY-NC-ND 4.0; the feeds stopped growing in 2023;
+  - **Video podcasts**: search (iTunes, video feeds only), a starter shelf
+    of active shows (TWiT, Democracy Now!, tagesschau, c't uplink, UCTV,
+    DW), any feed URL the user pastes, and subscriptions with their newest
+    episodes.
   A video's page shows its licence and a link to the source. Played or
   listed, a Discover video becomes a row like a file, so it resumes and
   joins lists.
+- **YouTube.** Search, a personal home (topic chips from what the user
+  searches and watches, a shelf per topic, "up next" for the last watch,
+  trending at first) and "up next" for the playing video, from a small
+  content-based ranker ported from the YouTube plugin. Nothing needs a key.
+  What it learns is kept (`videos_youtube_signals`), and the YouTube
+  plugin's watch history is imported once. Watched videos become rows, so
+  history, favourites and lists take them; they play in YouTube's embed
+  player.
 - **Assistant.** Seven tools: play, control, what is playing, search the
   library, search Discover, lists, library folders and scans.
 - **Desktop search.** Lists and shows appear in the launcher's search

@@ -2,6 +2,7 @@ import {
   mediaCard, icon, toolButton, searchBar, segmented, slider, paneStack,
   emptyState, spinner, toast, listReveal, input, confirmDialog, promptDialog,
   chip, pushBack, progress,
+  heroBanner, shelf, shelfCard,
 } from '../../ui/index.js';
 /**
  * The Videos plugin's window: one player for the user's own videos and for
@@ -59,9 +60,9 @@ const PAGE = 60;
 const DISCOVER_PAGE = 30;
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
-const SECTIONS = ['library', 'discover', 'lists'];
+const SECTIONS = ['home', 'library', 'discover', 'lists'];
 const LIB_VIEWS = [
-  { id: 'home', icon: 'ui/home', fb: 'Home' },
+  { id: 'overview', icon: 'ui/grid', fb: 'Overview' },
   { id: 'continue', icon: 'ui/history', fb: 'Continue watching' },
   { id: 'shows', icon: 'ui/layers', fb: 'Shows' },
   { id: 'films', icon: 'ui/video', fb: 'Films' },
@@ -76,12 +77,13 @@ const FALLBACK_SOURCES = [
   { id: 'commons', name: 'Wikimedia Commons', views: ['nature', 'space', 'history', 'animals', 'science', 'cities'] },
   { id: 'nasa', name: 'NASA', views: ['space', 'earth', 'mars', 'moon', 'launches', 'telescopes'] },
 ];
-const SOURCE_ICON = { archive: 'ui/archive', peertube: 'ui/network', commons: 'ui/image', nasa: 'ui/navigator' };
+const SOURCE_ICON = { archive: 'ui/archive', peertube: 'ui/network', commons: 'ui/image', nasa: 'ui/navigator', ted: 'ui/present', podcast: 'ui/broadcast', youtube: 'ui/youtube' };
 const VIEW_FB = {
   films: 'Films', animation: 'Animation', documentary: 'Documentaries', tv: 'TV', silent: 'Silent films',
   scifi: 'Sci-fi and horror', comedy: 'Comedy', popular: 'Popular', recent: 'Recent', science: 'Science',
   education: 'Education', animals: 'Animals', art: 'Art', nature: 'Nature', space: 'Space', history: 'History',
   cities: 'Cities', earth: 'Earth', mars: 'Mars', moon: 'Moon', launches: 'Launches', telescopes: 'Telescopes',
+  latest: 'Latest', society: 'Society', arts: 'Arts', kids: 'Kids and family', music: 'Music', news: 'News and politics', teded: 'TED-Ed',
 };
 
 const m = (key, params, fallback) => t(`plugin.videos.${key}`, params, fallback);
@@ -178,6 +180,7 @@ const player = {
 };
 
 let video = null;
+let frame = null;        // the YouTube embed, for kind "youtube"
 let prepareTimer = 0;
 let progressTimer = 0;
 let reportTimer = 0;
@@ -191,8 +194,9 @@ const current = () => player.queue[player.index] || null;
 /* ── UI state ───────────────────────────────────────────────── */
 
 const ui = {
-  section: SECTIONS.includes(load(STORE.section, 'library')) ? load(STORE.section, 'library') : 'library',
-  libView: LIB_VIEWS.some((v) => v.id === load(STORE.libView, 'home')) ? load(STORE.libView, 'home') : 'home',
+  // The window always opens on the home (the showcase).
+  section: 'home',
+  libView: LIB_VIEWS.some((v) => v.id === load(STORE.libView, 'overview')) ? load(STORE.libView, 'overview') : 'overview',
   discover: { source: 'archive', view: '', ...(load(STORE.discover, null) || {}) },
   sources: FALLBACK_SOURCES,
   detail: null,
@@ -308,17 +312,89 @@ function playIndex(i, { position = null } = {}) {
   else loadSource(v);
 }
 
-/** Point the element at the video's bytes. */
+/** Point the element at the video's bytes (or YouTube's player at the video). */
 function loadSource(v) {
   if (!video) return;
   clearTracks();
   showPrepare(null);
+  if (isYouTube(v)) { loadEmbed(v); return; }
+  leaveEmbed();
   video.src = v.stream_url || `/api/videos/stream/${encodeURIComponent(v.id)}`;
   video.playbackRate = 1;
   applyVolume();
   addTracks(v);
   const p = video.play();
   if (p?.catch) p.catch(() => setPlaying(false));
+}
+
+const isYouTube = (v) => v?.kind === 'youtube' || v?.source === 'youtube';
+const ytId = (v) => v?.video_id || v?.source_id || String(v?.id || '').replace(/^youtube:/, '');
+
+function embedSrc(v) {
+  const origin = encodeURIComponent(window.location?.origin || '');
+  return `https://www.youtube.com/embed/${encodeURIComponent(ytId(v))}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${origin}`;
+}
+
+/**
+ * A YouTube video plays in YouTube's own player (an iframe over the stage):
+ * the window's seek row and keys step aside, the top bar stays. The watch
+ * teaches the suggestions (POST /youtube/watched, which also stores the
+ * video as a played row for Recently watched and the lists).
+ */
+function loadEmbed(v) {
+  video.pause();
+  video.removeAttribute('src');
+  try { video.load(); } catch (_) { /* nothing loaded */ }
+  P.root?.classList.add('is-embed');
+  P.root?.classList.remove('is-idle', 'is-waiting');
+  if (frame) frame.src = embedSrc(v);
+  setPlaying(true);
+  window.clearInterval(progressTimer);
+  progressTimer = 0;
+  void send('/api/videos/youtube/watched', {
+    video_id: ytId(v), title: v.title || '', channel: v.channel || v.author || '',
+    duration: v.duration || (v.duration_s ? clock(v.duration_s) : ''), thumbnail: v.thumbnail || v.artwork || '',
+  }).catch(() => {});
+}
+
+function leaveEmbed() {
+  if (!P.root?.classList.contains('is-embed')) return;
+  P.root.classList.remove('is-embed');
+  frame?.removeAttribute('src');
+}
+
+/** The embed's state reports (IFrame API messages): 0 is "ended". */
+function onEmbedMessage(event) {
+  if (!frame || event.source !== frame.contentWindow) return;
+  if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(event.origin || '')) return;
+  let data = event.data;
+  if (typeof data === 'string') {
+    try { data = JSON.parse(data); } catch (_) { return; }
+  }
+  const ended = (data?.event === 'onStateChange' && data.info === 0)
+    || (data?.event === 'infoDelivery' && data.info?.playerState === 0);
+  if (ended) void onEmbedEnded();
+}
+
+/** Next in the queue, or (like YouTube) the first suggestion for what just played. */
+async function onEmbedEnded() {
+  const v = current();
+  if (!v) return;
+  if (player.index < player.queue.length - 1) { playIndex(player.index + 1); return; }
+  try {
+    const data = await get(`/api/videos/youtube/suggest?${qs({ video: ytId(v), title: v.title || '', channel: v.channel || v.author || '', limit: 12 })}`);
+    const more = (data?.results || []).filter((x) => ytId(x) !== ytId(v));
+    if (!more.length || current() !== v) return;
+    player.queue = [...player.queue, ...more];
+    playIndex(player.index + 1);
+  } catch (_) { /* stays on the ended video */ }
+}
+
+function onFrameLoad() {
+  if (!frame?.contentWindow || !frame.getAttribute('src')) return;
+  try {
+    frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'videos-window', channel: 'widget' }), 'https://www.youtube.com');
+  } catch (_) { /* not the player */ }
 }
 
 function onMetadata() {
@@ -362,7 +438,7 @@ function onVideoError() {
 /** Where the user is, for resuming. `force` writes even without a change. */
 async function saveProgress(force, ended = false) {
   const v = current();
-  if (!v || !video) return;
+  if (!v || !video || isYouTube(v)) return;
   const d = Number.isFinite(video.duration) ? video.duration : (v.duration_ms || 0) / 1000;
   const pos = ended ? d : video.currentTime;
   if (!d || !Number.isFinite(pos) || pos < 1) return;
@@ -377,7 +453,7 @@ async function saveProgress(force, ended = false) {
 }
 
 function togglePlay() {
-  if (!video || !current()) return;
+  if (!video || !current() || isYouTube(current())) return;
   if (video.paused) {
     const p = video.play();
     if (p?.catch) p.catch(() => {});
@@ -446,6 +522,7 @@ function closePlayer() {
     try { video.load(); } catch (_) { /* nothing loaded */ }
   }
   clearTracks();
+  leaveEmbed();
   player.open = false;
   player.playing = false;
   player.queue = [];
@@ -707,6 +784,14 @@ function ensurePlayer() {
   const stage = document.createElement('div');
   stage.className = 'videos-stage';
   stage.appendChild(video);
+  frame = document.createElement('iframe');
+  frame.className = 'videos-embed';
+  frame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+  frame.setAttribute('allowfullscreen', 'true');
+  frame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  frame.setAttribute('title', 'YouTube');
+  frame.addEventListener('load', onFrameLoad);
+  stage.appendChild(frame);
   stage.addEventListener('click', (e) => {
     if (e.target !== video && e.target !== stage) return;
     if (P.root.classList.contains('is-idle')) { showControls(false); return; }
@@ -736,7 +821,10 @@ function ensurePlayer() {
   const sub = document.createElement('div');
   sub.className = 'videos-psub';
   text.append(title, sub);
-  top.append(close, text);
+  // YouTube's player has its own controls: the window's fullscreen stays reachable up here.
+  const topFull = toolButton('ui/expand', m('action.fullscreen', null, 'Fullscreen'), () => setFullscreen(!player.fullscreen));
+  topFull.classList.add('videos-topfull');
+  top.append(close, text, topFull);
 
   /* Bottom: the seek row and the controls */
   const bottom = document.createElement('div');
@@ -797,6 +885,7 @@ function ensurePlayer() {
 function onPlayerKey(e) {
   if (!player.open || e.target?.closest?.('input[type=text], textarea')) return;
   const k = e.key;
+  if (isYouTube(current()) && k !== 'Escape' && k !== 'f') return;
   let handled = true;
   if (k === ' ' || k === 'k') { if (e.target?.tagName !== 'BUTTON' || k === 'k') togglePlay(); else handled = false; }
   else if (k === 'ArrowLeft' || k === 'j') skip(-SKIP_S);
@@ -1370,13 +1459,14 @@ function onBack() {
   syncBack();
 }
 
-const DETAIL_SECTION = { show: 'library', folder: 'library', settings: 'library', dvideo: 'discover', list: 'lists' };
+const DETAIL_SECTION = { show: 'library', folder: 'library', settings: 'library', dvideo: 'discover', list: 'lists', ytopic: 'home' };
 
 function applySection(section) {
-  ui.section = SECTIONS.includes(section) ? section : 'library';
+  ui.section = SECTIONS.includes(section) ? section : 'home';
   save(STORE.section, ui.section);
   if (search) {
     search.input.placeholder = {
+      home: m('search.home', null, 'Search YouTube and your videos'),
       library: m('search.library', null, 'Films, shows, videos'),
       discover: m('search.discover', null, 'Search free videos'),
       lists: m('search.library', null, 'Films, shows, videos'),
@@ -1386,10 +1476,12 @@ function applySection(section) {
   if (rescanBtn) rescanBtn.hidden = ui.section !== 'library';
   if (foldersBtn) foldersBtn.hidden = ui.section !== 'library';
   tileEl?.classList.toggle('videos-tile--norail', ui.section !== 'library');
+  tileEl?.classList.toggle('videos-tile--home', ui.section === 'home');
   buildPanes();
 }
 
 function setSection(section) {
+  ui.backHome = false;
   applySection(section);
   ui.detail = null;
   ui.trail = [];
@@ -1402,9 +1494,12 @@ function setSection(section) {
 function openDetail(detail) {
   const want = DETAIL_SECTION[detail.kind] || ui.section;
   if (ui.section !== want) {
+    // A page opened from the home goes back to the home.
+    const fromHome = ui.section === 'home';
     applySection(want);
     ui.detail = null;
     ui.trail = [];
+    ui.backHome = fromHome;
   }
   if (ui.detail) ui.trail.push(ui.detail);
   ui.detail = detail;
@@ -1415,6 +1510,11 @@ function openDetail(detail) {
 }
 
 function goBack() {
+  if (!ui.trail.length && ui.backHome && ui.section !== 'home') {
+    ui.backHome = false;
+    setSection('home');
+    return;
+  }
   ui.detail = ui.trail.pop() || null;
   renderNav();
   void renderContent();
@@ -1460,6 +1560,9 @@ async function renderContent() {
     else if (d?.kind === 'folder') node = await renderFolder(d.path, stale);
     else if (d?.kind === 'list') node = await renderList(d, stale);
     else if (d?.kind === 'dvideo') node = renderDVideo(d.item);
+    else if (d?.kind === 'ytopic') node = await renderYtTopic(d, stale);
+    else if (ui.section === 'home' && ui.query) node = await renderHomeSearch(stale);
+    else if (ui.section === 'home') node = await renderShowcase(stale);
     else if (ui.section === 'discover') node = renderDiscover();
     else if (ui.query) node = await renderSearch(stale);
     else if (ui.section === 'lists') node = await renderLists(stale);
@@ -1502,7 +1605,7 @@ async function renderLibraryView(stale) {
   setHead(libLabel(v), libraryMeta());
   if (!ui.status?.summary?.videos && !ui.status?.scan?.running) return emptyLibrary();
   switch (v.id) {
-    case 'home': return renderHome(stale);
+    case 'overview': return renderOverview(stale);
     case 'continue': return libraryFeed('continue', { emptyTitle: m('empty.continue', null, 'Nothing to continue'), emptyBody: m('empty.continueBody', null, 'Videos you stop halfway wait here.') });
     case 'films': return libraryFeed('films');
     case 'recent': return libraryFeed('recent', { emptyTitle: m('empty.recent', null, 'Nothing watched yet') });
@@ -1513,7 +1616,7 @@ async function renderLibraryView(stale) {
   }
 }
 
-async function renderHome(stale) {
+async function renderOverview(stale) {
   const [cont, added, shows] = await Promise.all([
     get(`/api/videos/videos?${qs({ view: 'continue', limit: 12 })}`).catch(() => null),
     get(`/api/videos/videos?${qs({ view: 'added', limit: 24 })}`).catch(() => null),
@@ -1744,6 +1847,249 @@ async function renderSearch(stale) {
     box.appendChild(actions);
     wrap.appendChild(box);
   }
+  return wrap;
+}
+
+/* ── Home: the showcase that opens with the window ─────────── */
+
+const ytThumbHi = (v) => `https://i.ytimg.com/vi/${encodeURIComponent(ytId(v))}/maxresdefault.jpg`;
+const durationOf = (v) => v.duration || (v.duration_s ? clock(v.duration_s) : v.duration_ms ? clock(v.duration_ms / 1000) : '');
+
+/** The menu of a YouTube video: play, keep for later, add to a list, YouTube's page. */
+async function ytMenu(v, items, i, x, y) {
+  const one = [{ id: `youtube:${ytId(v)}` }];
+  openContextMenu([
+    { type: 'item', label: m('action.play', null, 'Play'), icon: 'ui/play', onClick: () => playQueue(items, { start: i }) },
+    { type: 'separator' },
+    { type: 'item', label: m('lists.addLater', null, 'Watch later'), icon: 'ui/history', onClick: () => void withResolved(one, (rows) => watchLater(rows)) },
+    { type: 'item', label: m('lists.addTo', null, 'Add to list…'), icon: 'ui/list', onClick: () => void withResolved(one, async (rows) => openContextMenu(await listMenuItems(rows), x, y)) },
+    { type: 'separator' },
+    { type: 'item', label: m('discover.openPage', { source: 'YouTube' }, 'Open on YouTube'), icon: 'ui/link', onClick: () => openLink(v.page_url || `https://www.youtube.com/watch?v=${ytId(v)}`) },
+  ], x, y);
+}
+
+/** A card for a shelf: YouTube videos play at once (the shelf goes on after them). */
+function ytShelfCard(v, items, i) {
+  return shelfCard({
+    title: v.title || m('unknown.title', null, 'Untitled'),
+    subtitle: [v.channel || v.author, v.views].filter(Boolean).join(' · '),
+    src: v.thumbnail || v.artwork,
+    badge: 'YouTube',
+    duration: durationOf(v),
+    current: isYouTube(current()) && ytId(current()) === ytId(v),
+    onClick: () => playQueue(items, { start: i }),
+    onMenu: (x, y) => void ytMenu(v, items, i, x, y),
+  });
+}
+
+function discoverShelfCard(d, items, i) {
+  return shelfCard({
+    title: d.title || m('unknown.title', null, 'Untitled'),
+    subtitle: [d.show || d.author, d.year || ''].filter(Boolean).join(' · ') || sourceName(d.source),
+    src: d.artwork,
+    badge: sourceName(d.source),
+    duration: durationOf(d),
+    onClick: () => openDetail({ kind: 'dvideo', item: d }),
+    onMenu: (x, y) => void discoverMenu(d, items, i, x, y),
+  });
+}
+
+function libraryShelfCard(v, items, i) {
+  return shelfCard({
+    title: videoTitle(v),
+    subtitle: videoSub(v),
+    src: v.thumb_url || v.artwork || v.thumbnail,
+    badge: v.source ? sourceName(v.source) : '',
+    duration: durationOf(v),
+    progress: fractionOf(v),
+    fallbackIcon: 'ui/video',
+    current: current()?.id === v.id,
+    onClick: () => playQueue(items, { start: i }),
+    onMenu: (x, y) => void videoMenu(v, items, i, x, y),
+  });
+}
+
+/** A YouTube home shelf's title: why it is there. */
+function ytSectionTitle(sec) {
+  const topic = String(sec.topic || '');
+  if (sec.kind === 'trending') return m('home.trending', null, 'Trending');
+  if (sec.kind === 'because') return m('home.because', { topic }, `Because you watched ${topic}`);
+  return topic ? topic.charAt(0).toUpperCase() + topic.slice(1) : m('home.forYou', null, 'For you');
+}
+
+/**
+ * The home: topic chips (fixed ones and the YouTube topics the user returns
+ * to), a banner with what the suggestions pick, then shelves: continue
+ * watching, the YouTube shelves, shows, the newest video podcast episodes,
+ * classic films, NASA and TED. Each shelf fills its own slot when its source
+ * answers, so a slow one never holds the others back.
+ */
+async function renderShowcase(stale) {
+  setHead('', '');
+  if (!ui.status) void refreshStatus();
+  const root = document.createElement('div');
+  root.className = 'videos-showcase';
+
+  const chips = document.createElement('div');
+  chips.className = 'videos-home-chips';
+  const addChip = (label, onClick, active = false) => chips.appendChild(chip({ label, active, onClick }));
+  addChip(m('home.forYou', null, 'For you'), null, true);
+  addChip(m('home.yourVideos', null, 'Your videos'), () => setSection('library'));
+  addChip(m('discover.view.films', null, 'Films'), () => openDiscover('archive', 'films'));
+  addChip(m('home.podcasts', null, 'Podcasts'), () => openDiscover('podcast', 'latest'));
+  addChip('TED', () => openDiscover('ted', 'latest'));
+  root.appendChild(chips);
+
+  const heroSlot = document.createElement('div');
+  heroSlot.className = 'videos-hero-slot';
+  root.appendChild(heroSlot);
+  const slot = () => { const el = document.createElement('div'); el.className = 'videos-shelf-slot'; root.appendChild(el); return el; };
+  const slots = { cont: slot(), yt: slot(), shows: slot(), films: slot(), podcast: slot(), yt2: slot(), nasa: slot(), ted: slot() };
+  const put = (key, node) => { if (!stale() && node) { slots[key].textContent = ''; slots[key].appendChild(node); } };
+  const browse = (source, view, limit = 16) => get(`/api/videos/discover/browse?${qs({ source, view, limit })}`).then((d) => d?.videos || []);
+
+  let heroDone = false;
+  const setHero = (items) => {
+    if (heroDone || stale() || !items.length) return;
+    heroDone = true;
+    heroSlot.textContent = '';
+    heroSlot.appendChild(heroBanner({ items, className: 'videos-home-hero' }));
+  };
+
+  const yt = get(`/api/videos/youtube/home?${qs({ per_topic: 14, max_topics: 5 })}`).then((home) => {
+    if (stale()) return;
+    for (const c of (home?.chips || []).slice(0, 8)) addChip(c.name, () => openDetail({ kind: 'ytopic', name: c.name }));
+    const sections = (home?.sections || []).filter((x) => x.videos?.length);
+    const first = sections[0]?.videos || [];
+    const picks = first.slice(0, 5);
+    setHero(picks.map((v, i) => ({
+      image: ytThumbHi(v),
+      fallback: v.thumbnail,
+      kicker: m('home.picked', null, 'Picked for you'),
+      kickerIcon: 'ui/youtube',
+      title: v.title,
+      meta: [v.channel, durationOf(v), v.views].filter(Boolean).join(' · '),
+      actions: [
+        { label: m('action.watch', null, 'Watch'), icon: 'ui/play', primary: true, onClick: () => playQueue(first, { start: i }) },
+        { label: m('home.later', null, 'Later'), icon: 'ui/plus', onClick: () => void withResolved([{ id: `youtube:${ytId(v)}` }], (rows) => watchLater(rows)) },
+      ],
+    })));
+    // Two YouTube shelves up top, the rest after the films and podcasts.
+    const wrap = document.createElement('div');
+    const later = document.createElement('div');
+    sections.forEach((sec, k) => {
+      const vids = k === 0 ? sec.videos.slice(5) : sec.videos;
+      if (!vids.length) return;
+      (k < 2 ? wrap : later).appendChild(shelf({ title: ytSectionTitle(sec), items: vids.map((v, i) => ytShelfCard(v, vids, i)) }));
+    });
+    put('yt', wrap.children.length ? wrap : null);
+    put('yt2', later.children.length ? later : null);
+  }).catch(() => {});
+
+  const cont = get(`/api/videos/videos?${qs({ view: 'continue', limit: 16 })}`).then((d) => {
+    const vids = d?.videos || [];
+    if (vids.length) put('cont', shelf({ title: m('view.continue', null, 'Continue watching'), items: vids.map((v, i) => libraryShelfCard(v, vids, i)) }));
+  }).catch(() => {});
+
+  const shows = get('/api/videos/shows').then((d) => {
+    const list = (d?.shows || []).slice().sort((a, b) => String(b.last_played || '').localeCompare(String(a.last_played || ''))).slice(0, 16);
+    if (!list.length) return;
+    put('shows', shelf({ title: m('view.shows', null, 'Shows'), items: list.map((x) => shelfCard({
+      title: x.name,
+      subtitle: episodeCount(x.episodes),
+      src: x.thumb_url,
+      fallbackIcon: 'ui/layers',
+      progress: x.episodes ? Math.min(1, x.watched / x.episodes) : 0,
+      onClick: () => openDetail({ kind: 'show', name: x.name }),
+    })) }));
+  }).catch(() => {});
+
+  const films = browse('archive', 'films').then((vids) => {
+    if (vids.length) put('films', shelf({ title: m('home.classics', null, 'Classic films'), items: vids.map((d, i) => discoverShelfCard(d, vids, i)) }));
+    return vids;
+  }).catch(() => []);
+  const podcast = browse('podcast', 'latest').then((vids) => {
+    if (vids.length) put('podcast', shelf({ title: m('home.podcastsNew', null, 'New in video podcasts'), items: vids.map((d, i) => discoverShelfCard(d, vids, i)) }));
+  }).catch(() => {});
+  const nasa = browse('nasa', 'space').then((vids) => {
+    if (vids.length) put('nasa', shelf({ title: m('home.space', null, 'From space'), items: vids.map((d, i) => discoverShelfCard(d, vids, i)) }));
+  }).catch(() => {});
+  const ted = browse('ted', 'latest').then((vids) => {
+    if (vids.length) put('ted', shelf({ title: m('home.ted', null, 'TED talks'), items: vids.map((d, i) => discoverShelfCard(d, vids, i)) }));
+  }).catch(() => {});
+
+  // Without YouTube (offline, blocked), the banner shows classic films instead.
+  void Promise.allSettled([yt, films]).then(async () => {
+    if (heroDone || stale()) return;
+    const vids = await films;
+    setHero(vids.slice(0, 5).map((d) => ({
+      image: d.artwork,
+      kicker: sourceName(d.source),
+      kickerIcon: SOURCE_ICON[d.source] || 'ui/video',
+      title: d.title,
+      meta: [d.author, d.year || '', durationOf(d)].filter(Boolean).join(' · '),
+      actions: [
+        { label: m('action.watch', null, 'Watch'), icon: 'ui/play', primary: true, onClick: () => void playDiscover(d) },
+        { label: m('discover.details', null, 'Details'), icon: 'ui/info', onClick: () => openDetail({ kind: 'dvideo', item: d }) },
+      ],
+    })));
+  });
+  void Promise.allSettled([yt, cont, shows, films, podcast, nasa, ted]).then(() => {
+    if (stale() || heroDone || root.querySelector('.ui-shelf')) return;
+    root.appendChild(emptyBox(m('home.empty', null, 'Nothing to show yet'), m('discover.offlineAll', null, 'The free video sources did not answer. Try again in a moment.'), 'ui/video'));
+  });
+  return root;
+}
+
+function openDiscover(source, view) {
+  Object.assign(ui.discover, { source, view });
+  save(STORE.discover, ui.discover);
+  setSection('discover');
+}
+
+/** One YouTube topic (a home chip): a grid of its videos. */
+async function renderYtTopic(d, stale) {
+  setHead(d.name, 'YouTube');
+  const data = await get(`/api/videos/youtube/topic?${qs({ name: d.name })}`);
+  if (stale()) return null;
+  const vids = data?.videos || data?.results || [];
+  if (!vids.length) return emptyBox(m('discover.none', null, 'No videos found'), '', 'ui/search');
+  return ytGrid(vids);
+}
+
+function ytGrid(vids) {
+  return grid(vids.map((v, i) => {
+    const c = card({
+      title: v.title || m('unknown.title', null, 'Untitled'),
+      subtitle: [v.channel || v.author, v.views].filter(Boolean).join(' · '),
+      src: v.thumbnail,
+      duration: durationOf(v),
+      onOpen: () => playQueue(vids, { start: i }),
+      onMenu: (x, y) => void ytMenu(v, vids, i, x, y),
+    });
+    c.dataset.youtubeId = ytId(v);
+    return c;
+  }));
+}
+
+/** Searching from the home: your own videos first, then YouTube. */
+async function renderHomeSearch(stale) {
+  const q = ui.query;
+  setHead('', '');
+  const [mine, yt] = await Promise.allSettled([
+    get(`/api/videos/search?${qs({ q })}`),
+    get(`/api/videos/youtube/search?${qs({ q, limit: 24 })}`),
+  ]);
+  if (stale()) return null;
+  const wrap = document.createElement('div');
+  const lib = mine.status === 'fulfilled' ? mine.value : null;
+  const shows = lib?.shows || [];
+  const vids = lib?.videos || [];
+  if (shows.length) wrap.append(sectionTitle(m('view.shows', null, 'Shows')), grid(shows.map(showCard)));
+  if (vids.length) wrap.append(sectionTitle(m('home.yourVideos', null, 'Your videos')), videoGrid(vids));
+  const ytv = yt.status === 'fulfilled' ? (yt.value?.results || yt.value?.videos || []) : [];
+  if (ytv.length) wrap.append(sectionTitle('YouTube'), ytGrid(ytv));
+  if (!wrap.children.length) wrap.appendChild(emptyBox(m('search.none', null, 'Nothing found in your videos'), '', 'ui/search'));
   return wrap;
 }
 
@@ -2109,6 +2455,7 @@ export function mountVideosTile() {
   sectionSwitch = segmented({
     label: m('title', null, 'Videos'),
     options: [
+      { value: 'home', label: m('section.home', null, 'Home'), icon: 'ui/home' },
       { value: 'library', label: m('section.library', null, 'Library'), icon: 'ui/video' },
       { value: 'discover', label: m('section.discover', null, 'Discover'), icon: 'ui/network' },
       { value: 'lists', label: m('section.lists', null, 'Lists'), icon: 'ui/list' },
@@ -2219,6 +2566,7 @@ export function unmountVideosTile() {
   foldersBtn = null;
   headTitleEl = null;
   video = null;
+  frame = null;
   for (const k of Object.keys(P)) delete P[k];
   void send('/api/videos/state', { kind: 'none', playing: false }).catch(() => {});
 }
@@ -2286,6 +2634,7 @@ export function wireVideosEvents() {
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('fullscreen:change', onFullscreenChange);
+  window.addEventListener('message', onEmbedMessage);
   window.addEventListener('plugin:focus', (e) => {
     const hit = searchHitOf(e.detail);
     if (!hit || !tileEl) return;

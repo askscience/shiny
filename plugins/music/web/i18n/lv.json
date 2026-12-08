@@ -180,5 +180,15 @@
   "plugin.music.meta.stations.one": "{n} stacija",
   "plugin.music.meta.stations.other": "{n} stacijas",
   "plugin.music.discover.moods": "Noskaņas",
-  "plugin.music.filter.remove": "Noņemt filtru"
+  "plugin.music.filter.remove": "Noņemt filtru",
+  "plugin.music.section.home": "Sākums",
+  "plugin.music.home.forYou": "Tev",
+  "plugin.music.home.yourMusic": "Tava mūzika",
+  "plugin.music.home.trendingNo": "Nr. {n} tendencēs · {source}",
+  "plugin.music.home.mix": "Mikss",
+  "plugin.music.home.lastPlayed": "Pēdējais klausītais",
+  "plugin.music.home.added": "Nesen pievienoti",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Vēl nav ko rādīt",
+  "plugin.music.action.listen": "Klausīties"
 }

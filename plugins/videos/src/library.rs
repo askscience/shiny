@@ -165,6 +165,13 @@ impl Item {
             format!("/api/videos/thumb/{}?v={}", self.id, self.mtime)
         });
         v["plan"] = json!(self.plan());
+        // A YouTube video plays in YouTube's embed player, not a `<video>`.
+        if self.source == "youtube" {
+            v["kind"] = json!("youtube");
+            v["embed_url"] = json!(crate::discover::safe_https(&self.remote_url).unwrap_or_default());
+        } else {
+            v["kind"] = json!("video");
+        }
         v["resume_ms"] = json!(self.resume_ms());
         if !self.is_stream() {
             v["display_folder"] = json!(paths::display_folder(home, Path::new(&self.folder)));

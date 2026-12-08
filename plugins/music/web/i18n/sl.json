@@ -184,5 +184,15 @@
   "plugin.music.meta.stations.few": "{n} postaje",
   "plugin.music.meta.stations.other": "{n} postaj",
   "plugin.music.discover.moods": "Razpoloženja",
-  "plugin.music.filter.remove": "Odstrani filter"
+  "plugin.music.filter.remove": "Odstrani filter",
+  "plugin.music.section.home": "Domov",
+  "plugin.music.home.forYou": "Za vas",
+  "plugin.music.home.yourMusic": "Vaša glasba",
+  "plugin.music.home.trendingNo": "Št. {n} v trendu · {source}",
+  "plugin.music.home.mix": "Miks",
+  "plugin.music.home.lastPlayed": "Nazadnje predvajano",
+  "plugin.music.home.added": "Nedavno dodano",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Tu še ni ničesar",
+  "plugin.music.action.listen": "Poslušaj"
 }

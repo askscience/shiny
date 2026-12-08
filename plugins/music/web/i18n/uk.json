@@ -184,5 +184,15 @@
   "plugin.music.meta.stations.many": "{n} станцій",
   "plugin.music.meta.stations.other": "{n} станції",
   "plugin.music.discover.moods": "Настрої",
-  "plugin.music.filter.remove": "Прибрати фільтр"
+  "plugin.music.filter.remove": "Прибрати фільтр",
+  "plugin.music.section.home": "Головна",
+  "plugin.music.home.forYou": "Для вас",
+  "plugin.music.home.yourMusic": "Ваша музика",
+  "plugin.music.home.trendingNo": "№ {n} у трендах · {source}",
+  "plugin.music.home.mix": "Мікс",
+  "plugin.music.home.lastPlayed": "Останнє прослухане",
+  "plugin.music.home.added": "Нещодавно додані",
+  "plugin.music.home.stations": "Радіо · {country}",
+  "plugin.music.home.empty": "Поки нічого показати",
+  "plugin.music.action.listen": "Слухати"
 }

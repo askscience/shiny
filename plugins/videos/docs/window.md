@@ -4,16 +4,25 @@
 Videos window. Its default export is the usual surface
 `{ name: 'videos', icon: 'ui/video', mount, unmount, getElement, wireEvents, contextMenu }`.
 Controls come from `web/ui` (`segmented`, `searchBar`, `toolButton`,
-`slider`, `mediaCard`, `paneStack`, `chip`, `progress`, `emptyState`,
+`slider`, `mediaCard`, `heroBanner`, `shelf`, `shelfCard`, `paneStack`, `chip`, `progress`, `emptyState`,
 `spinner`, dialogs); icons from the catalogue (`ui/subtitles` and
 `ui/speed` were added to it for this window). Every string is in `web/i18n`.
 
 ## Layout
 
-- **Window bar** (`data-window-bar`): the Library | Discover | Lists switch
-  (icons alone on a phone, kept there with `data-keep`), the search field
-  (the library, or free videos in Discover), and in the library the rescan
-  button and the folders page.
+- **Window bar** (`data-window-bar`): the Home | Library | Discover | Lists
+  switch (icons alone on a phone, kept there with `data-keep`), the search
+  field (YouTube from Home, the library, or free videos in Discover), and in
+  the library the rescan button and the folders page.
+- **Home** (the window always opens here): a showcase with no head. A chip
+  row (For you, Your videos, Films, Podcasts, TED, then your YouTube
+  topics), a hero banner that rotates the first five YouTube picks (Watch,
+  Later; Archive films when YouTube does not answer), then horizontal
+  shelves, each filled as its source answers: Continue watching, two
+  YouTube shelves ("Because you watched...", a topic), shows, classic
+  films, new video podcasts, more YouTube topics, NASA and TED. A YouTube
+  chip opens that topic's grid; the others open the library or Discover.
+  Back from there returns home. Searching from Home lists YouTube results.
 - **Rail** (the library only): Home, Continue watching, Shows, Films,
   Folders, Recently watched, Favourites. On a phone the rail is the first
   pane of the stack.
@@ -54,6 +63,17 @@ plays and come back with the pointer or a tap.
   half a short video); at the end the next video in the queue plays.
 - **State**: what plays goes to `POST /state` on every change and every 15
   seconds while playing.
+
+## YouTube videos
+
+YouTube videos play in YouTube's own embedded player (`enablejsapi`), an
+iframe in the stage under the top bar, which stays visible on black; the
+window's bottom controls, keys, progress saving and play counts step aside
+(YouTube's controls work inside the frame), and the top bar has a
+fullscreen button. Each start goes to `POST /youtube/watched` so the
+suggestions learn from it. When the frame reports the end (postMessage
+`onStateChange` 0) the next video in the queue plays, else the first
+suggestion.
 
 ## AI wiring
 

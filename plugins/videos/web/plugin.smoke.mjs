@@ -200,9 +200,18 @@ const apiFetch = async (url, opts = {}) => {
     return { data: { sources: [{ id: 'archive', name: 'Internet Archive', views: ['films', 'animation'] }, { id: 'nasa', name: 'NASA', views: ['space'] }] } };
   }
   if (u.pathname === '/api/videos/discover/browse') return { data: { source: 'archive', view: 'films', videos: DISCOVER, has_more: false } };
+  if (u.pathname === '/api/videos/youtube/home') {
+    return { data: { chips: [{ name: 'space', score: 2, count: 2 }], sections: [{ topic: 'space', kind: 'because', videos: YT }], recent: [], count: 1 } };
+  }
+  if (u.pathname === '/api/videos/youtube/topic') return { data: { topic: 'space', results: YT, count: YT.length } };
   if (u.pathname === '/api/videos/lists') return { data: { lists: [{ id: 'L1', name: 'Watch later', kind: 'later', videos: 0 }] } };
   return { data: {} };
 };
+
+const YT = ['y1', 'y2', 'y3', 'y4', 'y5', 'y6', 'y7'].map((n) => ({
+  id: `youtube:${n}`, source: 'youtube', kind: 'youtube', video_id: n, title: `Space ${n}`, channel: 'NASA', author: 'NASA',
+  duration: '10:00', duration_s: 600, thumbnail: `https://i.ytimg.com/vi/${n}/hqdefault.jpg`, embed_url: `https://www.youtube.com/embed/${n}`,
+}));
 
 /* ── Core stubs ───────────────────────────────────────────────── */
 
@@ -220,6 +229,26 @@ const fileOpeners = {};
 const stubs = {
   icon: (name) => iconEl(name),
   toolButton: (icon, label, onClick, o = {}) => iconButton({ icon, label, onClick, className: `ui-tool ${o.className || ''}` }),
+  heroBanner: ({ items = [], className } = {}) => {
+    const el = makeElement('section');
+    el.className = `ui-hero ${className || ''}`;
+    el.items = items;
+    return el;
+  },
+  shelf: ({ title, items = [], size } = {}) => {
+    const el = makeElement('section');
+    el.className = `ui-shelf ui-shelf--${size || 'wide'}`;
+    el.title = title;
+    el.append(...items);
+    return el;
+  },
+  shelfCard: ({ title, onClick } = {}) => {
+    const el = makeElement('div');
+    el.className = 'ui-shelf-card';
+    el.textContent = title;
+    if (onClick) el.addEventListener('click', onClick);
+    return el;
+  },
   mediaCard: ({ title, onClick, className, prefix, src } = {}) => {
     const el = makeElement('div');
     el.className = `ui-media-card ${className || ''}`;
@@ -325,8 +354,26 @@ check('the sections are kept on a phone', bar?.querySelector('.ui-segmented')?.a
 check('every section has an icon', bar.querySelector('.ui-segmented').options.every((o) => !!o.icon));
 check('the stylesheet is loaded from the plugin', head.children.some((c) => String(c.href).includes('/plugins/videos/plugin.css')));
 check('the library status is read', calls.fetches.includes('/api/videos/library'));
+/* ── The window opens on the home (the showcase) ─────────────── */
+check('the window opens on the home', tile.className.includes('videos-tile--home') && !!tile.querySelector('.videos-showcase'));
+const heroEl = tile.querySelector('.ui-hero');
+check('the banner shows what the YouTube suggestions pick', heroEl?.items?.length === 5 && heroEl.items[0].title === 'Space y1');
+const shelfTitles = tile.querySelectorAll('.ui-shelf').map((x) => x.title);
+check('the home has continue watching, YouTube and classic film shelves', shelfTitles.includes('Continua a guardare') || shelfTitles.length >= 3, shelfTitles.join('|'));
+check('a YouTube topic becomes a home chip', tile.querySelector('.videos-showcase').querySelectorAll('.ui-chip').some((c) => c.textContent === 'space' || c.label === 'space'));
+heroEl.items[0].actions[0].onClick();
+await settle();
+let yst = api._playerState();
+check('a YouTube video plays in YouTube\'s player, the shelf after it', yst.open && yst.queue.length === 7 && tile.querySelector('.videos-player').className.includes('is-embed'));
+check('the frame points at the embed', String(tile.querySelector('iframe')?.src || '').startsWith('https://www.youtube.com/embed/y1'));
+check('the watch teaches the suggestions', posted('/api/videos/youtube/watched', (b) => b.video_id === 'y1').length === 1);
+tile.querySelector('.videos-ptop').children[0].dispatch('click');
+await settle();
+check('closing the player leaves the embed', !tile.querySelector('.videos-player').className.includes('is-embed') && !api._playerState().open);
+bar.querySelector('.ui-segmented').setValue('library');
+await settle();
 check('the rail lists the library views', tile.querySelectorAll('.videos-nav-item').length === 7);
-check('home shows continue watching', calls.fetches.some((u) => u.includes('view=continue')) && tile.querySelectorAll('.videos-card').length >= 2);
+check('the library overview shows continue watching', calls.fetches.some((u) => u.includes('view=continue')) && tile.querySelectorAll('.videos-card').length >= 2);
 check('the player waits hidden', tile.querySelector('.videos-player')?.hidden === true);
 
 /* ── videos_play ──────────────────────────────────────────────── */

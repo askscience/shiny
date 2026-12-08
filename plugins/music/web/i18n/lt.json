@@ -184,5 +184,15 @@
   "plugin.music.meta.stations.many": "{n} stoties",
   "plugin.music.meta.stations.other": "{n} stočių",
   "plugin.music.discover.moods": "Nuotaikos",
-  "plugin.music.filter.remove": "Pašalinti filtrą"
+  "plugin.music.filter.remove": "Pašalinti filtrą",
+  "plugin.music.section.home": "Pradžia",
+  "plugin.music.home.forYou": "Jums",
+  "plugin.music.home.yourMusic": "Jūsų muzika",
+  "plugin.music.home.trendingNo": "Nr. {n} populiariausių · {source}",
+  "plugin.music.home.mix": "Miksas",
+  "plugin.music.home.lastPlayed": "Paskutinis klausytas",
+  "plugin.music.home.added": "Neseniai pridėti",
+  "plugin.music.home.stations": "Radijas · {country}",
+  "plugin.music.home.empty": "Kol kas nėra ką rodyti",
+  "plugin.music.action.listen": "Klausyti"
 }

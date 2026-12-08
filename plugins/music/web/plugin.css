@@ -401,15 +401,31 @@ button.music-folder:hover { background: var(--music-box-hover); }
 
 /* ── Player bar ─────────────────────────────────────────────── */
 
-.music-player {
-  flex: none;
+/* A pill floating over the content (the showcase look); hidden while
+   nothing plays and the queue is empty. */
+.music-tile { position: relative; }
+.music-tile .music-player {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 4;
+  transform: translateX(-50%);
+  width: min(920px, calc(100% - 28px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: center;
   gap: 14px;
-  padding: 10px 16px;
-  border-top: 1px solid var(--music-line);
+  padding: 8px 14px;
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface-strong, var(--surface)) 94%, transparent);
+  backdrop-filter: blur(24px) saturate(1.2);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: var(--shadow-float, 0 14px 40px rgba(0, 0, 0, 0.18));
 }
+.music-tile--idle .music-player { display: none; }
+.music-tile:not(.music-tile--idle) .music-scroll { padding-bottom: 112px; }
+.music-tile:not(.music-tile--idle) .music-queue { padding-bottom: 104px; }
 
 .music-player-now { min-width: 0; display: flex; align-items: center; gap: 10px; }
 
@@ -500,7 +516,7 @@ button.music-folder:hover { background: var(--music-box-hover); }
 /* ── Narrow window or phone ─────────────────────────────────── */
 
 @container (max-width: 720px) {
-  .music-player {
+  .music-tile .music-player {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "now side" "centre centre";
     row-gap: 6px;
@@ -674,4 +690,24 @@ html[data-phone] .music-card-more { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .music-skel-art, .music-skel-line { animation: none; }
+}
+
+/* ── Home (showcase) ────────────────────────────────────────── */
+
+.music-tile--home .music-body { grid-template-columns: minmax(0, 1fr); }
+.music-tile--home .music-head { display: none; }
+.music-home { display: flex; flex-direction: column; min-width: 0; padding-top: 10px; }
+.music-home-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0 14px;
+  margin: 0 -20px;
+  padding-inline: 20px;
+}
+.music-home-chips::-webkit-scrollbar { display: none; }
+.music-home-chips > .ui-chip { flex: none; }
+@container (max-width: 520px) {
+  .music-home-chips { margin: 0 -14px; padding-inline: 14px; }
 }

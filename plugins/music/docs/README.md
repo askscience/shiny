@@ -37,6 +37,9 @@ tools.
   tags and never written into a file unless the user asks
   (`music_write_tags`, or "Save found tags to the file" in the window).
   The user can turn lookups off.
+- **Home.** The window opens on a showcase: a hero banner of trending
+  tracks and shelves of recent albums, stations and trending music, with
+  the player as a floating bar. See [window.md](./window.md).
 - **Browsing.** Albums (cover grid), artists, songs, genres, folders,
   playlists, favourites and recently played, plus search over titles,
   artists and albums.

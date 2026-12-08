@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} станция",
   "plugin.music.meta.stations.other": "{n} станции",
   "plugin.music.discover.moods": "Настроения",
-  "plugin.music.filter.remove": "Премахни филтъра"
+  "plugin.music.filter.remove": "Премахни филтъра",
+  "plugin.music.section.home": "Начало",
+  "plugin.music.home.forYou": "За теб",
+  "plugin.music.home.yourMusic": "Твоята музика",
+  "plugin.music.home.trendingNo": "№ {n} в тенденциите · {source}",
+  "plugin.music.home.mix": "Микс",
+  "plugin.music.home.lastPlayed": "Последно слушано",
+  "plugin.music.home.added": "Наскоро добавени",
+  "plugin.music.home.stations": "Радио · {country}",
+  "plugin.music.home.empty": "Все още няма нищо",
+  "plugin.music.action.listen": "Слушай"
 }

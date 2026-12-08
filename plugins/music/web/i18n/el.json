@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} σταθμός",
   "plugin.music.meta.stations.other": "{n} σταθμοί",
   "plugin.music.discover.moods": "Διαθέσεις",
-  "plugin.music.filter.remove": "Αφαίρεση φίλτρου"
+  "plugin.music.filter.remove": "Αφαίρεση φίλτρου",
+  "plugin.music.section.home": "Αρχική",
+  "plugin.music.home.forYou": "Για σένα",
+  "plugin.music.home.yourMusic": "Η μουσική σου",
+  "plugin.music.home.trendingNo": "Νο {n} στις τάσεις · {source}",
+  "plugin.music.home.mix": "Μίξη",
+  "plugin.music.home.lastPlayed": "Ακούστηκε τελευταίο",
+  "plugin.music.home.added": "Προστέθηκαν πρόσφατα",
+  "plugin.music.home.stations": "Ραδιόφωνο · {country}",
+  "plugin.music.home.empty": "Τίποτα ακόμα",
+  "plugin.music.action.listen": "Άκου"
 }

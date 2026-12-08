@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} állomás",
   "plugin.music.meta.stations.other": "{n} állomás",
   "plugin.music.discover.moods": "Hangulatok",
-  "plugin.music.filter.remove": "Szűrő törlése"
+  "plugin.music.filter.remove": "Szűrő törlése",
+  "plugin.music.section.home": "Kezdőlap",
+  "plugin.music.home.forYou": "Neked",
+  "plugin.music.home.yourMusic": "A zenéd",
+  "plugin.music.home.trendingNo": "{n}. a felkapottak között · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Legutóbb hallgatott",
+  "plugin.music.home.added": "Nemrég hozzáadva",
+  "plugin.music.home.stations": "Rádió · {country}",
+  "plugin.music.home.empty": "Még nincs mit mutatni",
+  "plugin.music.action.listen": "Meghallgatás"
 }

@@ -13,7 +13,7 @@ shiny_plugin_sdk::ctx_plugin!(VideosPlugin);
 
 /// Persona fragment the agent system prompt sees when this plugin is active.
 pub const PERSONA: &str =
-    "a video player; play the user's own videos and free, legal streaming (Internet Archive films, PeerTube, Wikimedia Commons, NASA)";
+    "a video player; play the user's own videos and free, legal streaming (Internet Archive films, PeerTube, Wikimedia Commons, NASA, TED, video podcasts) and YouTube";
 
 static SHARED_CTX: OnceLock<Arc<PluginCtx>> = OnceLock::new();
 
@@ -40,7 +40,7 @@ impl Plugin for VideosPlugin {
         builder
             .persona(PERSONA)
             .skills(include_str!("../skills/videos.md"))
-            .context_line("Videos: enabled. The Videos window plays the user's own videos (folders, shows, continue watching) and free legal streaming (Discover: Internet Archive, PeerTube, Wikimedia Commons, NASA).");
+            .context_line("Videos: enabled. The Videos window plays the user's own videos (folders, shows, continue watching) and free legal streaming (Discover: Internet Archive, PeerTube, Wikimedia Commons, NASA, TED, video podcasts; YouTube in its embed player).");
         builder.routes(crate::routes::route_specs());
         builder.tools(crate::tools::all());
         builder.search(crate::search::all);

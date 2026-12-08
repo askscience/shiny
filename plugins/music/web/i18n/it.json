@@ -176,5 +176,15 @@
   "plugin.music.meta.stations.one": "{n} stazione",
   "plugin.music.meta.stations.other": "{n} stazioni",
   "plugin.music.discover.moods": "Atmosfere",
-  "plugin.music.filter.remove": "Togli il filtro"
+  "plugin.music.filter.remove": "Togli il filtro",
+  "plugin.music.section.home": "Home",
+  "plugin.music.home.forYou": "Per te",
+  "plugin.music.home.yourMusic": "La tua musica",
+  "plugin.music.home.trendingNo": "N.{n} delle tendenze · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Ascoltato per ultimo",
+  "plugin.music.home.added": "Aggiunti di recente",
+  "plugin.music.home.stations": "Radio · {country}",
+  "plugin.music.home.empty": "Ancora niente da mostrare",
+  "plugin.music.action.listen": "Ascolta"
 }

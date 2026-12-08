@@ -184,5 +184,15 @@
   "plugin.music.meta.stations.many": "{n} stanice",
   "plugin.music.meta.stations.other": "{n} staníc",
   "plugin.music.discover.moods": "Nálady",
-  "plugin.music.filter.remove": "Odstrániť filter"
+  "plugin.music.filter.remove": "Odstrániť filter",
+  "plugin.music.section.home": "Domov",
+  "plugin.music.home.forYou": "Pre vás",
+  "plugin.music.home.yourMusic": "Vaša hudba",
+  "plugin.music.home.trendingNo": "Č. {n} v trende · {source}",
+  "plugin.music.home.mix": "Mix",
+  "plugin.music.home.lastPlayed": "Naposledy prehrané",
+  "plugin.music.home.added": "Nedávno pridané",
+  "plugin.music.home.stations": "Rádio · {country}",
+  "plugin.music.home.empty": "Zatiaľ tu nič nie je",
+  "plugin.music.action.listen": "Počúvať"
 }

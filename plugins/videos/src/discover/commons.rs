@@ -127,6 +127,8 @@ pub fn parse_page(page: &Json) -> Option<DVideo> {
         page_url,
         stream_url: pick_stream(page).unwrap_or_default(),
         captions_url: String::new(),
+        kind: "video".into(),
+        ..Default::default()
     })
 }
 

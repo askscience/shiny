@@ -196,7 +196,6 @@ pub fn pick_file(v: &Json) -> Option<String> {
             }
         }
     }
-    drop(consider);
     best.map(|(_, u)| u)
 }
 

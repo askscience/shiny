@@ -60,12 +60,20 @@ pub fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::post("/api/videos/state", "state_report"),
     ];
     specs.extend(crate::discover_routes::route_specs());
+    specs.extend(crate::youtube_routes::route_specs());
+    specs.extend(crate::podcast_routes::route_specs());
     specs
 }
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
     if tag.starts_with("discover_") {
         return crate::discover_routes::handle(ctx, tag);
+    }
+    if tag.starts_with("youtube_") {
+        return crate::youtube_routes::handle(ctx, tag);
+    }
+    if tag.starts_with("podcast_") {
+        return crate::podcast_routes::handle(ctx, tag);
     }
     let ctx = ctx.clone();
     Some(match tag {

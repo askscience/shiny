@@ -295,7 +295,7 @@ impl Tool for DiscoverTool {
     fn name(&self) -> &str { "videos_discover" }
     fn step_label(&self) -> &str { "Looking for free videos…" }
     fn doc_fragment(&self) -> Option<&str> {
-        Some("- `videos_discover`: find free, legal videos to stream (not the user's own). params: `source?` (`archive` default: Internet Archive, public-domain feature films, cartoons, documentaries, classic TV, silent films; `peertube`: videos makers publish on PeerTube; `commons`: Wikimedia Commons, nature, space, history; `nasa`: NASA's videos), `query?`, `view?` (archive: films, animation, documentary, tv, silent, scifi, comedy; peertube: popular, recent, films, science, education, animals, art; commons: nature, space, history, animals, science, cities; nasa: space, earth, mars, moon, launches, telescopes), `limit?`. Returns videos with ids; play them with `videos_play { discover_ids: [...] }`.")
+        Some("- `videos_discover`: find free, legal videos to stream (not the user's own). params: `source?` (`archive` default: Internet Archive, public-domain feature films, cartoons, documentaries, classic TV, silent films; `peertube`: videos makers publish on PeerTube; `commons`: Wikimedia Commons, nature, space, history; `nasa`: NASA's videos; `ted`: TED talks; `podcast`: the newest episodes of well-known video podcasts), `query?`, `view?` (archive: films, animation, documentary, tv, silent, scifi, comedy; peertube: popular, recent, films, science, education, animals, art; commons: nature, space, history, animals, science, cities; nasa: space, earth, mars, moon, launches, telescopes; ted: latest, science, society, education, arts, kids, music, news, teded), `limit?`. Returns videos with ids; play them with `videos_play { discover_ids: [...] }`.")
     }
     fn humanize(&self, result: &str, data: &Value) -> String {
         if result != "ok" {
@@ -310,7 +310,7 @@ impl Tool for DiscoverTool {
         let source = match p.param_str("source").filter(|s| !s.trim().is_empty()) {
             Some(s) => match Source::parse(&s) {
                 Some(src) => src,
-                None => return Ok(ActionOutcome::error("videos_discover", format!("Unknown source \"{s}\": use archive, peertube, commons or nasa."))),
+                None => return Ok(ActionOutcome::error("videos_discover", format!("Unknown source \"{s}\": use archive, peertube, commons, nasa, ted or podcast."))),
             },
             None => Source::Archive,
         };
