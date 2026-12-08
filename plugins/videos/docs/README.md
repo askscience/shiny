@@ -14,9 +14,10 @@ allow them only in their own players, so they stay in the Browser.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0`, not published yet (`publish = false`) |
+| **Version** | `0.1.0` |
 | **Runtime** | `process` (`shiny-plugin-videos`) |
 | **Rust crate** | `shiny-videos-plugin` |
+| **Replaces** | `youtube` (`replaces = ["youtube"]`) |
 | **Agent tools** | 7, see [tools.md](./tools.md) |
 | **REST routes** | 46 under `/api/videos`, see [routes.md](./routes.md) |
 | **Window surface** | yes, see [window.md](./window.md) |
@@ -95,8 +96,10 @@ allow them only in their own players, so they stay in the Browser.
 
 ## Status
 
-In development on main and not offered to anybody (`publish = false` in
-`plugin.toml`). It needs LiteAura 0.4.4 (`min_host`).
+Published since LiteAura 0.4.5, which it needs (`min_host`). It replaces the
+YouTube plugin: a server that installs Videos carries each user's activation
+over and removes YouTube; its tables stay, so the YouTube history is read
+once. New accounts get Videos by default.
 
 ## Documents
 

@@ -3,6 +3,10 @@
 Watch YouTube videos inside the app. The AI can search YouTube and start
 playback; the YouTube window embeds the player and suggests what to watch next.
 
+> Replaced by [Videos](../../videos/docs/README.md) since LiteAura 0.4.5
+> (`replaces = ["youtube"]` there): a server that installs Videos removes
+> this plugin and Videos reads its history once. Kept for older servers.
+
 | | |
 |---|---|
 | Plugin name | `youtube` |

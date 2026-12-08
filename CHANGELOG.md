@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-08
+
+### Published plugins
+
+These need LiteAura 0.4.5 (`min_host`): Music 0.1.4, and the new Videos
+0.1.0, which takes over from YouTube (new accounts get Videos instead).
+
 ### Added
 
-- A Videos plugin, in development and not offered yet: one player for the
+- A Videos plugin: one player for the
   videos in your Videos folder and for free, legal streaming from the
   Internet Archive (public-domain films, cartoons, documentaries, classic
   TV), PeerTube, Wikimedia Commons and NASA. It groups episodes into shows
@@ -13,13 +20,14 @@
   it, a source's captions), goes fullscreen, and makes a playable copy with
   ffmpeg of files the desktop cannot play as they are (MKV, AVI, HEVC). The
   assistant can play, control and find videos. Video files opened in Files
-  play in it once it is installed.
-- Videos (still in development) also finds TED talks, video podcasts
+  play in it.
+- Videos also finds TED talks, video podcasts
   (search, a shelf of active shows, any feed you paste, subscriptions) and
   YouTube: search, a personal home with your topics and "up next", learnt
   from what you watch and search and kept across restarts. Your history
   from the YouTube app comes along once. YouTube videos play in YouTube's
-  own player. The window opens on a home: chips, a hero banner of picks and
+  own player; it replaces the YouTube app, which is removed once Videos is
+  installed. The window opens on a home: chips, a hero banner of picks and
   shelves from every source.
 - Music opens on a home too: a hero banner of trending tracks, then shelves
   of recently played and newly added albums, stations and trending music.

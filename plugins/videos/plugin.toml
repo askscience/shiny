@@ -1,6 +1,6 @@
 name = "videos"
 version = "0.1.0"
-min_host = "0.4.4"
+min_host = "0.4.5"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
@@ -14,5 +14,6 @@ category = "Media"
 # Lists and shows in the desktop search (not the videos: their files are in
 # the files index already).
 search = "titles"
-# Still in development: lives on main without being offered to anybody.
-publish = false
+# Takes over from the YouTube plugin: YouTube search, home and playback are
+# here now. Its tables stay, so the history is read once on first start.
+replaces = ["youtube"]

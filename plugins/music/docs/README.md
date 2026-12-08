@@ -12,7 +12,7 @@ tools.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0` |
+| **Version** | `0.1.4` |
 | **Runtime** | `process` (`shiny-plugin-music`) |
 | **Rust crate** | `shiny-music-plugin` |
 | **Replaces** | `radio` (`replaces = ["radio"]`) |
