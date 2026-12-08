@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Hiljuti lisatud",
   "plugin.music.home.stations": "Raadio · {country}",
   "plugin.music.home.empty": "Veel pole midagi näidata",
-  "plugin.music.action.listen": "Kuula"
+  "plugin.music.action.listen": "Kuula",
+  "plugin.music.player.collapse": "Peida juhtnupud"
 }

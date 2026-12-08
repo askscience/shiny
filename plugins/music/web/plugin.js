@@ -987,6 +987,7 @@ function buildPlayer() {
   P.art = document.createElement('div');
   P.art.className = 'music-player-art is-empty';
   P.art.addEventListener('click', () => {
+    if (isMiniPlayer()) { setPlayerOpen(true); return; }
     const tr = currentTrack();
     if (tr?.source) openDetail({ kind: 'dtrack', track: tr });
     else if (tr?.album) openDetail({ kind: 'album', name: tr.album, artist: tr.album_artist || tr.artist || '' });
@@ -999,6 +1000,11 @@ function buildPlayer() {
   P.sub = document.createElement('div');
   P.sub.className = 'music-player-sub';
   text.append(P.title, P.sub);
+  // In the compact player (narrow window, phone) the text opens the full controls.
+  text.addEventListener('click', () => {
+    if (P.bar?.classList.contains('is-open')) setPlayerOpen(false);
+    else if (isMiniPlayer()) setPlayerOpen(true);
+  });
 
   P.fav = toolButton('ui/star', m('action.favorite', null, 'Favourite'), () => {
     const tr = currentTrack();
@@ -1009,7 +1015,14 @@ function buildPlayer() {
 
   const now = document.createElement('div');
   now.className = 'music-player-now';
-  now.append(P.art, text, P.fav);
+  P.miniPlay = toolButton('ui/play', m('action.play', null, 'Play'), () => togglePlay());
+  P.miniPlay.classList.add('music-mini-play');
+  P.miniNext = toolButton('ui/skip-next', m('action.next', null, 'Next'), () => next(true));
+  P.miniNext.classList.add('music-mini-next');
+  const mini = document.createElement('div');
+  mini.className = 'music-player-mini';
+  mini.append(P.miniPlay, P.miniNext);
+  now.append(P.art, text, P.fav, mini);
 
   P.shuffle = toolButton('ui/shuffle', m('action.shuffle', null, 'Shuffle'), () => setShuffle(!player.shuffle));
   P.prev = toolButton('ui/skip-previous', m('action.previous', null, 'Previous'), () => previous());
@@ -1055,10 +1068,28 @@ function buildPlayer() {
   P.queue = toolButton('ui/list-ordered', m('action.queue', null, 'Queue'), () => toggleQueue());
   const side = document.createElement('div');
   side.className = 'music-player-side';
-  side.append(P.mute, P.volume, P.queue);
+  P.collapse = toolButton('ui/chevron-down', m('player.collapse', null, 'Hide the controls'), () => setPlayerOpen(false));
+  P.collapse.classList.add('music-collapse');
+  side.append(P.mute, P.volume, P.queue, P.collapse);
 
-  bar.append(now, centre, side);
+  P.line = document.createElement('div');
+  P.line.className = 'music-mini-line';
+  P.lineFill = document.createElement('span');
+  P.line.appendChild(P.lineFill);
+
+  P.bar = bar;
+  bar.append(now, centre, side, P.line);
   return bar;
+}
+
+/* The compact player shows only its mini row; CSS decides when (narrow window). */
+function isMiniPlayer() {
+  if (!P.miniPlay || P.bar?.classList.contains('is-open')) return false;
+  return getComputedStyle(P.miniPlay.parentNode).display !== 'none';
+}
+
+function setPlayerOpen(on) {
+  P.bar?.classList.toggle('is-open', !!on);
 }
 
 function trackDuration() {
@@ -1077,6 +1108,7 @@ function renderProgress() {
     P.pos.textContent = isTrack ? clock(pos) : '';
   }
   P.dur.textContent = isTrack ? clock(dur) : '';
+  if (P.lineFill) P.lineFill.style.width = `${isTrack && dur > 0 ? Math.min(100, (pos / dur) * 100) : 0}%`;
   P.seek.disabled = !isTrack;
 }
 
@@ -1177,6 +1209,11 @@ function renderPlayer() {
   P.play.title = playLabel;
   P.play.setAttribute('aria-label', playLabel);
   P.play.disabled = !active && !player.queue.length;
+  setButtonIcon(P.miniPlay, player.playing ? 'ui/pause' : 'ui/play');
+  P.miniPlay.title = playLabel;
+  P.miniPlay.setAttribute('aria-label', playLabel);
+  P.miniPlay.disabled = P.play.disabled;
+  P.miniNext.disabled = !tr;
 
   const fav = tr ? !!tr.favorite : isStation ? !!player.station.favorite : false;
   P.fav.disabled = !active;

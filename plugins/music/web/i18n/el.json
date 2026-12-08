@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Προστέθηκαν πρόσφατα",
   "plugin.music.home.stations": "Ραδιόφωνο · {country}",
   "plugin.music.home.empty": "Τίποτα ακόμα",
-  "plugin.music.action.listen": "Άκου"
+  "plugin.music.action.listen": "Άκου",
+  "plugin.music.player.collapse": "Απόκρυψη χειριστηρίων"
 }

@@ -194,5 +194,6 @@
   "plugin.music.home.added": "Neseniai pridėti",
   "plugin.music.home.stations": "Radijas · {country}",
   "plugin.music.home.empty": "Kol kas nėra ką rodyti",
-  "plugin.music.action.listen": "Klausyti"
+  "plugin.music.action.listen": "Klausyti",
+  "plugin.music.player.collapse": "Slėpti valdiklius"
 }

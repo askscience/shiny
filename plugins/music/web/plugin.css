@@ -546,6 +546,51 @@ button.music-folder:hover { background: var(--music-box-hover); }
   .music-queue { width: 100%; }
 }
 
+/* Compact player: one row (cover, title, play, next) with a thin progress
+   line; a tap on the cover or the title opens the full controls, the arrow
+   folds them again. */
+.music-player-mini,
+.music-mini-line,
+.music-collapse { display: none; }
+
+@container (max-width: 560px) {
+  .music-tile .music-player:not(.is-open) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "now";
+    gap: 0;
+    bottom: 10px;
+    width: calc(100% - 20px);
+    padding: 6px 6px 8px;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .music-tile .music-player:not(.is-open) .music-player-centre,
+  .music-tile .music-player:not(.is-open) .music-player-side,
+  .music-tile .music-player:not(.is-open) .music-fav { display: none; }
+  .music-tile .music-player:not(.is-open) .music-player-mini { display: flex; align-items: center; gap: 2px; flex: none; }
+  .music-tile .music-player:not(.is-open) .music-player-art { width: 40px; height: 40px; }
+  .music-tile .music-player:not(.is-open) .music-player-text { cursor: pointer; gap: 2px; }
+  .music-tile .music-player:not(.is-open) .music-player-title { font-size: 14.5px; }
+  .music-tile .music-player:not(.is-open) .music-player-sub { display: block; font-size: 12px; color: var(--muted); }
+  .music-tile.music-tile--station .music-player:not(.is-open) .music-mini-next { display: none; }
+  .music-tile .music-player:not(.is-open) .music-mini-line {
+    display: block;
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 3px;
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    overflow: hidden;
+  }
+  .music-mini-line > span { display: block; height: 100%; width: 0; background: var(--accent); }
+  .music-tile.music-tile--station .music-mini-line { display: none; }
+  .music-tile .music-player.is-open .music-collapse { display: inline-flex; }
+  .music-tile:not(.music-tile--idle) .music-scroll { padding-bottom: 78px; }
+  .music-tile:not(.music-tile--idle) .music-queue { padding-bottom: 72px; }
+}
+
 /* ── Discover ───────────────────────────────────────────────── */
 
 

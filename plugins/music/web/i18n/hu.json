@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Nemrég hozzáadva",
   "plugin.music.home.stations": "Rádió · {country}",
   "plugin.music.home.empty": "Még nincs mit mutatni",
-  "plugin.music.action.listen": "Meghallgatás"
+  "plugin.music.action.listen": "Meghallgatás",
+  "plugin.music.player.collapse": "Vezérlők elrejtése"
 }

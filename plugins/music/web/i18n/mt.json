@@ -198,5 +198,6 @@
   "plugin.music.home.added": "Miżjuda reċentement",
   "plugin.music.home.stations": "Radju · {country}",
   "plugin.music.home.empty": "Għad m’hemm xejn",
-  "plugin.music.action.listen": "Isma’"
+  "plugin.music.action.listen": "Isma’",
+  "plugin.music.player.collapse": "Aħbi l-kontrolli"
 }

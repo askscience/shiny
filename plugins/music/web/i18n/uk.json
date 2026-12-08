@@ -194,5 +194,6 @@
   "plugin.music.home.added": "Нещодавно додані",
   "plugin.music.home.stations": "Радіо · {country}",
   "plugin.music.home.empty": "Поки нічого показати",
-  "plugin.music.action.listen": "Слухати"
+  "plugin.music.action.listen": "Слухати",
+  "plugin.music.player.collapse": "Сховати керування"
 }

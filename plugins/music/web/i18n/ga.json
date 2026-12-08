@@ -198,5 +198,6 @@
   "plugin.music.home.added": "Curtha leis le déanaí",
   "plugin.music.home.stations": "Raidió · {country}",
   "plugin.music.home.empty": "Níl aon rud le taispeáint fós",
-  "plugin.music.action.listen": "Éist"
+  "plugin.music.action.listen": "Éist",
+  "plugin.music.player.collapse": "Folaigh na rialuithe"
 }

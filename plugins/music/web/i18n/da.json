@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Tilføjet for nylig",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Intet at vise endnu",
-  "plugin.music.action.listen": "Lyt"
+  "plugin.music.action.listen": "Lyt",
+  "plugin.music.player.collapse": "Skjul knapperne"
 }

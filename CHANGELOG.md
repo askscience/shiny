@@ -24,7 +24,8 @@
 - Music opens on a home too: a hero banner of trending tracks, then shelves
   of recently played and newly added albums, stations and trending music.
   The player is now a floating bar over the content, hidden while nothing
-  plays.
+  plays; on a phone it is one compact row (cover, title, play, next) that
+  opens the full controls with a tap.
 - The shared window library (`web/ui`) has `heroBanner`, `shelf` and
   `shelfCard` for media homes.
 

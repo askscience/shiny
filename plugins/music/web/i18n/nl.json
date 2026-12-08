@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Onlangs toegevoegd",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Nog niets te tonen",
-  "plugin.music.action.listen": "Luisteren"
+  "plugin.music.action.listen": "Luisteren",
+  "plugin.music.player.collapse": "Bediening verbergen"
 }

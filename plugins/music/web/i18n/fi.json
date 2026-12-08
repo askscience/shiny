@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Äskettäin lisätyt",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Ei vielä mitään näytettävää",
-  "plugin.music.action.listen": "Kuuntele"
+  "plugin.music.action.listen": "Kuuntele",
+  "plugin.music.player.collapse": "Piilota säätimet"
 }

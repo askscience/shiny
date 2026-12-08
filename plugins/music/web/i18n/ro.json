@@ -190,5 +190,6 @@
   "plugin.music.home.added": "Adăugate recent",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Încă nimic de afișat",
-  "plugin.music.action.listen": "Ascultă"
+  "plugin.music.action.listen": "Ascultă",
+  "plugin.music.player.collapse": "Ascunde comenzile"
 }

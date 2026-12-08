@@ -194,5 +194,6 @@
   "plugin.music.home.added": "Недавно добавленные",
   "plugin.music.home.stations": "Радио · {country}",
   "plugin.music.home.empty": "Пока нечего показать",
-  "plugin.music.action.listen": "Слушать"
+  "plugin.music.action.listen": "Слушать",
+  "plugin.music.player.collapse": "Скрыть управление"
 }

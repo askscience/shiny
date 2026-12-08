@@ -194,5 +194,6 @@
   "plugin.music.home.added": "Nedávno pridané",
   "plugin.music.home.stations": "Rádio · {country}",
   "plugin.music.home.empty": "Zatiaľ tu nič nie je",
-  "plugin.music.action.listen": "Počúvať"
+  "plugin.music.action.listen": "Počúvať",
+  "plugin.music.player.collapse": "Skryť ovládanie"
 }

@@ -190,5 +190,6 @@
   "plugin.music.home.added": "Nesen pievienoti",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Vēl nav ko rādīt",
-  "plugin.music.action.listen": "Klausīties"
+  "plugin.music.action.listen": "Klausīties",
+  "plugin.music.player.collapse": "Paslēpt vadīklas"
 }

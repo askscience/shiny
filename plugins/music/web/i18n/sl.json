@@ -194,5 +194,6 @@
   "plugin.music.home.added": "Nedavno dodano",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Tu še ni ničesar",
-  "plugin.music.action.listen": "Poslušaj"
+  "plugin.music.action.listen": "Poslušaj",
+  "plugin.music.player.collapse": "Skrij kontrolnike"
 }

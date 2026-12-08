@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Nyligen tillagda",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Inget att visa än",
-  "plugin.music.action.listen": "Lyssna"
+  "plugin.music.action.listen": "Lyssna",
+  "plugin.music.player.collapse": "Dölj kontrollerna"
 }

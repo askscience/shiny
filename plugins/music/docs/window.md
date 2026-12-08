@@ -41,7 +41,11 @@ Every string is in `web/i18n`.
   number, title, artist and album, duration, a star and a menu.
 - **Player bar**: a floating pill over the content's bottom edge (rounded,
   blurred, at most 920 px wide), hidden while nothing plays and the queue is
-  empty; when it shows, the content and the queue keep room for it. Cover, title (a marquee when it is long) and meta, the star,
+  empty; when it shows, the content and the queue keep room for it. In a
+  narrow window or on a phone it is compact: one row with the cover, title
+  and artist, play or pause and next, over a thin progress line; a tap on
+  the cover or the title opens the full controls below, the arrow (or the
+  title again) folds them. Cover, title (a marquee when it is long) and meta, the star,
   shuffle, previous, play or pause, next, repeat (off, all, one), stop, the
   position slider with times (a "Live" mark for a station), mute and volume,
   and the queue button.

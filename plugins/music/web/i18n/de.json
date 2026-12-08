@@ -186,5 +186,6 @@
   "plugin.music.home.added": "Kürzlich hinzugefügt",
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Noch nichts zu zeigen",
-  "plugin.music.action.listen": "Anhören"
+  "plugin.music.action.listen": "Anhören",
+  "plugin.music.player.collapse": "Steuerung ausblenden"
 }
