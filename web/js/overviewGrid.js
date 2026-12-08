@@ -6,8 +6,8 @@
  * under it) in a grid. overview.js fits each window into its box, keeping the
  * window's own shape.
  *
- *  - Phone: two columns in portrait, three in landscape, every card the shape
- *    of the screen; a long list scrolls.
+ *  - Phone: a 3D carousel (`carouselLayout` / `carouselCard` below); the
+ *    grid's two or three columns remain for a caller that asks for them.
  *  - Desktop: the column count that gives the biggest cards while every
  *    window stays on screen, capped so one or two windows do not fill it;
  *    past a minimum card width the grid keeps that width and scrolls.
@@ -136,4 +136,68 @@ export function blurFor(name, e) {
   if (name !== 'depth') return 0;
   const left = 1 - clamp01(e);
   return left < 0.01 ? 0 : Math.round(left * 14 * 10) / 10;
+}
+
+/* ── Phone: a 3D carousel ─────────────────────────────────────── */
+
+/**
+ * The phone's switcher is a carousel: one card in the middle at full size,
+ * its neighbours beside it, smaller and turned toward the middle. `pos` is
+ * the (fractional) index in the middle; a swipe moves it.
+ *
+ * `carouselLayout(W, H)` gives the middle card's box and the step between
+ * cards; `carouselCard(i, pos, layout)` places card `i`:
+ *   `cx`/`cy` its centre, `mul` its size relative to the middle card,
+ *   `rot` its turn (deg, rotateY), `z` its stacking order and `opacity`.
+ */
+export function carouselLayout(W, H, { labelH = LABEL_H_PHONE } = {}) {
+  const aspect = Math.max(0.3, Math.min(3, W / Math.max(1, H)));
+  // Room for the label above and the edges' hints above and below.
+  const maxH = H * 0.74 - labelH;
+  const w = Math.min(W * 0.72, maxH * aspect);
+  const h = w / aspect;
+  return {
+    w,
+    h,
+    cy: H / 2 + labelH / 2,
+    step: w * 0.9,
+    W,
+    H,
+  };
+}
+
+export function carouselCard(i, pos, layout) {
+  const d = i - pos;
+  const ad = Math.abs(d);
+  const near = Math.min(ad, 2);
+  return {
+    // The neighbours tuck in a little as they turn, so the next card peeks.
+    cx: layout.W / 2 + Math.sign(d) * (Math.min(ad, 1) * layout.step + Math.max(0, ad - 1) * layout.step * 0.55),
+    cy: layout.cy,
+    mul: 1 - 0.13 * near,
+    rot: Math.max(-1, Math.min(1, -d)) * 26,
+    z: 100 - Math.round(ad * 10),
+    opacity: ad <= 1.6 ? 1 : Math.max(0, 1 - (ad - 1.6) / 0.9),
+  };
+}
+
+/** Where a swipe of `dx` px (and velocity `vx` px/ms) lets the carousel
+ *  settle: the nearest card, or the next one for a flick. */
+export function carouselSnap(pos, vx, count) {
+  let next = Math.round(pos);
+  if (Math.abs(vx) > 0.45) next = vx < 0 ? Math.ceil(pos + 0.08) : Math.floor(pos - 0.08);
+  return Math.max(0, Math.min(Math.max(0, count - 1), next));
+}
+
+/**
+ * A card dragged up (close) or down (AI focus) by `dy` px on an `H` tall
+ * stage: which way it means, and how sure (0..1, 1 = letting go acts).
+ * A fast enough flick (`vy` px/ms) acts at any distance past a few px.
+ */
+export function cardSwipe(dy, vy, H) {
+  const reach = Math.max(80, H * 0.17);
+  const kind = dy < 0 ? 'close' : dy > 0 ? 'focus' : null;
+  const k = kind ? Math.min(1, Math.abs(dy) / reach) : 0;
+  const flick = kind && Math.abs(dy) > 24 && Math.sign(vy) === Math.sign(dy) && Math.abs(vy) > 0.6;
+  return { kind, k, act: !!kind && (k >= 1 || flick) };
 }

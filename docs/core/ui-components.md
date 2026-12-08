@@ -315,7 +315,8 @@ rather than in each window:
 - **One pane at a time** — [Panes](#panes).
 - **No title bar.** `css/mobile.css` hides a title-only `.tile-header` and
   the window controls of a merged one; the window's toolbar keeps the row.
-  Close and Focus live on the switcher's cards, round, on a plate.
+  Close and Focus are gestures on the switcher's carousel: a card swiped up
+  closes, swiped down goes in focus (the edge it heads for says which).
 - **No bottom action bar.** A window's actions live in its top toolbar, the
   same row it shows on the desktop folded to icons; what does not fit goes
   into the toolbar's More menu (`data-keep` only on the primary action). The

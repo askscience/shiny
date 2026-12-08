@@ -419,8 +419,8 @@ html[data-phone='1'] .tile .tile-header { min-height: 44px; }
 
 /* No title bar on a phone: the screen is the app's. A window whose toolbar
    merged into the title row keeps the toolbar and loses the window buttons;
-   a window with a title-only bar loses the row. Close and Focus live on the
-   switcher's cards (js/overview.js); full screen is a no-op here. Settings →
+   a window with a title-only bar loses the row. Close and Focus are swipes on
+   the switcher's cards (js/overview.js); full screen is a no-op here. Settings →
    Appearance can put the title bars back (`data-phone-titles`). */
 html[data-phone='1']:not([data-phone-titles='1']) .tile > .tile-header:not(.tile-header--merged) { display: none; }
 html[data-phone='1']:not([data-phone-titles='1']) .tile > .tile-header--merged > .tile-header-controls { display: none; }

@@ -212,6 +212,9 @@
 
 /* ── Overview: the wallpaper recedes into a rounded frame ────── */
 html[data-overview] { background: #050505; }
+/* The phone's carousel turns the cards in 3D over the dimmed photo: no
+   frame around it there, the screen's own edges are the frame. */
+html[data-phone='1'] { --ed-frame-inset: 0px; --ed-frame-line: 0; }
 html[data-overview] #background {
   clip-path: inset(calc(var(--overview-p, 0) * var(--ed-frame-inset, 28px)) round calc(var(--overview-p, 0) * 26px));
   transform: scale(calc(1 + var(--overview-p, 0) * var(--ed-frame-zoom, 0.05)));

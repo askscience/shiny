@@ -25,8 +25,8 @@ arrangement, never a rewrite of it.
 | `web/js/fullscreen.js` | Real (browser) fullscreen, dedicated workspace, chrome reveal |
 | `web/js/fullscreenBubble.js` | Top-bar bubble for a fullscreen window (close / exit) |
 | `web/js/coreWindows.js` | Registry of built-in windows (`settings`, `plugins`) |
-| `web/js/overview.js` | Window overview: a grid of the open windows (three-finger swipe up; the phone's switcher) |
-| `web/js/overviewGrid.js` | The overview's card geometry and per-motion easing (pure, tested) |
+| `web/js/overview.js` | Window overview: a grid of the open windows (three-finger swipe up); on a phone, the switcher's 3D carousel |
+| `web/js/overviewGrid.js` | The overview's card geometry (grid, phone carousel, card swipes) and per-motion easing (pure, tested) |
 | `web/js/launcher.js` | Full-screen plugin launcher (three-finger swipe down) |
 | `web/js/gestures.js` | Trackpad gesture → desktop action vocabulary |
 | `web/js/gestureTransition.js` | Progress-driven transitions: commit/rollback decision, settle animation |
@@ -120,8 +120,8 @@ screen.
   takes the assistant's colour while `<html data-voice>` is busy.
 - **No title bar** — `css/mobile.css` hides a title-only `.tile-header`
   and the window controls of a merged one, so the window's own toolbar is
-  the top row and a title-only window gains the row. Close and Focus live on
-  the switcher's cards (below); full screen is a no-op on a phone. Settings →
+  the top row and a title-only window gains the row. Close and Focus are the
+  switcher's card swipes (below); full screen is a no-op on a phone. Settings →
   Appearance → "Window titles on a phone" (`phone_titles`, `data-phone-titles`)
   puts the bars back.
 - **Back** — with a window up, the browser's Back (Android's back gesture)
@@ -997,9 +997,8 @@ short cascade. Windows of other workspaces fly in from the side their workspace
 lives on. Closing animates back and restores every tile's inline style exactly
 as it was, then re-tiles.
 
-The windows are laid out as a grid of cards (`overviewGrid.js`
-`gridLayout()`): on a phone two columns in portrait and three in landscape; on
-a desktop the column count that gives the biggest cards with every window on
+On a desktop the windows are laid out as a grid of cards (`overviewGrid.js`
+`gridLayout()`): the column count that gives the biggest cards with every window on
 screen, capped at 42% of the width, and a 200 px minimum past which the grid
 scrolls (wheel, or a drag on a touch screen). Rows are centred and a grid that
 fits is centred vertically. Under each card a small `.overview-label` carries
@@ -1008,8 +1007,28 @@ workspace) and the window's buttons, round on a plate
 (`.overview-label-btn`): Focus (`.overview-label-focus`, the eye —
 `togglePluginFocus`, `is-active` while focused) and Close
 (`.overview-label-close`), which closes that window and lets the others close
-ranks. On a phone — where the title bar is gone and these are the window's
-only buttons — the label is taller (`LABEL_H_PHONE`) and the buttons 38px.
+ranks.
+
+On a phone the switcher is a 3D carousel (`carouselLayout()` /
+`carouselCard()` in `overviewGrid.js`): the window that was on screen in the
+middle at about 72% of the width, its neighbours beside it, smaller and
+turned toward the middle (`rotateY` about their centre), peeking in from the
+edges. The label above a card is just the app's icon and name. A finger:
+
+| Gesture | Does |
+|---|---|
+| sideways swipe | moves along; it settles on the nearest card, or the next one for a flick (`carouselSnap`) |
+| tap | opens that window |
+| swipe a card up | closes its window: the card leaves through the top and the others close ranks |
+| swipe a card down | puts its window in focus for the assistant, or out of it (`togglePluginFocus`); the card springs back wearing (or losing) the focus frame |
+
+While a card travels, the edge it heads for lights up in proportion
+(`cardSwipe()`: how far, 0..1, and whether letting go acts; a flick acts
+early): `.overview-edge--close`, a red glow along the top with an x, and
+`.overview-edge--focus`, the focus palette (`--focus-bar`) along the bottom
+with the eye. Both get `is-armed` once letting go will act. A swipe down is
+an elastic that runs out before the card leaves the screen. Editorial and
+Dusk drop their receding frame on a phone, so the carousel has the screen.
 
 How the cards travel follows the motion language (`<html data-motion>`,
 `MOTION` in `overviewGrid.js`): `kinetic` arrives fast and exponentially in a

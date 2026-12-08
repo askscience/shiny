@@ -4,7 +4,7 @@
  *   node web/js/tests/overviewGrid.test.mjs
  */
 
-import { gridLayout, motionFor, blurFor, MOTION, LABEL_H, LABEL_H_PHONE } from '../overviewGrid.js';
+import { gridLayout, motionFor, blurFor, MOTION, LABEL_H, LABEL_H_PHONE, carouselLayout, carouselCard, carouselSnap, cardSwipe } from '../overviewGrid.js';
 
 let failures = 0;
 function check(name, condition, detail = '') {
@@ -96,6 +96,33 @@ check('an unknown motion falls back to kinetic', motionFor('nope') === MOTION.ki
 check('depth blurs on the way', blurFor('depth', 0.3) > 0);
 check('depth lands sharp', blurFor('depth', 1) === 0);
 check('the other languages never blur', blurFor('kinetic', 0.3) === 0 && blurFor('fluid', 0.3) === 0);
+
+/* ── Phone carousel ───────────────────────────────────────────── */
+
+{
+  const L = carouselLayout(390, 760);
+  const mid = carouselCard(2, 2, L);
+  const right = carouselCard(3, 2, L);
+  const left = carouselCard(1, 2, L);
+  check('carousel: the middle card is centred, full size, flat', Math.abs(mid.cx - 195) < 1e-6 && mid.mul === 1 && mid.rot === 0);
+  check('carousel: the middle card leaves room above and below', L.h < 760 * 0.75 && L.w <= 390 * 0.72 + 1e-6);
+  check('carousel: neighbours sit either side, smaller', right.cx > 195 && left.cx < 195 && right.mul < 1 && left.mul < 1);
+  check('carousel: neighbours peek in from the edges', right.cx - (L.w * right.mul) / 2 < 390 && left.cx + (L.w * left.mul) / 2 > 0);
+  check('carousel: neighbours turn toward the middle', right.rot < 0 && left.rot > 0);
+  check('carousel: the middle card is on top', mid.z > right.z && mid.z > left.z);
+  check('carousel: far cards fade out', carouselCard(6, 2, L).opacity === 0);
+  check('carousel: halfway moves smoothly', Math.abs(carouselCard(2, 2.5, L).cx - (195 - L.step / 2)) < 1);
+  check('snap: to the nearest card', carouselSnap(1.4, 0, 4) === 1 && carouselSnap(1.6, 0, 4) === 2);
+  check('snap: a flick goes on to the next', carouselSnap(1.2, -0.9, 4) === 2 && carouselSnap(1.8, 0.9, 4) === 1);
+  check('snap: stays in range', carouselSnap(-0.3, 1, 4) === 0 && carouselSnap(3.3, -1, 4) === 3);
+  const H = 760;
+  check('swipe: a short drag up does not act', !cardSwipe(-40, 0, H).act && cardSwipe(-40, 0, H).kind === 'close');
+  check('swipe: far enough up closes', cardSwipe(-200, 0, H).act && cardSwipe(-200, 0, H).k === 1);
+  check('swipe: down is focus', cardSwipe(200, 0, H).kind === 'focus' && cardSwipe(200, 0, H).act);
+  check('swipe: a flick acts early', cardSwipe(-50, -1.2, H).act);
+  check('swipe: a flick the other way does not', !cardSwipe(-50, 1.2, H).act);
+  check('swipe: no movement, no meaning', cardSwipe(0, 0, H).kind === null && cardSwipe(0, 0, H).k === 0);
+}
 
 if (failures) {
   console.error(`\n${failures} check(s) failed`);

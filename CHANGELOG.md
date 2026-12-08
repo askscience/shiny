@@ -17,6 +17,11 @@
 
 ### Changed
 
+- The phone's window switcher is a 3D carousel: swipe sideways through your
+  windows, tap one to open it. Swipe a card up to close it, down to put it
+  in focus for the assistant. While you drag, the edge you are heading for
+  tells you what will happen: red with an x at the top, the focus colours
+  with the eye at the bottom.
 - The phone's home screen has two pages side by side under a search that
   stays on top: Home, with your widgets and recent files, and Apps, with
   every app; swipe between them, the dots show where you are. Typing shows

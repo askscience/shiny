@@ -38,6 +38,9 @@ body.overview-active #tile-grid {
   display: block !important;
   gap: 0 !important;
   overflow: visible;
+  /* Every drag is the overview's own (scroll, carousel, card swipes): the
+     browser must not pan or zoom under it. */
+  touch-action: none;
 }
 
 /* Every frame writes the transform (and depth's blur); nothing may ease them
@@ -135,6 +138,84 @@ html[data-overview='open'] .overview-label-btn { pointer-events: auto; }
 html[data-phone='1'] .overview-label { gap: 8px; padding-top: 6px; }
 html[data-phone='1'] .overview-label-btn { width: 38px; height: 38px; }
 html[data-phone='1'] .overview-label-btn .ui-icon { width: 16px; height: 16px; }
+
+/* ── Phone carousel: what a swipe up or down will do ──────────── */
+
+/* overview.js sets each edge's opacity (0..1) while a card travels toward
+   it, and `is-armed` once letting go would act. Minimal on purpose: a glow
+   along the edge and one glyph. */
+.overview-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: min(24vh, 200px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+}
+.overview-edge--close {
+  top: 0;
+  align-items: flex-start;
+  padding-top: max(18px, env(safe-area-inset-top));
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--error, #e5484d) 62%, transparent),
+    color-mix(in srgb, var(--error, #e5484d) 18%, transparent) 55%,
+    transparent);
+}
+.overview-edge--focus {
+  bottom: 0;
+  align-items: flex-end;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+/* The focus palette (every colour a focused window wears), fading upward. */
+.overview-edge--focus::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--focus-bar, var(--accent));
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0.35) 45%, transparent);
+  mask-image: linear-gradient(to top, #000, rgba(0, 0, 0, 0.35) 45%, transparent);
+}
+.overview-edge-mark {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  transform: scale(0.82);
+  transition: transform var(--motion-feedback, 140ms) var(--motion-ease, ease-out),
+    background var(--motion-feedback, 140ms) var(--motion-ease, ease-out);
+}
+.overview-edge-mark .ui-icon { width: 20px; height: 20px; }
+.overview-edge.is-armed .overview-edge-mark { transform: scale(1); }
+.overview-edge--close.is-armed .overview-edge-mark { background: var(--error, #e5484d); border-color: transparent; }
+.overview-edge--focus.is-armed .overview-edge-mark { background: rgba(0, 0, 0, 0.5); }
+
+/* In the carousel the label is the app above its card. */
+html[data-phone='1'] .overview-label { align-items: flex-end; padding: 0 2px 8px; justify-content: center; }
+html[data-phone='1'] .overview-label-name { flex: 0 1 auto; font-size: 13.5px; color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45); }
+html[data-phone='1'] .overview-label-icon { width: 20px; height: 20px; }
+/* The neighbours turn in 3D: keep their backs from showing and their
+   rounded corners crisp. */
+html[data-phone='1'] body.overview-active #tile-grid .tile--overview {
+  backface-visibility: hidden;
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.6);
+  /* A phone window is edge to edge; as a card it gets corners (in the
+     window's own pixels, before the card's scale). */
+  border-radius: 34px;
+  overflow: hidden;
+}
+
+/* A window in focus keeps its palette frame as a card: thicker, since the
+   card is drawn smaller than the window. */
+html[data-phone='1'] body.overview-active #tile-grid .tile--overview.tile--plugin-focus::before { padding: 4px; }
 
 /* ── Workspace slide ─────────────────────────────────────────── */
 
