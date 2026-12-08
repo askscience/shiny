@@ -8,6 +8,17 @@ use sha2::Digest;
 use shiny::plugins::catalog::{host_arch, Catalog, Settings};
 use std::path::{Path, PathBuf};
 
+/// The hello plugin's version in the repository (what the archive installs).
+fn hello_version() -> String {
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let toml = std::fs::read_to_string(repo.join("plugins/hello/plugin.toml")).unwrap();
+    toml.lines()
+        .find_map(|l| l.strip_prefix("version = \""))
+        .and_then(|v| v.strip_suffix('"'))
+        .expect("version in plugins/hello/plugin.toml")
+        .to_string()
+}
+
 /// A release archive of the hello plugin, as build-plugin-archives.sh makes it.
 fn hello_archive(dir: &Path) -> (PathBuf, String) {
     let staged = dir.join("stage/hello");
@@ -102,7 +113,10 @@ async fn catalogue_installs_defaults_once_and_checks_archives() {
         .pid()
         .is_some());
     let snapshot = catalog.snapshot(&app.state);
-    assert_eq!(snapshot["plugins"][0]["installed_version"], "0.1.1");
+    assert_eq!(
+        snapshot["plugins"][0]["installed_version"],
+        hello_version().as_str()
+    );
     assert_eq!(snapshot["plugins"][0]["update_available"], true);
 
     // Removed by the user: maintenance leaves it removed.
