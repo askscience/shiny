@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-08
+
+### Published plugins
+
+These need LiteAura 0.4.4 (`min_host`): Browser 0.3.2.
+
 ### Added
 
 - With the dock split in two, Settings > Appearance has a Window menu
