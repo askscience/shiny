@@ -48,6 +48,7 @@ async function poll() {
         icon: 'ui/usb-drive',
         urgency: 'low',
         actions: [{ label: t('plugin.files.volume.open', null, 'Open'), action: `${OPEN_PREFIX}${vol.id}` }],
+        action: `${OPEN_PREFIX}${vol.id}`,
       });
     }
   }

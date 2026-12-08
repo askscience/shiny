@@ -1550,5 +1550,20 @@
   "widgets.core.clock.noWeather": "Laikapstākļi nav pieejami",
   "widgets.core.clock.range": "Maks. {max} · Min. {min}",
   "launcher.pageHome": "Sākums",
-  "launcher.pageApps": "Lietotnes"
+  "launcher.pageApps": "Lietotnes",
+  "notif.title": "Paziņojumi",
+  "notif.dnd": "Netraucēt",
+  "notif.dndOn": "Netraucēt ir ieslēgts",
+  "notif.clear": "Notīrīt visus paziņojumus",
+  "notif.remove": "Noņemt",
+  "notif.empty": "Nav paziņojumu",
+  "notif.emptyBody": "Tas, ko lietotnes tev paziņo, nonāk šeit, lai tu varētu pie tā atgriezties.",
+  "notif.today": "Šodien",
+  "notif.earlier": "Agrāk",
+  "notif.count.zero": "{count} paziņojumu",
+  "notif.count.one": "{count} paziņojums",
+  "notif.count.other": "{count} paziņojumi",
+  "notif.unread.zero": "{count} nelasītu paziņojumu",
+  "notif.unread.one": "{count} nelasīts paziņojums",
+  "notif.unread.other": "{count} nelasīti paziņojumi"
 }

@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Ilm pole saadaval",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Avaleht",
-  "launcher.pageApps": "Rakendused"
+  "launcher.pageApps": "Rakendused",
+  "notif.title": "Teavitused",
+  "notif.dnd": "Ära sega",
+  "notif.dndOn": "Ära sega on sees",
+  "notif.clear": "Kustuta kõik teavitused",
+  "notif.remove": "Eemalda",
+  "notif.empty": "Teavitusi pole",
+  "notif.emptyBody": "Rakenduste teated jõuavad siia, et saaksid nende juurde tagasi tulla.",
+  "notif.today": "Täna",
+  "notif.earlier": "Varem",
+  "notif.count.one": "{count} teavitus",
+  "notif.count.other": "{count} teavitust",
+  "notif.unread.one": "{count} lugemata teavitus",
+  "notif.unread.other": "{count} lugemata teavitust"
 }

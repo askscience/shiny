@@ -248,6 +248,8 @@ function announceApproval(approval) {
       ? `${approvalTitle(approval?.action)} ${approval.command}`
       : approvalTitle(approval?.action),
     actions: [{ label: t('chat.approval.open', null, 'Open chat'), action: OPEN_FOR_APPROVAL }],
+    action: OPEN_FOR_APPROVAL,
+    history: false, // stale once answered; the chat holds it
   });
 }
 
@@ -452,6 +454,8 @@ function showAskCard(ask) {
       title: t('chat.ask.waiting', null, 'The assistant has a question for you'),
       body: lineText(ask.title),
       actions: [{ label: t('chat.approval.open', null, 'Open chat'), action: OPEN_FOR_APPROVAL }],
+      action: OPEN_FOR_APPROVAL,
+      history: false, // stale once answered; the chat holds it
     });
   }
   syncAsking();

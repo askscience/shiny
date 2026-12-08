@@ -13,10 +13,11 @@
  *    `preventDefault()`;
  * 3. otherwise shows it as a desktop notification (`notify()` from web/ui):
  *    alarms and timers stay and ring (`notifySounds.js`) until closed,
- *    reminders chime once, info is silent. A notice with an `action` opens
- *    the plugin's window when clicked, handing it the action's `args` on the
- *    `plugin:focus` event (`{ name, ...args }`; also left in
- *    `window.__pendingPluginFocus` for a window that mounts a moment later).
+ *    reminders chime once, info is silent. A click on it (or on its row in
+ *    the notification center, notificationCenter.js) opens the plugin's
+ *    window, handing it the `action`'s `args` on the `plugin:focus` event
+ *    (`{ name, ...args }`; also left in `window.__pendingPluginFocus` for a
+ *    window that mounts a moment later).
  *
  * `pushSupported()` tells a plugin module whether this server pushes (the
  * `plugin-notify` capability of `/api/system/version`). Each time the stream
@@ -91,6 +92,10 @@ function show(notice) {
     icon: pluginIconEl(notice.plugin, { size: 18 }),
     app: appLabel(notice.plugin),
     pluginNotice: notice.id,
+    // A click (here or in the notification center) opens the plugin's
+    // window, handing it the action's args when there are any.
+    plugin: notice.plugin,
+    open: notice.action?.args && typeof notice.action.args === 'object' ? notice.action.args : undefined,
   });
   if (!banner) return; // held (quiet mode)
   let ringer = null;
@@ -107,12 +112,6 @@ function show(notice) {
       observer.disconnect();
     });
     observer.observe(banner.parentElement, { childList: true });
-  }
-  if (notice.action) {
-    banner.addEventListener('click', (e) => {
-      if (e.target.closest?.('button')) return;
-      void openPluginWith(notice.plugin, notice.action.args);
-    });
   }
 }
 

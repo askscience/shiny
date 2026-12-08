@@ -61,7 +61,8 @@ The shell is split by concern. Grouped:
 | `nativeOccluders.js` | Core HTML that must stay above a native page: the occluder registry, `setMask` rects and the visibility watcher (see [desktop.md](desktop.md#native-pages-and-masks)). |
 | `eventBus.js` | The page's single live stream (`GET /api/events`): modules `subscribe(topic, onEvent, onState)` and every topic (HUD panels, `craft:<app>`) rides one connection, because Chromium allows six HTTP/1.1 connections per origin. Reconnects by itself. |
 | `hudStream.js` | A top-bar chip's topic on `eventBus.js` plus a `status` poll while the bus is down. |
-| `pluginNotify.js` | Notifications plugin processes push (`notify` topic, `POST /api/notify`): dedupes by key (`pluginNotifyModel.js`), offers each to the plugin's top-bar module as a cancelable `plugin:notify` event, else shows it with `notify()`, ringing alarms and timers (`notifySounds.js`); a click opens the plugin with `plugin:focus` `{ name, ...args }`. See [process-plugins.md](../plugins/process-plugins.md#host-calls-push-notifications). |
+| `pluginNotify.js` | Notifications plugin processes push (`notify` topic, `POST /api/notify`): dedupes by key (`pluginNotifyModel.js`), offers each to the plugin's top-bar module as a cancelable `plugin:notify` event, else shows it with `notify()`, ringing alarms and timers (`notifySounds.js`); a click (banner or notification center) opens the plugin with `plugin:focus` `{ name, ...args }`. See [process-plugins.md](../plugins/process-plugins.md#host-calls-push-notifications). |
+| `notificationCenter.js`, `notificationCenterModel.js` | The notification history behind the top-bar bell: records every `notify()` (`app:notification-posted`), opens a notification's target (`onOpen`, `action`, `plugin` + `open`, `core` + `section`) from a banner or a row, Do not disturb. See [desktop.md](desktop.md#notification-center). |
 | `officeMenu.js` | Shared document-menu footer and date label for Calc/Impress/Word/PDF. |
 
 ### HUD & host panels
@@ -142,7 +143,7 @@ CSS may arrange domain content; shared styling and motion remain in core:
 | `themeTransition.js` | `switchTheme(name, { origin })` / `nextTheme()`: a theme change through a view transition. |
 | `components/button.js`, `field.js`, `card.js`, `overlay.js`, `feedback.js`, `data.js` | The `.ui-*` primitives. |
 | `components/composites.js` | Higher-level composites (e.g. the artifact panel). |
-| `components/notifications.js` | GNOME-style banners. |
+| `components/notifications.js` | GNOME-style banners; clickable when they carry a target (`plugin`/`open`, `action`, `onOpen`, `core`), Do not disturb (`setDoNotDisturb`), recording quiet mode (`setQuiet`). |
 | `components/glow.js` | The ambient window glow. |
 
 See [themes & icons](themes-icons.md) for theming and icon resolution, and

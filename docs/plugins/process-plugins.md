@@ -156,7 +156,12 @@ got it.
 On the page, `web/js/pluginNotify.js` first offers each notice to the
 plugin's top-bar module as a cancelable `plugin:notify` window event; a
 module that draws its own banner (the Clock, with Stop and Snooze) calls
-`preventDefault()`. Otherwise core shows it. `plugin:notify-state`
+`preventDefault()`. Otherwise core shows it, and it lands in the
+[notification center](../core/desktop.md#notification-center): a click on
+the banner or its row opens the plugin's window with the notice's
+`action.args`. A module that draws its own banner should pass `plugin` (and
+`open` or `action`) to `notify()` so its notices open the same way.
+`plugin:notify-state`
 (`{ connected }`) tells modules when the stream (re)connects, so they can
 catch up on anything pushed while it was down.
 

@@ -128,6 +128,8 @@ function start(r) {
     app: t('plugin.clock.app', null, 'Clock'),
     actions,
     clockRing: r.id,
+    plugin: 'clock',
+    open: { view: r.kind === 'timer' ? 'timers' : 'alarms' },
   });
   const entry = { ring: r, banner, ringer, observer: null };
   // Closing the banner (its x, or a click on it) is Stop.

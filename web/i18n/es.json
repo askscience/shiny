@@ -1549,5 +1549,20 @@
   "widgets.core.clock.noWeather": "Tiempo no disponible",
   "widgets.core.clock.range": "Máx. {max} · Mín. {min}",
   "launcher.pageHome": "Inicio",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Notificaciones",
+  "notif.dnd": "No molestar",
+  "notif.dndOn": "No molestar está activado",
+  "notif.clear": "Borrar todas las notificaciones",
+  "notif.remove": "Quitar",
+  "notif.empty": "No hay notificaciones",
+  "notif.emptyBody": "Lo que te dicen las apps llega aquí, para que puedas volver a ello.",
+  "notif.today": "Hoy",
+  "notif.earlier": "Antes",
+  "notif.count.one": "{count} notificación",
+  "notif.count.many": "{count} notificaciones",
+  "notif.count.other": "{count} notificaciones",
+  "notif.unread.one": "{count} notificación sin leer",
+  "notif.unread.many": "{count} notificaciones sin leer",
+  "notif.unread.other": "{count} notificaciones sin leer"
 }

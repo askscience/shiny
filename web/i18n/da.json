@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Vejret er ikke tilgængeligt",
   "widgets.core.clock.range": "Maks. {max} · Min. {min}",
   "launcher.pageHome": "Hjem",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Notifikationer",
+  "notif.dnd": "Forstyr ikke",
+  "notif.dndOn": "Forstyr ikke er slået til",
+  "notif.clear": "Ryd alle notifikationer",
+  "notif.remove": "Fjern",
+  "notif.empty": "Ingen notifikationer",
+  "notif.emptyBody": "Det, apps fortæller dig, lander her, så du kan vende tilbage til det.",
+  "notif.today": "I dag",
+  "notif.earlier": "Tidligere",
+  "notif.count.one": "{count} notifikation",
+  "notif.count.other": "{count} notifikationer",
+  "notif.unread.one": "{count} ulæst notifikation",
+  "notif.unread.other": "{count} ulæste notifikationer"
 }

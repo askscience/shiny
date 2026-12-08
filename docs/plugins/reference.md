@@ -302,7 +302,12 @@ Notification::new("Now playing: Radio Bruno")
 
 Fields mirror those methods plus `actions: Vec<NotificationAction { label, action }>`.
 Attach with `ActionOutcome::with_notification`. From the web surface use
-`notify(options)` from the UI library.
+`notify(options)` from the UI library. Give it a target so a click opens what
+it is about, from the banner and from the notification center: `plugin` (+
+`open`, the hand-off args your window reads on `plugin:focus`), or `action`
+(dispatched as `app:notification-action`, which your top-bar module already
+handles for its buttons). `history: false` keeps it out of the center. See
+[desktop.md](../core/desktop.md#notification-center).
 
 ---
 

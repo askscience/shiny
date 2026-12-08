@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- Notification center: a bell in the top bar keeps your notifications,
+  with a count of the unread ones. Its list groups them into Today and
+  Earlier; tap one to open what it is about, remove one with its x or clear
+  them all. On a phone the bell is in the control centre and the control
+  button shows a dot when something is new.
+- Notifications open what they talk about: a reminder opens Tasks, a feed
+  item opens the article, a recording opens it in Capture, a finished upload
+  opens its folder, an update notice opens Updates.
+- Do not disturb, in the notification center: banners stop popping up but
+  keep landing in the list. Alarms still ring.
+
 ### Changed
 
 - The phone's home screen has two pages side by side under a search that

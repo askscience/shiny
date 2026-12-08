@@ -50,6 +50,8 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/arranger.svg) | `ui/arranger` | `— in-house` |
 | ![](ui/arrow-left.svg) | `ui/arrow-left` | `— in-house` |
 | ![](ui/arrow-up.svg) | `ui/arrow-up` | `— in-house` |
+| ![](ui/bell.svg) | `ui/bell` | `— in-house` |
+| ![](ui/bell-off.svg) | `ui/bell-off` | `— in-house` |
 | ![](ui/bike.svg) | `ui/bike` | `— in-house` |
 | ![](ui/blur.svg) | `ui/blur` | `— in-house` |
 | ![](ui/bold.svg) | `ui/bold` | `— in-house` |

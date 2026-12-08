@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Az időjárás nem érhető el",
   "widgets.core.clock.range": "Max. {max} · Min. {min}",
   "launcher.pageHome": "Kezdőlap",
-  "launcher.pageApps": "Alkalmazások"
+  "launcher.pageApps": "Alkalmazások",
+  "notif.title": "Értesítések",
+  "notif.dnd": "Ne zavarjanak",
+  "notif.dndOn": "A Ne zavarjanak be van kapcsolva",
+  "notif.clear": "Összes értesítés törlése",
+  "notif.remove": "Eltávolítás",
+  "notif.empty": "Nincs értesítés",
+  "notif.emptyBody": "Amit az alkalmazások jeleznek, ide kerül, hogy később visszatérhess hozzá.",
+  "notif.today": "Ma",
+  "notif.earlier": "Korábban",
+  "notif.count.one": "{count} értesítés",
+  "notif.count.other": "{count} értesítés",
+  "notif.unread.one": "{count} olvasatlan értesítés",
+  "notif.unread.other": "{count} olvasatlan értesítés"
 }

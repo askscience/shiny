@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Времето не е налично",
   "widgets.core.clock.range": "Макс. {max} · Мин. {min}",
   "launcher.pageHome": "Начало",
-  "launcher.pageApps": "Приложения"
+  "launcher.pageApps": "Приложения",
+  "notif.title": "Известия",
+  "notif.dnd": "Не безпокойте",
+  "notif.dndOn": "„Не безпокойте“ е включено",
+  "notif.clear": "Изчистване на всички известия",
+  "notif.remove": "Премахване",
+  "notif.empty": "Няма известия",
+  "notif.emptyBody": "Това, което приложенията ви съобщават, идва тук, за да можете да се върнете към него.",
+  "notif.today": "Днес",
+  "notif.earlier": "По-рано",
+  "notif.count.one": "{count} известие",
+  "notif.count.other": "{count} известия",
+  "notif.unread.one": "{count} непрочетено известие",
+  "notif.unread.other": "{count} непрочетени известия"
 }

@@ -59,6 +59,27 @@ html[data-mobile='1'] #hud-control {
   border-color: transparent;
   background: transparent;
 }
+/* Something unread in the notification center (whose bell lives in the
+   sheet on a phone): a dot on the control button. */
+html[data-mobile='1'] #hud-control { position: relative; }
+html[data-mobile='1'][data-notif-unread] #hud-control::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  pointer-events: none;
+}
+/* The notification center spans the screen under the bell. */
+html[data-mobile='1'] .notif-center {
+  left: 12px !important;
+  right: 12px !important;
+  width: auto;
+  max-width: none;
+}
 html[data-mobile='1'] #hud-control.is-open {
   background: var(--glass-hover);
   border-color: var(--glass-border);

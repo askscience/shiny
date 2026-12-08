@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Vädret är inte tillgängligt",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Hem",
-  "launcher.pageApps": "Appar"
+  "launcher.pageApps": "Appar",
+  "notif.title": "Aviseringar",
+  "notif.dnd": "Stör ej",
+  "notif.dndOn": "Stör ej är på",
+  "notif.clear": "Rensa alla aviseringar",
+  "notif.remove": "Ta bort",
+  "notif.empty": "Inga aviseringar",
+  "notif.emptyBody": "Det apparna berättar hamnar här, så att du kan gå tillbaka till det.",
+  "notif.today": "I dag",
+  "notif.earlier": "Tidigare",
+  "notif.count.one": "{count} avisering",
+  "notif.count.other": "{count} aviseringar",
+  "notif.unread.one": "{count} oläst avisering",
+  "notif.unread.other": "{count} olästa aviseringar"
 }

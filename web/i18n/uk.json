@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Погода недоступна",
   "widgets.core.clock.range": "Макс. {max} · Мін. {min}",
   "launcher.pageHome": "Головна",
-  "launcher.pageApps": "Застосунки"
+  "launcher.pageApps": "Застосунки",
+  "notif.title": "Сповіщення",
+  "notif.dnd": "Не турбувати",
+  "notif.dndOn": "Режим «Не турбувати» увімкнено",
+  "notif.clear": "Очистити всі сповіщення",
+  "notif.remove": "Вилучити",
+  "notif.empty": "Немає сповіщень",
+  "notif.emptyBody": "Те, що повідомляють застосунки, потрапляє сюди, щоб до цього можна було повернутися.",
+  "notif.today": "Сьогодні",
+  "notif.earlier": "Раніше",
+  "notif.count.one": "{count} сповіщення",
+  "notif.count.few": "{count} сповіщення",
+  "notif.count.many": "{count} сповіщень",
+  "notif.count.other": "{count} сповіщення",
+  "notif.unread.one": "{count} непрочитане сповіщення",
+  "notif.unread.few": "{count} непрочитані сповіщення",
+  "notif.unread.many": "{count} непрочитаних сповіщень",
+  "notif.unread.other": "{count} непрочитаного сповіщення"
 }

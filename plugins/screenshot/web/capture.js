@@ -331,6 +331,8 @@ export function announce(shot) {
     body: `${shot.output_width} × ${shot.output_height}`,
     icon: img,
     timeout: 6000,
+    plugin: 'screenshot',
+    action: `screenshot:edit:${shot.id}`,
     actions: [
       { action: `screenshot:edit:${shot.id}`, label: tr('action.edit', null, 'Edit') },
       { action: `screenshot:copy:${shot.id}`, label: tr('action.copy', null, 'Copy') },

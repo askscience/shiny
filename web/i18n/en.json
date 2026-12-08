@@ -1567,5 +1567,18 @@
   "widgets.core.clock.noWeather": "Weather not available",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Home",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Notifications",
+  "notif.dnd": "Do not disturb",
+  "notif.dndOn": "Do not disturb is on",
+  "notif.clear": "Clear all notifications",
+  "notif.remove": "Remove",
+  "notif.empty": "No notifications",
+  "notif.emptyBody": "What apps tell you lands here, so you can come back to it.",
+  "notif.today": "Today",
+  "notif.earlier": "Earlier",
+  "notif.count.one": "{count} notification",
+  "notif.count.other": "{count} notifications",
+  "notif.unread.one": "{count} unread notification",
+  "notif.unread.other": "{count} unread notifications"
 }

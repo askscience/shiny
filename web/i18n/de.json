@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Wetter nicht verfügbar",
   "widgets.core.clock.range": "Max. {max} · Min. {min}",
   "launcher.pageHome": "Start",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Benachrichtigungen",
+  "notif.dnd": "Nicht stören",
+  "notif.dndOn": "Nicht stören ist an",
+  "notif.clear": "Alle Benachrichtigungen löschen",
+  "notif.remove": "Entfernen",
+  "notif.empty": "Keine Benachrichtigungen",
+  "notif.emptyBody": "Was Apps dir mitteilen, landet hier, damit du später darauf zurückkommen kannst.",
+  "notif.today": "Heute",
+  "notif.earlier": "Früher",
+  "notif.count.one": "{count} Benachrichtigung",
+  "notif.count.other": "{count} Benachrichtigungen",
+  "notif.unread.one": "{count} ungelesene Benachrichtigung",
+  "notif.unread.other": "{count} ungelesene Benachrichtigungen"
 }

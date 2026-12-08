@@ -72,6 +72,7 @@ async function poll() {
           { label: t('plugin.tasks.notify.snooze', null, 'In 10 minutes'), action: 'tasks:snooze' },
         ],
         tasksTaskId: task.task_id,
+        plugin: 'tasks',
       });
     }
     await apiFetch('/api/tasks/reminders/ack', {

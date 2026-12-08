@@ -38,6 +38,7 @@ import { initAppFileEvents } from './appSaves.js';
 import { installClipboard } from './clipboard.js';
 import { installFileInputShim } from './filePicker.js';
 import { initHudClipboard } from './clipboardMenu.js';
+import { initNotificationCenter } from './notificationCenter.js';
 import { initNavigator } from './navigator.js';
 import { initTileManager, openCoreWindow, getPluginTile } from './tiles.js';
 import { initFullscreen } from './fullscreen.js';
@@ -109,6 +110,7 @@ async function boot() {
   initShellMotion();
   wireToastEvents();
   wireNotificationEvents();
+  initNotificationCenter(); // notification history + the bell (before anything posts)
   hydrateIcons();
 
   window.addEventListener('auth:success', async () => {

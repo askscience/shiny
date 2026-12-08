@@ -124,6 +124,8 @@ function update() {
       body: tp('plugin.updates.hud.notifyBody', count, null, '{count} updates ready to install'),
       icon: 'ui/download',
       urgency: 'normal',
+      core: 'plugins',
+      section: 'updates',
     });
   }
   lastCount = count;

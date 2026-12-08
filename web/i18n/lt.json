@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Orai nepasiekiami",
   "widgets.core.clock.range": "Maks. {max} · Min. {min}",
   "launcher.pageHome": "Pradžia",
-  "launcher.pageApps": "Programos"
+  "launcher.pageApps": "Programos",
+  "notif.title": "Pranešimai",
+  "notif.dnd": "Netrukdyti",
+  "notif.dndOn": "Netrukdyti įjungta",
+  "notif.clear": "Išvalyti visus pranešimus",
+  "notif.remove": "Pašalinti",
+  "notif.empty": "Pranešimų nėra",
+  "notif.emptyBody": "Tai, ką praneša programos, atsiduria čia, kad galėtumėte prie to grįžti.",
+  "notif.today": "Šiandien",
+  "notif.earlier": "Anksčiau",
+  "notif.count.one": "{count} pranešimas",
+  "notif.count.few": "{count} pranešimai",
+  "notif.count.many": "{count} pranešimo",
+  "notif.count.other": "{count} pranešimų",
+  "notif.unread.one": "{count} neperskaitytas pranešimas",
+  "notif.unread.few": "{count} neperskaityti pranešimai",
+  "notif.unread.many": "{count} neperskaityto pranešimo",
+  "notif.unread.other": "{count} neperskaitytų pranešimų"
 }

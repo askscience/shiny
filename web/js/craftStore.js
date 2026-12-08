@@ -219,6 +219,8 @@ export async function craftUpdateTick({ force = false } = {}) {
           : t('plugins.storeUpdatingMany', { count: outdated.length }, `Updating ${outdated.length} apps`),
         body: t('plugins.storeUpdatingBody', null, 'Apps keep working while they update.'),
         icon: 'ui/download',
+        core: 'plugins',
+        section: 'craft',
       });
     }
     return outdated.map((app) => app.id);

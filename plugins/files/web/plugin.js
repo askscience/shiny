@@ -1346,6 +1346,7 @@ function downloadEntry(entry) {
     body: entry.name,
     icon: 'ui/download',
     urgency: 'low',
+    history: false, // the browser's own download list takes it from here
   });
 }
 
@@ -1469,9 +1470,10 @@ async function pickUpload() {
 }
 async function uploadFiles(files) {
   let ok = 0;
+  const dir = targetDir();
   for (const file of files) {
     try {
-      await apiFetch(`/api/files/upload?path=${enc(targetDir())}&name=${enc(file.name)}`, { method: 'POST', body: file });
+      await apiFetch(`/api/files/upload?path=${enc(dir)}&name=${enc(file.name)}`, { method: 'POST', body: file });
       ok++;
     } catch (_) {
       toast(t('plugin.files.toast.uploadFailed', { name: file.name }, `Upload failed: ${file.name}`), { type: 'error' });
@@ -1484,6 +1486,8 @@ async function uploadFiles(files) {
       body: tp('plugin.files.notify.uploaded', ok, null, `${ok} files added`),
       icon: 'ui/upload',
       urgency: 'low',
+      plugin: FILES_PLUGIN,
+      open: { path: dir },
     });
     await refresh();
   }
@@ -1526,6 +1530,8 @@ async function removeEntries(list, permanent) {
       body: tp('plugin.files.notify.movedItems', ok, null, `${ok} items`),
       icon: 'ui/trash',
       urgency: 'low',
+      plugin: FILES_PLUGIN,
+      open: { path: '.Trash' },
     });
   }
 }
@@ -2212,6 +2218,15 @@ export function mountFilesTile() {
   ensureStylesheet();
   void refreshVolumes();
   void loadBookmarks();
+  // A hand-off that arrived before the window mounted (a notification's
+  // folder, core's openPluginWith): open on that folder.
+  const handOff = window.__pendingPluginFocus;
+  if (!pendingReveal && handOff?.name === FILES_PLUGIN && typeof handOff.path === 'string' && handOff.path
+    && Date.now() - (handOff.ts || 0) < 60000) {
+    window.__pendingPluginFocus = null;
+    pendingReveal = handOff.path;
+    pendingRevealDir = true;
+  }
   if (pendingReveal) {
     const path = pendingReveal;
     const dir = pendingRevealDir;
@@ -2417,6 +2432,7 @@ export function wireFilesEvents() {
   window.addEventListener('plugin:focus', (e) => {
     if (e.detail?.name !== FILES_PLUGIN) return;
     if (typeof e.detail.path !== 'string' || e.detail.path === '') return;
+    if (window.__pendingPluginFocus?.name === FILES_PLUGIN) window.__pendingPluginFocus = null;
     void navigate(e.detail.path, { push: true });
   });
   // A peer plugin saved a file — refresh if it landed in the open folder.

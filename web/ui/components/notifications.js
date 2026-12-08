@@ -12,6 +12,22 @@
  *
  * `icon` may be a theme icon path (e.g. `"ui/mail"`) or an already-built
  * element (the app layer passes a plugin icon element in).
+ *
+ * Opening what a notification is about: a notification with a target is
+ * clickable. Its body click dispatches `app:notification-open`
+ * (`{ id, notification }`) and the app layer's notification center
+ * (web/js/notificationCenter.js) opens it. Targets, first match wins:
+ *   - `onOpen`  a function (this page only, not kept in the history)
+ *   - `action`  an action string, re-dispatched as `app:notification-action`
+ *               exactly like an action button
+ *   - `plugin`  (+ `open`) open that plugin's window, handing it `open`
+ *               on `plugin:focus`
+ *   - `core`    (+ `section`) open a core window (e.g. `'plugins'`)
+ *
+ * Every notification is also announced once as `app:notification-posted`
+ * (`{ id, notification }`), shown or not, so the center can keep a history.
+ * `history: false` keeps one out of it (an approval prompt, a progress
+ * banner that means nothing later).
  */
 
 import { icon } from '../icon.js';
@@ -43,6 +59,27 @@ export function setQuiet(on, owner = 'default') {
 export function isQuiet() {
   return quietOwners.size > 0;
 }
+
+/* Do not disturb (the user's switch in the notification center): banners
+   are not shown, only recorded, and are not replayed later. Critical ones
+   (an alarm ringing) still show. */
+let dnd = false;
+
+export function setDoNotDisturb(on) {
+  dnd = !!on;
+  document.documentElement.toggleAttribute('data-dnd', dnd);
+}
+
+export function isDoNotDisturb() {
+  return dnd;
+}
+
+/** Does this notification point at something to open? */
+export function isOpenable(opts) {
+  return !!(opts && (typeof opts.onOpen === 'function' || opts.action || opts.plugin || opts.core));
+}
+
+const posted = new WeakSet();
 
 function ensureContainer() {
   if (container?.parentElement) return container;
@@ -83,8 +120,23 @@ function buildIcon(iconArg) {
  * @param {string|null} opts.app       app label shown above the title
  * @param {Array}       opts.actions   [{ label, action }]
  * @param {number|null} opts.timeout   ms before auto-dismiss (0 = sticky)
+ * @param {string}      opts.plugin    plugin the notice is about (opens it)
+ * @param {object}      opts.open      hand-off args for that plugin's window
+ * @param {string}      opts.action    action dispatched when the body is clicked
+ * @param {Function}    opts.onOpen    called when the body is clicked
+ * @param {string}      opts.core      core window to open (`section` optional)
+ * @param {boolean}     opts.history   false = not kept in the history
  */
 export function notify(opts = {}) {
+  if (!opts || typeof opts !== 'object') opts = {};
+  if (!opts.id) opts.id = `notif-${Date.now()}-${++seq}`;
+  if (!posted.has(opts)) {
+    posted.add(opts);
+    window.dispatchEvent(new CustomEvent('app:notification-posted', {
+      detail: { id: opts.id, notification: opts },
+    }));
+  }
+  if (dnd && opts.urgency !== 'critical' && !quietOwners.size) return null;
   if (quietOwners.size) {
     held.push(opts);
     if (held.length > 20) held.shift();
@@ -103,7 +155,9 @@ export function notify(opts = {}) {
   const level = ['low', 'normal', 'critical'].includes(urgency) ? urgency : 'normal';
   const el = document.createElement('article');
   el.className = `ui-notification ui-notification--${level}`;
-  el.dataset.id = `notif-${Date.now()}-${++seq}`;
+  el.dataset.id = opts.id;
+  const openable = isOpenable(opts);
+  if (openable) el.classList.add('is-openable');
 
   if (iconArg) el.appendChild(buildIcon(iconArg));
 
@@ -163,6 +217,11 @@ export function notify(opts = {}) {
   el.addEventListener('click', (e) => {
     if (e.target.closest('button')) return;
     dismiss(el);
+    if (openable) {
+      window.dispatchEvent(new CustomEvent('app:notification-open', {
+        detail: { id: opts.id, notification: opts },
+      }));
+    }
   });
 
   ensureContainer().appendChild(el);

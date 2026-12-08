@@ -143,6 +143,7 @@ function onFinished(st) {
       body: st.output_id,
       icon: 'ui/video',
       plugin: CAPTURE_PLUGIN,
+      open: { play: st.output_id },
       urgency: 'low',
     });
     if (currentView === 'library') renderLibrary();

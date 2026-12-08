@@ -93,6 +93,7 @@ async function poll({ now = false } = {}) {
         timeout: 0,
         actions: [{ label: t('plugin.calendar.notify.open', null, 'Open'), action: 'calendar:open' }],
         calendarDate: r.date,
+        action: 'calendar:open',
       });
     }
   } catch (_) {

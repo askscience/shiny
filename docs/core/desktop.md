@@ -1144,6 +1144,42 @@ the same transition from the picker. Events use the core
 notification system ([`web/ui/components/notifications.js`](../../web/ui/components/notifications.js))
 and the `notify()` helper.
 
+### Notification center
+
+Every `notify()` call is kept, newest first, in the notification center
+([`web/js/notificationCenter.js`](../../web/js/notificationCenter.js)): a
+bell (`#hud-notifications`, `ui/bell`) sits before the clipboard button with
+an unread count, and its popover lists the last 100 notifications grouped
+into Today and Earlier. The history lives in `localStorage`
+(`shiny.notifications.v1`), so a reload keeps it. Opening the popover marks
+everything read; a row's x removes it, the trash icon clears them all. On a
+phone the bell moves into the control centre with the rest of `#hud-top`,
+and the control button shows a dot while something is unread.
+
+A notification can say what it is about, and then a click on its banner or
+on its row opens it. The targets, first match wins:
+
+| Option | Opens |
+|---|---|
+| `onOpen` | a function, called on click (this page only; a row after a reload falls back to the next target) |
+| `action` | an action string, dispatched as `app:notification-action` like an action button. From the history the handler gets the caller's own fields back (`tasksTaskId`, `feedsItem`, …) |
+| `plugin` + `open` | the plugin's window, through `openPluginWith(plugin, open)`: `plugin:focus` with `{ name, ...open }`, also left in `window.__pendingPluginFocus` for a window that mounts a moment later |
+| `core` + `section` | a built-in window (`openCoreWindowSection('plugins', 'updates')`) |
+
+`history: false` keeps a notification out of the center: a prompt that
+means nothing once answered (the assistant's approval notice), a progress
+line (a browser download starting).
+
+The bell-off icon in the popover is Do not disturb (`setDoNotDisturb()` in
+the UI library, kept in `localStorage`): banners stop showing but still land
+in the center, and critical ones, such as a ringing alarm, still show. This
+is separate from the quiet mode screen recorders turn on (`setQuiet()`),
+which holds banners and shows them when the recording stops.
+
+Events: `app:notification-posted` (`{ id, notification }`) for every call,
+shown or not; `app:notification-open` when a banner with a target is
+clicked; `notifications:changed` (`{ unread }`) when the history changes.
+
 ## Source map
 
 | Path | Role |

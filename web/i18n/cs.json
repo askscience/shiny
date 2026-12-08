@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Počasí není dostupné",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Domů",
-  "launcher.pageApps": "Aplikace"
+  "launcher.pageApps": "Aplikace",
+  "notif.title": "Oznámení",
+  "notif.dnd": "Nerušit",
+  "notif.dndOn": "Režim Nerušit je zapnutý",
+  "notif.clear": "Vymazat všechna oznámení",
+  "notif.remove": "Odebrat",
+  "notif.empty": "Žádná oznámení",
+  "notif.emptyBody": "Co vám aplikace sdělí, skončí tady, abyste se k tomu mohli vrátit.",
+  "notif.today": "Dnes",
+  "notif.earlier": "Dříve",
+  "notif.count.one": "{count} oznámení",
+  "notif.count.few": "{count} oznámení",
+  "notif.count.many": "{count} oznámení",
+  "notif.count.other": "{count} oznámení",
+  "notif.unread.one": "{count} nepřečtené oznámení",
+  "notif.unread.few": "{count} nepřečtená oznámení",
+  "notif.unread.many": "{count} nepřečteného oznámení",
+  "notif.unread.other": "{count} nepřečtených oznámení"
 }

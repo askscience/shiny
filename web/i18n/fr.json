@@ -1549,5 +1549,20 @@
   "widgets.core.clock.noWeather": "Météo indisponible",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Accueil",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Notifications",
+  "notif.dnd": "Ne pas déranger",
+  "notif.dndOn": "Ne pas déranger est activé",
+  "notif.clear": "Effacer toutes les notifications",
+  "notif.remove": "Retirer",
+  "notif.empty": "Aucune notification",
+  "notif.emptyBody": "Ce que les applis vous signalent arrive ici, pour y revenir plus tard.",
+  "notif.today": "Aujourd'hui",
+  "notif.earlier": "Plus tôt",
+  "notif.count.one": "{count} notification",
+  "notif.count.many": "{count} notifications",
+  "notif.count.other": "{count} notifications",
+  "notif.unread.one": "{count} notification non lue",
+  "notif.unread.many": "{count} notifications non lues",
+  "notif.unread.other": "{count} notifications non lues"
 }

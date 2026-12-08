@@ -383,6 +383,8 @@
 }
 
 .ui-notification.is-in { opacity: 1; transform: translateY(0) scale(1); }
+/* A notification with a target opens it on click: say so on hover. */
+.ui-notification.is-openable:hover .ui-notification-title { color: var(--accent); }
 .ui-notification.is-leaving { opacity: 0; transform: translateY(-8px); }
 
 .ui-notification-icon {

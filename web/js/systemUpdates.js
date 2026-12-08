@@ -154,6 +154,7 @@ async function startJob(path, body, label) {
       title: T('notify.busy', null, 'An update is already running'),
       body: T('notify.busyBody', null, 'Wait for the current update to finish.'),
       urgency: 'low',
+      history: false,
     });
     return false;
   }
@@ -240,6 +241,8 @@ function finish(success, error) {
       : (error || T('status.incomplete', null, 'The update did not complete. Open Updates for details.')),
     icon: success ? 'ui/check' : 'ui/close',
     urgency: success ? 'low' : 'normal',
+    core: 'plugins',
+    section: 'updates',
   });
   const upgraded = (job?.progress?.items || []).filter((i) => i.state === 'done').map((i) => i.name);
   onChange();

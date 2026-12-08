@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Pogoda niedostępna",
   "widgets.core.clock.range": "Maks. {max} · Min. {min}",
   "launcher.pageHome": "Start",
-  "launcher.pageApps": "Aplikacje"
+  "launcher.pageApps": "Aplikacje",
+  "notif.title": "Powiadomienia",
+  "notif.dnd": "Nie przeszkadzać",
+  "notif.dndOn": "Tryb Nie przeszkadzać jest włączony",
+  "notif.clear": "Wyczyść wszystkie powiadomienia",
+  "notif.remove": "Usuń",
+  "notif.empty": "Brak powiadomień",
+  "notif.emptyBody": "To, co mówią ci aplikacje, trafia tutaj, żebyś mógł do tego wrócić.",
+  "notif.today": "Dzisiaj",
+  "notif.earlier": "Wcześniej",
+  "notif.count.one": "{count} powiadomienie",
+  "notif.count.few": "{count} powiadomienia",
+  "notif.count.many": "{count} powiadomień",
+  "notif.count.other": "{count} powiadomienia",
+  "notif.unread.one": "{count} nieprzeczytane powiadomienie",
+  "notif.unread.few": "{count} nieprzeczytane powiadomienia",
+  "notif.unread.many": "{count} nieprzeczytanych powiadomień",
+  "notif.unread.other": "{count} nieprzeczytanego powiadomienia"
 }

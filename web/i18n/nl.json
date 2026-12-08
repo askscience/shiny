@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Weer niet beschikbaar",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Start",
-  "launcher.pageApps": "Apps"
+  "launcher.pageApps": "Apps",
+  "notif.title": "Meldingen",
+  "notif.dnd": "Niet storen",
+  "notif.dndOn": "Niet storen staat aan",
+  "notif.clear": "Alle meldingen wissen",
+  "notif.remove": "Verwijderen",
+  "notif.empty": "Geen meldingen",
+  "notif.emptyBody": "Wat apps je vertellen komt hier terecht, zodat je erop terug kunt komen.",
+  "notif.today": "Vandaag",
+  "notif.earlier": "Eerder",
+  "notif.count.one": "{count} melding",
+  "notif.count.other": "{count} meldingen",
+  "notif.unread.one": "{count} ongelezen melding",
+  "notif.unread.other": "{count} ongelezen meldingen"
 }

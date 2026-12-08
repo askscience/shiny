@@ -1531,5 +1531,18 @@
   "widgets.core.clock.noWeather": "Sää ei ole saatavilla",
   "widgets.core.clock.range": "Ylin {max} · Alin {min}",
   "launcher.pageHome": "Koti",
-  "launcher.pageApps": "Sovellukset"
+  "launcher.pageApps": "Sovellukset",
+  "notif.title": "Ilmoitukset",
+  "notif.dnd": "Älä häiritse",
+  "notif.dndOn": "Älä häiritse on päällä",
+  "notif.clear": "Tyhjennä kaikki ilmoitukset",
+  "notif.remove": "Poista",
+  "notif.empty": "Ei ilmoituksia",
+  "notif.emptyBody": "Sovellusten ilmoitukset tulevat tänne, jotta voit palata niihin.",
+  "notif.today": "Tänään",
+  "notif.earlier": "Aiemmin",
+  "notif.count.one": "{count} ilmoitus",
+  "notif.count.other": "{count} ilmoitusta",
+  "notif.unread.one": "{count} lukematon ilmoitus",
+  "notif.unread.other": "{count} lukematonta ilmoitusta"
 }

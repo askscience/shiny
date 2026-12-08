@@ -1550,5 +1550,20 @@
   "widgets.core.clock.noWeather": "Prognoza nije dostupna",
   "widgets.core.clock.range": "Maks. {max} · Min. {min}",
   "launcher.pageHome": "Početna",
-  "launcher.pageApps": "Aplikacije"
+  "launcher.pageApps": "Aplikacije",
+  "notif.title": "Obavijesti",
+  "notif.dnd": "Ne ometaj",
+  "notif.dndOn": "Način Ne ometaj je uključen",
+  "notif.clear": "Očisti sve obavijesti",
+  "notif.remove": "Ukloni",
+  "notif.empty": "Nema obavijesti",
+  "notif.emptyBody": "Ono što vam aplikacije javljaju stiže ovdje, da se možete vratiti tome.",
+  "notif.today": "Danas",
+  "notif.earlier": "Ranije",
+  "notif.count.one": "{count} obavijest",
+  "notif.count.few": "{count} obavijesti",
+  "notif.count.other": "{count} obavijesti",
+  "notif.unread.one": "{count} nepročitana obavijest",
+  "notif.unread.few": "{count} nepročitane obavijesti",
+  "notif.unread.other": "{count} nepročitanih obavijesti"
 }

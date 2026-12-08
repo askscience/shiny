@@ -67,6 +67,8 @@ async function poll({ now = false } = {}) {
         urgency: 'low',
         actions: [{ label: t('plugin.feeds.notify.read', null, 'Read'), action: 'feeds:open' }],
         feedsItem: top.item_id,
+        plugin: 'feeds',
+        action: 'feeds:open',
       });
     }
   } catch (_) {

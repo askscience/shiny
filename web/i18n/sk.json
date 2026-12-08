@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Počasie nie je dostupné",
   "widgets.core.clock.range": "Max {max} · Min {min}",
   "launcher.pageHome": "Domov",
-  "launcher.pageApps": "Aplikácie"
+  "launcher.pageApps": "Aplikácie",
+  "notif.title": "Upozornenia",
+  "notif.dnd": "Nerušiť",
+  "notif.dndOn": "Režim Nerušiť je zapnutý",
+  "notif.clear": "Vymazať všetky upozornenia",
+  "notif.remove": "Odstrániť",
+  "notif.empty": "Žiadne upozornenia",
+  "notif.emptyBody": "Čo vám aplikácie oznámia, skončí tu, aby ste sa k tomu mohli vrátiť.",
+  "notif.today": "Dnes",
+  "notif.earlier": "Skôr",
+  "notif.count.one": "{count} upozornenie",
+  "notif.count.few": "{count} upozornenia",
+  "notif.count.many": "{count} upozornenia",
+  "notif.count.other": "{count} upozornení",
+  "notif.unread.one": "{count} neprečítané upozornenie",
+  "notif.unread.few": "{count} neprečítané upozornenia",
+  "notif.unread.many": "{count} neprečítaného upozornenia",
+  "notif.unread.other": "{count} neprečítaných upozornení"
 }

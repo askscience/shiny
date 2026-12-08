@@ -1569,5 +1569,22 @@
   "widgets.core.clock.noWeather": "Vreme ni na voljo",
   "widgets.core.clock.range": "Najv. {max} · Najn. {min}",
   "launcher.pageHome": "Domov",
-  "launcher.pageApps": "Aplikacije"
+  "launcher.pageApps": "Aplikacije",
+  "notif.title": "Obvestila",
+  "notif.dnd": "Ne moti",
+  "notif.dndOn": "Način Ne moti je vklopljen",
+  "notif.clear": "Počisti vsa obvestila",
+  "notif.remove": "Odstrani",
+  "notif.empty": "Ni obvestil",
+  "notif.emptyBody": "Kar vam sporočijo aplikacije, pristane tukaj, da se lahko vrnete k temu.",
+  "notif.today": "Danes",
+  "notif.earlier": "Prej",
+  "notif.count.one": "{count} obvestilo",
+  "notif.count.two": "{count} obvestili",
+  "notif.count.few": "{count} obvestila",
+  "notif.count.other": "{count} obvestil",
+  "notif.unread.one": "{count} neprebrano obvestilo",
+  "notif.unread.two": "{count} neprebrani obvestili",
+  "notif.unread.few": "{count} neprebrana obvestila",
+  "notif.unread.other": "{count} neprebranih obvestil"
 }

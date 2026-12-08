@@ -21,7 +21,7 @@ export function initHudDividers() {
   const clock = document.querySelector('.hud-clock');
   const meteo = document.getElementById('hud-meteo');
   const top = document.getElementById('hud-top');
-  const firstAction = document.getElementById('hud-clipboard');
+  const firstAction = document.getElementById('hud-notifications') || document.getElementById('hud-clipboard');
 
   clock?.after(hudDivider());
   meteo?.after(hudDivider());
