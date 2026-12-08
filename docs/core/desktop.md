@@ -427,7 +427,8 @@ from, so leaving fullscreen hands it back (see [Real fullscreen](#real-fullscree
 | `createWorkspace()` | Push an empty workspace and switch to it |
 | `removeWorkspace()` | Merge the active workspace into a neighbour (refuses the last) |
 | `dropWorkspace(id)` | Drop an *empty* workspace (fullscreen.js cleanup) |
-| `switchWorkspace(dirOrIndex)` | `'next'`, `'prev'` or a 0-based index |
+| `switchWorkspace(dirOrIndex)` | `'next'`, `'prev'` or a 0-based index. Going `'next'` past the last workspace makes **one** new, empty workspace when the one being left holds windows; from an empty last workspace it wraps to the first, so repeated swipes never pile up empty workspaces. `'prev'` from the first wraps to the last |
+| `workspaceStepFrom(dir)` | Where a ±1 step lands: `{ to, create }` or null (`workspaceStep()` in `workspaceRules.js`) |
 | `moveWindow(name, toId)` | Move then focus; refuses into/out of a sealed workspace |
 | `moveWindowByIndex(name, idx)` | `idx` may be `'new'`; out-of-range auto-creates (capped at 9) |
 | `focusWindow(name)` | Make it the **active** window, switching workspace if needed, and raise |
@@ -452,13 +453,22 @@ because the AI cannot change it.
 
 ### Workspace bar
 
-`renderWorkspaceBar()` draws `#workspace-bar`: a `+` button, the dots, and a `−`
-button. Each dot is the workspace number, or the **app's own icon** for a
+`renderWorkspaceBar()` draws `#workspace-bar`: a window of workspace numbers,
+`workspace_dots` of them at a time (Settings → Desktop, "Workspaces in the bar",
+1–9, default 3; stored in the desktop layout preference). When there are more
+workspaces than that, two arrows (`.workspace-bar-arrow`, ‹ › or ˄ ˅ on a
+vertical bar) page through them one number at a time; an arrow with nowhere to
+go stays in place, dimmed, so the numbers never shift under the pointer. The
+window follows the active workspace (it sits last, so the ones before it stay in
+view) and keeps a page you scrolled to until the active workspace changes
+(`barWindow()` in `web/js/desktop/workspaceRules.js`, pure and tested). New and
+Remove workspace are in the desktop context menu and on `Alt+N` /
+`Alt+Shift+N`. Each dot is the workspace number, or the **app's own icon** for a
 dedicated fullscreen workspace (`.is-app`); the active dot carries `.is-active`,
 and a dot whose workspace holds a focused window carries `.is-focused` (accent
 border + accent glyph — derived from the global focus set, not stored on the
-workspace). The bar is always visible on a wide screen (even with no windows, so
-workspaces can be created/managed) and hidden on a phone. It is re-rendered on
+workspace). The bar is always visible on a wide screen (even with no windows)
+and hidden on a phone. It is re-rendered on
 every `desktop:changed` event.
 
 ## Focus mode
@@ -1065,7 +1075,9 @@ the panel's fade and drop, with `data-launcher="opening|open|closing"`.
 A workspace switch is a full-width carousel
 (`web/js/desktop/workspaceSlide.js`): the current workspace's windows leave
 with the fingers while the neighbour's come in from the edge, wrapping around
-like `switchWorkspace`. During a swipe nothing changes state: the outgoing
+like `switchWorkspace`. Past a last workspace that holds windows the swipe
+slides towards an empty desktop; the new workspace is only made on commit, so a
+swipe that springs back creates nothing. During a swipe nothing changes state: the outgoing
 tiles are pinned at their rects and the neighbour's tiles are laid out in place
 by the normal layout engine, so both are on screen. A commit restores the
 inline styles and calls `switchWorkspace`, whose re-render lands the windows

@@ -4,7 +4,8 @@
  * A workspace switch slides the whole desktop sideways: the current
  * workspace's windows leave with the fingers (or the animation) while the
  * neighbour's windows come in from the edge, a screen width plus a gap away —
- * wrapping around exactly like `switchWorkspace`.
+ * wrapping around exactly like `switchWorkspace` (or towards the one new
+ * workspace it makes past the last; see workspaceRules.js).
  *
  * Two entry points, one renderer:
  *
@@ -27,7 +28,7 @@
  * workspace). The tile manager holds its re-renders until the slide is over.
  */
 import {
-  workspacesEnabled, getWorkspacesList, activeWorkspaceIndex, switchWorkspace,
+  workspacesEnabled, getWorkspacesList, activeWorkspaceIndex, switchWorkspace, workspaceStepFrom,
 } from './workspaces.js';
 import { createTransition } from '../gestureTransition.js';
 
@@ -53,7 +54,7 @@ export function createWorkspaceSlide({ grid, render, applyLayout, isPhone }) {
   const measure = (el) => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
 
   function available() {
-    return workspacesEnabled() && !isPhone() && getWorkspacesList().length > 1;
+    return workspacesEnabled() && !isPhone() && getWorkspacesList().length > 0;
   }
 
   /** The outgoing tiles as they are drawn now, before anything moves. */
@@ -179,13 +180,16 @@ export function createWorkspaceSlide({ grid, render, applyLayout, isPhone }) {
     if (!available() || !dir) return null;
     const list = getWorkspacesList();
     const from = activeWorkspaceIndex();
-    const to = (from + Math.sign(dir) + list.length) % list.length;
-    if (to === from) return null;
+    // Past the last workspace the step may make a new, empty one: the slide
+    // shows nothing coming in, and switchWorkspace creates it on commit only.
+    const step = workspaceStepFrom(Math.sign(dir));
+    if (!step || step.to === from) return null;
+    const to = step.to;
 
     const gridClass = grid.className;
     const gridStyle = grid.style.cssText;
     const outgoing = capture();
-    const incoming = (list[to].windows || [])
+    const incoming = (list[to]?.windows || [])
       .map((name) => tileOf(name))
       .filter(Boolean)
       .map((el) => ({ el, saved: el.style.cssText, wasHidden: el.classList.contains('hidden') }));

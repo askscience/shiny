@@ -30,6 +30,20 @@
   documents show a preview, every card says where it comes from and when
   it changed, with the passage that matched. Apps are found by their name
   in your language.
+- Swiping to the next workspace from the last one makes a new workspace,
+  but only one and only when the one you leave has windows: from an empty
+  workspace the swipe goes back to the first, so you never pile up empty
+  workspaces. A swipe that springs back creates nothing.
+- The workspace bar shows three numbers at a time, with arrows to scroll
+  through the others instead of the + and − buttons; choose how many in
+  Settings → Desktop. New and Remove workspace stay in the desktop's right
+  click menu and on Alt+N / Alt+Shift+N.
+
+### Fixed
+
+- Touchpad gestures work again after closing and reopening the lid: the
+  shell looks for the touchpad again when it goes away on suspend or comes
+  back as a new device.
 
 ## [0.4.7] - 2026-12-08
 

@@ -28,6 +28,13 @@
 //! Without it `spawn` finds no readable device and everything is a no-op — the
 //! kiosk is never worse off for the feature missing.
 //!
+//! The device does not live as long as the shell. On a T2 MacBook closing the
+//! lid suspends the machine and the trackpad comes back on resume as a new
+//! evdev node, while the old one errors out or simply goes quiet. So the
+//! reader thread is a supervisor: it reads while the node it opened is still
+//! the trackpad's (checked every couple of seconds while idle), and when the
+//! node goes away it looks for the trackpad again and reopens it.
+//!
 //! The gesture set is deliberately the one the web layer already understands:
 //! left/right switch workspaces, up opens the window overview, down opens the
 //! plugin launcher.
@@ -54,7 +61,7 @@
 //! read, fall back to contact travel alone.
 
 use std::fs::File;
-use std::io::{BufReader, Read};
+use std::io::Read;
 use std::os::unix::io::AsRawFd;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -290,35 +297,110 @@ pub fn dispatch_script(event: &GestureEvent) -> String {
     )
 }
 
-/// Start the reader if a touchpad can be found and opened. Never fails the
-/// shell: a missing device or rule leaves an empty bridge behind.
+/// How often an idle reader checks that its node is still the trackpad's.
+const IDLE_CHECK: Duration = Duration::from_secs(2);
+/// Waiting for a trackpad to (re)appear: quick at first (a resume), then
+/// slower (a machine without one).
+const RETRY_MIN: Duration = Duration::from_millis(500);
+const RETRY_MAX: Duration = Duration::from_secs(10);
+
+/// Start the gesture thread. Never fails the shell: without a readable
+/// touchpad the bridge stays empty, and the thread keeps looking for one (a
+/// trackpad that comes back after a suspend, a rule installed later).
 pub fn spawn(waker: Waker) -> GestureBridge {
     let bridge = GestureBridge::with_waker(waker);
-    let Some((path, name)) = find_touchpad() else {
-        eprintln!("liteaura: no touchpad found; three-finger gestures disabled");
-        return bridge;
-    };
-    match File::open(&path) {
-        Ok(file) => {
-            println!(
-                "liteaura: reading three-finger gestures from {} ({name})",
-                path.display()
-            );
-            let bridge_thread = bridge.clone();
-            std::thread::Builder::new()
-                .name("liteaura-gestures".into())
-                .spawn(move || run(file, &bridge_thread))
-                .ok();
-        }
-        Err(err) => {
-            eprintln!(
-                "liteaura: cannot read {} for gestures ({err}); install the udev rule with \
-                 scripts/install-touchpad-gestures.sh",
-                path.display()
-            );
-        }
-    }
+    let bridge_thread = bridge.clone();
+    std::thread::Builder::new()
+        .name("liteaura-gestures".into())
+        .spawn(move || supervise(&bridge_thread))
+        .ok();
     bridge
+}
+
+/// Find the trackpad, read it until its node goes away, find it again.
+fn supervise(bridge: &GestureBridge) {
+    let mut retry = RETRY_MIN;
+    // Say why gestures are off once per outage, not every retry.
+    let mut told = false;
+    loop {
+        match find_touchpad() {
+            Some((path, name)) => match File::open(&path) {
+                Ok(file) => {
+                    println!(
+                        "liteaura: reading three-finger gestures from {} ({name})",
+                        path.display()
+                    );
+                    run(file, &path, bridge);
+                    eprintln!(
+                        "liteaura: touchpad {} went away (suspend or unplug); looking for it again",
+                        path.display()
+                    );
+                    told = false;
+                    retry = RETRY_MIN;
+                }
+                // Mid-resume the node can be missing for a moment, or there
+                // before udev has given this seat its ACL: keep trying.
+                Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+                Err(err) => {
+                    if !told {
+                        eprintln!(
+                            "liteaura: cannot read {} for gestures ({err}); retrying. If it \
+                             persists, install the udev rule with scripts/install-touchpad-gestures.sh",
+                            path.display()
+                        );
+                        told = true;
+                    }
+                }
+            },
+            None => {
+                if !told {
+                    eprintln!("liteaura: no touchpad found; three-finger gestures off until one appears");
+                    told = true;
+                }
+            }
+        }
+        std::thread::sleep(retry);
+        retry = (retry * 2).min(RETRY_MAX);
+    }
+}
+
+/// The device number behind a path, if it is a character device.
+fn device_of(path: &std::path::Path) -> Option<u64> {
+    use std::os::unix::fs::{FileTypeExt, MetadataExt};
+    let meta = std::fs::metadata(path).ok()?;
+    meta.file_type().is_char_device().then(|| meta.rdev())
+}
+
+/// Is the open node still the trackpad's? It is not once the path is gone
+/// or points at another device, or the trackpad now lives on another node.
+fn still_current(file: &File, path: &std::path::Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(open) = file.metadata() else { return false };
+    if device_of(path) != Some(open.rdev()) {
+        return false;
+    }
+    match find_touchpad() {
+        Some((now, _)) => now == path,
+        // The device list can be briefly empty mid-resume: trust the node.
+        None => true,
+    }
+}
+
+/// Wait up to `timeout` for the node to have something to read. `Err` when
+/// the node reports an error or hang-up (it was removed).
+fn wait_readable(file: &File, timeout: Duration) -> Result<bool, ()> {
+    let mut fds = libc::pollfd { fd: file.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+    let ms = timeout.as_millis().min(i32::MAX as u128) as i32;
+    // SAFETY: one valid pollfd on a descriptor this function borrows.
+    let n = unsafe { libc::poll(&mut fds, 1, ms) };
+    if n < 0 {
+        // EINTR: just look again.
+        return Ok(false);
+    }
+    if fds.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL) != 0 {
+        return Err(());
+    }
+    Ok(n > 0 && fds.revents & libc::POLLIN != 0)
 }
 
 /// Locate the internal trackpad's evdev node from the kernel's device list.
@@ -1158,30 +1240,44 @@ impl Reader {
     }
 }
 
-fn run(file: File, bridge: &GestureBridge) {
+/// Read one opened node until it goes away (read error, hang-up, or it is no
+/// longer the trackpad's node). A gesture in flight is cancelled then, so the
+/// page does not stay half-way.
+fn run(mut file: File, path: &std::path::Path, bridge: &GestureBridge) {
     let mut reader = Reader::new(&file, bridge.clone());
-    let mut input = BufReader::new(file);
-    let mut buf = [0u8; EVENT_SIZE];
+    // evdev hands out whole events; read several at a time.
+    let mut buf = [0u8; EVENT_SIZE * 64];
     let mut live = false;
     loop {
-        if input.read_exact(&mut buf).is_err() {
-            // Device gone (unplug, suspend): stop quietly. The kiosk keeps the
-            // pointer either way; only gestures are lost — and a live one is
-            // cancelled so the page does not stay half-way.
-            reader.cancel();
-            return;
+        match wait_readable(&file, IDLE_CHECK) {
+            Err(()) => break,
+            Ok(false) => {
+                // Quiet: the fingers are off the pad, or the node went stale
+                // across a suspend without saying so.
+                if !still_current(&file, path) {
+                    break;
+                }
+                continue;
+            }
+            Ok(true) => {}
         }
+        let n = match file.read(&mut buf) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => n,
+        };
         if !live {
-            // Proof the stream is actually arriving (not grabbed by X): the
-            // first read only returns once the pad reports something.
+            // Proof the stream is actually arriving (not grabbed by X).
             eprintln!("liteaura: touchpad stream live");
             live = true;
         }
-        let type_ = u16::from_ne_bytes([buf[16], buf[17]]);
-        let code = u16::from_ne_bytes([buf[18], buf[19]]);
-        let value = i32::from_ne_bytes([buf[20], buf[21], buf[22], buf[23]]);
-        reader.handle(type_, code, value);
+        for event in buf[..n - n % EVENT_SIZE].chunks_exact(EVENT_SIZE) {
+            let type_ = u16::from_ne_bytes([event[16], event[17]]);
+            let code = u16::from_ne_bytes([event[18], event[19]]);
+            let value = i32::from_ne_bytes([event[20], event[21], event[22], event[23]]);
+            reader.handle(type_, code, value);
+        }
     }
+    reader.cancel();
 }
 
 /// The `EVIOCGABS(abs)` request and a one-axis min/max read, without pulling in
@@ -1315,6 +1411,126 @@ B: KEY=e520 10000 0 0 0 0
 B: ABS=67f800001000003
 
 "#;
+
+    /// A pseudo-terminal in raw mode stands in for the trackpad's evdev node:
+    /// a real character device whose bytes we write. `LITEAURA_TOUCHPAD`
+    /// points the supervisor at a symlink we can swap, like a node that goes
+    /// away on suspend and comes back as another one on resume. Ignored by
+    /// default (it sleeps for seconds and sets a process-wide variable):
+    /// `cargo test -p liteaura reopens -- --ignored`.
+    struct FakePad {
+        master: std::os::fd::OwnedFd,
+        _slave: std::os::fd::OwnedFd,
+        slave_path: PathBuf,
+    }
+
+    impl FakePad {
+        fn new() -> Self {
+            use std::os::fd::FromRawFd;
+            // SAFETY: plain libc pty calls on descriptors owned below.
+            unsafe {
+                let m = libc::posix_openpt(libc::O_RDWR | libc::O_NOCTTY);
+                assert!(m >= 0, "posix_openpt");
+                assert_eq!(libc::grantpt(m), 0);
+                assert_eq!(libc::unlockpt(m), 0);
+                let name = std::ffi::CStr::from_ptr(libc::ptsname(m)).to_string_lossy().into_owned();
+                let cname = std::ffi::CString::new(name.clone()).unwrap();
+                let sfd = libc::open(cname.as_ptr(), libc::O_RDWR | libc::O_NOCTTY);
+                assert!(sfd >= 0, "open slave");
+                let mut t: libc::termios = std::mem::zeroed();
+                libc::tcgetattr(sfd, &mut t);
+                libc::cfmakeraw(&mut t);
+                libc::tcsetattr(sfd, libc::TCSANOW, &t);
+                FakePad {
+                    master: std::os::fd::OwnedFd::from_raw_fd(m),
+                    _slave: std::os::fd::OwnedFd::from_raw_fd(sfd),
+                    slave_path: PathBuf::from(name),
+                }
+            }
+        }
+
+        fn event(&self, type_: u16, code: u16, value: i32) {
+            use std::os::fd::AsRawFd;
+            let mut e = [0u8; EVENT_SIZE];
+            e[16..18].copy_from_slice(&type_.to_ne_bytes());
+            e[18..20].copy_from_slice(&code.to_ne_bytes());
+            e[20..24].copy_from_slice(&value.to_ne_bytes());
+            // SAFETY: writing a local buffer to an owned descriptor.
+            let n = unsafe { libc::write(self.master.as_raw_fd(), e.as_ptr().cast(), EVENT_SIZE) };
+            assert_eq!(n as usize, EVENT_SIZE);
+        }
+
+        /// Three fingers sliding left, then lifting.
+        fn swipe_left(&self) {
+            for step in 0..8 {
+                let dx = step * 60;
+                for (slot, x0) in [(0, 600), (1, 700), (2, 500)] {
+                    self.event(EV_ABS, ABS_MT_SLOT, slot);
+                    self.event(EV_ABS, ABS_MT_TRACKING_ID, slot + 1);
+                    self.event(EV_ABS, ABS_MT_POSITION_X, x0 - dx);
+                    self.event(EV_ABS, ABS_MT_POSITION_Y, 400);
+                }
+                self.event(EV_SYN, SYN_REPORT, 0);
+                std::thread::sleep(Duration::from_millis(8));
+            }
+            for slot in 0..3 {
+                self.event(EV_ABS, ABS_MT_SLOT, slot);
+                self.event(EV_ABS, ABS_MT_TRACKING_ID, -1);
+            }
+            self.event(EV_SYN, SYN_REPORT, 0);
+        }
+    }
+
+    fn point(link: &std::path::Path, pad: &FakePad) {
+        let _ = std::fs::remove_file(link);
+        std::os::unix::fs::symlink(&pad.slave_path, link).unwrap();
+    }
+
+    /// Wait for a left swipe to begin on the bridge, sending one every so
+    /// often (the supervisor may still be reopening).
+    fn sees_swipe(bridge: &GestureBridge, pad: &FakePad, within: Duration) -> bool {
+        let until = Instant::now() + within;
+        while Instant::now() < until {
+            pad.swipe_left();
+            std::thread::sleep(Duration::from_millis(150));
+            if bridge.drain().iter().any(|e| e.phase == Phase::Begin && e.direction == Direction::Left) {
+                return true;
+            }
+        }
+        false
+    }
+
+    #[test]
+    #[ignore]
+    fn reopens_a_touchpad_that_comes_back() {
+        let dir = std::env::temp_dir().join(format!("liteaura-pad-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let link = dir.join("touchpad");
+        let first = FakePad::new();
+        point(&link, &first);
+        std::env::set_var("LITEAURA_TOUCHPAD", &link);
+        let bridge = GestureBridge::default();
+        let b = bridge.clone();
+        std::thread::spawn(move || supervise(&b));
+        assert!(sees_swipe(&bridge, &first, Duration::from_secs(3)), "first node reads");
+
+        // Suspend, the loud way: the node errors out and vanishes, and the pad
+        // comes back on another node.
+        drop(first);
+        let _ = std::fs::remove_file(&link);
+        std::thread::sleep(Duration::from_millis(700));
+        let second = FakePad::new();
+        point(&link, &second);
+        assert!(sees_swipe(&bridge, &second, Duration::from_secs(6)), "reopened after the node went away");
+
+        // Suspend, the quiet way: the old node stays open but dead, the path
+        // now leads to a new node. The idle check notices.
+        let third = FakePad::new();
+        point(&link, &third);
+        assert!(sees_swipe(&bridge, &third, Duration::from_secs(8)), "moved to the new node");
+        drop(second);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn picks_the_trackpad_not_the_touch_bar() {

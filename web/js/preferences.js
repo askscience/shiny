@@ -6,6 +6,7 @@ import { DEFAULT_HUD_WIDGETS, normalizeHudWidgets, hudWidgetsDataset } from './h
 import { effectivePowerMode, normalizePowerMode } from './powerShared.js';
 import { normalizeStore as normalizeWidgetStore } from './widgets/widgetGrid.js';
 import { voiceForEngine } from './voiceShared.js';
+import { BAR_DEFAULT, barSize } from './desktop/workspaceRules.js';
 import { getLocalePreference, setLocalePreference, refreshLocaleFromStorage } from './i18n.js';
 
 const AI_NAME_KEY = 'ai.name';
@@ -293,6 +294,7 @@ const DEFAULT_DESKTOP_LAYOUT = {
   orientation: 'left',   // 'left' | 'right' | 'top' | 'bottom'
   gap: 4,                // px between windows
   stack_weights: {},     // pluginName -> size of its stack track (relative)
+  workspace_dots: BAR_DEFAULT, // workspace numbers the dock bar shows at once
 };
 
 function readJson(key, fallback) {
@@ -408,6 +410,7 @@ export function getDesktopLayout() {
   out.gap = Math.round(clamp(Number(out.gap) ?? DEFAULT_DESKTOP_LAYOUT.gap, 0, 40));
   const sw = out.stack_weights;
   out.stack_weights = (sw && typeof sw === 'object' && !Array.isArray(sw)) ? { ...sw } : {};
+  out.workspace_dots = barSize(out.workspace_dots);
   // A vertical, phone-like screen has no room for a master/stack split or for
   // floating windows, so it always reads as a column — the stored choice is
   // left alone and comes back with the screen.

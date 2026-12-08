@@ -258,7 +258,12 @@ reads the touchpad's evdev stream itself
 dispatches a `trackpad:gesture` event that
 [`web/js/gestures.js`](../../web/js/gestures.js) maps onto the desktop. The
 reader only *watches* the device — read-only, never `EVIOCGRAB` — so the pointer
-and two-finger scrolling are untouched. macOS uses native gestures instead.
+and two-finger scrolling are untouched. A supervisor keeps the reader alive across suspend
+and unplug: when the device errors out, hangs up or quietly stops being the
+touchpad (the T2 MacBook brings it back on a new event node after the lid
+opens), the reader stops, cancels any live swipe and looks for the touchpad
+again, retrying from 0.5 s up to every 10 s. An idle reader checks every 2 s
+that its node is still the touchpad (same device number, same path). macOS uses native gestures instead.
 
 The reader distinguishes a scroll from a swipe by requiring fingers to move
 *together* and by borrowing libinput's thumb detection (bottom-strip, size/

@@ -28,6 +28,7 @@ import { toast, icon } from '../../ui/index.js';
 import { pluginIconEl } from '../pluginIcon.js';
 import { isMobileScreen, MOBILE_QUERY } from '../viewport.js';
 import { t } from '../i18n.js';
+import { workspaceStep, barWindow } from './workspaceRules.js';
 import { pluginName } from '../pluginName.js';
 
 let workspaces = [];      // [{ id, windows: [pluginName], focus, fullscreen }]
@@ -738,27 +739,38 @@ export function removeWorkspace() {
   return true;
 }
 
+/**
+ * Where a step 'next' (+1) or 'prev' (−1) from the active workspace lands
+ * (see workspaceStep): `{ to, create }` or null. Going on past the last one
+ * makes one new workspace, only when the one being left holds windows.
+ */
+export function workspaceStepFrom(dir) {
+  if (!workspacesEnabled()) return null;
+  const from = activeWorkspaceIndex();
+  return workspaceStep(workspaces.length, from, dir, !!workspaces[from]?.windows.length);
+}
+
 /** Switch workspace: 'next' | 'prev' | a 0-based index. */
 export function switchWorkspace(dirOrIndex) {
   if (!workspacesEnabled()) return false;
-  if (workspaces.length <= 1) return false;
   const from = activeWorkspaceIndex();
   let idx;
   let dir = 0;
   if (typeof dirOrIndex === 'number') {
+    if (workspaces.length <= 1) return false;
     idx = dirOrIndex;
     dir = idx > from ? 1 : -1;
-  } else if (dirOrIndex === 'next') {
-    idx = from + 1;
-    dir = 1;
-  } else if (dirOrIndex === 'prev') {
-    idx = from - 1;
-    dir = -1;
+    if (!Number.isFinite(idx) || idx < 0) idx = workspaces.length - 1;
+    if (idx >= workspaces.length) idx = 0;
+  } else if (dirOrIndex === 'next' || dirOrIndex === 'prev') {
+    dir = dirOrIndex === 'next' ? 1 : -1;
+    const step = workspaceStepFrom(dir);
+    if (!step) return false;
+    idx = step.to;
+    if (step.create) pushWorkspace();
   } else {
     return false;
   }
-  if (!Number.isFinite(idx) || idx < 0) idx = workspaces.length - 1;
-  if (idx >= workspaces.length) idx = 0;
   if (idx === from) return false;
   syncActiveFocus();
   activeWs = workspaces[idx].id;
@@ -861,9 +873,33 @@ export function repaintFocus() { return layoutController.repaintFocus(); }
 function flushGeom() { return layoutController.flushGeom(); }
 function repositionSplitters(grid) { return layoutController.repositionSplitters(grid); }
 
-/* ── Workspace bar (clickable dots + add/remove) ────────────── */
+/* ── Workspace bar (a window of numbers + paging arrows) ────── */
 
 const WS_SHORTCUT_ENABLED = true;
+
+// The bar shows `workspace_dots` numbers at a time (barWindow). It follows the
+// active workspace; the arrows page by hand, and that page holds until the
+// active workspace changes.
+let barStart = null;
+let barFollows = null;
+
+function barVertical() {
+  const pos = document.documentElement.dataset.barPos;
+  return pos === 'left' || pos === 'right';
+}
+
+function barArrow(iconName, label, enabled, onClick) {
+  const btn = controlButton();
+  btn.type = 'button';
+  btn.className = 'workspace-bar-btn workspace-bar-arrow';
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+  btn.appendChild(icon(iconName, { size: 14 }));
+  // Kept in place when there is nowhere to go, so the numbers never jump.
+  btn.disabled = !enabled;
+  btn.addEventListener('click', onClick);
+  return btn;
+}
 
 export function renderWorkspaceBar() {
   const bar = document.getElementById('workspace-bar');
@@ -874,15 +910,26 @@ export function renderWorkspaceBar() {
     bar.textContent = '';
     return;
   }
-  // Always visible — even with no plugin windows the switcher lets you
-  // create/manage workspaces (dots render empty, +/− still work).
+  // Always visible, even with no plugin windows: the number of the
+  // workspace you are on is still worth showing.
   bar.classList.remove('hidden');
   bar.textContent = '';
+
+  const active = activeWorkspaceIndex();
+  if (barFollows !== activeWs) {
+    barFollows = activeWs;
+    barStart = null;
+  }
+  const size = getDesktopLayout().workspace_dots;
+  const view = barWindow(workspaces.length, active, size, barStart);
+  const paging = workspaces.length > view.end - view.start;
+  bar.classList.toggle('is-paging', paging);
 
   const dots = document.createElement('div');
   dots.className = 'workspace-bar-dots';
 
-  workspaces.forEach((ws, i) => {
+  workspaces.slice(view.start, view.end).forEach((ws, j) => {
+    const i = view.start + j;
     const dot = controlButton();
     dot.type = 'button';
     dot.className = 'workspace-bar-dot';
@@ -909,24 +956,20 @@ export function renderWorkspaceBar() {
     dots.appendChild(dot);
   });
 
-  const add = controlButton();
-  add.type = 'button';
-  add.className = 'workspace-bar-btn';
-  add.title = t('ctx.newWorkspace');
-  add.setAttribute('aria-label', t('ctx.newWorkspace'));
-  add.appendChild(icon('ui/plus', { size: 14 }));
-  add.addEventListener('click', () => createWorkspace());
-
-  const del = controlButton();
-  del.type = 'button';
-  del.className = 'workspace-bar-btn';
-  del.title = t('ctx.removeWorkspace');
-  del.setAttribute('aria-label', t('ctx.removeWorkspace'));
-  del.disabled = workspaces.length <= 1;
-  del.appendChild(icon('ui/minus', { size: 14 }));
-  del.addEventListener('click', () => removeWorkspace());
-
-  bar.append(add, dots, del);
+  if (!paging) {
+    bar.append(dots);
+    return;
+  }
+  const vertical = barVertical();
+  const page = (delta) => {
+    barStart = view.start + delta;
+    renderWorkspaceBar();
+  };
+  const back = barArrow(vertical ? 'ui/chevron-up' : 'ui/chevron-left',
+    t('desktop.workspacesBefore', null, 'Previous workspaces'), view.before, () => page(-1));
+  const fwd = barArrow(vertical ? 'ui/chevron-down' : 'ui/chevron-right',
+    t('desktop.workspacesAfter', null, 'Next workspaces'), view.after, () => page(1));
+  bar.append(back, dots, fwd);
 }
 
 /* ── Physical keybindings (Alt = the "Super" mod) ───────────── */

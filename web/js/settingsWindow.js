@@ -274,6 +274,7 @@ function sectionDetails(id) {
       manifestRow(t('settings.manifest.layout', null, 'Layout'), layoutLabel(layout.mode)),
       manifestRow(t('settings.desktop.masterSize', null, 'Main window size'), `${Math.round(layout.master_ratio * 100)}%`),
       manifestRow(t('settings.manifest.gap', null, 'Gap'), `${layout.gap}px`),
+      manifestRow(t('settings.desktop.workspaceDots', null, 'Workspaces in the bar'), String(layout.workspace_dots)),
     ];
   }
   if (id === 'search') {

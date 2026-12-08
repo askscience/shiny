@@ -3,6 +3,7 @@ import { select, slider, segmented, toggleRow, revealRegion, disposeMotion } fro
 import { t } from '../i18n.js';
 import { getDesktopLayout, setDesktopLayout, getWearable, setWearable } from '../preferences.js';
 import { el, field, sliderField } from './controls.js';
+import { BAR_MIN, BAR_MAX } from '../desktop/workspaceRules.js';
 
 /** Build the desktop section with resources owned by its current mount. */
 export function createDesktopSection({ on, cleanups, resources }) {
@@ -54,6 +55,15 @@ export function createDesktopSection({ on, cleanups, resources }) {
     const gap = sliderField(t('settings.desktop.gap', null, 'Gap'), `${layout.gap}px`, gapControl);
     gap.wrap.appendChild(el('p', 'settings-hint', t('settings.desktop.gapHint', null, 'The space between windows and around them: the top bar\'s margins, the gap by the workspace switcher and the distance to the screen edges.')));
 
+    const dotsControl = slider({
+      min: BAR_MIN, max: BAR_MAX, step: 1, value: layout.workspace_dots,
+      onInput: (value) => {
+        dots.value.textContent = String(value);
+        setLayout({ workspace_dots: value });
+      },
+    });
+    const dots = sliderField(t('settings.desktop.workspaceDots', null, 'Workspaces in the bar'), String(layout.workspace_dots), dotsControl);
+
     const tilingControls = el('div', 'settings-tiling-controls');
     cleanups.push(() => disposeMotion(tilingControls));
     tilingControls.append(field(t('settings.desktop.masterSide', null, 'Main window side'), orientation), ratio.wrap);
@@ -85,6 +95,7 @@ export function createDesktopSection({ on, cleanups, resources }) {
         hint: t('settings.desktop.layoutHint', null, 'Tiling snaps windows into workspaces; Columns lines them up side by side; Windows floats them as draggable, resizable desktop windows.'),
       }),
       gap.wrap,
+      dots.wrap,
       shortcuts,
     ];
   }

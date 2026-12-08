@@ -838,6 +838,14 @@ html[data-window-menu='menubar'] .hud-window-menubar {
   color: var(--text);
 }
 .workspace-bar-btn:disabled { opacity: 0.4; cursor: default; }
+/* Paging arrows: lighter than the numbers, and kept in place (dimmed) at
+   either end so the numbers never shift under the pointer. */
+.workspace-bar-arrow {
+  width: 20px;
+  border-color: transparent;
+  background: transparent;
+}
+.workspace-bar-arrow:disabled { opacity: 0.25; }
 
 @media (max-width: 640px) {
   #workspace-bar { display: none; }
