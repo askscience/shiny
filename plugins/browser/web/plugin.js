@@ -213,14 +213,16 @@ function occluderHoles() {
 }
 
 /** Round a rect to whole logical pixels, the way the shell keys updates. */
+/** Exact, not rounded: a rect sampled mid-transition (899.5 px tall) rounds
+ *  like the settled one (900) and would never be sent again, leaving the view
+ *  a pixel short of the edge. */
 function rectKey(r) {
-  return `${Math.round(r.x * r.dpr)},${Math.round(r.y * r.dpr)},`
-    + `${Math.round(r.w * r.dpr)},${Math.round(r.h * r.dpr)}`;
+  return `${r.x},${r.y},${r.w},${r.h},${r.dpr}`;
 }
 
 function holeKey(h) {
   return `${Math.round(h.x * h.dpr)},${Math.round(h.y * h.dpr)},`
-    + `${Math.round(h.w * h.dpr)},${Math.round(h.h * h.dpr)}`;
+    + `${Math.round(h.w * h.dpr)},${Math.round(h.h * h.dpr)}${h.edge ? ',e' : ''}`;
 }
 
 /** Push bounds, clip and visibility for one tab, skipping no-op updates. */
@@ -2903,9 +2905,11 @@ let pageFullscreenTab = null;
 /** This window went fullscreen because the page asked, so it leaves with it. */
 let windowFullscreenByPage = false;
 
-function askWindowFullscreen(on) {
+/** `media`: the page holds its own fullscreen (a video), so the desktop keeps
+ *  the dock away and only the top bar comes back (fullscreen.js `fs-media`). */
+function askWindowFullscreen(on, media = false) {
   window.dispatchEvent(new CustomEvent('app:fullscreen-window', {
-    detail: { name: BROWSER_PLUGIN, on },
+    detail: { name: BROWSER_PLUGIN, on, media },
   }));
 }
 
@@ -2925,10 +2929,8 @@ function onPageFullscreen(tab, on) {
     }
     pageFullscreenTab = tab.id;
     tileEl?.classList.add('browser--page-fullscreen');
-    if (fullscreenWindow() !== BROWSER_PLUGIN) {
-      windowFullscreenByPage = true;
-      askWindowFullscreen(true);
-    }
+    if (fullscreenWindow() !== BROWSER_PLUGIN) windowFullscreenByPage = true;
+    askWindowFullscreen(true, true);
   } else if (pageFullscreenTab === tab.id) {
     leavePageFullscreen({ fromPage: true });
   }
@@ -2948,6 +2950,9 @@ function leavePageFullscreen({ fromPage = false } = {}) {
   if (windowFullscreenByPage) {
     windowFullscreenByPage = false;
     if (fullscreenWindow() === BROWSER_PLUGIN) askWindowFullscreen(false);
+  } else if (fullscreenWindow() === BROWSER_PLUGIN) {
+    // The window was fullscreen before the video: it stays, as a window.
+    askWindowFullscreen(true, false);
   }
   requestSync();
 }

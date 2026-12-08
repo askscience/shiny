@@ -86,7 +86,10 @@ export function hiddenBarEdges() {
   const pos = root.dataset.barPos || 'top';
   // A split bar's bottom dock hides on its own terms (`data-autohide-dock`).
   const barHides = root.dataset.autohideBar === '1' || fsActive;
-  const dockHides = pos === 'split' && (root.dataset.autohideDock === '1' || fsActive);
+  // A page's own fullscreen (a video) keeps the dock away for good
+  // (`fs-media`, fullscreen.js): no strip, so nothing cuts the bottom of it.
+  const dockHides = pos === 'split' && !body.classList.contains('fs-media')
+    && (root.dataset.autohideDock === '1' || fsActive);
   if (!barHides && !dockHides) return [];
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -118,7 +121,7 @@ export function nativeOccluderHoles(viewport) {
     const t = Math.max(strip.top, viewport.y);
     const r = Math.min(strip.right, right);
     const b = Math.min(strip.bottom, bottom);
-    if (r - l >= 1 && b - t >= 1) holes.push({ x: l, y: t, w: r - l, h: b - t, dpr });
+    if (r - l >= 1 && b - t >= 1) holes.push({ x: l, y: t, w: r - l, h: b - t, dpr, edge: true });
   }
   for (const el of document.querySelectorAll(NATIVE_OCCLUDER_SELECTOR)) {
     const rect = el.getBoundingClientRect();

@@ -19,6 +19,11 @@
   route, as when the old Image plugin is still installed beside Photos,
   which replaced it: the plugin loaded later keeps the route and the
   other is logged and skipped.
+- A browser video in fullscreen: the player's controls and its exit button
+  work again (the strip kept open at the screen edge no longer blocks
+  clicks on the whole page), Escape leaves fullscreen, no white line shows
+  at the edges, and a split bar's bottom dock no longer slides up over the
+  video.
 
 ## [0.4.3] - 2026-12-07
 

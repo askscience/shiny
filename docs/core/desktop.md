@@ -667,7 +667,10 @@ of that split.
 While a top-docked fullscreen window is up, the top bar is away whatever
 `autohide_bar` says; it comes back from the top edge once the pointer insists
 there, and `#tile-grid` slides down by `--hud-header-total` so the app's own top
-bar is never covered. `exitWindowFullscreen()` acts on the window that owns the
+bar is never covered. A window put in fullscreen by its content (a browser
+video, `{ media: true }` on `app:fullscreen-window`) also gets `fs-media` on the
+body: a split bar's bottom dock does not come back over it, so nothing slides
+up over the video. `exitWindowFullscreen()` acts on the window that owns the
 workspace on view: it hands the workspace back through
 `restoreFromNewWorkspace(name)` (which reads `ws.home`, so it also works after a
 reload) and leaves real fullscreen only when the last fullscreen window is gone.

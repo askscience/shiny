@@ -172,6 +172,11 @@ QHash<QString, ShortcutBinding> g_shortcuts;
 /// the `finding` bindings (Escape) apply only there.
 QSet<QString> g_finding;
 
+/// Page views holding their own fullscreen (a video player's button). The
+/// engine leaves it only when told: Chrome's Escape handling is not part of
+/// QtWebEngine, so the key filter turns Escape into `ExitFullScreen`.
+QSet<QString> g_page_fullscreen;
+
 /// Page views printing to PDF right now, so a second request is answered
 /// instead of silently dropped by the engine.
 QSet<QString> g_printing;
@@ -1091,6 +1096,8 @@ public:
     }
     /// A page entered or left its own fullscreen (`onFullScreenRequested`).
     Q_INVOKABLE void viewFullScreen(const QString &id, bool on) {
+        if (on) g_page_fullscreen.insert(id);
+        else g_page_fullscreen.remove(id);
         emit_view(id, "fullscreen", on ? QStringLiteral("on") : QStringLiteral("off"));
     }
     /// One find step finished: how many matches, and which one is active
@@ -1437,6 +1444,18 @@ protected:
                 return true;
             }
             return QObject::eventFilter(watched, event);
+        }
+        // Escape leaves a page's own fullscreen, as in Chrome: the engine does
+        // not do it by itself, and the page (where the focus is) would only
+        // see a key. Leaving comes back through onFullScreenRequested.
+        if (key->key() == Qt::Key_Escape && key->modifiers() == Qt::NoModifier
+            && !g_page_fullscreen.isEmpty() && g_ctx && g_ctx->scene_root) {
+            QString id = focused_page_id();
+            if (!g_page_fullscreen.contains(id)) id = *g_page_fullscreen.constBegin();
+            swallowed_ = key->key();
+            QMetaObject::invokeMethod(g_ctx->scene_root, "pageAction", Q_ARG(QVariant, id),
+                                      Q_ARG(QVariant, QStringLiteral("ExitFullScreen")));
+            return true;
         }
         if (g_shortcuts.isEmpty()) return QObject::eventFilter(watched, event);
         const QString keys = shortcut_keys(key);
@@ -2040,14 +2059,33 @@ void liteaura_qt_view_visible(const char *id, int visible) {
     }
 }
 
+/// A page's input region: every point outside the holes. Set as the page
+/// item's `containmentMask` (with clipping on, so Qt Quick also skips the
+/// page's children there), a press or hover inside a hole falls through to
+/// the app view below while the rest of the page keeps taking input.
+class PageInputMask : public QObject {
+    Q_OBJECT
+public:
+    using QObject::QObject;
+    QList<QRectF> holes;
+    Q_INVOKABLE bool contains(const QPointF &point) const {
+        for (const QRectF &hole : holes)
+            if (hole.contains(point)) return false;
+        return true;
+    }
+};
+
 // Cut a page where the app draws over it: `holes` are the CSS rects of open
 // menus, the window's own popovers and any higher floating window, already
 // scaled to native pixels. The item's own origin is subtracted here.
 //
-// The hole list is also the page's input region: a page with holes is disabled,
-// so a press inside one reaches the app view below it (a disabled item is
-// skipped by Qt Quick's delivery, exactly like an X Shape input region), while
-// the page keeps rendering.
+// The hole list is also the page's input region. A hole marked `edge` (the
+// thin strip a hidden bar comes back from) only cuts its own rect out of the
+// input: the page keeps taking clicks everywhere else, so a fullscreen video's
+// controls still work while the pointer can reach the app at the screen edge.
+// Any other hole (a menu, a popover) disables the whole page, so a press inside
+// it reaches the app view below (a disabled item is skipped by Qt Quick's
+// delivery) and keyboard focus leaves the page, while the page keeps rendering.
 void liteaura_qt_view_mask(const char *id, const char *holes_json) {
     if (!g_ctx) return;
     const QString key = QString::fromUtf8(id);
@@ -2058,8 +2096,10 @@ void liteaura_qt_view_mask(const char *id, const char *holes_json) {
         QJsonDocument::fromJson(QByteArray(holes_json ? holes_json : ""));
     const QJsonArray holes = doc.array();
     QList<QRectF> rects;
+    bool onlyEdges = true;
     for (const QJsonValue &value : holes) {
         const QJsonObject hole = value.toObject();
+        if (!hole.value(QStringLiteral("edge")).toBool()) onlyEdges = false;
         const double dpr = hole.value(QStringLiteral("dpr")).toDouble(1.0);
         rects.append(QRectF(hole.value(QStringLiteral("x")).toDouble() * dpr - view->x(),
                             hole.value(QStringLiteral("y")).toDouble() * dpr - view->y(),
@@ -2067,7 +2107,20 @@ void liteaura_qt_view_mask(const char *id, const char *holes_json) {
                             hole.value(QStringLiteral("h")).toDouble() * dpr));
     }
 
-    view->setEnabled(rects.isEmpty());
+    view->setEnabled(onlyEdges);
+    auto *mask = view->findChild<PageInputMask *>(QString(), Qt::FindDirectChildrenOnly);
+    if (rects.isEmpty()) {
+        if (mask) {
+            view->setContainmentMask(nullptr);
+            view->setClip(false);
+            delete mask;
+        }
+    } else {
+        if (!mask) mask = new PageInputMask(view);
+        mask->holes = rects;
+        view->setClip(true);
+        view->setContainmentMask(mask);
+    }
 
     const bool cut = !rects.isEmpty();
     if (QObject *layer = view->property("layer").value<QObject *>())
@@ -2288,6 +2341,7 @@ void liteaura_qt_view_close(const char *id) {
     if (!g_ctx) return;
     const QString key = QString::fromUtf8(id);
     g_finding.remove(key);
+    g_page_fullscreen.remove(key);
     g_printing.remove(key);
     if (QObject *view = g_ctx->children.take(key)) {
         view->deleteLater();

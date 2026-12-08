@@ -144,6 +144,7 @@ function announce() {
  */
 function syncFullscreenChrome() {
   body.classList.toggle('fs-active', !!getFullscreen());
+  if (!getFullscreen()) body.classList.remove('fs-media');
   evalReveal();
 }
 
@@ -338,6 +339,8 @@ function barEdgeWithin(zone) {
   if (cfg.bar_position === 'bottom') return near(vh - lastY <= zone + bottomVoiceBarGap(cfg));
   if (cfg.bar_position === 'split') {
     if (lastY <= zone) return 'top';
+    // A video in its own fullscreen keeps its controls: the dock stays away.
+    if (body.classList.contains('fs-media')) return '';
     return vh - lastY <= zone ? 'bottom' : '';
   }
   return near(lastY <= zone);
@@ -438,7 +441,9 @@ function evalReveal() {
     return true;
   };
   const showBar = shown(modes.top, covered.top, nearTop);
-  const showDock = shown(modes.dock, covered.dock, nearDock);
+  // A page's own fullscreen (a video) never brings the dock up: reaching for
+  // the player's controls at the bottom must not shrink the video.
+  const showDock = !body.classList.contains('fs-media') && shown(modes.dock, covered.dock, nearDock);
   // The voice bar riding the bar goes with the half that carries it.
   const orbWithBar = cfg.bar_position === 'split' ? showDock : showBar;
   setReveal(showBar, attached ? orbWithBar : (!cfg.autohide_orb || held || nearOrb), showDock);
@@ -572,12 +577,18 @@ export function initFullscreen() {
   // request may lack the gesture the browser wants — the state does not depend
   // on the browser's answer.
   window.addEventListener('app:fullscreen-window', (e) => {
-    const { name, on } = e.detail || {};
+    const { name, on, media } = e.detail || {};
     if (!name) return;
     if (on === false) {
+      body.classList.remove('fs-media');
       if (fullscreenWindow() === name) exitWindowFullscreen();
-    } else if (fullscreenWindow() !== name) {
-      enterWindowFullscreen(name);
+    } else {
+      // `media`: the window went fullscreen for a page's own fullscreen (a
+      // video player's button). Only the top bar comes back then, over the
+      // video's edge; the dock and its edge strip stay away.
+      body.classList.toggle('fs-media', !!media);
+      if (fullscreenWindow() !== name) enterWindowFullscreen(name);
+      else evalReveal();
     }
   });
   // Settings changed (Settings page → Desktop): re-reveal under the new rules.

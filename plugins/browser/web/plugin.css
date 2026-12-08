@@ -97,6 +97,14 @@
   inset: 0;
 }
 
+/* Under the page, black: where the top bar's edge strip cuts the view (so the
+   pointer can bring the bar back) the video's own black shows, not a white
+   line. */
+.browser-tile.browser--page-fullscreen,
+.browser-tile.browser--page-fullscreen > .browser-viewport {
+  background: #000;
+}
+
 /* One live document per tab, stacked; only the active tab is painted. */
 .browser-frames {
   position: absolute;

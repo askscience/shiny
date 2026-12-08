@@ -33,6 +33,9 @@ pub struct CssRect {
     pub w: f64,
     pub h: f64,
     pub dpr: f64,
+    /// A mask hole along the edge a hidden bar comes back from: it cuts only
+    /// its own rect out of the page's input instead of disabling the page.
+    pub edge: bool,
 }
 
 impl CssRect {
@@ -54,6 +57,7 @@ impl CssRect {
             // A page that reports a nonsense ratio gets the identity rather
             // than a native view with zero size.
             dpr: num("dpr").filter(|d| *d > 0.0).unwrap_or(1.0),
+            edge: rect.get("edge").and_then(Value::as_bool).unwrap_or(false),
         })
     }
 
@@ -594,6 +598,7 @@ mod tests {
             w: 300.0,
             h: 200.0,
             dpr: 2.0,
+            edge: false,
         };
         assert_eq!(rect.to_logical(), (20, 40, 600, 400));
     }

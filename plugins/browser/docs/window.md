@@ -350,7 +350,11 @@ to drop it (that was the old white flash). The window therefore:
   overlay, and the shared menus/modals/sheets/floating
   windows/toasts/notifications. Persistent non-modal chrome such as the voice
   bar stays out on purpose: a hole disables page input, so only surfaces the
-  user is actively working in may take the page's pointer. This window adds its
+  user is actively working in may take the page's pointer. The one exception
+  is the strip along the edge a hidden bar comes back from (`edge: true`):
+  the shell cuts only that rect out of the page's input (a `containmentMask`
+  on the page item), so a fullscreen video keeps its controls while the
+  pointer at the screen edge still reaches the app. This window adds its
   own popovers (`browserPopovers()`, the tab switcher and password manager
   included) and any higher tile in the "Windows" layout;
 - re-sends the mask on the way back from a hide, because a stale hole would
@@ -506,7 +510,17 @@ element fills the native view, and reports it as a `fullscreen` view event
   the same way (`leavePageFullscreen`).
 
 The top bar still comes back from the edge over the video (the `EDGE_STRIP`
-hole, `web/js/nativeOccluders.js`), carrying the bubble.
+hole, `web/js/nativeOccluders.js`), carrying the bubble. That strip is an
+`edge` hole, so the page keeps taking clicks everywhere below it; before, any
+hole disabled the whole page and the player's controls, its exit button
+included, stopped answering. The window also gets `fs-media` (the plugin sends
+`media: true` with `app:fullscreen-window`): a split bar's bottom dock stays
+away for good, with no bottom strip to cut a line out of the video, and the
+viewport and tile paint black so the top strip shows black, not the app.
+
+Escape leaves a page's fullscreen: QtWebEngine does not do it by itself, so the
+shell's key filter (`LiteAuraKeyFilter`) sends `ExitFullScreen` to the page
+that is fullscreen and swallows the key.
 
 ## Gotchas
 

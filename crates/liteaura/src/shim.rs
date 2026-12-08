@@ -210,8 +210,8 @@ pub fn view_mask(id: &str, holes: &[crate::browse::CssRect]) {
             json.push(',');
         }
         json.push_str(&format!(
-            "{{\"x\":{},\"y\":{},\"w\":{},\"h\":{},\"dpr\":{}}}",
-            hole.x, hole.y, hole.w, hole.h, hole.dpr
+            "{{\"x\":{},\"y\":{},\"w\":{},\"h\":{},\"dpr\":{},\"edge\":{}}}",
+            hole.x, hole.y, hole.w, hole.h, hole.dpr, hole.edge
         ));
     }
     json.push(']');
