@@ -67,7 +67,11 @@ let revealUntil = 0;            // timestamp: keep chrome up until then
 let revealTimer = null;
 let lastX = -1;
 let lastY = -1;
-let edgeDwell = false;          // the pointer has insisted at the docking edge
+/** The edge the pointer has insisted at: `bar` for a bar on one edge, `top`
+ *  or `bottom` for a split bar's halves (each comes back on its own), '' for
+ *  none. */
+let edgeDwell = '';
+let edgeDwellFor = '';          // the edge the running dwell timer is counting for
 let edgeDwellTimer = null;
 
 /** The chrome settings, cached: this runs on every pointer move. */
@@ -315,15 +319,28 @@ function bottomVoiceBarGap(cfg) {
  * pointer lands on it long before it reaches the screen's last pixels.
  */
 function barRevealProximity() {
+  return barEdgeWithin(REVEAL_ZONE);
+}
+
+/**
+ * Which edge the pointer is within `zone` of: `bar` for a bar on one edge,
+ * `top` or `bottom` for a split bar (each edge brings back only its own
+ * half), '' when it is not near one.
+ */
+function barEdgeWithin(zone) {
   const cfg = immersiveCfg();
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  if (cfg.bar_position === 'left') return lastX >= 0 && lastX <= REVEAL_ZONE;
-  if (cfg.bar_position === 'right') return lastX >= 0 && vw - lastX <= REVEAL_ZONE;
-  if (cfg.bar_position === 'bottom') return lastY >= 0 && vh - lastY <= REVEAL_ZONE + bottomVoiceBarGap(cfg);
-  // A split bar holds both edges: either one brings both halves back.
-  if (cfg.bar_position === 'split') return lastY >= 0 && (lastY <= REVEAL_ZONE || vh - lastY <= REVEAL_ZONE);
-  return lastY >= 0 && lastY <= REVEAL_ZONE;
+  if (lastX < 0 || lastY < 0) return '';
+  const near = (hit) => (hit ? 'bar' : '');
+  if (cfg.bar_position === 'left') return near(lastX <= zone);
+  if (cfg.bar_position === 'right') return near(vw - lastX <= zone);
+  if (cfg.bar_position === 'bottom') return near(vh - lastY <= zone + bottomVoiceBarGap(cfg));
+  if (cfg.bar_position === 'split') {
+    if (lastY <= zone) return 'top';
+    return vh - lastY <= zone ? 'bottom' : '';
+  }
+  return near(lastY <= zone);
 }
 
 /**
@@ -332,14 +349,7 @@ function barRevealProximity() {
  * chrome vanishing mid-reach.
  */
 function barKeepProximity() {
-  const cfg = immersiveCfg();
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (cfg.bar_position === 'left') return lastX >= 0 && lastX <= EDGE_ZONE;
-  if (cfg.bar_position === 'right') return lastX >= 0 && vw - lastX <= EDGE_ZONE;
-  if (cfg.bar_position === 'bottom') return lastY >= 0 && vh - lastY <= EDGE_ZONE + bottomVoiceBarGap(cfg);
-  if (cfg.bar_position === 'split') return lastY >= 0 && (lastY <= EDGE_ZONE || vh - lastY <= EDGE_ZONE);
-  return lastY >= 0 && lastY <= EDGE_ZONE;
+  return barEdgeWithin(EDGE_ZONE);
 }
 
 /**
@@ -348,21 +358,26 @@ function barKeepProximity() {
  * forgets the insistence entirely, so brushing the top while reaching for a
  * window's own toolbar never summons the chrome.
  */
-function armEdgeDwell(atEdge, nearBar) {
-  if (!nearBar) {
+function armEdgeDwell(atEdge, nearEdge) {
+  // Leaving the band, or crossing to the other half's edge, forgets it.
+  const moved = (edgeDwell && edgeDwell !== nearEdge) || (edgeDwellTimer && edgeDwellFor !== nearEdge);
+  if (!nearEdge || moved) {
     clearTimeout(edgeDwellTimer);
     edgeDwellTimer = null;
+    edgeDwellFor = '';
     if (edgeDwell) {
-      edgeDwell = false;
+      edgeDwell = '';
       evalReveal();
     }
-    return;
+    if (!nearEdge) return;
   }
   if (edgeDwell || edgeDwellTimer) return; // already up, or already counting down
-  if (!atEdge) return;                     // in the band, but not at the very edge
+  if (atEdge !== nearEdge) return;         // in the band, but not at the very edge
+  edgeDwellFor = nearEdge;
   edgeDwellTimer = setTimeout(() => {
     edgeDwellTimer = null;
-    edgeDwell = true;
+    edgeDwell = edgeDwellFor;
+    edgeDwellFor = '';
     evalReveal();
   }, BAR_DWELL_MS);
 }
@@ -392,7 +407,9 @@ function evalReveal() {
 
   // The bar comes back from whichever edge it docks to — only after the
   // pointer has insisted there (or when held up around entering fullscreen).
-  const nearBar = edgeDwell;
+  // A split bar's halves each answer only to their own edge.
+  const nearTop = edgeDwell === 'bar' || edgeDwell === 'top';
+  const nearDock = edgeDwell === 'bar' || edgeDwell === 'bottom';
 
   // The voice bar keeps its own hot zone only on the edge it holds alone; a
   // free bar docks to a corner of the bottom strip.
@@ -409,19 +426,19 @@ function evalReveal() {
   // desktop-wide autohide preference says — at every edge it can dock to.
   // Otherwise each half follows its own mode (a split bar's dock has one of
   // its own): intellihide keeps a half up while no window covers it.
-  const summoned = held || nearBar;
   const modes = hideModes(cfg);
   const covered = !fsActive && (modes.top === 'intelli' || modes.dock === 'intelli')
     ? coveredBars(cfg)
     : { top: false, dock: false };
-  const shown = (mode, isCovered) => {
+  const shown = (mode, isCovered, near) => {
+    const summoned = held || near;
     if (fsActive) return summoned;
     if (mode === 'auto') return summoned;
     if (mode === 'intelli') return summoned || !isCovered;
     return true;
   };
-  const showBar = shown(modes.top, covered.top);
-  const showDock = shown(modes.dock, covered.dock);
+  const showBar = shown(modes.top, covered.top, nearTop);
+  const showDock = shown(modes.dock, covered.dock, nearDock);
   // The voice bar riding the bar goes with the half that carries it.
   const orbWithBar = cfg.bar_position === 'split' ? showDock : showBar;
   setReveal(showBar, attached ? orbWithBar : (!cfg.autohide_orb || held || nearOrb), showDock);
@@ -442,7 +459,8 @@ function dismissChrome() {
   revealUntil = 0;
   clearTimeout(edgeDwellTimer);
   edgeDwellTimer = null;
-  edgeDwell = false;
+  edgeDwellFor = '';
+  edgeDwell = '';
   body.classList.remove('fs-top', 'fs-orb');
   // A bar/voice bar the user pinned open must not be dismissed with the rest.
   evalReveal();
@@ -473,7 +491,7 @@ function onPointerOut(e) {
   if (to && to.tagName !== 'IFRAME') return;
   lastX = -1;
   lastY = -1;
-  armEdgeDwell(false, false);
+  armEdgeDwell('', '');
   evalReveal();
 }
 

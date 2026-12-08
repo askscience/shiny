@@ -603,6 +603,15 @@ export const BAR_HIDES = ['never', 'auto', 'intelli'];
  * top half (and every other position), `dock_hide` / `dock_scale` the bottom
  * dock. A profile from before the split settings gives the dock the bar's. */
 
+/**
+ * The focused window's menu at the start of a split bar's top half
+ * (js/hudWindowMenu.js): `off`; `single` — one item, the window's name, that
+ * opens everything it can do; `menubar` — a row of menus as on a Mac: the
+ * window's name (full screen, close, search), its sections, then each of its
+ * actions, the ones with a menu of their own opening it under the row.
+ */
+export const WINDOW_MENUS = ['off', 'single', 'menubar'];
+
 /** Where the voice bar is rendered while the bar is split: in the bottom dock,
  *  at its start. Never stored — `effectiveOrbPosition()` derives it. */
 export const ORB_IN_DOCK = 'dock';
@@ -644,6 +653,8 @@ const DEFAULT_IMMERSIVE = {
   /** The split bar's bottom dock: its own hiding mode and size. */
   dock_hide: 'never',
   dock_scale: 100,
+  /** The window menu of a split bar (`WINDOW_MENUS`). */
+  window_menu: 'single',
   autohide_orb: false,
   orb_position: 'top-left',
   /** Width and height of the bar on its own edge. Riding the top bar it takes
@@ -697,6 +708,7 @@ export function getImmersive() {
     dock_scale: Number.isFinite(dockScale)
       ? Math.round(clamp(dockScale, BAR_SCALE_MIN, BAR_SCALE_MAX))
       : scale,
+    window_menu: WINDOW_MENUS.includes(src.window_menu) ? src.window_menu : d.window_menu,
     autohide_orb: src.autohide_orb === undefined ? d.autohide_orb : src.autohide_orb !== false,
     orb_position: ORB_POSITIONS.includes(src.orb_position) ? src.orb_position : d.orb_position,
     orb_width: Number.isFinite(width) ? Math.round(clamp(width, 64, 400)) : d.orb_width,
@@ -802,6 +814,7 @@ export function applyImmersive() {
   // The bottom dock of a split bar hides on its own terms.
   root.dataset.autohideDock = s.dock_hide !== 'never' ? '1' : '0';
   root.dataset.dockHide = s.dock_hide;
+  root.dataset.windowMenu = s.window_menu;
   root.dataset.autohideOrb = s.autohide_orb ? '1' : '0';
   // The phone's window title bars, back by choice (css/mobile.css).
   if (s.phone_titles) root.dataset.phoneTitles = '1';

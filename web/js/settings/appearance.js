@@ -261,6 +261,16 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       onChange: (value) => setImmersive({ dock_hide: value }),
     });
     dockHide.select.value = immersive.dock_hide;
+    // The focused window's menu at the start of a split bar's top half.
+    const windowMenu = select({
+      options: [
+        { value: 'off', label: t('settings.appearance.windowMenu.off', null, 'Off') },
+        { value: 'single', label: t('settings.appearance.windowMenu.single', null, 'One item: the window\'s name') },
+        { value: 'menubar', label: t('settings.appearance.windowMenu.menubar', null, 'Menu bar, as on a Mac') },
+      ],
+      onChange: (value) => setImmersive({ window_menu: value }),
+    });
+    windowMenu.select.value = immersive.window_menu;
     const barPosition = select({
       options: [
         { value: 'top', label: t('common.top', null, 'Top') },
@@ -447,6 +457,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
         'A hidden dock comes back when the pointer rests at its edge.'),
     });
     const dockHideField = field(t('settings.appearance.dockHide', null, 'Hide the bottom dock'), dockHide);
+    const windowMenuField = field(t('settings.appearance.windowMenu', null, 'Window menu in the top dock'), windowMenu);
     const barHideLabel = barHideField.querySelector('.settings-label');
     function syncSplit() {
       const split = barPosition.select.value === 'split';
@@ -457,6 +468,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
         ? t('settings.appearance.topBarSizeTop', null, 'Top dock size')
         : t('settings.appearance.topBarSize', null, 'Dock size');
       dockHideField.classList.toggle('hidden', !split);
+      windowMenuField.classList.toggle('hidden', !split);
       dockSize.wrap.classList.toggle('hidden', !split);
     }
     syncSplit();
@@ -470,6 +482,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       phoneTitles,
       desktopOnly(barHideField),
       desktopOnly(dockHideField),
+      desktopOnly(windowMenuField),
       desktopOnly(field(t('settings.appearance.topBarStyle', null, 'Top bar style'), barStyle, {
         hint: t('settings.appearance.topBarStyleHint', null,
           'Every style works in every position, and the voice bar moves with the top bar when it is placed there.'),

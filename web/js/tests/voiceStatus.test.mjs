@@ -94,7 +94,8 @@ assert.ok(/action: Option<String>/.test(read('../../../src/api/agent.rs')),
 
 const fullscreen = read('../fullscreen.js');
 assert.ok(/function bottomVoiceBarGap/.test(fullscreen)
-  && (fullscreen.match(/REVEAL_ZONE \+ bottomVoiceBarGap\(cfg\)|EDGE_ZONE \+ bottomVoiceBarGap\(cfg\)/g) || []).length === 2,
+  && /zone \+ bottomVoiceBarGap\(cfg\)/.test(fullscreen)
+  && /barEdgeWithin\(REVEAL_ZONE\)/.test(fullscreen) && /barEdgeWithin\(EDGE_ZONE\)/.test(fullscreen),
   'the bottom strip covers the voice bar that sits on it');
 const chrome = read('../../index.html');
 assert.ok(/<header id="hud-header"[^>]*>[\s\S]{0,500}?id="fullscreen-bubble"/.test(chrome),

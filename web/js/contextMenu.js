@@ -193,7 +193,20 @@ function openMenu(entries, x, y) {
  */
 export function openContextMenu(entries, x, y) {
   closeAllMenus();
+  if (anchorHint && Date.now() < anchorHint.until) {
+    ({ x, y } = anchorHint);
+  }
+  anchorHint = null;
   return openMenu(entries, x, y);
+}
+
+/** Where the next menu opens, when it opens soon: set by the top bar's
+ *  window menu (hudWindowMenu.js) before it presses a window control, so the
+ *  menu that control opens comes up under the row instead of in the window. */
+let anchorHint = null;
+
+export function anchorNextMenu(rect) {
+  anchorHint = { x: rect.left, y: rect.bottom + 4, until: Date.now() + 800 };
 }
 
 /**

@@ -719,7 +719,11 @@ transform back out of its children's rects, times the bar's `scale`) and
 checks it against every laid-out, non-hidden `.tile`, with a few pixels of
 slack. Each half has its own reveal class: `fs-top` for `#hud-header` and
 `fs-dock` for a split bar's `#hud-dock`, so a window under the top edge hides
-only the top half, and each half follows its own mode (`hideModes()`). The pointer at an edge still brings everything back, a
+only the top half, and each half follows its own mode (`hideModes()`). The
+pointer also brings back only its own half: `barEdgeWithin()` names the edge it
+is near (`top` or `bottom` on a split bar, `bar` on any other position), the
+dwell is armed for that edge (`edgeDwell`), and crossing to the other edge
+forgets it; the top edge summons `fs-top`, the bottom edge `fs-dock`. A
 fullscreen window still hides the bar whatever the mode, and a
 `MutationObserver` on `#tile-grid` (inline geometry, classes, children —
 opening, closing, dragging and resizing a window) re-checks once per frame
@@ -793,6 +797,18 @@ including the ones `compactToolbar` folded into "More" (`overflowList()`), then
 Full screen and Close. A row closes the menu and clicks the window's own
 control, so a control with its own popover opens it in the window. A window
 with no window bar gets only the window rows.
+
+How it looks is a setting, `window_menu` (Settings → Appearance → "Window menu
+in the top dock", shown only while the bar is split; `data-window-menu`):
+`off` leaves the start empty; `single` is the one item above; `menubar` is a
+row of menus as on a Mac. In `menubar` the window's name opens Search, Full
+screen and Close; a "Sections" menu holds the sections; then every labelled
+action of the window bar is an item of the row (`.hud-window-menubar`). An
+action item presses the window's control after `anchorNextMenu()`
+(contextMenu.js), so a menu that control opens with `openContextMenu` within
+the next 800 ms comes up under the row's item. A `MutationObserver` on the
+window bar keeps the row in step (toggled, disabled, hidden controls), and the
+actions that do not fit fold, from the end, into a last "More" menu.
 
 The bar's **style** is a separate choice (`bar_style`, Settings → Appearance →
 "Top bar style"), published as `data-bar-style` and drawn entirely by

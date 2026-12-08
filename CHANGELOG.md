@@ -2,8 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- With the dock split in two, Settings > Appearance has a Window menu
+  setting: off, one item with the window's name (as before), or a menu
+  bar as on a Mac, with the window's name, its sections and each of its
+  actions in a row; an action with a menu of its own opens it under the
+  row.
+
 ### Fixed
 
+- A split dock's two halves come back on their own: the pointer at the
+  bottom edge brings back only the bottom dock, at the top edge only the
+  top one.
 - The server no longer fails to start when two plugins serve the same
   route, as when the old Image plugin is still installed beside Photos,
   which replaced it: the plugin loaded later keeps the route and the

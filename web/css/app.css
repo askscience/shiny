@@ -289,6 +289,29 @@ html[data-bar-style='capsule'] .hud-group--window { display: none !important; }
    titles aligned when a control has no icon. */
 .window-menu .hud-menu-row > .hud-menu-icon { width: 17px; height: 17px; }
 .hud-window-menu-blank { display: inline-block; }
+/* `menubar` (Settings → Appearance → Window menu): the window's name, then a
+   row of menus as on a Mac. Only the row is a box; it shrinks first and
+   folds what does not fit into its last "More" item. */
+.hud-window-menubar { display: none; }
+html[data-window-menu='menubar'] .hud-group--window:not([hidden]) {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+}
+html[data-window-menu='menubar'] .hud-window-menu-trigger { flex: none; font-weight: 600; }
+html[data-window-menu='menubar'] .hud-window-menu-trigger .ui-hud-menu-chevron { display: none; }
+html[data-window-menu='menubar'] .hud-window-menubar {
+  display: flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+}
+.hud-window-menubar-item { flex: none; padding: 0 10px; }
+.hud-window-menubar-item[hidden] { display: none; }
+.hud-window-menubar-item.is-on { background: var(--glass-hover); }
+.hud-window-menubar-item:disabled { opacity: 0.45; cursor: default; }
 .hud-menu-body {
   flex: 1;
   min-height: 0;

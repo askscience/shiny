@@ -13,6 +13,13 @@
  *     ones a narrow window folded into the "More" menu (ui/compact.js);
  *   - the window itself: full screen and close.
  *
+ * Settings → Appearance → "Window menu" picks how it looks (`window_menu`,
+ * preferences.js): `off`; `single`, the one item above; or `menubar`, a row
+ * of menus as on a Mac: the window's name (search, full screen, close), its
+ * sections, then each action of its window bar. An action that opens a menu
+ * of its own opens it under the row (contextMenu.js `anchorNextMenu`). The
+ * actions that do not fit go into a last "More" menu.
+ *
  * A layer that covers the window (Photos' viewer and editor) marks its bar
  * `data-window-menu-source`; while it is on screen, the menu reads that bar.
  *
@@ -25,6 +32,7 @@
 
 import { createMenu } from './menuFactory.js';
 import { el, menuLabel, menuPopup, menuRow } from './hudMenuShared.js';
+import { anchorNextMenu } from './contextMenu.js';
 import { closeWindow, getFocus, getFullscreen, toggleFullscreen } from './desktop.js';
 import { coreWindowTitle, isCoreWindow } from './coreWindows.js';
 import { pluginIconEl } from './pluginIcon.js';
@@ -40,6 +48,44 @@ let body = null;
 /** The window the trigger shows, `null` when none is focused. */
 let current = null;
 let syncQueued = false;
+/** The menubar row (`menubar` mode) and what it was last built from. */
+let rowEl = null;
+let rowSignature = '';
+let barObserver = null;
+let observedBar = null;
+/** The actions folded into "More" because the row had no room for them. */
+let overflow = [];
+let sectionsBody = null;
+let moreBody = null;
+
+function windowMenuMode() {
+  const mode = document.documentElement.dataset.windowMenu;
+  return mode === 'off' || mode === 'menubar' ? mode : 'single';
+}
+
+const sectionsMenu = createMenu({
+  build: () => {
+    const { popup, body: b } = menuPopup('window-menu', t('hud.windowSections', null, 'Sections'));
+    popup.setAttribute('role', 'menu');
+    sectionsBody = b;
+    popup.appendChild(b);
+    return popup;
+  },
+  align: 'left',
+  onOpen: () => renderSections(),
+});
+
+const moreMenu = createMenu({
+  build: () => {
+    const { popup, body: b } = menuPopup('window-menu', t('common.more', null, 'More'));
+    popup.setAttribute('role', 'menu');
+    moreBody = b;
+    popup.appendChild(b);
+    return popup;
+  },
+  align: 'left',
+  onOpen: () => renderMore(),
+});
 
 const menu = createMenu({
   build: buildPopup,
@@ -155,6 +201,8 @@ function leadFor(node) {
  *  clear screen, anchored to itself in the window. */
 function press(run) {
   menu.close();
+  sectionsMenu.close();
+  moreMenu.close();
   requestAnimationFrame(run);
 }
 
@@ -183,7 +231,13 @@ function render() {
   const name = focusedWindow();
   if (!name) { menu.close(); return; }
   const bar = activeBar(tileFor(name));
-  const { sections, actions, search } = bar ? readBar(bar) : { sections: [], actions: [], search: null };
+  const read = bar ? readBar(bar) : { sections: [], actions: [], search: null };
+  const { search } = read;
+  // The menubar shows sections and actions in the row: the name's menu keeps
+  // the search and the window itself.
+  const menubar = windowMenuMode() === 'menubar';
+  const sections = menubar ? [] : read.sections;
+  const actions = menubar ? [] : read.actions;
 
   if (sections.length) {
     body.appendChild(section(t('hud.windowSections', null, 'Sections'), sections.map((s) => menuRow({
@@ -237,19 +291,160 @@ function render() {
   requestAnimationFrame(() => menu.reposition());
 }
 
+function sectionRows(sections) {
+  return sections.map((s) => menuRow({
+    leading: leadFor(s.node),
+    title: s.label,
+    selected: s.on,
+    role: 'menuitemradio',
+    onClick: () => press(() => s.node.click()),
+  }));
+}
+
+function actionRows(actions) {
+  return actions.map((a) => menuRow({
+    leading: leadFor(a.node),
+    title: a.label,
+    selected: a.on,
+    disabled: a.disabled,
+    role: 'menuitem',
+    onClick: () => press(() => a.node.click()),
+  }));
+}
+
+function renderSections() {
+  if (!sectionsBody) return;
+  const bar = activeBar(tileFor(focusedWindow()));
+  const { sections } = bar ? readBar(bar) : { sections: [] };
+  if (!sections.length) { sectionsMenu.close(); return; }
+  sectionsBody.replaceChildren(section(null, sectionRows(sections)));
+  requestAnimationFrame(() => sectionsMenu.reposition());
+}
+
+function renderMore() {
+  if (!moreBody) return;
+  if (!overflow.length) { moreMenu.close(); return; }
+  moreBody.replaceChildren(section(null, actionRows(overflow)));
+  requestAnimationFrame(() => moreMenu.reposition());
+}
+
+/* ── The menubar row ───────────────────────────────────────── */
+
+function rowItem(label, { popup = false, on = false, disabled = false } = {}) {
+  const btn = controlButton();
+  btn.type = 'button';
+  btn.className = 'ui-hud-menu-trigger hud-window-menubar-item';
+  if (on) btn.classList.add('is-on');
+  btn.disabled = disabled;
+  btn.setAttribute('role', 'menuitem');
+  const text = el('span', 'ui-hud-menu-label', label);
+  btn.appendChild(text);
+  if (popup) btn.setAttribute('aria-haspopup', 'menu');
+  return btn;
+}
+
+/** Press a window control from the row: a menu it opens comes up under the
+ *  row's item instead of beside the window's own button. */
+function pressFromRow(item, node) {
+  anchorNextMenu(item.getBoundingClientRect());
+  press(() => node.click());
+}
+
+/** Rebuild the row when what the window offers changed. */
+function syncRow(name) {
+  if (!rowEl) return;
+  const bar = name ? activeBar(tileFor(name)) : null;
+  observeBar(bar);
+  const { sections, actions } = bar ? readBar(bar) : { sections: [], actions: [] };
+  const signature = JSON.stringify([
+    name,
+    sections.map((s) => s.label),
+    actions.map((a) => [a.label, a.on, a.disabled]),
+  ]);
+  if (signature === rowSignature) return;
+  rowSignature = signature;
+  sectionsMenu.close();
+  moreMenu.close();
+  const items = [];
+  if (sections.length) {
+    const item = rowItem(t('hud.windowSections', null, 'Sections'), { popup: true });
+    item.addEventListener('click', () => sectionsMenu.toggle(item));
+    items.push(item);
+  }
+  for (const a of actions) {
+    const item = rowItem(a.label, { on: a.on, disabled: a.disabled });
+    item.addEventListener('click', () => pressFromRow(item, a.node));
+    item.__action = a;
+    items.push(item);
+  }
+  const more = rowItem(t('common.more', null, 'More'), { popup: true });
+  more.classList.add('hud-window-menubar-more');
+  more.addEventListener('click', () => moreMenu.toggle(more));
+  rowEl.replaceChildren(...items, more);
+  requestAnimationFrame(fitRow);
+}
+
+/** Fold the actions that do not fit into "More", from the end. */
+function fitRow() {
+  if (!rowEl) return;
+  const more = rowEl.querySelector('.hud-window-menubar-more');
+  const items = [...rowEl.children].filter((n) => n !== more);
+  for (const item of items) item.hidden = false;
+  more.hidden = true;
+  overflow = [];
+  if (rowEl.scrollWidth <= rowEl.clientWidth + 1) return;
+  more.hidden = false;
+  for (let i = items.length - 1; i >= 0 && rowEl.scrollWidth > rowEl.clientWidth + 1; i -= 1) {
+    if (!items[i].__action) continue; // the sections menu stays in the row
+    items[i].hidden = true;
+    overflow.unshift(items[i].__action);
+  }
+  if (!overflow.length) more.hidden = true;
+}
+
+/** Follow the window bar while it is in the row: a toggled, hidden or
+ *  disabled control shows in the row at once. */
+function observeBar(bar) {
+  if (bar === observedBar) return;
+  barObserver?.disconnect();
+  observedBar = bar;
+  if (!bar || typeof MutationObserver === 'undefined') return;
+  barObserver ??= new MutationObserver(schedule);
+  barObserver.observe(bar, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['hidden', 'disabled', 'aria-pressed', 'aria-checked', 'aria-selected', 'aria-disabled', 'class', 'title', 'aria-label'],
+  });
+}
+
+function clearRow() {
+  if (!rowEl) return;
+  observeBar(null);
+  rowSignature = '';
+  overflow = [];
+  rowEl.replaceChildren();
+  sectionsMenu.close();
+  moreMenu.close();
+}
+
 /* ── The trigger ───────────────────────────────────────────── */
 
 function sync() {
   syncQueued = false;
   if (!trigger) return;
   const split = document.documentElement.dataset.barPos === 'split';
-  const name = split ? focusedWindow() : null;
+  const mode = windowMenuMode();
+  const name = split && mode !== 'off' ? focusedWindow() : null;
   group.hidden = !name;
   if (!name) {
     current = null;
     menu.close();
+    clearRow();
     return;
   }
+  if (mode === 'menubar') syncRow(name);
+  else clearRow();
   const title = windowTitle(name);
   if (name !== current) {
     current = name;
@@ -285,8 +480,11 @@ export function initHudWindowMenu() {
   chevron.appendChild(icon('ui/chevron-down', { size: 13 }));
   trigger.append(iconSlot, labelEl, chevron);
   trigger.addEventListener('click', () => menu.toggle(trigger));
-  group.appendChild(trigger);
+  rowEl = el('div', 'hud-window-menubar');
+  rowEl.setAttribute('role', 'menubar');
+  group.append(trigger, rowEl);
   time.after(group);
+  window.addEventListener('resize', () => requestAnimationFrame(fitRow));
 
   for (const name of ['desktop:changed', 'windows:changed', 'plugins:changed', 'desktop:immersive', 'locale:change']) {
     window.addEventListener(name, schedule);
