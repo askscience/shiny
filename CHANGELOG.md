@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.4.8] - 2026-12-08
+
+### Published plugins
+
+These need LiteAura 0.4.8 (`min_host`), whose notifications open what they
+are about and land in the notification center: Calendar 0.1.9, Capture
+0.2.2, Clock 0.1.4, Feeds 0.1.3, Files 0.1.9, Screenshot 0.1.3, Tasks 0.1.5
+and Updates 0.1.4.
+
 ### Added
 
 - Notification center: a bell in the top bar keeps your notifications,
