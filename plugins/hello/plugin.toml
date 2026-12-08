@@ -1,5 +1,6 @@
 name = "hello"
-version = "0.1.1"
+version = "0.1.2"
+min_host = "0.4.7"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

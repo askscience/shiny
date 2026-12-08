@@ -9,7 +9,7 @@ helpers every other plugin uses.
 |---|---|
 | Plugin name | `files` |
 | Category | `System` |
-| Version / API level | `0.1.3` / `1` |
+| Version / API level | `0.1.8` / `1` |
 | Runtime | `process` |
 | Crate | `shiny-files-plugin` |
 | Database | `file_shares` (001), `file_bookmarks` (002) |

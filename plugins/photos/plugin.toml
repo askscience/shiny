@@ -1,8 +1,8 @@
 name = "photos"
-version = "0.2.1"
+version = "0.2.2"
 # Takes over from Image (its editor lives here now): needs a server that
 # understands `replaces`.
-min_host = "0.4.2"
+min_host = "0.4.7"
 api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"

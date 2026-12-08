@@ -23,7 +23,7 @@ It is part of the OpenDocument office suite alongside
 |---|---|
 | Plugin name | `word` |
 | Category | `Office` |
-| Version / API level | `0.1.0` / `1` |
+| Version / API level | `0.1.9` / `1` |
 | Entry symbol | `shiny_plugin_entry` |
 | Crate | `shiny-word-plugin` (`libshiny_word_plugin.so`) |
 | Database table | `documents` (owned by this plugin) |

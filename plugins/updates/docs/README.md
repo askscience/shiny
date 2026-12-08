@@ -12,7 +12,7 @@ other code changes.
 |---|---|
 | Plugin name | `updates` |
 | Category | `System` |
-| Version / API level | `0.1.2` / `1` |
+| Version / API level | `0.1.3` / `1` |
 | Crate | `shiny-updates-plugin` (`libshiny_updates_plugin.so`) |
 | Database | `updates_history` (audit trail) |
 | Web surface | `web/hud.js` (the top-bar chip), `web/widget.js` + `web/widget.css` (the desktop widget, prefix `updates-w-`); the screens are the Plugins window's Updates section (`web/js/systemUpdates.js` in core) |

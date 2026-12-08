@@ -13,7 +13,7 @@ from.
 | | |
 |---|---|
 | **Category** | `System` |
-| **Version** | `0.1.0` |
+| **Version** | `0.1.2` |
 | **API level** | `1` |
 | **Author** | `shiny demo` (runtime manifest) |
 | **Rust crate** | `shiny-hello-plugin` → `libshiny_hello_plugin.so` |

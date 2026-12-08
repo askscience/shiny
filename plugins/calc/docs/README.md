@@ -18,7 +18,7 @@ Part of the office suite with [`word`](../../word/docs/README.md) and
 |---|---|
 | Plugin name | `calc` |
 | Category | `Office` |
-| Version / API level | `0.1.5` / `1` |
+| Version / API level | `0.1.8` / `1` |
 | Crate | `shiny-calc-plugin` (process plugin) |
 | Database table | `spreadsheets` (the workbook JSON in `workbook`) |
 | File formats | `.xlsx`, `.ods` (import and export), `.csv` (import) |

@@ -1,5 +1,6 @@
 name = "terminal"
-version = "0.1.0"
+version = "0.1.1"
+min_host = "0.4.7"
 api_level = 1
 entry_symbol = "shiny_plugin_entry"
 description = "A real Linux terminal inside the app: a PTY-backed login shell in its own window"

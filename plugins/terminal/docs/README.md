@@ -8,7 +8,7 @@ same user the Shiny server runs as.
 |---|---|
 | Plugin name | `terminal` |
 | Category | `System` |
-| Version / API level | `0.1.0` / `1` |
+| Version / API level | `0.1.1` / `1` |
 | Crate | `shiny-terminal-plugin` (`libshiny_terminal_plugin.so`) |
 | Database | `terminal_settings` (migration `001`: font size and palette per user) |
 | Web surface | `plugins/terminal/web/plugin.js` (prefix `terminal-*`); desktop widget `web/widget.js` + `web/widget.css` (prefix `terminal-w-`) |

@@ -9,7 +9,7 @@ albums and in a full-screen viewer.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0` |
+| **Version** | `0.2.2` |
 | **Runtime** | `process` (`shiny-plugin-photos`), idle stop after 10 minutes |
 | **Rust crate** | `shiny-photos-plugin` |
 | **Agent tools** | 10, see [tools.md](./tools.md) |

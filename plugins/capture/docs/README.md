@@ -13,7 +13,7 @@ with free HTML graphics that keep one visual style.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.0` |
+| **Version** | `0.2.1` |
 | **API level** | `1` |
 | **Rust crate** | `shiny-capture-plugin` → `libshiny_capture_plugin.so` |
 | **Agent tools** | 18 — see [tools](./tools.md) |

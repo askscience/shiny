@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-08
+
+### Published plugins
+
+These need LiteAura 0.4.7 (`min_host`), which carries the shared widget
+pieces: Browser 0.3.3, Calc 0.1.8, Calculator 0.1.6, Calendar 0.1.8, Capture
+0.2.1, Clock 0.1.3, Contacts 0.1.4, Editor 0.1.1, Feeds 0.1.2, Files 0.1.8,
+Happy Walk 0.1.1, Hello 0.1.2, Impress 0.1.9, Mail 0.2.0, Monitor 0.1.3,
+Music 0.1.6, Notes 0.1.3, Oorbit 0.8.0, PDF 0.3.8, Photos 0.2.2, Reader
+0.1.3, Recorder 0.1.3, Screenshot 0.1.2, Studio 0.1.9, Tasks 0.1.4, Terminal
+0.1.1, Traveler 0.1.4, Updates 0.1.3, Videos 0.1.2, Word 0.1.9.
+
 ### Added
 
 - Widgets for 25 more plugins, in every language: Mail (unread and the latest

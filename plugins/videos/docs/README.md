@@ -14,7 +14,7 @@ allow them only in their own players, so they stay in the Browser.
 | | |
 |---|---|
 | **Category** | `Media` |
-| **Version** | `0.1.1` |
+| **Version** | `0.1.2` |
 | **Runtime** | `process` (`shiny-plugin-videos`) |
 | **Rust crate** | `shiny-videos-plugin` |
 | **Replaces** | `youtube` (`replaces = ["youtube"]`) |
