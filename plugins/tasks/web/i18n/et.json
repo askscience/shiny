@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Loend kustutatud",
   "plugin.tasks.toast.next": "Järgmine: {date}",
   "plugin.tasks.toast.saveFailed": "Salvestamine ebaõnnestus",
-  "plugin.tasks.toast.loadFailed": "Ülesandeid ei õnnestunud laadida"
+  "plugin.tasks.toast.loadFailed": "Ülesandeid ei õnnestunud laadida",
+  "plugin.tasks.widget.todo.name": "Teha",
+  "plugin.tasks.widget.todo.description": "Sinu avatud ülesanded, tähtajaga esimesena; märgi need tehtuks otse siin",
+  "plugin.tasks.widget.tasks": "Ülesanded",
+  "plugin.tasks.widget.complete": "Tehtud",
+  "plugin.tasks.widget.allDone": "Pole midagi teha",
+  "plugin.tasks.widget.openTasks": "Ava Ülesanded",
+  "plugin.tasks.widget.allLists": "Kõik loendid",
+  "plugin.tasks.widget.unavailable": "Ülesanded pole saadaval"
 }

@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Tu še ni ničesar",
   "plugin.music.action.listen": "Poslušaj",
-  "plugin.music.player.collapse": "Skrij kontrolnike"
+  "plugin.music.player.collapse": "Skrij kontrolnike",
+  "plugin.music.widget.now-playing.name": "Zdaj se predvaja",
+  "plugin.music.widget.now-playing.description": "Kaj predvaja Glasba, s kontrolniki in tem, kar sledi",
+  "plugin.music.widget.nowPlaying": "Zdaj se predvaja",
+  "plugin.music.widget.lastPlayed": "Nazadnje predvajano",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Sledi",
+  "plugin.music.widget.empty": "Predvajano še ni bilo nič",
+  "plugin.music.widget.open": "Odpri Glasbo"
 }

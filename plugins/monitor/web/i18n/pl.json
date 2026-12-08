@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asystent chce wymusić zamknięcie {name} ({pid}). Niezapisane dane zostaną utracone. Kontynuować?",
   "plugin.monitor.toast.ended": "Poproszono {name} o zamknięcie",
   "plugin.monitor.toast.killed": "Zatrzymano {name}",
-  "plugin.monitor.toast.failed": "Nie udało się zakończyć {name}"
+  "plugin.monitor.toast.failed": "Nie udało się zakończyć {name}",
+  "plugin.monitor.widget.system.name": "System",
+  "plugin.monitor.widget.system.description": "Użycie procesora i pamięci teraz i w ostatniej minucie; w dużym rozmiarze dysk, temperatura, sieć i bateria",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Dysk",
+  "plugin.monitor.widget.battery": "Bateria",
+  "plugin.monitor.widget.gpu": "GPU"
 }

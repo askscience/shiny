@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Feladatok",
   "plugin.calendar.calendars.birthdays": "Születésnapok",
   "plugin.calendar.calendars.fromTasks": "A Feladatokból",
-  "plugin.calendar.calendars.fromContacts": "A Névjegyekből"
+  "plugin.calendar.calendars.fromContacts": "A Névjegyekből",
+  "plugin.calendar.widget.today.name": "Ma",
+  "plugin.calendar.widget.today.description": "A mai események és a következő napok, mindegyik a naptára színével",
+  "plugin.calendar.widget.tomorrow": "Holnap",
+  "plugin.calendar.widget.untitled": "Névtelen",
+  "plugin.calendar.widget.nothingToday": "Ma nincs semmi",
+  "plugin.calendar.widget.nothingSoon": "A következő napokban nincs semmi",
+  "plugin.calendar.widget.unavailable": "A naptár nem érhető el"
 }

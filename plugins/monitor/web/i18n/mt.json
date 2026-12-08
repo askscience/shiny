@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "L-assistent irid iġiegħel lil {name} ({pid}) jieqaf. Ix-xogħol mhux salvat jintilef. Inkompli?",
   "plugin.monitor.toast.ended": "{name} intalab jagħlaq",
   "plugin.monitor.toast.killed": "{name} twaqqaf",
-  "plugin.monitor.toast.failed": "Ma setax jintemm {name}"
+  "plugin.monitor.toast.failed": "Ma setax jintemm {name}",
+  "plugin.monitor.widget.system.name": "Sistema",
+  "plugin.monitor.widget.system.description": "L-użu tal-proċessur u tal-memorja issa u fl-aħħar minuta; diska, temperatura, netwerk u batterija fid-daqs il-kbir",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Diska",
+  "plugin.monitor.widget.battery": "Batterija",
+  "plugin.monitor.widget.gpu": "GPU"
 }

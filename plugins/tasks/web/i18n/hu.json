@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista törölve",
   "plugin.tasks.toast.next": "Következő: {date}",
   "plugin.tasks.toast.saveFailed": "Nem sikerült menteni",
-  "plugin.tasks.toast.loadFailed": "Nem sikerült betölteni a feladatokat"
+  "plugin.tasks.toast.loadFailed": "Nem sikerült betölteni a feladatokat",
+  "plugin.tasks.widget.todo.name": "Teendők",
+  "plugin.tasks.widget.todo.description": "A nyitott feladataid, a határidősök elöl; pipáld ki őket itt",
+  "plugin.tasks.widget.tasks": "Feladatok",
+  "plugin.tasks.widget.complete": "Kész",
+  "plugin.tasks.widget.allDone": "Nincs teendő",
+  "plugin.tasks.widget.openTasks": "Feladatok megnyitása",
+  "plugin.tasks.widget.allLists": "Minden lista",
+  "plugin.tasks.widget.unavailable": "A feladatok nem érhetők el"
 }

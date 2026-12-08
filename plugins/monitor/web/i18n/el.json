@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Ο βοηθός θέλει να τερματίσει αναγκαστικά {name} ({pid}). Η μη αποθηκευμένη εργασία σε αυτήν θα χαθεί. Συνέχεια;",
   "plugin.monitor.toast.ended": "Ζητήθηκε από {name} να κλείσει",
   "plugin.monitor.toast.killed": "{name} σταμάτησε",
-  "plugin.monitor.toast.failed": "Δεν ήταν δυνατός ο τερματισμός {name}"
+  "plugin.monitor.toast.failed": "Δεν ήταν δυνατός ο τερματισμός {name}",
+  "plugin.monitor.widget.system.name": "Σύστημα",
+  "plugin.monitor.widget.system.description": "Χρήση επεξεργαστή και μνήμης τώρα και το τελευταίο λεπτό· δίσκος, θερμοκρασία, δίκτυο και μπαταρία στο μεγάλο μέγεθος",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Δίσκος",
+  "plugin.monitor.widget.battery": "Μπαταρία",
+  "plugin.monitor.widget.gpu": "GPU"
 }

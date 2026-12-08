@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Uppgifter",
   "plugin.calendar.calendars.birthdays": "Födelsedagar",
   "plugin.calendar.calendars.fromTasks": "Från Uppgifter",
-  "plugin.calendar.calendars.fromContacts": "Från Kontakter"
+  "plugin.calendar.calendars.fromContacts": "Från Kontakter",
+  "plugin.calendar.widget.today.name": "Idag",
+  "plugin.calendar.widget.today.description": "Dagens händelser och de närmaste dagarna, var och en i sin kalenders färg",
+  "plugin.calendar.widget.tomorrow": "Imorgon",
+  "plugin.calendar.widget.untitled": "Namnlös",
+  "plugin.calendar.widget.nothingToday": "Inget i dag",
+  "plugin.calendar.widget.nothingSoon": "Inget de närmaste dagarna",
+  "plugin.calendar.widget.unavailable": "Kalendern är inte tillgänglig"
 }

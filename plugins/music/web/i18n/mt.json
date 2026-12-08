@@ -199,5 +199,13 @@
   "plugin.music.home.stations": "Radju · {country}",
   "plugin.music.home.empty": "Għad m’hemm xejn",
   "plugin.music.action.listen": "Isma’",
-  "plugin.music.player.collapse": "Aħbi l-kontrolli"
+  "plugin.music.player.collapse": "Aħbi l-kontrolli",
+  "plugin.music.widget.now-playing.name": "Qed jindaqq issa",
+  "plugin.music.widget.now-playing.description": "Dak li qed idoqq Mużika, bil-kontrolli u x’ġej wara",
+  "plugin.music.widget.nowPlaying": "Qed jindaqq issa",
+  "plugin.music.widget.lastPlayed": "L-aħħar li daqq",
+  "plugin.music.widget.radio": "Radju",
+  "plugin.music.widget.upNext": "Li jmiss",
+  "plugin.music.widget.empty": "Għadu ma daqq xejn",
+  "plugin.music.widget.open": "Iftaħ Mużika"
 }

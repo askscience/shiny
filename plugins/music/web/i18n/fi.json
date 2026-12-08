@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Ei vielä mitään näytettävää",
   "plugin.music.action.listen": "Kuuntele",
-  "plugin.music.player.collapse": "Piilota säätimet"
+  "plugin.music.player.collapse": "Piilota säätimet",
+  "plugin.music.widget.now-playing.name": "Nyt soi",
+  "plugin.music.widget.now-playing.description": "Mitä Musiikki soittaa, säätimineen ja seuraavine kappaleineen",
+  "plugin.music.widget.nowPlaying": "Nyt soi",
+  "plugin.music.widget.lastPlayed": "Viimeksi soitettu",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Seuraavaksi",
+  "plugin.music.widget.empty": "Mitään ei ole vielä soitettu",
+  "plugin.music.widget.open": "Avaa Musiikki"
 }

@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Lapset ja perhe",
   "plugin.videos.discover.view.music": "Musiikki",
   "plugin.videos.discover.view.news": "Uutiset ja politiikka",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Jatka katsomista",
+  "plugin.videos.widget.continue.description": "Jatka videoita, jotka jäivät kesken",
+  "plugin.videos.widget.open": "Avaa Videot",
+  "plugin.videos.widget.left": "{n} min jäljellä"
 }

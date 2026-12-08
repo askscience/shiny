@@ -215,5 +215,12 @@
   "plugin.calendar.calendars.tasks": "Úkoly",
   "plugin.calendar.calendars.birthdays": "Narozeniny",
   "plugin.calendar.calendars.fromTasks": "Z Úkolů",
-  "plugin.calendar.calendars.fromContacts": "Z Kontaktů"
+  "plugin.calendar.calendars.fromContacts": "Z Kontaktů",
+  "plugin.calendar.widget.today.name": "Dnes",
+  "plugin.calendar.widget.today.description": "Dnešní události a příští dny, každá v barvě svého kalendáře",
+  "plugin.calendar.widget.tomorrow": "Zítra",
+  "plugin.calendar.widget.untitled": "Bez názvu",
+  "plugin.calendar.widget.nothingToday": "Dnes nic",
+  "plugin.calendar.widget.nothingSoon": "V příštích dnech nic",
+  "plugin.calendar.widget.unavailable": "Kalendář není dostupný"
 }

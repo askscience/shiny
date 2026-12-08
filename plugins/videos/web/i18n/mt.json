@@ -183,5 +183,9 @@
   "plugin.videos.discover.view.kids": "Tfal u familja",
   "plugin.videos.discover.view.music": "Mużika",
   "plugin.videos.discover.view.news": "Aħbarijiet u politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Kompli ara",
+  "plugin.videos.widget.continue.description": "Kompli l-vidjows li waqqaft f’nofshom",
+  "plugin.videos.widget.open": "Iftaħ Vidjows",
+  "plugin.videos.widget.left": "Fadal {n} min"
 }

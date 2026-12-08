@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Assistenten vil tvangsafslutte {name} ({pid}). Ikke-gemt arbejde i den går tabt. Fortsæt?",
   "plugin.monitor.toast.ended": "{name} blev bedt om at lukke",
   "plugin.monitor.toast.killed": "{name} blev stoppet",
-  "plugin.monitor.toast.failed": "Kunne ikke afslutte {name}"
+  "plugin.monitor.toast.failed": "Kunne ikke afslutte {name}",
+  "plugin.monitor.widget.system.name": "System",
+  "plugin.monitor.widget.system.description": "Processor- og hukommelsesforbrug nu og det seneste minut; disk, temperatur, netværk og batteri i den store størrelse",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Batteri",
+  "plugin.monitor.widget.gpu": "GPU"
 }

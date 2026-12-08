@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Liste gelöscht",
   "plugin.tasks.toast.next": "Nächste: {date}",
   "plugin.tasks.toast.saveFailed": "Speichern fehlgeschlagen",
-  "plugin.tasks.toast.loadFailed": "Aufgaben konnten nicht geladen werden"
+  "plugin.tasks.toast.loadFailed": "Aufgaben konnten nicht geladen werden",
+  "plugin.tasks.widget.todo.name": "Zu erledigen",
+  "plugin.tasks.widget.todo.description": "Deine offenen Aufgaben, fällige zuerst; hak sie direkt hier ab",
+  "plugin.tasks.widget.tasks": "Aufgaben",
+  "plugin.tasks.widget.complete": "Erledigt",
+  "plugin.tasks.widget.allDone": "Nichts zu erledigen",
+  "plugin.tasks.widget.openTasks": "Aufgaben öffnen",
+  "plugin.tasks.widget.allLists": "Alle Listen",
+  "plugin.tasks.widget.unavailable": "Aufgaben nicht verfügbar"
 }

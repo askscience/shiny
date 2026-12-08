@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asistent želi prisilno zatvoriti {name} ({pid}). Nespremljeni rad bit će izgubljen. Nastaviti?",
   "plugin.monitor.toast.ended": "{name} je zamoljen da se zatvori",
   "plugin.monitor.toast.killed": "{name} je zaustavljen",
-  "plugin.monitor.toast.failed": "Nije moguće završiti {name}"
+  "plugin.monitor.toast.failed": "Nije moguće završiti {name}",
+  "plugin.monitor.widget.system.name": "Sustav",
+  "plugin.monitor.widget.system.description": "Opterećenje procesora i memorije sada i u zadnjoj minuti; disk, temperatura, mreža i baterija u velikoj veličini",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Baterija",
+  "plugin.monitor.widget.gpu": "GPU"
 }

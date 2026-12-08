@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Ba mhaith leis an gcúntóir {name} ({pid}) a scor go héigeantach. Caillfear obair nár sábháladh. Ar aghaidh?",
   "plugin.monitor.toast.ended": "Iarradh ar {name} scor",
   "plugin.monitor.toast.killed": "Stopadh {name}",
-  "plugin.monitor.toast.failed": "Níorbh fhéidir {name} a chríochnú"
+  "plugin.monitor.toast.failed": "Níorbh fhéidir {name} a chríochnú",
+  "plugin.monitor.widget.system.name": "Córas",
+  "plugin.monitor.widget.system.description": "Úsáid an phróiseálaí agus na cuimhne anois agus san nóiméad deireanach; diosca, teocht, líonra agus ceallra sa mhéid mhór",
+  "plugin.monitor.widget.cpu": "LAP",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Diosca",
+  "plugin.monitor.widget.battery": "Ceallra",
+  "plugin.monitor.widget.gpu": "GPU"
 }

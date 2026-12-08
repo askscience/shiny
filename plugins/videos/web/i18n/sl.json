@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Otroci in družina",
   "plugin.videos.discover.view.music": "Glasba",
   "plugin.videos.discover.view.news": "Novice in politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Nadaljuj z ogledom",
+  "plugin.videos.widget.continue.description": "Nadaljuj videoposnetke, ki si jih ustavil na pol",
+  "plugin.videos.widget.open": "Odpri Videoposnetke",
+  "plugin.videos.widget.left": "Še {n} min"
 }

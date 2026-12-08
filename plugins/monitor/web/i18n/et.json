@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Assistent soovib sundida {name} ({pid}) sulgema. Salvestamata töö selles läheb kaotsi. Kas jätkata?",
   "plugin.monitor.toast.ended": "{name} paluti sulgeda",
   "plugin.monitor.toast.killed": "{name} peatati",
-  "plugin.monitor.toast.failed": "{name} lõpetamine ebaõnnestus"
+  "plugin.monitor.toast.failed": "{name} lõpetamine ebaõnnestus",
+  "plugin.monitor.widget.system.name": "Süsteem",
+  "plugin.monitor.widget.system.description": "Protsessori ja mälu kasutus praegu ja viimasel minutil; suures suuruses ketas, temperatuur, võrk ja aku",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Ketas",
+  "plugin.monitor.widget.battery": "Aku",
+  "plugin.monitor.widget.gpu": "GPU"
 }

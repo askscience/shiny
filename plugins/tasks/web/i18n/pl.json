@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista usunięta",
   "plugin.tasks.toast.next": "Następne: {date}",
   "plugin.tasks.toast.saveFailed": "Nie udało się zapisać",
-  "plugin.tasks.toast.loadFailed": "Nie udało się wczytać zadań"
+  "plugin.tasks.toast.loadFailed": "Nie udało się wczytać zadań",
+  "plugin.tasks.widget.todo.name": "Do zrobienia",
+  "plugin.tasks.widget.todo.description": "Twoje otwarte zadania, najpierw te z terminem; odhaczaj je od razu tutaj",
+  "plugin.tasks.widget.tasks": "Zadania",
+  "plugin.tasks.widget.complete": "Zrobione",
+  "plugin.tasks.widget.allDone": "Nic do zrobienia",
+  "plugin.tasks.widget.openTasks": "Otwórz Zadania",
+  "plugin.tasks.widget.allLists": "Wszystkie listy",
+  "plugin.tasks.widget.unavailable": "Zadania niedostępne"
 }

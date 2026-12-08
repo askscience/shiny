@@ -33,6 +33,7 @@
  * all dismiss. Typing searches; arrows + Enter pick.
  */
 import { apiFetch } from './api.js';
+import { phoneWidgetsElement } from './widgets/widgetHost.js';
 import { createTransition, clamp01 } from './gestureTransition.js';
 import { refreshActivePlugins, refreshPluginCatalog } from './activePlugins.js';
 import { pluginIconEl } from './pluginIcon.js';
@@ -560,6 +561,8 @@ function categoryOf(p) {
 function buildGrid(ctx) {
   const wrap = h('div', 'lg-wrap');
   wrap.append(rv(searchField(t('launcher.search', null, 'Search')), 0), resultsBlock());
+  // The phone's home screen carries the user's widgets above the apps.
+  if (isHome() && document.documentElement.dataset.phone === '1') wrap.append(phoneWidgetsElement());
   if (ctx.windows.length) {
     const strip = h('div', 'launcher-strip lg-windows');
     ctx.windows.slice(0, 5).forEach((tile, i) => strip.append(rv(windowItem(tile, 200), 0.05 + i * 0.04)));

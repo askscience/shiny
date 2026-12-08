@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "List deleted",
   "plugin.tasks.toast.next": "Next: {date}",
   "plugin.tasks.toast.saveFailed": "Could not save",
-  "plugin.tasks.toast.loadFailed": "Could not load tasks"
+  "plugin.tasks.toast.loadFailed": "Could not load tasks",
+  "plugin.tasks.widget.todo.name": "To do",
+  "plugin.tasks.widget.todo.description": "Your open tasks, the ones due first; tick them off right here",
+  "plugin.tasks.widget.tasks": "Tasks",
+  "plugin.tasks.widget.complete": "Done",
+  "plugin.tasks.widget.allDone": "Nothing to do",
+  "plugin.tasks.widget.openTasks": "Open Tasks",
+  "plugin.tasks.widget.allLists": "All lists",
+  "plugin.tasks.widget.unavailable": "Tasks not available"
 }

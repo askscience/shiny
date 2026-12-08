@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Popis izbrisan",
   "plugin.tasks.toast.next": "Sljedeći: {date}",
   "plugin.tasks.toast.saveFailed": "Spremanje nije uspjelo",
-  "plugin.tasks.toast.loadFailed": "Zadaci se nisu mogli učitati"
+  "plugin.tasks.toast.loadFailed": "Zadaci se nisu mogli učitati",
+  "plugin.tasks.widget.todo.name": "Za napraviti",
+  "plugin.tasks.widget.todo.description": "Vaši otvoreni zadaci, prvo oni s rokom; označite ih ovdje",
+  "plugin.tasks.widget.tasks": "Zadaci",
+  "plugin.tasks.widget.complete": "Gotovo",
+  "plugin.tasks.widget.allDone": "Ništa za napraviti",
+  "plugin.tasks.widget.openTasks": "Otvori Zadatke",
+  "plugin.tasks.widget.allLists": "Svi popisi",
+  "plugin.tasks.widget.unavailable": "Zadaci nisu dostupni"
 }

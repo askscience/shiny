@@ -183,5 +183,9 @@
   "plugin.videos.discover.view.kids": "Páistí agus teaghlach",
   "plugin.videos.discover.view.music": "Ceol",
   "plugin.videos.discover.view.news": "Nuacht agus polaitíocht",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Lean ort ag féachaint",
+  "plugin.videos.widget.continue.description": "Lean ar aghaidh leis na físeáin a stop tú leath bealaigh",
+  "plugin.videos.widget.open": "Oscail Físeáin",
+  "plugin.videos.widget.left": "{n} nóim fágtha"
 }

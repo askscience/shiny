@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Радио · {country}",
   "plugin.music.home.empty": "Пока нечего показать",
   "plugin.music.action.listen": "Слушать",
-  "plugin.music.player.collapse": "Скрыть управление"
+  "plugin.music.player.collapse": "Скрыть управление",
+  "plugin.music.widget.now-playing.name": "Сейчас играет",
+  "plugin.music.widget.now-playing.description": "Что играет Музыка, с кнопками и тем, что дальше",
+  "plugin.music.widget.nowPlaying": "Сейчас играет",
+  "plugin.music.widget.lastPlayed": "Последнее",
+  "plugin.music.widget.radio": "Радио",
+  "plugin.music.widget.upNext": "Далее",
+  "plugin.music.widget.empty": "Пока ничего не играло",
+  "plugin.music.widget.open": "Открыть Музыку"
 }

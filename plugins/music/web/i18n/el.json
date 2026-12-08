@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Ραδιόφωνο · {country}",
   "plugin.music.home.empty": "Τίποτα ακόμα",
   "plugin.music.action.listen": "Άκου",
-  "plugin.music.player.collapse": "Απόκρυψη χειριστηρίων"
+  "plugin.music.player.collapse": "Απόκρυψη χειριστηρίων",
+  "plugin.music.widget.now-playing.name": "Παίζει τώρα",
+  "plugin.music.widget.now-playing.description": "Τι παίζει η Μουσική, με τα κουμπιά και τι ακολουθεί",
+  "plugin.music.widget.nowPlaying": "Παίζει τώρα",
+  "plugin.music.widget.lastPlayed": "Παίχτηκε τελευταίο",
+  "plugin.music.widget.radio": "Ραδιόφωνο",
+  "plugin.music.widget.upNext": "Ακολουθούν",
+  "plugin.music.widget.empty": "Δεν έχει παίξει τίποτα ακόμα",
+  "plugin.music.widget.open": "Άνοιγμα Μουσικής"
 }

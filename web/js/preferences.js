@@ -4,6 +4,7 @@ import { normalizeTouchBarSetting } from './touchbarShared.js';
 import { DEFAULT_HUD_CHIPS, normalizeHudChips, hudChipsDataset } from './hudChipsShared.js';
 import { DEFAULT_HUD_WIDGETS, normalizeHudWidgets, hudWidgetsDataset } from './hudWidgetsShared.js';
 import { effectivePowerMode, normalizePowerMode } from './powerShared.js';
+import { normalizeStore as normalizeWidgetStore } from './widgets/widgetGrid.js';
 import { voiceForEngine } from './voiceShared.js';
 import { getLocalePreference, setLocalePreference, refreshLocaleFromStorage } from './i18n.js';
 
@@ -1104,6 +1105,23 @@ export function setWakeWord(on) {
   if (on) localStorage.removeItem(key); // default true
   else localStorage.setItem(key, 'false');
   persist(VOICE_WAKE_KEY, on ? 'true' : 'false');
+}
+
+/* ── Desktop widgets (per-user, server-backed) ────────────────
+ * Where each widget sits: one layout shared by every workspace or one per
+ * workspace number, and the phone home's own (widgets/widgetGrid.js owns the
+ * shape, widgets/widgetHost.js draws it). */
+
+const DESKTOP_WIDGETS_KEY = 'desktop.widgets';
+
+export function getWidgetStore() {
+  return normalizeWidgetStore(readJson(scopedKey(DESKTOP_WIDGETS_KEY), null));
+}
+
+export function setWidgetStore(store) {
+  const raw = JSON.stringify(normalizeWidgetStore(store));
+  localStorage.setItem(scopedKey(DESKTOP_WIDGETS_KEY), raw);
+  persist(DESKTOP_WIDGETS_KEY, raw);
 }
 
 /* ── Wearable face (per-user, server-backed) ──────────────────

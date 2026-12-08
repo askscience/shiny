@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Seznam smazán",
   "plugin.tasks.toast.next": "Další: {date}",
   "plugin.tasks.toast.saveFailed": "Uložení se nezdařilo",
-  "plugin.tasks.toast.loadFailed": "Úkoly se nepodařilo načíst"
+  "plugin.tasks.toast.loadFailed": "Úkoly se nepodařilo načíst",
+  "plugin.tasks.widget.todo.name": "K vyřízení",
+  "plugin.tasks.widget.todo.description": "Vaše otevřené úkoly, nejdřív ty s termínem; odškrtněte je přímo tady",
+  "plugin.tasks.widget.tasks": "Úkoly",
+  "plugin.tasks.widget.complete": "Hotovo",
+  "plugin.tasks.widget.allDone": "Nic k vyřízení",
+  "plugin.tasks.widget.openTasks": "Otevřít Úkoly",
+  "plugin.tasks.widget.allLists": "Všechny seznamy",
+  "plugin.tasks.widget.unavailable": "Úkoly nejsou dostupné"
 }

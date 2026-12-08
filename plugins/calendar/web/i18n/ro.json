@@ -201,5 +201,12 @@
   "plugin.calendar.calendars.tasks": "Sarcini",
   "plugin.calendar.calendars.birthdays": "Zile de naștere",
   "plugin.calendar.calendars.fromTasks": "Din Sarcini",
-  "plugin.calendar.calendars.fromContacts": "Din Contacte"
+  "plugin.calendar.calendars.fromContacts": "Din Contacte",
+  "plugin.calendar.widget.today.name": "Astăzi",
+  "plugin.calendar.widget.today.description": "Evenimentele de azi și din zilele următoare, fiecare în culoarea calendarului său",
+  "plugin.calendar.widget.tomorrow": "Mâine",
+  "plugin.calendar.widget.untitled": "Fără titlu",
+  "plugin.calendar.widget.nothingToday": "Nimic azi",
+  "plugin.calendar.widget.nothingSoon": "Nimic în zilele următoare",
+  "plugin.calendar.widget.unavailable": "Calendarul nu este disponibil"
 }

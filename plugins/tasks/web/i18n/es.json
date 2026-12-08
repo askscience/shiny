@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista eliminada",
   "plugin.tasks.toast.next": "Siguiente: {date}",
   "plugin.tasks.toast.saveFailed": "No se pudo guardar",
-  "plugin.tasks.toast.loadFailed": "No se pudieron cargar las tareas"
+  "plugin.tasks.toast.loadFailed": "No se pudieron cargar las tareas",
+  "plugin.tasks.widget.todo.name": "Pendientes",
+  "plugin.tasks.widget.todo.description": "Tus tareas abiertas, primero las que vencen; márcalas aquí mismo",
+  "plugin.tasks.widget.tasks": "Tareas",
+  "plugin.tasks.widget.complete": "Hecho",
+  "plugin.tasks.widget.allDone": "Nada pendiente",
+  "plugin.tasks.widget.openTasks": "Abrir Tareas",
+  "plugin.tasks.widget.allLists": "Todas las listas",
+  "plugin.tasks.widget.unavailable": "Tareas no disponibles"
 }

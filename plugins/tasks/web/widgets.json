@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "todo",
+      "icon": "ui/check",
+      "sizes": ["2x2", "2x4", "4x2"],
+      "default": "2x2",
+      "name": "To do",
+      "description": "Your open tasks, the ones due first; tick them off right here"
+    }
+  ]
+}

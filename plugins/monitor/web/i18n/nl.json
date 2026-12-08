@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "De assistent wil {name} ({pid}) geforceerd afsluiten. Niet-opgeslagen werk gaat verloren. Doorgaan?",
   "plugin.monitor.toast.ended": "{name} is gevraagd af te sluiten",
   "plugin.monitor.toast.killed": "{name} is gestopt",
-  "plugin.monitor.toast.failed": "Kon {name} niet beëindigen"
+  "plugin.monitor.toast.failed": "Kon {name} niet beëindigen",
+  "plugin.monitor.widget.system.name": "Systeem",
+  "plugin.monitor.widget.system.description": "Processor- en geheugengebruik nu en in de laatste minuut; schijf, temperatuur, netwerk en batterij in het grote formaat",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Schijf",
+  "plugin.monitor.widget.battery": "Batterij",
+  "plugin.monitor.widget.gpu": "GPU"
 }

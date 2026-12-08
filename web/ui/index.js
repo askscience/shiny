@@ -56,6 +56,7 @@ export {
 
 export { dial } from './components/dial.js';
 export { mediaCard, heroBanner, shelf, shelfCard } from './components/media.js';
+export { widgetHead, widgetMeter, widgetEmpty, widgetRow } from './components/widget.js';
 export { confirmDialog, promptDialog } from './components/dialog.js';
 export { menuSurface, menuItem } from './components/menu.js';
 export { autocomplete } from './components/autocomplete.js';

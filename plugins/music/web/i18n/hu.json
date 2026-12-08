@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Rádió · {country}",
   "plugin.music.home.empty": "Még nincs mit mutatni",
   "plugin.music.action.listen": "Meghallgatás",
-  "plugin.music.player.collapse": "Vezérlők elrejtése"
+  "plugin.music.player.collapse": "Vezérlők elrejtése",
+  "plugin.music.widget.now-playing.name": "Most szól",
+  "plugin.music.widget.now-playing.description": "Ami a Zenében szól, a vezérlőkkel és a következő számokkal",
+  "plugin.music.widget.nowPlaying": "Most szól",
+  "plugin.music.widget.lastPlayed": "Utoljára játszott",
+  "plugin.music.widget.radio": "Rádió",
+  "plugin.music.widget.upNext": "Következik",
+  "plugin.music.widget.empty": "Még semmi sem szólt",
+  "plugin.music.widget.open": "Zene megnyitása"
 }

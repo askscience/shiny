@@ -322,6 +322,14 @@ uninstalled. The plugin owns its DOM; reuse core classes (`icon-btn` etc.) and
 the UI library rather than shipping CSS. `GET /api/plugins` exposes a `hud`
 boolean when the file exists.
 
+### Desktop widgets (`web/widgets.json` + `web/widget.js`)
+
+A plugin can offer widgets for the desktop and the phone's home screen: it
+lists them in `web/widgets.json` (id, sizes in cells, default size, icon) and
+draws them in `web/widget.js`, loaded only once the user places one. See
+[Desktop widgets](../core/widgets.md#writing-a-widget-plugins) for the
+contract and the content pieces in `web/ui`.
+
 ---
 
 ## 8. Authoring checklist

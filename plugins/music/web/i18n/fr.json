@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Rien à afficher pour l’instant",
   "plugin.music.action.listen": "Écouter",
-  "plugin.music.player.collapse": "Masquer les commandes"
+  "plugin.music.player.collapse": "Masquer les commandes",
+  "plugin.music.widget.now-playing.name": "En cours de lecture",
+  "plugin.music.widget.now-playing.description": "Ce que joue Musique, avec ses commandes et la suite",
+  "plugin.music.widget.nowPlaying": "En cours de lecture",
+  "plugin.music.widget.lastPlayed": "Dernière écoute",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "À suivre",
+  "plugin.music.widget.empty": "Rien écouté pour l’instant",
+  "plugin.music.widget.open": "Ouvrir Musique"
 }

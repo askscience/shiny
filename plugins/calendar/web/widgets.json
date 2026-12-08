@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "today",
+      "icon": "ui/calendar",
+      "sizes": ["2x2", "2x3", "4x3"],
+      "default": "2x2",
+      "name": "Today",
+      "description": "Today's events and the next few days, each in its calendar's colour"
+    }
+  ]
+}

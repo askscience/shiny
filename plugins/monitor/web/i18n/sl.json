@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Pomočnik želi vsiliti zaprtje {name} ({pid}). Neshranjeno delo v njem bo izgubljeno. Nadaljujem?",
   "plugin.monitor.toast.ended": "{name} je bil pozvan k zaprtju",
   "plugin.monitor.toast.killed": "{name} je bil ustavljen",
-  "plugin.monitor.toast.failed": "{name} ni bilo mogoče končati"
+  "plugin.monitor.toast.failed": "{name} ni bilo mogoče končati",
+  "plugin.monitor.widget.system.name": "Sistem",
+  "plugin.monitor.widget.system.description": "Obremenitev procesorja in pomnilnika zdaj in v zadnji minuti; v veliki velikosti disk, temperatura, omrežje in baterija",
+  "plugin.monitor.widget.cpu": "CPE",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Baterija",
+  "plugin.monitor.widget.gpu": "GPE"
 }

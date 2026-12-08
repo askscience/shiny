@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Списъкът е изтрит",
   "plugin.tasks.toast.next": "Следваща: {date}",
   "plugin.tasks.toast.saveFailed": "Неуспешно записване",
-  "plugin.tasks.toast.loadFailed": "Задачите не можаха да се заредят"
+  "plugin.tasks.toast.loadFailed": "Задачите не можаха да се заредят",
+  "plugin.tasks.widget.todo.name": "За вършене",
+  "plugin.tasks.widget.todo.description": "Отворените ви задачи, първо тези с краен срок; отметнете ги направо тук",
+  "plugin.tasks.widget.tasks": "Задачи",
+  "plugin.tasks.widget.complete": "Готово",
+  "plugin.tasks.widget.allDone": "Нищо за вършене",
+  "plugin.tasks.widget.openTasks": "Отвори Задачи",
+  "plugin.tasks.widget.allLists": "Всички списъци",
+  "plugin.tasks.widget.unavailable": "Задачите не са достъпни"
 }

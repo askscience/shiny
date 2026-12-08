@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Η λίστα διαγράφηκε",
   "plugin.tasks.toast.next": "Επόμενη: {date}",
   "plugin.tasks.toast.saveFailed": "Η αποθήκευση απέτυχε",
-  "plugin.tasks.toast.loadFailed": "Δεν ήταν δυνατή η φόρτωση των εργασιών"
+  "plugin.tasks.toast.loadFailed": "Δεν ήταν δυνατή η φόρτωση των εργασιών",
+  "plugin.tasks.widget.todo.name": "Προς υλοποίηση",
+  "plugin.tasks.widget.todo.description": "Οι ανοιχτές εργασίες σας, πρώτα όσες έχουν προθεσμία· τσεκάρετέ τις απευθείας εδώ",
+  "plugin.tasks.widget.tasks": "Εργασίες",
+  "plugin.tasks.widget.complete": "Ολοκληρώθηκε",
+  "plugin.tasks.widget.allDone": "Τίποτα προς υλοποίηση",
+  "plugin.tasks.widget.openTasks": "Άνοιγμα Εργασιών",
+  "plugin.tasks.widget.allLists": "Όλες οι λίστες",
+  "plugin.tasks.widget.unavailable": "Οι εργασίες δεν είναι διαθέσιμες"
 }

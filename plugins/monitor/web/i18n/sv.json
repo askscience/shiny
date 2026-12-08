@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Assistenten vill tvångsavsluta {name} ({pid}). Osparat arbete i den går förlorat. Fortsätta?",
   "plugin.monitor.toast.ended": "{name} ombads avsluta",
   "plugin.monitor.toast.killed": "{name} stoppades",
-  "plugin.monitor.toast.failed": "Kunde inte avsluta {name}"
+  "plugin.monitor.toast.failed": "Kunde inte avsluta {name}",
+  "plugin.monitor.widget.system.name": "System",
+  "plugin.monitor.widget.system.description": "Processor- och minnesanvändning just nu och den senaste minuten; disk, temperatur, nätverk och batteri i den stora storleken",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Batteri",
+  "plugin.monitor.widget.gpu": "GPU"
 }

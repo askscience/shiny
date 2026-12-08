@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Az asszisztens kényszerítve kiléptetné: {name} ({pid}). A mentetlen munka elvész. Mehet?",
   "plugin.monitor.toast.ended": "{name} kilépésre lett kérve",
   "plugin.monitor.toast.killed": "{name} leállítva",
-  "plugin.monitor.toast.failed": "Nem sikerült leállítani: {name}"
+  "plugin.monitor.toast.failed": "Nem sikerült leállítani: {name}",
+  "plugin.monitor.widget.system.name": "Rendszer",
+  "plugin.monitor.widget.system.description": "Processzor- és memóriahasználat most és az elmúlt percben; nagy méretben lemez, hőmérséklet, hálózat és akkumulátor",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Lemez",
+  "plugin.monitor.widget.battery": "Akkumulátor",
+  "plugin.monitor.widget.gpu": "GPU"
 }

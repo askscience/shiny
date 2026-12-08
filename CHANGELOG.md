@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- Desktop widgets: live cards on the desktop, under the windows, and on the
+  phone's home screen above the apps. Right-click the desktop (press and
+  hold on a phone) and choose Edit widgets: drag widgets in from the widget
+  panel, move them, resize them within the sizes each one allows, remove
+  them. The layout can be the same on every workspace or different on each,
+  saved by workspace number. First widgets: clock and weather, Music (what
+  is playing, with its controls), Videos (continue watching), Calendar
+  (today), Tasks (open tasks) and Monitor (CPU and memory). Plugins offer
+  widgets with `web/widgets.json` and `web/widget.js`
+  (docs/core/widgets.md).
+
 ## [0.4.5] - 2026-12-08
 
 ### Published plugins

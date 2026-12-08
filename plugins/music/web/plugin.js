@@ -26,7 +26,10 @@ import {
  * history, playlists, favourites, the radio directory (Radio Browser), ICY
  * titles and MusicBrainz artwork. The window reports what plays to
  * POST /api/music/state (for the assistant and the desktop) and as the
- * `music:nowplaying` window event, and to the OS through mediaSession.
+ * `music:nowplaying` window event, and to the OS through mediaSession. The
+ * desktop widget (widget.js) gets a snapshot as `music:player` (latest on
+ * `window.__musicPlayer`), sends its buttons as `music:command`, and with the
+ * window closed reopens it with a `{ resume, track }` hand-off.
  *
  * AI wiring: the plugin's tools return what to play and the window acts on
  * the `agent:actions` event (`music_play`, `music_queue`, `music_control`,
@@ -851,7 +854,56 @@ function scheduleReport() {
     window.dispatchEvent(new CustomEvent('music:nowplaying', { detail: state }));
     void send('/api/music/state', state).catch(() => {});
     updateMediaSession(state);
+    publishPlayer();
   }, 600);
+}
+
+/* ── Desktop widget (widget.js) ─────────────────────────────── */
+
+let publishTimer = 0;
+
+/** What the Now playing widget draws: the report plus whether this window
+ *  is open (`live`), the favourite, the next tracks and when it was taken. */
+function playerSnapshot() {
+  const tr = currentTrack();
+  const st = player.kind === 'station' ? player.station : null;
+  const state = nowPlayingState();
+  return {
+    ...state,
+    live: !!tileEl,
+    favorite: tr ? !!tr.favorite : st ? !!st.favorite : false,
+    position_s: tr && audio && audio.dataset.trackId === tr.id ? (audio.currentTime || 0) : (tr ? player.resumeAt || 0 : null),
+    duration_s: tr ? trackDuration() : null,
+    upcoming: tr ? player.queue.slice(player.index + 1, player.index + 4).map((x) => ({
+      id: x.id, title: x.title, artist: x.artist || '', cover_url: x.cover_url || null,
+    })) : [],
+    at: Date.now(),
+  };
+}
+
+/** Tell the widget (`music:player`, latest on `window.__musicPlayer`), at
+ *  most once per tick however many renders asked. */
+function publishPlayer() {
+  if (publishTimer) return;
+  publishTimer = window.setTimeout(() => {
+    publishTimer = 0;
+    const snap = playerSnapshot();
+    window.__musicPlayer = snap;
+    window.dispatchEvent(new CustomEvent('music:player', { detail: snap }));
+  }, 50);
+}
+
+/** The widget's buttons (`music:command` with `{ command }`). */
+function onWidgetCommand(e) {
+  if (!tileEl) return;
+  const command = e?.detail?.command;
+  if (command === 'favorite') {
+    const tr = currentTrack();
+    if (tr) void setTrackFavorite([tr], !tr.favorite);
+    else if (player.kind === 'station' && player.station) void setStationFavorite(player.station, !player.station.favorite);
+    return;
+  }
+  if (['toggle', 'next', 'previous'].includes(command)) control(command);
 }
 
 function updateMediaSession(state) {
@@ -1242,6 +1294,7 @@ function renderPlayer() {
   P.queue.classList.toggle('is-on', !!queueEl && !queueEl.hidden);
   renderProgress();
   renderVolume();
+  publishPlayer();
 }
 
 /* ── Queue panel ────────────────────────────────────────────── */
@@ -3676,6 +3729,7 @@ export function unmountMusicTile() {
   discoverSettingsBtn = null;
   for (const k of Object.keys(P)) delete P[k];
   scheduleReport();
+  publishPlayer();
 }
 
 export function getMusicTileElement() {
@@ -3722,6 +3776,9 @@ function searchHitOf(d) {
   if (!d || d.name !== MUSIC_PLUGIN) return null;
   if (typeof d.playlist === 'string' && d.playlist) return { playlist: d.playlist };
   if (typeof d.station === 'string' && d.station) return { station: d.station };
+  if (d.resume === 'track' || d.resume === 'station') {
+    return { resume: d.resume, track: typeof d.track === 'string' && d.track ? d.track : null };
+  }
   return null;
 }
 
@@ -3737,6 +3794,7 @@ function takeHandOff() {
 /** Open a playlist, or play a saved station on the Radio favourites. */
 async function showSearchHit(hit) {
   if (!tileEl) return;
+  if (hit.resume) { await resumeFromWidget(hit); return; }
   if (hit.playlist) {
     if (ui.detail?.kind === 'playlist' && ui.detail.id === hit.playlist) panes?.show('content');
     else openDetail({ kind: 'playlist', id: hit.playlist });
@@ -3755,12 +3813,41 @@ async function showSearchHit(hit) {
   if (tileEl) playStation(station);
 }
 
+let lastResume = 0;
+
+/** The widget's play while the window was closed (`{ resume, track }`):
+ *  carry on with what played last, once (mount and focus both deliver it). */
+async function resumeFromWidget(hit) {
+  if (Date.now() - lastResume < 3000) return;
+  lastResume = Date.now();
+  await restoring.catch(() => {});
+  if (!tileEl || player.playing) return;
+  if (hit.resume === 'track' && player.queue.length) {
+    const at = hit.track ? player.queue.findIndex((tr) => tr.id === hit.track) : player.index;
+    if (at >= 0) {
+      playIndex(at, { position: at === player.index ? player.resumeAt : 0 });
+      return;
+    }
+  }
+  if (hit.resume === 'station' && player.kind !== 'station') {
+    const saved = load(STORE.station, null);
+    if (saved?.streamUrl) { playStation(stationFrom(saved), { announce: false }); return; }
+  }
+  if (hit.resume === 'track' && hit.track) {
+    const tracks = await fetchTracks([hit.track]).catch(() => []);
+    if (tracks.length && tileEl) playNow(tracks);
+    return;
+  }
+  togglePlay();
+}
+
 let wired = false;
 export function wireMusicEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('artifact:action', onArtifactAction);
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('music:command', onWidgetCommand);
   window.addEventListener('plugin:focus', (e) => {
     const hit = searchHitOf(e.detail);
     if (!hit || !tileEl) return;

@@ -215,5 +215,12 @@
   "plugin.calendar.calendars.tasks": "Opravila",
   "plugin.calendar.calendars.birthdays": "Rojstni dnevi",
   "plugin.calendar.calendars.fromTasks": "Iz Opravil",
-  "plugin.calendar.calendars.fromContacts": "Iz Stikov"
+  "plugin.calendar.calendars.fromContacts": "Iz Stikov",
+  "plugin.calendar.widget.today.name": "Danes",
+  "plugin.calendar.widget.today.description": "Današnji dogodki in naslednji dnevi, vsak v barvi svojega koledarja",
+  "plugin.calendar.widget.tomorrow": "Jutri",
+  "plugin.calendar.widget.untitled": "Brez naslova",
+  "plugin.calendar.widget.nothingToday": "Danes nič",
+  "plugin.calendar.widget.nothingSoon": "Naslednje dni nič",
+  "plugin.calendar.widget.unavailable": "Koledar ni na voljo"
 }

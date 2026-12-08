@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Gyerekek és család",
   "plugin.videos.discover.view.music": "Zene",
   "plugin.videos.discover.view.news": "Hírek és politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Folytatás",
+  "plugin.videos.widget.continue.description": "Folytasd a félbehagyott videókat",
+  "plugin.videos.widget.open": "Videók megnyitása",
+  "plugin.videos.widget.left": "Még {n} perc"
 }

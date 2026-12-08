@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Der Assistent möchte {name} ({pid}) sofort beenden. Nicht gespeicherte Arbeit darin geht verloren. Fortfahren?",
   "plugin.monitor.toast.ended": "{name} wurde zum Beenden aufgefordert",
   "plugin.monitor.toast.killed": "{name} wurde gestoppt",
-  "plugin.monitor.toast.failed": "{name} konnte nicht beendet werden"
+  "plugin.monitor.toast.failed": "{name} konnte nicht beendet werden",
+  "plugin.monitor.widget.system.name": "System",
+  "plugin.monitor.widget.system.description": "Prozessor- und Speicherauslastung jetzt und in der letzten Minute; in der großen Größe Festplatte, Temperatur, Netzwerk und Akku",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Festplatte",
+  "plugin.monitor.widget.battery": "Akku",
+  "plugin.monitor.widget.gpu": "GPU"
 }

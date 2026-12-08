@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Tehtävät",
   "plugin.calendar.calendars.birthdays": "Syntymäpäivät",
   "plugin.calendar.calendars.fromTasks": "Tehtävistä",
-  "plugin.calendar.calendars.fromContacts": "Yhteystiedoista"
+  "plugin.calendar.calendars.fromContacts": "Yhteystiedoista",
+  "plugin.calendar.widget.today.name": "Tänään",
+  "plugin.calendar.widget.today.description": "Tämän päivän tapahtumat ja seuraavat päivät, kukin kalenterinsa värillä",
+  "plugin.calendar.widget.tomorrow": "Huomenna",
+  "plugin.calendar.widget.untitled": "Nimetön",
+  "plugin.calendar.widget.nothingToday": "Ei mitään tänään",
+  "plugin.calendar.widget.nothingSoon": "Ei mitään lähipäivinä",
+  "plugin.calendar.widget.unavailable": "Kalenteri ei ole käytettävissä"
 }

@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Avustaja haluaa pakottaa prosessin {name} ({pid}) lopettamaan. Tallentamaton työ siinä menetetään. Jatketaanko?",
   "plugin.monitor.toast.ended": "Prosessia {name} pyydettiin sulkeutumaan",
   "plugin.monitor.toast.killed": "{name} pysäytettiin",
-  "plugin.monitor.toast.failed": "Prosessia {name} ei voitu lopettaa"
+  "plugin.monitor.toast.failed": "Prosessia {name} ei voitu lopettaa",
+  "plugin.monitor.widget.system.name": "Järjestelmä",
+  "plugin.monitor.widget.system.description": "Suorittimen ja muistin käyttö nyt ja viimeisen minuutin ajalta; suuressa koossa levy, lämpötila, verkko ja akku",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Levy",
+  "plugin.monitor.widget.battery": "Akku",
+  "plugin.monitor.widget.gpu": "GPU"
 }

@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista eliminada",
   "plugin.tasks.toast.next": "Próxima: {date}",
   "plugin.tasks.toast.saveFailed": "Não foi possível guardar",
-  "plugin.tasks.toast.loadFailed": "Não foi possível carregar as tarefas"
+  "plugin.tasks.toast.loadFailed": "Não foi possível carregar as tarefas",
+  "plugin.tasks.widget.todo.name": "A fazer",
+  "plugin.tasks.widget.todo.description": "As suas tarefas abertas, primeiro as com prazo; marque-as aqui mesmo",
+  "plugin.tasks.widget.tasks": "Tarefas",
+  "plugin.tasks.widget.complete": "Feito",
+  "plugin.tasks.widget.allDone": "Nada a fazer",
+  "plugin.tasks.widget.openTasks": "Abrir Tarefas",
+  "plugin.tasks.widget.allLists": "Todas as listas",
+  "plugin.tasks.widget.unavailable": "Tarefas indisponíveis"
 }

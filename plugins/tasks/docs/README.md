@@ -27,6 +27,8 @@ To-dos with due dates, reminders, repeats and lists. A process plugin
   (`plugin:focus` with `{ name: 'tasks', task_id }`, sent by Calendar and by
   a clicked reminder), switching to the task's list, also when the window
   was closed.
+- **Desktop widget** "To do": the open tasks, due first, ticked off in
+  place; one list or all ([window.md](window.md#widget)).
 - **AI tools** and a skill, see [tools.md](tools.md).
 
 ## Manifest and process

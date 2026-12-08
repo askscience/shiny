@@ -1,0 +1,262 @@
+/* Desktop widgets (js/widgets/widgetHost.js): the layer under the windows,
+   the cards, edit mode with its bar and the widget panel, and the phone
+   home's block. The widgets' own content uses web/ui's .ui-widget pieces. */
+
+.desk-widgets--desktop {
+  position: fixed;
+  top: calc(var(--hud-header-total, 72px) + 8px);
+  left: max(28px, env(safe-area-inset-left));
+  right: max(28px, env(safe-area-inset-right));
+  bottom: calc(env(safe-area-inset-bottom) + 104px);
+  z-index: var(--z-map, 0);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.desk-widgets--desktop.is-covered { opacity: 0; visibility: hidden; transition: opacity 0.15s ease, visibility 0s 0.15s; }
+html[data-phone='1'] .desk-widgets--desktop,
+html[data-wearable='1'] .desk-widgets--desktop,
+body.overview-active .desk-widgets--desktop { display: none; }
+
+.desk-widgets-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--wd-cols, 4), var(--wd-cell, 92px));
+  grid-auto-rows: var(--wd-cell, 92px);
+  gap: var(--wd-gap, 14px);
+}
+
+.desk-widget {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  pointer-events: auto;
+  background: color-mix(in srgb, var(--surface, #fff) 72%, transparent);
+  border: 1px solid var(--glass-border, rgba(255, 255, 255, 0.22));
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.desk-widget-body { flex: 1; overflow: hidden; }
+.desk-widget.is-missing { opacity: 0.6; }
+
+/* Edit mode: the windows step aside, the grid shows as dots. */
+body.widgets-editing #tile-grid { opacity: 0; pointer-events: none !important; transition: opacity 0.2s ease; }
+body.widgets-editing #tile-grid .tile { pointer-events: none !important; }
+body.widgets-editing .desk-widgets--desktop { z-index: calc(var(--z-hud, 20) - 1); pointer-events: auto; opacity: 1; visibility: visible; }
+body.widgets-editing .desk-widgets-grid {
+  min-height: 100%;
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--text) 55%, transparent) 1.6px, transparent 2px);
+  background-size: calc(var(--wd-cell) + var(--wd-gap)) calc(var(--wd-cell) + var(--wd-gap));
+  background-position: calc(var(--wd-cell) + var(--wd-gap) / 2) calc(var(--wd-cell) + var(--wd-gap) / 2);
+}
+.desk-widget-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: grab;
+  touch-action: none;
+  border-radius: inherit;
+  outline: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: -2px;
+}
+.desk-widget.is-moving { z-index: 3; opacity: 0.85; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32); }
+.desk-widget.is-moving .desk-widget-edit { cursor: grabbing; }
+.desk-widget-tools { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+.desk-widget-tool {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+  color: var(--text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+.desk-widget-tool:hover { background: var(--surface, #fff); }
+.desk-widget-size {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: 700 11.5px/1.3 var(--font-mono, monospace);
+}
+.desk-widget-resize {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--accent);
+  cursor: nwse-resize;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+.desk-widget-drop {
+  border-radius: 22px;
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+.desk-widget-drop.is-bad { border-color: var(--danger, #d33); background: color-mix(in srgb, var(--danger, #d33) 14%, transparent); }
+.desk-widget-ghost {
+  position: fixed;
+  z-index: calc(var(--z-overlay, 40) + 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface, #fff) 85%, transparent);
+  border: 2px solid var(--accent);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  pointer-events: none;
+  opacity: 0.85;
+  transform: rotate(-2deg);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+}
+
+/* The edit bar, over the dock. */
+.desk-widgets-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 108px);
+  transform: translateX(-50%);
+  z-index: var(--z-overlay, 40);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface, #fff) 94%, transparent);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--glass-border, transparent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+.desk-widgets-bar-btn {
+  height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  color: var(--text);
+  font: 600 13.5px/1 var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.desk-widgets-bar-btn:hover, .desk-widgets-bar-btn.is-on { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.desk-widgets-bar-btn.is-icon { width: 38px; padding: 0; justify-content: center; }
+.desk-widgets-bar-btn.is-primary { background: var(--text); color: var(--bg); }
+
+/* The widget panel (KDE's widget explorer). */
+.desk-widgets-panel {
+  position: fixed;
+  top: calc(var(--hud-header-total, 72px) + 8px);
+  right: 14px;
+  bottom: 14px;
+  width: 340px;
+  z-index: var(--z-overlay, 40);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface, #fff) 92%, transparent);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid var(--glass-border, transparent);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.18);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.desk-widgets-panel-head { display: flex; align-items: center; gap: 8px; }
+.desk-widgets-panel-head h2 { margin: 0; flex: 1; display: flex; align-items: center; gap: 8px; font: 650 19px/1.2 var(--font-display); letter-spacing: -0.02em; }
+.desk-widgets-panel-head .desk-widget-tool { box-shadow: none; background: none; }
+.desk-widgets-search {
+  flex: none;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-secondary);
+}
+.desk-widgets-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: 14px var(--font-body); }
+.desk-widgets-chips { flex: none; display: flex; gap: 6px; flex-wrap: wrap; }
+.desk-widgets-chip {
+  border: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+  font: 600 12px/1.3 var(--font-body);
+  cursor: pointer;
+}
+.desk-widgets-chip.is-on { background: var(--text); color: var(--bg); }
+.desk-widgets-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 0 -6px; padding: 0 6px; }
+.desk-widgets-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+}
+.desk-widgets-item:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.desk-widgets-item-icon { flex: none; width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.desk-widgets-item-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.desk-widgets-item-name { font-weight: 600; font-size: 14px; }
+.desk-widgets-item-sub { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-widgets-item-sizes { display: flex; gap: 4px; margin-top: 4px; }
+.desk-widgets-item-sizes b { padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--text) 8%, transparent); font: 600 10.5px/1.5 var(--font-mono, monospace); }
+.desk-widgets-hint { flex: none; margin: 0; font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }
+
+/* Phone: the block above the apps on the home screen. */
+.desk-widgets--phone { width: 100%; }
+.desk-widgets--phone.is-empty { display: none; }
+.desk-widgets--phone .desk-widgets-grid { grid-template-columns: repeat(var(--wd-cols, 4), minmax(0, 1fr)); }
+html[data-phone='1'] .desk-widgets-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(70vh, 560px); border-radius: 22px 22px 0 0; }
+html[data-phone='1'] .desk-widgets-bar { bottom: calc(env(safe-area-inset-bottom) + 36px); }
+html[data-phone='1'] .desk-widget-tool { width: 36px; height: 36px; }
+
+/* The core clock widget (widgets/coreWidgets.js). */
+.core-clock-widget { justify-content: space-between; }
+.core-clock-time { font: 650 clamp(34px, 25cqh, 64px)/1 var(--font-display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.desk-widget { container-type: size; }
+.core-clock-widget[data-size='2x1'] { justify-content: center; gap: 4px; }
+.core-clock-widget[data-size='2x1'] .core-clock-time { font-size: 32px; }
+.core-clock-line { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.core-clock-weather { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.core-clock-weather-text { min-width: 0; }
+.core-clock-temp { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.core-clock-range { font-size: 12.5px; color: var(--text-secondary); white-space: nowrap; }
+.core-clock-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: 12px; }
+.core-clock-day { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.core-clock-day-name { color: var(--text-secondary); font-weight: 600; text-transform: capitalize; }
+.core-clock-day-temp { font-variant-numeric: tabular-nums; }

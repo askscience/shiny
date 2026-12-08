@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista poistettu",
   "plugin.tasks.toast.next": "Seuraava: {date}",
   "plugin.tasks.toast.saveFailed": "Tallennus epäonnistui",
-  "plugin.tasks.toast.loadFailed": "Tehtäviä ei voitu ladata"
+  "plugin.tasks.toast.loadFailed": "Tehtäviä ei voitu ladata",
+  "plugin.tasks.widget.todo.name": "Tehtävät",
+  "plugin.tasks.widget.todo.description": "Avoimet tehtäväsi, eräpäivälliset ensin; merkitse ne tehdyiksi suoraan tässä",
+  "plugin.tasks.widget.tasks": "Tehtävät",
+  "plugin.tasks.widget.complete": "Tehty",
+  "plugin.tasks.widget.allDone": "Ei tehtävää",
+  "plugin.tasks.widget.openTasks": "Avaa Tehtävät",
+  "plugin.tasks.widget.allLists": "Kaikki listat",
+  "plugin.tasks.widget.unavailable": "Tehtävät eivät ole käytettävissä"
 }

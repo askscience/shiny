@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Дети и семья",
   "plugin.videos.discover.view.music": "Музыка",
   "plugin.videos.discover.view.news": "Новости и политика",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Продолжить просмотр",
+  "plugin.videos.widget.continue.description": "Продолжите видео, остановленные на середине",
+  "plugin.videos.widget.open": "Открыть Видео",
+  "plugin.videos.widget.left": "Осталось {n} мин"
 }

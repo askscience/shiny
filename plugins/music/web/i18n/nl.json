@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Nog niets te tonen",
   "plugin.music.action.listen": "Luisteren",
-  "plugin.music.player.collapse": "Bediening verbergen"
+  "plugin.music.player.collapse": "Bediening verbergen",
+  "plugin.music.widget.now-playing.name": "Nu aan het spelen",
+  "plugin.music.widget.now-playing.description": "Wat Muziek speelt, met de knoppen en wat er hierna komt",
+  "plugin.music.widget.nowPlaying": "Nu aan het spelen",
+  "plugin.music.widget.lastPlayed": "Laatst gespeeld",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Hierna",
+  "plugin.music.widget.empty": "Nog niets gespeeld",
+  "plugin.music.widget.open": "Muziek openen"
 }

@@ -31,6 +31,7 @@ import { initHudDock } from './hudDock.js';
 import { initHudWindowMenu } from './hudWindowMenu.js';
 import { initHudPlugins, openPlugin } from './hudPlugins.js';
 import { initPluginHud } from './pluginHud.js';
+import { initWidgets } from './widgets/widgetHost.js';
 import { initPluginNotify } from './pluginNotify.js';
 import { initCraftStore } from './craftStore.js';
 import { initAppFileEvents } from './appSaves.js';
@@ -222,6 +223,7 @@ async function initApp() {
   initLauncher();    // three-finger swipe down: the plugin launcher
   initGestures();    // the trackpad:gesture vocabulary the liteaura shell sends (Linux)
   initContextMenu(); // right-click menus on the desktop / window title bars / workspace dots
+  initWidgets();     // desktop widgets under the windows, and the phone home's
   initLinkRouter();  // every link opens in the browser plugin (kiosk only)
   initKeyboard();    // virtual keyboard plugin — bottom bar + HUD toggle
   initControlCenter(); // phone: the status chips + bar actions move into a sheet

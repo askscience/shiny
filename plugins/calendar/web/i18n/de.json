@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Aufgaben",
   "plugin.calendar.calendars.birthdays": "Geburtstage",
   "plugin.calendar.calendars.fromTasks": "Aus Aufgaben",
-  "plugin.calendar.calendars.fromContacts": "Aus Kontakte"
+  "plugin.calendar.calendars.fromContacts": "Aus Kontakte",
+  "plugin.calendar.widget.today.name": "Heute",
+  "plugin.calendar.widget.today.description": "Die heutigen Termine und die nächsten Tage, jeder in der Farbe seines Kalenders",
+  "plugin.calendar.widget.tomorrow": "Morgen",
+  "plugin.calendar.widget.untitled": "Ohne Titel",
+  "plugin.calendar.widget.nothingToday": "Heute nichts",
+  "plugin.calendar.widget.nothingSoon": "Nichts in den nächsten Tagen",
+  "plugin.calendar.widget.unavailable": "Kalender nicht verfügbar"
 }

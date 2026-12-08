@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista mħassra",
   "plugin.tasks.toast.next": "Li jmiss: {date}",
   "plugin.tasks.toast.saveFailed": "Ma setax jiġi ssejvjat",
-  "plugin.tasks.toast.loadFailed": "Il-kompiti ma setgħux jitniżżlu"
+  "plugin.tasks.toast.loadFailed": "Il-kompiti ma setgħux jitniżżlu",
+  "plugin.tasks.widget.todo.name": "Xi tagħmel",
+  "plugin.tasks.widget.todo.description": "Il-kompiti miftuħa tiegħek, l-ewwel dawk li jiskadu; immarkahom hawn stess",
+  "plugin.tasks.widget.tasks": "Kompiti",
+  "plugin.tasks.widget.complete": "Lest",
+  "plugin.tasks.widget.allDone": "Xejn x’tagħmel",
+  "plugin.tasks.widget.openTasks": "Iftaħ il-Kompiti",
+  "plugin.tasks.widget.allLists": "Il-listi kollha",
+  "plugin.tasks.widget.unavailable": "Il-kompiti mhumiex disponibbli"
 }

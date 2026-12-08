@@ -179,5 +179,9 @@
   "plugin.videos.discover.view.kids": "Copii și familie",
   "plugin.videos.discover.view.music": "Muzică",
   "plugin.videos.discover.view.news": "Știri și politică",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Continuă vizionarea",
+  "plugin.videos.widget.continue.description": "Reia videoclipurile oprite la jumătate",
+  "plugin.videos.widget.open": "Deschide Videoclipuri",
+  "plugin.videos.widget.left": "Mai sunt {n} min"
 }

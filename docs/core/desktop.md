@@ -37,6 +37,7 @@ arrangement, never a rewrite of it.
 | `web/js/phoneShell.js` | Phone: home screen, the bottom bar (home, switcher, chat and voice by gesture), Back goes home |
 | `web/js/controlCenter.js` | Phone: the host status chips and bar actions in a sheet |
 | `web/js/wearable.js` | The wearable face: clock over the full-screen dot grid, no windows, always listening for the wake word |
+| `web/js/widgets/widgetHost.js` | Desktop widgets under the windows and on the phone home, see [widgets.md](widgets.md) |
 | `web/js/preferences.js` | Per-user storage for all of the above |
 
 ## Wearable face

@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "now-playing",
+      "icon": "ui/music",
+      "sizes": ["1x1", "2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Now playing",
+      "description": "What Music plays, with its controls and what comes next"
+    }
+  ]
+}

@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asistentas nori priverstinai išjungti {name} ({pid}). Neišsaugotas darbas bus prarastas. Tęsti?",
   "plugin.monitor.toast.ended": "{name} paprašytas užsidaryti",
   "plugin.monitor.toast.killed": "{name} sustabdytas",
-  "plugin.monitor.toast.failed": "Nepavyko užbaigti {name}"
+  "plugin.monitor.toast.failed": "Nepavyko užbaigti {name}",
+  "plugin.monitor.widget.system.name": "Sistema",
+  "plugin.monitor.widget.system.description": "Procesoriaus ir atminties naudojimas dabar ir per paskutinę minutę; dideliame dydyje diskas, temperatūra, tinklas ir baterija",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Diskas",
+  "plugin.monitor.widget.battery": "Baterija",
+  "plugin.monitor.widget.gpu": "GPU"
 }

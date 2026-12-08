@@ -179,5 +179,9 @@
   "plugin.videos.discover.view.kids": "Enfants et famille",
   "plugin.videos.discover.view.music": "Musique",
   "plugin.videos.discover.view.news": "Actualité et politique",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Reprendre",
+  "plugin.videos.widget.continue.description": "Reprenez les vidéos arrêtées en cours de route",
+  "plugin.videos.widget.open": "Ouvrir Vidéos",
+  "plugin.videos.widget.left": "Reste {n} min"
 }

@@ -199,5 +199,13 @@
   "plugin.music.home.stations": "Raidió · {country}",
   "plugin.music.home.empty": "Níl aon rud le taispeáint fós",
   "plugin.music.action.listen": "Éist",
-  "plugin.music.player.collapse": "Folaigh na rialuithe"
+  "plugin.music.player.collapse": "Folaigh na rialuithe",
+  "plugin.music.widget.now-playing.name": "Ag seinm anois",
+  "plugin.music.widget.now-playing.description": "An rud atá á sheinm ag Ceol, lena rialtáin agus an chéad rud eile",
+  "plugin.music.widget.nowPlaying": "Ag seinm anois",
+  "plugin.music.widget.lastPlayed": "Seinnte go deireanach",
+  "plugin.music.widget.radio": "Raidió",
+  "plugin.music.widget.upNext": "Ar aghaidh",
+  "plugin.music.widget.empty": "Níor seinneadh aon rud fós",
+  "plugin.music.widget.open": "Oscail Ceol"
 }

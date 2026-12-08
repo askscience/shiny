@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Діти й родина",
   "plugin.videos.discover.view.music": "Музика",
   "plugin.videos.discover.view.news": "Новини й політика",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Продовжити перегляд",
+  "plugin.videos.widget.continue.description": "Продовжте відео, зупинені на півдорозі",
+  "plugin.videos.widget.open": "Відкрити Відео",
+  "plugin.videos.widget.left": "Залишилося {n} хв"
 }

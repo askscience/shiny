@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Εργασίες",
   "plugin.calendar.calendars.birthdays": "Γενέθλια",
   "plugin.calendar.calendars.fromTasks": "Από τις Εργασίες",
-  "plugin.calendar.calendars.fromContacts": "Από τις Επαφές"
+  "plugin.calendar.calendars.fromContacts": "Από τις Επαφές",
+  "plugin.calendar.widget.today.name": "Σήμερα",
+  "plugin.calendar.widget.today.description": "Τα σημερινά γεγονότα και οι επόμενες μέρες, το καθένα στο χρώμα του ημερολογίου του",
+  "plugin.calendar.widget.tomorrow": "Αύριο",
+  "plugin.calendar.widget.untitled": "Χωρίς τίτλο",
+  "plugin.calendar.widget.nothingToday": "Τίποτα σήμερα",
+  "plugin.calendar.widget.nothingSoon": "Τίποτα τις επόμενες μέρες",
+  "plugin.calendar.widget.unavailable": "Το ημερολόγιο δεν είναι διαθέσιμο"
 }

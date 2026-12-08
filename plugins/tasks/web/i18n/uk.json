@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Список видалено",
   "plugin.tasks.toast.next": "Наступне: {date}",
   "plugin.tasks.toast.saveFailed": "Не вдалося зберегти",
-  "plugin.tasks.toast.loadFailed": "Не вдалося завантажити завдання"
+  "plugin.tasks.toast.loadFailed": "Не вдалося завантажити завдання",
+  "plugin.tasks.widget.todo.name": "Зробити",
+  "plugin.tasks.widget.todo.description": "Ваші відкриті завдання, спершу з терміном; позначайте їх просто тут",
+  "plugin.tasks.widget.tasks": "Завдання",
+  "plugin.tasks.widget.complete": "Готово",
+  "plugin.tasks.widget.allDone": "Нічого робити",
+  "plugin.tasks.widget.openTasks": "Відкрити Завдання",
+  "plugin.tasks.widget.allLists": "Усі списки",
+  "plugin.tasks.widget.unavailable": "Завдання недоступні"
 }

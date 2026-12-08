@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Børn og familie",
   "plugin.videos.discover.view.music": "Musik",
   "plugin.videos.discover.view.news": "Nyheder og politik",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Se videre",
+  "plugin.videos.widget.continue.description": "Fortsæt de videoer, du stoppede halvvejs",
+  "plugin.videos.widget.open": "Åbn Videoer",
+  "plugin.videos.widget.left": "{n} min tilbage"
 }

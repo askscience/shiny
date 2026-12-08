@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "L'assistant veut forcer l'arrêt de {name} ({pid}). Le travail non enregistré sera perdu. Continuer ?",
   "plugin.monitor.toast.ended": "{name} a reçu une demande de fermeture",
   "plugin.monitor.toast.killed": "{name} a été arrêté",
-  "plugin.monitor.toast.failed": "Impossible de terminer {name}"
+  "plugin.monitor.toast.failed": "Impossible de terminer {name}",
+  "plugin.monitor.widget.system.name": "Système",
+  "plugin.monitor.widget.system.description": "Utilisation du processeur et de la mémoire maintenant et sur la dernière minute ; disque, température, réseau et batterie en grande taille",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disque",
+  "plugin.monitor.widget.battery": "Batterie",
+  "plugin.monitor.widget.gpu": "GPU"
 }

@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Деца и семейство",
   "plugin.videos.discover.view.music": "Музика",
   "plugin.videos.discover.view.news": "Новини и политика",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Продължи гледането",
+  "plugin.videos.widget.continue.description": "Продължи видеата, които си спрял по средата",
+  "plugin.videos.widget.open": "Отвори Видеа",
+  "plugin.videos.widget.left": "Остават {n} мин"
 }

@@ -58,6 +58,10 @@ allow them only in their own players, so they stay in the Browser.
   itself.
 - **Thumbnails.** Made from the video by ffmpeg the first time a card shows
   it, and cached.
+- **Desktop widget.** "Continue watching" (2x2, 4x2): the video stopped
+  halfway with its thumbnail, title and progress, and the next two beside it
+  at 4x2; play opens Videos and carries on. See
+  [window.md](./window.md#widget).
 - **Opens files from Files.** Double-clicking a video in Files plays it. A
   file outside the video folders is indexed on its own and kept out of the
   library views.

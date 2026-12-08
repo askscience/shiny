@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Ülesanded",
   "plugin.calendar.calendars.birthdays": "Sünnipäevad",
   "plugin.calendar.calendars.fromTasks": "Ülesannetest",
-  "plugin.calendar.calendars.fromContacts": "Kontaktidest"
+  "plugin.calendar.calendars.fromContacts": "Kontaktidest",
+  "plugin.calendar.widget.today.name": "Täna",
+  "plugin.calendar.widget.today.description": "Tänased sündmused ja järgmised päevad, igaüks oma kalendri värvis",
+  "plugin.calendar.widget.tomorrow": "Homme",
+  "plugin.calendar.widget.untitled": "Pealkirjata",
+  "plugin.calendar.widget.nothingToday": "Täna pole midagi",
+  "plugin.calendar.widget.nothingSoon": "Järgmistel päevadel pole midagi",
+  "plugin.calendar.widget.unavailable": "Kalender pole saadaval"
 }

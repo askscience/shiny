@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Listă ștearsă",
   "plugin.tasks.toast.next": "Următoarea: {date}",
   "plugin.tasks.toast.saveFailed": "Nu s-a putut salva",
-  "plugin.tasks.toast.loadFailed": "Sarcinile nu au putut fi încărcate"
+  "plugin.tasks.toast.loadFailed": "Sarcinile nu au putut fi încărcate",
+  "plugin.tasks.widget.todo.name": "De făcut",
+  "plugin.tasks.widget.todo.description": "Sarcinile tale deschise, întâi cele cu termen; bifează-le chiar aici",
+  "plugin.tasks.widget.tasks": "Sarcini",
+  "plugin.tasks.widget.complete": "Gata",
+  "plugin.tasks.widget.allDone": "Nimic de făcut",
+  "plugin.tasks.widget.openTasks": "Deschide Sarcini",
+  "plugin.tasks.widget.allLists": "Toate listele",
+  "plugin.tasks.widget.unavailable": "Sarcinile nu sunt disponibile"
 }

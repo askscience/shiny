@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asistentul vrea să forțeze închiderea {name} ({pid}). Munca nesalvată din el se pierde. Continui?",
   "plugin.monitor.toast.ended": "I s-a cerut lui {name} să se închidă",
   "plugin.monitor.toast.killed": "{name} a fost oprit",
-  "plugin.monitor.toast.failed": "Nu s-a putut încheia {name}"
+  "plugin.monitor.toast.failed": "Nu s-a putut încheia {name}",
+  "plugin.monitor.widget.system.name": "Sistem",
+  "plugin.monitor.widget.system.description": "Utilizarea procesorului și a memoriei acum și în ultimul minut; disc, temperatură, rețea și baterie la dimensiunea mare",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disc",
+  "plugin.monitor.widget.battery": "Baterie",
+  "plugin.monitor.widget.gpu": "GPU"
 }

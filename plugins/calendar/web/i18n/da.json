@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Opgaver",
   "plugin.calendar.calendars.birthdays": "Fødselsdage",
   "plugin.calendar.calendars.fromTasks": "Fra Opgaver",
-  "plugin.calendar.calendars.fromContacts": "Fra Kontakter"
+  "plugin.calendar.calendars.fromContacts": "Fra Kontakter",
+  "plugin.calendar.widget.today.name": "I dag",
+  "plugin.calendar.widget.today.description": "Dagens begivenheder og de næste dage, hver i sin kalenders farve",
+  "plugin.calendar.widget.tomorrow": "I morgen",
+  "plugin.calendar.widget.untitled": "Uden titel",
+  "plugin.calendar.widget.nothingToday": "Intet i dag",
+  "plugin.calendar.widget.nothingSoon": "Intet de næste dage",
+  "plugin.calendar.widget.unavailable": "Kalenderen er ikke tilgængelig"
 }

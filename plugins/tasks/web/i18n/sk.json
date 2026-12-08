@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Zoznam odstránený",
   "plugin.tasks.toast.next": "Ďalšia: {date}",
   "plugin.tasks.toast.saveFailed": "Uloženie zlyhalo",
-  "plugin.tasks.toast.loadFailed": "Úlohy sa nepodarilo načítať"
+  "plugin.tasks.toast.loadFailed": "Úlohy sa nepodarilo načítať",
+  "plugin.tasks.widget.todo.name": "Na vybavenie",
+  "plugin.tasks.widget.todo.description": "Vaše otvorené úlohy, najprv tie s termínom; odškrtnite ich priamo tu",
+  "plugin.tasks.widget.tasks": "Úlohy",
+  "plugin.tasks.widget.complete": "Hotovo",
+  "plugin.tasks.widget.allDone": "Nič na vybavenie",
+  "plugin.tasks.widget.openTasks": "Otvoriť Úlohy",
+  "plugin.tasks.widget.allLists": "Všetky zoznamy",
+  "plugin.tasks.widget.unavailable": "Úlohy nie sú dostupné"
 }

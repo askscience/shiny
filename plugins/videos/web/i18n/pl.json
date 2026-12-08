@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Dzieci i rodzina",
   "plugin.videos.discover.view.music": "Muzyka",
   "plugin.videos.discover.view.news": "Wiadomości i polityka",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Oglądaj dalej",
+  "plugin.videos.widget.continue.description": "Wróć do filmów przerwanych w połowie",
+  "plugin.videos.widget.open": "Otwórz Filmy",
+  "plugin.videos.widget.left": "Zostało {n} min"
 }

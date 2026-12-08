@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "The assistant wants to force quit {name} ({pid}). Unsaved work in it is lost. Go ahead?",
   "plugin.monitor.toast.ended": "{name} was asked to quit",
   "plugin.monitor.toast.killed": "{name} was stopped",
-  "plugin.monitor.toast.failed": "Could not end {name}"
+  "plugin.monitor.toast.failed": "Could not end {name}",
+  "plugin.monitor.widget.system.name": "System",
+  "plugin.monitor.widget.system.description": "Processor and memory use right now, with their last minute; disk, temperature, network and battery at the large size",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Battery",
+  "plugin.monitor.widget.gpu": "GPU"
 }

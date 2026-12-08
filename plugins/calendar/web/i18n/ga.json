@@ -229,5 +229,12 @@
   "plugin.calendar.calendars.tasks": "Tascanna",
   "plugin.calendar.calendars.birthdays": "Breithlaethanta",
   "plugin.calendar.calendars.fromTasks": "Ó Tascanna",
-  "plugin.calendar.calendars.fromContacts": "Ó Teagmhálaithe"
+  "plugin.calendar.calendars.fromContacts": "Ó Teagmhálaithe",
+  "plugin.calendar.widget.today.name": "Inniu",
+  "plugin.calendar.widget.today.description": "Imeachtaí an lae inniu agus na laethanta seo romhainn, gach ceann i ndath a fhéilire",
+  "plugin.calendar.widget.tomorrow": "Amárach",
+  "plugin.calendar.widget.untitled": "Gan teideal",
+  "plugin.calendar.widget.nothingToday": "Faic inniu",
+  "plugin.calendar.widget.nothingSoon": "Faic sna laethanta seo romhainn",
+  "plugin.calendar.widget.unavailable": "Níl an féilire ar fáil"
 }

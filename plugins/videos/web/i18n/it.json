@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Bambini e famiglia",
   "plugin.videos.discover.view.music": "Musica",
   "plugin.videos.discover.view.news": "Notizie e politica",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Continua a guardare",
+  "plugin.videos.widget.continue.description": "Riprendi i video lasciati a metà",
+  "plugin.videos.widget.open": "Apri Video",
+  "plugin.videos.widget.left": "Mancano {n} min"
 }

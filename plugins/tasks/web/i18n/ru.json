@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Список удалён",
   "plugin.tasks.toast.next": "Следующая: {date}",
   "plugin.tasks.toast.saveFailed": "Не удалось сохранить",
-  "plugin.tasks.toast.loadFailed": "Не удалось загрузить задачи"
+  "plugin.tasks.toast.loadFailed": "Не удалось загрузить задачи",
+  "plugin.tasks.widget.todo.name": "Сделать",
+  "plugin.tasks.widget.todo.description": "Ваши открытые задачи, сначала со сроком; отмечайте их прямо здесь",
+  "plugin.tasks.widget.tasks": "Задачи",
+  "plugin.tasks.widget.complete": "Готово",
+  "plugin.tasks.widget.allDone": "Нечего делать",
+  "plugin.tasks.widget.openTasks": "Открыть Задачи",
+  "plugin.tasks.widget.allLists": "Все списки",
+  "plugin.tasks.widget.unavailable": "Задачи недоступны"
 }

@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Асистентът иска да спре принудително {name} ({pid}). Незапазената работа в него ще бъде загубена. Продължаване?",
   "plugin.monitor.toast.ended": "{name} получи заявка за затваряне",
   "plugin.monitor.toast.killed": "{name} беше спрян",
-  "plugin.monitor.toast.failed": "{name} не можа да бъде прекратен"
+  "plugin.monitor.toast.failed": "{name} не можа да бъде прекратен",
+  "plugin.monitor.widget.system.name": "Система",
+  "plugin.monitor.widget.system.description": "Натоварване на процесора и паметта сега и през последната минута; диск, температура, мрежа и батерия в големия размер",
+  "plugin.monitor.widget.cpu": "Процесор",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Диск",
+  "plugin.monitor.widget.battery": "Батерия",
+  "plugin.monitor.widget.gpu": "Видеокарта"
 }

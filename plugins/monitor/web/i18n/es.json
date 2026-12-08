@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "El asistente quiere forzar el cierre de {name} ({pid}). Se perderá el trabajo no guardado. ¿Continuar?",
   "plugin.monitor.toast.ended": "Se pidió a {name} que se cierre",
   "plugin.monitor.toast.killed": "{name} se ha detenido",
-  "plugin.monitor.toast.failed": "No se pudo finalizar {name}"
+  "plugin.monitor.toast.failed": "No se pudo finalizar {name}",
+  "plugin.monitor.widget.system.name": "Sistema",
+  "plugin.monitor.widget.system.description": "Uso del procesador y la memoria ahora y en el último minuto; disco, temperatura, red y batería en el tamaño grande",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disco",
+  "plugin.monitor.widget.battery": "Batería",
+  "plugin.monitor.widget.gpu": "GPU"
 }

@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Sąrašas ištrintas",
   "plugin.tasks.toast.next": "Kita: {date}",
   "plugin.tasks.toast.saveFailed": "Nepavyko įrašyti",
-  "plugin.tasks.toast.loadFailed": "Nepavyko įkelti užduočių"
+  "plugin.tasks.toast.loadFailed": "Nepavyko įkelti užduočių",
+  "plugin.tasks.widget.todo.name": "Darbai",
+  "plugin.tasks.widget.todo.description": "Jūsų atviros užduotys, pirmiausia su terminu; pažymėkite jas čia pat",
+  "plugin.tasks.widget.tasks": "Užduotys",
+  "plugin.tasks.widget.complete": "Atlikta",
+  "plugin.tasks.widget.allDone": "Nėra ką veikti",
+  "plugin.tasks.widget.openTasks": "Atverti Užduotis",
+  "plugin.tasks.widget.allLists": "Visi sąrašai",
+  "plugin.tasks.widget.unavailable": "Užduotys nepasiekiamos"
 }

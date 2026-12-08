@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Radijas · {country}",
   "plugin.music.home.empty": "Kol kas nėra ką rodyti",
   "plugin.music.action.listen": "Klausyti",
-  "plugin.music.player.collapse": "Slėpti valdiklius"
+  "plugin.music.player.collapse": "Slėpti valdiklius",
+  "plugin.music.widget.now-playing.name": "Dabar groja",
+  "plugin.music.widget.now-playing.description": "Ką groja Muzika, su valdikliais ir tuo, kas toliau",
+  "plugin.music.widget.nowPlaying": "Dabar groja",
+  "plugin.music.widget.lastPlayed": "Paskutinį kartą grota",
+  "plugin.music.widget.radio": "Radijas",
+  "plugin.music.widget.upNext": "Toliau",
+  "plugin.music.widget.empty": "Dar nieko negrota",
+  "plugin.music.widget.open": "Atverti Muziką"
 }

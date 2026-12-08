@@ -215,5 +215,12 @@
   "plugin.calendar.calendars.tasks": "Užduotys",
   "plugin.calendar.calendars.birthdays": "Gimtadieniai",
   "plugin.calendar.calendars.fromTasks": "Iš Užduočių",
-  "plugin.calendar.calendars.fromContacts": "Iš Kontaktų"
+  "plugin.calendar.calendars.fromContacts": "Iš Kontaktų",
+  "plugin.calendar.widget.today.name": "Šiandien",
+  "plugin.calendar.widget.today.description": "Šiandienos ir artimiausių dienų įvykiai, kiekvienas savo kalendoriaus spalva",
+  "plugin.calendar.widget.tomorrow": "Rytoj",
+  "plugin.calendar.widget.untitled": "Be pavadinimo",
+  "plugin.calendar.widget.nothingToday": "Šiandien nieko",
+  "plugin.calendar.widget.nothingSoon": "Artimiausiomis dienomis nieko",
+  "plugin.calendar.widget.unavailable": "Kalendorius nepasiekiamas"
 }

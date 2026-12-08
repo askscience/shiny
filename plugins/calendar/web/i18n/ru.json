@@ -215,5 +215,12 @@
   "plugin.calendar.calendars.tasks": "Задачи",
   "plugin.calendar.calendars.birthdays": "Дни рождения",
   "plugin.calendar.calendars.fromTasks": "Из Задач",
-  "plugin.calendar.calendars.fromContacts": "Из Контактов"
+  "plugin.calendar.calendars.fromContacts": "Из Контактов",
+  "plugin.calendar.widget.today.name": "Сегодня",
+  "plugin.calendar.widget.today.description": "События сегодня и в ближайшие дни, каждое в цвете своего календаря",
+  "plugin.calendar.widget.tomorrow": "Завтра",
+  "plugin.calendar.widget.untitled": "Без названия",
+  "plugin.calendar.widget.nothingToday": "Сегодня ничего",
+  "plugin.calendar.widget.nothingSoon": "Ничего в ближайшие дни",
+  "plugin.calendar.widget.unavailable": "Календарь недоступен"
 }

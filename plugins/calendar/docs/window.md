@@ -126,6 +126,30 @@ shown by `web/hud.js` (see the README).
 - The core clock popover keeps reading `/api/calendar/events?month=`; see
   [routes.md](routes.md).
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `today` ("Today"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `calendar-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | Today's events; the head counts them. |
+| 2x3 | Today and the next six days, grouped under Today, Tomorrow and the weekday. |
+| 4x3 | The same list beside a mini month: today highlighted, a dot in the first event's calendar colour on each busy day. |
+
+Each event has its calendar's colour bar, the title and a line with the
+time (start, or start to end at 4x3; "All day"; `→` for multi-day) and
+the place. Today's events that are over are dimmed, and are the first to
+go when the card is full; the rows that still do not fit are counted as
+`+N` in the head. A tap on an event opens the window on it through the
+`plugin:focus` hand-off (`{ event_id, date }`, the day of that occurrence),
+the rest of the card opens the window. Empty: "Nothing today" (2x2) or
+"Nothing in the next days".
+
+It reads `GET /api/calendar/range` (from today, or from the mini month's
+first cell, to the last day shown) once a minute while the desktop is
+visible, and again when the assistant changes something.
+
 ## Development
 
 The app serves the installed copy of the plugin's `web/`; copy or reinstall

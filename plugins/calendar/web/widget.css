@@ -1,0 +1,84 @@
+/* Calendar's desktop widget (widget.js). The card and .ui-widget pieces
+   come from the desktop; this is the agenda and the mini month. */
+
+.calendar-w { cursor: pointer; }
+.calendar-w-body { flex: 1; min-height: 0; display: flex; gap: 18px; }
+.calendar-w-side { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.calendar-w-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 6px; }
+.calendar-w-group { display: flex; flex-direction: column; gap: 5px; }
+.calendar-w-group + .calendar-w-group { margin-top: 4px; }
+.calendar-w-day-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.calendar-w-event {
+  display: flex;
+  align-items: stretch;
+  gap: 9px;
+  min-width: 0;
+  width: 100%;
+  padding: 1px 4px 1px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.calendar-w-event:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.calendar-w-event:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.calendar-w-event.is-over { opacity: 0.5; }
+.calendar-w-bar { flex: none; width: 4px; border-radius: 4px; background: var(--cal-color, var(--accent)); }
+.calendar-w-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.calendar-w-title,
+.calendar-w-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calendar-w-title { font-size: 14px; font-weight: 600; line-height: 1.25; }
+.calendar-w-sub { font-size: 12px; line-height: 1.3; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+/* 4x3: the month on the left. */
+.calendar-w-month { flex: none; width: 46%; display: flex; flex-direction: column; gap: 8px; }
+.calendar-w-month-title { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+.calendar-w-month-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 1fr;
+  align-items: center;
+  justify-items: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-w-wd { font-size: 10.5px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
+.calendar-w-day {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.calendar-w-day.is-out { color: color-mix(in srgb, var(--text) 35%, transparent); }
+.calendar-w-day.has-events::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--cal-color, var(--accent));
+}
+.calendar-w-day.is-today { background: var(--accent); color: var(--accent-contrast, #fff); font-weight: 700; }
+.calendar-w-day.is-today::after { background: var(--accent-contrast, #fff); }
+
+/* Phone cells are smaller: tighter text. */
+html[data-phone='1'] .calendar-w-title { font-size: 13px; }
+html[data-phone='1'] .calendar-w-sub { font-size: 11.5px; }
+html[data-phone='1'] .calendar-w-day { width: 20px; height: 20px; }
+html[data-phone='1'] .calendar-w-body { gap: 12px; }

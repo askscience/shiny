@@ -15,11 +15,14 @@ a missing file means a missing card, never an error.
 | Runtime | `process` (`bin/shiny-plugin-monitor`), idle-stopped after ten minutes |
 | Crate | `shiny-monitor-plugin` |
 | Database | none (sort, view and tree preferences live in the window's `localStorage`) |
-| Web surface | `web/plugin.js` (prefix `monitor-*`), `web/hud.js` (the assistant's kill confirmations), `web/plugin.css` |
+| Web surface | `web/plugin.js` (prefix `monitor-*`), `web/hud.js` (the assistant's kill confirmations), `web/plugin.css`, `web/widget.js` (desktop widget, prefix `monitor-w-*`) |
 
 ## What it adds
 
 - The window: Overview and Processes ([window.md](window.md)).
+- The "System" desktop widget: CPU and memory with a short history, plus
+  disk, temperature, network and battery at the large size
+  ([window.md](window.md#widget)).
 - The `/api/monitor/*` routes ([routes.md](routes.md)).
 - The `monitor_status`, `monitor_processes` and `monitor_kill` tools and
   the "why is the PC slow or hot?" skill ([tools.md](tools.md),
@@ -29,7 +32,8 @@ a missing file means a missing card, never an error.
 
 Nothing samples on a timer. A reading is taken when the window asks (it
 polls about once a second, only while it is mounted, on screen and not
-paused) or when a tool asks. Calls closer than 800 ms share one reading.
+paused), when the desktop widget asks (every three seconds while the
+desktop is visible) or when a tool asks. Calls closer than 800 ms share one reading.
 After more than ten seconds without a request the history restarts and the
 first reading takes a 300 ms baseline, so rates are never averaged over a
 long pause. DRM client scans and `nvidia-smi` run at most every 2.5 s.
@@ -93,6 +97,7 @@ The window greys out what the guard refuses; the guard decides.
 | `src/kill.rs` | signalling, the assistant's one-time confirmation tokens |
 | `src/routes.rs`, `src/tools/mod.rs` | HTTP routes and agent tools |
 | `web/plugin.js`, `web/model.js`, `web/hud.js`, `web/plugin.css` | the window, its pure helpers, the confirmation, layout |
+| `web/widgets.json`, `web/widget.js`, `web/widget.css` | the desktop widget |
 
 ## Tests
 

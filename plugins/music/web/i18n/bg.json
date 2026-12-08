@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Радио · {country}",
   "plugin.music.home.empty": "Все още няма нищо",
   "plugin.music.action.listen": "Слушай",
-  "plugin.music.player.collapse": "Скриване на контролите"
+  "plugin.music.player.collapse": "Скриване на контролите",
+  "plugin.music.widget.now-playing.name": "Сега звучи",
+  "plugin.music.widget.now-playing.description": "Какво свири Музика, с бутоните и какво следва",
+  "plugin.music.widget.nowPlaying": "Сега звучи",
+  "plugin.music.widget.lastPlayed": "Последно слушано",
+  "plugin.music.widget.radio": "Радио",
+  "plugin.music.widget.upNext": "Следват",
+  "plugin.music.widget.empty": "Още нищо не е слушано",
+  "plugin.music.widget.open": "Отвори Музика"
 }

@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Liste supprimée",
   "plugin.tasks.toast.next": "Prochaine : {date}",
   "plugin.tasks.toast.saveFailed": "Enregistrement impossible",
-  "plugin.tasks.toast.loadFailed": "Impossible de charger les tâches"
+  "plugin.tasks.toast.loadFailed": "Impossible de charger les tâches",
+  "plugin.tasks.widget.todo.name": "À faire",
+  "plugin.tasks.widget.todo.description": "Vos tâches ouvertes, les échéances d’abord ; cochez-les directement ici",
+  "plugin.tasks.widget.tasks": "Tâches",
+  "plugin.tasks.widget.complete": "Fait",
+  "plugin.tasks.widget.allDone": "Rien à faire",
+  "plugin.tasks.widget.openTasks": "Ouvrir Tâches",
+  "plugin.tasks.widget.allLists": "Toutes les listes",
+  "plugin.tasks.widget.unavailable": "Tâches indisponibles"
 }

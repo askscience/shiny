@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lijst verwijderd",
   "plugin.tasks.toast.next": "Volgende: {date}",
   "plugin.tasks.toast.saveFailed": "Opslaan mislukt",
-  "plugin.tasks.toast.loadFailed": "Taken konden niet worden geladen"
+  "plugin.tasks.toast.loadFailed": "Taken konden niet worden geladen",
+  "plugin.tasks.widget.todo.name": "Te doen",
+  "plugin.tasks.widget.todo.description": "Je openstaande taken, die met een datum eerst; vink ze hier meteen af",
+  "plugin.tasks.widget.tasks": "Taken",
+  "plugin.tasks.widget.complete": "Klaar",
+  "plugin.tasks.widget.allDone": "Niets te doen",
+  "plugin.tasks.widget.openTasks": "Taken openen",
+  "plugin.tasks.widget.allLists": "Alle lijsten",
+  "plugin.tasks.widget.unavailable": "Taken niet beschikbaar"
 }

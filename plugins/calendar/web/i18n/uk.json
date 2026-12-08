@@ -215,5 +215,12 @@
   "plugin.calendar.calendars.tasks": "Завдання",
   "plugin.calendar.calendars.birthdays": "Дні народження",
   "plugin.calendar.calendars.fromTasks": "Із Завдань",
-  "plugin.calendar.calendars.fromContacts": "Із Контактів"
+  "plugin.calendar.calendars.fromContacts": "Із Контактів",
+  "plugin.calendar.widget.today.name": "Сьогодні",
+  "plugin.calendar.widget.today.description": "Сьогоднішні події та найближчі дні, кожна в кольорі свого календаря",
+  "plugin.calendar.widget.tomorrow": "Завтра",
+  "plugin.calendar.widget.untitled": "Без назви",
+  "plugin.calendar.widget.nothingToday": "Сьогодні нічого",
+  "plugin.calendar.widget.nothingSoon": "Нічого найближчими днями",
+  "plugin.calendar.widget.unavailable": "Календар недоступний"
 }

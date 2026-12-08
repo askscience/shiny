@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "continue",
+      "icon": "ui/history",
+      "sizes": ["2x2", "4x2"],
+      "default": "4x2",
+      "name": "Continue watching",
+      "description": "Pick up the videos you stopped halfway"
+    }
+  ]
+}

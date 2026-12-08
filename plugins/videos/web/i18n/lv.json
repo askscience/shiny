@@ -179,5 +179,9 @@
   "plugin.videos.discover.view.kids": "Bērni un ģimene",
   "plugin.videos.discover.view.music": "Mūzika",
   "plugin.videos.discover.view.news": "Ziņas un politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Turpināt skatīties",
+  "plugin.videos.widget.continue.description": "Turpini video, ko apturēji pusceļā",
+  "plugin.videos.widget.open": "Atvērt Video",
+  "plugin.videos.widget.left": "Atlikušas {n} min"
 }

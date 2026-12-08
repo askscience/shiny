@@ -201,5 +201,12 @@
   "plugin.calendar.calendars.tasks": "Uzdevumi",
   "plugin.calendar.calendars.birthdays": "Dzimšanas dienas",
   "plugin.calendar.calendars.fromTasks": "No Uzdevumiem",
-  "plugin.calendar.calendars.fromContacts": "No Kontaktiem"
+  "plugin.calendar.calendars.fromContacts": "No Kontaktiem",
+  "plugin.calendar.widget.today.name": "Šodien",
+  "plugin.calendar.widget.today.description": "Šodienas un nākamo dienu notikumi, katrs sava kalendāra krāsā",
+  "plugin.calendar.widget.tomorrow": "Rīt",
+  "plugin.calendar.widget.untitled": "Bez nosaukuma",
+  "plugin.calendar.widget.nothingToday": "Šodien nekā",
+  "plugin.calendar.widget.nothingSoon": "Tuvākajās dienās nekā",
+  "plugin.calendar.widget.unavailable": "Kalendārs nav pieejams"
 }

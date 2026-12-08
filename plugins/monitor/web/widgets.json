@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "system",
+      "icon": "ui/monitor",
+      "sizes": ["2x1", "4x1", "4x2"],
+      "default": "4x1",
+      "name": "System",
+      "description": "Processor and memory use right now, with their last minute; disk, temperature, network and battery at the large size"
+    }
+  ]
+}

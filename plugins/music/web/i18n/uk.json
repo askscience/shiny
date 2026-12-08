@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Радіо · {country}",
   "plugin.music.home.empty": "Поки нічого показати",
   "plugin.music.action.listen": "Слухати",
-  "plugin.music.player.collapse": "Сховати керування"
+  "plugin.music.player.collapse": "Сховати керування",
+  "plugin.music.widget.now-playing.name": "Зараз грає",
+  "plugin.music.widget.now-playing.description": "Що грає Музика, з кнопками й тим, що далі",
+  "plugin.music.widget.nowPlaying": "Зараз грає",
+  "plugin.music.widget.lastPlayed": "Останнє",
+  "plugin.music.widget.radio": "Радіо",
+  "plugin.music.widget.upNext": "Далі",
+  "plugin.music.widget.empty": "Ще нічого не грало",
+  "plugin.music.widget.open": "Відкрити Музику"
 }

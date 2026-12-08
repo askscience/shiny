@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Raadio · {country}",
   "plugin.music.home.empty": "Veel pole midagi näidata",
   "plugin.music.action.listen": "Kuula",
-  "plugin.music.player.collapse": "Peida juhtnupud"
+  "plugin.music.player.collapse": "Peida juhtnupud",
+  "plugin.music.widget.now-playing.name": "Praegu mängib",
+  "plugin.music.widget.now-playing.description": "Mida Muusika mängib, koos nuppude ja järgmiste lugudega",
+  "plugin.music.widget.nowPlaying": "Praegu mängib",
+  "plugin.music.widget.lastPlayed": "Viimati mängitud",
+  "plugin.music.widget.radio": "Raadio",
+  "plugin.music.widget.upNext": "Järgmisena",
+  "plugin.music.widget.empty": "Veel pole midagi mängitud",
+  "plugin.music.widget.open": "Ava Muusika"
 }

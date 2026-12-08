@@ -35,6 +35,11 @@ struct PluginListEntry {
     /// True when the plugin ships a `web/hud.js` top-bar contribution, loaded
     /// for the plugin simply being installed (not only when active).
     hud: bool,
+    /// The desktop widgets the plugin offers (`web/widgets.json`, its
+    /// `widgets` array), absent when it offers none. The page loads
+    /// `web/widget.js` only once the user places one of them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    widgets: Option<serde_json::Value>,
     /// Grouping category declared in `plugin.toml` (e.g. "Office", "Media").
     category: Option<String>,
     /// Capabilities declared in `plugin.toml` (e.g. "open-urls"), used by the
@@ -78,6 +83,7 @@ pub async fn list(
                 .as_ref()
                 .map(|dir| dir.join("hud.js").is_file())
                 .unwrap_or(false);
+            let widgets = plugin_web_dir.as_ref().and_then(|dir| read_widgets(dir));
             let (description, summary, category) = match &plugin_web_dir {
                 Some(dir) => (
                     crate::i18n::plugin_meta(&m.name, dir, "description", m.description.clone()),
@@ -110,10 +116,48 @@ pub async fn list(
                 surface,
                 web_app,
                 hud,
+                widgets,
             }
         })
         .collect();
     Ok(Json(json!({ "success": true, "data": entries })))
+}
+
+/// The `widgets` array of a plugin's `web/widgets.json`, when the file is
+/// there, parses, holds at least one widget and comes with its `widget.js`.
+fn read_widgets(web_dir: &std::path::Path) -> Option<serde_json::Value> {
+    if !web_dir.join("widget.js").is_file() {
+        return None;
+    }
+    let text = std::fs::read_to_string(web_dir.join("widgets.json")).ok()?;
+    let doc: serde_json::Value = serde_json::from_str(&text).ok()?;
+    let list = doc.get("widgets")?.as_array()?;
+    let valid: Vec<serde_json::Value> = list
+        .iter()
+        .filter(|w| w.get("id").and_then(|v| v.as_str()).is_some_and(|id| !id.is_empty()))
+        .cloned()
+        .collect();
+    (!valid.is_empty()).then_some(serde_json::Value::Array(valid))
+}
+
+#[cfg(test)]
+mod widget_tests {
+    use super::read_widgets;
+
+    #[test]
+    fn widgets_need_the_module_and_an_id() {
+        let dir = std::env::temp_dir().join(format!("shiny-widgets-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("widgets.json"), r#"{"widgets":[{"id":"a","sizes":["2x2"]},{"sizes":["1x1"]}]}"#).unwrap();
+        assert!(read_widgets(&dir).is_none(), "no widget.js, no widgets");
+        std::fs::write(dir.join("widget.js"), "export default {}").unwrap();
+        let got = read_widgets(&dir).unwrap();
+        assert_eq!(got.as_array().unwrap().len(), 1);
+        assert_eq!(got[0]["id"], "a");
+        std::fs::write(dir.join("widgets.json"), "not json").unwrap();
+        assert!(read_widgets(&dir).is_none());
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }
 
 /// GET /api/plugins/active — minimal endpoint the frontend uses to decide what

@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Elenco eliminato",
   "plugin.tasks.toast.next": "Prossima: {date}",
   "plugin.tasks.toast.saveFailed": "Impossibile salvare",
-  "plugin.tasks.toast.loadFailed": "Impossibile caricare le attività"
+  "plugin.tasks.toast.loadFailed": "Impossibile caricare le attività",
+  "plugin.tasks.widget.todo.name": "Da fare",
+  "plugin.tasks.widget.todo.description": "Le tue attività aperte, prima quelle in scadenza; spuntale direttamente qui",
+  "plugin.tasks.widget.tasks": "Attività",
+  "plugin.tasks.widget.complete": "Fatto",
+  "plugin.tasks.widget.allDone": "Niente da fare",
+  "plugin.tasks.widget.openTasks": "Apri Attività",
+  "plugin.tasks.widget.allLists": "Tutti gli elenchi",
+  "plugin.tasks.widget.unavailable": "Attività non disponibili"
 }

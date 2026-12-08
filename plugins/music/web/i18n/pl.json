@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Na razie nic tu nie ma",
   "plugin.music.action.listen": "Słuchaj",
-  "plugin.music.player.collapse": "Ukryj sterowanie"
+  "plugin.music.player.collapse": "Ukryj sterowanie",
+  "plugin.music.widget.now-playing.name": "Teraz odtwarzane",
+  "plugin.music.widget.now-playing.description": "Co gra Muzyka, z przyciskami i tym, co dalej",
+  "plugin.music.widget.nowPlaying": "Teraz odtwarzane",
+  "plugin.music.widget.lastPlayed": "Ostatnio odtwarzane",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Następne",
+  "plugin.music.widget.empty": "Jeszcze nic nie grało",
+  "plugin.music.widget.open": "Otwórz Muzykę"
 }

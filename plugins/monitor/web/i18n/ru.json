@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Ассистент хочет принудительно завершить {name} ({pid}). Несохранённые данные будут потеряны. Продолжить?",
   "plugin.monitor.toast.ended": "{name} получил запрос на завершение",
   "plugin.monitor.toast.killed": "{name} остановлен",
-  "plugin.monitor.toast.failed": "Не удалось завершить {name}"
+  "plugin.monitor.toast.failed": "Не удалось завершить {name}",
+  "plugin.monitor.widget.system.name": "Система",
+  "plugin.monitor.widget.system.description": "Загрузка процессора и памяти сейчас и за последнюю минуту; в большом размере диск, температура, сеть и батарея",
+  "plugin.monitor.widget.cpu": "ЦП",
+  "plugin.monitor.widget.ram": "ОЗУ",
+  "plugin.monitor.widget.disk": "Диск",
+  "plugin.monitor.widget.battery": "Батарея",
+  "plugin.monitor.widget.gpu": "ГП"
 }

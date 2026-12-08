@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Saraksts izdzēsts",
   "plugin.tasks.toast.next": "Nākamais: {date}",
   "plugin.tasks.toast.saveFailed": "Neizdevās saglabāt",
-  "plugin.tasks.toast.loadFailed": "Neizdevās ielādēt uzdevumus"
+  "plugin.tasks.toast.loadFailed": "Neizdevās ielādēt uzdevumus",
+  "plugin.tasks.widget.todo.name": "Darāmais",
+  "plugin.tasks.widget.todo.description": "Jūsu atvērtie uzdevumi, vispirms tie ar termiņu; atzīmējiet tos tepat",
+  "plugin.tasks.widget.tasks": "Uzdevumi",
+  "plugin.tasks.widget.complete": "Izdarīts",
+  "plugin.tasks.widget.allDone": "Nav darāmā",
+  "plugin.tasks.widget.openTasks": "Atvērt Uzdevumus",
+  "plugin.tasks.widget.allLists": "Visi saraksti",
+  "plugin.tasks.widget.unavailable": "Uzdevumi nav pieejami"
 }

@@ -195,5 +195,13 @@
   "plugin.music.home.stations": "Rádio · {country}",
   "plugin.music.home.empty": "Zatím tu nic není",
   "plugin.music.action.listen": "Poslechnout",
-  "plugin.music.player.collapse": "Skrýt ovládání"
+  "plugin.music.player.collapse": "Skrýt ovládání",
+  "plugin.music.widget.now-playing.name": "Právě hraje",
+  "plugin.music.widget.now-playing.description": "Co hraje Hudba, s ovládáním a tím, co přijde dál",
+  "plugin.music.widget.nowPlaying": "Právě hraje",
+  "plugin.music.widget.lastPlayed": "Naposledy hrané",
+  "plugin.music.widget.radio": "Rádio",
+  "plugin.music.widget.upNext": "Dále",
+  "plugin.music.widget.empty": "Zatím nic nehrálo",
+  "plugin.music.widget.open": "Otevřít Hudbu"
 }

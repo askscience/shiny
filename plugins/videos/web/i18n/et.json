@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Lapsed ja pere",
   "plugin.videos.discover.view.music": "Muusika",
   "plugin.videos.discover.view.news": "Uudised ja poliitika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Jätka vaatamist",
+  "plugin.videos.widget.continue.description": "Jätka videoid, mis jäid pooleli",
+  "plugin.videos.widget.open": "Ava Videod",
+  "plugin.videos.widget.left": "Jäänud {n} min"
 }

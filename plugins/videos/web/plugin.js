@@ -29,7 +29,7 @@ import {
  * the `agent:actions` event (`videos_play`, `videos_control`, and refreshes
  * after `videos_lists` and `videos_library`). Video files opened in Files
  * arrive through `onOpenFromFiles`; the desktop search hands over
- * `{ list }` and `{ show }`.
+ * `{ list }` and `{ show }`, the desktop widget (widget.js) `{ play: id }`.
  */
 
 import { apiFetch } from '../../js/api.js';
@@ -2605,12 +2605,13 @@ async function openFromFiles(d) {
   if (tileEl) playQueue(items, { start: 0 });
 }
 
-/* ── Opening a list or a show from the desktop search ───────── */
+/* ── Opening a list, a show or a video from the desktop ─────── */
 
 function searchHitOf(d) {
   if (!d || d.name !== VIDEOS_PLUGIN) return null;
   if (typeof d.list === 'string' && d.list) return { list: d.list };
   if (typeof d.show === 'string' && d.show) return { show: d.show };
+  if (typeof d.play === 'string' && d.play) return { play: d.play };
   return null;
 }
 
@@ -2622,8 +2623,25 @@ function takeHandOff() {
   return Date.now() - (pending.ts || 0) < 60000 ? hit : null;
 }
 
+let lastPlayHit = { id: '', at: 0 };
+
+/** Play one video by id (the desktop widget's play), once: the mount and
+ *  the focus event both deliver the same hand-off. */
+async function playFromHandOff(id) {
+  if (lastPlayHit.id === id && Date.now() - lastPlayHit.at < 3000) return;
+  lastPlayHit = { id, at: Date.now() };
+  try {
+    const data = await get(`/api/videos/videos?${qs({ ids: id })}`);
+    const rows = data?.videos || [];
+    if (rows.length && tileEl) playQueue(rows, { start: 0 });
+  } catch (_) {
+    toast(m('toast.openFailed', null, 'This video could not be opened'), { type: 'error' });
+  }
+}
+
 function showSearchHit(hit) {
   if (!tileEl) return;
+  if (hit.play) { void playFromHandOff(hit.play); return; }
   if (hit.list) openDetail({ kind: 'list', id: hit.list });
   else if (hit.show) openDetail({ kind: 'show', name: hit.show });
 }

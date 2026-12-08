@@ -81,3 +81,29 @@ the window has loaded.
 See [README.md](README.md#reminders). The module adds nothing to the top
 bar; it collects fired reminders (when pushed, or by polling on servers
 without push), shows them with `notify()` and handles their actions.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `todo` ("To do"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `tasks-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | A checklist, one line per task; overdue titles in red. |
+| 2x4 | The same with the due date under each title. |
+| 4x2 | Two columns (one on a narrow phone card), the due date at the end of each line. |
+
+Open tasks come due first (by date and time), then the undated ones in
+their order; the head shows the list's name and how many are open, and
+the rows that do not fit are left out. The rounded box completes the
+task with `POST /api/tasks/items/:id/complete` and sends `tasks:changed`
+(so the window and Calendar refresh); the row stays ticked for a moment
+and a second tap in that time reopens it. A tap on the title opens the
+task in the window (`plugin:focus` with `{ task_id }`). The widget's
+settings (edit mode or its context menu) pick "All lists" or one list,
+saved in the widget's `config.list`. Empty: "Nothing to do", with a
+button that opens Tasks.
+
+It reads `GET /api/tasks/items?view=all` (with `list=` for one list) and
+`GET /api/tasks/lists` once a minute while the desktop is visible, and on
+`tasks:changed` or a `tasks_*` assistant action.

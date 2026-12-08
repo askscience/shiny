@@ -187,5 +187,12 @@
   "plugin.calendar.calendars.tasks": "Taken",
   "plugin.calendar.calendars.birthdays": "Verjaardagen",
   "plugin.calendar.calendars.fromTasks": "Uit Taken",
-  "plugin.calendar.calendars.fromContacts": "Uit Contacten"
+  "plugin.calendar.calendars.fromContacts": "Uit Contacten",
+  "plugin.calendar.widget.today.name": "Vandaag",
+  "plugin.calendar.widget.today.description": "De afspraken van vandaag en de komende dagen, elk in de kleur van zijn agenda",
+  "plugin.calendar.widget.tomorrow": "Morgen",
+  "plugin.calendar.widget.untitled": "Zonder titel",
+  "plugin.calendar.widget.nothingToday": "Niets vandaag",
+  "plugin.calendar.widget.nothingSoon": "Niets de komende dagen",
+  "plugin.calendar.widget.unavailable": "Agenda niet beschikbaar"
 }

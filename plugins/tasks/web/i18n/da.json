@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Liste slettet",
   "plugin.tasks.toast.next": "Næste: {date}",
   "plugin.tasks.toast.saveFailed": "Kunne ikke gemme",
-  "plugin.tasks.toast.loadFailed": "Kunne ikke indlæse opgaver"
+  "plugin.tasks.toast.loadFailed": "Kunne ikke indlæse opgaver",
+  "plugin.tasks.widget.todo.name": "To do",
+  "plugin.tasks.widget.todo.description": "Dine åbne opgaver, dem med forfaldsdato først; sæt flueben direkte her",
+  "plugin.tasks.widget.tasks": "Opgaver",
+  "plugin.tasks.widget.complete": "Udført",
+  "plugin.tasks.widget.allDone": "Intet at gøre",
+  "plugin.tasks.widget.openTasks": "Åbn Opgaver",
+  "plugin.tasks.widget.allLists": "Alle lister",
+  "plugin.tasks.widget.unavailable": "Opgaver er ikke tilgængelige"
 }

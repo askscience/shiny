@@ -201,5 +201,12 @@
   "plugin.calendar.calendars.tasks": "Zadaci",
   "plugin.calendar.calendars.birthdays": "Rođendani",
   "plugin.calendar.calendars.fromTasks": "Iz Zadataka",
-  "plugin.calendar.calendars.fromContacts": "Iz Kontakata"
+  "plugin.calendar.calendars.fromContacts": "Iz Kontakata",
+  "plugin.calendar.widget.today.name": "Danas",
+  "plugin.calendar.widget.today.description": "Današnji događaji i sljedeći dani, svaki u boji svojeg kalendara",
+  "plugin.calendar.widget.tomorrow": "Sutra",
+  "plugin.calendar.widget.untitled": "Bez naslova",
+  "plugin.calendar.widget.nothingToday": "Danas ništa",
+  "plugin.calendar.widget.nothingSoon": "Ništa idućih dana",
+  "plugin.calendar.widget.unavailable": "Kalendar nije dostupan"
 }

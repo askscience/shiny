@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asistents vēlas piespiedu kārtā aizvērt {name} ({pid}). Nesaglabātais darbs tiks zaudēts. Turpināt?",
   "plugin.monitor.toast.ended": "{name} tika lūgts aizvērties",
   "plugin.monitor.toast.killed": "{name} tika apturēts",
-  "plugin.monitor.toast.failed": "Neizdevās beigt {name}"
+  "plugin.monitor.toast.failed": "Neizdevās beigt {name}",
+  "plugin.monitor.widget.system.name": "Sistēma",
+  "plugin.monitor.widget.system.description": "Procesora un atmiņas noslodze tagad un pēdējā minūtē; lielajā izmērā disks, temperatūra, tīkls un akumulators",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disks",
+  "plugin.monitor.widget.battery": "Akumulators",
+  "plugin.monitor.widget.gpu": "GPU"
 }

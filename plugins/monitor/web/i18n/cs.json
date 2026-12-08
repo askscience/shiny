@@ -97,5 +97,12 @@
   "plugin.monitor.confirm.agentKill": "Asistent chce vynutit ukončení {name} ({pid}). Neuložená práce v něm bude ztracena. Pokračovat?",
   "plugin.monitor.toast.ended": "{name} byl požádán o ukončení",
   "plugin.monitor.toast.killed": "{name} byl zastaven",
-  "plugin.monitor.toast.failed": "{name} nelze ukončit"
+  "plugin.monitor.toast.failed": "{name} nelze ukončit",
+  "plugin.monitor.widget.system.name": "Systém",
+  "plugin.monitor.widget.system.description": "Vytížení procesoru a paměti teď a za poslední minutu; ve velké velikosti disk, teplota, síť a baterie",
+  "plugin.monitor.widget.cpu": "CPU",
+  "plugin.monitor.widget.ram": "RAM",
+  "plugin.monitor.widget.disk": "Disk",
+  "plugin.monitor.widget.battery": "Baterie",
+  "plugin.monitor.widget.gpu": "GPU"
 }

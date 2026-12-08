@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Lista borttagen",
   "plugin.tasks.toast.next": "Nästa: {date}",
   "plugin.tasks.toast.saveFailed": "Kunde inte spara",
-  "plugin.tasks.toast.loadFailed": "Kunde inte läsa in uppgifter"
+  "plugin.tasks.toast.loadFailed": "Kunde inte läsa in uppgifter",
+  "plugin.tasks.widget.todo.name": "Att göra",
+  "plugin.tasks.widget.todo.description": "Dina öppna uppgifter, de med förfallodatum först; bocka av dem direkt här",
+  "plugin.tasks.widget.tasks": "Uppgifter",
+  "plugin.tasks.widget.complete": "Klar",
+  "plugin.tasks.widget.allDone": "Inget att göra",
+  "plugin.tasks.widget.openTasks": "Öppna Uppgifter",
+  "plugin.tasks.widget.allLists": "Alla listor",
+  "plugin.tasks.widget.unavailable": "Uppgifterna är inte tillgängliga"
 }

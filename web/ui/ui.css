@@ -1304,3 +1304,26 @@ html[data-motion='depth'] .ui-panes.is-stacked .ui-pane:not(.is-floor) { transit
   .ui-hero-bg img { animation: none; }
   .ui-shelf-card-art { transition: none; }
 }
+
+/* ── Desktop widget content (components/widget.js) ───────────────
+   The desktop draws the card (web/css/widgets.css); these are the pieces a
+   plugin's widget puts in it. */
+.ui-widget { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; padding: 14px 16px; color: var(--text); }
+.ui-widget--bleed { padding: 0; }
+.ui-widget-head { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase; color: var(--text-secondary); }
+.ui-widget-head-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-widget-head-tail { margin-left: auto; flex: none; text-transform: none; letter-spacing: 0; font-weight: 500; }
+.ui-widget-meter { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; flex: none; }
+.ui-widget-meter > span { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width 0.4s ease; }
+.ui-widget-empty { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; color: var(--text-secondary); font-size: 13px; }
+.ui-widget-empty-action { border: 0; padding: 7px 14px; border-radius: 999px; background: var(--text); color: var(--bg); font: inherit; font-weight: 600; cursor: pointer; }
+.ui-widget-row { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.ui-widget-row { cursor: pointer; border-radius: 10px; }
+button.ui-widget-row:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.ui-widget-row-art { flex: none; width: 36px; height: 36px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text-secondary); }
+.ui-widget-row-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-widget-row-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.ui-widget-row-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-widget-row-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-widget-scrim { margin-top: auto; position: relative; padding: 12px 14px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7)); }
+.ui-widget-scrim .ui-widget-head, .ui-widget-scrim .ui-widget-row-sub { color: rgba(255, 255, 255, 0.8); }

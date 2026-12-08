@@ -11,13 +11,15 @@ sync. Month, week, day and agenda views; fifteen agent tools.
 | Runtime | `process` (not idle-stopped: it fires reminders and syncs) |
 | Crate | `shiny-calendar-plugin` |
 | Database tables | `calendar_events`, `calendar_calendars`, `calendar_accounts`, `calendar_tombstones`, `calendar_reminders_fired` |
-| Web surface | `web/plugin.js` (window), `web/hud.js` (reminder banners), prefix `calendar-*` |
+| Web surface | `web/plugin.js` (window), `web/hud.js` (reminder banners), `web/widget.js` (desktop widget, prefix `calendar-w-*`), prefix `calendar-*` |
 
 ## What it adds
 
 - The `calendar_*` tools ([tools.md](tools.md)).
 - The `/api/calendar/*` routes ([routes.md](routes.md)).
 - The Calendar window ([window.md](window.md)).
+- The "Today" desktop widget: today's events, the next days and a mini
+  month ([window.md](window.md#widget)).
 - Reminder notifications, with or without the window open (below).
 - The Tasks plugin's tasks (checkable) and Contacts' birthdays in every
   view, as hideable "Tasks" and "Birthdays" pseudo-calendars, when those
@@ -144,7 +146,7 @@ plugins/calendar/
 ├── src/caldav.rs, crypto.rs         CalDAV accounts and sync
 ├── src/search.rs                    desktop search items
 ├── src/routes.rs, tools/mod.rs      REST routes, agent tools
-└── web/plugin.js, plugin.css, model.js, hud.js, i18n/
+└── web/plugin.js, plugin.css, model.js, hud.js, widget.js, widget.css, widgets.json, i18n/
 ```
 
 ## Tests

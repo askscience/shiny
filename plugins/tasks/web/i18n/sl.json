@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Seznam izbrisan",
   "plugin.tasks.toast.next": "Naslednje: {date}",
   "plugin.tasks.toast.saveFailed": "Shranjevanje ni uspelo",
-  "plugin.tasks.toast.loadFailed": "Opravil ni bilo mogoče naložiti"
+  "plugin.tasks.toast.loadFailed": "Opravil ni bilo mogoče naložiti",
+  "plugin.tasks.widget.todo.name": "Za narediti",
+  "plugin.tasks.widget.todo.description": "Vaša odprta opravila, najprej tista z rokom; odkljukajte jih kar tukaj",
+  "plugin.tasks.widget.tasks": "Opravila",
+  "plugin.tasks.widget.complete": "Opravljeno",
+  "plugin.tasks.widget.allDone": "Nič za narediti",
+  "plugin.tasks.widget.openTasks": "Odpri Opravila",
+  "plugin.tasks.widget.allLists": "Vsi seznami",
+  "plugin.tasks.widget.unavailable": "Opravila niso na voljo"
 }

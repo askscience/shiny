@@ -1,4 +1,5 @@
 import { controlButton } from '../ui/components/button.js';
+import { editWidgets, widgetMenuEntries } from './widgets/widgetHost.js';
 /**
  * contextMenu.js — right-click context menus for the core desktop.
  *
@@ -698,7 +699,7 @@ function desktopMenu() {
   // A vertical screen is one column and one workspace, so the switcher has
   // nothing to offer — the layout menu is all that is left.
   if (!workspacesEnabled()) {
-    return [{ type: 'heading', label: t('ctx.desktop') }, ...exitFs, layout];
+    return [{ type: 'heading', label: t('ctx.desktop') }, ...exitFs, layout, editWidgetsItem()];
   }
   const wss = getWorkspacesList();
   return [
@@ -716,7 +717,13 @@ function desktopMenu() {
     { type: 'separator' },
     { type: 'submenu', label: t('ctx.switchToWorkspace'), icon: 'ui/grid', items: switchWorkspaceItems() },
     layout,
+    { type: 'separator' },
+    editWidgetsItem(),
   ];
+}
+
+function editWidgetsItem() {
+  return { type: 'item', label: t('widgets.edit', null, 'Edit widgets'), icon: 'ui/grid', onClick: () => editWidgets(true) };
 }
 
 function workspaceDotMenu(index) {
@@ -1024,6 +1031,18 @@ export function initContextMenu() {
       e.preventDefault();
       closeAllMenus();
       openMenu(desktopMenu(), e.clientX, e.clientY);
+      return;
+    }
+
+    // A widget, the widget grid in edit mode, or the phone's home screen
+    // (the launcher as home) → the widget menu.
+    const phoneHome = document.documentElement.dataset.launcherHome === '1'
+      && document.documentElement.dataset.phone === '1'
+      && target.closest?.('#plugin-launcher');
+    if (target.closest?.('.desk-widget') || target.closest?.('.desk-widgets') || phoneHome) {
+      e.preventDefault();
+      closeAllMenus();
+      openMenu(widgetMenuEntries(target), e.clientX, e.clientY);
       return;
     }
 

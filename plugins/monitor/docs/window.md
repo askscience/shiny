@@ -65,3 +65,22 @@ its detail are one pane at a time.
 About once a second for the overview and every two seconds for the list,
 only while the tile is mounted, on screen (`getClientRects()`), the page
 visible and the window not paused. Closing the window stops it.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `system` ("System"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `monitor-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x1 | CPU and RAM: the figure and a thin meter each. |
+| 4x1 (default) | The figures beside a bar sparkline of the last readings. |
+| 4x2 | Taller sparklines, then disk use of `/`, the CPU temperature, network down and up, and the battery (or the GPU's busy time on a machine without one). |
+
+Figures turn amber from 75% and red from 90% (temperatures from 80 and
+90 °C). The sparkline keeps the last 32 readings in memory, seeded from
+the sampler's own history on the first reading; each bar is a faint
+full-height track filled to its value. A tap opens the window.
+
+It reads `GET /api/monitor/overview` every three seconds, only while the
+desktop is visible (no window over it, the page shown).

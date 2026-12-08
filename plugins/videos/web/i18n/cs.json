@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Děti a rodina",
   "plugin.videos.discover.view.music": "Hudba",
   "plugin.videos.discover.view.news": "Zprávy a politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Pokračovat ve sledování",
+  "plugin.videos.widget.continue.description": "Navažte na videa, která jste zastavili v půlce",
+  "plugin.videos.widget.open": "Otevřít Videa",
+  "plugin.videos.widget.left": "Zbývá {n} min"
 }

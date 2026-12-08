@@ -495,6 +495,15 @@ check('the desktop search opens a show', calls.fetches.some((u) => u === '/api/v
 const resume = tile.querySelector('.videos-head-actions').querySelectorAll('.ui-tool')[0];
 check('the show offers the next episode', resume?.title === 'Play S01E02', resume?.title);
 
+/* ── The desktop widget's play hand-off ───────────────────────── */
+fire('plugin:focus', { name: 'videos', play: 'a' });
+await settle();
+fire('plugin:focus', { name: 'videos', play: 'a' });
+await settle();
+st = api._playerState();
+check('the widget hand-off plays that video', st.open && st.queue.join(',') === 'a' && st.index === 0, st.queue.join(','));
+check('the same hand-off twice plays it once', calls.fetches.filter((u) => u === '/api/videos/videos?ids=a').length === 1);
+
 /* ── Window menu and unmount ──────────────────────────────────── */
 const menu = surface.contextMenu();
 check('the window menu offers play or pause', menu[0].type === 'item' && typeof menu[0].onClick === 'function');

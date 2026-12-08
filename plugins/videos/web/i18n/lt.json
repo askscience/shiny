@@ -181,5 +181,9 @@
   "plugin.videos.discover.view.kids": "Vaikai ir šeima",
   "plugin.videos.discover.view.music": "Muzika",
   "plugin.videos.discover.view.news": "Naujienos ir politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Žiūrėti toliau",
+  "plugin.videos.widget.continue.description": "Tęsk vaizdo įrašus, kuriuos sustabdei pusiaukelėje",
+  "plugin.videos.widget.open": "Atverti Vaizdo įrašus",
+  "plugin.videos.widget.left": "Liko {n} min."
 }

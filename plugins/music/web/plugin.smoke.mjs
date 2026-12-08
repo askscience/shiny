@@ -419,6 +419,28 @@ check('music_play starts the first track', st.kind === 'track' && st.index === 0
 check('the window reports what plays', calls.posts.some((p) => p.url === '/api/music/state' && p.body.track_id === 'a'));
 check('the report also goes out as an event', dispatched.some((e) => e.type === 'music:nowplaying' && e.detail.kind === 'track'));
 
+/* ── The desktop widget's side ────────────────────────────────── */
+let snap = windowStub.__musicPlayer;
+check('the widget gets a live snapshot', snap?.live === true && snap.kind === 'track' && snap.track_id === 'a' && snap.playing === true);
+check('the snapshot lists the next tracks', (snap?.upcoming || []).map((x) => x.id).join(',') === 'b,c');
+check('the snapshot also goes out as an event', dispatched.some((e) => e.type === 'music:player' && e.detail.live));
+fire('music:command', { command: 'next' });
+await settle();
+check('the widget skips to the next track', api._playerState().index === 1);
+fire('music:command', { command: 'previous' });
+await settle();
+check('the widget goes back a track', api._playerState().index === 0);
+fire('music:command', { command: 'favorite' });
+await settle();
+check('the widget marks the track a favourite', calls.posts.some((p) => p.url === '/api/music/favorites' && p.body.on === true && p.body.track_ids[0] === 'a')
+  && windowStub.__musicPlayer.favorite === true);
+fire('music:command', { command: 'toggle' });
+await settle();
+check('the widget pauses', api._playerState().playing === false);
+fire('music:command', { command: 'toggle' });
+await settle();
+check('the widget plays again', api._playerState().playing === true);
+
 fire('agent:actions', [play]);
 await settle();
 check('the same action delivered twice plays once', api._playerState().queue.length === 3);
@@ -655,6 +677,19 @@ surface.unmount();
 await settle();
 check('closing the window silences it', api._playerState().playing === false);
 check('closing the window keeps the station', JSON.parse(storage.get('music.station') || 'null')?.stationuuid === 's1');
+check('the widget learns the window closed', windowStub.__musicPlayer?.live === false && windowStub.__musicPlayer.playing === false);
+
+/* ── The widget's play with the window closed reopens and resumes ── */
+windowStub.__pendingPluginFocus = { name: 'music', resume: 'station', track: null, ts: Date.now() };
+surface.mount();
+await settle();
+check('the widget hand-off resumes what played last', api._playerState().playing === true && api._playerState().kind === 'station');
+check('the hand-off is taken once', windowStub.__pendingPluginFocus === null);
+fire('plugin:focus', { name: 'music', resume: 'station' });
+await settle();
+check('the same hand-off through focus does not pause it again', api._playerState().playing === true);
+surface.unmount();
+await settle();
 
 if (failures) {
   console.log(`\n${failures} check(s) failed`);

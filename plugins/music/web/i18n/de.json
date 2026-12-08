@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Noch nichts zu zeigen",
   "plugin.music.action.listen": "Anhören",
-  "plugin.music.player.collapse": "Steuerung ausblenden"
+  "plugin.music.player.collapse": "Steuerung ausblenden",
+  "plugin.music.widget.now-playing.name": "Läuft gerade",
+  "plugin.music.widget.now-playing.description": "Was Musik spielt, mit den Tasten und dem, was als Nächstes kommt",
+  "plugin.music.widget.nowPlaying": "Läuft gerade",
+  "plugin.music.widget.lastPlayed": "Zuletzt gespielt",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Als Nächstes",
+  "plugin.music.widget.empty": "Noch nichts gespielt",
+  "plugin.music.widget.open": "Musik öffnen"
 }

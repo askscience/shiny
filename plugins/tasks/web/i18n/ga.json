@@ -93,5 +93,13 @@
   "plugin.tasks.toast.listDeleted": "Liosta scriosta",
   "plugin.tasks.toast.next": "An chéad cheann eile: {date}",
   "plugin.tasks.toast.saveFailed": "Níorbh fhéidir sábháil",
-  "plugin.tasks.toast.loadFailed": "Níorbh fhéidir na tascanna a lódáil"
+  "plugin.tasks.toast.loadFailed": "Níorbh fhéidir na tascanna a lódáil",
+  "plugin.tasks.widget.todo.name": "Le déanamh",
+  "plugin.tasks.widget.todo.description": "Do chuid tascanna oscailte, na cinn atá dlite ar dtús; cuir tic leo anseo",
+  "plugin.tasks.widget.tasks": "Tascanna",
+  "plugin.tasks.widget.complete": "Déanta",
+  "plugin.tasks.widget.allDone": "Faic le déanamh",
+  "plugin.tasks.widget.openTasks": "Oscail Tascanna",
+  "plugin.tasks.widget.allLists": "Gach liosta",
+  "plugin.tasks.widget.unavailable": "Níl na tascanna ar fáil"
 }

@@ -169,6 +169,45 @@ the same object: `{ kind, playing, track_id, title, artist, album, station,
 stationuuid, cover_url, position_s, duration_s, volume, muted, shuffle,
 repeat, queue_length, queue_index }`.
 
+## Widget
+
+`web/widget.js` draws the desktop widget **Now playing** (`web/widgets.json`,
+sizes 1x1, 2x2, 4x2 and 4x4, 4x2 by default; styles in `web/widget.css`):
+
+| Size | Shows |
+|---|---|
+| 1x1 | The cover with play/pause |
+| 2x2 | The cover full-bleed, the title and the artist over it, play/pause |
+| 4x2 | Cover, "Now playing" (or "Last played"), title, artist, progress, previous, play/pause, next and the favourite star |
+| 4x4 | The same with the next three tracks of the queue; a station, or an empty queue, draws the cover full-bleed with the controls over it |
+
+A station shows its ICY title with the artist and the station's name, and
+has no progress, previous or next. A tap on the card outside the buttons
+opens the window.
+
+How it talks to the window:
+
+- **Live state.** On every `renderPlayer()` (and with each report) the window
+  publishes a snapshot as the `music:player` window event and keeps the
+  latest on `window.__musicPlayer`: the report's fields plus `live` (the
+  window is open), `favorite`, `upcoming` (the next three tracks: `id,
+  title, artist, cover_url`), the exact position and `at` (when it was
+  taken, so the widget moves the bar on its own while it plays). Closing the
+  window publishes `live: false`.
+- **Buttons.** While the window is open the widget sends `music:command`
+  with `{ command: 'toggle' | 'next' | 'previous' | 'favorite' }`; the window
+  acts as on its own buttons.
+- **Window closed.** The widget shows what the window reported last
+  (`GET /api/music/state`; after six hours without a report, the newest
+  track of `GET /api/music/recent`), with the favourite and the next tracks
+  of the saved queue read through `GET /api/music/tracks?ids=`. The star
+  works through `POST /api/music/favorites`; previous and next wait for the
+  window. Play opens the window with `{ resume: 'track' | 'station', track }`
+  (`openPluginWith`, taken on mount or through `plugin:focus`, once): the
+  window waits for its saved queue and plays that track from where it
+  stopped (or the saved station).
+- **Nothing played yet**: an empty state whose button opens Music.
+
 ## Opened from Files
 
 The window registers with `onOpenFromFiles('music', ...)` (web/js/files.js),
@@ -214,4 +253,7 @@ and removes the old key when Radio is gone.
 `node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs` runs the
 window against a DOM shim (see [README](./README.md#tests)): Radio and
 Discover show cards without a click, chips refresh the grid in place,
-scrolling loads more, one Back on a phone, and Back restores the grid.
+scrolling loads more, one Back on a phone, and Back restores the grid; it
+also checks the widget's side (the snapshot, `music:command`, the resume
+hand-off). `node plugins/music/web/widget.test.mjs` runs the widget itself
+at every size, live and with the window closed.

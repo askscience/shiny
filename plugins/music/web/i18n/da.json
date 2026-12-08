@@ -187,5 +187,13 @@
   "plugin.music.home.stations": "Radio · {country}",
   "plugin.music.home.empty": "Intet at vise endnu",
   "plugin.music.action.listen": "Lyt",
-  "plugin.music.player.collapse": "Skjul knapperne"
+  "plugin.music.player.collapse": "Skjul knapperne",
+  "plugin.music.widget.now-playing.name": "Spiller nu",
+  "plugin.music.widget.now-playing.description": "Hvad Musik spiller, med knapperne og det, der kommer bagefter",
+  "plugin.music.widget.nowPlaying": "Spiller nu",
+  "plugin.music.widget.lastPlayed": "Sidst spillet",
+  "plugin.music.widget.radio": "Radio",
+  "plugin.music.widget.upNext": "Næste",
+  "plugin.music.widget.empty": "Intet spillet endnu",
+  "plugin.music.widget.open": "Åbn Musik"
 }

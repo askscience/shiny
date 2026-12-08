@@ -1,0 +1,103 @@
+/* Music's Now playing widget (widget.js). The card is .desk-widget
+   (container-type: size), its body .ui-widget.music-w with data-size. */
+
+.music-w { position: relative; cursor: pointer; }
+.music-w[data-size='4x2'] { justify-content: center; }
+.music-w-art {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text-secondary);
+}
+.music-w-art.is-empty { background: linear-gradient(140deg, #26335c, #5d4a8a 60%, #a3668c); color: rgba(255, 255, 255, 0.85); }
+.music-w-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.music-w-art.is-bleed { position: absolute; inset: 0; }
+.music-w-art.is-square {
+  height: min(calc(100cqh - 28px), 40cqw);
+  max-height: 100%;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* Buttons: round, icon only. */
+.music-w-btn.ui-btn--icon {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+.music-w-btn.ui-btn--icon:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.music-w-btn.ui-btn--icon:disabled { opacity: 0.4; cursor: default; }
+.music-w-btn.is-main.ui-btn--icon { width: 48px; height: 48px; background: var(--text); color: var(--bg); }
+.music-w-btn.is-main.ui-btn--icon:hover { background: color-mix(in srgb, var(--text) 85%, var(--bg)); }
+.music-w-btn.is-float.ui-btn--icon {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+.music-w-btn.is-float.ui-btn--icon:hover { background: #f0f0f0; }
+.music-w-btn.music-w-fav.ui-btn--icon { background: none; color: var(--text-secondary); }
+.music-w-btn.music-w-fav.is-on.ui-btn--icon { color: var(--accent); }
+.music-w-fav.is-on svg path, .music-w-fav.is-on svg polygon { fill: currentColor; }
+.music-w-only.ui-btn--icon { margin: auto; }
+
+/* 1x1: the cover with play/pause in a corner. */
+.music-w[data-size='1x1'] .music-w-btn.is-float.ui-btn--icon {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: min(40px, 40cqw);
+  height: min(40px, 40cqw);
+}
+
+/* Text */
+.music-w-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.music-w-title { font-size: 17px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.music-w-sub { font-size: 13.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Over a picture (2x2, and 4x4 without a queue). */
+.music-w-scrim { display: flex; flex-direction: column; gap: 8px; padding: 36px 14px 14px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.78) 55%); }
+.music-w-scrim-row { display: flex; align-items: flex-end; gap: 10px; min-width: 0; }
+.music-w-scrim .music-w-title { font-size: 15px; color: #fff; }
+.music-w-scrim .music-w-sub { color: rgba(255, 255, 255, 0.8); font-size: 12.5px; }
+.music-w-scrim .ui-widget-meter { background: rgba(255, 255, 255, 0.25); }
+.music-w-scrim .ui-widget-meter > span { background: #fff; }
+.music-w-scrim .music-w-btn.ui-btn--icon { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.music-w-scrim .music-w-btn.is-main.ui-btn--icon { background: #fff; color: #111; }
+.music-w-scrim .music-w-btn.music-w-fav.ui-btn--icon { background: none; }
+.music-w-scrim .music-w-btn.is-float.ui-btn--icon { background: #fff; color: #111; }
+.music-w[data-size='4x4'] .music-w-scrim .music-w-title { font-size: 20px; }
+
+/* 4x2 and 4x4: cover beside the text and the controls. */
+.music-w-top { display: flex; gap: 16px; min-height: 0; flex: none; align-items: center; }
+.music-w-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.music-w-info .ui-widget-meter { margin-top: 4px; }
+.music-w-controls { display: flex; align-items: center; gap: 8px; margin-top: 4px; min-width: 0; }
+.music-w-spacer { flex: 1; }
+
+.music-w[data-size='4x4'] .music-w-art.is-square { height: min(150px, 38cqh); }
+.music-w[data-size='4x4'] > .ui-widget-meter { margin: 4px 0 2px; }
+.music-w-queue { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+
+/* Small cells (the phone): tighter. */
+/* (Touch screens keep 44px buttons: web/ui gives every icon button that
+   minimum on a coarse pointer, so the cover gives way instead.) */
+@container (max-width: 380px) {
+  .music-w-top { gap: 12px; }
+  .music-w-art.is-square { height: min(calc(100cqh - 28px), 30cqw); }
+  .music-w-title { font-size: 15px; }
+  .music-w-sub { font-size: 12.5px; }
+  .music-w-btn.ui-btn--icon { width: 32px; height: 32px; }
+  .music-w-btn.is-main.ui-btn--icon { width: 40px; height: 40px; }
+  .music-w-controls { gap: 4px; }
+}

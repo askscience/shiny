@@ -201,5 +201,12 @@
   "plugin.calendar.calendars.tasks": "Tarefas",
   "plugin.calendar.calendars.birthdays": "Aniversários",
   "plugin.calendar.calendars.fromTasks": "De Tarefas",
-  "plugin.calendar.calendars.fromContacts": "De Contactos"
+  "plugin.calendar.calendars.fromContacts": "De Contactos",
+  "plugin.calendar.widget.today.name": "Hoje",
+  "plugin.calendar.widget.today.description": "Os eventos de hoje e dos próximos dias, cada um na cor do seu calendário",
+  "plugin.calendar.widget.tomorrow": "Amanhã",
+  "plugin.calendar.widget.untitled": "Sem título",
+  "plugin.calendar.widget.nothingToday": "Nada hoje",
+  "plugin.calendar.widget.nothingSoon": "Nada nos próximos dias",
+  "plugin.calendar.widget.unavailable": "Calendário indisponível"
 }

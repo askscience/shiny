@@ -179,5 +179,9 @@
   "plugin.videos.discover.view.kids": "Djeca i obitelj",
   "plugin.videos.discover.view.music": "Glazba",
   "plugin.videos.discover.view.news": "Vijesti i politika",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Nastavi gledati",
+  "plugin.videos.widget.continue.description": "Nastavi videozapise koje si zaustavio na pola",
+  "plugin.videos.widget.open": "Otvori Videozapise",
+  "plugin.videos.widget.left": "Još {n} min"
 }

@@ -229,5 +229,12 @@
   "plugin.calendar.calendars.tasks": "Kompiti",
   "plugin.calendar.calendars.birthdays": "Għeluq snin",
   "plugin.calendar.calendars.fromTasks": "Minn Kompiti",
-  "plugin.calendar.calendars.fromContacts": "Minn Kuntatti"
+  "plugin.calendar.calendars.fromContacts": "Minn Kuntatti",
+  "plugin.calendar.widget.today.name": "Illum",
+  "plugin.calendar.widget.today.description": "L-avvenimenti tal-lum u tal-ġranet li ġejjin, kull wieħed bil-kulur tal-kalendarju tiegħu",
+  "plugin.calendar.widget.tomorrow": "Għada",
+  "plugin.calendar.widget.untitled": "Bla titlu",
+  "plugin.calendar.widget.nothingToday": "Xejn illum",
+  "plugin.calendar.widget.nothingSoon": "Xejn fil-ġranet li ġejjin",
+  "plugin.calendar.widget.unavailable": "Il-kalendarju mhux disponibbli"
 }

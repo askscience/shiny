@@ -88,10 +88,33 @@ is handled once.
 - **Files**: video extensions open here (`web/js/files.js`); POST
   `/api/videos/open` turns them into rows and they play at once.
 - **Desktop search**: `plugin:focus` (or `window.__pendingPluginFocus`) with
-  `{ list }` opens a list, with `{ show }` a show.
+  `{ list }` opens a list, with `{ show }` a show, with `{ play }` (the
+  desktop widget) plays that video.
+
+## Widget
+
+`web/widget.js` draws the desktop widget **Continue watching**
+(`web/widgets.json`, sizes 2x2 and 4x2, 4x2 by default; styles in
+`web/widget.css`). It reads `GET /api/videos/videos?view=continue&limit=3`:
+library videos, opened files, YouTube and Discover rows stopped halfway,
+the last watched first.
+
+| Size | Shows |
+|---|---|
+| 2x2 | The first video's thumbnail full-bleed with its title, the show or author and the minutes left, a progress bar and play |
+| 4x2 | The same on the left, and the next two as small thumbnails with their progress and title on the right |
+
+Play (or one of the rows) opens the window with `{ play: <id> }`; the window
+takes it like the desktop search's hand-off (`window.__pendingPluginFocus`
+on mount, or `plugin:focus` when it is open, once), fetches the row with
+`GET /api/videos/videos?ids=` and plays it from where it stopped. A tap
+elsewhere on the card opens the window. With nothing to continue, an empty
+state whose button opens Videos. The widget reads the list again each time
+it comes back on screen (progress only moves while the window plays).
 
 ## Test
 
 `web/plugin.smoke.mjs` runs the window against a DOM shim and a fake API
 (`scripts/test-web.sh` runs it with the other windows' smoke tests);
+`web/widget.test.mjs` runs the Continue watching widget at both sizes;
 `scripts/test-responsive-ui.mjs videos` checks the layout at five sizes.

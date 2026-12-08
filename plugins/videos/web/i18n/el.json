@@ -177,5 +177,9 @@
   "plugin.videos.discover.view.kids": "Παιδιά και οικογένεια",
   "plugin.videos.discover.view.music": "Μουσική",
   "plugin.videos.discover.view.news": "Ειδήσεις και πολιτική",
-  "plugin.videos.discover.view.teded": "TED-Ed"
+  "plugin.videos.discover.view.teded": "TED-Ed",
+  "plugin.videos.widget.continue.name": "Συνέχεια παρακολούθησης",
+  "plugin.videos.widget.continue.description": "Συνέχισε τα βίντεο που σταμάτησες στη μέση",
+  "plugin.videos.widget.open": "Άνοιγμα Βίντεο",
+  "plugin.videos.widget.left": "Απομένουν {n} λεπ."
 }

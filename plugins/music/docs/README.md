@@ -48,6 +48,11 @@ tools.
   The next track is preloaded so albums run on without a gap. Media keys and
   the OS media controls work through `mediaSession`. Audio is served by track
   id with HTTP ranges, so seeking works on large files.
+- **Desktop widget.** "Now playing" (1x1 to 4x4): the cover, title and
+  artist (or the station and its song), play/pause, previous/next, progress,
+  the star and the next tracks; with the window closed it shows what played
+  last and play reopens the window and carries on. See
+  [window.md](./window.md#widget).
 - **Opens files from Files.** Double-clicking an mp3, flac, ogg, opus, m4a,
   aac or wav file in Files plays it at once and the queue carries on after
   it. A file outside the music folders is indexed on its own and kept out of
@@ -131,6 +136,7 @@ from the `plugin:focus` listener in `wireMusicEvents`).
 ```sh
 cargo test -p shiny-music-plugin
 node --experimental-vm-modules plugins/music/web/plugin.smoke.mjs
+node plugins/music/web/widget.test.mjs
 ```
 
 The Rust tests build MP3, FLAC and WAV fixtures in a temporary folder (no
@@ -149,7 +155,10 @@ the resolve route in the shared queue, an Archive item with its licence
 line, downloads, the masked key in the settings). It also checks that Radio
 and Discover open straight onto their cards, that chips refresh the grid in
 place, that scrolling loads the next page, that a detail page has one Back
-and that coming back restores the grid and its scroll.
+and that coming back restores the grid and its scroll, and the desktop
+widget's side: the `music:player` snapshot, `music:command` and the resume
+hand-off. The widget test draws the Now playing widget at every size, live
+and with the window closed.
 
 ## Replacing radio
 

@@ -1,0 +1,75 @@
+/* Tasks' desktop widget (widget.js): the checklist. The card and the
+   .ui-widget pieces come from the desktop. */
+
+.tasks-w-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.tasks-w[data-size='2x4'] .tasks-w-list { gap: 6px; }
+.tasks-w[data-size='4x2'] .tasks-w-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: max-content;
+  align-content: start;
+  column-gap: 16px;
+  row-gap: 4px;
+}
+
+.tasks-w-row { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+.tasks-w-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--text) 40%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.tasks-w-check:hover { border-color: var(--text-secondary); color: color-mix(in srgb, var(--text) 35%, transparent); }
+.tasks-w-check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tasks-w-row[data-priority='2'] .tasks-w-check { border-color: var(--warn, #e8b04a); }
+.tasks-w-row[data-priority='3'] .tasks-w-check { border-color: var(--error, #e5484d); border-width: 2px; }
+.tasks-w-row.is-done .tasks-w-check { border-color: var(--text); background: var(--text); color: var(--bg, #fff); }
+
+.tasks-w-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 2px 4px 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tasks-w-open:hover .tasks-w-title { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.tasks-w-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tasks-w-title { font-size: 14px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tasks-w-row.is-overdue .tasks-w-title { color: var(--error, #e5484d); }
+.tasks-w-row.is-done .tasks-w-title,
+.tasks-w-row.is-done.is-overdue .tasks-w-title { text-decoration: line-through; color: var(--text-secondary); }
+.tasks-w-due { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tasks-w-due[data-tone='overdue'] { color: var(--error, #e5484d); }
+.tasks-w-due[data-tone='today'] { color: var(--accent); }
+
+/* 4x2: the date sits at the end of the line. */
+.tasks-w[data-size='4x2'] .tasks-w-open { flex-direction: row; align-items: baseline; gap: 8px; }
+.tasks-w[data-size='4x2'] .tasks-w-title { flex: 1; min-width: 0; }
+.tasks-w[data-size='4x2'] .tasks-w-due { flex: none; max-width: 45%; }
+
+@media (pointer: coarse) {
+  .tasks-w-check { position: relative; width: 22px; height: 22px; }
+  .tasks-w-check::after { content: ''; position: absolute; inset: -6px; }
+}
+html[data-phone='1'] .tasks-w-title { font-size: 13.5px; }
+/* A narrow 4x2 (phone): one column, so the titles keep their room. */
+@container (max-width: 400px) {
+  .tasks-w[data-size='4x2'] .tasks-w-list { grid-template-columns: 1fr; }
+}
