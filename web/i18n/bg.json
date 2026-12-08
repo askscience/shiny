@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Часовник и време",
   "widgets.core.clock.description": "Часът, датата и времето там, където сте",
   "widgets.core.clock.noWeather": "Времето не е налично",
-  "widgets.core.clock.range": "Макс. {max} · Мин. {min}"
+  "widgets.core.clock.range": "Макс. {max} · Мин. {min}",
+  "launcher.pageHome": "Начало",
+  "launcher.pageApps": "Приложения"
 }

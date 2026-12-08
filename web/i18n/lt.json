@@ -1567,5 +1567,7 @@
   "widgets.core.clock.name": "Laikrodis ir orai",
   "widgets.core.clock.description": "Laikas, data ir orai ten, kur esate",
   "widgets.core.clock.noWeather": "Orai nepasiekiami",
-  "widgets.core.clock.range": "Maks. {max} · Min. {min}"
+  "widgets.core.clock.range": "Maks. {max} · Min. {min}",
+  "launcher.pageHome": "Pradžia",
+  "launcher.pageApps": "Programos"
 }

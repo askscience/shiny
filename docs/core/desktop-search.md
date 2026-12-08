@@ -12,9 +12,16 @@ server enforces that choice before anything is stored.
   before. From two characters the index answers too
   (`GET /api/search/local?q=`, 160 ms after the last key). The answers fill a
   results block in every launcher style, grouped by where they come from
-  (Notes, Files...), at most six per source. A row shows the title and either
-  a passage with the matched words or the subtitle (the folder of a file, the
-  tags of a note). Arrows and Enter work as for the plugins.
+  (Notes, Files...), at most six per source, as **cards**: photos, videos,
+  PDFs and documents show their picture on top (drawn by Files'
+  `renderFileThumb`), then a line with the source (the folder for a file)
+  and when it changed, the title, and either a passage with the matched
+  words or the subtitle. The command palette lays the same cards down as
+  rows. Arrows and Enter work as for the plugins. The plugins are found by
+  their name in the user's language too (Posta finds Mail).
+- **Phone**: the search field stays on top of both home pages (see
+  desktop.md, Phone); typing hides the pages and shows the matching apps,
+  then the result cards, two per row.
 - **Opening a result**: a file opens in its app (`pluginForFile`, Files when
   none); a folder opens in Files (`openWithPlugin({ dir: true })`); a plugin's
   item opens its window with the item's `open` args (`openPluginWith`), so

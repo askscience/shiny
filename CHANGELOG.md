@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The phone's home screen has two pages side by side under a search that
+  stays on top: Home, with your widgets and recent files, and Apps, with
+  every app; swipe between them, the dots show where you are. Typing shows
+  the matching apps and the results at once.
+- Search results are cards, on the desktop too: photos, videos and
+  documents show a preview, every card says where it comes from and when
+  it changed, with the passage that matched. Apps are found by their name
+  in your language.
+
 ## [0.4.7] - 2026-12-08
 
 ### Published plugins

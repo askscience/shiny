@@ -1547,5 +1547,7 @@
   "widgets.core.clock.name": "Horloge et météo",
   "widgets.core.clock.description": "L'heure, la date et la météo là où vous êtes",
   "widgets.core.clock.noWeather": "Météo indisponible",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Accueil",
+  "launcher.pageApps": "Apps"
 }

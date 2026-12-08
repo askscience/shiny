@@ -1548,5 +1548,7 @@
   "widgets.core.clock.name": "Sat i vrijeme",
   "widgets.core.clock.description": "Vrijeme, datum i prognoza tamo gdje ste",
   "widgets.core.clock.noWeather": "Prognoza nije dostupna",
-  "widgets.core.clock.range": "Maks. {max} · Min. {min}"
+  "widgets.core.clock.range": "Maks. {max} · Min. {min}",
+  "launcher.pageHome": "Početna",
+  "launcher.pageApps": "Aplikacije"
 }

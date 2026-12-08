@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Klok en weer",
   "widgets.core.clock.description": "De tijd, de datum en het weer waar je bent",
   "widgets.core.clock.noWeather": "Weer niet beschikbaar",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Start",
+  "launcher.pageApps": "Apps"
 }

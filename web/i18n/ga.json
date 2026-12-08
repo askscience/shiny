@@ -1586,5 +1586,7 @@
   "widgets.core.clock.name": "Clog agus aimsir",
   "widgets.core.clock.description": "An t-am, an dáta agus an aimsir san áit a bhfuil tú",
   "widgets.core.clock.noWeather": "Níl an aimsir ar fáil",
-  "widgets.core.clock.range": "Uas. {max} · Íos. {min}"
+  "widgets.core.clock.range": "Uas. {max} · Íos. {min}",
+  "launcher.pageHome": "Baile",
+  "launcher.pageApps": "Aipeanna"
 }

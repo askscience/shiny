@@ -330,30 +330,89 @@
 @keyframes launcher-launch { to { transform: scale(1.3); opacity: 0; } }
 
 /* ═══ Desktop search results (launcher.js renderResults) ══════
-   Files and what the plugins offer, grouped by where they come from; the
-   rows are the recent-file rows, the passage marks the matched words. */
-.launcher-results { display: flex; flex-direction: column; gap: 2px; flex: none; min-width: 0; }
+   Files and what the plugins offer, grouped by where they come from, as
+   cards: a picture on top for photos, videos and documents (Files draws
+   it), then the source and the time, the title and the matched passage. */
+.launcher-results { display: flex; flex-direction: column; gap: 4px; flex: none; min-width: 0; }
 .launcher-results.hidden { display: none; }
-.launcher-results > .launcher-section { padding: 10px 10px 4px; }
+.launcher-results > .launcher-section { padding: 10px 6px 4px; }
 .launcher-results > .launcher-section:first-child { padding-top: 2px; }
-.launcher-result .launcher-thumb { width: 40px; height: 40px; border-radius: 10px; }
+.launcher-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  align-items: start;
+  gap: 10px;
+  padding: 2px 2px 8px;
+}
+.launcher-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 16px;
+  border: 1px solid var(--ln-line);
+  background: var(--ln-tile);
+  transition: translate 0.3s var(--ease-out), box-shadow 0.25s ease, opacity 0.3s var(--ease-out);
+}
+.launcher-card:hover { translate: 0 -2px; box-shadow: var(--ln-shadow); }
+.launcher-card.is-sel { box-shadow: 0 0 0 2px var(--accent), var(--ln-shadow); }
+.launcher-card-media.launcher-thumb { width: 100%; height: 118px; border-radius: 0; border-bottom: 1px solid var(--ln-line); }
+.launcher-card-media .files-grid-img { transition: transform var(--duration-slow, 0.7s) var(--ease-out); }
+.launcher-card:hover .launcher-card-media .files-grid-img { transform: scale(1.05); }
+.launcher-card-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 10px 12px 12px; }
+.launcher-card-src { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 10px; color: var(--muted); }
+.launcher-card-src > .ui-icon { flex: none; }
+.launcher-card-where { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.launcher-card-when { flex: none; margin-left: auto; }
+.launcher-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
 .launcher-snippet { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.launcher-card .launcher-snippet {
+  white-space: normal;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
 .launcher-snippet mark { background: none; color: var(--text); font-weight: 600; }
 .launcher-results-note { margin: 4px 10px 8px; font-size: 10px; color: var(--muted); }
 /* Over the wallpaper (grid, mosaic) the results sit on a panel of their own. */
 .lg-wrap > .launcher-results,
 .lm-wrap > .launcher-results {
-  width: min(640px, 100%);
-  max-height: 46vh;
+  width: min(1000px, 100%);
+  max-height: 58vh;
   overflow-y: auto;
   scrollbar-width: none;
-  padding: 8px;
-  border-radius: 18px;
+  padding: 10px;
+  border-radius: 20px;
   background: color-mix(in srgb, var(--ln-tile) 88%, transparent);
   box-shadow: var(--ln-shadow);
 }
 .lm-wrap > .launcher-results { width: min(1240px, 100%); margin-bottom: 14px; }
 .ls-cats > .launcher-results { grid-column: 1 / -1; }
+/* The palette is a list: there the cards lie down as rows. */
+.lc-list .launcher-cards { grid-template-columns: 1fr; gap: 2px; padding: 0; }
+.lc-list .launcher-card { flex-direction: row; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 10px; background: none; }
+.lc-list .launcher-card:hover { translate: none; box-shadow: none; }
+.launcher-card-lead { display: none; }
+.lc-list .launcher-card-media.launcher-thumb,
+.lc-list .launcher-card-lead.launcher-thumb { display: flex; width: 40px; height: 40px; border-radius: 10px; border: 0; }
+.lc-list .launcher-card-body { padding: 0; gap: 1px; }
+.lc-list .launcher-card-title { -webkit-line-clamp: 1; font-size: 13px; }
+.lc-list .launcher-card .launcher-snippet { -webkit-line-clamp: 1; }
 /* A line between the matching plugins and the results, only when both show. */
 .lc-list > .launcher-pick:not(.is-off) ~ .launcher-results { border-top: 1px solid var(--ln-line); margin-top: 6px; padding-top: 6px; }
 

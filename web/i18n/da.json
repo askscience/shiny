@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Ur og vejr",
   "widgets.core.clock.description": "Tid, dato og vejret, hvor du er",
   "widgets.core.clock.noWeather": "Vejret er ikke tilgængeligt",
-  "widgets.core.clock.range": "Maks. {max} · Min. {min}"
+  "widgets.core.clock.range": "Maks. {max} · Min. {min}",
+  "launcher.pageHome": "Hjem",
+  "launcher.pageApps": "Apps"
 }

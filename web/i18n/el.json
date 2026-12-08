@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Ρολόι και καιρός",
   "widgets.core.clock.description": "Η ώρα, η ημερομηνία και ο καιρός εκεί που βρίσκεστε",
   "widgets.core.clock.noWeather": "Ο καιρός δεν είναι διαθέσιμος",
-  "widgets.core.clock.range": "Μέγ. {max} · Ελάχ. {min}"
+  "widgets.core.clock.range": "Μέγ. {max} · Ελάχ. {min}",
+  "launcher.pageHome": "Αρχική",
+  "launcher.pageApps": "Εφαρμογές"
 }

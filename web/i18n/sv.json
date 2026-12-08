@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Klocka och väder",
   "widgets.core.clock.description": "Tid, datum och väder där du är",
   "widgets.core.clock.noWeather": "Vädret är inte tillgängligt",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Hem",
+  "launcher.pageApps": "Appar"
 }

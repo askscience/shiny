@@ -97,8 +97,14 @@ screen.
   the bottom bar (`tile-grid--phone`, `css/mobile.css`). `showPhoneWindow()`,
   `showPhoneHome()` and `stepPhoneWindow()` (`tiles.js`) drive it, and
   `<html data-phone-home="1">` marks the home screen.
-- **Home** — with no window on screen the launcher grid is the home screen; it
-  stays up until a window takes the screen (`data-launcher-home`).
+- **Home** — with no window on screen the launcher is the home screen; it
+  stays up until a window takes the screen (`data-launcher-home`). It has
+  the search on top, fixed, and two pages side by side that a swipe turns
+  (`buildPhoneHome` in `launcher.js`, `.lp-*` in `css/mobile.css`): **Home**,
+  the widgets and the recent files, and **Apps**, every plugin's icon; two
+  dots under them say which page shows (and turn it on a tap). Typing hides
+  the pages: the apps whose name matches, then the search results as cards.
+  While the widgets are being edited the pages hold still.
 - **The bottom bar** (`phoneShell.js`, `<html data-phone="1">`) — one thin
   strip along the bottom edge with a line in it and no buttons; the voice bar
   does not show on a phone, the bar carries its actions. A tap goes home

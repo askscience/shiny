@@ -68,3 +68,8 @@
 @media (pointer: coarse) {
   .clock-w-row { min-height: 40px; }
 }
+
+/* A narrow card (a phone's 2x2): the icon says "alarm", the time to it stays. */
+@container (max-width: 210px) {
+  .clock-w-alarm .ui-widget-head-label { display: none; }
+}

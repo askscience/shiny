@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Kello ja sää",
   "widgets.core.clock.description": "Aika, päivämäärä ja sää siellä missä olet",
   "widgets.core.clock.noWeather": "Sää ei ole saatavilla",
-  "widgets.core.clock.range": "Ylin {max} · Alin {min}"
+  "widgets.core.clock.range": "Ylin {max} · Alin {min}",
+  "launcher.pageHome": "Koti",
+  "launcher.pageApps": "Sovellukset"
 }

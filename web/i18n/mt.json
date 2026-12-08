@@ -1586,5 +1586,7 @@
   "widgets.core.clock.name": "Arloġġ u temp",
   "widgets.core.clock.description": "Il-ħin, id-data u t-temp fejn int",
   "widgets.core.clock.noWeather": "It-temp mhux disponibbli",
-  "widgets.core.clock.range": "Mass. {max} · Min. {min}"
+  "widgets.core.clock.range": "Mass. {max} · Min. {min}",
+  "launcher.pageHome": "Dar",
+  "launcher.pageApps": "Apps"
 }

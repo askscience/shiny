@@ -1548,5 +1548,7 @@
   "widgets.core.clock.name": "Pulkstenis un laikapstākļi",
   "widgets.core.clock.description": "Laiks, datums un laikapstākļi tur, kur esat",
   "widgets.core.clock.noWeather": "Laikapstākļi nav pieejami",
-  "widgets.core.clock.range": "Maks. {max} · Min. {min}"
+  "widgets.core.clock.range": "Maks. {max} · Min. {min}",
+  "launcher.pageHome": "Sākums",
+  "launcher.pageApps": "Lietotnes"
 }

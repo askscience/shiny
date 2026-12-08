@@ -1567,5 +1567,7 @@
   "widgets.core.clock.name": "Часы и погода",
   "widgets.core.clock.description": "Время, дата и погода там, где вы",
   "widgets.core.clock.noWeather": "Погода недоступна",
-  "widgets.core.clock.range": "Макс. {max} · Мин. {min}"
+  "widgets.core.clock.range": "Макс. {max} · Мин. {min}",
+  "launcher.pageHome": "Главная",
+  "launcher.pageApps": "Приложения"
 }

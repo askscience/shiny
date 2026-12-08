@@ -1547,5 +1547,7 @@
   "widgets.core.clock.name": "Reloj y tiempo",
   "widgets.core.clock.description": "La hora, la fecha y el tiempo donde estás",
   "widgets.core.clock.noWeather": "Tiempo no disponible",
-  "widgets.core.clock.range": "Máx. {max} · Mín. {min}"
+  "widgets.core.clock.range": "Máx. {max} · Mín. {min}",
+  "launcher.pageHome": "Inicio",
+  "launcher.pageApps": "Apps"
 }

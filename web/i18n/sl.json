@@ -1567,5 +1567,7 @@
   "widgets.core.clock.name": "Ura in vreme",
   "widgets.core.clock.description": "Čas, datum in vreme tam, kjer ste",
   "widgets.core.clock.noWeather": "Vreme ni na voljo",
-  "widgets.core.clock.range": "Najv. {max} · Najn. {min}"
+  "widgets.core.clock.range": "Najv. {max} · Najn. {min}",
+  "launcher.pageHome": "Domov",
+  "launcher.pageApps": "Aplikacije"
 }

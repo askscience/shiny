@@ -1567,5 +1567,7 @@
   "widgets.core.clock.name": "Hodiny a počasie",
   "widgets.core.clock.description": "Čas, dátum a počasie tam, kde ste",
   "widgets.core.clock.noWeather": "Počasie nie je dostupné",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Domov",
+  "launcher.pageApps": "Aplikácie"
 }

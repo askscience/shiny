@@ -23,9 +23,10 @@ big, within the sizes each widget allows.
   smaller screen than the one a layout was made on, widgets that no longer
   fit flow into the first free spot (`arrange()`): a view, the stored layout
   is not rewritten.
-- **Phone.** `launcher.js` puts the block from `phoneWidgetsElement()` under
-  the search field of the home screen: four columns as wide as the screen,
-  as many rows as needed. The phone has its own layout.
+- **Phone.** `launcher.js` puts the block from `phoneWidgetsElement()` on
+  the first page of the home screen (Home, the recent files under it; the
+  apps are on the next page): four columns as wide as the screen, as many
+  rows as needed. The phone has its own layout.
 - Not in the wearable face or the window overview.
 
 ## Managing them (as in KDE)

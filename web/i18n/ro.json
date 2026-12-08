@@ -1548,5 +1548,7 @@
   "widgets.core.clock.name": "Ceas și vreme",
   "widgets.core.clock.description": "Ora, data și vremea acolo unde ești",
   "widgets.core.clock.noWeather": "Vremea nu este disponibilă",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Acasă",
+  "launcher.pageApps": "Aplicații"
 }

@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Óra és időjárás",
   "widgets.core.clock.description": "Az idő, a dátum és az időjárás ott, ahol vagy",
   "widgets.core.clock.noWeather": "Az időjárás nem érhető el",
-  "widgets.core.clock.range": "Max. {max} · Min. {min}"
+  "widgets.core.clock.range": "Max. {max} · Min. {min}",
+  "launcher.pageHome": "Kezdőlap",
+  "launcher.pageApps": "Alkalmazások"
 }

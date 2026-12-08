@@ -1529,5 +1529,7 @@
   "widgets.core.clock.name": "Kell ja ilm",
   "widgets.core.clock.description": "Kellaaeg, kuupäev ja ilm seal, kus oled",
   "widgets.core.clock.noWeather": "Ilm pole saadaval",
-  "widgets.core.clock.range": "Max {max} · Min {min}"
+  "widgets.core.clock.range": "Max {max} · Min {min}",
+  "launcher.pageHome": "Avaleht",
+  "launcher.pageApps": "Rakendused"
 }

@@ -299,6 +299,85 @@ html[data-phone='1'][data-launcher-home='1'] .lg-wrap {
   padding-bottom: calc(var(--phone-dock-h) + 8px);
 }
 
+/* The home screen's pages (launcher.js buildPhoneHome): the search stays on
+   top; under it Home (widgets, recent files) and Apps, side by side, swiped
+   like a phone's; the dots say which one shows. Typing turns them into one
+   list: the matching apps, then the results as cards. */
+.lp-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: calc(var(--hud-header-total) + 8px);
+  padding-bottom: calc(var(--phone-dock-h) + 2px);
+  transform: translateY(calc(var(--ln-over) * 90px));
+}
+.lp-wrap > .launcher-search { flex: none; margin: 0 16px 12px; width: auto; }
+.lp-pages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.lp-pages::-webkit-scrollbar { display: none; }
+.lp-page {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 16px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.lp-page::-webkit-scrollbar { display: none; }
+.lp-page > .launcher-section { margin-top: 4px; }
+.lp-recents {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ln-tile) 80%, transparent);
+  border: 1px solid var(--ln-line);
+}
+.lp-recents > .launcher-recent--row { min-width: 0; padding: 6px 8px; border-radius: 14px; }
+.lp-page--apps > .lg-grid { margin-top: 4px; width: 100%; }
+.lp-apps-head { display: none; }
+.lp-dots { flex: none; display: flex; justify-content: center; gap: 7px; padding: 6px 0 4px; }
+.lp-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 32%, transparent);
+  transition: width 0.25s var(--ease-out), background 0.25s ease;
+}
+.lp-dot.is-on { width: 18px; background: var(--text); }
+/* Searching: Home and the dots step aside, Apps keeps only the matches and
+   the results follow as cards. */
+.lp-wrap.is-searching .lp-page--home,
+.lp-wrap.is-searching > .lp-dots { display: none; }
+.lp-wrap.is-searching .lp-pages { overflow-x: hidden; }
+.lp-wrap.is-searching .lp-apps-head { display: flex; }
+.lp-wrap.is-searching .lg-grid > .launcher-pick.is-off { display: none; }
+.lp-wrap.is-searching.no-apps .lp-apps-head,
+.lp-wrap.is-searching.no-apps .lg-grid { display: none; }
+.lp-page > .launcher-results { padding: 0; }
+.lp-page .launcher-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lp-page .launcher-card-media.launcher-thumb { height: 104px; }
+/* Editing the widgets: the page holds still under the fingers. */
+body.widgets-editing .lp-pages { overflow-x: hidden; }
+body.widgets-editing .lp-dots { visibility: hidden; }
+
 /* The switcher (the overview) owns the screen: the bar steps aside while it
    is up — a card or the backdrop leaves it. */
 html[data-phone='1'][data-overview] .phone-dock { visibility: hidden; }

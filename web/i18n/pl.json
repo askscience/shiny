@@ -1567,5 +1567,7 @@
   "widgets.core.clock.name": "Zegar i pogoda",
   "widgets.core.clock.description": "Godzina, data i pogoda tam, gdzie jesteś",
   "widgets.core.clock.noWeather": "Pogoda niedostępna",
-  "widgets.core.clock.range": "Maks. {max} · Min. {min}"
+  "widgets.core.clock.range": "Maks. {max} · Min. {min}",
+  "launcher.pageHome": "Start",
+  "launcher.pageApps": "Aplikacje"
 }

@@ -305,33 +305,89 @@ function titleHasQuery(title) {
   return words.length > 0 && words.every((w) => inTitle.some((t) => t.startsWith(w)));
 }
 
+/** File kinds a card can show a picture of (Files draws it). */
+const PREVIEW_EXT = {
+  is_image: /\.(jpe?g|png|gif|webp|avif|bmp|heic|svg)$/i,
+  is_video: /\.(mp4|m4v|mkv|webm|mov|avi|ogv)$/i,
+  is_pdf: /\.pdf$/i,
+  is_office: /\.(docx?|odt|rtf|xlsx?|ods|csv|pptx?|odp)$/i,
+  is_text: /\.(txt|md|markdown|log|json|ya?ml|toml|ini|conf|csv|tsv|js|mjs|ts|py|rs|go|c|h|cpp|java|sh|css|html?)$/i,
+};
+
+/** The Files entry a file hit stands for (what renderFileThumb reads). */
+function fileEntry(hit) {
+  const args = (hit.open && typeof hit.open === 'object') ? hit.open : {};
+  const path = args.path || hit.key;
+  const name = args.name || hit.title;
+  const entry = { path, name, kind: hit.kind === 'folder' ? 'dir' : 'file' };
+  for (const [flag, re] of Object.entries(PREVIEW_EXT)) if (re.test(name)) entry[flag] = true;
+  return entry;
+}
+
+/** When a hit was made or changed, short; `stamp` is seconds (or ms). */
+function hitTime(stamp) {
+  const n = Number(stamp) || 0;
+  if (n <= 0) return '';
+  return relativeTime(n > 1e12 ? Math.round(n / 1000) : n);
+}
+
+/**
+ * A search result as a card: a picture on top for what has one (photos,
+ * videos, PDFs, documents: Files draws them), then where it comes from and
+ * when, the title, and the passage that matched.
+ */
 function resultItem(hit, index) {
-  const btn = h('button', 'launcher-pick launcher-recent launcher-recent--row launcher-result');
+  const isFile = hit.source === 'files';
+  const entry = isFile ? fileEntry(hit) : null;
+  const visual = isFile && entry.kind === 'file' && (entry.is_image || entry.is_video || entry.is_pdf || entry.is_office);
+  const btn = h('button', `launcher-pick launcher-result launcher-card${visual ? ' has-media' : ''}`);
   btn.type = 'button';
   btn.dataset.result = String(index);
   btn.title = hit.subtitle ? `${hit.title} · ${hit.subtitle}` : hit.title;
-  const thumb = h('span', 'launcher-thumb');
-  const isFile = hit.source === 'files';
-  if (isFile && hit.kind === 'folder') thumb.appendChild(glyph('ui/folder', 22));
-  else if (isFile) thumb.appendChild(pluginIconEl(pluginForFile(hit.title) || 'files', { size: 24, fallback: 'ui/file' }));
-  else thumb.appendChild(pluginIconEl(hit.source, { size: 24, fallback: 'ui/puzzle' }));
-  const text = h('span', 'launcher-text');
-  text.append(h('b', '', hit.title));
+  const app = isFile ? (entry.kind === 'dir' ? 'files' : (pluginForFile(hit.title) || 'files')) : hit.source;
+  if (visual) {
+    const media = h('span', 'launcher-card-media launcher-thumb');
+    if (filesModule?.renderFileThumb) {
+      try { filesModule.renderFileThumb(media, entry); } catch (_) { media.appendChild(pluginIconEl(app, { size: 32, fallback: 'ui/file' })); }
+    } else {
+      media.appendChild(pluginIconEl(app, { size: 32, fallback: 'ui/file' }));
+    }
+    btn.append(media);
+  } else {
+    // Only the palette's rows show it (css): they line up with the files.
+    const lead = h('span', 'launcher-card-lead launcher-thumb');
+    lead.appendChild(entry?.kind === 'dir' ? glyph('ui/folder', 22) : pluginIconEl(app, { size: 24, fallback: isFile ? 'ui/file' : 'ui/puzzle' }));
+    btn.append(lead);
+  }
+  const card = h('span', 'launcher-card-body');
+  const src = h('span', 'launcher-card-src launcher-mono');
+  const where = isFile ? (hit.subtitle || sourceLabel('files')) : sourceLabel(hit.source);
+  src.append(
+    entry?.kind === 'dir' ? glyph('ui/folder', 14) : pluginIconEl(app, { size: 14, fallback: isFile ? 'ui/file' : 'ui/puzzle' }),
+    h('span', 'launcher-card-where', where),
+  );
+  const when = hitTime(hit.stamp);
+  if (when) src.append(h('span', 'launcher-card-when', when));
+  card.append(src, h('b', 'launcher-card-title', hit.title));
   // A passage helps when the words matched somewhere else than the title;
-  // when the title already shows them, the subtitle (a date, a folder, a
-  // sender) says more.
-  if (hit.snippet && !titleHasQuery(hit.title)) text.append(snippetEl(hit.snippet));
-  else if (hit.subtitle) text.append(h('span', '', hit.subtitle));
-  btn.append(thumb, text);
+  // when the title already shows them, the subtitle (a date, a sender) says more.
+  if (hit.snippet && !titleHasQuery(hit.title)) card.append(snippetEl(hit.snippet));
+  else if (hit.subtitle && !isFile) card.append(h('span', 'launcher-snippet', hit.subtitle));
+  btn.append(card);
   return btn;
 }
 
-/** Fill every results block of the current layout. */
+/** Fill every results block of the current layout: one group of cards per
+ *  place the answers come from. */
 function renderResults() {
   if (!body) return;
   const blocks = body.querySelectorAll('.launcher-results');
   const q = query.trim();
   const live = q.length >= SEARCH_MIN && found.q === q;
+  if (live && found.hits.some((hit) => hit.source === 'files') && !filesModule) {
+    // The pictures come from Files: draw again once its module is here.
+    void loadFilesModule().then((mod) => { if (mod && found.q === query.trim()) renderResults(); });
+  }
   for (const block of blocks) {
     block.textContent = '';
     if (!live || (!found.hits.length && !found.indexing)) {
@@ -346,7 +402,9 @@ function renderResults() {
     });
     for (const [source, list] of groups) {
       block.append(sectionHead(sourceLabel(source), list.length));
-      for (const [hit, i] of list) block.append(resultItem(hit, i));
+      const cards = h('div', 'launcher-cards');
+      for (const [hit, i] of list) cards.append(resultItem(hit, i));
+      block.append(cards);
     }
     if (found.indexing && !found.hits.length) {
       block.append(h('p', 'launcher-results-note launcher-mono', t('launcher.indexing', null, 'Indexing your files…')));
@@ -432,7 +490,7 @@ function pluginItem(p, variant) {
   const btn = h('button', `launcher-pick launcher-plugin launcher-plugin--${variant}`);
   btn.type = 'button';
   btn.dataset.plugin = p.name;
-  btn.dataset.search = norm(`${p.name} ${p.description || ''} ${p.category || ''}`);
+  btn.dataset.search = norm(`${p.name} ${name} ${p.description || ''} ${p.category || ''}`);
   btn.classList.toggle('is-active', isActive);
   btn.title = p.description || name;
   btn.setAttribute('aria-label', isActive
@@ -558,11 +616,70 @@ function categoryOf(p) {
   return (p.category || '').trim() || t('plugins.categoryOther', null, 'Other');
 }
 
+/* ── The phone's home screen ─────────────────────────────────────
+   The search stays on top of every page; under it two pages side by side,
+   swiped like a phone's: Home (the widgets and the recent files) and Apps
+   (every plugin). Typing turns both into one list of answers: the apps
+   whose name matches, then the search results as cards. */
+
+/** The page the phone's home screen shows (0 Home, 1 Apps), kept across redraws. */
+let phonePage = 0;
+
+function isPhoneHome() {
+  return isHome() && document.documentElement.dataset.phone === '1';
+}
+
+function buildPhoneHome(ctx) {
+  const wrap = h('div', 'lp-wrap');
+  const pages = h('div', 'lp-pages');
+  const home = h('section', 'lp-page lp-page--home');
+  home.setAttribute('aria-label', t('launcher.pageHome', null, 'Home'));
+  home.append(phoneWidgetsElement());
+  if (ctx.recents.length) {
+    const strip = h('div', 'lp-recents');
+    ctx.recents.slice(0, 5).forEach((entry, i) => strip.append(rv(recentItem(entry, 'row'), 0.08 + i * 0.04)));
+    home.append(rv(sectionHead(t('launcher.recents', null, 'Recent files')), 0.06), strip);
+  }
+  const apps = h('section', 'lp-page lp-page--apps');
+  apps.setAttribute('aria-label', t('launcher.pageApps', null, 'Apps'));
+  const grid = h('div', 'lg-grid');
+  plugins.forEach((p, i) => grid.append(rv(pluginItem(p, 'tile'), 0.1 + (i % 12) * 0.03)));
+  apps.append(h('div', 'launcher-section launcher-mono lp-apps-head', t('launcher.pageApps', null, 'Apps')), grid, resultsBlock());
+  pages.append(home, apps);
+
+  const dots = h('div', 'lp-dots');
+  dots.setAttribute('role', 'tablist');
+  [home, apps].forEach((page, i) => {
+    const dot = h('button', 'lp-dot');
+    dot.type = 'button';
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', page.getAttribute('aria-label'));
+    dot.addEventListener('click', () => pages.scrollTo({ left: i * pages.clientWidth, behavior: 'smooth' }));
+    dots.append(dot);
+  });
+  const paintDots = () => {
+    [...dots.children].forEach((d, i) => {
+      d.classList.toggle('is-on', i === phonePage);
+      d.setAttribute('aria-selected', String(i === phonePage));
+    });
+  };
+  pages.addEventListener('scroll', () => {
+    const w = pages.clientWidth || 1;
+    const page = Math.round(pages.scrollLeft / w);
+    if (page !== phonePage) { phonePage = page; paintDots(); }
+  }, { passive: true });
+  paintDots();
+  // Back on the page it showed (no animation) once the pages have a width.
+  requestAnimationFrame(() => { pages.scrollLeft = phonePage * pages.clientWidth; });
+
+  wrap.append(rv(searchField(t('launcher.search', null, 'Search')), 0), pages, dots);
+  return wrap;
+}
+
 function buildGrid(ctx) {
+  if (isPhoneHome()) return buildPhoneHome(ctx);
   const wrap = h('div', 'lg-wrap');
   wrap.append(rv(searchField(t('launcher.search', null, 'Search')), 0), resultsBlock());
-  // The phone's home screen carries the user's widgets above the apps.
-  if (isHome() && document.documentElement.dataset.phone === '1') wrap.append(phoneWidgetsElement());
   if (ctx.windows.length) {
     const strip = h('div', 'launcher-strip lg-windows');
     ctx.windows.slice(0, 5).forEach((tile, i) => strip.append(rv(windowItem(tile, 200), 0.05 + i * 0.04)));
@@ -748,6 +865,12 @@ function render() {
 function filter() {
   if (!body) return;
   const q = norm(query.trim());
+  // The phone's home screen: typing shows one list of answers.
+  const lp = body.querySelector('.lp-wrap');
+  if (lp) {
+    lp.classList.toggle('is-searching', !!q);
+    lp.classList.toggle('no-apps', !!q && !plugins.some((p) => norm(`${p.name} ${label(p.name)} ${p.description || ''} ${p.category || ''}`).includes(q)));
+  }
   const picks = body.querySelectorAll('.launcher-pick');
   let hits = 0;
   for (const item of picks) {
