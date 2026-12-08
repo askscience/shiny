@@ -1,0 +1,510 @@
+/**
+ * plugin.css: the Videos window.
+ *
+ * Loaded by plugin.js (`ensureStylesheet`); core does not inject a plugin's
+ * stylesheet. Everything is scoped under `.videos-tile`, uses theme tokens
+ * (the player's dark scrim aside: video is watched on black in every theme)
+ * and arranges core components without restyling any `.ui-*` class.
+ *
+ * The look follows Music: a compact display title with a mono meta line and
+ * grids of rounded artwork captioned in mono, here 16:9.
+ */
+
+.videos-tile {
+  --videos-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --videos-box: var(--surface-strong, var(--glass-strong));
+  --videos-box-hover: var(--ed-pill-hover, var(--glass-hover));
+  --videos-ink: var(--ed-pill-dark, var(--text));
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── Window bar ─────────────────────────────────────────────── */
+
+.videos-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--videos-line);
+}
+
+.videos-sections { flex: none; }
+
+.videos-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 420px;
+  margin-left: auto;
+}
+
+.videos-tile .is-busy .ui-icon { animation: videosSpin 1.2s linear infinite; }
+@keyframes videosSpin { to { transform: rotate(360deg); } }
+
+/* ── Body: rail + content ───────────────────────────────────── */
+
+.videos-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 188px minmax(0, 1fr);
+}
+
+.videos-tile--norail .videos-body { grid-template-columns: minmax(0, 1fr); }
+
+.videos-nav {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--videos-line);
+}
+.videos-nav[hidden] { display: none; }
+
+.videos-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.videos-nav-item:hover { background: var(--videos-box-hover); color: var(--text); }
+.videos-nav-item.is-active { background: var(--videos-box); color: var(--text); }
+
+.videos-content { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.videos-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 14px 20px 8px; }
+.videos-back[hidden] { display: none; }
+.videos-head-text { flex: 1 1 auto; min-width: 0; }
+.videos-head-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.videos-head-sub,
+.videos-row-sub,
+.videos-hero-meta,
+.videos-section-title,
+.videos-time,
+.videos-psub,
+.videos-prep-pct {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.videos-head-sub { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.videos-head-sub[hidden] { display: none; }
+.videos-head[hidden], .videos-head-title[hidden] { display: none; }
+.videos-head-actions { flex: none; display: flex; gap: 4px; }
+
+.videos-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 20px 24px; }
+.videos-status { padding: 32px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.videos-status-actions { display: flex; gap: 6px; }
+.videos-section-title { margin: 18px 0 10px; }
+.videos-home > .videos-section-title:first-child { margin-top: 6px; }
+
+/* Discover: no head over the grid, the chip strip is the only thing above it. */
+.videos-tile--browsing .videos-head { display: none; }
+.videos-filters { flex: none; padding: 10px 20px; min-width: 0; }
+.videos-filters[hidden] { display: none; }
+
+.videos-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 14px; }
+.videos-chips--scroll {
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  min-width: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+.videos-chips--scroll::-webkit-scrollbar { display: none; }
+.videos-chips--scroll > * { flex: none; }
+
+/* ── 16:9 card grids ────────────────────────────────────────── */
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-auto-rows: min-content;
+  gap: 18px 14px;
+  align-content: start;
+  padding-top: 6px;
+}
+.videos-grid.is-status { display: block; }
+
+.videos-card.ui-media-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "art" "meta";
+  row-gap: 7px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+.videos-card-num { display: none; }
+
+/* In-flow art with a fixed ratio (padding) so rows size from it. */
+.videos-card-art {
+  grid-area: art;
+  display: block;
+  position: relative;
+  height: 0;
+  padding-bottom: 56.25%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--videos-box);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: background var(--motion-feedback) var(--motion-ease), outline-color var(--motion-feedback) var(--motion-ease);
+}
+.videos-card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--duration-slow, 0.7s) var(--ease-out, ease);
+}
+.videos-card:hover .videos-card-art { background: var(--videos-box-hover); }
+.videos-card:hover .videos-card-art img { transform: scale(1.03); }
+.videos-card.is-current .videos-card-art { outline-color: var(--videos-ink); }
+.videos-card.is-watched .videos-card-art img { opacity: 0.72; }
+
+.videos-card-meta { grid-area: meta; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.videos-card-name,
+.videos-card-channel {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.videos-card-name { color: var(--text); }
+.videos-card-channel { color: var(--muted); }
+
+.videos-card-dur,
+.videos-card-watched {
+  position: absolute;
+  right: 6px;
+  bottom: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg, var(--surface)) 72%, transparent);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.videos-card-watched { right: auto; left: 6px; padding: 2px 4px; display: flex; }
+
+/* Where a started video was left. */
+.videos-card-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--bg, #000) 55%, transparent);
+}
+.videos-card-bar > span { display: block; height: 100%; background: var(--accent); }
+
+.videos-card-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--muted);
+}
+
+/* The menu button sits on the artwork: on hover with a mouse, always on touch. */
+.videos-card-more {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--motion-feedback, 0.15s) var(--motion-ease, ease);
+}
+.videos-card-more > .ui-icon {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg, var(--surface)) 78%, transparent);
+}
+.videos-card:hover .videos-card-more,
+.videos-card:focus-within .videos-card-more { opacity: 1; }
+html[data-phone] .videos-card-more { opacity: 1; }
+@media (hover: none) { .videos-card-more { opacity: 1; } }
+
+.videos-skel-art,
+.videos-skel-line { border-radius: 10px; background: var(--videos-box); animation: videosPulse 1.3s ease-in-out infinite; }
+.videos-skel-art { height: 0; padding-bottom: 56.25%; }
+.videos-skel-line { height: 9px; width: 82%; margin-top: 8px; border-radius: 4px; }
+.videos-skel-line.is-short { width: 52%; margin-top: 6px; }
+@keyframes videosPulse { 50% { opacity: 0.45; } }
+
+/* ── Rows (episodes, a list) ────────────────────────────────── */
+
+.videos-rows { display: flex; flex-direction: column; }
+.videos-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px 6px 6px;
+  border-bottom: 1px solid var(--videos-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.videos-row:hover { background: var(--videos-box-hover); }
+.videos-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.videos-row-art {
+  position: relative;
+  width: 112px;
+  height: 63px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--videos-box);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.videos-row-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.videos-row.is-watched .videos-row-art img { opacity: 0.65; }
+.videos-row-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.videos-row-title { font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.videos-row-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.videos-row.is-current .videos-row-title { color: var(--accent); }
+
+/* ── Detail hero ────────────────────────────────────────────── */
+
+.videos-hero { display: flex; align-items: flex-end; gap: 18px; padding: 6px 0 18px; }
+.videos-hero-art {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--videos-box);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.videos-hero-art.is-wide { width: 264px; height: 148px; }
+.videos-hero.is-playable .videos-hero-art { cursor: pointer; }
+.videos-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.videos-hero-text { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.videos-hero-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.videos-licence { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 0 14px; font-size: 12px; color: var(--muted); }
+.videos-licence > span,
+.videos-licence-link { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.videos-licence-link { color: var(--accent); text-decoration: none; }
+.videos-licence-link:hover { text-decoration: underline; }
+.videos-description { margin: 0; max-width: 720px; font-size: 13.5px; line-height: 1.55; color: var(--text); white-space: pre-line; }
+
+/* ── Folders and settings ───────────────────────────────────── */
+
+.videos-folders { display: flex; flex-direction: column; margin-bottom: 14px; }
+.videos-folder {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--videos-line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.videos-folder { cursor: pointer; border-radius: 8px; }
+button.videos-folder:hover { background: var(--videos-box-hover); }
+.videos-settings { display: flex; flex-direction: column; gap: 14px; max-width: 620px; }
+.videos-folder-add { display: flex; gap: 6px; align-items: center; }
+.videos-folder-add .ui-input { flex: 1 1 auto; min-width: 0; }
+
+/* ── The player ─────────────────────────────────────────────── */
+
+/* Over the rail and the content; in fullscreen over the window bar too. */
+.videos-player {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #000;
+  color: #fff;
+  outline: none;
+  overflow: hidden;
+  /* Sliders and the spinner read on black in every theme. */
+  --glass-strong: rgba(255, 255, 255, 0.28);
+  --accent: #fff;
+}
+.videos-player[hidden] { display: none; }
+
+/* Fullscreen video: the window bar (merged into core's header) steps aside
+   too; core's top bar still comes back at the screen edge. */
+.videos-tile--fullscreen .videos-bar { display: none; }
+body.fs-active #tile-grid .videos-tile.videos-tile--fullscreen > .tile-header--merged { display: none; }
+
+.videos-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.videos-video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.videos-video::cue { font-size: 1.15em; background: rgba(0, 0, 0, 0.62); }
+
+.videos-busy {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.videos-player.is-waiting .videos-busy { display: flex; }
+
+.videos-ptop,
+.videos-pbottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  padding: 10px 14px;
+  transition: opacity var(--motion-feedback, 0.2s) var(--motion-ease, ease);
+}
+.videos-ptop {
+  top: 0;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(rgba(0, 0, 0, 0.66), transparent);
+}
+.videos-pbottom {
+  bottom: 0;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 28px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.74));
+}
+.videos-player.is-idle { cursor: none; }
+.videos-player.is-idle .videos-ptop,
+.videos-player.is-idle .videos-pbottom { opacity: 0; pointer-events: none; }
+
+.videos-player .ui-btn { color: #fff; }
+.videos-player .ui-btn.is-on { background: rgba(255, 255, 255, 0.18); }
+.videos-player .ui-btn[hidden] { display: none; }
+
+.videos-ptext { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.videos-ptitle {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.videos-player .videos-psub,
+.videos-player .videos-time { color: rgba(255, 255, 255, 0.72); }
+
+.videos-seekrow { display: flex; align-items: center; gap: 10px; }
+.videos-seek { flex: 1 1 auto; min-width: 0; }
+.videos-time { flex: none; min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.videos-controls { display: flex; align-items: center; gap: 2px; }
+.videos-spacer { flex: 1 1 auto; }
+.videos-volume { width: 96px; flex: 0 1 96px; min-width: 48px; }
+
+/* While a copy is made, or a load failed. */
+.videos-prep {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.videos-prep[hidden] { display: none; }
+.videos-prep-box {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.videos-prep-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -0.03em; }
+.videos-prep-body { width: 100%; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.8); display: flex; flex-direction: column; gap: 8px; }
+.videos-prep-actions { display: flex; gap: 6px; }
+.videos-player .videos-prep-pct { color: rgba(255, 255, 255, 0.72); }
+
+@media (prefers-reduced-motion: reduce) {
+  .videos-skel-art, .videos-skel-line { animation: none; }
+  .videos-tile .is-busy .ui-icon { animation: none; }
+}
+
+/* ── Narrow window or phone ─────────────────────────────────── */
+
+.videos-body.is-stacked .videos-nav { border-right: 0; padding: 10px 12px; }
+.videos-body.is-stacked .videos-nav-item { padding: 12px; font-size: 15px; }
+
+@container (max-width: 620px) {
+  .videos-volume, .videos-speed { display: none; }
+}
+
+@container (max-width: 520px) {
+  /* Three sections do not fit by name in a narrow window: icons, as on a phone. */
+  .videos-sections > button.has-icon > span:not(.ui-icon) { display: none; }
+  .videos-sections > button.has-icon { padding: 6px 10px; min-width: 40px; }
+  .videos-head { padding: 10px 14px 6px; }
+  .videos-filters { padding: 8px 14px; }
+  .videos-scroll { padding: 2px 14px 18px; }
+  .videos-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 10px; }
+  .videos-card-name, .videos-card-channel { font-size: 9.5px; }
+  .videos-hero { flex-direction: column; align-items: flex-start; }
+  .videos-hero-art.is-wide { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .videos-hero-title { font-size: 21px; }
+  .videos-row { grid-template-columns: 88px minmax(0, 1fr) auto; }
+  .videos-row-art { width: 88px; height: 50px; }
+  .videos-prevbtn { display: none; }
+}

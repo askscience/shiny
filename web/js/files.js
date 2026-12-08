@@ -186,6 +186,11 @@ export const FILE_OPENERS = {
   // Audio the Music window can play (Chromium and QtWebEngine decode these).
   mp3: 'music', flac: 'music', ogg: 'music', oga: 'music', opus: 'music',
   m4a: 'music', aac: 'music', wav: 'music',
+  // Video (the Videos window plays these, converting what the engine cannot;
+  // without Videos installed the caller falls back to its own preview).
+  mp4: 'videos', m4v: 'videos', webm: 'videos', mkv: 'videos', mov: 'videos',
+  avi: 'videos', ogv: 'videos', wmv: 'videos', mpg: 'videos', mpeg: 'videos',
+  m2ts: 'videos', flv: 'videos', '3gp': 'videos', // .ts stays TypeScript
   // Text and code (the Editor plugin). When the opener is not installed,
   // openWithPlugin fails and the caller falls back to its own preview.
   js: 'editor', mjs: 'editor', cjs: 'editor', jsx: 'editor', ts: 'editor',

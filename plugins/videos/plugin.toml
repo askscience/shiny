@@ -1,0 +1,18 @@
+name = "videos"
+version = "0.1.0"
+min_host = "0.4.4"
+api_level = 1
+runtime = "process"
+entry_symbol = "shiny_plugin_entry"
+description = "Videos: your own videos and free, legal streaming in one player"
+summary = "Videos: local video library and free legal streaming"
+author = "shiny"
+skills_dir = "skills"
+web_dir = "web"
+migrations_dir = "migrations"
+category = "Media"
+# Lists and shows in the desktop search (not the videos: their files are in
+# the files index already).
+search = "titles"
+# Still in development: lives on main without being offered to anybody.
+publish = false

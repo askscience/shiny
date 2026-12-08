@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Added
+
+- A Videos plugin, in development and not offered yet: one player for the
+  videos in your Videos folder and for free, legal streaming from the
+  Internet Archive (public-domain films, cartoons, documentaries, classic
+  TV), PeerTube, Wikimedia Commons and NASA. It groups episodes into shows
+  with the next one to watch, resumes where you stopped, keeps Watch later
+  and your own lists, shows subtitles (files beside the video, tracks inside
+  it, a source's captions), goes fullscreen, and makes a playable copy with
+  ffmpeg of files the desktop cannot play as they are (MKV, AVI, HEVC). The
+  assistant can play, control and find videos. Video files opened in Files
+  play in it once it is installed.
+
 ## [0.4.4] - 2026-12-08
 
 ### Published plugins

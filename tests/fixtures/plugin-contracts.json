@@ -3626,6 +3626,192 @@
       "upgrade_ollama"
     ]
   },
+  "videos": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/videos/lists/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/videos/prepare/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/discover/browse"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/discover/sources"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/library"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/lists"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/lists/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/prepare/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/show"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/shows"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/state"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/stream/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/subtitles/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/thumb/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/videos"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/videos/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/discover/resolve"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/favorites"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/later"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/library/scan"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/lists"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/lists/:id/remove"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/lists/:id/videos"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/open"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/played"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/prepare/:id"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/progress"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/state"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/watched"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/videos/library/folders"
+      },
+      {
+        "auth": "auth",
+        "method": "Put",
+        "path": "/api/videos/lists/:id"
+      }
+    ],
+    "tools": [
+      "play_video",
+      "videos_control",
+      "videos_discover",
+      "videos_library",
+      "videos_lists",
+      "videos_now_playing",
+      "videos_play",
+      "videos_search",
+      "watch_video"
+    ]
+  },
   "word": {
     "api_level": 1,
     "routes": [

@@ -180,11 +180,13 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/skip-next.svg) | `ui/skip-next` | `— in-house` |
 | ![](ui/skip-previous.svg) | `ui/skip-previous` | `— in-house` |
 | ![](ui/solarize.svg) | `ui/solarize` | `— in-house` |
+| ![](ui/speed.svg) | `ui/speed` | `— in-house` |
 | ![](ui/sponge.svg) | `ui/sponge` | `— in-house` |
 | ![](ui/star.svg) | `ui/star` | `— in-house` |
 | ![](ui/stop.svg) | `ui/stop` | `— in-house` |
 | ![](ui/strikethrough.svg) | `ui/strikethrough` | `— in-house` |
 | ![](ui/stroke.svg) | `ui/stroke` | `— in-house` |
+| ![](ui/subtitles.svg) | `ui/subtitles` | `— in-house` |
 | ![](ui/suspend.svg) | `ui/suspend` | `— in-house` |
 | ![](ui/swatches.svg) | `ui/swatches` | `— in-house` |
 | ![](ui/synthme.svg) | `ui/synthme` | `— in-house` |

@@ -52,6 +52,7 @@ ecosystem. See the plugin's `docs/` folder and
 | `plugins/calculator` | `libshiny_calculator_plugin` | Office |
 | `plugins/studio` | `libshiny_studio_plugin` | Media |
 | `plugins/music` | `shiny-plugin-music` (process plugin) | Media |
+| `plugins/videos` | `shiny-plugin-videos` (process plugin) | Media |
 | `plugins/youtube` | `libshiny_youtube_plugin` | Media |
 | `plugins/updates` | `libshiny_updates_plugin` | System |
 | `plugins/installer` | `libshiny_installer_plugin` | System |

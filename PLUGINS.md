@@ -99,6 +99,11 @@ shiny/
 │       ├── plugin.toml
 │       ├── skills/music.md
 │       └── src/{lib.rs, plugin.rs, radio_browser.rs, tools/mod.rs}
+│   └── videos/                       # video library player + free legal streaming (Archive, PeerTube, Commons, NASA); not published yet
+│       ├── Cargo.toml
+│       ├── plugin.toml
+│       ├── skills/videos.md
+│       └── src/{lib.rs, plugin.rs, library.rs, convert.rs, discover/, tools/mod.rs}
 │   └── word/                         # word processor (.odt documents, .docx/PDF export via WordCraft) + editor window
 │       ├── Cargo.toml
 │       ├── plugin.toml
@@ -1046,6 +1051,7 @@ Before publishing a plugin:
 | `plugins/hello/` | Demo plugin from this doc, fully runnable. |
 | `plugins/traveler/` | The traveler domain plugin — 22 tools (trips, GPS, maps, navigation, diary, planning, artifact cards), its own OSM client, navigation builder, diary writer, and prose pipeline. |
 | `plugins/music/` | **Self-contained**: the local library (scan, tags, covers, MusicBrainz lookups, playlists, queue) and internet radio (`music_radio_*` tools, the ICY now-playing route) with the Music window (`web/plugin.js`). It replaces the published `radio` plugin through `replaces = ["radio"]` (docs/plugins/process-plugins.md). AI playback arrives as `music_station` / `music_selection` artifacts and is controlled through the `agent:actions` event. |
+| `plugins/videos/` | **Self-contained**: the user's video library (scan with ffprobe, names to shows and episodes, resume points, watched marks, lists, Watch later) and free, legal streaming from the Internet Archive, PeerTube, Wikimedia Commons and NASA, with the Videos window (`web/plugin.js`). Files the engine cannot play are remuxed or converted once with ffmpeg. Playback is driven by the `videos_*` tools through the `agent:actions` event. Not published yet (`publish = false`). |
 | `plugins/word/` | **Self-contained** — `doc_*` tools, its own `documents` table (`migrations/`), the `/api/documents` REST routes (`RouteSpec` + `route_handler`), and the Word window (`web/plugin.js`) all live in the plugin folder. Documents are real OpenDocument Text (`.odt`) bytes via the SDK codec (`crates/shiny-plugin-sdk/src/odt.rs`). Zero core footprint. |
 | `plugins/calc/` | **Self-contained** — `calc_*` tools, its own `spreadsheets` table, `/api/spreadsheets` routes, and the Calc window (`web/plugin.js`) all in the plugin folder. Cell grids (A1 refs) stored as a JSON map; formulas (`=SUM(A1:A3)`) evaluate live in the window; real **`.ods` import/export** via `crates/shiny-plugin-sdk/src/ods.rs`. |
 | `plugins/impress/` | **Self-contained** — `slide_*` tools, its own `presentations` table, `/api/presentations` routes, and the Impress window (`web/plugin.js`) all in the plugin folder. Decks are a JSON array of slides (six layouts, five themes, per-slide `transition` + `reveal` build); real **`.odp` import/export** via `crates/shiny-plugin-sdk/src/odp.rs`, which writes transitions as ODF `presentation:transition-style` and speaker notes; the slide look (boxes, type, colours) is `odp_spec.rs`, shared with the window so the editor shows what the file contains. |
