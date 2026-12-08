@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Zoom ind",
   "plugin.calc.toolbar.zoomOut": "Zoom ud",
   "plugin.calc.cell.edit": "Redigér celle",
-  "plugin.calc.cell.clear": "Ryd celle"
+  "plugin.calc.cell.clear": "Ryd celle",
+  "plugin.calc.widget.recent.name": "Seneste regneark",
+  "plugin.calc.widget.recent.description": "Dine nyeste regneark: tryk på et for at åbne det, eller start et nyt",
+  "plugin.calc.widget.label": "Regneark",
+  "plugin.calc.widget.new": "Nyt regneark",
+  "plugin.calc.widget.empty": "Ingen regneark endnu",
+  "plugin.calc.widget.unavailable": "Ikke tilgængelig lige nu"
 }

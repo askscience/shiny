@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Не удалось сохранить: {error}",
   "plugin.editor.toast.saved": "{name} сохранён",
   "plugin.editor.toast.tooManyTabs": "Сначала закройте вкладку",
-  "plugin.editor.toolbar.label": "Действия редактора"
+  "plugin.editor.toolbar.label": "Действия редактора",
+  "plugin.editor.widget.recent.name": "Недавние файлы",
+  "plugin.editor.widget.recent.description": "Последние открытые файлы: коснитесь, чтобы изменить, или создайте новый файл",
+  "plugin.editor.widget.label": "Файлы",
+  "plugin.editor.widget.new": "Новый файл",
+  "plugin.editor.widget.empty": "Нет недавних файлов",
+  "plugin.editor.widget.unavailable": "Сейчас недоступно"
 }

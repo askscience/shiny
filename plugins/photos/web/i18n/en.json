@@ -238,5 +238,20 @@
   "plugin.image.export.title": "Save a copy",
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Quality",
-  "plugin.image.export.save": "Save"
+  "plugin.image.export.save": "Save",
+
+  "plugin.photos.widget.frame.name": "Photo frame",
+  "plugin.photos.widget.frame.description": "Your photos one after another, from all of them, an album or this day in past years",
+  "plugin.photos.widget.onThisDay": "On this day",
+  "plugin.photos.widget.unavailable": "Photos not available",
+  "plugin.photos.widget.empty": "No photos yet",
+  "plugin.photos.widget.openPhotos": "Open Photos",
+  "plugin.photos.widget.openInPhotos": "Open in Photos",
+  "plugin.photos.widget.sourceAll": "All photos",
+  "plugin.photos.widget.sourceDay": "This day in past years",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Change every",
+  "plugin.photos.widget.seconds": "{n} seconds",
+  "plugin.photos.widget.minute": "1 minute",
+  "plugin.photos.widget.minutes": "{n} minutes"
 }

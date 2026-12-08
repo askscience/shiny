@@ -1,0 +1,63 @@
+/* Photos' desktop widget (widget.js): the photo frame. The card (and its
+   rounded clip) and the .ui-widget pieces come from the desktop. */
+
+.photos-w.ui-widget--bleed { position: relative; overflow: hidden; }
+
+.photos-w-stage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  cursor: pointer;
+  overflow: hidden;
+}
+.photos-w-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+.photos-w-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.photos-w-img.is-fading { animation: photos-w-fade 0.9s ease both; }
+@keyframes photos-w-fade {
+  from { opacity: 0; transform: scale(1.015); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photos-w-img.is-fading { animation-duration: 0.01s; }
+}
+
+/* The date over the picture (4x2, 4x4); taps go through to the photo. */
+.photos-w-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 26px 14px 11px;
+  pointer-events: none;
+}
+.photos-w-caption .ui-widget-head { font-size: 11px; }
+.photos-w-date {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photos-w[data-size='4x4'] .photos-w-date { font-size: 16px; }
+.photos-w-caption:empty { display: none; }

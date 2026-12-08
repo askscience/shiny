@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Bonġu",
+  "plugin.hello.widget.hello.description": "Tislima u counter: il-widget eżempju biex tikkopja meta tikteb tiegħek",
+  "plugin.hello.widget.title": "Bonġu",
+  "plugin.hello.widget.morning": "Bonġu",
+  "plugin.hello.widget.afternoon": "Wara nofsinhar it-tajjeb",
+  "plugin.hello.widget.evening": "Il-lejla t-tajba",
+  "plugin.hello.widget.add": "Żid {n}",
+  "plugin.hello.widget.step": "Għodd b'{n}",
+  "plugin.hello.widget.reset": "Irrisettja l-counter"
+}

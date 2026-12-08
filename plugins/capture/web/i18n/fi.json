@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Tallennus",
+  "plugin.capture.widget.rec.description": "Aloita ja lopeta näytön tallennus, seuraa sitä livenä ja toista viimeisin video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Tallenna näyttö",
+  "plugin.capture.widget.stop": "Pysäytä",
+  "plugin.capture.widget.pause": "Tauko",
+  "plugin.capture.widget.resume": "Jatka",
+  "plugin.capture.widget.recording": "Tallennetaan",
+  "plugin.capture.widget.paused": "Tauolla",
+  "plugin.capture.widget.live": "Livenä",
+  "plugin.capture.widget.liveOn": "Livenä: {names}",
+  "plugin.capture.widget.play": "Toista viimeisin video",
+  "plugin.capture.widget.empty": "Ei vielä videoita",
+  "plugin.capture.widget.unavailable": "Capture ei ole saatavilla",
+  "plugin.capture.widget.startFailed": "Tallennusta ei voitu aloittaa"
+}

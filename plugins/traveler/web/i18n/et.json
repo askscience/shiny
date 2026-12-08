@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Reis",
+  "plugin.traveler.widget.trip.description": "Kus sa oled, kui palju täna läbisid ja kui kiiresti, koos viimase päevikusissekandega",
+  "plugin.traveler.widget.today": "Täna",
+  "plugin.traveler.widget.lastSeen": "Viimati nähtud {when}",
+  "plugin.traveler.widget.diary": "Päevik",
+  "plugin.traveler.widget.noDiary": "Päevikusissekandeid veel pole",
+  "plugin.traveler.widget.noPosition": "Asukohta veel pole",
+  "plugin.traveler.widget.open": "Ava Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler pole saadaval"
+}

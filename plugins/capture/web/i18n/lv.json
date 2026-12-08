@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Ierakstīšana",
+  "plugin.capture.widget.rec.description": "Sāciet un apturiet ekrāna ierakstu, sekojiet tam tiešraidē un atskaņojiet pēdējo video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Ierakstīt ekrānu",
+  "plugin.capture.widget.stop": "Apturēt",
+  "plugin.capture.widget.pause": "Pauze",
+  "plugin.capture.widget.resume": "Turpināt",
+  "plugin.capture.widget.recording": "Notiek ierakstīšana",
+  "plugin.capture.widget.paused": "Pauzēts",
+  "plugin.capture.widget.live": "Tiešraidē",
+  "plugin.capture.widget.liveOn": "Tiešraidē: {names}",
+  "plugin.capture.widget.play": "Atskaņot pēdējo video",
+  "plugin.capture.widget.empty": "Vēl nav video",
+  "plugin.capture.widget.unavailable": "Capture nav pieejams",
+  "plugin.capture.widget.startFailed": "Ierakstu neizdevās sākt"
+}

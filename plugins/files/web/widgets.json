@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "recent",
+      "icon": "ui/history",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Recent",
+      "description": "The files you worked on last and their folders, with the free space on the disk"
+    }
+  ]
+}

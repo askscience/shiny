@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Kvalitet",
   "plugin.image.export.save": "Spara",
-  "plugin.image.sheet.label": "Lookar och justeringar"
+  "plugin.image.sheet.label": "Lookar och justeringar",
+
+  "plugin.photos.widget.frame.name": "Fotoram",
+  "plugin.photos.widget.frame.description": "Dina foton efter varandra: alla, ett album eller den här dagen tidigare år",
+  "plugin.photos.widget.onThisDay": "Den här dagen",
+  "plugin.photos.widget.unavailable": "Foton är inte tillgängliga",
+  "plugin.photos.widget.empty": "Inga foton än",
+  "plugin.photos.widget.openPhotos": "Öppna Foton",
+  "plugin.photos.widget.openInPhotos": "Öppna i Foton",
+  "plugin.photos.widget.sourceAll": "Alla foton",
+  "plugin.photos.widget.sourceDay": "Den här dagen tidigare år",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Byt var",
+  "plugin.photos.widget.seconds": "{n}:e sekund",
+  "plugin.photos.widget.minute": "minut",
+  "plugin.photos.widget.minutes": "{n}:e minut"
 }

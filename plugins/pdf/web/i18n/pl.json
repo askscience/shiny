@@ -309,5 +309,10 @@
   "plugin.pdf.toast.useWord": "Ten tekst jest tylko do odczytu: otwórz go w programie Word, aby go zmienić",
   "plugin.pdf.empty.writeInWord": "Pisz w programie Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Otwórz PDF, aby go czytać, komentować i porządkować, albo upuść tu plik .pdf. Dokumenty pisze się w programie Word, który zapisuje je też jako PDF.",
-  "plugin.pdf.menu.openInWord": "Otwórz w programie Word"
+  "plugin.pdf.menu.openInWord": "Otwórz w programie Word",
+  "plugin.pdf.widget.recent.name": "Ostatnie pliki PDF",
+  "plugin.pdf.widget.recent.description": "Twoje najnowsze pliki PDF: dotknij jednego, aby go przeczytać",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Brak plików PDF",
+  "plugin.pdf.widget.unavailable": "Teraz niedostępne"
 }

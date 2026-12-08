@@ -20,6 +20,10 @@ import { pickWindow, pickRegion, tileRect, tileTitle } from './picker.js';
  * The engine runs in the plugin (Rust): this window only says what to
  * record and where the window or the bubble is, in screen pixels, while
  * they move. Settings persist per user through /api/capture/settings.
+ *
+ * The desktop widget (widget.js) opens the window with `{ play: id }` (a
+ * recording from the library) or `{ record: true }` (start with these
+ * settings): see `takeHandOff`.
  */
 
 export const CAPTURE_PLUGIN = 'capture';
@@ -887,6 +891,8 @@ export function mountCaptureTile() {
     if (settings.camera) openBubble();
     disposers.push(onBubbleChange((st) => { settings.bubble.x = st.x; settings.bubble.y = st.y; saveSettings(); }));
     renderStatus();
+    takeHandOff();
+    runHandOff();
   })();
   poll();
   return tileEl;
@@ -915,6 +921,38 @@ export function getCaptureTileElement() {
   return tileEl;
 }
 
+/* ── Hand-offs from the desktop widget (widget.js) ──────────── */
+
+/* `openPluginWith('capture', …)`: `{ play: id }` plays one recording from
+   the library, `{ record: true }` starts recording with the window's
+   settings (a window or region source is picked first, as with Record).
+   One that arrives before the views are built waits for them. */
+let pendingHandOff = null;
+let lastHandOff = { key: '', at: 0 };
+
+function takeHandOff() {
+  const p = window.__pendingPluginFocus;
+  if (p?.name !== CAPTURE_PLUGIN || (typeof p.play !== 'string' && p.record !== true)) return;
+  window.__pendingPluginFocus = null;
+  if (Date.now() - (p.ts || 0) < 60000) pendingHandOff = { play: typeof p.play === 'string' ? p.play : null, record: p.record === true };
+}
+
+function runHandOff() {
+  const h = pendingHandOff;
+  if (!h || !tileEl || !views.library) return;
+  pendingHandOff = null;
+  // The same hand-off can come twice (the pending one at mount and its
+  // `plugin:focus`): run it once.
+  const key = JSON.stringify(h);
+  if (key === lastHandOff.key && Date.now() - lastHandOff.at < 3000) return;
+  lastHandOff = { key, at: Date.now() };
+  if (h.play) {
+    void showView('library').then(() => playRecording({ id: h.play }));
+  } else if (h.record && !isActive()) {
+    void showView('record').then(() => start({ record: true }));
+  }
+}
+
 let wired = false;
 export function wireCaptureEvents() {
   if (wired) return;
@@ -933,6 +971,14 @@ export function wireCaptureEvents() {
   });
   window.addEventListener('capture:open-project', (e) => {
     if (e.detail?.id) openProject(e.detail.id);
+  });
+  window.addEventListener('plugin:focus', (e) => {
+    const d = e.detail;
+    if (d?.name !== CAPTURE_PLUGIN || !tileEl) return;
+    if (typeof d.play !== 'string' && d.record !== true) return;
+    if (window.__pendingPluginFocus?.name === CAPTURE_PLUGIN) window.__pendingPluginFocus = null;
+    pendingHandOff = { play: typeof d.play === 'string' ? d.play : null, record: d.record === true };
+    runHandOff();
   });
 }
 

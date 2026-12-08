@@ -1,0 +1,16 @@
+/* editor widget: the rules of its own; the list, rows and hero are widgetRecent's (web/ui/ui.css). */
+
+/* Editor: the first lines of the latest file. */
+.editor-w-code {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  font: 11px/1.5 var(--font-mono, ui-monospace, 'DejaVu Sans Mono', monospace);
+  color: var(--text);
+  text-align: left;
+  white-space: pre;
+  -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  mask-image: linear-gradient(180deg, #000 72%, transparent);
+}

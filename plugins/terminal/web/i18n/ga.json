@@ -51,5 +51,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized geal",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Ordú",
+  "plugin.terminal.widget.command.description": "Na horduithe is fearr leat: rith ceann i dTeirminéal le tadhall agus taispeántar an t-aschur anseo",
+  "plugin.terminal.widget.title": "Orduithe",
+  "plugin.terminal.widget.empty": "Níl aon orduithe fós",
+  "plugin.terminal.widget.add": "Cuir ordú leis",
+  "plugin.terminal.widget.askCommand": "Ordú le rith",
+  "plugin.terminal.widget.askLabel": "Ainm ar an gcnaipe",
+  "plugin.terminal.widget.run": "Rith {command} i dTeirminéal",
+  "plugin.terminal.widget.type": "Clóscríobh {command} i dTeirminéal",
+  "plugin.terminal.widget.running": "Ag rith",
+  "plugin.terminal.widget.noOutput": "Gan aschur",
+  "plugin.terminal.widget.hint": "Taispeántar anseo aschur an ordaithe dheireanaigh a ritheadh as seo",
+  "plugin.terminal.widget.rename": "Athainmnigh",
+  "plugin.terminal.widget.edit": "Cuir an t-ordú in eagar",
+  "plugin.terminal.widget.pressEnter": "Rith é (brúigh Enter)",
+  "plugin.terminal.widget.moveUp": "Bog suas",
+  "plugin.terminal.widget.remove": "Bain"
 }

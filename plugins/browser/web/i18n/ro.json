@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "Se tipărește…",
   "plugin.browser.print.saved": "{name} a fost salvat în Descărcări",
   "plugin.browser.print.failed": "Pagina nu a putut fi tipărită",
-  "plugin.browser.drm.nextStart": "Se aplică de la următoarea pornire"
+  "plugin.browser.drm.nextStart": "Se aplică de la următoarea pornire",
+  "plugin.browser.widget.bookmarks.name": "Favorite",
+  "plugin.browser.widget.bookmarks.description": "Marcajele tale ca dale, cu o căutare care deschide browserul",
+  "plugin.browser.widget.search": "Caută pe web",
+  "plugin.browser.widget.unavailable": "Marcajele nu sunt disponibile",
+  "plugin.browser.widget.empty": "Încă nu există marcaje",
+  "plugin.browser.widget.openBrowser": "Deschide Browser"
 }

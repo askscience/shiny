@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Nagyítás",
   "plugin.calc.toolbar.zoomOut": "Kicsinyítés",
   "plugin.calc.cell.edit": "Cella szerkesztése",
-  "plugin.calc.cell.clear": "Cella törlése"
+  "plugin.calc.cell.clear": "Cella törlése",
+  "plugin.calc.widget.recent.name": "Legutóbbi táblázatok",
+  "plugin.calc.widget.recent.description": "A legújabb táblázatai: koppintson egyre a megnyitásához, vagy kezdjen újat",
+  "plugin.calc.widget.label": "Táblázatok",
+  "plugin.calc.widget.new": "Új táblázat",
+  "plugin.calc.widget.empty": "Még nincsenek táblázatok",
+  "plugin.calc.widget.unavailable": "Most nem érhető el"
 }

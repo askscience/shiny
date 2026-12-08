@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "Iniciando el episodio…",
   "plugin.feeds.steps.control": "Controlando la reproducción…",
   "plugin.feeds.steps.queue": "Actualizando la cola…",
-  "plugin.feeds.steps.download": "Descargando el episodio…"
+  "plugin.feeds.steps.download": "Descargando el episodio…",
+  "plugin.feeds.widget.headlines.name": "Titulares",
+  "plugin.feeds.widget.headlines.description": "Los últimos titulares de tus fuentes; toca uno para leerlo",
+  "plugin.feeds.widget.unavailable": "Fuentes no disponibles",
+  "plugin.feeds.widget.empty": "Aún no hay titulares",
+  "plugin.feeds.widget.openFeeds": "Abrir Fuentes",
+  "plugin.feeds.widget.allFeeds": "Todas las fuentes"
 }

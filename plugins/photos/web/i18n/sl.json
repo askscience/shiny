@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Oblika",
   "plugin.image.export.quality": "Kakovost",
   "plugin.image.export.save": "Shrani",
-  "plugin.image.sheet.label": "Videzi in prilagoditve"
+  "plugin.image.sheet.label": "Videzi in prilagoditve",
+
+  "plugin.photos.widget.frame.name": "Okvir za fotografije",
+  "plugin.photos.widget.frame.description": "Vaše fotografije ena za drugo: vse, album ali ta dan v preteklih letih",
+  "plugin.photos.widget.onThisDay": "Na ta dan",
+  "plugin.photos.widget.unavailable": "Fotografije niso na voljo",
+  "plugin.photos.widget.empty": "Še ni fotografij",
+  "plugin.photos.widget.openPhotos": "Odpri Fotografije",
+  "plugin.photos.widget.openInPhotos": "Odpri v Fotografijah",
+  "plugin.photos.widget.sourceAll": "Vse fotografije",
+  "plugin.photos.widget.sourceDay": "Ta dan v preteklih letih",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Menjaj vsakih",
+  "plugin.photos.widget.seconds": "{n} sekund",
+  "plugin.photos.widget.minute": "1 minuto",
+  "plugin.photos.widget.minutes": "{n} minut"
 }

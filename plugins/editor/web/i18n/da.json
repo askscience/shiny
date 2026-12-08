@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Kunne ikke gemme: {error}",
   "plugin.editor.toast.saved": "{name} er gemt",
   "plugin.editor.toast.tooManyTabs": "Luk en fane først",
-  "plugin.editor.toolbar.label": "Editorhandlinger"
+  "plugin.editor.toolbar.label": "Editorhandlinger",
+  "plugin.editor.widget.recent.name": "Seneste filer",
+  "plugin.editor.widget.recent.description": "De senest åbnede filer: tryk på en for at redigere den, eller start en ny fil",
+  "plugin.editor.widget.label": "Filer",
+  "plugin.editor.widget.new": "Ny fil",
+  "plugin.editor.widget.empty": "Ingen seneste filer",
+  "plugin.editor.widget.unavailable": "Ikke tilgængelig lige nu"
 }

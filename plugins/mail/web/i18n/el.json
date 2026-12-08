@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Αποθήκευση",
   "plugin.mail.settings.signatureTitle": "Υπογραφή για {email}",
   "plugin.mail.toast.signatureSaved": "Η υπογραφή αποθηκεύτηκε",
-  "plugin.mail.compose.suggestions": "Προτεινόμενοι παραλήπτες"
+  "plugin.mail.compose.suggestions": "Προτεινόμενοι παραλήπτες",
+  "plugin.mail.widget.inbox.name": "Εισερχόμενα",
+  "plugin.mail.widget.inbox.description": "Τα μη αναγνωσμένα και τα πιο πρόσφατα μηνύματα, με κουμπί για νέο μήνυμα",
+  "plugin.mail.widget.unread": "Μη αναγνωσμένα",
+  "plugin.mail.widget.noAccount": "Κανένας λογαριασμός αλληλογραφίας",
+  "plugin.mail.widget.unavailable": "Η αλληλογραφία δεν είναι διαθέσιμη",
+  "plugin.mail.widget.openMail": "Άνοιγμα Αλληλογραφίας",
+  "plugin.mail.widget.empty": "Κανένα μήνυμα",
+  "plugin.mail.widget.allAccounts": "Όλοι οι λογαριασμοί"
 }

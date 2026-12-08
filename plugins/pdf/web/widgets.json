@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "recent",
+      "icon": "apps/pdf",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Recent PDFs",
+      "description": "Your latest PDFs: tap one to read it"
+    }
+  ]
+}

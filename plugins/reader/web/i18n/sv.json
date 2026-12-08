@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitativ biologi",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitativ finans",
   "plugin.reader.arxiv.cat.econ": "Ekonomi",
-  "plugin.reader.arxiv.cat.eess": "Elektroteknik och systemvetenskap"
+  "plugin.reader.arxiv.cat.eess": "Elektroteknik och systemvetenskap",
+
+  "plugin.reader.widget.reading.name": "Läser",
+  "plugin.reader.widget.reading.description": "Boken du läser, hur långt du har kommit och en knapp för att fortsätta där du slutade",
+  "plugin.reader.widget.continue": "Fortsätt läsa",
+  "plugin.reader.widget.empty": "Ingen påbörjad bok",
+  "plugin.reader.widget.openLibrary": "Öppna biblioteket",
+  "plugin.reader.widget.unavailable": "Läsaren är inte tillgänglig"
 }

@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Kelionė",
+  "plugin.traveler.widget.trip.description": "Kur esate, kiek šiandien nukeliavote ir kokiu greičiu, su paskutiniu dienoraščio įrašu",
+  "plugin.traveler.widget.today": "Šiandien",
+  "plugin.traveler.widget.lastSeen": "Paskutinį kartą matyta {when}",
+  "plugin.traveler.widget.diary": "Dienoraštis",
+  "plugin.traveler.widget.noDiary": "Dienoraščio įrašų dar nėra",
+  "plugin.traveler.widget.noPosition": "Vietos dar nėra",
+  "plugin.traveler.widget.open": "Atverti Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler nepasiekiamas"
+}

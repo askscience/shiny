@@ -105,6 +105,30 @@ empty cells to its right. Cells keep the `calc-cell--data` class and
   sort, chart, undo, redo) or chart entries, then New, Save, Save as
   `.xlsx` / `.ods` and Delete.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent spreadsheets"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `calc-w-`). It has no
+settings. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The latest spreadsheets, one line each. |
+| 4x2 | The same in two columns (one on a narrow phone card). |
+| 4x4 | The latest spreadsheet big: the first 5 columns by 9 rows of the sheet it was left on (`workbook.active`), computed values from `GET /api/spreadsheets/:id`, numbers right aligned, no number formats; the icon when those cells are empty. The others are listed under it. |
+
+The spreadsheets come from `GET /api/spreadsheets`, newest first. Each row shows the Calc icon, the name and when it was last edited
+("5 min. ago", "yesterday", then the date; `Intl.RelativeTimeFormat` in the
+user's language); the rows that do not fit are left out.
+A tap on a row (or on the big preview) opens it in the window
+(`{ sheet_id }` through `openPluginWith`, taken by `plugin.js` on mount or on
+`plugin:focus`). The + in the head opens the window on a new spreadsheet (`{ new: token }`: `takeNewHandOff()` runs `newDoc()` once per token). Empty: the app icon and a line; a tap opens the
+window. It reloads once a minute while the desktop shows it, when it shows again, and on a `calc_*` assistant action.
+
+The layout and the code are shared with the other office widgets (Word,
+Impress, Calc, Editor, PDF): only the adapter at the end of `widget.js` and
+the preview rules at the end of `widget.css` differ.
+
 ## Development
 
 The app serves the installed copy of the plugin's web files; copy or

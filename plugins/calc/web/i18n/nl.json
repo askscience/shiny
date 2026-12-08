@@ -137,5 +137,11 @@
   "plugin.calc.tabs.moveLeft": "Naar links verplaatsen",
   "plugin.calc.tabs.moveRight": "Naar rechts verplaatsen",
   "plugin.calc.tabs.delete": "Werkblad verwijderen",
-  "plugin.calc.tabs.deleteConfirm": "Werkblad \"{name}\" verwijderen? Formules die het gebruiken tonen dan #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Werkblad \"{name}\" verwijderen? Formules die het gebruiken tonen dan #REF!.",
+  "plugin.calc.widget.recent.name": "Recente spreadsheets",
+  "plugin.calc.widget.recent.description": "Je nieuwste spreadsheets: tik erop om er een te openen of begin een nieuwe",
+  "plugin.calc.widget.label": "Spreadsheets",
+  "plugin.calc.widget.new": "Nieuwe spreadsheet",
+  "plugin.calc.widget.empty": "Nog geen spreadsheets",
+  "plugin.calc.widget.unavailable": "Nu niet beschikbaar"
 }

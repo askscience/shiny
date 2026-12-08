@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Odebrat z postranního panelu",
   "plugin.files.bookmark.removed": "„{name}“ odebráno z postranního panelu",
   "plugin.files.bookmark.rename": "Přejmenovat záložku…",
-  "plugin.files.bookmark.renameTitle": "Název záložky"
+  "plugin.files.bookmark.renameTitle": "Název záložky",
+
+  "plugin.files.widget.recent.name": "Nedávné",
+  "plugin.files.widget.recent.description": "Soubory, se kterými jste naposledy pracovali, a jejich složky, s volným místem na disku",
+  "plugin.files.widget.free": "{size} volno",
+  "plugin.files.widget.ofTotal": "z {size}",
+  "plugin.files.widget.diskTitle": "{free} volno z {total}",
+  "plugin.files.widget.openFiles": "Otevřít Soubory",
+  "plugin.files.widget.empty": "Žádné nedávné soubory",
+  "plugin.files.widget.unavailable": "Soubory nejsou k dispozici"
 }

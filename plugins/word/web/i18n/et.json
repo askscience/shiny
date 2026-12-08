@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Teine punkt",
   "plugin.word.tpl.reportConclusions": "Järeldused",
   "plugin.word.tpl.reportEnd": "Mis sellest järeldub.",
-  "plugin.word.tpl.notesTitle": "Märkmed"
+  "plugin.word.tpl.notesTitle": "Märkmed",
+  "plugin.word.widget.recent.name": "Viimased dokumendid",
+  "plugin.word.widget.recent.description": "Sinu uusimad dokumendid: puuduta ühte, et see avada, või alusta uut",
+  "plugin.word.widget.label": "Dokumendid",
+  "plugin.word.widget.new": "Uus dokument",
+  "plugin.word.widget.empty": "Dokumente veel pole",
+  "plugin.word.widget.unavailable": "Praegu pole saadaval"
 }

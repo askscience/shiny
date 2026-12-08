@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Formátum",
   "plugin.image.export.quality": "Minőség",
   "plugin.image.export.save": "Mentés",
-  "plugin.image.sheet.label": "Hangulatok és korrekciók"
+  "plugin.image.sheet.label": "Hangulatok és korrekciók",
+
+  "plugin.photos.widget.frame.name": "Fotókeret",
+  "plugin.photos.widget.frame.description": "A fotóid egymás után: mind, egy album vagy ez a nap a korábbi években",
+  "plugin.photos.widget.onThisDay": "Ezen a napon",
+  "plugin.photos.widget.unavailable": "A fotók nem érhetők el",
+  "plugin.photos.widget.empty": "Még nincsenek fotók",
+  "plugin.photos.widget.openPhotos": "Fotók megnyitása",
+  "plugin.photos.widget.openInPhotos": "Megnyitás a Fotókban",
+  "plugin.photos.widget.sourceAll": "Minden fotó",
+  "plugin.photos.widget.sourceDay": "Ez a nap a korábbi években",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Váltás ennyi időnként",
+  "plugin.photos.widget.seconds": "{n} másodperc",
+  "plugin.photos.widget.minute": "1 perc",
+  "plugin.photos.widget.minutes": "{n} perc"
 }

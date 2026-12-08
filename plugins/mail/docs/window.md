@@ -134,6 +134,36 @@ still runs nothing but the bridge), adds a script that reports clicks with
 reader pane. Outside the kiosk the raw message renders exactly as before. See
 [opening links](../../../PLUGINS.md) for the link-handler contract.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `inbox` ("Inbox"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `mail-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x1 | The unread count and the pencil (New message). |
+| 2x2 (default) | The count, then one line per latest message: sender, subject. |
+| 4x2 | The count on the left, the latest messages (sender over subject) on the right. |
+| 4x4 | The count in the head, the latest messages with their time. |
+
+The count is the INBOX unread of `GET /api/mail/changes` (memory and the
+local DB, no IMAP round trip), summed over the verified accounts; the
+messages are the first page of `GET /api/mail/list?account=…&folder=INBOX`
+of each of them (at most four), merged newest first. Unread lines carry an
+accent dot and a bolder sender; the rows that do not fit are left out.
+
+A tap on a message opens it in the window (`plugin:focus` with
+`{ account, folder, message }`, the launcher's hand-off). The pencil opens
+the compose box (`{ compose: true }`; a window that is still loading its
+accounts takes it on mount, like the message hand-off). With more than one
+verified account the widget's settings pick "All accounts" or one
+(`config.account`). No verified account: "No mail account" with a button
+that opens Mail.
+
+While the desktop is visible the widget asks `/api/mail/changes` every 30 s:
+the count follows it, and the list reloads when its `version` moves. A
+`mail_*` assistant action reloads it too.
+
 ## Integration
 
 - `wireMailEvents` reacts to agent actions (e.g. an AI-sent message, a sync).
@@ -142,6 +172,9 @@ reader pane. Outside the kiosk the raw message renders exactly as before. See
 
 ## Tests
 
+`node plugins/mail/web/widget.test.mjs`: the Inbox widget at each size,
+no account, the server down, opening a message, the compose hand-off, the
+changes poll, the account setting and unmount.
 `node plugins/mail/web/compose-html.test.mjs`: sanitizer, plain-text twin,
 quoting, signature and address helpers. `node plugins/mail/web/recipients.test.mjs`:
 the token under the caret, the pick, the seen-address book and the merged

@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Играть",
+  "plugin.happywalk.widget.play.description": "Ваши дела на фоне вида города и одно касание, чтобы вернуться в игру",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Играть",
+  "plugin.happywalk.widget.firstCase": "В офисе ждёт клиент",
+  "plugin.happywalk.widget.inCity": "Город: {city}",
+  "plugin.happywalk.widget.nextCase": "Дело {n}",
+  "plugin.happywalk.widget.solved": "Раскрыто",
+  "plugin.happywalk.widget.level": "Уровень",
+  "plugin.happywalk.widget.earned": "Заработано"
+}

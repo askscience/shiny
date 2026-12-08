@@ -156,5 +156,11 @@
   "plugin.contacts.label.school": "École",
   "plugin.contacts.add.email": "Ajouter un e-mail",
   "plugin.contacts.add.phone": "Ajouter un téléphone",
-  "plugin.contacts.add.url": "Ajouter un site web"
+  "plugin.contacts.add.url": "Ajouter un site web",
+  "plugin.contacts.widget.favorites.name": "Favoris",
+  "plugin.contacts.widget.favorites.description": "Vos contacts favoris en vignettes rondes ; touchez-en un pour l’ouvrir",
+  "plugin.contacts.widget.contacts": "Contacts",
+  "plugin.contacts.widget.unavailable": "Contacts indisponibles",
+  "plugin.contacts.widget.empty": "Aucun contact pour l'instant",
+  "plugin.contacts.widget.openContacts": "Ouvrir Contacts"
 }

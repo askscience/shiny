@@ -154,5 +154,11 @@
   "plugin.impress.color.dark": "Escuro",
   "plugin.impress.color.none": "Nenhuma",
   "plugin.impress.toolbar.inspector": "Definições do diapositivo",
-  "plugin.impress.inspector.title": "Diapositivo"
+  "plugin.impress.inspector.title": "Diapositivo",
+  "plugin.impress.widget.recent.name": "Apresentações recentes",
+  "plugin.impress.widget.recent.description": "As suas apresentações mais recentes com as capas: toque numa para a abrir ou crie uma nova",
+  "plugin.impress.widget.label": "Apresentações",
+  "plugin.impress.widget.new": "Nova apresentação",
+  "plugin.impress.widget.empty": "Nenhuma apresentação ainda",
+  "plugin.impress.widget.unavailable": "Indisponível de momento"
 }

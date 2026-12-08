@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Dæmpning",
   "plugin.studio.param.predelay": "Forsinkelse før",
   "plugin.studio.param.width": "Bredde",
-  "plugin.studio.param.spread": "Spredning"
+  "plugin.studio.param.spread": "Spredning",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Dine seneste projekter og din sidste rendering, klar til afspilning",
+  "plugin.studio.widget.empty": "Ingen projekter endnu",
+  "plugin.studio.widget.open": "Åbn Studio",
+  "plugin.studio.widget.unavailable": "Studio er ikke tilgængelig",
+  "plugin.studio.widget.playRender": "Afspil den sidste rendering",
+  "plugin.studio.widget.pause": "Pause",
+  "plugin.studio.widget.lastRender": "Sidste rendering",
+  "plugin.studio.widget.untitled": "Uden titel"
 }

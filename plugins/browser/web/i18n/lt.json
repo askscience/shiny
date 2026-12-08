@@ -169,5 +169,11 @@
   "plugin.browser.print.working": "Spausdinama…",
   "plugin.browser.print.saved": "{name} išsaugotas atsisiuntimuose",
   "plugin.browser.print.failed": "Nepavyko išspausdinti puslapio",
-  "plugin.browser.drm.nextStart": "Galioja nuo kito paleidimo"
+  "plugin.browser.drm.nextStart": "Galioja nuo kito paleidimo",
+  "plugin.browser.widget.bookmarks.name": "Adresynas",
+  "plugin.browser.widget.bookmarks.description": "Jūsų žymės plytelėse ir paieška, atidaranti naršyklę",
+  "plugin.browser.widget.search": "Ieškoti žiniatinklyje",
+  "plugin.browser.widget.unavailable": "Žymės nepasiekiamos",
+  "plugin.browser.widget.empty": "Žymių dar nėra",
+  "plugin.browser.widget.openBrowser": "Atidaryti Naršyklę"
 }

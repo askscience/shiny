@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Salvestan ekraanipilti…",
   "plugin.screenshot.steps.copy": "Kopeerin ekraanipilti…",
   "plugin.screenshot.steps.open": "Avan ekraanipilti…",
-  "plugin.screenshot.steps.delete": "Kustutan ekraanipilti…"
+  "plugin.screenshot.steps.delete": "Kustutan ekraanipilti…",
+  "plugin.screenshot.widget.shot.name": "Ekraanipilt",
+  "plugin.screenshot.widget.shot.description": "Jäädvusta kogu ekraan, ala või aken ja ava viimane pilt",
+  "plugin.screenshot.widget.open": "Ava rakenduses Ekraanipilt",
+  "plugin.screenshot.widget.smallButton": "Nupp väikseimas suuruses"
 }

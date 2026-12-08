@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+### Added
+
+- Widgets for 25 more plugins, in every language: Mail (unread and the latest
+  messages, a new message), Contacts (favourites as round tiles), Feeds
+  (headlines), Browser (bookmarks and a web search), Notes (one note written
+  and ticked right on the desktop, or the latest notes), Files (recent files
+  and the free space), Reader (the book you are reading), Photos (a photo
+  frame: all photos, an album or this day in past years), Word, Impress,
+  Calc, Editor and PDF (recent documents with a preview of the latest),
+  Recorder (a big record button and the last memo), Screenshot (screen,
+  region or window), Capture (start, stop and watch a screen recording),
+  Terminal (favourite commands and their output), Clock (the next alarm,
+  timers you can pause), Updates (waiting updates and the install button),
+  Calculator (a working calculator), Happy Walk and Oorbit (your game and
+  one tap back into it), Studio (latest projects and the last render),
+  Traveler (where you are and how far you went today) and Hello, the
+  example widget for plugin authors.
+- Shared widget pieces in the UI library: a big number, round tiles, a big
+  round action, fitting rows to the card, loading a widget's stylesheet and
+  the whole recent documents widget. A widget hears about its own settings
+  changes (`config(next)`).
+- Files answers `GET /api/files/space` (free and total space of the home's
+  disk) and Photos filters `/api/photos/items?day=MM-DD` (taken on this day
+  in any year), for their widgets.
+
 ## [0.4.6] - 2026-12-08
 
 ### Published plugins

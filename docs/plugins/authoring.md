@@ -328,7 +328,10 @@ A plugin can offer widgets for the desktop and the phone's home screen: it
 lists them in `web/widgets.json` (id, sizes in cells, default size, icon) and
 draws them in `web/widget.js`, loaded only once the user places one. See
 [Desktop widgets](../core/widgets.md#writing-a-widget-plugins) for the
-contract and the content pieces in `web/ui`.
+contract and the content pieces in `web/ui`. The `hello` plugin has a
+commented example widget and a step by step walk through in its README;
+remember the strings (`plugin.<name>.widget.*`, all 26 languages) and a
+`web/widget.test.mjs`.
 
 ---
 

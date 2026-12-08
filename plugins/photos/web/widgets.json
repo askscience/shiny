@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "frame",
+      "icon": "ui/image",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Photo frame",
+      "description": "Your photos one after another, from all of them, an album or this day in past years"
+    }
+  ]
+}

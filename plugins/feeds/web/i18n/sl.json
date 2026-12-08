@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Zaganjam epizodo…",
   "plugin.feeds.steps.control": "Upravljam predvajanje…",
   "plugin.feeds.steps.queue": "Posodabljam čakalno vrsto…",
-  "plugin.feeds.steps.download": "Prenašam epizodo…"
+  "plugin.feeds.steps.download": "Prenašam epizodo…",
+  "plugin.feeds.widget.headlines.name": "Naslovi",
+  "plugin.feeds.widget.headlines.description": "Najnovejši naslovi iz vaših virov; tapnite enega, da ga preberete",
+  "plugin.feeds.widget.unavailable": "Viri niso na voljo",
+  "plugin.feeds.widget.empty": "Še ni naslovov",
+  "plugin.feeds.widget.openFeeds": "Odpri Vire",
+  "plugin.feeds.widget.allFeeds": "Vsi viri"
 }

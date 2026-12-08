@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Nahrávanie",
+  "plugin.capture.widget.rec.description": "Spustite a zastavte nahrávanie obrazovky, sledujte ho naživo a prehrajte posledné video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Nahrať obrazovku",
+  "plugin.capture.widget.stop": "Zastaviť",
+  "plugin.capture.widget.pause": "Pozastaviť",
+  "plugin.capture.widget.resume": "Pokračovať",
+  "plugin.capture.widget.recording": "Nahráva sa",
+  "plugin.capture.widget.paused": "Pozastavené",
+  "plugin.capture.widget.live": "Naživo",
+  "plugin.capture.widget.liveOn": "Naživo na {names}",
+  "plugin.capture.widget.play": "Prehrať posledné video",
+  "plugin.capture.widget.empty": "Zatiaľ žiadne videá",
+  "plugin.capture.widget.unavailable": "Capture nie je dostupný",
+  "plugin.capture.widget.startFailed": "Nahrávanie sa nepodarilo spustiť"
+}

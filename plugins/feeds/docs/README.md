@@ -24,6 +24,8 @@ with resume, speed, an Up next queue and offline downloads. `feeds_*` and
 - The `/api/feeds` routes ([routes.md](routes.md)).
 - The Feeds window ([window.md](window.md)) and `web/hud.js`, which turns new
   items of feeds with notifications on into desktop notifications.
+- **Desktop widget** "Headlines": the latest titles of all feeds or one,
+  with source and age; a tap opens the article ([window.md](window.md#widget)).
 
 ## Modules
 
@@ -78,4 +80,6 @@ The HTTP client sends a generic user agent.
 `cargo test -p shiny-feeds-plugin` (parser, sanitizer, extraction, OPML,
 store, routes and tools); `cargo test -p shiny-feeds-plugin -- --ignored`
 fetches every starter feed and an article from the network.
-`node plugins/feeds/web/model.test.mjs` covers the window's pure helpers.
+`node plugins/feeds/web/model.test.mjs` covers the window's pure helpers;
+`node plugins/feeds/web/widget.test.mjs` the Headlines widget (sizes,
+empty and unavailable, opening an article, the feed setting, reloads).

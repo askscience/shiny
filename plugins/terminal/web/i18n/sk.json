@@ -50,5 +50,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized svetlý",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Príkaz",
+  "plugin.terminal.widget.command.description": "Vaše obľúbené príkazy: ťuknutím spustíte príkaz v Termináli a výstup sa zobrazí tu",
+  "plugin.terminal.widget.title": "Príkazy",
+  "plugin.terminal.widget.empty": "Zatiaľ žiadne príkazy",
+  "plugin.terminal.widget.add": "Pridať príkaz",
+  "plugin.terminal.widget.askCommand": "Príkaz na spustenie",
+  "plugin.terminal.widget.askLabel": "Názov na tlačidle",
+  "plugin.terminal.widget.run": "Spustiť {command} v Termináli",
+  "plugin.terminal.widget.type": "Napísať {command} v Termináli",
+  "plugin.terminal.widget.running": "Beží",
+  "plugin.terminal.widget.noOutput": "Žiadny výstup",
+  "plugin.terminal.widget.hint": "Tu sa zobrazí výstup posledného príkazu spusteného odtiaľto",
+  "plugin.terminal.widget.rename": "Premenovať",
+  "plugin.terminal.widget.edit": "Upraviť príkaz",
+  "plugin.terminal.widget.pressEnter": "Spustiť (stlačiť Enter)",
+  "plugin.terminal.widget.moveUp": "Posunúť nahor",
+  "plugin.terminal.widget.remove": "Odstrániť"
 }

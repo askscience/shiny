@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Kärbin salvestist…",
   "plugin.recorder.steps.export": "Ekspordin salvestise…",
   "plugin.recorder.steps.record": "Valmistan diktofoni ette…",
-  "plugin.recorder.steps.settings": "Kontrollin diktofoni seadeid…"
+  "plugin.recorder.steps.settings": "Kontrollin diktofoni seadeid…",
+  "plugin.recorder.widget.record.name": "Salvesta",
+  "plugin.recorder.widget.record.description": "Suur salvestusnupp, aeg salvestamise ajal ja viimane memo esitamiseks",
+  "plugin.recorder.widget.paused": "Peatatud",
+  "plugin.recorder.widget.starting": "Käivitamine",
+  "plugin.recorder.widget.unavailable": "Salvestised pole saadaval",
+  "plugin.recorder.widget.empty": "Salvestisi veel pole",
+  "plugin.recorder.widget.pause": "Paus",
+  "plugin.recorder.widget.play": "Esita viimane salvestis",
+  "plugin.recorder.widget.open": "Ava Diktofonis",
+  "plugin.recorder.widget.untitled": "Häälmemo",
+  "plugin.recorder.widget.last": "Viimane salvestis"
 }

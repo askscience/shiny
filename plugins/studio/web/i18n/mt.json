@@ -422,5 +422,15 @@
   "plugin.studio.param.damping": "Smorzar",
   "plugin.studio.param.predelay": "Pre-dewmien",
   "plugin.studio.param.width": "Wisa'",
-  "plugin.studio.param.spread": "Tixrid"
+  "plugin.studio.param.spread": "Tixrid",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "L-aħħar proġetti tiegħek u l-aħħar render, lest biex idoqq",
+  "plugin.studio.widget.empty": "Għad m'hemmx proġetti",
+  "plugin.studio.widget.open": "Iftaħ Studio",
+  "plugin.studio.widget.unavailable": "Studio mhux disponibbli",
+  "plugin.studio.widget.playRender": "Doqq l-aħħar render",
+  "plugin.studio.widget.pause": "Waqfa",
+  "plugin.studio.widget.lastRender": "L-aħħar render",
+  "plugin.studio.widget.untitled": "Bla titlu"
 }

@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Recorto la grabación…",
   "plugin.recorder.steps.export": "Exporto la grabación…",
   "plugin.recorder.steps.record": "Preparo la grabadora…",
-  "plugin.recorder.steps.settings": "Reviso los ajustes de la grabadora…"
+  "plugin.recorder.steps.settings": "Reviso los ajustes de la grabadora…",
+  "plugin.recorder.widget.record.name": "Grabar",
+  "plugin.recorder.widget.record.description": "Un gran botón de grabar, el tiempo mientras grabas y la última nota para reproducir",
+  "plugin.recorder.widget.paused": "En pausa",
+  "plugin.recorder.widget.starting": "Iniciando",
+  "plugin.recorder.widget.unavailable": "Grabaciones no disponibles",
+  "plugin.recorder.widget.empty": "Aún no hay grabaciones",
+  "plugin.recorder.widget.pause": "Pausa",
+  "plugin.recorder.widget.play": "Reproducir la última grabación",
+  "plugin.recorder.widget.open": "Abrir en Grabadora",
+  "plugin.recorder.widget.untitled": "Nota de voz",
+  "plugin.recorder.widget.last": "Última grabación"
 }

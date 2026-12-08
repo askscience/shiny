@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized ljus",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Kommando",
+  "plugin.terminal.widget.command.description": "Dina favoritkommandon: ett tryck kör ett i Terminal och utdata visas här",
+  "plugin.terminal.widget.title": "Kommandon",
+  "plugin.terminal.widget.empty": "Inga kommandon än",
+  "plugin.terminal.widget.add": "Lägg till kommando",
+  "plugin.terminal.widget.askCommand": "Kommando att köra",
+  "plugin.terminal.widget.askLabel": "Namn på knappen",
+  "plugin.terminal.widget.run": "Kör {command} i Terminal",
+  "plugin.terminal.widget.type": "Skriv {command} i Terminal",
+  "plugin.terminal.widget.running": "Körs",
+  "plugin.terminal.widget.noOutput": "Ingen utdata",
+  "plugin.terminal.widget.hint": "Här visas utdata från det senaste kommandot som körts härifrån",
+  "plugin.terminal.widget.rename": "Byt namn",
+  "plugin.terminal.widget.edit": "Redigera kommando",
+  "plugin.terminal.widget.pressEnter": "Kör det (tryck Retur)",
+  "plugin.terminal.widget.moveUp": "Flytta upp",
+  "plugin.terminal.widget.remove": "Ta bort"
 }

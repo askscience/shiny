@@ -40,6 +40,9 @@ import {
  *
  * AI wiring: `notes_*` tool outcomes arrive via `agent:actions`; the window
  * reloads and opens the note the assistant touched.
+ *
+ * The desktop widget (widget.js) edits the same notes: each side sends
+ * `notes:changed` ({ note_id, source }) after a save and the other reloads.
  */
 
 export const NOTES_PLUGIN = 'notes';
@@ -550,6 +553,8 @@ async function flush() {
     } else {
       patchRow(saved);
     }
+    // The desktop widget shows the same notes.
+    window.dispatchEvent(new CustomEvent('notes:changed', { detail: { note_id: saved.note_id, source: 'window' } }));
   })();
   try {
     await saving;
@@ -1259,8 +1264,9 @@ export function mountNotesTile() {
 
   setCurrent(null);
   void loadList().then(() => {
-    const id = takeHandOff();
-    if (id) void showNote(id);
+    const handed = takeHandOff();
+    if (handed?.note) void showNote(handed.note);
+    else if (handed?.new) void newNote();
   });
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('visibilitychange', onHide);
@@ -1330,12 +1336,21 @@ async function onAgentActions(e) {
 
 /* ── Opening a note from outside (the launcher's search) ─────── */
 
+/** A hand-off: `{ note }` shows a note, `{ new: true }` starts one. */
+function handOffOf(d) {
+  if (d?.name !== NOTES_PLUGIN) return null;
+  if (typeof d.note === 'string' && d.note) return { note: d.note };
+  if (d.new === true) return { new: true };
+  return null;
+}
+
 /** A hand-off left before the window mounted (`openPluginWith`). */
 function takeHandOff() {
   const pending = window.__pendingPluginFocus;
-  if (pending?.name !== NOTES_PLUGIN || typeof pending.note !== 'string') return null;
+  const hit = handOffOf(pending);
+  if (!hit) return null;
   window.__pendingPluginFocus = null;
-  return Date.now() - (pending.ts || 0) < 60000 ? pending.note : null;
+  return Date.now() - (pending.ts || 0) < 60000 ? hit : null;
 }
 
 /** Show one note, switching to the view that holds it. */
@@ -1362,12 +1377,29 @@ export function wireNotesEvents() {
   wired = true;
   window.addEventListener('agent:actions', (e) => void onAgentActions(e));
   window.addEventListener('plugin:focus', (e) => {
-    const d = e.detail;
-    if (d?.name !== NOTES_PLUGIN || typeof d.note !== 'string' || !tileEl) return;
+    const hit = handOffOf(e.detail);
+    if (!hit || !tileEl) return;
     if (window.__pendingPluginFocus?.name === NOTES_PLUGIN) window.__pendingPluginFocus = null;
-    void showNote(d.note);
+    if (hit.note) void showNote(hit.note);
+    else void newNote();
   });
   window.addEventListener('beforeunload', () => { if (dirty) void flush(); });
+  window.addEventListener('notes:changed', (e) => void onNoteChanged(e.detail));
+}
+
+/** The desktop widget saved a note: show its text unless it is being typed here. */
+async function onNoteChanged(detail) {
+  if (detail?.source !== 'widget' || !tileEl) return;
+  const id = detail.note_id;
+  const editing = current?.note_id === id
+    && (dirty || saving || document.activeElement === sourceEl || document.activeElement === titleInput);
+  if (current?.note_id !== id || editing) { void loadList(); return; }
+  try {
+    const full = await apiGet(id);
+    if (!full || !tileEl || current?.note_id !== id || dirty) return;
+    setCurrent(full);
+    patchRow(full);
+  } catch (_) { void loadList(); }
 }
 
 /** Entries core splices into this window's right-click menu. */

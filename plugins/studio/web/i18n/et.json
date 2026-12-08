@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Summutus",
   "plugin.studio.param.predelay": "Eelviivitus",
   "plugin.studio.param.width": "Laius",
-  "plugin.studio.param.spread": "Hajutus"
+  "plugin.studio.param.spread": "Hajutus",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Sinu viimased projektid ja viimane renderdus, valmis esitamiseks",
+  "plugin.studio.widget.empty": "Projekte veel pole",
+  "plugin.studio.widget.open": "Ava Studio",
+  "plugin.studio.widget.unavailable": "Studio pole saadaval",
+  "plugin.studio.widget.playRender": "Esita viimane renderdus",
+  "plugin.studio.widget.pause": "Paus",
+  "plugin.studio.widget.lastRender": "Viimane renderdus",
+  "plugin.studio.widget.untitled": "Pealkirjata"
 }

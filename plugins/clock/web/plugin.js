@@ -840,6 +840,7 @@ export function mountClockTile() {
 
   render();
   void load();
+  takePendingView();
   return tileEl;
 }
 
@@ -897,10 +898,29 @@ function onStorage(e) {
   if (tab === 'stopwatch') render();
 }
 
+/* Another surface asks for one view: `plugin:focus` with
+   `{ name: 'clock', view }` (the desktop widget opens the view it was
+   tapped on). A hand-off that arrives before the window mounts waits in
+   `window.__pendingPluginFocus` (core's openPluginWith). */
+function onFocus(e) {
+  if (e.detail?.name !== PLUGIN || !VIEWS.includes(e.detail.view)) return;
+  if (!tileEl) return; // the mount takes it from __pendingPluginFocus
+  if (window.__pendingPluginFocus?.name === PLUGIN) window.__pendingPluginFocus = null;
+  setTab(e.detail.view);
+}
+
+function takePendingView() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== PLUGIN || !VIEWS.includes(pending.view)) return;
+  window.__pendingPluginFocus = null;
+  if (Date.now() - (pending.ts || 0) < 60000) setTab(pending.view);
+}
+
 let wired = false;
 export function wireClockEvents() {
   if (wired) return;
   wired = true;
+  window.addEventListener('plugin:focus', onFocus);
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('clock:changed', onExternalChange);
   window.addEventListener('clock:next', onNext);

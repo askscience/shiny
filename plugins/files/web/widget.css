@@ -1,0 +1,123 @@
+/* Files' desktop widget (widget.js): recent files and the free space. The
+   card and the .ui-widget pieces come from the desktop. */
+
+.files-w-head {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.files-w-head:hover .ui-widget-head-label { color: var(--text); }
+.files-w-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ── rows (2x2, 4x4) ─────────────────────────────────────────── */
+
+.files-w-rows { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.files-w[data-size='2x2'] .files-w-row .ui-widget-row-art { width: 30px; height: 30px; border-radius: 7px; }
+.files-w[data-size='2x2'] .files-w-row .ui-widget-row-title { font-size: 13px; font-weight: 500; }
+.files-w-row { padding: 2px 4px 2px 2px; }
+
+/* ── the folders (4x4) ───────────────────────────────────────── */
+
+.files-w-chips { flex: none; display: flex; gap: 6px; min-width: 0; overflow: hidden; }
+.files-w-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 48%;
+  min-width: 0;
+  padding: 5px 10px 5px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.files-w-chip:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
+.files-w-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.files-w-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── the strip of thumbnails (4x2) ───────────────────────────── */
+
+.files-w-strip {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  align-items: stretch;
+}
+.files-w-tile {
+  flex: 0 0 auto;
+  width: clamp(58px, 21cqw, 92px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.files-w-tile-face {
+  position: relative;
+  flex: none;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-secondary);
+  transition: transform 0.15s ease;
+}
+.files-w-tile:hover .files-w-tile-face { transform: scale(1.04); }
+.files-w-tile:focus-visible .files-w-tile-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+.files-w-tile-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.files-w-tile-badge {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.files-w-tile-name {
+  flex: none;
+  font-size: 11.5px;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── the free space ──────────────────────────────────────────── */
+
+.files-w-disk { flex: none; display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
+.files-w-disk-line { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--text-secondary); }
+.files-w-disk-line > .ui-icon { flex: none; }
+.files-w-disk-free { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.files-w-disk-total { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
+.files-w-disk.is-low .files-w-disk-free { color: var(--error, #e5484d); }
+.files-w-disk.is-low .ui-widget-meter > span { background: var(--error, #e5484d); }
+
+html[data-phone='1'] .files-w-tile-name { font-size: 11px; }

@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Втора точка",
   "plugin.word.tpl.reportConclusions": "Изводи",
   "plugin.word.tpl.reportEnd": "Какво следва от това.",
-  "plugin.word.tpl.notesTitle": "Бележки"
+  "plugin.word.tpl.notesTitle": "Бележки",
+  "plugin.word.widget.recent.name": "Последни документи",
+  "plugin.word.widget.recent.description": "Най-новите ви документи: докоснете някой, за да го отворите, или започнете нов",
+  "plugin.word.widget.label": "Документи",
+  "plugin.word.widget.new": "Нов документ",
+  "plugin.word.widget.empty": "Още няма документи",
+  "plugin.word.widget.unavailable": "В момента не е налично"
 }

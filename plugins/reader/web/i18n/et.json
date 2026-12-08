@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitatiivne bioloogia",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitatiivne rahandus",
   "plugin.reader.arxiv.cat.econ": "Majandus",
-  "plugin.reader.arxiv.cat.eess": "Elektrotehnika ja süsteemiteadus"
+  "plugin.reader.arxiv.cat.eess": "Elektrotehnika ja süsteemiteadus",
+
+  "plugin.reader.widget.reading.name": "Loen",
+  "plugin.reader.widget.reading.description": "Raamat, mida loed, kui kaugele oled jõudnud, ja nupp, et jätkata sealt, kus pooleli jäi",
+  "plugin.reader.widget.continue": "Jätka lugemist",
+  "plugin.reader.widget.empty": "Pooleliolevat raamatut pole",
+  "plugin.reader.widget.openLibrary": "Ava raamatukogu",
+  "plugin.reader.widget.unavailable": "Lugeja pole saadaval"
 }

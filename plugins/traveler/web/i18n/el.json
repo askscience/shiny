@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Ταξίδι",
+  "plugin.traveler.widget.trip.description": "Πού βρίσκεστε, πόσο διανύσατε σήμερα και πόσο γρήγορα, με την τελευταία καταχώριση στο ημερολόγιο",
+  "plugin.traveler.widget.today": "Σήμερα",
+  "plugin.traveler.widget.lastSeen": "Τελευταία θέση {when}",
+  "plugin.traveler.widget.diary": "Ημερολόγιο",
+  "plugin.traveler.widget.noDiary": "Δεν υπάρχουν ακόμη καταχωρίσεις",
+  "plugin.traveler.widget.noPosition": "Δεν υπάρχει ακόμη θέση",
+  "plugin.traveler.widget.open": "Άνοιγμα του Traveler",
+  "plugin.traveler.widget.unavailable": "Το Traveler δεν είναι διαθέσιμο"
+}

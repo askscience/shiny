@@ -50,5 +50,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized світла",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Команда",
+  "plugin.terminal.widget.command.description": "Ваші улюблені команди: дотик запускає команду в Терміналі, а вивід з'являється тут",
+  "plugin.terminal.widget.title": "Команди",
+  "plugin.terminal.widget.empty": "Команд ще немає",
+  "plugin.terminal.widget.add": "Додати команду",
+  "plugin.terminal.widget.askCommand": "Команда для запуску",
+  "plugin.terminal.widget.askLabel": "Назва на кнопці",
+  "plugin.terminal.widget.run": "Запустити {command} у Терміналі",
+  "plugin.terminal.widget.type": "Ввести {command} у Терміналі",
+  "plugin.terminal.widget.running": "Виконується",
+  "plugin.terminal.widget.noOutput": "Немає виводу",
+  "plugin.terminal.widget.hint": "Тут з'явиться вивід останньої команди, запущеної звідси",
+  "plugin.terminal.widget.rename": "Перейменувати",
+  "plugin.terminal.widget.edit": "Змінити команду",
+  "plugin.terminal.widget.pressEnter": "Виконати (натиснути Enter)",
+  "plugin.terminal.widget.moveUp": "Перемістити вгору",
+  "plugin.terminal.widget.remove": "Видалити"
 }

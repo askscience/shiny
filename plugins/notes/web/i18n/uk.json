@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Очищаю кошик нотаток…",
   "plugin.notes.steps.tags": "Збираю список тегів…",
   "plugin.notes.steps.export": "Зберігаю нотатку у файл…",
-  "plugin.notes.steps.import": "Імпортую файл…"
+  "plugin.notes.steps.import": "Імпортую файл…",
+
+  "plugin.notes.widget.note.name": "Нотатка",
+  "plugin.notes.widget.note.description": "Одна нотатка на робочому столі: пишіть і позначайте просто тут; найсвіжіша або вибрана вами",
+  "plugin.notes.widget.recent.name": "Недавні нотатки",
+  "plugin.notes.widget.recent.description": "Ваші останні нотатки, закріплені вгорі; дотик відкриває нотатку в Нотатках",
+  "plugin.notes.widget.notes": "Нотатки",
+  "plugin.notes.widget.placeholder": "Напишіть щось",
+  "plugin.notes.widget.edit": "Редагувати",
+  "plugin.notes.widget.empty": "Нотаток ще немає",
+  "plugin.notes.widget.unavailable": "Нотатки недоступні",
+  "plugin.notes.widget.openNotes": "Відкрити Нотатки",
+  "plugin.notes.widget.openInNotes": "Відкрити в Нотатках",
+  "plugin.notes.widget.mostRecent": "Найсвіжіша нотатка"
 }

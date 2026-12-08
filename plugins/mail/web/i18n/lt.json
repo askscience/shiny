@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Išsaugoti",
   "plugin.mail.settings.signatureTitle": "Parašas: {email}",
   "plugin.mail.toast.signatureSaved": "Parašas išsaugotas",
-  "plugin.mail.compose.suggestions": "Siūlomi gavėjai"
+  "plugin.mail.compose.suggestions": "Siūlomi gavėjai",
+  "plugin.mail.widget.inbox.name": "Gautieji",
+  "plugin.mail.widget.inbox.description": "Neperskaityti ir naujausi laiškai, su mygtuku naujam laiškui",
+  "plugin.mail.widget.unread": "Neperskaityti",
+  "plugin.mail.widget.noAccount": "Nėra pašto paskyros",
+  "plugin.mail.widget.unavailable": "Paštas nepasiekiamas",
+  "plugin.mail.widget.openMail": "Atidaryti Paštą",
+  "plugin.mail.widget.empty": "Laiškų nėra",
+  "plugin.mail.widget.allAccounts": "Visos paskyros"
 }

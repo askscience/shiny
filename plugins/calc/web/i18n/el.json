@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Μεγέθυνση",
   "plugin.calc.toolbar.zoomOut": "Σμίκρυνση",
   "plugin.calc.cell.edit": "Επεξεργασία κελιού",
-  "plugin.calc.cell.clear": "Απαλοιφή κελιού"
+  "plugin.calc.cell.clear": "Απαλοιφή κελιού",
+  "plugin.calc.widget.recent.name": "Πρόσφατα υπολογιστικά φύλλα",
+  "plugin.calc.widget.recent.description": "Τα πιο πρόσφατα υπολογιστικά φύλλα σας: πατήστε ένα για να το ανοίξετε ή ξεκινήστε νέο",
+  "plugin.calc.widget.label": "Υπολογιστικά φύλλα",
+  "plugin.calc.widget.new": "Νέο υπολογιστικό φύλλο",
+  "plugin.calc.widget.empty": "Δεν υπάρχουν υπολογιστικά φύλλα ακόμη",
+  "plugin.calc.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
 }

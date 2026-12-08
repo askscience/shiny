@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Suurenda",
   "plugin.calc.toolbar.zoomOut": "Vähenda",
   "plugin.calc.cell.edit": "Muuda lahtrit",
-  "plugin.calc.cell.clear": "Tühjenda lahter"
+  "plugin.calc.cell.clear": "Tühjenda lahter",
+  "plugin.calc.widget.recent.name": "Viimased arvutustabelid",
+  "plugin.calc.widget.recent.description": "Sinu uusimad arvutustabelid: puuduta ühte, et see avada, või alusta uut",
+  "plugin.calc.widget.label": "Arvutustabelid",
+  "plugin.calc.widget.new": "Uus arvutustabel",
+  "plugin.calc.widget.empty": "Arvutustabeleid veel pole",
+  "plugin.calc.widget.unavailable": "Praegu pole saadaval"
 }

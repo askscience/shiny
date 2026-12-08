@@ -241,5 +241,11 @@
   "plugin.word.tpl.reportPoint2": "Druga točka",
   "plugin.word.tpl.reportConclusions": "Zaključci",
   "plugin.word.tpl.reportEnd": "Što iz toga proizlazi.",
-  "plugin.word.tpl.notesTitle": "Bilješke"
+  "plugin.word.tpl.notesTitle": "Bilješke",
+  "plugin.word.widget.recent.name": "Nedavni dokumenti",
+  "plugin.word.widget.recent.description": "Vaši najnoviji dokumenti: dodirnite jedan da ga otvorite ili započnite novi",
+  "plugin.word.widget.label": "Dokumenti",
+  "plugin.word.widget.new": "Novi dokument",
+  "plugin.word.widget.empty": "Još nema dokumenata",
+  "plugin.word.widget.unavailable": "Trenutačno nije dostupno"
 }

@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Andet punkt",
   "plugin.word.tpl.reportConclusions": "Konklusioner",
   "plugin.word.tpl.reportEnd": "Hvad der følger af dette.",
-  "plugin.word.tpl.notesTitle": "Noter"
+  "plugin.word.tpl.notesTitle": "Noter",
+  "plugin.word.widget.recent.name": "Seneste dokumenter",
+  "plugin.word.widget.recent.description": "Dine nyeste dokumenter: tryk på et for at åbne det, eller start et nyt",
+  "plugin.word.widget.label": "Dokumenter",
+  "plugin.word.widget.new": "Nyt dokument",
+  "plugin.word.widget.empty": "Ingen dokumenter endnu",
+  "plugin.word.widget.unavailable": "Ikke tilgængelig lige nu"
 }

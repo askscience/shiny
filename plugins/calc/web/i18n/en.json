@@ -137,5 +137,11 @@
   "plugin.calc.tabs.moveLeft": "Move left",
   "plugin.calc.tabs.moveRight": "Move right",
   "plugin.calc.tabs.delete": "Delete sheet",
-  "plugin.calc.tabs.deleteConfirm": "Delete the sheet \"{name}\"? Formulas that use it will show #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Delete the sheet \"{name}\"? Formulas that use it will show #REF!.",
+  "plugin.calc.widget.recent.name": "Recent spreadsheets",
+  "plugin.calc.widget.recent.description": "Your latest spreadsheets: tap one to open it, or start a new one",
+  "plugin.calc.widget.label": "Spreadsheets",
+  "plugin.calc.widget.new": "New spreadsheet",
+  "plugin.calc.widget.empty": "No spreadsheets yet",
+  "plugin.calc.widget.unavailable": "Not available right now"
 }

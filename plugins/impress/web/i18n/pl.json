@@ -156,5 +156,11 @@
   "plugin.impress.color.dark": "Ciemny",
   "plugin.impress.color.none": "Brak",
   "plugin.impress.toolbar.inspector": "Ustawienia slajdu",
-  "plugin.impress.inspector.title": "Slajd"
+  "plugin.impress.inspector.title": "Slajd",
+  "plugin.impress.widget.recent.name": "Ostatnie prezentacje",
+  "plugin.impress.widget.recent.description": "Twoje najnowsze prezentacje z okładkami: dotknij jednej, aby ją otworzyć, lub zacznij nową",
+  "plugin.impress.widget.label": "Prezentacje",
+  "plugin.impress.widget.new": "Nowa prezentacja",
+  "plugin.impress.widget.empty": "Brak prezentacji",
+  "plugin.impress.widget.unavailable": "Teraz niedostępne"
 }

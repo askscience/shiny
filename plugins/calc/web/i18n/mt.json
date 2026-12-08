@@ -140,5 +140,11 @@
   "plugin.calc.toolbar.zoomIn": "Żid iż-żoom",
   "plugin.calc.toolbar.zoomOut": "Naqqas iż-żoom",
   "plugin.calc.cell.edit": "Editja ċ-ċellula",
-  "plugin.calc.cell.clear": "Neħħi l-kontenut taċ-ċellula"
+  "plugin.calc.cell.clear": "Neħħi l-kontenut taċ-ċellula",
+  "plugin.calc.widget.recent.name": "Spreadsheets riċenti",
+  "plugin.calc.widget.recent.description": "L-aħħar spreadsheets tiegħek: agħfas wieħed biex tiftħu, jew ibda wieħed ġdid",
+  "plugin.calc.widget.label": "Spreadsheets",
+  "plugin.calc.widget.new": "Spreadsheet ġdid",
+  "plugin.calc.widget.empty": "Għad m'hemmx spreadsheets",
+  "plugin.calc.widget.unavailable": "Mhux disponibbli bħalissa"
 }

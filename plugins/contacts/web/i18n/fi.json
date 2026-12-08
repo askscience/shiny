@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Koulu",
   "plugin.contacts.add.email": "Lisää sähköposti",
   "plugin.contacts.add.phone": "Lisää puhelin",
-  "plugin.contacts.add.url": "Lisää verkkosivu"
+  "plugin.contacts.add.url": "Lisää verkkosivu",
+  "plugin.contacts.widget.favorites.name": "Suosikit",
+  "plugin.contacts.widget.favorites.description": "Suosikkiyhteystietosi pyöreinä ruutuina; avaa napauttamalla",
+  "plugin.contacts.widget.contacts": "Yhteystiedot",
+  "plugin.contacts.widget.unavailable": "Yhteystiedot eivät ole käytettävissä",
+  "plugin.contacts.widget.empty": "Ei vielä yhteystietoja",
+  "plugin.contacts.widget.openContacts": "Avaa Yhteystiedot"
 }

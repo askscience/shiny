@@ -68,3 +68,33 @@ Ctrl+Z undo. Ctrl+wheel and pinch zoom the timeline.
 recording, LIVE and the time while streaming; a menu with Pause/Resume, Add
 marker, Stop, Open Capture. It turns the assistant's start requests into a
 confirmation dialog and keeps notifications quiet while anything records.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `rec` ("Recording"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `capture-w-`). Sizes:
+
+| Size | Idle | Recording or live |
+|---|---|---|
+| 2x2 (default) | The last video's thumbnail with its length, the red record button on its corner, the video's date in the head. | The state in the head (Recording, Paused, Live on …), the big time, pause and stop. |
+| 4x2 | The thumbnail on the left; on the right the video's name, length, size and date, and record. | The engine's composed frame on the left (`preview.jpg`, every 2 s); on the right the state, the time, pause and stop. |
+
+The state is `GET /api/capture/status`: every second while something
+records and the desktop is visible (as the top-bar chip), every 15 s
+otherwise, and at once on `capture:changed` (sent by the window, the chip
+and the widget). While recording only the time and the state are redrawn.
+
+Record starts the whole screen straight from the card
+(`POST /api/capture/start` with the window's saved settings: frame rate,
+cursor, microphone and desktop sound, quality) when the saved source is the
+screen without the webcam. A window or a region source, or the webcam
+bubble, need the window: the widget opens it with `{ record: true }` and it
+starts there with its settings (picking the window or the region first, as
+its Record does). A refused start (a remote client, no X11) shows the
+server's message as a toast. Pause and stop are `/api/capture/pause` and
+`/api/capture/stop`; there is no pause while live.
+
+The last video is the newest of `GET /api/capture/recordings`, its picture
+`/api/capture/media/thumbs?id=…&n=1`; a tap opens the window on the Library
+and plays it (`{ play: id }`). Empty: "No videos yet"; the server away:
+"Capture not available". No settings.

@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Απόσβεση",
   "plugin.studio.param.predelay": "Προκαθυστέρηση",
   "plugin.studio.param.width": "Πλάτος",
-  "plugin.studio.param.spread": "Διασπορά"
+  "plugin.studio.param.spread": "Διασπορά",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Τα πιο πρόσφατα έργα σας και η τελευταία απόδοση, έτοιμη για αναπαραγωγή",
+  "plugin.studio.widget.empty": "Δεν υπάρχουν ακόμη έργα",
+  "plugin.studio.widget.open": "Άνοιγμα του Studio",
+  "plugin.studio.widget.unavailable": "Το Studio δεν είναι διαθέσιμο",
+  "plugin.studio.widget.playRender": "Αναπαραγωγή της τελευταίας απόδοσης",
+  "plugin.studio.widget.pause": "Παύση",
+  "plugin.studio.widget.lastRender": "Τελευταία απόδοση",
+  "plugin.studio.widget.untitled": "Χωρίς τίτλο"
 }

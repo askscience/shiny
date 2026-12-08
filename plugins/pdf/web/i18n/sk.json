@@ -309,5 +309,10 @@
   "plugin.pdf.toast.useWord": "Tento text je iba na čítanie: otvorte ho vo Worde a upravte ho tam",
   "plugin.pdf.empty.writeInWord": "Písať vo Worde",
   "plugin.pdf.empty.noPdfsBodyWord": "Otvorte PDF, aby ste ho mohli čítať, komentovať a usporiadať, alebo sem presuňte súbor .pdf. Dokumenty sa píšu vo Worde, ktorý ich uloží aj ako PDF.",
-  "plugin.pdf.menu.openInWord": "Otvoriť vo Worde"
+  "plugin.pdf.menu.openInWord": "Otvoriť vo Worde",
+  "plugin.pdf.widget.recent.name": "Nedávne PDF",
+  "plugin.pdf.widget.recent.description": "Vaše najnovšie PDF: ťuknutím jedno prečítate",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Zatiaľ žiadne PDF",
+  "plugin.pdf.widget.unavailable": "Teraz nie je k dispozícii"
 }

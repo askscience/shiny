@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Εκτύπωση…",
   "plugin.browser.print.saved": "Το {name} αποθηκεύτηκε στις Λήψεις",
   "plugin.browser.print.failed": "Δεν ήταν δυνατή η εκτύπωση της σελίδας",
-  "plugin.browser.drm.nextStart": "Ισχύει από την επόμενη εκκίνηση"
+  "plugin.browser.drm.nextStart": "Ισχύει από την επόμενη εκκίνηση",
+  "plugin.browser.widget.bookmarks.name": "Σελιδοδείκτες",
+  "plugin.browser.widget.bookmarks.description": "Οι σελιδοδείκτες σας σε πλακίδια, με αναζήτηση που ανοίγει τον περιηγητή",
+  "plugin.browser.widget.search": "Αναζήτηση στον ιστό",
+  "plugin.browser.widget.unavailable": "Οι σελιδοδείκτες δεν είναι διαθέσιμοι",
+  "plugin.browser.widget.empty": "Δεν υπάρχουν ακόμη σελιδοδείκτες",
+  "plugin.browser.widget.openBrowser": "Άνοιγμα Περιηγητή"
 }

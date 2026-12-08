@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Учёба",
   "plugin.contacts.add.email": "Добавить эл. почту",
   "plugin.contacts.add.phone": "Добавить телефон",
-  "plugin.contacts.add.url": "Добавить сайт"
+  "plugin.contacts.add.url": "Добавить сайт",
+  "plugin.contacts.widget.favorites.name": "Избранное",
+  "plugin.contacts.widget.favorites.description": "Избранные контакты круглыми плитками; нажмите, чтобы открыть",
+  "plugin.contacts.widget.contacts": "Контакты",
+  "plugin.contacts.widget.unavailable": "Контакты недоступны",
+  "plugin.contacts.widget.empty": "Контактов пока нет",
+  "plugin.contacts.widget.openContacts": "Открыть Контакты"
 }

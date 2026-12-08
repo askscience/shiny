@@ -44,6 +44,37 @@ window closes. It belongs to this screen only and has no AI tool.
 - The add button opens a picker that searches the built-in list of about 230
   cities, accepting Italian and local spellings, as well as every IANA zone.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `alarms` ("Alarms & timers"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `clock-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x1 | One line: a running timer (countdown and pause), else the running stopwatch, else the next alarm with its switch. |
+| 2x2 (default) | The next alarm (big time, label, when it rings, repeat, switch) over the timers and the stopwatch. |
+| 4x2 | The alarm on the left, the timers and the stopwatch on the right. |
+
+The alarm on show is the next one to ring (a snooze counts); with none on,
+the one just switched off stays, else the earliest by time of day. Timers
+list the running ones first (soonest done first), then the paused ones;
+finished timers are left out (the ringer handles them), and the rows that do
+not fit are dropped. The stopwatch shows only while it runs.
+
+Data: `GET /api/clock/state`, reloaded every minute while the desktop is
+visible, on `clock:changed` from the window or the assistant, and when the
+ringer's `clock:next` reports a change. Countdowns tick every second while
+something runs. The stopwatch is read from `localStorage` (`clock.stopwatch`)
+on each tick, since the window writes it on the same page.
+
+Interactions: the switch sends `PUT /api/clock/alarms/:id { enabled }`, the
+pause and resume buttons `PUT /api/clock/timers/:id { op }`; both then send
+`clock:changed` with `source: 'widget'` so an open window reloads. A tap
+opens Clock on the view that was tapped (`plugin:focus` with
+`{ view: 'alarms' | 'timers' | 'stopwatch' }`, handled by `onFocus` /
+`takePendingView` in `plugin.js`); a tap elsewhere just opens it. Nothing
+set: "No alarms or timers". No settings.
+
 ## Layout
 
 - Window widths of 700 px or less hide the view switch labels and keep the icons.

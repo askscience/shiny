@@ -15,13 +15,15 @@ other code changes.
 | Version / API level | `0.1.2` / `1` |
 | Crate | `shiny-updates-plugin` (`libshiny_updates_plugin.so`) |
 | Database | `updates_history` (audit trail) |
-| Web surface | `web/hud.js` (the top-bar chip); the screens are the Plugins window's Updates section (`web/js/systemUpdates.js` in core) |
+| Web surface | `web/hud.js` (the top-bar chip), `web/widget.js` + `web/widget.css` (the desktop widget, prefix `updates-w-`); the screens are the Plugins window's Updates section (`web/js/systemUpdates.js` in core) |
 
 ## What it adds
 
 - A **HUD chip** injected into the top bar immediately before the battery chip.
   It shows a count badge when updates are pending and opens the Plugins
   window on its **Updates** section when clicked.
+- A **Desktop widget** "Updates": the number of updates waiting with an
+  install button, or a compact green "Up to date" ([Widget](#widget)).
 - The **engine** of that section — there is no Updates window any more: one
   place shows the system, Ollama and the apps. The section (core,
   `web/js/systemUpdates.js`, styled in `web/css/plugins.css`) has:
@@ -63,6 +65,37 @@ other code changes.
   `stale` only once that answer is older than 5 minutes, at which point a
   background refresh starts. `force: true` always re-queries.
 - **REST routes** under `/api/updates/*`.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `updates` ("Updates"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `updates-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 1x1 | The number of updates waiting, the install button in the corner; a green check when there are none. |
+| 2x1 (default) | The number, "Updates", when the list was last checked and the install button; up to date: the green check, "Up to date" and the check time. |
+| 2x2 | The same, bigger, under a head line. |
+
+Data: `GET /api/updates/status?summary=true` (the 5-minute cache, the same
+call as the top-bar chip), every five minutes while the desktop is visible
+and whenever core reloads the status (`plugin:badge` for `updates`, sent by
+`loadSystemUpdates`). It then asks `GET /api/updates/jobs` (with a large
+`from`, so no log lines) whether a job runs: an install, a refresh or an
+Ollama update started here, in the Plugins window or by the assistant. While
+one runs the widget shows its percent (`progress.overall`) with a meter,
+polled every two seconds, and reloads the count when it ends. A status with
+an `error`, an unsupported distribution or no answer reads "Updates
+unavailable".
+
+Interactions: the install button goes through the Plugins window's own
+flow: it opens the window on its Updates section
+(`openCoreWindowSection('plugins', 'updates')`, where the progress and the
+log live) and calls core's `updateSystem()`, which asks for the
+administrator password and starts `POST /api/updates/apply`, exactly like
+"Update all" there (system packages). Remote clients are still refused by
+the server, and the section shows why. A tap anywhere else on the card opens
+the section. No settings.
 
 ## Supported distributions
 
@@ -152,6 +185,7 @@ plugins/updates/
 │   └── routes.rs               /api/updates/*
 └── web/
     ├── hud.js                  top-bar chip (opens Plugins → Updates)
+    ├── widgets.json widget.js widget.css   the desktop widget
     ├── i18n/                   the section's strings, 26 languages
     └── icon.svg
 ```
@@ -187,7 +221,8 @@ mkdir -p /tmp/pkg/updates/skills /tmp/pkg/updates/migrations /tmp/pkg/updates/we
 cp plugins/updates/plugin.toml              /tmp/pkg/updates/
 cp plugins/updates/skills/updates.md        /tmp/pkg/updates/skills/
 cp plugins/updates/migrations/*.sql         /tmp/pkg/updates/migrations/
-cp -r plugins/updates/web/hud.js plugins/updates/web/icon.svg plugins/updates/web/i18n /tmp/pkg/updates/web/
+cp -r plugins/updates/web/hud.js plugins/updates/web/widgets.json plugins/updates/web/widget.js plugins/updates/web/widget.css \
+      plugins/updates/web/icon.svg plugins/updates/web/i18n /tmp/pkg/updates/web/
 cp target/release/libshiny_updates_plugin.so /tmp/pkg/updates/
 ( cd /tmp/pkg && zip -r updates.zip updates )
 ```

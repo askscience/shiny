@@ -241,5 +241,11 @@
   "plugin.word.tpl.reportPoint2": "Otrais punkts",
   "plugin.word.tpl.reportConclusions": "Secinājumi",
   "plugin.word.tpl.reportEnd": "Kas no tā izriet.",
-  "plugin.word.tpl.notesTitle": "Piezīmes"
+  "plugin.word.tpl.notesTitle": "Piezīmes",
+  "plugin.word.widget.recent.name": "Nesenie dokumenti",
+  "plugin.word.widget.recent.description": "Jūsu jaunākie dokumenti: pieskarieties vienam, lai to atvērtu, vai sāciet jaunu",
+  "plugin.word.widget.label": "Dokumenti",
+  "plugin.word.widget.new": "Jauns dokuments",
+  "plugin.word.widget.empty": "Vēl nav dokumentu",
+  "plugin.word.widget.unavailable": "Pašlaik nav pieejams"
 }

@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Sparar skärmbilden…",
   "plugin.screenshot.steps.copy": "Kopierar skärmbilden…",
   "plugin.screenshot.steps.open": "Öppnar skärmbilden…",
-  "plugin.screenshot.steps.delete": "Tar bort skärmbilden…"
+  "plugin.screenshot.steps.delete": "Tar bort skärmbilden…",
+  "plugin.screenshot.widget.shot.name": "Skärmbild",
+  "plugin.screenshot.widget.shot.description": "Ta en bild av hela skärmen, ett område eller ett fönster och öppna den senaste",
+  "plugin.screenshot.widget.open": "Öppna i Skärmbild",
+  "plugin.screenshot.widget.smallButton": "Knapp i minsta storleken"
 }

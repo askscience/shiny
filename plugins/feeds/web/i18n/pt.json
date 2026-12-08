@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "A iniciar o episódio…",
   "plugin.feeds.steps.control": "A controlar a reprodução…",
   "plugin.feeds.steps.queue": "A atualizar a fila…",
-  "plugin.feeds.steps.download": "A transferir o episódio…"
+  "plugin.feeds.steps.download": "A transferir o episódio…",
+  "plugin.feeds.widget.headlines.name": "Manchetes",
+  "plugin.feeds.widget.headlines.description": "As últimas manchetes dos seus feeds; toque numa para a ler",
+  "plugin.feeds.widget.unavailable": "Feeds indisponíveis",
+  "plugin.feeds.widget.empty": "Ainda sem manchetes",
+  "plugin.feeds.widget.openFeeds": "Abrir Feeds",
+  "plugin.feeds.widget.allFeeds": "Todos os feeds"
 }

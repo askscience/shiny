@@ -418,5 +418,15 @@
   "plugin.studio.param.damping": "Prigušenje",
   "plugin.studio.param.predelay": "Predkašnjenje",
   "plugin.studio.param.width": "Širina",
-  "plugin.studio.param.spread": "Raspršenost"
+  "plugin.studio.param.spread": "Raspršenost",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Vaši najnoviji projekti i zadnji render, spreman za reprodukciju",
+  "plugin.studio.widget.empty": "Još nema projekata",
+  "plugin.studio.widget.open": "Otvori Studio",
+  "plugin.studio.widget.unavailable": "Studio nije dostupan",
+  "plugin.studio.widget.playRender": "Reproduciraj zadnji render",
+  "plugin.studio.widget.pause": "Pauza",
+  "plugin.studio.widget.lastRender": "Zadnji render",
+  "plugin.studio.widget.untitled": "Bez naslova"
 }

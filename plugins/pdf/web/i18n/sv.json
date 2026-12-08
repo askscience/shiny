@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Den här texten är skrivskyddad: öppna den i Word för att ändra den",
   "plugin.pdf.empty.writeInWord": "Skriv i Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Öppna en PDF för att läsa, kommentera och ordna den, eller släpp en .pdf här. Dokument skrivs i Word, som också sparar dem som PDF.",
-  "plugin.pdf.menu.openInWord": "Öppna i Word"
+  "plugin.pdf.menu.openInWord": "Öppna i Word",
+  "plugin.pdf.widget.recent.name": "Senaste PDF:er",
+  "plugin.pdf.widget.recent.description": "Dina senaste PDF:er: tryck på en för att läsa den",
+  "plugin.pdf.widget.label": "PDF:er",
+  "plugin.pdf.widget.empty": "Inga PDF:er än",
+  "plugin.pdf.widget.unavailable": "Inte tillgänglig just nu"
 }

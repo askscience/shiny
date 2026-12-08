@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Indeling",
   "plugin.image.export.quality": "Kwaliteit",
   "plugin.image.export.save": "Opslaan",
-  "plugin.image.sheet.label": "Looks en aanpassingen"
+  "plugin.image.sheet.label": "Looks en aanpassingen",
+
+  "plugin.photos.widget.frame.name": "Fotolijst",
+  "plugin.photos.widget.frame.description": "Je foto's na elkaar: allemaal, een album of deze dag in eerdere jaren",
+  "plugin.photos.widget.onThisDay": "Op deze dag",
+  "plugin.photos.widget.unavailable": "Foto's niet beschikbaar",
+  "plugin.photos.widget.empty": "Nog geen foto's",
+  "plugin.photos.widget.openPhotos": "Foto's openen",
+  "plugin.photos.widget.openInPhotos": "Openen in Foto's",
+  "plugin.photos.widget.sourceAll": "Alle foto's",
+  "plugin.photos.widget.sourceDay": "Deze dag in eerdere jaren",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Wisselen elke",
+  "plugin.photos.widget.seconds": "{n} seconden",
+  "plugin.photos.widget.minute": "1 minuut",
+  "plugin.photos.widget.minutes": "{n} minuten"
 }

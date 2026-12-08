@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Vysypávám koš poznámek…",
   "plugin.notes.steps.tags": "Vypisuji štítky…",
   "plugin.notes.steps.export": "Ukládám poznámku jako soubor…",
-  "plugin.notes.steps.import": "Importuji soubor…"
+  "plugin.notes.steps.import": "Importuji soubor…",
+
+  "plugin.notes.widget.note.name": "Poznámka",
+  "plugin.notes.widget.note.description": "Jedna poznámka na ploše, kterou píšete a odškrtáváte přímo zde; nejnovější nebo vybraná",
+  "plugin.notes.widget.recent.name": "Nedávné poznámky",
+  "plugin.notes.widget.recent.description": "Vaše poslední poznámky, připnuté nahoře; klepnutím ji otevřete v Poznámkách",
+  "plugin.notes.widget.notes": "Poznámky",
+  "plugin.notes.widget.placeholder": "Napište něco",
+  "plugin.notes.widget.edit": "Upravit",
+  "plugin.notes.widget.empty": "Zatím žádné poznámky",
+  "plugin.notes.widget.unavailable": "Poznámky nejsou k dispozici",
+  "plugin.notes.widget.openNotes": "Otevřít Poznámky",
+  "plugin.notes.widget.openInNotes": "Otevřít v Poznámkách",
+  "plugin.notes.widget.mostRecent": "Nejnovější poznámka"
 }

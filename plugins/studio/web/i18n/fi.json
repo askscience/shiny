@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Vaimennus",
   "plugin.studio.param.predelay": "Esiviive",
   "plugin.studio.param.width": "Leveys",
-  "plugin.studio.param.spread": "Levitys"
+  "plugin.studio.param.spread": "Levitys",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Uusimmat projektisi ja viimeisin renderöinti valmiina soitettavaksi",
+  "plugin.studio.widget.empty": "Ei vielä projekteja",
+  "plugin.studio.widget.open": "Avaa Studio",
+  "plugin.studio.widget.unavailable": "Studio ei ole saatavilla",
+  "plugin.studio.widget.playRender": "Toista viimeisin renderöinti",
+  "plugin.studio.widget.pause": "Tauko",
+  "plugin.studio.widget.lastRender": "Viimeisin renderöinti",
+  "plugin.studio.widget.untitled": "Nimetön"
 }

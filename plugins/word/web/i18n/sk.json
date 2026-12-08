@@ -244,5 +244,11 @@
   "plugin.word.tpl.reportPoint2": "Druhý bod",
   "plugin.word.tpl.reportConclusions": "Závery",
   "plugin.word.tpl.reportEnd": "Čo z toho vyplýva.",
-  "plugin.word.tpl.notesTitle": "Poznámky"
+  "plugin.word.tpl.notesTitle": "Poznámky",
+  "plugin.word.widget.recent.name": "Nedávne dokumenty",
+  "plugin.word.widget.recent.description": "Vaše najnovšie dokumenty: ťuknutím jeden otvoríte alebo začnite nový",
+  "plugin.word.widget.label": "Dokumenty",
+  "plugin.word.widget.new": "Nový dokument",
+  "plugin.word.widget.empty": "Zatiaľ žiadne dokumenty",
+  "plugin.word.widget.unavailable": "Teraz nie je k dispozícii"
 }

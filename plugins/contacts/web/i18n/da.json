@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Skole",
   "plugin.contacts.add.email": "Tilføj e-mail",
   "plugin.contacts.add.phone": "Tilføj telefon",
-  "plugin.contacts.add.url": "Tilføj websted"
+  "plugin.contacts.add.url": "Tilføj websted",
+  "plugin.contacts.widget.favorites.name": "Favoritter",
+  "plugin.contacts.widget.favorites.description": "Dine foretrukne kontakter som runde felter; tryk på en for at åbne den",
+  "plugin.contacts.widget.contacts": "Kontakter",
+  "plugin.contacts.widget.unavailable": "Kontakter er ikke tilgængelige",
+  "plugin.contacts.widget.empty": "Ingen kontakter endnu",
+  "plugin.contacts.widget.openContacts": "Åbn Kontakter"
 }

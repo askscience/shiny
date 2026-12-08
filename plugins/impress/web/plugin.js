@@ -1425,6 +1425,17 @@ function takeHandOff() {
   return Date.now() - (pending.ts || 0) < 60000 ? pending.deck_id : null;
 }
 
+/** The widget's "new" hand-off (`{ new: token }`), taken once per token:
+ *  the pending copy and the focus event carry the same one. */
+let handledNew = null;
+function takeNewHandOff(d = window.__pendingPluginFocus) {
+  if (d?.name !== IMPRESS_PLUGIN || !d.new || d.new === handledNew) return false;
+  if (window.__pendingPluginFocus?.name === IMPRESS_PLUGIN) window.__pendingPluginFocus = null;
+  if (d.ts && Date.now() - d.ts >= 60000) return false;
+  handledNew = d.new;
+  return true;
+}
+
 /** Open one deck by id, saving the open one first; the newest when it is gone. */
 async function openById(id) {
   if (current && dirty) await persist();
@@ -2124,8 +2135,11 @@ export function mountImpressTile() {
   wireStageDrops(stageWrap);
 
   observeStageSize();
-  const handed = takeHandOff();
-  void (handed ? openById(handed) : openNewest());
+  if (takeNewHandOff()) void newDeck();
+  else {
+    const handed = takeHandOff();
+    void (handed ? openById(handed) : openNewest());
+  }
   updateGlow();
   return tileEl;
 }
@@ -2451,6 +2465,7 @@ export function wireImpressEvents() {
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
+    if (d?.name === IMPRESS_PLUGIN && tileEl && takeNewHandOff(d)) { void newDeck(); return; }
     if (d?.name !== IMPRESS_PLUGIN || typeof d.deck_id !== 'string' || !tileEl) return;
     if (window.__pendingPluginFocus?.name === IMPRESS_PLUGIN) window.__pendingPluginFocus = null;
     if (d.deck_id !== current?.id) void openById(d.deck_id).catch(() => {});

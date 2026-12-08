@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Imir",
+  "plugin.happywalk.widget.play.description": "Do chásanna go dtí seo thar radharc ar an gcathair, agus tapáil amháin ar ais sa chluiche",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Imir",
+  "plugin.happywalk.widget.firstCase": "Tá cliant ag fanacht san oifig",
+  "plugin.happywalk.widget.inCity": "In {city}",
+  "plugin.happywalk.widget.nextCase": "Cás {n}",
+  "plugin.happywalk.widget.solved": "Réitithe",
+  "plugin.happywalk.widget.level": "Leibhéal",
+  "plugin.happywalk.widget.earned": "Tuillte"
+}

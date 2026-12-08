@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Mokykla",
   "plugin.contacts.add.email": "Pridėti el. paštą",
   "plugin.contacts.add.phone": "Pridėti telefoną",
-  "plugin.contacts.add.url": "Pridėti svetainę"
+  "plugin.contacts.add.url": "Pridėti svetainę",
+  "plugin.contacts.widget.favorites.name": "Mėgstami",
+  "plugin.contacts.widget.favorites.description": "Mėgstamiausi kontaktai apvaliose plytelėse; palieskite, kad atidarytumėte",
+  "plugin.contacts.widget.contacts": "Kontaktai",
+  "plugin.contacts.widget.unavailable": "Kontaktai nepasiekiami",
+  "plugin.contacts.widget.empty": "Kontaktų dar nėra",
+  "plugin.contacts.widget.openContacts": "Atidaryti Kontaktus"
 }

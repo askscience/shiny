@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Загрузка",
   "plugin.updates.pkg.downloaded": "Загружено",
   "plugin.updates.ollama.installedShort": "Установлено",
-  "plugin.updates.activity.system": "Обновления системы"
+  "plugin.updates.activity.system": "Обновления системы",
+  "plugin.updates.widget.updates.name": "Обновления",
+  "plugin.updates.widget.label": "Обновления",
+  "plugin.updates.widget.install": "Установить обновления",
+  "plugin.updates.widget.installing": "Установка обновлений",
+  "plugin.updates.widget.working": "Выполняется…",
+  "plugin.updates.widget.unavailable": "Обновления недоступны",
+  "plugin.updates.widget.available.one": "Доступно {count} обновление",
+  "plugin.updates.widget.available.few": "Доступно {count} обновления",
+  "plugin.updates.widget.available.many": "Доступно {count} обновлений",
+  "plugin.updates.widget.available.other": "Доступно {count} обновлений",
+  "plugin.updates.widget.updates.description": "Сколько системных обновлений ждёт, с кнопкой для их установки",
+  "plugin.updates.widget.upToDate": "Актуально",
+  "plugin.updates.widget.checked": "Проверено {time}"
 }

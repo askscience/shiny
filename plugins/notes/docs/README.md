@@ -14,7 +14,7 @@ can do all of it.
 | Category | `Office` |
 | Crate | `shiny-notes-plugin` |
 | Tables | `notes`, `notes_attachments`, `notes_fts` (FTS5) |
-| Web surface | `web/plugin.js` + `web/markdown.js` + `web/plugin.css` (prefix `notes-*`) |
+| Web surface | `web/plugin.js` + `web/markdown.js` + `web/plugin.css` (prefix `notes-*`); widgets `web/widget.js` + `web/widget.css` (prefix `notes-w-`) |
 | Status | in the plugin catalogue |
 
 ## What it adds
@@ -24,6 +24,9 @@ can do all of it.
   prendi nota / segnati che" requests, but not for its own memory of the user.
 - The `/api/notes` routes ([routes.md](routes.md)).
 - The Notes window ([window.md](window.md)).
+- **Desktop widgets** "Note" (one note, the most recent or a chosen one,
+  rendered, ticked and written in place) and "Recent notes"
+  ([window.md](window.md#widget)).
 
 ## Note model
 

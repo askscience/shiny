@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Σχολείο",
   "plugin.contacts.add.email": "Προσθήκη email",
   "plugin.contacts.add.phone": "Προσθήκη τηλεφώνου",
-  "plugin.contacts.add.url": "Προσθήκη ιστότοπου"
+  "plugin.contacts.add.url": "Προσθήκη ιστότοπου",
+  "plugin.contacts.widget.favorites.name": "Αγαπημένα",
+  "plugin.contacts.widget.favorites.description": "Οι αγαπημένες σας επαφές σε στρογγυλά πλακίδια· πατήστε μία για να την ανοίξετε",
+  "plugin.contacts.widget.contacts": "Επαφές",
+  "plugin.contacts.widget.unavailable": "Οι επαφές δεν είναι διαθέσιμες",
+  "plugin.contacts.widget.empty": "Δεν υπάρχουν ακόμη επαφές",
+  "plugin.contacts.widget.openContacts": "Άνοιγμα Επαφών"
 }

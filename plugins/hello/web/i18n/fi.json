@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Hei",
+  "plugin.hello.widget.hello.description": "Tervehdys ja laskuri: esimerkkipienoisohjelma, jonka voit kopioida omasi pohjaksi",
+  "plugin.hello.widget.title": "Hei",
+  "plugin.hello.widget.morning": "Hyvää huomenta",
+  "plugin.hello.widget.afternoon": "Hyvää iltapäivää",
+  "plugin.hello.widget.evening": "Hyvää iltaa",
+  "plugin.hello.widget.add": "Lisää {n}",
+  "plugin.hello.widget.step": "Laske {n} kerrallaan",
+  "plugin.hello.widget.reset": "Nollaa laskuri"
+}

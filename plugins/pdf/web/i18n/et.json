@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "See tekst on kirjutuskaitstud: ava see Wordis, et seda muuta",
   "plugin.pdf.empty.writeInWord": "Kirjuta Wordis",
   "plugin.pdf.empty.noPdfsBodyWord": "Ava PDF, et seda lugeda, kommenteerida ja korrastada, või lohista siia .pdf. Dokumente kirjutatakse Wordis, mis salvestab need ka PDF-ina.",
-  "plugin.pdf.menu.openInWord": "Ava Wordis"
+  "plugin.pdf.menu.openInWord": "Ava Wordis",
+  "plugin.pdf.widget.recent.name": "Viimased PDF-id",
+  "plugin.pdf.widget.recent.description": "Sinu uusimad PDF-id: puuduta ühte, et seda lugeda",
+  "plugin.pdf.widget.label": "PDF-id",
+  "plugin.pdf.widget.empty": "PDF-e veel pole",
+  "plugin.pdf.widget.unavailable": "Praegu pole saadaval"
 }

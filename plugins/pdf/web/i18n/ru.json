@@ -309,5 +309,10 @@
   "plugin.pdf.toast.useWord": "Этот текст только для чтения: откройте его в Word, чтобы изменить",
   "plugin.pdf.empty.writeInWord": "Писать в Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Откройте PDF, чтобы читать, комментировать и упорядочивать его, или перетащите сюда файл .pdf. Документы пишутся в Word, который сохраняет их и в PDF.",
-  "plugin.pdf.menu.openInWord": "Открыть в Word"
+  "plugin.pdf.menu.openInWord": "Открыть в Word",
+  "plugin.pdf.widget.recent.name": "Недавние PDF",
+  "plugin.pdf.widget.recent.description": "Ваши последние PDF: коснитесь, чтобы прочитать",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "PDF пока нет",
+  "plugin.pdf.widget.unavailable": "Сейчас недоступно"
 }

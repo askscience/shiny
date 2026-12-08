@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "trip",
+      "icon": "apps/traveler",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Trip",
+      "description": "Where you are, how far you went today and how fast, with your last diary entry"
+    }
+  ]
+}

@@ -178,5 +178,14 @@
   "plugin.files.bookmark.remove": "Ukloni s bočne trake",
   "plugin.files.bookmark.removed": "„{name}” uklonjeno s bočne trake",
   "plugin.files.bookmark.rename": "Preimenuj oznaku…",
-  "plugin.files.bookmark.renameTitle": "Naziv oznake"
+  "plugin.files.bookmark.renameTitle": "Naziv oznake",
+
+  "plugin.files.widget.recent.name": "Nedavno",
+  "plugin.files.widget.recent.description": "Datoteke na kojima ste nedavno radili i njihove mape, sa slobodnim prostorom na disku",
+  "plugin.files.widget.free": "{size} slobodno",
+  "plugin.files.widget.ofTotal": "od {size}",
+  "plugin.files.widget.diskTitle": "{free} slobodno od {total}",
+  "plugin.files.widget.openFiles": "Otvori Datoteke",
+  "plugin.files.widget.empty": "Nema nedavnih datoteka",
+  "plugin.files.widget.unavailable": "Datoteke nisu dostupne"
 }

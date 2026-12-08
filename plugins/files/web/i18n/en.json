@@ -184,5 +184,14 @@
   "plugin.files.bookmark.remove": "Remove from sidebar",
   "plugin.files.bookmark.removed": "“{name}” removed from the sidebar",
   "plugin.files.bookmark.rename": "Rename bookmark…",
-  "plugin.files.bookmark.renameTitle": "Bookmark name"
+  "plugin.files.bookmark.renameTitle": "Bookmark name",
+
+  "plugin.files.widget.recent.name": "Recent",
+  "plugin.files.widget.recent.description": "The files you worked on last and their folders, with the free space on the disk",
+  "plugin.files.widget.free": "{size} free",
+  "plugin.files.widget.ofTotal": "of {size}",
+  "plugin.files.widget.diskTitle": "{free} free of {total}",
+  "plugin.files.widget.openFiles": "Open Files",
+  "plugin.files.widget.empty": "No recent files",
+  "plugin.files.widget.unavailable": "Files not available"
 }

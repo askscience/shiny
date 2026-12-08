@@ -154,5 +154,11 @@
   "plugin.impress.color.body": "Grigio",
   "plugin.impress.color.light": "Bianco",
   "plugin.impress.color.dark": "Scuro",
-  "plugin.impress.color.none": "Nessuno"
+  "plugin.impress.color.none": "Nessuno",
+  "plugin.impress.widget.recent.name": "Presentazioni recenti",
+  "plugin.impress.widget.recent.description": "Le tue ultime presentazioni con le copertine: toccane una per aprirla o creane una nuova",
+  "plugin.impress.widget.label": "Presentazioni",
+  "plugin.impress.widget.new": "Nuova presentazione",
+  "plugin.impress.widget.empty": "Ancora nessuna presentazione",
+  "plugin.impress.widget.unavailable": "Non disponibile al momento"
 }

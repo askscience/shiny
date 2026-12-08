@@ -1854,9 +1854,11 @@ export function getPhotosTileElement() {
 
 /* ── Opening an album or a place from outside (the launcher's search) ── */
 
-/** The search hit's args (`{ album }` or `{ place, country }`), if any. */
+/** The hand-off's args (`{ photo, album? }` from the desktop widget,
+ *  `{ album }` or `{ place, country }` from the search), if any. */
 function searchHitOf(d) {
   if (!d || d.name !== PHOTOS_PLUGIN) return null;
+  if (Number.isInteger(d.photo)) return { photo: d.photo, album: Number.isInteger(d.album) ? d.album : null };
   if (Number.isInteger(d.album)) return { album: d.album };
   if (typeof d.place === 'string' && d.place) return { place: d.place, country: typeof d.country === 'string' ? d.country : '' };
   return null;
@@ -1875,6 +1877,7 @@ function takeHandOff() {
 async function showSearchHit(hit) {
   if (!tileEl) return;
   closeEditor();
+  if (hit.photo != null) return showPhoto(hit);
   if (hit.album != null) {
     await reloadAlbums();
     if (!tileEl) return;
@@ -1889,6 +1892,27 @@ async function showSearchHit(hit) {
   if (!tileEl) return;
   if (place) setView({ kind: 'results', title: placeName(place), filter: { place_key: place.keys.join(';') } });
   else setView({ kind: 'places' });
+}
+
+/**
+ * One photo in the viewer (the desktop widget's tap), inside its album when
+ * one is given and still there, else among all photos, so the arrows go on.
+ */
+async function showPhoto({ photo, album }) {
+  if (album != null) await reloadAlbums();
+  if (!tileEl) return;
+  const target = album != null && albums.some((a) => a.id === album) ? { kind: 'album', albumId: album } : { kind: 'all' };
+  // Wait for this listing, not the one on screen.
+  items = [];
+  setView(target);
+  const seq = loadSeq;
+  const wait = (n = 0) => {
+    if (seq !== loadSeq || !tileEl) return;
+    if (!items.length && n <= 50) { setTimeout(() => wait(n + 1), 100); return; }
+    const index = items.findIndex((it) => it[M.ID] === photo);
+    if (index >= 0) openViewer(index);
+  };
+  setTimeout(wait, 50);
 }
 
 /* ── AI wiring ──────────────────────────────────────────────── */

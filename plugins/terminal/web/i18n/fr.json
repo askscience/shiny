@@ -49,5 +49,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized clair",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Commande",
+  "plugin.terminal.widget.command.description": "Vos commandes favorites : un appui en lance une dans le Terminal et la sortie s'affiche ici",
+  "plugin.terminal.widget.title": "Commandes",
+  "plugin.terminal.widget.empty": "Aucune commande pour l'instant",
+  "plugin.terminal.widget.add": "Ajouter une commande",
+  "plugin.terminal.widget.askCommand": "Commande à lancer",
+  "plugin.terminal.widget.askLabel": "Nom sur le bouton",
+  "plugin.terminal.widget.run": "Lancer {command} dans le Terminal",
+  "plugin.terminal.widget.type": "Saisir {command} dans le Terminal",
+  "plugin.terminal.widget.running": "En cours",
+  "plugin.terminal.widget.noOutput": "Aucune sortie",
+  "plugin.terminal.widget.hint": "La sortie de la dernière commande lancée d'ici s'affiche ici",
+  "plugin.terminal.widget.rename": "Renommer",
+  "plugin.terminal.widget.edit": "Modifier la commande",
+  "plugin.terminal.widget.pressEnter": "L'exécuter (appuyer sur Entrée)",
+  "plugin.terminal.widget.moveUp": "Monter",
+  "plugin.terminal.widget.remove": "Retirer"
 }

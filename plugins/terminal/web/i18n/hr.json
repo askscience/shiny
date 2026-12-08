@@ -49,5 +49,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized svijetla",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Naredba",
+  "plugin.terminal.widget.command.description": "Vaše omiljene naredbe: dodir pokreće naredbu u Terminalu, a izlaz se prikazuje ovdje",
+  "plugin.terminal.widget.title": "Naredbe",
+  "plugin.terminal.widget.empty": "Još nema naredbi",
+  "plugin.terminal.widget.add": "Dodaj naredbu",
+  "plugin.terminal.widget.askCommand": "Naredba za pokretanje",
+  "plugin.terminal.widget.askLabel": "Naziv na gumbu",
+  "plugin.terminal.widget.run": "Pokreni {command} u Terminalu",
+  "plugin.terminal.widget.type": "Upiši {command} u Terminal",
+  "plugin.terminal.widget.running": "U tijeku",
+  "plugin.terminal.widget.noOutput": "Nema izlaza",
+  "plugin.terminal.widget.hint": "Ovdje se prikazuje izlaz posljednje naredbe pokrenute odavde",
+  "plugin.terminal.widget.rename": "Preimenuj",
+  "plugin.terminal.widget.edit": "Uredi naredbu",
+  "plugin.terminal.widget.pressEnter": "Pokreni (pritisni Enter)",
+  "plugin.terminal.widget.moveUp": "Pomakni gore",
+  "plugin.terminal.widget.remove": "Ukloni"
 }

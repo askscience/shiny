@@ -15,6 +15,9 @@ of the planet lasts a minute; while nobody plays, the planet runs at half
 the speed of the wall clock. Friends over the network,
 Laura's Chronicle and the assistant's tools come next.
 
+A **desktop widget**, "Play", shows the planet, its era and how close the
+next one is, and opens the game in one tap ([Desktop widget](#desktop-widget)).
+
 Category: **Games**. See the [plugin docs index](../../../docs/plugins/README.md).
 
 ---
@@ -271,6 +274,26 @@ narrow window (a phone) the panels become one sheet at the bottom and the
 camera moves back so the planet fits the width. Strings come from
 `game/i18n/<lang>.json` (English and Italian; other languages fall back to
 English).
+
+## Desktop widget
+
+`web/widgets.json` offers one desktop widget, `play` ("Play"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `oorbit-w-`). The key visual
+is drawn in CSS, not by Godot: a night sky with stars, the planet with
+seas and land in the colours of its climate (temperate, arid, frozen,
+oceanic), a ring and a moon; the glow takes the era's accent.
+
+| Size | Shows |
+|---|---|
+| 2x2 | The planet; "Oorbit", the era's name and the play button. Before founding: "Found your planet". |
+| 4x2 (default) | The planet on the right with the play button on it; on the left the capital's name, the era, the population, "Era n of 10", and a bar towards the next era (the era's required discoveries known, plus its monument standing). A yellow dot when an event waits. |
+
+Data: `GET /api/oorbit/state` on mount and every two minutes while the
+desktop is visible (it advances the planet like the window's reads; it
+does not count as playing). The play button, or a tap anywhere on the
+card, opens the game's window. No settings. The widget's strings, era
+names included, are in `web/i18n/<lang>.json` for all 26 languages (the
+other `meta.*` keys only in English and Italian).
 
 ## Laura, the chronicler
 

@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Hämtar",
   "plugin.updates.pkg.downloaded": "Hämtat",
   "plugin.updates.ollama.installedShort": "Installerat",
-  "plugin.updates.activity.system": "Systemuppdateringar"
+  "plugin.updates.activity.system": "Systemuppdateringar",
+  "plugin.updates.widget.updates.name": "Uppdateringar",
+  "plugin.updates.widget.label": "Uppdateringar",
+  "plugin.updates.widget.install": "Installera uppdateringar",
+  "plugin.updates.widget.installing": "Installerar uppdateringar",
+  "plugin.updates.widget.working": "Arbetar…",
+  "plugin.updates.widget.unavailable": "Uppdateringar är inte tillgängliga",
+  "plugin.updates.widget.available.one": "{count} uppdatering tillgänglig",
+  "plugin.updates.widget.available.other": "{count} uppdateringar tillgängliga",
+  "plugin.updates.widget.updates.description": "Hur många systemuppdateringar som väntar, med en knapp för att installera dem",
+  "plugin.updates.widget.upToDate": "Uppdaterad",
+  "plugin.updates.widget.checked": "Kontrollerad {time}"
 }

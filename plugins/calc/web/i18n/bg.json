@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Увеличаване",
   "plugin.calc.toolbar.zoomOut": "Намаляване",
   "plugin.calc.cell.edit": "Редактиране на клетката",
-  "plugin.calc.cell.clear": "Изчистване на клетката"
+  "plugin.calc.cell.clear": "Изчистване на клетката",
+  "plugin.calc.widget.recent.name": "Последни таблици",
+  "plugin.calc.widget.recent.description": "Най-новите ви таблици: докоснете някоя, за да я отворите, или започнете нова",
+  "plugin.calc.widget.label": "Таблици",
+  "plugin.calc.widget.new": "Нова таблица",
+  "plugin.calc.widget.empty": "Още няма таблици",
+  "plugin.calc.widget.unavailable": "В момента не е налично"
 }

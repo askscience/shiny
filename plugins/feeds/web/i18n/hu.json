@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Epizód indítása…",
   "plugin.feeds.steps.control": "Lejátszás vezérlése…",
   "plugin.feeds.steps.queue": "Sor frissítése…",
-  "plugin.feeds.steps.download": "Epizód letöltése…"
+  "plugin.feeds.steps.download": "Epizód letöltése…",
+  "plugin.feeds.widget.headlines.name": "Címek",
+  "plugin.feeds.widget.headlines.description": "A hírcsatornáid legújabb címei; koppints egyre az elolvasásához",
+  "plugin.feeds.widget.unavailable": "A hírcsatornák nem érhetők el",
+  "plugin.feeds.widget.empty": "Még nincsenek címek",
+  "plugin.feeds.widget.openFeeds": "Hírcsatornák megnyitása",
+  "plugin.feeds.widget.allFeeds": "Minden hírcsatorna"
 }

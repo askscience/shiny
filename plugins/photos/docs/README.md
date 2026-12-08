@@ -56,6 +56,9 @@ albums and in a full-screen viewer.
   their folder, delete them for good or empty the trash.
 - **Export.** A zip download of the selection (stored, up to 512 MB) or a
   copy into a folder of the home.
+- **Desktop widget.** "Photo frame": the photos full-bleed, crossfading
+  while the desktop is visible, from all of them, an album or this day in
+  past years; a tap opens the photo ([window.md](./window.md#widget)).
 
 ## Desktop search
 
@@ -73,6 +76,9 @@ offers what only the library knows:
   `{ "place": name, "country": country }`, and the window shows the photos
   of that place as its Places row does (or the Places view if the place has
   gone).
+
+The desktop widget hands `{ "photo": id }` (with `"album": id` when it
+shows an album) to open one photo in the viewer.
 
 The editor's documents are not offered: they are copies of pictures that
 have a file in the home already.

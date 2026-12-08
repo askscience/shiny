@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Trip",
+  "plugin.traveler.widget.trip.description": "Where you are, how far you went today and how fast, with your last diary entry",
+  "plugin.traveler.widget.today": "Today",
+  "plugin.traveler.widget.lastSeen": "Last seen {when}",
+  "plugin.traveler.widget.diary": "Diary",
+  "plugin.traveler.widget.noDiary": "No diary entries yet",
+  "plugin.traveler.widget.noPosition": "No position yet",
+  "plugin.traveler.widget.open": "Open Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler not available"
+}

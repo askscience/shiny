@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Utazás",
+  "plugin.traveler.widget.trip.description": "Hol vagy, mennyit tettél meg ma és milyen gyorsan, a legutóbbi naplóbejegyzéseddel",
+  "plugin.traveler.widget.today": "Ma",
+  "plugin.traveler.widget.lastSeen": "Utoljára látva: {when}",
+  "plugin.traveler.widget.diary": "Napló",
+  "plugin.traveler.widget.noDiary": "Még nincsenek naplóbejegyzések",
+  "plugin.traveler.widget.noPosition": "Még nincs helyzet",
+  "plugin.traveler.widget.open": "Traveler megnyitása",
+  "plugin.traveler.widget.unavailable": "A Traveler nem érhető el"
+}

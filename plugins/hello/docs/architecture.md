@@ -1,7 +1,7 @@
 # Hello — architecture
 
 The minimal plugin, used as the canonical authoring example. It registers one
-tool.
+tool and offers one desktop widget (see the README's step-by-step section).
 
 ```
 plugins/hello/
@@ -12,7 +12,13 @@ plugins/hello/
 │   ├── lib.rs        module wiring (pub mod plugin; pub mod tool;)
 │   ├── plugin.rs     manifest + register + entry
 │   └── tool.rs       HelloTool
-└── web/icon.svg
+└── web/
+    ├── icon.svg
+    ├── widgets.json  the desktop widget `hello` (sizes, icon, names)
+    ├── widget.js     draws it: the reference widget to copy
+    ├── widget.css    its styles (prefix `hello-w-`)
+    ├── widget.test.mjs
+    └── i18n/         the widget's strings, 26 languages
 ```
 
 ## Load path

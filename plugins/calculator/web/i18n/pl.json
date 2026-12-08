@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Nieokreślone dla tej wartości",
   "plugin.calculator.error.tooLarge": "Wynik jest zbyt duży",
   "plugin.calculator.error.tooLong": "Wyrażenie jest zbyt długie",
-  "plugin.calculator.error.invalid": "Sprawdź wyrażenie"
+  "plugin.calculator.error.invalid": "Sprawdź wyrażenie",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Wyczyść wszystko",
+  "plugin.calculator.widget.equals": "Równa się",
+  "plugin.calculator.widget.error": "Błąd",
+  "plugin.calculator.widget.reuse": "Użyj ponownie tego wyniku",
+  "plugin.calculator.widget.error.divideByZero": "Nie można dzielić przez zero",
+  "plugin.calculator.widget.error.incomplete": "Wyrażenie jest niedokończone",
+  "plugin.calculator.widget.error.domain": "Nieokreślone dla tej wartości",
+  "plugin.calculator.widget.error.tooLarge": "Wynik jest zbyt duży",
+  "plugin.calculator.widget.error.tooLong": "Wyrażenie jest zbyt długie",
+  "plugin.calculator.widget.error.invalid": "Sprawdź wyrażenie",
+  "plugin.calculator.widget.calculator.name": "Kalkulator",
+  "plugin.calculator.widget.calculator.description": "Kalkulator kieszonkowy prosto na pulpicie; stuknij wyświetlacz, aby kontynuować w oknie",
+  "plugin.calculator.widget.open": "Otwórz w Kalkulatorze"
 }

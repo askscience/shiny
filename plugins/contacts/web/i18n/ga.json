@@ -168,5 +168,11 @@
   "plugin.contacts.label.school": "Scoil",
   "plugin.contacts.add.email": "Cuir ríomhphost leis",
   "plugin.contacts.add.phone": "Cuir fón leis",
-  "plugin.contacts.add.url": "Cuir suíomh gréasáin leis"
+  "plugin.contacts.add.url": "Cuir suíomh gréasáin leis",
+  "plugin.contacts.widget.favorites.name": "Ceanáin",
+  "plugin.contacts.widget.favorites.description": "Na teagmhálaithe is fearr leat mar thíleanna cruinne; tapáil ceann chun é a oscailt",
+  "plugin.contacts.widget.contacts": "Teagmhálaithe",
+  "plugin.contacts.widget.unavailable": "Níl teagmhálaithe ar fáil",
+  "plugin.contacts.widget.empty": "Níl aon teagmhálaithe fós",
+  "plugin.contacts.widget.openContacts": "Oscail Teagmhálaithe"
 }

@@ -194,5 +194,14 @@
   "plugin.files.bookmark.remove": "Neħħi mill-faxxa tal-ġenb",
   "plugin.files.bookmark.removed": "“{name}” imneħħi mill-faxxa tal-ġenb",
   "plugin.files.bookmark.rename": "Ibdel l-isem tal-bookmark…",
-  "plugin.files.bookmark.renameTitle": "Isem il-bookmark"
+  "plugin.files.bookmark.renameTitle": "Isem il-bookmark",
+
+  "plugin.files.widget.recent.name": "Riċenti",
+  "plugin.files.widget.recent.description": "Il-fajls li ħdimt fuqhom l-aħħar u l-folders tagħhom, bl-ispazju ħieles fuq id-diska",
+  "plugin.files.widget.free": "{size} ħielsa",
+  "plugin.files.widget.ofTotal": "minn {size}",
+  "plugin.files.widget.diskTitle": "{free} ħielsa minn {total}",
+  "plugin.files.widget.openFiles": "Iftaħ il-Fajls",
+  "plugin.files.widget.empty": "L-ebda fajl riċenti",
+  "plugin.files.widget.unavailable": "Il-fajls mhumiex disponibbli"
 }

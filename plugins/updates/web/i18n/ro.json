@@ -102,5 +102,17 @@
   "plugin.updates.pkg.downloading": "Se descarcă",
   "plugin.updates.pkg.downloaded": "Descărcat",
   "plugin.updates.ollama.installedShort": "Instalat",
-  "plugin.updates.activity.system": "Actualizări de sistem"
+  "plugin.updates.activity.system": "Actualizări de sistem",
+  "plugin.updates.widget.updates.name": "Actualizări",
+  "plugin.updates.widget.label": "Actualizări",
+  "plugin.updates.widget.install": "Instalează actualizările",
+  "plugin.updates.widget.installing": "Se instalează actualizările",
+  "plugin.updates.widget.working": "Se lucrează…",
+  "plugin.updates.widget.unavailable": "Actualizări indisponibile",
+  "plugin.updates.widget.available.one": "{count} actualizare disponibilă",
+  "plugin.updates.widget.available.few": "{count} actualizări disponibile",
+  "plugin.updates.widget.available.other": "{count} de actualizări disponibile",
+  "plugin.updates.widget.updates.description": "Câte actualizări de sistem așteaptă, cu un buton pentru instalarea lor",
+  "plugin.updates.widget.upToDate": "La zi",
+  "plugin.updates.widget.checked": "Verificat {time}"
 }

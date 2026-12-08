@@ -1,0 +1,53 @@
+/* The Updates desktop widget (widget.js). The card and the .ui-widget
+   pieces come from the desktop. */
+
+.updates-w { cursor: pointer; justify-content: center; }
+.updates-w[data-size='2x2'] { justify-content: flex-start; }
+
+.updates-w-line { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Waiting updates: the number with the install button beside it. */
+.updates-w-pending { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.updates-w-pending .ui-widget-stat { flex: 1; }
+.updates-w-pending .ui-widget-stat-value { color: var(--accent); }
+.updates-w-install { flex: none; }
+.updates-w[data-size='2x2'] .updates-w-pending { flex: 1; align-items: flex-end; }
+.updates-w[data-size='2x2'] .updates-w-pending .ui-widget-stat-value { font-size: clamp(40px, 34cqh, 64px); }
+.updates-w[data-size='2x2'] .updates-w-checked { margin-top: -2px; }
+
+/* 1x1: the number, the button in the top corner. */
+.updates-w[data-size='1x1'] { padding: 10px; align-items: center; text-align: center; position: relative; }
+.updates-w[data-size='1x1'] .updates-w-pending { flex-direction: column; gap: 0; }
+.updates-w[data-size='1x1'] .ui-widget-stat { align-items: center; }
+.updates-w[data-size='1x1'] .ui-widget-stat-value { font-size: clamp(24px, 40cqh, 36px); }
+.updates-w[data-size='1x1'] .ui-widget-stat-label { font-size: 11px; }
+.updates-w[data-size='1x1'] .updates-w-install { position: absolute; top: 6px; right: 6px; transform: scale(0.82); transform-origin: top right; }
+
+/* Up to date: compact and green. */
+.updates-w-ok { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.updates-w-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--bg, #fff);
+  background: var(--ok, #2fa36b);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ok, #2fa36b) 35%, transparent);
+}
+.updates-w-ok-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.updates-w-ok-title { font-size: 14px; font-weight: 650; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.updates-w[data-size='2x2'].is-current { justify-content: center; }
+.updates-w[data-size='2x2'] .updates-w-ok { flex-direction: column; text-align: center; gap: 8px; }
+.updates-w[data-size='2x2'] .updates-w-check { width: 48px; height: 48px; }
+.updates-w[data-size='2x2'] .updates-w-ok-text { align-items: center; }
+.updates-w[data-size='1x1'] .updates-w-ok { flex-direction: column; gap: 6px; }
+.updates-w[data-size='1x1'] .updates-w-ok-title { font-size: 11.5px; }
+
+/* A job running: its percent and a meter. */
+.updates-w-job { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.updates-w-pct { font-size: clamp(22px, 26cqh, 40px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--accent); }
+.updates-w[data-size='2x2'] .updates-w-job { flex: 1; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.updates-w[data-size='1x1'] .updates-w-job { justify-content: center; }
+.updates-w[data-size='1x1'] .ui-widget-meter { width: 100%; }

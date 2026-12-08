@@ -75,6 +75,43 @@ or with `viewer`, or a slideshow); other photo tools reload the current
 view. A `photos_show` that arrives before the window is mounted is kept and
 applied on mount.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `frame` ("Photo frame"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `photos-w-`), on a
+full-bleed card (`ui-widget--bleed`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The photo edge to edge, nothing over it (a 512 px thumbnail). |
+| 4x2 (default) | The photo with its date at the bottom on a scrim ("3 years ago" for this day in past years, the full date on hover). |
+| 4x4 | The same with where the photos come from above the date: "Photo frame", the album's name or "On this day". |
+
+The photos (no videos) are shuffled and crossfade (0.9 s, a slight zoom
+settling; instant with reduced motion) every 10 seconds, or the interval
+chosen in the settings (5 s, 10 s, 30 s, 1 or 5 minutes, `config.interval`).
+The slideshow runs only while the desktop is visible; back on screen within
+30 minutes it goes on with the same deck. A picture that does not load is
+dropped from the deck.
+
+Settings (`config.source`): "All photos" (the newest 500, the default),
+"This day in past years" (taken on today's month and day in an earlier
+year: `day=MM-DD&to=<last year>`, filtered in the widget too so an older
+server works; a day with none falls back to all photos and is labelled so)
+or one album from the "Album" submenu (`config.album`).
+
+A tap opens the photo in the viewer: the hand-off `{ photo, album? }`
+(`plugin:focus`, or `openPluginWith` before the window mounts) shows the
+album when one is given and still exists, else all photos, and opens the
+viewer on that photo so the arrows go on from there. Empty: "No photos
+yet" with a button that opens Photos; "Photos not available" when the
+server does not answer.
+
+Data: `GET /api/photos/items?kind=photo&limit=500` (with `album_id`, or
+`day` and `to`) and `GET /api/photos/albums` for the settings, read again
+every 30 minutes while visible, when the settings change and on a
+`photos_*` assistant action.
+
 ## Phone
 
 Grid first, then the viewer: the rail is a strip of icon buttons, the head

@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Įrašymas",
+  "plugin.capture.widget.rec.description": "Pradėkite ir sustabdykite ekrano įrašymą, stebėkite jį tiesiogiai ir paleiskite paskutinį vaizdo įrašą",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Įrašyti ekraną",
+  "plugin.capture.widget.stop": "Sustabdyti",
+  "plugin.capture.widget.pause": "Pristabdyti",
+  "plugin.capture.widget.resume": "Tęsti",
+  "plugin.capture.widget.recording": "Įrašoma",
+  "plugin.capture.widget.paused": "Pristabdyta",
+  "plugin.capture.widget.live": "Tiesiogiai",
+  "plugin.capture.widget.liveOn": "Tiesiogiai: {names}",
+  "plugin.capture.widget.play": "Leisti paskutinį vaizdo įrašą",
+  "plugin.capture.widget.empty": "Vaizdo įrašų dar nėra",
+  "plugin.capture.widget.unavailable": "Capture nepasiekiamas",
+  "plugin.capture.widget.startFailed": "Nepavyko pradėti įrašymo"
+}

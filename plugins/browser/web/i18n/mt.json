@@ -171,5 +171,11 @@
   "plugin.browser.print.working": "Qed jipprintja…",
   "plugin.browser.print.saved": "{name} ġie ssejvjat f'Downloads",
   "plugin.browser.print.failed": "Il-paġna ma setgħetx tiġi pprintjata",
-  "plugin.browser.drm.nextStart": "Japplika mill-bidu li jmiss"
+  "plugin.browser.drm.nextStart": "Japplika mill-bidu li jmiss",
+  "plugin.browser.widget.bookmarks.name": "Bookmarks",
+  "plugin.browser.widget.bookmarks.description": "Il-bookmarks tiegħek f'madum, b'tfittxija li tiftaħ il-browser",
+  "plugin.browser.widget.search": "Fittex fuq il-web",
+  "plugin.browser.widget.unavailable": "Il-bookmarks mhumiex disponibbli",
+  "plugin.browser.widget.empty": "Għad m’hemmx bookmarks",
+  "plugin.browser.widget.openBrowser": "Iftaħ il-Browser"
 }

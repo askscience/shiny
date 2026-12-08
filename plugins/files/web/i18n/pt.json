@@ -180,5 +180,14 @@
   "plugin.files.bookmark.remove": "Remover da barra lateral",
   "plugin.files.bookmark.removed": "«{name}» removida da barra lateral",
   "plugin.files.bookmark.rename": "Mudar o nome do marcador…",
-  "plugin.files.bookmark.renameTitle": "Nome do marcador"
+  "plugin.files.bookmark.renameTitle": "Nome do marcador",
+
+  "plugin.files.widget.recent.name": "Recentes",
+  "plugin.files.widget.recent.description": "Os ficheiros em que trabalhou por último e as suas pastas, com o espaço livre no disco",
+  "plugin.files.widget.free": "{size} livres",
+  "plugin.files.widget.ofTotal": "de {size}",
+  "plugin.files.widget.diskTitle": "{free} livres de {total}",
+  "plugin.files.widget.openFiles": "Abrir Ficheiros",
+  "plugin.files.widget.empty": "Sem ficheiros recentes",
+  "plugin.files.widget.unavailable": "Ficheiros indisponíveis"
 }

@@ -77,6 +77,11 @@ let syncTimer = 0;
 let previewTimer = 0;
 let restoring = null;
 let queuedOpens = [];
+/** A new untitled tab asked for before the window was ready (widget hand-off). */
+let queuedNew = false;
+/** The last hand-offs taken: the pending copy and the focus event carry the same one. */
+let handledNew = null;
+let handledPath = { path: '', at: 0 };
 let find = { open: false, replace: false, query: '', caseSensitive: false, wholeWord: false, regex: false, re: null, matches: [], index: -1, timer: 0 };
 let findInput = null;
 let replaceInput = null;
@@ -1076,6 +1081,36 @@ function ensureStylesheet() {
   document.head.appendChild(link);
 }
 
+/** A new untitled tab, unless the window shows a blank one already. */
+function openNewTab() {
+  const tab = activeTab();
+  if (tab && !tab.path && !tab.dirty && !tab.view.getText()) { setActive(tab.id); return; }
+  newTab();
+}
+
+/**
+ * `openPluginWith('editor', …)` hand-offs (the desktop widget): `{ path }`
+ * opens a file, `{ new: token }` a new untitled tab, once per token. Before
+ * the window is ready both wait for it (queuedOpens, queuedNew).
+ */
+function takeHandOff(d) {
+  if (d?.name !== EDITOR_PLUGIN) return;
+  const isPath = typeof d.path === 'string' && d.path
+    && !(handledPath.path === d.path && Date.now() - handledPath.at < 3000);
+  const isNew = !!d.new && d.new !== handledNew;
+  if (!isPath && !isNew) return;
+  if (window.__pendingPluginFocus?.name === EDITOR_PLUGIN) window.__pendingPluginFocus = null;
+  if (d.ts && Date.now() - d.ts >= 60000) return;
+  if (isPath) {
+    handledPath = { path: d.path, at: Date.now() };
+    void openPath(d.path);
+  } else {
+    handledNew = d.new;
+    if (tileEl && !restoring) openNewTab();
+    else queuedNew = true;
+  }
+}
+
 export function mountEditorTile() {
   if (tileEl) return tileEl;
   ensureStylesheet();
@@ -1094,12 +1129,18 @@ export function mountEditorTile() {
     await drainOpens();
     startPolling();
   });
+  // After `restoring` is set: a file waits for the session, a new tab is queued.
+  takeHandOff(window.__pendingPluginFocus);
   return tileEl;
 }
 
 async function drainOpens() {
   const local = queuedOpens.splice(0);
   for (const o of local) await openPath(o.path, { line: o.line, flash: o.flash });
+  if (queuedNew) {
+    queuedNew = false;
+    openNewTab();
+  }
   let remote = [];
   try { remote = await api.pending(); } catch (_) { remote = []; }
   for (const o of remote) await openPath(o.path, { line: o.line, track: false });
@@ -1202,6 +1243,7 @@ export function wireEditorEvents() {
     tab.view.replaceRange(s, e2, text, s + text.length);
   });
   onOpenFromFiles(EDITOR_PLUGIN, ({ path }) => openPath(path));
+  window.addEventListener('plugin:focus', (e) => takeHandOff(e.detail));
 }
 
 export function editorContextMenu() {

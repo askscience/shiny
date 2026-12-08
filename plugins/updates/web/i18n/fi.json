@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Ladataan",
   "plugin.updates.pkg.downloaded": "Ladattu",
   "plugin.updates.ollama.installedShort": "Asennettu",
-  "plugin.updates.activity.system": "Järjestelmäpäivitykset"
+  "plugin.updates.activity.system": "Järjestelmäpäivitykset",
+  "plugin.updates.widget.updates.name": "Päivitykset",
+  "plugin.updates.widget.label": "Päivitykset",
+  "plugin.updates.widget.install": "Asenna päivitykset",
+  "plugin.updates.widget.installing": "Päivitysten asennus",
+  "plugin.updates.widget.working": "Työskennellään…",
+  "plugin.updates.widget.unavailable": "Päivitykset eivät ole käytettävissä",
+  "plugin.updates.widget.available.one": "{count} päivitys saatavilla",
+  "plugin.updates.widget.available.other": "{count} päivitystä saatavilla",
+  "plugin.updates.widget.updates.description": "Kuinka monta järjestelmäpäivitystä odottaa, ja painike niiden asentamiseen",
+  "plugin.updates.widget.upToDate": "Ajan tasalla",
+  "plugin.updates.widget.checked": "Tarkistettu {time}"
 }

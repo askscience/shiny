@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Henter",
   "plugin.updates.pkg.downloaded": "Hentet",
   "plugin.updates.ollama.installedShort": "Installeret",
-  "plugin.updates.activity.system": "Systemopdateringer"
+  "plugin.updates.activity.system": "Systemopdateringer",
+  "plugin.updates.widget.updates.name": "Opdateringer",
+  "plugin.updates.widget.label": "Opdateringer",
+  "plugin.updates.widget.install": "Installér opdateringer",
+  "plugin.updates.widget.installing": "Installerer opdateringer",
+  "plugin.updates.widget.working": "Arbejder…",
+  "plugin.updates.widget.unavailable": "Opdateringer er utilgængelige",
+  "plugin.updates.widget.available.one": "{count} opdatering tilgængelig",
+  "plugin.updates.widget.available.other": "{count} opdateringer tilgængelige",
+  "plugin.updates.widget.updates.description": "Hvor mange systemopdateringer der venter, med en knap til at installere dem",
+  "plugin.updates.widget.upToDate": "Opdateret",
+  "plugin.updates.widget.checked": "Tjekket {time}"
 }

@@ -13,7 +13,7 @@ helpers every other plugin uses.
 | Runtime | `process` |
 | Crate | `shiny-files-plugin` |
 | Database | `file_shares` (001), `file_bookmarks` (002) |
-| Web surface | `plugins/files/web/plugin.js` (prefix `files-*`) |
+| Web surface | `plugins/files/web/plugin.js` (prefix `files-*`); widget `web/widget.js` + `web/widget.css` (prefix `files-w-`) |
 | Depends on | `photon-rs` (image thumbs), `zip` / `tar` / `flate2` (archives), vendored PDF.js, `ffmpeg` (video frames) |
 
 ## What it adds
@@ -34,6 +34,9 @@ helpers every other plugin uses.
   8 GB unpacked, or with a bomb-like ratio, are refused; a failed extraction
   leaves nothing behind. `.tar.xz` and `.7z` are not supported (no decoder in
   the dependency tree).
+- A **desktop widget** "Recent": the latest files and their folders, a tap
+  opens one in its app, with the free space on the disk
+  ([window.md](window.md#widget)).
 - **Bookmarks**: folders pinned to the sidebar (folder menu, path menu or
   Ctrl+D), stored per user and kept in step with renames.
 - A **home per user**: `$HOME/.shiny/home/<user-id>/` with the classic folders

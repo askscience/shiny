@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Очищаю корзину заметок…",
   "plugin.notes.steps.tags": "Собираю список тегов…",
   "plugin.notes.steps.export": "Сохраняю заметку в файл…",
-  "plugin.notes.steps.import": "Импортирую файл…"
+  "plugin.notes.steps.import": "Импортирую файл…",
+
+  "plugin.notes.widget.note.name": "Заметка",
+  "plugin.notes.widget.note.description": "Одна заметка на рабочем столе: пишите и отмечайте прямо здесь; самая свежая или выбранная вами",
+  "plugin.notes.widget.recent.name": "Недавние заметки",
+  "plugin.notes.widget.recent.description": "Ваши последние заметки, закреплённые сверху; касание открывает заметку в Заметках",
+  "plugin.notes.widget.notes": "Заметки",
+  "plugin.notes.widget.placeholder": "Напишите что-нибудь",
+  "plugin.notes.widget.edit": "Изменить",
+  "plugin.notes.widget.empty": "Заметок пока нет",
+  "plugin.notes.widget.unavailable": "Заметки недоступны",
+  "plugin.notes.widget.openNotes": "Открыть Заметки",
+  "plugin.notes.widget.openInNotes": "Открыть в Заметках",
+  "plugin.notes.widget.mostRecent": "Самая свежая заметка"
 }

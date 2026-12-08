@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Andra punkten",
   "plugin.word.tpl.reportConclusions": "Slutsatser",
   "plugin.word.tpl.reportEnd": "Vad som följer av detta.",
-  "plugin.word.tpl.notesTitle": "Anteckningar"
+  "plugin.word.tpl.notesTitle": "Anteckningar",
+  "plugin.word.widget.recent.name": "Senaste dokument",
+  "plugin.word.widget.recent.description": "Dina senaste dokument: tryck på ett för att öppna det eller börja på ett nytt",
+  "plugin.word.widget.label": "Dokument",
+  "plugin.word.widget.new": "Nytt dokument",
+  "plugin.word.widget.empty": "Inga dokument än",
+  "plugin.word.widget.unavailable": "Inte tillgänglig just nu"
 }

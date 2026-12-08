@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Kunde inte spara: {error}",
   "plugin.editor.toast.saved": "{name} sparad",
   "plugin.editor.toast.tooManyTabs": "Stäng en flik först",
-  "plugin.editor.toolbar.label": "Redigerarens åtgärder"
+  "plugin.editor.toolbar.label": "Redigerarens åtgärder",
+  "plugin.editor.widget.recent.name": "Senaste filer",
+  "plugin.editor.widget.recent.description": "De senast öppnade filerna: tryck på en för att redigera den eller skapa en ny fil",
+  "plugin.editor.widget.label": "Filer",
+  "plugin.editor.widget.new": "Ny fil",
+  "plugin.editor.widget.empty": "Inga senaste filer",
+  "plugin.editor.widget.unavailable": "Inte tillgänglig just nu"
 }

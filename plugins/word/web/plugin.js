@@ -421,6 +421,18 @@ function takeHandOff() {
   return Date.now() - (pending.ts || 0) < 60000 ? pending.doc_id : null;
 }
 
+
+/** The widget's "new" hand-off (`{ new: token }`), taken once per token:
+ *  the pending copy and the focus event carry the same one. */
+let handledNew = null;
+function takeNewHandOff(d = window.__pendingPluginFocus) {
+  if (d?.name !== WORD_PLUGIN || !d.new || d.new === handledNew) return false;
+  if (window.__pendingPluginFocus?.name === WORD_PLUGIN) window.__pendingPluginFocus = null;
+  if (d.ts && Date.now() - d.ts >= 60000) return false;
+  handledNew = d.new;
+  return true;
+}
+
 /** Open one document by id; the newest one when it is gone. */
 async function openById(id) {
   await refreshDocs();
@@ -2668,8 +2680,11 @@ export function mountWordTile() {
   window.addEventListener('pagehide', flushSave);
 
   if (zoomFit) requestAnimationFrame(() => fitWidth()); else setZoom(zoom);
-  const handed = takeHandOff();
-  void (handed ? openById(handed) : openNewest());
+  if (takeNewHandOff()) void newDocument();
+  else {
+    const handed = takeHandOff();
+    void (handed ? openById(handed) : openNewest());
+  }
   return tileEl;
 }
 
@@ -2761,6 +2776,7 @@ export function wireWordEvents() {
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
+    if (d?.name === WORD_PLUGIN && tileEl && takeNewHandOff(d)) { void newDocument(); return; }
     if (d?.name !== WORD_PLUGIN || typeof d.doc_id !== 'string' || !tileEl) return;
     if (window.__pendingPluginFocus?.name === WORD_PLUGIN) window.__pendingPluginFocus = null;
     if (d.doc_id !== currentDoc?.id) void openById(d.doc_id).catch(() => {});

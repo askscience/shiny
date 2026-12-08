@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Не определено для этого значения",
   "plugin.calculator.error.tooLarge": "Результат слишком большой",
   "plugin.calculator.error.tooLong": "Выражение слишком длинное",
-  "plugin.calculator.error.invalid": "Проверьте выражение"
+  "plugin.calculator.error.invalid": "Проверьте выражение",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Очистить всё",
+  "plugin.calculator.widget.equals": "Равно",
+  "plugin.calculator.widget.error": "Ошибка",
+  "plugin.calculator.widget.reuse": "Повторно использовать этот результат",
+  "plugin.calculator.widget.error.divideByZero": "На ноль делить нельзя",
+  "plugin.calculator.widget.error.incomplete": "Выражение не закончено",
+  "plugin.calculator.widget.error.domain": "Не определено для этого значения",
+  "plugin.calculator.widget.error.tooLarge": "Результат слишком большой",
+  "plugin.calculator.widget.error.tooLong": "Выражение слишком длинное",
+  "plugin.calculator.widget.error.invalid": "Проверьте выражение",
+  "plugin.calculator.widget.calculator.name": "Калькулятор",
+  "plugin.calculator.widget.calculator.description": "Карманный калькулятор прямо на рабочем столе; нажмите на дисплей, чтобы продолжить в окне",
+  "plugin.calculator.widget.open": "Открыть в Калькуляторе"
 }

@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Gan sainmhíniú don luach seo",
   "plugin.calculator.error.tooLarge": "Tá an toradh rómhór",
   "plugin.calculator.error.tooLong": "Tá an slonn rófhada",
-  "plugin.calculator.error.invalid": "Seiceáil an slonn"
+  "plugin.calculator.error.invalid": "Seiceáil an slonn",
+  "plugin.calculator.widget.backspace": "Cúlspás",
+  "plugin.calculator.widget.clear": "Glan uile",
+  "plugin.calculator.widget.equals": "Cothrom le",
+  "plugin.calculator.widget.error": "Earráid",
+  "plugin.calculator.widget.reuse": "Athúsáid an toradh seo",
+  "plugin.calculator.widget.error.divideByZero": "Ní féidir roinnt ar nialas",
+  "plugin.calculator.widget.error.incomplete": "Níl an slonn críochnaithe",
+  "plugin.calculator.widget.error.domain": "Gan sainmhíniú don luach seo",
+  "plugin.calculator.widget.error.tooLarge": "Tá an toradh rómhór",
+  "plugin.calculator.widget.error.tooLong": "Tá an slonn rófhada",
+  "plugin.calculator.widget.error.invalid": "Seiceáil an slonn",
+  "plugin.calculator.widget.calculator.name": "Áireamhán",
+  "plugin.calculator.widget.calculator.description": "Áireamhán póca ar an deasc féin; tapáil an taispeáint chun leanúint ar aghaidh san fhuinneog",
+  "plugin.calculator.widget.open": "Oscail san Áireamhán"
 }

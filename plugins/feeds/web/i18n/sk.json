@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Spúšťam epizódu…",
   "plugin.feeds.steps.control": "Ovládam prehrávanie…",
   "plugin.feeds.steps.queue": "Aktualizujem poradie…",
-  "plugin.feeds.steps.download": "Sťahujem epizódu…"
+  "plugin.feeds.steps.download": "Sťahujem epizódu…",
+  "plugin.feeds.widget.headlines.name": "Titulky",
+  "plugin.feeds.widget.headlines.description": "Najnovšie titulky z vašich kanálov; ťuknutím článok prečítate",
+  "plugin.feeds.widget.unavailable": "Kanály nie sú dostupné",
+  "plugin.feeds.widget.empty": "Zatiaľ žiadne titulky",
+  "plugin.feeds.widget.openFeeds": "Otvoriť Kanály",
+  "plugin.feeds.widget.allFeeds": "Všetky kanály"
 }

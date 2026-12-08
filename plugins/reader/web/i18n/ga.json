@@ -297,5 +297,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Bitheolaíocht chainníochtúil",
   "plugin.reader.arxiv.cat.q_fin": "Airgeadas cainníochtúil",
   "plugin.reader.arxiv.cat.econ": "Eacnamaíocht",
-  "plugin.reader.arxiv.cat.eess": "Innealtóireacht leictreach agus eolaíocht chóras"
+  "plugin.reader.arxiv.cat.eess": "Innealtóireacht leictreach agus eolaíocht chóras",
+
+  "plugin.reader.widget.reading.name": "Á léamh",
+  "plugin.reader.widget.reading.description": "An leabhar atá á léamh agat, cé chomh fada is atá tú, agus cnaipe le leanúint ar aghaidh ón áit ar stop tú",
+  "plugin.reader.widget.continue": "Lean ar aghaidh ag léamh",
+  "plugin.reader.widget.empty": "Níl aon leabhar ar siúl",
+  "plugin.reader.widget.openLibrary": "Oscail an leabharlann",
+  "plugin.reader.widget.unavailable": "Níl an Léitheoir ar fáil"
 }

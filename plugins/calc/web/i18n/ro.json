@@ -138,5 +138,11 @@
   "plugin.calc.tabs.moveLeft": "Mută la stânga",
   "plugin.calc.tabs.moveRight": "Mută la dreapta",
   "plugin.calc.tabs.delete": "Șterge foaia",
-  "plugin.calc.tabs.deleteConfirm": "Ștergi foaia „{name}”? Formulele care o folosesc vor afișa #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Ștergi foaia „{name}”? Formulele care o folosesc vor afișa #REF!.",
+  "plugin.calc.widget.recent.name": "Foi de calcul recente",
+  "plugin.calc.widget.recent.description": "Cele mai noi foi de calcul: atinge una ca s-o deschizi sau începe una nouă",
+  "plugin.calc.widget.label": "Foi de calcul",
+  "plugin.calc.widget.new": "Foaie de calcul nouă",
+  "plugin.calc.widget.empty": "Încă nicio foaie de calcul",
+  "plugin.calc.widget.unavailable": "Indisponibil acum"
 }

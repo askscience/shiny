@@ -152,5 +152,11 @@
   "plugin.impress.color.body": "Grey",
   "plugin.impress.color.light": "White",
   "plugin.impress.color.dark": "Dark",
-  "plugin.impress.color.none": "None"
+  "plugin.impress.color.none": "None",
+  "plugin.impress.widget.recent.name": "Recent presentations",
+  "plugin.impress.widget.recent.description": "Your latest presentations with their covers: tap one to open it, or start a new one",
+  "plugin.impress.widget.label": "Presentations",
+  "plugin.impress.widget.new": "New presentation",
+  "plugin.impress.widget.empty": "No presentations yet",
+  "plugin.impress.widget.unavailable": "Not available right now"
 }

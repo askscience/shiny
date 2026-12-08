@@ -158,5 +158,11 @@
   "plugin.impress.color.dark": "Skur",
   "plugin.impress.color.none": "Xejn",
   "plugin.impress.toolbar.inspector": "Settings tas-slajd",
-  "plugin.impress.inspector.title": "Slajd"
+  "plugin.impress.inspector.title": "Slajd",
+  "plugin.impress.widget.recent.name": "Preżentazzjonijiet riċenti",
+  "plugin.impress.widget.recent.description": "L-aħħar preżentazzjonijiet tiegħek bil-qoxra tagħhom: agħfas waħda biex tiftaħha, jew ibda waħda ġdida",
+  "plugin.impress.widget.label": "Preżentazzjonijiet",
+  "plugin.impress.widget.new": "Preżentazzjoni ġdida",
+  "plugin.impress.widget.empty": "Għad m'hemmx preżentazzjonijiet",
+  "plugin.impress.widget.unavailable": "Mhux disponibbli bħalissa"
 }

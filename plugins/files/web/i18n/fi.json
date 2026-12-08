@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Poista sivupalkista",
   "plugin.files.bookmark.removed": "”{name}” poistettiin sivupalkista",
   "plugin.files.bookmark.rename": "Nimeä kirjanmerkki uudelleen…",
-  "plugin.files.bookmark.renameTitle": "Kirjanmerkin nimi"
+  "plugin.files.bookmark.renameTitle": "Kirjanmerkin nimi",
+
+  "plugin.files.widget.recent.name": "Viimeisimmät",
+  "plugin.files.widget.recent.description": "Tiedostot, joita käsittelit viimeksi, ja niiden kansiot sekä levyn vapaa tila",
+  "plugin.files.widget.free": "{size} vapaana",
+  "plugin.files.widget.ofTotal": "/ {size}",
+  "plugin.files.widget.diskTitle": "{free} vapaana, yhteensä {total}",
+  "plugin.files.widget.openFiles": "Avaa Tiedostot",
+  "plugin.files.widget.empty": "Ei viimeisimpiä tiedostoja",
+  "plugin.files.widget.unavailable": "Tiedostot eivät ole käytettävissä"
 }

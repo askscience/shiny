@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Nie można zapisać: {error}",
   "plugin.editor.toast.saved": "Zapisano {name}",
   "plugin.editor.toast.tooManyTabs": "Najpierw zamknij kartę",
-  "plugin.editor.toolbar.label": "Akcje edytora"
+  "plugin.editor.toolbar.label": "Akcje edytora",
+  "plugin.editor.widget.recent.name": "Ostatnie pliki",
+  "plugin.editor.widget.recent.description": "Ostatnio otwarte pliki: dotknij jednego, aby go edytować, lub utwórz nowy plik",
+  "plugin.editor.widget.label": "Pliki",
+  "plugin.editor.widget.new": "Nowy plik",
+  "plugin.editor.widget.empty": "Brak ostatnich plików",
+  "plugin.editor.widget.unavailable": "Teraz niedostępne"
 }

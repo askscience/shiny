@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Παίξε",
+  "plugin.happywalk.widget.play.description": "Οι υποθέσεις σας μέχρι τώρα πάνω σε μια θέα της πόλης, και ένα πάτημα πίσω στο παιχνίδι",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Παίξε",
+  "plugin.happywalk.widget.firstCase": "Ένας πελάτης περιμένει στο γραφείο",
+  "plugin.happywalk.widget.inCity": "Στην πόλη {city}",
+  "plugin.happywalk.widget.nextCase": "Υπόθεση {n}",
+  "plugin.happywalk.widget.solved": "Λυμένες",
+  "plugin.happywalk.widget.level": "Επίπεδο",
+  "plugin.happywalk.widget.earned": "Κέρδη"
+}

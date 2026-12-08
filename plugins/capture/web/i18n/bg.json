@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Запис",
+  "plugin.capture.widget.rec.description": "Стартирайте и спирайте запис на екрана, следете го на живо и пуснете последното видео",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Запиши екрана",
+  "plugin.capture.widget.stop": "Спри",
+  "plugin.capture.widget.pause": "Пауза",
+  "plugin.capture.widget.resume": "Продължи",
+  "plugin.capture.widget.recording": "Записва се",
+  "plugin.capture.widget.paused": "На пауза",
+  "plugin.capture.widget.live": "На живо",
+  "plugin.capture.widget.liveOn": "На живо в {names}",
+  "plugin.capture.widget.play": "Пусни последното видео",
+  "plugin.capture.widget.empty": "Все още няма видеоклипове",
+  "plugin.capture.widget.unavailable": "Capture не е наличен",
+  "plugin.capture.widget.startFailed": "Записът не можа да започне"
+}

@@ -75,3 +75,27 @@ the find bar.
   while drafts are not synced yet.
 - Opens from Files arrive through `onOpenFromFiles('editor', ...)`; opens
   from the assistant through `agent:actions` and `/api/editor/pending`.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent files"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `editor-w-`). It has no
+settings. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The files opened last, one line each. |
+| 4x2 | The same in two columns with the folder before the time (`~/notes · 5 min. ago`), one column on a narrow phone card. |
+| 4x4 | The latest file big, its first 24 lines in mono (`GET /api/editor/file`, without `track`, files up to 256 KB; the icon otherwise), the others listed under it. |
+
+The files come from `GET /api/editor/recent` (the order they were opened in); `POST /api/editor/stat` adds when each changed on disk and leaves out the ones that are gone. Each row shows the Editor icon, the name and when it was last edited
+("5 min. ago", "yesterday", then the date; `Intl.RelativeTimeFormat` in the
+user's language); the rows that do not fit are left out.
+A tap on a row (or on the big preview) opens it in the window
+(`{ path }` through `openPluginWith`, taken by `plugin.js` on mount or on
+`plugin:focus`). The + in the head opens a new untitled tab, or shows the blank one the window already has (`{ new: token }`, once per token; queued until the session is restored). Empty: the app icon and a line; a tap opens the
+window. It reloads once a minute while the desktop shows it, when it shows again, on `files:changed` and on an `editor_*` assistant action.
+
+The layout and the code are shared with the other office widgets (Word,
+Impress, Calc, Editor, PDF): only the adapter at the end of `widget.js` and
+the preview rules at the end of `widget.css` differ.

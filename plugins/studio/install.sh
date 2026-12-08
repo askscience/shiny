@@ -22,7 +22,10 @@ fi
 mkdir -p "$DEST/web" "$DEST/skills" "$DEST/migrations"
 cp "$DYLIB" "$DEST/"
 cp "$SRC/plugin.toml" "$DEST/"
-cp "$SRC/web/plugin.js" "$SRC/web/icon.svg" "$DEST/web/"
+# The whole web folder (window, widget, catalogues), without the tests.
+for f in "$SRC"/web/*; do
+  case "$f" in *.test.mjs) ;; *) cp -r "$f" "$DEST/web/" ;; esac
+done
 cp "$SRC/skills/studio.md" "$DEST/skills/"
 cp "$SRC"/migrations/*.sql "$DEST/migrations/"
 echo "Installed studio ($PROFILE) -> $DEST"

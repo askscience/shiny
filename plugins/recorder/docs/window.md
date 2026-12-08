@@ -55,3 +55,31 @@ bottom action bar), and the record button grows to 96 px.
 - Copy to Notes posts the transcript (with times, date and tags) to
   `/api/notes` and focuses Notes; without Notes it says to install it.
 - Space plays/pauses in the player; Ctrl+F goes to the search.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `record` ("Record"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `recorder-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 1x1 | The big red record button only; while recording it is the stop button, pulsing. |
+| 2x2 (default) | The button; under it the time with pause while recording, else the last memo with play. |
+| 4x2 | The button on the left; on the right the state, the time, the memo's title and pause while recording, else "Last recording": play, title, date and length, and a progress bar. |
+
+The microphone belongs to the window, so the widget talks to it. While the
+window is open it publishes the recording as `recorder:live`
+(`{ mounted, state, title, elapsed, at }`, also kept in
+`window.__recorderLive`) and takes the widget's buttons as
+`recorder:command` (`record`, `stop`, `pause`): record starts at once on
+the recorder view, without bringing the window forward. With the window
+closed the record button opens it with `{ record: true }`
+(`openPluginWith`), which starts recording as soon as it mounts. The time
+ticks every half second while recording and the desktop is visible.
+
+The last finished memo comes from `GET /api/recorder/recordings?limit=6`,
+once a minute while visible, on `recorder:changed`, and when a recording
+ends. Play streams it right in the card from
+`/api/recorder/recordings/:id/audio`; its title opens it in the window's
+player (`{ memo: id }`). Empty: "No recordings yet"; the server away:
+"Recordings not available" (the record button still works). No settings.

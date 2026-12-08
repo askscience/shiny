@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Šai vērtībai nav definēts",
   "plugin.calculator.error.tooLarge": "Rezultāts ir pārāk liels",
   "plugin.calculator.error.tooLong": "Izteiksme ir pārāk gara",
-  "plugin.calculator.error.invalid": "Pārbaudiet izteiksmi"
+  "plugin.calculator.error.invalid": "Pārbaudiet izteiksmi",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Notīrīt visu",
+  "plugin.calculator.widget.equals": "Vienāds",
+  "plugin.calculator.widget.error": "Kļūda",
+  "plugin.calculator.widget.reuse": "Izmantot šo rezultātu vēlreiz",
+  "plugin.calculator.widget.error.divideByZero": "Ar nulli dalīt nevar",
+  "plugin.calculator.widget.error.incomplete": "Izteiksme nav pabeigta",
+  "plugin.calculator.widget.error.domain": "Šai vērtībai nav definēts",
+  "plugin.calculator.widget.error.tooLarge": "Rezultāts ir pārāk liels",
+  "plugin.calculator.widget.error.tooLong": "Izteiksme ir pārāk gara",
+  "plugin.calculator.widget.error.invalid": "Pārbaudiet izteiksmi",
+  "plugin.calculator.widget.calculator.name": "Kalkulators",
+  "plugin.calculator.widget.calculator.description": "Kabatas kalkulators tieši uz darbvirsmas; pieskarieties displejam, lai turpinātu logā",
+  "plugin.calculator.widget.open": "Atvērt kalkulatorā"
 }

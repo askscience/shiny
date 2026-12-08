@@ -49,5 +49,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized gaišais",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Komanda",
+  "plugin.terminal.widget.command.description": "Jūsu iecienītās komandas: pieskāriens palaiž komandu Terminālī, un izvade parādās šeit",
+  "plugin.terminal.widget.title": "Komandas",
+  "plugin.terminal.widget.empty": "Vēl nav komandu",
+  "plugin.terminal.widget.add": "Pievienot komandu",
+  "plugin.terminal.widget.askCommand": "Izpildāmā komanda",
+  "plugin.terminal.widget.askLabel": "Nosaukums uz pogas",
+  "plugin.terminal.widget.run": "Palaist {command} Terminālī",
+  "plugin.terminal.widget.type": "Ierakstīt {command} Terminālī",
+  "plugin.terminal.widget.running": "Darbojas",
+  "plugin.terminal.widget.noOutput": "Nav izvades",
+  "plugin.terminal.widget.hint": "Šeit parādās pēdējās no šejienes palaistās komandas izvade",
+  "plugin.terminal.widget.rename": "Pārdēvēt",
+  "plugin.terminal.widget.edit": "Rediģēt komandu",
+  "plugin.terminal.widget.pressEnter": "Palaist (nospiest Enter)",
+  "plugin.terminal.widget.moveUp": "Pārvietot augšup",
+  "plugin.terminal.widget.remove": "Noņemt"
 }

@@ -139,5 +139,11 @@
   "plugin.calc.toolbar.zoomIn": "Přiblížit",
   "plugin.calc.toolbar.zoomOut": "Oddálit",
   "plugin.calc.cell.edit": "Upravit buňku",
-  "plugin.calc.cell.clear": "Vymazat buňku"
+  "plugin.calc.cell.clear": "Vymazat buňku",
+  "plugin.calc.widget.recent.name": "Nedávné tabulky",
+  "plugin.calc.widget.recent.description": "Vaše nejnovější tabulky: klepnutím jednu otevřete, nebo začněte novou",
+  "plugin.calc.widget.label": "Tabulky",
+  "plugin.calc.widget.new": "Nová tabulka",
+  "plugin.calc.widget.empty": "Zatím žádné tabulky",
+  "plugin.calc.widget.unavailable": "Teď není k dispozici"
 }

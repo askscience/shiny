@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Taifeadadh",
+  "plugin.capture.widget.rec.description": "Tosaigh agus stop taifeadadh scáileáin, féach air beo agus seinn an físeán is déanaí",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Taifead an scáileán",
+  "plugin.capture.widget.stop": "Stop",
+  "plugin.capture.widget.pause": "Sos",
+  "plugin.capture.widget.resume": "Lean ar aghaidh",
+  "plugin.capture.widget.recording": "Á thaifeadadh",
+  "plugin.capture.widget.paused": "Ar sos",
+  "plugin.capture.widget.live": "Beo",
+  "plugin.capture.widget.liveOn": "Beo ar {names}",
+  "plugin.capture.widget.play": "Seinn an físeán is déanaí",
+  "plugin.capture.widget.empty": "Níl aon fhíseáin fós",
+  "plugin.capture.widget.unavailable": "Níl Capture ar fáil",
+  "plugin.capture.widget.startFailed": "Níorbh fhéidir an taifeadadh a thosú"
+}

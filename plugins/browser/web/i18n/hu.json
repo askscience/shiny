@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Nyomtatás…",
   "plugin.browser.print.saved": "{name} mentve a Letöltésekbe",
   "plugin.browser.print.failed": "Az oldalt nem sikerült kinyomtatni",
-  "plugin.browser.drm.nextStart": "A következő indítástól érvényes"
+  "plugin.browser.drm.nextStart": "A következő indítástól érvényes",
+  "plugin.browser.widget.bookmarks.name": "Könyvjelzők",
+  "plugin.browser.widget.bookmarks.description": "A könyvjelzőid csempékként, a böngészőt megnyitó kereséssel",
+  "plugin.browser.widget.search": "Keresés a weben",
+  "plugin.browser.widget.unavailable": "A könyvjelzők nem érhetők el",
+  "plugin.browser.widget.empty": "Még nincsenek könyvjelzők",
+  "plugin.browser.widget.openBrowser": "Böngésző megnyitása"
 }

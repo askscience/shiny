@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Играй",
+  "plugin.happywalk.widget.play.description": "Досегашните ви случаи на фона на града и едно докосване обратно в играта",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Играй",
+  "plugin.happywalk.widget.firstCase": "Клиент чака в кабинета",
+  "plugin.happywalk.widget.inCity": "В {city}",
+  "plugin.happywalk.widget.nextCase": "Случай {n}",
+  "plugin.happywalk.widget.solved": "Разкрити",
+  "plugin.happywalk.widget.level": "Ниво",
+  "plugin.happywalk.widget.earned": "Спечелени"
+}

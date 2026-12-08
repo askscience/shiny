@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Jogar",
+  "plugin.happywalk.widget.play.description": "Os seus casos até agora sobre uma vista da cidade, e um toque para voltar ao jogo",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Jogar",
+  "plugin.happywalk.widget.firstCase": "Um cliente espera no escritório",
+  "plugin.happywalk.widget.inCity": "Em {city}",
+  "plugin.happywalk.widget.nextCase": "Caso {n}",
+  "plugin.happywalk.widget.solved": "Resolvidos",
+  "plugin.happywalk.widget.level": "Nível",
+  "plugin.happywalk.widget.earned": "Ganho"
+}

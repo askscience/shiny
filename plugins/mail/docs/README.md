@@ -29,6 +29,8 @@ is kept current by a long-lived IMAP session.
 - Recipient suggestions in To/Cc/Bcc from the Contacts plugin (when it is
   installed) and from addresses already seen in mail
   ([window.md](window.md)).
+- **Desktop widget** "Inbox": the unread count, the latest messages and a
+  pencil for a new one ([window.md](window.md#widget)).
 
 ## Credentials
 

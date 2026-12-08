@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Taglio la registrazione…",
   "plugin.recorder.steps.export": "Esporto la registrazione…",
   "plugin.recorder.steps.record": "Preparo il registratore…",
-  "plugin.recorder.steps.settings": "Controllo le impostazioni del registratore…"
+  "plugin.recorder.steps.settings": "Controllo le impostazioni del registratore…",
+  "plugin.recorder.widget.record.name": "Registra",
+  "plugin.recorder.widget.record.description": "Un grande pulsante di registrazione, il tempo mentre registri e l'ultimo memo da ascoltare",
+  "plugin.recorder.widget.paused": "In pausa",
+  "plugin.recorder.widget.starting": "Avvio",
+  "plugin.recorder.widget.unavailable": "Registrazioni non disponibili",
+  "plugin.recorder.widget.empty": "Ancora nessuna registrazione",
+  "plugin.recorder.widget.pause": "Pausa",
+  "plugin.recorder.widget.play": "Riproduci l'ultima registrazione",
+  "plugin.recorder.widget.open": "Apri in Registratore",
+  "plugin.recorder.widget.untitled": "Memo vocale",
+  "plugin.recorder.widget.last": "Ultima registrazione"
 }

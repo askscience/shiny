@@ -72,3 +72,26 @@ When a tool reads or changes a contact, the window reloads and opens it
 birthdays, a clicked birthday notification) opens that contact's detail. A
 request made before the window mounts (the event, or core's
 `window.__pendingPluginFocus`) is applied once the list has loaded.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `favorites` ("Favourites"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `contacts-w-`) from
+the shared `widgetTiles`. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | Six round tiles, three by two, the first name under each. |
+| 4x2 (default) | Twelve tiles, six by two (the faces shrink a little on a phone). |
+| 4x4 | Sixteen larger tiles, four by four. |
+
+The tiles are the contacts marked as favourites, in the address book's
+order; with no favourites yet, the first contacts of the book under the
+head "Contacts". A face is the contact's photo, else two initials from the
+full name. A tap opens the contact (`plugin:focus` with `{ contact_id }`,
+see [above](#opening-a-contact-from-elsewhere)). Empty book: "No contacts
+yet" with a button that opens Contacts.
+
+It reads `GET /api/contacts` every 10 minutes while the desktop is visible,
+on `contacts:changed` (the window sends it after every save, delete,
+photo, merge, import and sync) and on a `contacts_*` assistant action.

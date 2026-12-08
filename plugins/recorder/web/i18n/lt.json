@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Apkerpu įrašą…",
   "plugin.recorder.steps.export": "Eksportuoju įrašą…",
   "plugin.recorder.steps.record": "Ruošiu diktofoną…",
-  "plugin.recorder.steps.settings": "Tikrinu diktofono nustatymus…"
+  "plugin.recorder.steps.settings": "Tikrinu diktofono nustatymus…",
+  "plugin.recorder.widget.record.name": "Įrašyti",
+  "plugin.recorder.widget.record.description": "Didelis įrašymo mygtukas, laikas įrašant ir paskutinis įrašas perklausai",
+  "plugin.recorder.widget.paused": "Pristabdyta",
+  "plugin.recorder.widget.starting": "Paleidžiama",
+  "plugin.recorder.widget.unavailable": "Įrašai nepasiekiami",
+  "plugin.recorder.widget.empty": "Įrašų dar nėra",
+  "plugin.recorder.widget.pause": "Pristabdyti",
+  "plugin.recorder.widget.play": "Leisti paskutinį įrašą",
+  "plugin.recorder.widget.open": "Atidaryti Diktofone",
+  "plugin.recorder.widget.untitled": "Balso įrašas",
+  "plugin.recorder.widget.last": "Paskutinis įrašas"
 }

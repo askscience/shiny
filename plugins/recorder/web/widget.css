@@ -1,0 +1,71 @@
+/* Recorder's desktop widget (widget.js). The card is .desk-widget
+   (container-type: size), its body .ui-widget.recorder-w with data-size.
+   The record button is web/ui's widgetAction (tone danger). */
+
+.recorder-w { position: relative; }
+.recorder-w[data-size='1x1'] { padding: 0; align-items: center; justify-content: center; }
+.recorder-w[data-size='1x1'] .recorder-w-rec { width: min(56px, 62cqw); height: min(56px, 62cqh); }
+
+.recorder-w-main { flex: 1; min-height: 0; display: grid; place-items: center; }
+.recorder-w-rec:disabled { opacity: 0.6; cursor: default; transform: none; }
+.recorder-w-rec.is-live { animation: recorder-w-pulse 1.6s ease-in-out infinite; }
+@keyframes recorder-w-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recorder-w-rec.is-live { animation: none; }
+}
+
+/* State and time while recording. */
+.recorder-w-state { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: #e5484d; text-transform: none; letter-spacing: 0; }
+.recorder-w-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; }
+.recorder-w.is-paused .recorder-w-state { color: var(--text-secondary); }
+.recorder-w.is-paused .recorder-w-dot { background: var(--text-secondary); }
+.recorder-w-live-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.recorder-w-time { font-size: clamp(20px, 15cqh, 34px); font-weight: 700; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+
+/* Small round icon buttons. */
+.recorder-w-btn.ui-btn--icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+.recorder-w-btn.ui-btn--icon:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.recorder-w-btn.is-play.ui-btn--icon { background: var(--text); color: var(--bg); }
+
+/* The last memo. */
+.recorder-w-last { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.recorder-w-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.recorder-w-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recorder-w-text:hover .recorder-w-title { text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--text) 35%, transparent); }
+.recorder-w-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.recorder-w-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recorder-w-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 4x2: the button left, the rest right. */
+.recorder-w[data-size='4x2'] { flex-direction: row; align-items: center; gap: 18px; }
+.recorder-w[data-size='4x2'] .recorder-w-main { flex: none; }
+.recorder-w[data-size='4x2'] .recorder-w-rec { width: min(72px, 60cqh); height: min(72px, 60cqh); }
+.recorder-w-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.recorder-w[data-size='4x2'] .recorder-w-time { font-size: clamp(26px, 24cqh, 44px); }
+
+html[data-phone='1'] .recorder-w-title { font-size: 13px; }

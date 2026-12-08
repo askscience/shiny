@@ -10,31 +10,12 @@
  * takes as a hand-off and plays from where it stopped. With nothing to
  * continue: an empty state that opens Videos.
  */
-import { icon, iconButton, widgetHead, widgetMeter, widgetEmpty } from '../../ui/index.js';
+import { icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { t } from '../../js/i18n.js';
 
 const m = (key, params, fallback) => t(`plugin.videos.${key}`, params, fallback);
 const w = (key, params, fallback) => m(`widget.${key}`, params, fallback);
-
-function ensureStylesheet() {
-  const id = 'videos-widget-css';
-  let href = '/plugins/videos/widget.css';
-  try {
-    const here = new URL(import.meta.url);
-    const url = new URL('./widget.css', here);
-    url.search = here.search;
-    href = url.href;
-  } catch (_) { /* the plain path */ }
-  const old = document.getElementById(id);
-  if (old && old.getAttribute('href') === href) return;
-  old?.remove();
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = href;
-  document.head.appendChild(link);
-}
 
 function div(className, text) {
   const el = document.createElement('div');
@@ -83,7 +64,7 @@ function thumb(v, className) {
 
 const continueWidget = {
   mount(el, ctx) {
-    ensureStylesheet();
+    widgetStylesheet(import.meta.url, 'videos-widget-css');
     let size = ctx.size;
     let items = null;      // null until the first answer
     let loading = false;

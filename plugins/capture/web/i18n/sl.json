@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Snemanje",
+  "plugin.capture.widget.rec.description": "Začnite in ustavite snemanje zaslona, ga spremljajte v živo in predvajajte zadnji videoposnetek",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Posnemi zaslon",
+  "plugin.capture.widget.stop": "Ustavi",
+  "plugin.capture.widget.pause": "Premor",
+  "plugin.capture.widget.resume": "Nadaljuj",
+  "plugin.capture.widget.recording": "Snemanje",
+  "plugin.capture.widget.paused": "Začasno ustavljeno",
+  "plugin.capture.widget.live": "V živo",
+  "plugin.capture.widget.liveOn": "V živo na {names}",
+  "plugin.capture.widget.play": "Predvajaj zadnji videoposnetek",
+  "plugin.capture.widget.empty": "Še ni videoposnetkov",
+  "plugin.capture.widget.unavailable": "Capture ni na voljo",
+  "plugin.capture.widget.startFailed": "Snemanja ni bilo mogoče začeti"
+}

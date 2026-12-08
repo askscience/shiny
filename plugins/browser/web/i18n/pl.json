@@ -169,5 +169,11 @@
   "plugin.browser.print.working": "Drukowanie…",
   "plugin.browser.print.saved": "Zapisano {name} w Pobranych",
   "plugin.browser.print.failed": "Nie udało się wydrukować strony",
-  "plugin.browser.drm.nextStart": "Obowiązuje od następnego uruchomienia"
+  "plugin.browser.drm.nextStart": "Obowiązuje od następnego uruchomienia",
+  "plugin.browser.widget.bookmarks.name": "Zakładki",
+  "plugin.browser.widget.bookmarks.description": "Twoje zakładki jako kafelki, z wyszukiwaniem otwierającym przeglądarkę",
+  "plugin.browser.widget.search": "Szukaj w sieci",
+  "plugin.browser.widget.unavailable": "Zakładki niedostępne",
+  "plugin.browser.widget.empty": "Jeszcze brak zakładek",
+  "plugin.browser.widget.openBrowser": "Otwórz Przeglądarkę"
 }

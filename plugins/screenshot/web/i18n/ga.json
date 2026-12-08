@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Ag sábháil na gabhála…",
   "plugin.screenshot.steps.copy": "Ag cóipeáil na gabhála…",
   "plugin.screenshot.steps.open": "Ag oscailt na gabhála…",
-  "plugin.screenshot.steps.delete": "Ag scriosadh na gabhála…"
+  "plugin.screenshot.steps.delete": "Ag scriosadh na gabhála…",
+  "plugin.screenshot.widget.shot.name": "Gabháil scáileáin",
+  "plugin.screenshot.widget.shot.description": "Gabh an scáileán ar fad, réigiún nó fuinneog, agus oscail an ghabháil is déanaí",
+  "plugin.screenshot.widget.open": "Oscail i nGabháil scáileáin",
+  "plugin.screenshot.widget.smallButton": "Cnaipe sa mhéid is lú"
 }

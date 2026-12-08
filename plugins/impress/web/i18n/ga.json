@@ -158,5 +158,11 @@
   "plugin.impress.color.dark": "Dorcha",
   "plugin.impress.color.none": "Dada",
   "plugin.impress.toolbar.inspector": "Socruithe an tsleamhnáin",
-  "plugin.impress.inspector.title": "Sleamhnán"
+  "plugin.impress.inspector.title": "Sleamhnán",
+  "plugin.impress.widget.recent.name": "Láithreoireachtaí le déanaí",
+  "plugin.impress.widget.recent.description": "Na láithreoireachtaí is déanaí agat lena gclúdaigh: tapáil ceann chun é a oscailt, nó tosaigh ceann nua",
+  "plugin.impress.widget.label": "Láithreoireachtaí",
+  "plugin.impress.widget.new": "Láithreoireacht nua",
+  "plugin.impress.widget.empty": "Níl aon láithreoireacht ann fós",
+  "plugin.impress.widget.unavailable": "Níl sé ar fáil faoi láthair"
 }

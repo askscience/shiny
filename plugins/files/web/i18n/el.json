@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Αφαίρεση από την πλευρική στήλη",
   "plugin.files.bookmark.removed": "Το «{name}» αφαιρέθηκε από την πλευρική στήλη",
   "plugin.files.bookmark.rename": "Μετονομασία σελιδοδείκτη…",
-  "plugin.files.bookmark.renameTitle": "Όνομα σελιδοδείκτη"
+  "plugin.files.bookmark.renameTitle": "Όνομα σελιδοδείκτη",
+
+  "plugin.files.widget.recent.name": "Πρόσφατα",
+  "plugin.files.widget.recent.description": "Τα αρχεία με τα οποία δουλέψατε τελευταία και οι φάκελοί τους, με τον ελεύθερο χώρο του δίσκου",
+  "plugin.files.widget.free": "{size} ελεύθερα",
+  "plugin.files.widget.ofTotal": "από {size}",
+  "plugin.files.widget.diskTitle": "{free} ελεύθερα από {total}",
+  "plugin.files.widget.openFiles": "Άνοιγμα Αρχείων",
+  "plugin.files.widget.empty": "Δεν υπάρχουν πρόσφατα αρχεία",
+  "plugin.files.widget.unavailable": "Τα αρχεία δεν είναι διαθέσιμα"
 }

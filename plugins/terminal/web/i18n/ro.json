@@ -49,5 +49,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized luminos",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Comandă",
+  "plugin.terminal.widget.command.description": "Comenzile tale preferate: o atingere rulează una în Terminal, iar rezultatul apare aici",
+  "plugin.terminal.widget.title": "Comenzi",
+  "plugin.terminal.widget.empty": "Încă nu există comenzi",
+  "plugin.terminal.widget.add": "Adaugă comandă",
+  "plugin.terminal.widget.askCommand": "Comanda de rulat",
+  "plugin.terminal.widget.askLabel": "Numele de pe buton",
+  "plugin.terminal.widget.run": "Rulează {command} în Terminal",
+  "plugin.terminal.widget.type": "Scrie {command} în Terminal",
+  "plugin.terminal.widget.running": "Rulează",
+  "plugin.terminal.widget.noOutput": "Niciun rezultat",
+  "plugin.terminal.widget.hint": "Aici apare rezultatul ultimei comenzi rulate de aici",
+  "plugin.terminal.widget.rename": "Redenumește",
+  "plugin.terminal.widget.edit": "Editează comanda",
+  "plugin.terminal.widget.pressEnter": "Rulează (apasă Enter)",
+  "plugin.terminal.widget.moveUp": "Mută mai sus",
+  "plugin.terminal.widget.remove": "Elimină"
 }

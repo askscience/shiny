@@ -194,5 +194,14 @@
   "plugin.files.bookmark.remove": "Bain den taobhbharra",
   "plugin.files.bookmark.removed": "Baineadh “{name}” den taobhbharra",
   "plugin.files.bookmark.rename": "Athainmnigh an leabharmharc…",
-  "plugin.files.bookmark.renameTitle": "Ainm an leabharmhairc"
+  "plugin.files.bookmark.renameTitle": "Ainm an leabharmhairc",
+
+  "plugin.files.widget.recent.name": "Le déanaí",
+  "plugin.files.widget.recent.description": "Na comhaid ar oibrigh tú orthu le déanaí agus a bhfillteáin, leis an spás saor ar an diosca",
+  "plugin.files.widget.free": "{size} saor",
+  "plugin.files.widget.ofTotal": "as {size}",
+  "plugin.files.widget.diskTitle": "{free} saor as {total}",
+  "plugin.files.widget.openFiles": "Oscail Comhaid",
+  "plugin.files.widget.empty": "Níl aon chomhaid le déanaí",
+  "plugin.files.widget.unavailable": "Níl na comhaid ar fáil"
 }

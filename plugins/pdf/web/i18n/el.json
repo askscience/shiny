@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Αυτό το κείμενο είναι μόνο για ανάγνωση: ανοίξτε το στο Word για να το αλλάξετε",
   "plugin.pdf.empty.writeInWord": "Γράψτε στο Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Ανοίξτε ένα PDF για να το διαβάσετε, να το σχολιάσετε και να το οργανώσετε ή αφήστε εδώ ένα .pdf. Τα έγγραφα γράφονται στο Word, που τα αποθηκεύει και ως PDF.",
-  "plugin.pdf.menu.openInWord": "Άνοιγμα στο Word"
+  "plugin.pdf.menu.openInWord": "Άνοιγμα στο Word",
+  "plugin.pdf.widget.recent.name": "Πρόσφατα PDF",
+  "plugin.pdf.widget.recent.description": "Τα πιο πρόσφατα PDF σας: πατήστε ένα για να το διαβάσετε",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Δεν υπάρχουν PDF ακόμη",
+  "plugin.pdf.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
 }

@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "Palaiž epizodi…",
   "plugin.feeds.steps.control": "Vada atskaņošanu…",
   "plugin.feeds.steps.queue": "Atjaunina rindu…",
-  "plugin.feeds.steps.download": "Lejupielādē epizodi…"
+  "plugin.feeds.steps.download": "Lejupielādē epizodi…",
+  "plugin.feeds.widget.headlines.name": "Virsraksti",
+  "plugin.feeds.widget.headlines.description": "Jaunākie virsraksti no tavām plūsmām; pieskaries, lai lasītu",
+  "plugin.feeds.widget.unavailable": "Plūsmas nav pieejamas",
+  "plugin.feeds.widget.empty": "Vēl nav virsrakstu",
+  "plugin.feeds.widget.openFeeds": "Atvērt Plūsmas",
+  "plugin.feeds.widget.allFeeds": "Visas plūsmas"
 }

@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Mängi",
+  "plugin.happywalk.widget.play.description": "Sinu senised juhtumid linnavaate taustal ja üks puudutus tagasi mängu",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Mängi",
+  "plugin.happywalk.widget.firstCase": "Kontoris ootab klient",
+  "plugin.happywalk.widget.inCity": "Linnas {city}",
+  "plugin.happywalk.widget.nextCase": "Juhtum {n}",
+  "plugin.happywalk.widget.solved": "Lahendatud",
+  "plugin.happywalk.widget.level": "Tase",
+  "plugin.happywalk.widget.earned": "Teenitud"
+}

@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Képernyőkép mentése…",
   "plugin.screenshot.steps.copy": "Képernyőkép másolása…",
   "plugin.screenshot.steps.open": "Képernyőkép megnyitása…",
-  "plugin.screenshot.steps.delete": "Képernyőkép törlése…"
+  "plugin.screenshot.steps.delete": "Képernyőkép törlése…",
+  "plugin.screenshot.widget.shot.name": "Képernyőkép",
+  "plugin.screenshot.widget.shot.description": "Rögzítse a teljes képernyőt, egy területet vagy egy ablakot, és nyissa meg a legutóbbi képet",
+  "plugin.screenshot.widget.open": "Megnyitás a Képernyőképben",
+  "plugin.screenshot.widget.smallButton": "Gomb a legkisebb méretben"
 }

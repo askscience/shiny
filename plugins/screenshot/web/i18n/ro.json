@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Salvez captura…",
   "plugin.screenshot.steps.copy": "Copiez captura…",
   "plugin.screenshot.steps.open": "Deschid captura…",
-  "plugin.screenshot.steps.delete": "Șterg captura…"
+  "plugin.screenshot.steps.delete": "Șterg captura…",
+  "plugin.screenshot.widget.shot.name": "Captură de ecran",
+  "plugin.screenshot.widget.shot.description": "Capturează tot ecranul, o zonă sau o fereastră și deschide ultima captură",
+  "plugin.screenshot.widget.open": "Deschide în Captură de ecran",
+  "plugin.screenshot.widget.smallButton": "Butonul la cea mai mică dimensiune"
 }

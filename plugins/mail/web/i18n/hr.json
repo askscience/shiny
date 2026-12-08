@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Spremi",
   "plugin.mail.settings.signatureTitle": "Potpis za {email}",
   "plugin.mail.toast.signatureSaved": "Potpis spremljen",
-  "plugin.mail.compose.suggestions": "Predloženi primatelji"
+  "plugin.mail.compose.suggestions": "Predloženi primatelji",
+  "plugin.mail.widget.inbox.name": "Ulazna pošta",
+  "plugin.mail.widget.inbox.description": "Nepročitana pošta i najnovije poruke, s gumbom za novu poruku",
+  "plugin.mail.widget.unread": "Nepročitano",
+  "plugin.mail.widget.noAccount": "Nema računa e-pošte",
+  "plugin.mail.widget.unavailable": "Pošta nije dostupna",
+  "plugin.mail.widget.openMail": "Otvori Poštu",
+  "plugin.mail.widget.empty": "Nema poruka",
+  "plugin.mail.widget.allAccounts": "Svi računi"
 }

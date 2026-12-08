@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Nedefinit pentru această valoare",
   "plugin.calculator.error.tooLarge": "Rezultatul este prea mare",
   "plugin.calculator.error.tooLong": "Expresia este prea lungă",
-  "plugin.calculator.error.invalid": "Verificați expresia"
+  "plugin.calculator.error.invalid": "Verificați expresia",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Golește tot",
+  "plugin.calculator.widget.equals": "Egal",
+  "plugin.calculator.widget.error": "Eroare",
+  "plugin.calculator.widget.reuse": "Refolosește acest rezultat",
+  "plugin.calculator.widget.error.divideByZero": "Nu se poate împărți la zero",
+  "plugin.calculator.widget.error.incomplete": "Expresia nu este terminată",
+  "plugin.calculator.widget.error.domain": "Nedefinit pentru această valoare",
+  "plugin.calculator.widget.error.tooLarge": "Rezultatul este prea mare",
+  "plugin.calculator.widget.error.tooLong": "Expresia este prea lungă",
+  "plugin.calculator.widget.error.invalid": "Verificați expresia",
+  "plugin.calculator.widget.calculator.name": "Calculator",
+  "plugin.calculator.widget.calculator.description": "Un calculator de buzunar direct pe desktop; atinge ecranul pentru a continua în fereastră",
+  "plugin.calculator.widget.open": "Deschide în Calculator"
 }

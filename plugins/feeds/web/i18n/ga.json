@@ -177,5 +177,11 @@
   "plugin.feeds.steps.play": "An eipeasóid á tosú…",
   "plugin.feeds.steps.control": "An seinm á rialú…",
   "plugin.feeds.steps.queue": "An scuaine á nuashonrú…",
-  "plugin.feeds.steps.download": "An eipeasóid á híoslódáil…"
+  "plugin.feeds.steps.download": "An eipeasóid á híoslódáil…",
+  "plugin.feeds.widget.headlines.name": "Ceannlínte",
+  "plugin.feeds.widget.headlines.description": "Na ceannlínte is déanaí ó do fhothaí; tapáil ceann chun é a léamh",
+  "plugin.feeds.widget.unavailable": "Níl fothaí ar fáil",
+  "plugin.feeds.widget.empty": "Gan ceannlínte fós",
+  "plugin.feeds.widget.openFeeds": "Oscail Fothaí",
+  "plugin.feeds.widget.allFeeds": "Gach fotha"
 }

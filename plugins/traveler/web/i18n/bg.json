@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Пътуване",
+  "plugin.traveler.widget.trip.description": "Къде сте, колко сте изминали днес и с каква скорост, с последния запис в дневника",
+  "plugin.traveler.widget.today": "Днес",
+  "plugin.traveler.widget.lastSeen": "Последно видяно {when}",
+  "plugin.traveler.widget.diary": "Дневник",
+  "plugin.traveler.widget.noDiary": "Още няма записи в дневника",
+  "plugin.traveler.widget.noPosition": "Още няма позиция",
+  "plugin.traveler.widget.open": "Отвори Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler не е достъпен"
+}

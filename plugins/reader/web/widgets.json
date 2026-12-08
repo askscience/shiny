@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "reading",
+      "icon": "ui/doc",
+      "sizes": ["2x2", "4x2"],
+      "default": "2x2",
+      "name": "Reading",
+      "description": "The book you are reading, how far you got, and a button to go on where you left off"
+    }
+  ]
+}

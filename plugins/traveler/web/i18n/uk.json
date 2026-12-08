@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Подорож",
+  "plugin.traveler.widget.trip.description": "Де ви, скільки подолали сьогодні й з якою швидкістю, з останнім записом у щоденнику",
+  "plugin.traveler.widget.today": "Сьогодні",
+  "plugin.traveler.widget.lastSeen": "Останнє місцезнаходження {when}",
+  "plugin.traveler.widget.diary": "Щоденник",
+  "plugin.traveler.widget.noDiary": "Записів у щоденнику поки немає",
+  "plugin.traveler.widget.noPosition": "Місцезнаходження поки немає",
+  "plugin.traveler.widget.open": "Відкрити Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler недоступний"
+}

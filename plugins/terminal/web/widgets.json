@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "command",
+      "icon": "ui/keyboard",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Command",
+      "description": "Your favourite commands: a tap runs one in Terminal and the output shows here"
+    }
+  ]
+}

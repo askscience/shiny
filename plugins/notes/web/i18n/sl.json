@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Praznim koš zapiskov…",
   "plugin.notes.steps.tags": "Naštevam oznake…",
   "plugin.notes.steps.export": "Shranjujem zapisek kot datoteko…",
-  "plugin.notes.steps.import": "Uvažam datoteko…"
+  "plugin.notes.steps.import": "Uvažam datoteko…",
+
+  "plugin.notes.widget.note.name": "Zapisek",
+  "plugin.notes.widget.note.description": "En zapisek na namizju, ki ga pišete in kljukate kar tukaj; najnovejši ali izbrani",
+  "plugin.notes.widget.recent.name": "Nedavni zapiski",
+  "plugin.notes.widget.recent.description": "Vaši najnovejši zapiski, pripeti najprej; dotik odpre zapisek v Zapiskih",
+  "plugin.notes.widget.notes": "Zapiski",
+  "plugin.notes.widget.placeholder": "Napišite kaj",
+  "plugin.notes.widget.edit": "Uredi",
+  "plugin.notes.widget.empty": "Še ni zapiskov",
+  "plugin.notes.widget.unavailable": "Zapiski niso na voljo",
+  "plugin.notes.widget.openNotes": "Odpri Zapiske",
+  "plugin.notes.widget.openInNotes": "Odpri v Zapiskih",
+  "plugin.notes.widget.mostRecent": "Najnovejši zapisek"
 }

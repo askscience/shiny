@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Labas",
+  "plugin.hello.widget.hello.description": "Pasisveikinimas ir skaitiklis: pavyzdinis valdiklis, kurį galite nukopijuoti kurdami savo",
+  "plugin.hello.widget.title": "Labas",
+  "plugin.hello.widget.morning": "Labas rytas",
+  "plugin.hello.widget.afternoon": "Laba diena",
+  "plugin.hello.widget.evening": "Labas vakaras",
+  "plugin.hello.widget.add": "Pridėti {n}",
+  "plugin.hello.widget.step": "Skaičiuoti po {n}",
+  "plugin.hello.widget.reset": "Atstatyti skaitiklį"
+}

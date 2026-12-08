@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Apgriežu ierakstu…",
   "plugin.recorder.steps.export": "Eksportēju ierakstu…",
   "plugin.recorder.steps.record": "Sagatavoju diktofonu…",
-  "plugin.recorder.steps.settings": "Pārbaudu diktofona iestatījumus…"
+  "plugin.recorder.steps.settings": "Pārbaudu diktofona iestatījumus…",
+  "plugin.recorder.widget.record.name": "Ierakstīt",
+  "plugin.recorder.widget.record.description": "Liela ierakstīšanas poga, laiks ierakstīšanas laikā un pēdējā piezīme atskaņošanai",
+  "plugin.recorder.widget.paused": "Pauzēts",
+  "plugin.recorder.widget.starting": "Sāk",
+  "plugin.recorder.widget.unavailable": "Ieraksti nav pieejami",
+  "plugin.recorder.widget.empty": "Vēl nav ierakstu",
+  "plugin.recorder.widget.pause": "Pauze",
+  "plugin.recorder.widget.play": "Atskaņot pēdējo ierakstu",
+  "plugin.recorder.widget.open": "Atvērt Diktofonā",
+  "plugin.recorder.widget.untitled": "Balss piezīme",
+  "plugin.recorder.widget.last": "Pēdējais ieraksts"
 }

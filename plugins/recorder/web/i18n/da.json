@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Beskærer optagelsen…",
   "plugin.recorder.steps.export": "Eksporterer optagelsen…",
   "plugin.recorder.steps.record": "Gør optageren klar…",
-  "plugin.recorder.steps.settings": "Tjekker optagerens indstillinger…"
+  "plugin.recorder.steps.settings": "Tjekker optagerens indstillinger…",
+  "plugin.recorder.widget.record.name": "Optag",
+  "plugin.recorder.widget.record.description": "En stor optageknap, tiden under optagelse og det seneste memo til afspilning",
+  "plugin.recorder.widget.paused": "Sat på pause",
+  "plugin.recorder.widget.starting": "Starter",
+  "plugin.recorder.widget.unavailable": "Optagelser er ikke tilgængelige",
+  "plugin.recorder.widget.empty": "Ingen optagelser endnu",
+  "plugin.recorder.widget.pause": "Pause",
+  "plugin.recorder.widget.play": "Afspil den seneste optagelse",
+  "plugin.recorder.widget.open": "Åbn i Optager",
+  "plugin.recorder.widget.untitled": "Stemmememo",
+  "plugin.recorder.widget.last": "Seneste optagelse"
 }

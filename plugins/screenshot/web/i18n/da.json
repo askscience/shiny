@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Gemmer skærmbilledet…",
   "plugin.screenshot.steps.copy": "Kopierer skærmbilledet…",
   "plugin.screenshot.steps.open": "Åbner skærmbilledet…",
-  "plugin.screenshot.steps.delete": "Sletter skærmbilledet…"
+  "plugin.screenshot.steps.delete": "Sletter skærmbilledet…",
+  "plugin.screenshot.widget.shot.name": "Skærmbillede",
+  "plugin.screenshot.widget.shot.description": "Tag et billede af hele skærmen, et område eller et vindue, og åbn det seneste",
+  "plugin.screenshot.widget.open": "Åbn i Skærmbillede",
+  "plugin.screenshot.widget.smallButton": "Knap i den mindste størrelse"
 }

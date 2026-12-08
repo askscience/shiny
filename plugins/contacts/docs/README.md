@@ -30,6 +30,8 @@ birthdays with an optional reminder on the day; optional two-way CardDAV sync.
 - The window opens a contact when another app asks (`plugin:focus` with
   `{ name: 'contacts', contact_id }`, sent by Calendar and by a clicked
   birthday notification), also when the window was closed.
+- **Desktop widget** "Favourites": the favourite contacts as round tiles
+  (photo or initials); a tap opens the contact ([window.md](window.md#widget)).
 
 ## Birthday reminders
 
@@ -170,4 +172,6 @@ hand-off Calendar's birthdays and pushed notices use.
   import and merge, and an end-to-end CardDAV sync against an in-memory
   fake server.
 - `node plugins/contacts/web/model.test.mjs`: the window helpers.
+- `node plugins/contacts/web/widget.test.mjs`: the Favourites widget (sizes,
+  favourites or the first contacts, initials and photos, a tap, reloads).
 - `node web/js/tests/i18n.test.mjs`: the catalogues.

@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Schermafbeelding opslaan…",
   "plugin.screenshot.steps.copy": "Schermafbeelding kopiëren…",
   "plugin.screenshot.steps.open": "Schermafbeelding openen…",
-  "plugin.screenshot.steps.delete": "Schermafbeelding verwijderen…"
+  "plugin.screenshot.steps.delete": "Schermafbeelding verwijderen…",
+  "plugin.screenshot.widget.shot.name": "Schermafbeelding",
+  "plugin.screenshot.widget.shot.description": "Leg het hele scherm, een gebied of een venster vast en open de laatste afbeelding",
+  "plugin.screenshot.widget.open": "Openen in Schermafbeelding",
+  "plugin.screenshot.widget.smallButton": "Knop op het kleinste formaat"
 }

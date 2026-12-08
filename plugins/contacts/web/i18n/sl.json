@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Šola",
   "plugin.contacts.add.email": "Dodaj e-pošto",
   "plugin.contacts.add.phone": "Dodaj telefon",
-  "plugin.contacts.add.url": "Dodaj spletno stran"
+  "plugin.contacts.add.url": "Dodaj spletno stran",
+  "plugin.contacts.widget.favorites.name": "Priljubljeni",
+  "plugin.contacts.widget.favorites.description": "Priljubljeni stiki kot okrogle ploščice; tapnite stik, da ga odprete",
+  "plugin.contacts.widget.contacts": "Stiki",
+  "plugin.contacts.widget.unavailable": "Stiki niso na voljo",
+  "plugin.contacts.widget.empty": "Še ni stikov",
+  "plugin.contacts.widget.openContacts": "Odpri Stike"
 }

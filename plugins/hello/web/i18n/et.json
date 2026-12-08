@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Tere",
+  "plugin.hello.widget.hello.description": "Tervitus ja loendur: näidisvidin, mida oma vidina kirjutamisel kopeerida",
+  "plugin.hello.widget.title": "Tere",
+  "plugin.hello.widget.morning": "Tere hommikust",
+  "plugin.hello.widget.afternoon": "Tere päevast",
+  "plugin.hello.widget.evening": "Tere õhtust",
+  "plugin.hello.widget.add": "Lisa {n}",
+  "plugin.hello.widget.step": "Loe {n} kaupa",
+  "plugin.hello.widget.reset": "Lähtesta loendur"
+}

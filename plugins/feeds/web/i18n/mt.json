@@ -177,5 +177,11 @@
   "plugin.feeds.steps.play": "Qed jinbeda l-episodju…",
   "plugin.feeds.steps.control": "Qed jiġi kkontrollat it-tindiq…",
   "plugin.feeds.steps.queue": "Qed tiġi aġġornata l-kju…",
-  "plugin.feeds.steps.download": "Qed jitniżżel l-episodju…"
+  "plugin.feeds.steps.download": "Qed jitniżżel l-episodju…",
+  "plugin.feeds.widget.headlines.name": "Titli",
+  "plugin.feeds.widget.headlines.description": "L-aħħar titli mill-feeds tiegħek; agħfas wieħed biex taqrah",
+  "plugin.feeds.widget.unavailable": "Il-feeds mhumiex disponibbli",
+  "plugin.feeds.widget.empty": "Għad m’hemmx titli",
+  "plugin.feeds.widget.openFeeds": "Iftaħ il-Feeds",
+  "plugin.feeds.widget.allFeeds": "Il-feeds kollha"
 }

@@ -32,7 +32,7 @@ Cross-links: [plugin index](../../../docs/plugins/README.md) ·
 | lib name | `shiny_traveler_plugin` (`cdylib` + `rlib`) |
 | Migrations | `migrations/001_init.sql` |
 | Skills | `skills/traveler-api-tools.md` |
-| Web | `web/icon.svg` only — **no `web/plugin.js`** |
+| Web | `web/icon.svg` and the desktop widget (`web/widgets.json`, `widget.js`, `widget.css`, `i18n/`); **no `web/plugin.js`** |
 
 `plugin.toml`:
 
@@ -96,6 +96,12 @@ Because both sides write the same `trips`, `locations`, `diary_entries` and
 `saved_artifacts` tables, a trip started from the map is visible to `get_active_trip`
 and vice-versa.
 
+## Desktop widget
+
+A **desktop widget**, "Trip": where you are (the place name), the distance
+covered today, the speed while moving, and the last diary entry at 4x4; a
+tap opens the map ([window.md](window.md#widget)).
+
 ## Desktop search
 
 Traveler takes part in the launcher's search (`search = "titles"` in
@@ -131,7 +137,11 @@ plugins/traveler/
 ├── skills/
 │   └── traveler-api-tools.md   # the LLM tool contract (see skills.md)
 ├── web/
-│   └── icon.svg                # identity glyph only; window is core-hosted
+│   ├── icon.svg                # identity glyph; the window is core-hosted
+│   ├── widgets.json            # the "Trip" desktop widget
+│   ├── widget.js / widget.css  # its drawing (see window.md#widget)
+│   ├── widget.test.mjs         # node test with a DOM shim
+│   └── i18n/<lang>.json        # the widget's strings, 26 languages
 └── src/
     ├── lib.rs                  # module exports + TravelerPlugin re-export
     ├── plugin.rs               # Plugin impl, manifest, register(), entry symbol
@@ -197,7 +207,8 @@ activates it. `CORE_TRAVELER_BUILTIN` (`PLUGINS.md` §11) controls whether core'
 legacy embedded traveler answers remain — set `false` for a pure assistant.
 
 The window is core-hosted, so there is no `web/plugin.js` to build or smoke-test
-for this plugin; only `web/icon.svg` ships.
+for this plugin; `web/` ships the icon and the desktop widget, tested with
+`node plugins/traveler/web/widget.test.mjs`.
 
 ## Source map
 

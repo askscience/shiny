@@ -586,6 +586,17 @@ function takeHandOff() {
   return Date.now() - (pending.ts || 0) < 60000 ? pending.sheet_id : null;
 }
 
+/** The widget's "new" hand-off (`{ new: token }`), taken once per token:
+ *  the pending copy and the focus event carry the same one. */
+let handledNew = null;
+function takeNewHandOff(d = window.__pendingPluginFocus) {
+  if (d?.name !== CALC_PLUGIN || !d.new || d.new === handledNew) return false;
+  if (window.__pendingPluginFocus?.name === CALC_PLUGIN) window.__pendingPluginFocus = null;
+  if (d.ts && Date.now() - d.ts >= 60000) return false;
+  handledNew = d.new;
+  return true;
+}
+
 /** Open one spreadsheet by id; the newest one when it is gone. */
 async function openById(id) {
   docs = await listDocs();
@@ -2591,8 +2602,11 @@ export function mountCalcTile() {
   document.addEventListener('cut', onCut);
   document.addEventListener('paste', onPaste);
 
-  const handed = takeHandOff();
-  void (handed ? openById(handed) : openNewest()).catch(() => syncEmpty());
+  if (takeNewHandOff()) void newDoc();
+  else {
+    const handed = takeHandOff();
+    void (handed ? openById(handed) : openNewest()).catch(() => syncEmpty());
+  }
   return tileEl;
 }
 
@@ -2692,6 +2706,7 @@ export function wireCalcEvents() {
   window.addEventListener('agent:actions', onAgentActions);
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
+    if (d?.name === CALC_PLUGIN && tileEl && takeNewHandOff(d)) { void newDoc(); return; }
     if (d?.name !== CALC_PLUGIN || typeof d.sheet_id !== 'string' || !tileEl) return;
     if (window.__pendingPluginFocus?.name === CALC_PLUGIN) window.__pendingPluginFocus = null;
     if (d.sheet_id !== current?.id) void openById(d.sheet_id).catch(() => {});

@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Reis",
+  "plugin.traveler.widget.trip.description": "Waar je bent, hoe ver je vandaag kwam en hoe snel, met je laatste dagboekbericht",
+  "plugin.traveler.widget.today": "Vandaag",
+  "plugin.traveler.widget.lastSeen": "Laatst gezien {when}",
+  "plugin.traveler.widget.diary": "Dagboek",
+  "plugin.traveler.widget.noDiary": "Nog geen dagboekberichten",
+  "plugin.traveler.widget.noPosition": "Nog geen positie",
+  "plugin.traveler.widget.open": "Traveler openen",
+  "plugin.traveler.widget.unavailable": "Traveler niet beschikbaar"
+}

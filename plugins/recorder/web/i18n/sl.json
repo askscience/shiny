@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Obrezujem posnetek…",
   "plugin.recorder.steps.export": "Izvažam posnetek…",
   "plugin.recorder.steps.record": "Pripravljam snemalnik…",
-  "plugin.recorder.steps.settings": "Preverjam nastavitve snemalnika…"
+  "plugin.recorder.steps.settings": "Preverjam nastavitve snemalnika…",
+  "plugin.recorder.widget.record.name": "Snemaj",
+  "plugin.recorder.widget.record.description": "Velik gumb za snemanje, čas med snemanjem in zadnji zapisek za predvajanje",
+  "plugin.recorder.widget.paused": "Začasno ustavljeno",
+  "plugin.recorder.widget.starting": "Zaganjanje",
+  "plugin.recorder.widget.unavailable": "Posnetki niso na voljo",
+  "plugin.recorder.widget.empty": "Še ni posnetkov",
+  "plugin.recorder.widget.pause": "Premor",
+  "plugin.recorder.widget.play": "Predvajaj zadnji posnetek",
+  "plugin.recorder.widget.open": "Odpri v Snemalniku",
+  "plugin.recorder.widget.untitled": "Glasovni zapisek",
+  "plugin.recorder.widget.last": "Zadnji posnetek"
 }

@@ -19,6 +19,7 @@ routes return bytes/streams directly). Registered in
 | `GET` | `/api/files/download` | `?path=` | Download with `Content-Disposition: attachment`. |
 | `GET` | `/api/files/search` | `?q=&path=` | Recursive name search. |
 | `GET` | `/api/files/recent` | `?limit=` (1–200, default 40) | Newest files of the classic home folders (Desktop, Documents, …), newest first; hidden entries skipped. The window's “Recent” place and the shell launcher read it. |
+| `GET` | `/api/files/space` | | Size and free space of the filesystem holding the user's home (`statvfs`): `{ total, free, used }` in bytes, `free` being what the user may still write. The desktop widget's meter reads it. |
 | `POST` | `/api/files/upload` | multipart + `?path=&name=` | Save an upload into a folder (used by `saveOrDownload`). |
 | `POST` | `/api/files/write` | `{ path, content, append? }` | Write/append a text file. |
 | `POST` | `/api/files/mkdir` | `{ path }` | Create a folder. |

@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Qed nissejvja l-screenshot…",
   "plugin.screenshot.steps.copy": "Qed nikkopja l-screenshot…",
   "plugin.screenshot.steps.open": "Qed niftaħ l-screenshot…",
-  "plugin.screenshot.steps.delete": "Qed inħassar l-screenshot…"
+  "plugin.screenshot.steps.delete": "Qed inħassar l-screenshot…",
+  "plugin.screenshot.widget.shot.name": "Screenshot",
+  "plugin.screenshot.widget.shot.description": "Ħu l-iskrin kollu, reġjun jew tieqa, u iftaħ l-aħħar screenshot",
+  "plugin.screenshot.widget.open": "Iftaħ fi Screenshot",
+  "plugin.screenshot.widget.smallButton": "Buttuna fl-iżgħar daqs"
 }

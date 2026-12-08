@@ -192,5 +192,14 @@
   "plugin.files.bookmark.remove": "Rimuovi dalla barra laterale",
   "plugin.files.bookmark.removed": "“{name}” rimossa dalla barra laterale",
   "plugin.files.bookmark.rename": "Rinomina segnalibro…",
-  "plugin.files.bookmark.renameTitle": "Nome del segnalibro"
+  "plugin.files.bookmark.renameTitle": "Nome del segnalibro",
+
+  "plugin.files.widget.recent.name": "Recenti",
+  "plugin.files.widget.recent.description": "I file su cui hai lavorato di recente e le loro cartelle, con lo spazio libero sul disco",
+  "plugin.files.widget.free": "{size} liberi",
+  "plugin.files.widget.ofTotal": "su {size}",
+  "plugin.files.widget.diskTitle": "{free} liberi su {total}",
+  "plugin.files.widget.openFiles": "Apri File",
+  "plugin.files.widget.empty": "Nessun file recente",
+  "plugin.files.widget.unavailable": "File non disponibili"
 }

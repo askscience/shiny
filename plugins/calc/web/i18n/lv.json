@@ -138,5 +138,11 @@
   "plugin.calc.toolbar.zoomIn": "Tuvināt",
   "plugin.calc.toolbar.zoomOut": "Tālināt",
   "plugin.calc.cell.edit": "Rediģēt šūnu",
-  "plugin.calc.cell.clear": "Notīrīt šūnu"
+  "plugin.calc.cell.clear": "Notīrīt šūnu",
+  "plugin.calc.widget.recent.name": "Nesenās izklājlapas",
+  "plugin.calc.widget.recent.description": "Jūsu jaunākās izklājlapas: pieskarieties vienai, lai to atvērtu, vai sāciet jaunu",
+  "plugin.calc.widget.label": "Izklājlapas",
+  "plugin.calc.widget.new": "Jauna izklājlapa",
+  "plugin.calc.widget.empty": "Vēl nav izklājlapu",
+  "plugin.calc.widget.unavailable": "Pašlaik nav pieejams"
 }

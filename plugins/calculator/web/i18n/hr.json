@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Nije definirano za ovu vrijednost",
   "plugin.calculator.error.tooLarge": "Rezultat je prevelik",
   "plugin.calculator.error.tooLong": "Izraz je predug",
-  "plugin.calculator.error.invalid": "Provjerite izraz"
+  "plugin.calculator.error.invalid": "Provjerite izraz",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Očisti sve",
+  "plugin.calculator.widget.equals": "Jednako",
+  "plugin.calculator.widget.error": "Pogreška",
+  "plugin.calculator.widget.reuse": "Ponovno upotrijebi ovaj rezultat",
+  "plugin.calculator.widget.error.divideByZero": "Nulom se ne može dijeliti",
+  "plugin.calculator.widget.error.incomplete": "Izraz nije dovršen",
+  "plugin.calculator.widget.error.domain": "Nije definirano za ovu vrijednost",
+  "plugin.calculator.widget.error.tooLarge": "Rezultat je prevelik",
+  "plugin.calculator.widget.error.tooLong": "Izraz je predug",
+  "plugin.calculator.widget.error.invalid": "Provjerite izraz",
+  "plugin.calculator.widget.calculator.name": "Kalkulator",
+  "plugin.calculator.widget.calculator.description": "Džepni kalkulator izravno na radnoj površini; dodirnite zaslon za nastavak u prozoru",
+  "plugin.calculator.widget.open": "Otvori u Kalkulatoru"
 }

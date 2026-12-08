@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized vaalea",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Komento",
+  "plugin.terminal.widget.command.description": "Suosikkikomentosi: napautus suorittaa komennon Päätteessä ja tuloste näkyy tässä",
+  "plugin.terminal.widget.title": "Komennot",
+  "plugin.terminal.widget.empty": "Ei vielä komentoja",
+  "plugin.terminal.widget.add": "Lisää komento",
+  "plugin.terminal.widget.askCommand": "Suoritettava komento",
+  "plugin.terminal.widget.askLabel": "Painikkeen nimi",
+  "plugin.terminal.widget.run": "Suorita {command} Päätteessä",
+  "plugin.terminal.widget.type": "Kirjoita {command} Päätteeseen",
+  "plugin.terminal.widget.running": "Käynnissä",
+  "plugin.terminal.widget.noOutput": "Ei tulostetta",
+  "plugin.terminal.widget.hint": "Tässä näkyy viimeisimmän täältä suoritetun komennon tuloste",
+  "plugin.terminal.widget.rename": "Nimeä uudelleen",
+  "plugin.terminal.widget.edit": "Muokkaa komentoa",
+  "plugin.terminal.widget.pressEnter": "Suorita (paina Enter)",
+  "plugin.terminal.widget.moveUp": "Siirrä ylös",
+  "plugin.terminal.widget.remove": "Poista"
 }

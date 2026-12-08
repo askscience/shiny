@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Nelze uložit: {error}",
   "plugin.editor.toast.saved": "{name} uložen",
   "plugin.editor.toast.tooManyTabs": "Nejprve zavřete kartu",
-  "plugin.editor.toolbar.label": "Akce editoru"
+  "plugin.editor.toolbar.label": "Akce editoru",
+  "plugin.editor.widget.recent.name": "Nedávné soubory",
+  "plugin.editor.widget.recent.description": "Naposledy otevřené soubory: klepnutím jeden upravíte, nebo vytvořte nový soubor",
+  "plugin.editor.widget.label": "Soubory",
+  "plugin.editor.widget.new": "Nový soubor",
+  "plugin.editor.widget.empty": "Žádné nedávné soubory",
+  "plugin.editor.widget.unavailable": "Teď není k dispozici"
 }

@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Szkoła",
   "plugin.contacts.add.email": "Dodaj e-mail",
   "plugin.contacts.add.phone": "Dodaj telefon",
-  "plugin.contacts.add.url": "Dodaj stronę internetową"
+  "plugin.contacts.add.url": "Dodaj stronę internetową",
+  "plugin.contacts.widget.favorites.name": "Ulubione",
+  "plugin.contacts.widget.favorites.description": "Ulubione kontakty jako okrągłe kafelki; dotknij, aby otworzyć",
+  "plugin.contacts.widget.contacts": "Kontakty",
+  "plugin.contacts.widget.unavailable": "Kontakty niedostępne",
+  "plugin.contacts.widget.empty": "Nie ma jeszcze kontaktów",
+  "plugin.contacts.widget.openContacts": "Otwórz Kontakty"
 }

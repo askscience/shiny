@@ -169,5 +169,11 @@
   "plugin.browser.print.working": "Tlačí sa…",
   "plugin.browser.print.saved": "{name} uložené do Stiahnutých",
   "plugin.browser.print.failed": "Stránku sa nepodarilo vytlačiť",
-  "plugin.browser.drm.nextStart": "Platí od ďalšieho spustenia"
+  "plugin.browser.drm.nextStart": "Platí od ďalšieho spustenia",
+  "plugin.browser.widget.bookmarks.name": "Záložky",
+  "plugin.browser.widget.bookmarks.description": "Vaše záložky ako dlaždice, s vyhľadávaním, ktoré otvorí prehliadač",
+  "plugin.browser.widget.search": "Hľadať na webe",
+  "plugin.browser.widget.unavailable": "Záložky nie sú dostupné",
+  "plugin.browser.widget.empty": "Zatiaľ žiadne záložky",
+  "plugin.browser.widget.openBrowser": "Otvoriť Prehliadač"
 }

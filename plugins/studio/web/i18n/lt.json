@@ -420,5 +420,15 @@
   "plugin.studio.param.damping": "Slopinimas",
   "plugin.studio.param.predelay": "Išankstinis vėlinimas",
   "plugin.studio.param.width": "Plotis",
-  "plugin.studio.param.spread": "Sklaida"
+  "plugin.studio.param.spread": "Sklaida",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Naujausi jūsų projektai ir paskutinis atvaizdavimas, paruoštas groti",
+  "plugin.studio.widget.empty": "Projektų dar nėra",
+  "plugin.studio.widget.open": "Atverti Studio",
+  "plugin.studio.widget.unavailable": "Studio nepasiekiama",
+  "plugin.studio.widget.playRender": "Groti paskutinį atvaizdavimą",
+  "plugin.studio.widget.pause": "Pristabdyti",
+  "plugin.studio.widget.lastRender": "Paskutinis atvaizdavimas",
+  "plugin.studio.widget.untitled": "Be pavadinimo"
 }

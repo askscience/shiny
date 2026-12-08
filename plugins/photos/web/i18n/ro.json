@@ -247,5 +247,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Calitate",
   "plugin.image.export.save": "Salvează",
-  "plugin.image.sheet.label": "Filtre și ajustări"
+  "plugin.image.sheet.label": "Filtre și ajustări",
+
+  "plugin.photos.widget.frame.name": "Ramă foto",
+  "plugin.photos.widget.frame.description": "Fotografiile tale una după alta: toate, un album sau această zi din anii trecuți",
+  "plugin.photos.widget.onThisDay": "În această zi",
+  "plugin.photos.widget.unavailable": "Fotografiile nu sunt disponibile",
+  "plugin.photos.widget.empty": "Încă nu există fotografii",
+  "plugin.photos.widget.openPhotos": "Deschide Fotografii",
+  "plugin.photos.widget.openInPhotos": "Deschide în Fotografii",
+  "plugin.photos.widget.sourceAll": "Toate fotografiile",
+  "plugin.photos.widget.sourceDay": "Această zi din anii trecuți",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Schimbă la fiecare",
+  "plugin.photos.widget.seconds": "{n} secunde",
+  "plugin.photos.widget.minute": "1 minut",
+  "plugin.photos.widget.minutes": "{n} minute"
 }

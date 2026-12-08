@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Muoto",
   "plugin.image.export.quality": "Laatu",
   "plugin.image.export.save": "Tallenna",
-  "plugin.image.sheet.label": "Sävyt ja säädöt"
+  "plugin.image.sheet.label": "Sävyt ja säädöt",
+
+  "plugin.photos.widget.frame.name": "Valokuvakehys",
+  "plugin.photos.widget.frame.description": "Kuvasi peräkkäin: kaikki, albumi tai tämä päivä aiempina vuosina",
+  "plugin.photos.widget.onThisDay": "Tänä päivänä",
+  "plugin.photos.widget.unavailable": "Kuvat eivät ole käytettävissä",
+  "plugin.photos.widget.empty": "Ei vielä kuvia",
+  "plugin.photos.widget.openPhotos": "Avaa Kuvat",
+  "plugin.photos.widget.openInPhotos": "Avaa Kuvissa",
+  "plugin.photos.widget.sourceAll": "Kaikki kuvat",
+  "plugin.photos.widget.sourceDay": "Tämä päivä aiempina vuosina",
+  "plugin.photos.widget.sourceAlbum": "Albumi",
+  "plugin.photos.widget.interval": "Vaihda välein",
+  "plugin.photos.widget.seconds": "{n} sekuntia",
+  "plugin.photos.widget.minute": "1 minuutti",
+  "plugin.photos.widget.minutes": "{n} minuuttia"
 }

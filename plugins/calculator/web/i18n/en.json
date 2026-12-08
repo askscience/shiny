@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Not defined for this value",
   "plugin.calculator.error.tooLarge": "The result is too large",
   "plugin.calculator.error.tooLong": "The expression is too long",
-  "plugin.calculator.error.invalid": "Check the expression"
+  "plugin.calculator.error.invalid": "Check the expression",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Clear all",
+  "plugin.calculator.widget.equals": "Equals",
+  "plugin.calculator.widget.error": "Error",
+  "plugin.calculator.widget.reuse": "Reuse this result",
+  "plugin.calculator.widget.error.divideByZero": "You can't divide by zero",
+  "plugin.calculator.widget.error.incomplete": "The expression is not finished",
+  "plugin.calculator.widget.error.domain": "Not defined for this value",
+  "plugin.calculator.widget.error.tooLarge": "The result is too large",
+  "plugin.calculator.widget.error.tooLong": "The expression is too long",
+  "plugin.calculator.widget.error.invalid": "Check the expression",
+  "plugin.calculator.widget.calculator.name": "Calculator",
+  "plugin.calculator.widget.calculator.description": "A pocket calculator right on the desktop; tap the display to continue in the window",
+  "plugin.calculator.widget.open": "Open in Calculator"
 }

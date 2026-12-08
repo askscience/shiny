@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Išsaugau ekrano kopiją…",
   "plugin.screenshot.steps.copy": "Kopijuoju ekrano kopiją…",
   "plugin.screenshot.steps.open": "Atidarau ekrano kopiją…",
-  "plugin.screenshot.steps.delete": "Trinu ekrano kopiją…"
+  "plugin.screenshot.steps.delete": "Trinu ekrano kopiją…",
+  "plugin.screenshot.widget.shot.name": "Ekrano kopija",
+  "plugin.screenshot.widget.shot.description": "Užfiksuokite visą ekraną, sritį ar langą ir atidarykite paskutinę kopiją",
+  "plugin.screenshot.widget.open": "Atidaryti programoje Ekrano kopija",
+  "plugin.screenshot.widget.smallButton": "Mygtukas mažiausiame dydyje"
 }

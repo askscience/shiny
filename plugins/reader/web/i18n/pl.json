@@ -293,5 +293,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Biologia ilościowa",
   "plugin.reader.arxiv.cat.q_fin": "Finanse ilościowe",
   "plugin.reader.arxiv.cat.econ": "Ekonomia",
-  "plugin.reader.arxiv.cat.eess": "Elektrotechnika i nauka o systemach"
+  "plugin.reader.arxiv.cat.eess": "Elektrotechnika i nauka o systemach",
+
+  "plugin.reader.widget.reading.name": "Czytam",
+  "plugin.reader.widget.reading.description": "Książka, którą czytasz, ile już przeczytałeś i przycisk, by czytać dalej od miejsca, w którym skończyłeś",
+  "plugin.reader.widget.continue": "Czytaj dalej",
+  "plugin.reader.widget.empty": "Brak rozpoczętej książki",
+  "plugin.reader.widget.openLibrary": "Otwórz bibliotekę",
+  "plugin.reader.widget.unavailable": "Czytnik niedostępny"
 }

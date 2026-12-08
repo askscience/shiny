@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Εγγραφή",
+  "plugin.capture.widget.rec.description": "Ξεκινήστε και σταματήστε μια εγγραφή οθόνης, παρακολουθήστε τη ζωντανά και αναπαράγετε το τελευταίο βίντεο",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Εγγραφή οθόνης",
+  "plugin.capture.widget.stop": "Διακοπή",
+  "plugin.capture.widget.pause": "Παύση",
+  "plugin.capture.widget.resume": "Συνέχεια",
+  "plugin.capture.widget.recording": "Εγγραφή σε εξέλιξη",
+  "plugin.capture.widget.paused": "Σε παύση",
+  "plugin.capture.widget.live": "Ζωντανά",
+  "plugin.capture.widget.liveOn": "Ζωντανά στο {names}",
+  "plugin.capture.widget.play": "Αναπαραγωγή του τελευταίου βίντεο",
+  "plugin.capture.widget.empty": "Δεν υπάρχουν ακόμη βίντεο",
+  "plugin.capture.widget.unavailable": "Το Capture δεν είναι διαθέσιμο",
+  "plugin.capture.widget.startFailed": "Η εγγραφή δεν μπόρεσε να ξεκινήσει"
+}

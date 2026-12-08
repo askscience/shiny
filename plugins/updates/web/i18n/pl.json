@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Pobieranie",
   "plugin.updates.pkg.downloaded": "Pobrano",
   "plugin.updates.ollama.installedShort": "Zainstalowano",
-  "plugin.updates.activity.system": "Aktualizacje systemu"
+  "plugin.updates.activity.system": "Aktualizacje systemu",
+  "plugin.updates.widget.updates.name": "Aktualizacje",
+  "plugin.updates.widget.label": "Aktualizacje",
+  "plugin.updates.widget.install": "Zainstaluj aktualizacje",
+  "plugin.updates.widget.installing": "Instalowanie aktualizacji",
+  "plugin.updates.widget.working": "Pracuję…",
+  "plugin.updates.widget.unavailable": "Aktualizacje niedostępne",
+  "plugin.updates.widget.available.one": "Dostępna {count} aktualizacja",
+  "plugin.updates.widget.available.few": "Dostępne {count} aktualizacje",
+  "plugin.updates.widget.available.many": "Dostępnych {count} aktualizacji",
+  "plugin.updates.widget.available.other": "Dostępnych {count} aktualizacji",
+  "plugin.updates.widget.updates.description": "Ile aktualizacji systemu czeka, z przyciskiem do ich instalacji",
+  "plugin.updates.widget.upToDate": "Aktualny",
+  "plugin.updates.widget.checked": "Sprawdzono {time}"
 }

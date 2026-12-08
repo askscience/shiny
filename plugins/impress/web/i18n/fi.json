@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Tumma",
   "plugin.impress.color.none": "Ei mitään",
   "plugin.impress.toolbar.inspector": "Dian asetukset",
-  "plugin.impress.inspector.title": "Dia"
+  "plugin.impress.inspector.title": "Dia",
+  "plugin.impress.widget.recent.name": "Viimeisimmät esitykset",
+  "plugin.impress.widget.recent.description": "Uusimmat esityksesi kansikuvineen: avaa napauttamalla tai aloita uusi",
+  "plugin.impress.widget.label": "Esitykset",
+  "plugin.impress.widget.new": "Uusi esitys",
+  "plugin.impress.widget.empty": "Ei vielä esityksiä",
+  "plugin.impress.widget.unavailable": "Ei juuri nyt saatavilla"
 }

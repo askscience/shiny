@@ -114,5 +114,19 @@
   "plugin.updates.pkg.downloading": "Á íoslódáil",
   "plugin.updates.pkg.downloaded": "Íoslódáilte",
   "plugin.updates.ollama.installedShort": "Suiteáilte",
-  "plugin.updates.activity.system": "Nuashonruithe córais"
+  "plugin.updates.activity.system": "Nuashonruithe córais",
+  "plugin.updates.widget.updates.name": "Nuashonruithe",
+  "plugin.updates.widget.label": "Nuashonruithe",
+  "plugin.updates.widget.install": "Suiteáil nuashonruithe",
+  "plugin.updates.widget.installing": "Nuashonruithe á suiteáil",
+  "plugin.updates.widget.working": "Ag obair…",
+  "plugin.updates.widget.unavailable": "Nuashonruithe gan fáil",
+  "plugin.updates.widget.available.one": "{count} nuashonrú ar fáil",
+  "plugin.updates.widget.available.two": "{count} nuashonrú ar fáil",
+  "plugin.updates.widget.available.few": "{count} nuashonrú ar fáil",
+  "plugin.updates.widget.available.many": "{count} nuashonrú ar fáil",
+  "plugin.updates.widget.available.other": "{count} nuashonruithe ar fáil",
+  "plugin.updates.widget.updates.description": "Cé mhéad nuashonrú córais atá ag fanacht, le cnaipe chun iad a shuiteáil",
+  "plugin.updates.widget.upToDate": "Cothrom le dáta",
+  "plugin.updates.widget.checked": "Seiceáilte {time}"
 }

@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Shranjujem posnetek…",
   "plugin.screenshot.steps.copy": "Kopiram posnetek…",
   "plugin.screenshot.steps.open": "Odpiram posnetek…",
-  "plugin.screenshot.steps.delete": "Brišem posnetek…"
+  "plugin.screenshot.steps.delete": "Brišem posnetek…",
+  "plugin.screenshot.widget.shot.name": "Posnetek zaslona",
+  "plugin.screenshot.widget.shot.description": "Zajemite cel zaslon, območje ali okno in odprite zadnji posnetek",
+  "plugin.screenshot.widget.open": "Odpri v Posnetku zaslona",
+  "plugin.screenshot.widget.smallButton": "Gumb v najmanjši velikosti"
 }

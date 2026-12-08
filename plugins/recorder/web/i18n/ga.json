@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Ag bearradh an taifeadta…",
   "plugin.recorder.steps.export": "Ag easpórtáil an taifeadta…",
   "plugin.recorder.steps.record": "Ag ullmhú an taifeadáin…",
-  "plugin.recorder.steps.settings": "Ag seiceáil shocruithe an taifeadáin…"
+  "plugin.recorder.steps.settings": "Ag seiceáil shocruithe an taifeadáin…",
+  "plugin.recorder.widget.record.name": "Taifead",
+  "plugin.recorder.widget.record.description": "Cnaipe mór taifeadta, an t-am le linn taifeadta agus an meabhrán is déanaí le seinm",
+  "plugin.recorder.widget.paused": "Ar sos",
+  "plugin.recorder.widget.starting": "Ag tosú",
+  "plugin.recorder.widget.unavailable": "Níl na taifeadtaí ar fáil",
+  "plugin.recorder.widget.empty": "Níl aon taifeadtaí fós",
+  "plugin.recorder.widget.pause": "Sos",
+  "plugin.recorder.widget.play": "Seinn an taifeadadh is déanaí",
+  "plugin.recorder.widget.open": "Oscail sa Taifeadán",
+  "plugin.recorder.widget.untitled": "Meabhrán gutha",
+  "plugin.recorder.widget.last": "An taifeadadh is déanaí"
 }

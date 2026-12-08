@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Csillapítás",
   "plugin.studio.param.predelay": "Előkésleltetés",
   "plugin.studio.param.width": "Szélesség",
-  "plugin.studio.param.spread": "Szórás"
+  "plugin.studio.param.spread": "Szórás",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "A legújabb projektjeid és az utolsó renderelésed, lejátszásra készen",
+  "plugin.studio.widget.empty": "Még nincsenek projektek",
+  "plugin.studio.widget.open": "Studio megnyitása",
+  "plugin.studio.widget.unavailable": "A Studio nem érhető el",
+  "plugin.studio.widget.playRender": "Az utolsó renderelés lejátszása",
+  "plugin.studio.widget.pause": "Szünet",
+  "plugin.studio.widget.lastRender": "Utolsó renderelés",
+  "plugin.studio.widget.untitled": "Névtelen"
 }

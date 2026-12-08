@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Ikke defineret for denne værdi",
   "plugin.calculator.error.tooLarge": "Resultatet er for stort",
   "plugin.calculator.error.tooLong": "Udtrykket er for langt",
-  "plugin.calculator.error.invalid": "Tjek udtrykket"
+  "plugin.calculator.error.invalid": "Tjek udtrykket",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Ryd alt",
+  "plugin.calculator.widget.equals": "Er lig med",
+  "plugin.calculator.widget.error": "Fejl",
+  "plugin.calculator.widget.reuse": "Brug dette resultat igen",
+  "plugin.calculator.widget.error.divideByZero": "Man kan ikke dividere med nul",
+  "plugin.calculator.widget.error.incomplete": "Udtrykket er ikke færdigt",
+  "plugin.calculator.widget.error.domain": "Ikke defineret for denne værdi",
+  "plugin.calculator.widget.error.tooLarge": "Resultatet er for stort",
+  "plugin.calculator.widget.error.tooLong": "Udtrykket er for langt",
+  "plugin.calculator.widget.error.invalid": "Tjek udtrykket",
+  "plugin.calculator.widget.calculator.name": "Lommeregner",
+  "plugin.calculator.widget.calculator.description": "En lommeregner direkte på skrivebordet; tryk på displayet for at fortsætte i vinduet",
+  "plugin.calculator.widget.open": "Åbn i Lommeregner"
 }

@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Училище",
   "plugin.contacts.add.email": "Добави имейл",
   "plugin.contacts.add.phone": "Добави телефон",
-  "plugin.contacts.add.url": "Добави уебсайт"
+  "plugin.contacts.add.url": "Добави уебсайт",
+  "plugin.contacts.widget.favorites.name": "Любими",
+  "plugin.contacts.widget.favorites.description": "Любимите ви контакти като кръгли плочки; докоснете един, за да го отворите",
+  "plugin.contacts.widget.contacts": "Контакти",
+  "plugin.contacts.widget.unavailable": "Контактите не са достъпни",
+  "plugin.contacts.widget.empty": "Все още няма контакти",
+  "plugin.contacts.widget.openContacts": "Отвори Контакти"
 }

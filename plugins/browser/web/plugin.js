@@ -2171,6 +2171,7 @@ async function toggleBookmark() {
   }
   if (bookmark) {
     bookmarks = [bookmark, ...bookmarks.filter((b) => b.url !== bookmark.url)];
+    bookmarksChanged();
     toast(t('plugin.browser.bookmarks.saved', null, 'Saved to bookmarks'), { type: 'info', duration: 2000 });
   } else {
     toast(t('plugin.browser.bookmarks.saveFailed', null, 'Could not save the bookmark'), { type: 'error' });
@@ -2191,6 +2192,12 @@ async function removeBookmark(bookmark) {
   } catch (_) {
     /* best-effort */
   }
+  bookmarksChanged();
+}
+
+/** Tell other views (the Bookmarks widget) that the bookmarks changed. */
+function bookmarksChanged() {
+  window.dispatchEvent(new CustomEvent('browser:bookmarks-changed'));
 }
 
 /**
@@ -2738,10 +2745,21 @@ function searchUrl(value) {
   return typeof value === 'string' && /^https?:\/\//i.test(value) ? value : null;
 }
 
-/** The desktop search's hand-off (`openPluginWith('browser', { url })`). */
+/** What a hand-off asks for: a web page (`url`), or a phrase typed in the
+ *  Bookmarks widget's search (`query`), which the address bar's route turns
+ *  into a search with the user's engine (or a page when it is an address). */
+function handOffInput(d) {
+  const url = searchUrl(d?.url);
+  if (url) return url;
+  const query = typeof d?.query === 'string' ? d.query.trim().slice(0, 500) : '';
+  return query || null;
+}
+
+/** The desktop search's hand-off (`openPluginWith('browser', { url })`) and
+ *  the Bookmarks widget's (`{ url }` or `{ query }`). */
 function onPluginFocus(e) {
   const d = e.detail;
-  const url = d?.name === BROWSER_PLUGIN ? searchUrl(d.url) : null;
+  const url = d?.name === BROWSER_PLUGIN ? handOffInput(d) : null;
   if (!url) return;
   if (window.__pendingPluginFocus?.name === BROWSER_PLUGIN) window.__pendingPluginFocus = null;
   openCoreUrl(url);
@@ -2751,7 +2769,7 @@ function onPluginFocus(e) {
 function takeSearchHandOff() {
   const pending = window.__pendingPluginFocus;
   if (pending?.name !== BROWSER_PLUGIN) return null;
-  const url = searchUrl(pending.url);
+  const url = handOffInput(pending);
   if (!url) return null;
   window.__pendingPluginFocus = null;
   return Date.now() - (pending.ts || 0) < 60000 ? url : null;

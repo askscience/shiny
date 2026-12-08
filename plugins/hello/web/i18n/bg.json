@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Здравей",
+  "plugin.hello.widget.hello.description": "Поздрав и брояч: примерната джаджа, която да копирате, когато пишете своя",
+  "plugin.hello.widget.title": "Здравей",
+  "plugin.hello.widget.morning": "Добро утро",
+  "plugin.hello.widget.afternoon": "Добър ден",
+  "plugin.hello.widget.evening": "Добър вечер",
+  "plugin.hello.widget.add": "Добави {n}",
+  "plugin.hello.widget.step": "Брой по {n}",
+  "plugin.hello.widget.reset": "Нулиране на брояча"
+}

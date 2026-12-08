@@ -244,5 +244,11 @@
   "plugin.word.tpl.reportPoint2": "Druga točka",
   "plugin.word.tpl.reportConclusions": "Sklepi",
   "plugin.word.tpl.reportEnd": "Kaj iz tega sledi.",
-  "plugin.word.tpl.notesTitle": "Zapiski"
+  "plugin.word.tpl.notesTitle": "Zapiski",
+  "plugin.word.widget.recent.name": "Nedavni dokumenti",
+  "plugin.word.widget.recent.description": "Vaši najnovejši dokumenti: tapnite enega, da ga odprete, ali začnite novega",
+  "plugin.word.widget.label": "Dokumenti",
+  "plugin.word.widget.new": "Nov dokument",
+  "plugin.word.widget.empty": "Ni še dokumentov",
+  "plugin.word.widget.unavailable": "Trenutno ni na voljo"
 }

@@ -247,5 +247,20 @@
   "plugin.image.export.format": "Formāts",
   "plugin.image.export.quality": "Kvalitāte",
   "plugin.image.export.save": "Saglabāt",
-  "plugin.image.sheet.label": "Efekti un korekcijas"
+  "plugin.image.sheet.label": "Efekti un korekcijas",
+
+  "plugin.photos.widget.frame.name": "Foto rāmis",
+  "plugin.photos.widget.frame.description": "Tavas fotogrāfijas cita pēc citas: visas, albums vai šī diena iepriekšējos gados",
+  "plugin.photos.widget.onThisDay": "Šajā dienā",
+  "plugin.photos.widget.unavailable": "Fotogrāfijas nav pieejamas",
+  "plugin.photos.widget.empty": "Vēl nav fotogrāfiju",
+  "plugin.photos.widget.openPhotos": "Atvērt Fotogrāfijas",
+  "plugin.photos.widget.openInPhotos": "Atvērt Fotogrāfijās",
+  "plugin.photos.widget.sourceAll": "Visas fotogrāfijas",
+  "plugin.photos.widget.sourceDay": "Šī diena iepriekšējos gados",
+  "plugin.photos.widget.sourceAlbum": "Albums",
+  "plugin.photos.widget.interval": "Mainīt ik pēc",
+  "plugin.photos.widget.seconds": "{n} sekundēm",
+  "plugin.photos.widget.minute": "1 minūtes",
+  "plugin.photos.widget.minutes": "{n} minūtēm"
 }

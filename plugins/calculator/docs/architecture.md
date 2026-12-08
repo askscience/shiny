@@ -12,6 +12,7 @@ the AI tool and the window share it).
 | `src/eval.rs` | `evaluate(&str) -> Result<f64, String>`, `format_number(f64) -> String` | The single math engine. No external crates. |
 | `src/routes.rs` | `handle(ctx, tag) -> Option<RouteHandler>`, `eval`, `history_list`, `history_clear` | REST surface used by the window. DB via `ctx.db()` (synchronous). |
 | `src/tools/mod.rs` | `CalculatorEval`, `CalculatorHistory`, `CalculatorClearHistory` | Agent tools. DB via `ctx.pool().await` (sqlx). |
+| `web/widget.js`, `web/evaluate.js` | the `calculator` desktop widget, `evaluate()` / `formatResult()` | A pocket calculator on the desktop with its own small JavaScript evaluator (basic arithmetic); see [window.md](window.md#widget). |
 
 ### Why two DB paths?
 
@@ -151,6 +152,10 @@ display result and refreshes the history panel if open. It also dispatches
 `plugin:focus` so core brings the Calculator window forward.
 
 ## Tests
+
+`node plugins/calculator/web/widget.test.mjs` covers the desktop widget and
+its JavaScript evaluator (`web/evaluate.js`, basic arithmetic only; the
+window and the tool keep the Rust engine).
 
 `src/eval.rs` has an inline `#[cfg(test)] mod tests` covering arithmetic,
 scientific functions, and rejection of bad input (`1/0`, `sqrt(-1)`, `1 +`, ``).

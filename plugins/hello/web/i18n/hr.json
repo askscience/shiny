@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Bok",
+  "plugin.hello.widget.hello.description": "Pozdrav i brojač: primjer widgeta koji kopirate kad pišete svoj",
+  "plugin.hello.widget.title": "Bok",
+  "plugin.hello.widget.morning": "Dobro jutro",
+  "plugin.hello.widget.afternoon": "Dobar dan",
+  "plugin.hello.widget.evening": "Dobra večer",
+  "plugin.hello.widget.add": "Dodaj {n}",
+  "plugin.hello.widget.step": "Broji po {n}",
+  "plugin.hello.widget.reset": "Poništi brojač"
+}

@@ -9,7 +9,7 @@
  */
 import {
   leaves, splitLeaf, removeLeaf, neighbourLeaf, layoutToStored, storedToLayout, storedSessions,
-  terminalShortcut, clampFontSize, paletteVars, normalizePalette, PALETTE_NAMES, PALETTES,
+  terminalShortcut, clampFontSize, paletteVars, normalizePalette, PALETTE_NAMES, PALETTES, runOutputText,
 } from './panes.js';
 
 let failures = 0;
@@ -74,6 +74,19 @@ check('the theme palette clears every token', themeVars.length === 20 && themeVa
 const dracula = Object.fromEntries(paletteVars('dracula'));
 check('a fixed palette sets the paper and the ANSI colours', dracula['--terminal-bg'] === '#282a36' && dracula['--terminal-ansi-bright-white'] === '#ffffff');
 check('every fixed palette has sixteen ANSI colours', Object.values(PALETTES).every((p) => p.ansi.length === 16));
+
+// The Command widget's output: a fresh shell's prompt, the echoed command,
+// colours and OSC marks, a progress line, and the prompt that came back.
+const raw = '\x1b]133;A\x07\x1b[1;32muser@host\x1b[0m:~$ df -h /\r\n'
+  + 'Filesystem  Size  Used\r\n\x1b[33m/dev/sda1\x1b[0m   50G   20G\r\n'
+  + 'progress 10%\rprogress 100%\r\n'
+  + '\x1b]133;D;0\x07user@host:~$ ';
+check('run output: plain text without prompt, echo or escapes',
+  runOutputText(raw, 'df -h /') === 'Filesystem  Size  Used\n/dev/sda1   50G   20G\nprogress 100%');
+check('run output: still running (ends with a newline) keeps the last line',
+  runOutputText('$ yes\r\ny\r\ny\r\n', 'yes') === 'y\ny');
+check('run output: only the last lines', runOutputText(`$ seq\n${Array.from({ length: 60 }, (_, i) => i + 1).join('\n')}\n`, 'seq', { maxLines: 3 }) === '58\n59\n60');
+check('run output: nothing printed', runOutputText('$ true\r\n$ ', 'true') === '');
 
 if (failures) {
   console.error(`\n${failures} failure(s)`);

@@ -241,5 +241,11 @@
   "plugin.word.tpl.reportPoint2": "Segundo ponto",
   "plugin.word.tpl.reportConclusions": "Conclusões",
   "plugin.word.tpl.reportEnd": "O que se conclui disso.",
-  "plugin.word.tpl.notesTitle": "Notas"
+  "plugin.word.tpl.notesTitle": "Notas",
+  "plugin.word.widget.recent.name": "Documentos recentes",
+  "plugin.word.widget.recent.description": "Os seus documentos mais recentes: toque num para o abrir ou crie um novo",
+  "plugin.word.widget.label": "Documentos",
+  "plugin.word.widget.new": "Novo documento",
+  "plugin.word.widget.empty": "Nenhum documento ainda",
+  "plugin.word.widget.unavailable": "Indisponível de momento"
 }

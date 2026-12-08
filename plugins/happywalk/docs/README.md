@@ -13,6 +13,9 @@ on the ground; nobody steers it by voice, and nobody in the game speaks out
 loud. Speech is only for the chat: a microphone button writes down what the
 player says, and only while it is on.
 
+A **desktop widget**, "Play", shows the cases solved over a view of the
+city and opens the game in one tap ([Desktop widget](#desktop-widget)).
+
 The plugin is **not published**: `publish = false` in `plugin.toml` keeps it
 out of the catalogue (`scripts/plugin-catalog.py`) until it has been played
 on the real machine (see "Before it is published").
@@ -651,6 +654,26 @@ out of range are brought in.
   unreachable, a case opens but nobody answers, and the chat says so.
 - The game is slower than real time below 20 frames a second (a long frame
   never carries the character through a wall).
+
+## Desktop widget
+
+`web/widgets.json` offers one desktop widget, `play` ("Play"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `happywalk-w-`). The key art
+is `web/widget-art.webp`, the market square from `docs/screenshots/market.webp`
+cropped below the game's overlays.
+
+| Size | Shows |
+|---|---|
+| 2x2 | The city full bleed; over it "Happy Walk", the next case's number (or "A client is waiting at the office" before the first) and the play button. |
+| 4x2 (default) | The same, wider: the city's name and three numbers, cases solved, level (one up every two solved, as in `mystery.rs`) and money earned. |
+
+Data: nothing from the server. The game's page keeps how far the player
+has come in localStorage per profile (`happywalk.progress.<profile id>`,
+`{ case, solved, failed, money }`, written by `host.js` from the notebook)
+and the city's name (`happywalk.city.<profile id>`); the widget reads
+them on mount, on `storage` (the game's frame writes them while it runs)
+and every 30 s while the desktop is visible. The play button, or a tap
+anywhere on the card, opens the game's window. No settings, no GPU work.
 
 ## Mysteries
 

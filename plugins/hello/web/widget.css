@@ -1,0 +1,20 @@
+/* The Hello desktop widget (widget.js). Every rule starts with the
+   plugin's prefix (`hello-w-`) so nothing leaks into the desktop or other
+   widgets. The glass card and the .ui-widget pieces (the head line) come
+   from the desktop: no background here, and colours from the theme
+   (var(--text), var(--text-secondary), var(--accent)) so the text reads on
+   the glass in light and dark themes. */
+
+.hello-w-body { flex: 1; min-height: 0; display: flex; align-items: center; gap: 12px; }
+.hello-w-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hello-w-greeting { font-size: 15px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hello-w-date { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hello-w-counter { flex: none; display: flex; align-items: center; gap: 8px; }
+.hello-w-count { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+
+/* 2x2: a column, the counter big. The card is a size container, so cqh
+   follows the card's height. */
+.hello-w[data-size='2x2'] .hello-w-body { flex-direction: column; align-items: stretch; justify-content: space-between; }
+.hello-w[data-size='2x2'] .hello-w-greeting { font-size: 17px; }
+.hello-w[data-size='2x2'] .hello-w-counter { justify-content: space-between; }
+.hello-w[data-size='2x2'] .hello-w-count { font-size: clamp(30px, 26cqh, 52px); line-height: 1; }

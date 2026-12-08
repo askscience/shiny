@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Opróżniam kosz notatek…",
   "plugin.notes.steps.tags": "Zbieram listę tagów…",
   "plugin.notes.steps.export": "Zapisuję notatkę jako plik…",
-  "plugin.notes.steps.import": "Importuję plik…"
+  "plugin.notes.steps.import": "Importuję plik…",
+
+  "plugin.notes.widget.note.name": "Notatka",
+  "plugin.notes.widget.note.description": "Jedna notatka na pulpicie, do pisania i odhaczania tutaj; najnowsza lub wybrana przez ciebie",
+  "plugin.notes.widget.recent.name": "Ostatnie notatki",
+  "plugin.notes.widget.recent.description": "Twoje najnowsze notatki, przypięte na górze; dotknięcie otwiera notatkę w Notatkach",
+  "plugin.notes.widget.notes": "Notatki",
+  "plugin.notes.widget.placeholder": "Napisz coś",
+  "plugin.notes.widget.edit": "Edytuj",
+  "plugin.notes.widget.empty": "Brak notatek",
+  "plugin.notes.widget.unavailable": "Notatki niedostępne",
+  "plugin.notes.widget.openNotes": "Otwórz Notatki",
+  "plugin.notes.widget.openInNotes": "Otwórz w Notatkach",
+  "plugin.notes.widget.mostRecent": "Najnowsza notatka"
 }

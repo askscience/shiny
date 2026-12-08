@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Udskriver…",
   "plugin.browser.print.saved": "{name} gemt i Overførsler",
   "plugin.browser.print.failed": "Siden kunne ikke udskrives",
-  "plugin.browser.drm.nextStart": "Gælder fra næste start"
+  "plugin.browser.drm.nextStart": "Gælder fra næste start",
+  "plugin.browser.widget.bookmarks.name": "Bogmærker",
+  "plugin.browser.widget.bookmarks.description": "Dine bogmærker som felter, med en søgning der åbner browseren",
+  "plugin.browser.widget.search": "Søg på nettet",
+  "plugin.browser.widget.unavailable": "Bogmærker er ikke tilgængelige",
+  "plugin.browser.widget.empty": "Ingen bogmærker endnu",
+  "plugin.browser.widget.openBrowser": "Åbn Browser"
 }

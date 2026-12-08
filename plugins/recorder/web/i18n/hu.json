@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Vágom a felvételt…",
   "plugin.recorder.steps.export": "Exportálom a felvételt…",
   "plugin.recorder.steps.record": "Előkészítem a diktafont…",
-  "plugin.recorder.steps.settings": "Ellenőrzöm a diktafon beállításait…"
+  "plugin.recorder.steps.settings": "Ellenőrzöm a diktafon beállításait…",
+  "plugin.recorder.widget.record.name": "Felvétel",
+  "plugin.recorder.widget.record.description": "Nagy felvétel gomb, az idő felvétel közben és a legutóbbi jegyzet lejátszásra",
+  "plugin.recorder.widget.paused": "Szüneteltetve",
+  "plugin.recorder.widget.starting": "Indítás",
+  "plugin.recorder.widget.unavailable": "A felvételek nem érhetők el",
+  "plugin.recorder.widget.empty": "Még nincs felvétel",
+  "plugin.recorder.widget.pause": "Szünet",
+  "plugin.recorder.widget.play": "A legutóbbi felvétel lejátszása",
+  "plugin.recorder.widget.open": "Megnyitás a Diktafonban",
+  "plugin.recorder.widget.untitled": "Hangjegyzet",
+  "plugin.recorder.widget.last": "Legutóbbi felvétel"
 }

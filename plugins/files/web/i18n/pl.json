@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Usuń z paska bocznego",
   "plugin.files.bookmark.removed": "Usunięto „{name}” z paska bocznego",
   "plugin.files.bookmark.rename": "Zmień nazwę zakładki…",
-  "plugin.files.bookmark.renameTitle": "Nazwa zakładki"
+  "plugin.files.bookmark.renameTitle": "Nazwa zakładki",
+
+  "plugin.files.widget.recent.name": "Ostatnie",
+  "plugin.files.widget.recent.description": "Pliki, nad którymi ostatnio pracowałeś, i ich foldery, z wolnym miejscem na dysku",
+  "plugin.files.widget.free": "{size} wolne",
+  "plugin.files.widget.ofTotal": "z {size}",
+  "plugin.files.widget.diskTitle": "{free} wolne z {total}",
+  "plugin.files.widget.openFiles": "Otwórz Pliki",
+  "plugin.files.widget.empty": "Brak ostatnich plików",
+  "plugin.files.widget.unavailable": "Pliki niedostępne"
 }

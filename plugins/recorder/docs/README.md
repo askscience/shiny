@@ -19,7 +19,7 @@ except starting a recording: that stays with the user.
 | Crate | `shiny-recorder-plugin` |
 | Tables | `recorder_recordings`, `recorder_settings` |
 | Files | `~/Recordings/<title>.webm` by default (the folder is a setting) |
-| Web surface | `web/plugin.js` + `web/engine.js` + `web/model.js` + `web/plugin.css` (prefix `recorder-*`) |
+| Web surface | `web/plugin.js` + `web/engine.js` + `web/model.js` + `web/plugin.css` (prefix `recorder-*`); desktop widget `web/widget.js` + `web/widget.css` (prefix `recorder-w-`) |
 | Optional host tools | `ffmpeg`/`ffprobe` (tidy, trim, convert, decode for Whisper); the Whisper sidecar (`WHISPER_URL`, default `http://127.0.0.1:7789`) |
 | Status | in the plugin catalogue |
 
@@ -30,6 +30,9 @@ except starting a recording: that stays with the user.
   l'ultima registrazione", "find the memo about the budget").
 - The `/api/recorder` routes ([routes.md](routes.md)).
 - The Recorder window ([window.md](window.md)).
+- **Desktop widget** "Record": a big record button that starts recording
+  at once, the time while recording, and the last memo to play
+  ([window.md](window.md#widget)).
 
 ## Recording
 
@@ -117,5 +120,7 @@ a rebuild.
   SQLite file and temporary home (chunks, retries, gaps, finish, search,
   rename, in-browser trim, export, delete, crash recovery, and with ffmpeg
   installed a real tone through tidy, trim, MP3 export and 16 kHz decode).
+- `node plugins/recorder/web/widget.test.mjs`: the desktop widget (sizes,
+  record with the window closed and open, live time, play, unmount).
 - `node plugins/recorder/web/model.test.mjs`: labels, MediaRecorder type
   choice, peaks, PCM and WAV, trim ranges, transcript helpers, the uploader.

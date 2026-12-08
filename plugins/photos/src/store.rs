@@ -33,6 +33,9 @@ pub struct Filter {
     /// `YYYY-MM-DD` (inclusive) or `YYYY-MM` or `YYYY`.
     pub from: Option<String>,
     pub to: Option<String>,
+    /// `MM-DD`: taken on this day of any year ("this day in past years",
+    /// the desktop widget). Combine with `to` to leave this year out.
+    pub day: Option<String>,
     /// Place name (city, region or country), matched against the names
     /// looked up for each photo's location.
     pub place: Option<String>,
@@ -79,6 +82,15 @@ pub fn date_bound(s: &str, end: bool) -> Option<i64> {
     let date = chrono::NaiveDate::from_ymd_opt(y, m, d)?;
     let t = if end { date.and_hms_opt(23, 59, 59)? } else { date.and_hms_opt(0, 0, 0)? };
     Some(t.and_utc().timestamp())
+}
+
+/// A `MM-DD` day of the year, checked (`02-29` is allowed), or None.
+fn month_day(s: &str) -> Option<String> {
+    let s = s.trim();
+    let (m, d) = s.split_once('-')?;
+    let (m, d) = (m.parse::<u32>().ok()?, d.parse::<u32>().ok()?);
+    chrono::NaiveDate::from_ymd_opt(2024, m, d)?;
+    Some(format!("{m:02}-{d:02}"))
 }
 
 /// Build the WHERE clause of a listing.
@@ -130,6 +142,10 @@ fn where_clause(db: &Db, uid: &str, f: &Filter, args: &mut Vec<Value>) -> Result
     if let Some(to) = f.to.as_deref().and_then(|s| date_bound(s, true)) {
         w.push("i.taken_ts <= ?".into());
         args.push(Value::Int(to));
+    }
+    if let Some(day) = f.day.as_deref().and_then(month_day) {
+        w.push("strftime('%m-%d', i.taken_ts, 'unixepoch') = ?".into());
+        args.push(Value::text(&day));
     }
     if let Some(cam) = f.camera.as_deref().filter(|s| !s.trim().is_empty()) {
         w.push("(i.make || ' ' || i.model) LIKE ? ESCAPE '\\'".into());
@@ -797,6 +813,12 @@ mod tests {
 
         let f = Filter { place: Some("roma".into()), ..Default::default() };
         assert_eq!(list(&db, uid, &f).unwrap().len(), 1);
+        let f = Filter { day: Some("07-15".into()), ..Default::default() };
+        assert_eq!(list(&db, uid, &f).unwrap().len(), 1, "taken on this day of any year");
+        let f = Filter { day: Some("7-15".into()), to: Some("2024".into()), ..Default::default() };
+        assert!(list(&db, uid, &f).unwrap().is_empty(), "this day, but only before 2025");
+        assert_eq!(month_day("02-29").as_deref(), Some("02-29"));
+        assert!(month_day("13-01").is_none() && month_day("junk").is_none());
         let f = Filter { from: Some("2025-06-01".into()), to: Some("2025-08-31".into()), ..Default::default() };
         assert_eq!(list(&db, uid, &f).unwrap().len(), 1);
         let f = Filter { q: Some("canon 2024".into()), ..Default::default() };

@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Не е дефинирано за тази стойност",
   "plugin.calculator.error.tooLarge": "Резултатът е твърде голям",
   "plugin.calculator.error.tooLong": "Изразът е твърде дълъг",
-  "plugin.calculator.error.invalid": "Проверете израза"
+  "plugin.calculator.error.invalid": "Проверете израза",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Изчисти всичко",
+  "plugin.calculator.widget.equals": "Равно",
+  "plugin.calculator.widget.error": "Грешка",
+  "plugin.calculator.widget.reuse": "Използвай отново този резултат",
+  "plugin.calculator.widget.error.divideByZero": "Не може да се дели на нула",
+  "plugin.calculator.widget.error.incomplete": "Изразът не е завършен",
+  "plugin.calculator.widget.error.domain": "Не е дефинирано за тази стойност",
+  "plugin.calculator.widget.error.tooLarge": "Резултатът е твърде голям",
+  "plugin.calculator.widget.error.tooLong": "Изразът е твърде дълъг",
+  "plugin.calculator.widget.error.invalid": "Проверете израза",
+  "plugin.calculator.widget.calculator.name": "Калкулатор",
+  "plugin.calculator.widget.calculator.description": "Джобен калкулатор направо на работния плот; докоснете дисплея, за да продължите в прозореца",
+  "plugin.calculator.widget.open": "Отваряне в Калкулатор"
 }

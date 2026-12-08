@@ -18,32 +18,12 @@
  * opens the window with `{ resume: 'track' | 'station', track }`, which the
  * window takes as a hand-off and plays.
  */
-import { icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow } from '../../ui/index.js';
+import { icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { t } from '../../js/i18n.js';
 
 const m = (key, params, fallback) => t(`plugin.music.${key}`, params, fallback);
 const w = (key, params, fallback) => m(`widget.${key}`, params, fallback);
-
-/** The stylesheet beside this module, with the module's version query. */
-function ensureStylesheet() {
-  const id = 'music-widget-css';
-  let href = '/plugins/music/widget.css';
-  try {
-    const here = new URL(import.meta.url);
-    const url = new URL('./widget.css', here);
-    url.search = here.search;
-    href = url.href;
-  } catch (_) { /* the plain path */ }
-  const old = document.getElementById(id);
-  if (old && old.getAttribute('href') === href) return;
-  old?.remove();
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = href;
-  document.head.appendChild(link);
-}
 
 async function get(path) {
   const res = await apiFetch(path);
@@ -138,7 +118,7 @@ function art(s, className, iconSize) {
 
 const nowPlaying = {
   mount(el, ctx) {
-    ensureStylesheet();
+    widgetStylesheet(import.meta.url, 'music-widget-css');
     let size = ctx.size;
     let saved = null;
     let loaded = false;

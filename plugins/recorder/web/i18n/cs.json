@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Ořezávám nahrávku…",
   "plugin.recorder.steps.export": "Exportuji nahrávku…",
   "plugin.recorder.steps.record": "Připravuji diktafon…",
-  "plugin.recorder.steps.settings": "Kontroluji nastavení diktafonu…"
+  "plugin.recorder.steps.settings": "Kontroluji nastavení diktafonu…",
+  "plugin.recorder.widget.record.name": "Nahrávat",
+  "plugin.recorder.widget.record.description": "Velké tlačítko nahrávání, čas během nahrávání a poslední poznámka k přehrání",
+  "plugin.recorder.widget.paused": "Pozastaveno",
+  "plugin.recorder.widget.starting": "Spouštění",
+  "plugin.recorder.widget.unavailable": "Nahrávky nejsou k dispozici",
+  "plugin.recorder.widget.empty": "Zatím žádné nahrávky",
+  "plugin.recorder.widget.pause": "Pozastavit",
+  "plugin.recorder.widget.play": "Přehrát poslední nahrávku",
+  "plugin.recorder.widget.open": "Otevřít v Diktafonu",
+  "plugin.recorder.widget.untitled": "Hlasová poznámka",
+  "plugin.recorder.widget.last": "Poslední nahrávka"
 }

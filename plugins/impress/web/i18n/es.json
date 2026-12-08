@@ -154,5 +154,11 @@
   "plugin.impress.color.dark": "Oscuro",
   "plugin.impress.color.none": "Ninguno",
   "plugin.impress.toolbar.inspector": "Ajustes de diapositiva",
-  "plugin.impress.inspector.title": "Diapositiva"
+  "plugin.impress.inspector.title": "Diapositiva",
+  "plugin.impress.widget.recent.name": "Presentaciones recientes",
+  "plugin.impress.widget.recent.description": "Tus últimas presentaciones con sus portadas: toca una para abrirla o crea una nueva",
+  "plugin.impress.widget.label": "Presentaciones",
+  "plugin.impress.widget.new": "Nueva presentación",
+  "plugin.impress.widget.empty": "Aún no hay presentaciones",
+  "plugin.impress.widget.unavailable": "No disponible ahora"
 }

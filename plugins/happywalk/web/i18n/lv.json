@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Spēlēt",
+  "plugin.happywalk.widget.play.description": "Jūsu līdzšinējās lietas uz pilsētas skata fona un viens pieskāriens atpakaļ spēlē",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Spēlēt",
+  "plugin.happywalk.widget.firstCase": "Birojā gaida klients",
+  "plugin.happywalk.widget.inCity": "Pilsētā {city}",
+  "plugin.happywalk.widget.nextCase": "Lieta {n}",
+  "plugin.happywalk.widget.solved": "Atrisinātas",
+  "plugin.happywalk.widget.level": "Līmenis",
+  "plugin.happywalk.widget.earned": "Nopelnīts"
+}

@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Die Episode wird gestartet…",
   "plugin.feeds.steps.control": "Die Wiedergabe wird gesteuert…",
   "plugin.feeds.steps.queue": "Die Warteschlange wird aktualisiert…",
-  "plugin.feeds.steps.download": "Die Episode wird geladen…"
+  "plugin.feeds.steps.download": "Die Episode wird geladen…",
+  "plugin.feeds.widget.headlines.name": "Schlagzeilen",
+  "plugin.feeds.widget.headlines.description": "Die neuesten Schlagzeilen deiner Feeds; tippe auf eine, um sie zu lesen",
+  "plugin.feeds.widget.unavailable": "Feeds nicht verfügbar",
+  "plugin.feeds.widget.empty": "Noch keine Schlagzeilen",
+  "plugin.feeds.widget.openFeeds": "Feeds öffnen",
+  "plugin.feeds.widget.allFeeds": "Alle Feeds"
 }

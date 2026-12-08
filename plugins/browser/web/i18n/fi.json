@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Tulostetaan…",
   "plugin.browser.print.saved": "{name} tallennettiin Latauksiin",
   "plugin.browser.print.failed": "Sivua ei voitu tulostaa",
-  "plugin.browser.drm.nextStart": "Tulee voimaan seuraavassa käynnistyksessä"
+  "plugin.browser.drm.nextStart": "Tulee voimaan seuraavassa käynnistyksessä",
+  "plugin.browser.widget.bookmarks.name": "Kirjanmerkit",
+  "plugin.browser.widget.bookmarks.description": "Kirjanmerkkisi ruutuina sekä haku, joka avaa selaimen",
+  "plugin.browser.widget.search": "Hae verkosta",
+  "plugin.browser.widget.unavailable": "Kirjanmerkit eivät ole käytettävissä",
+  "plugin.browser.widget.empty": "Ei vielä kirjanmerkkejä",
+  "plugin.browser.widget.openBrowser": "Avaa Selain"
 }

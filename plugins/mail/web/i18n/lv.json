@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Saglabāt",
   "plugin.mail.settings.signatureTitle": "Paraksts: {email}",
   "plugin.mail.toast.signatureSaved": "Paraksts saglabāts",
-  "plugin.mail.compose.suggestions": "Ieteiktie adresāti"
+  "plugin.mail.compose.suggestions": "Ieteiktie adresāti",
+  "plugin.mail.widget.inbox.name": "Iesūtne",
+  "plugin.mail.widget.inbox.description": "Nelasītais pasts un jaunākās vēstules, ar pogu jaunas vēstules rakstīšanai",
+  "plugin.mail.widget.unread": "Nelasītas",
+  "plugin.mail.widget.noAccount": "Nav pasta konta",
+  "plugin.mail.widget.unavailable": "Pasts nav pieejams",
+  "plugin.mail.widget.openMail": "Atvērt Pastu",
+  "plugin.mail.widget.empty": "Nav vēstuļu",
+  "plugin.mail.widget.allAccounts": "Visi konti"
 }

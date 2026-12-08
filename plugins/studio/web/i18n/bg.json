@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Затихване",
   "plugin.studio.param.predelay": "Предзакъснение",
   "plugin.studio.param.width": "Ширина",
-  "plugin.studio.param.spread": "Разсейване"
+  "plugin.studio.param.spread": "Разсейване",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Последните ви проекти и последният рендер, готов за пускане",
+  "plugin.studio.widget.empty": "Още няма проекти",
+  "plugin.studio.widget.open": "Отвори Studio",
+  "plugin.studio.widget.unavailable": "Studio не е достъпно",
+  "plugin.studio.widget.playRender": "Пусни последния рендер",
+  "plugin.studio.widget.pause": "Пауза",
+  "plugin.studio.widget.lastRender": "Последен рендер",
+  "plugin.studio.widget.untitled": "Без име"
 }

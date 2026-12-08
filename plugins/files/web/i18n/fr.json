@@ -180,5 +180,14 @@
   "plugin.files.bookmark.remove": "Retirer de la barre latérale",
   "plugin.files.bookmark.removed": "« {name} » retiré de la barre latérale",
   "plugin.files.bookmark.rename": "Renommer le signet…",
-  "plugin.files.bookmark.renameTitle": "Nom du signet"
+  "plugin.files.bookmark.renameTitle": "Nom du signet",
+
+  "plugin.files.widget.recent.name": "Récents",
+  "plugin.files.widget.recent.description": "Les fichiers sur lesquels vous avez travaillé récemment et leurs dossiers, avec l'espace libre du disque",
+  "plugin.files.widget.free": "{size} libres",
+  "plugin.files.widget.ofTotal": "sur {size}",
+  "plugin.files.widget.diskTitle": "{free} libres sur {total}",
+  "plugin.files.widget.openFiles": "Ouvrir Fichiers",
+  "plugin.files.widget.empty": "Aucun fichier récent",
+  "plugin.files.widget.unavailable": "Fichiers indisponibles"
 }

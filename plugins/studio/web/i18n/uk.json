@@ -420,5 +420,15 @@
   "plugin.studio.param.damping": "Згасання",
   "plugin.studio.param.predelay": "Передзатримка",
   "plugin.studio.param.width": "Ширина",
-  "plugin.studio.param.spread": "Розкид"
+  "plugin.studio.param.spread": "Розкид",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Ваші останні проєкти й останній рендер, готовий до відтворення",
+  "plugin.studio.widget.empty": "Проєктів поки немає",
+  "plugin.studio.widget.open": "Відкрити Studio",
+  "plugin.studio.widget.unavailable": "Studio недоступна",
+  "plugin.studio.widget.playRender": "Відтворити останній рендер",
+  "plugin.studio.widget.pause": "Пауза",
+  "plugin.studio.widget.lastRender": "Останній рендер",
+  "plugin.studio.widget.untitled": "Без назви"
 }

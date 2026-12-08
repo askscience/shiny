@@ -1,0 +1,70 @@
+/* Clock's desktop widget (widget.js): the next alarm, timers, stopwatch.
+   The card and the .ui-widget pieces come from the desktop. */
+
+.clock-w { cursor: pointer; }
+
+.clock-w-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.clock-w[data-size='4x2'] .clock-w-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 18px; align-items: stretch; }
+.clock-w[data-size='4x2'] .clock-w-body > :only-child { grid-column: 1 / -1; }
+
+/* The alarm: small caps line, big time with the switch. */
+.clock-w-alarm { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.clock-w-alarm .ui-widget-head-tail { color: var(--accent); font-variant-numeric: tabular-nums; }
+.clock-w-alarm.is-off .ui-widget-head-tail { color: var(--text-secondary); }
+.clock-w-alarm-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.clock-w-time {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(26px, 30cqh, 44px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clock-w[data-size='2x2'] .clock-w-time { font-size: clamp(24px, min(22cqh, 18cqw), 46px); }
+/* Two columns: the time follows the card's width too, so it never cuts. */
+.clock-w[data-size='4x2'] .clock-w-time { font-size: clamp(26px, min(20cqh, 8.5cqw), 44px); }
+.clock-w-alarm.is-off .clock-w-time { color: var(--text-secondary); }
+.clock-w-switch { flex: none; }
+.clock-w-sub { font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Only the alarm: it takes the card, a little bigger. */
+.clock-w-body.is-alarm-only { justify-content: center; }
+.clock-w-body.is-alarm-only .clock-w-time { font-size: clamp(32px, 28cqh, 56px); }
+.clock-w[data-size='4x2'] .clock-w-body.is-alarm-only { display: flex; }
+
+/* Timers and the stopwatch. */
+.clock-w-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; flex: 1; }
+.clock-w-list { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.clock-w-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 2px 3px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.clock-w-row:hover { background: color-mix(in srgb, var(--text) 10%, transparent); }
+.clock-w-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.clock-w-row-title { font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clock-w-row-sub { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+.clock-w-count { flex: none; font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.clock-w-row[data-state='running'] .clock-w-count { color: var(--accent); }
+.clock-w-row[data-state='paused'] .clock-w-count { color: var(--text-secondary); }
+.clock-w-row.is-stopwatch { padding-right: 10px; min-height: 34px; }
+.clock-w-btn { flex: none; }
+
+/* 2x1: one line, the button on the right. */
+.clock-w[data-size='2x1'] { justify-content: center; gap: 0; }
+.clock-w-lead { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.clock-w-lead-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.clock-w-lead .clock-w-time { color: var(--accent); }
+.clock-w-alarm.is-lead { gap: 0; }
+.clock-w[data-size='2x1'] .clock-w-empty { flex-direction: row; gap: 8px; }
+
+@media (pointer: coarse) {
+  .clock-w-row { min-height: 40px; }
+}

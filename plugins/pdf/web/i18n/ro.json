@@ -307,5 +307,10 @@
   "plugin.pdf.toast.useWord": "Acest text poate fi doar citit: deschide-l în Word ca să-l modifici",
   "plugin.pdf.empty.writeInWord": "Scrie în Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Deschide un PDF ca să-l citești, să-l comentezi și să-l organizezi sau trage aici un .pdf. Documentele se scriu în Word, care le salvează și ca PDF.",
-  "plugin.pdf.menu.openInWord": "Deschide în Word"
+  "plugin.pdf.menu.openInWord": "Deschide în Word",
+  "plugin.pdf.widget.recent.name": "PDF-uri recente",
+  "plugin.pdf.widget.recent.description": "Cele mai noi PDF-uri: atinge unul ca să-l citești",
+  "plugin.pdf.widget.label": "PDF-uri",
+  "plugin.pdf.widget.empty": "Încă niciun PDF",
+  "plugin.pdf.widget.unavailable": "Indisponibil acum"
 }

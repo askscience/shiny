@@ -211,6 +211,7 @@ re-pushes (and reloads the open page) when that save lands.
 | Event | Source | Effect |
 |---|---|---|
 | `artifact:saved` | core artifact store | `onArtifactSaved` navigates to `art.narrative` (falls back to `payload.url`/`params.url`/`title`) for `artifact_type === 'browser_page'` |
+| `plugin:focus` | the desktop search, the Bookmarks widget | `onPluginFocus`: `{ url }` (a web page) or `{ query }` (a phrase from the widget) opens in a new tab; before mount it waits in `window.__pendingPluginFocus` |
 | `url:open` | core link router (`web/js/linkRouter.js`) | `openCoreUrl` — a link clicked anywhere in the app opens as a new tab, or in the active tab when that is a blank start page |
 | `message` | sandboxed home surface | `browser:open-card` → `news/click` POST + navigate; `browser:open-bookmark` → open in the start page's own tab; `browser:refresh-news` → reload the shelf |
 | `theme:change` | core theme | `pushSettings()`; `refreshHomeTheme()` repaints open home tabs |
@@ -230,10 +231,41 @@ re-pushes (and reloads the open page) when that save lands.
 
 ### Dispatches / posts
 
+- `browser:bookmarks-changed` on `window` after the star adds or removes a
+  bookmark (the Bookmarks widget reloads).
 - The sandboxed shelf `parent.postMessage(...)`s `browser:open-card` and
   `browser:refresh-news`; the window handles them in `onFrameMessage` and
   matches `event.source` against each tab's `frameEl.contentWindow` so the
   **tab that sent it** updates, never the active one.
+
+## Bookmarks widget
+
+`web/widgets.json` offers one desktop widget, `bookmarks` ("Bookmarks"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `browser-w-`) from
+the shared `widgetTiles` and `searchBar`. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The head, then six bookmark tiles (three by two). |
+| 4x2 (default) | The search field, then six tiles in a row. |
+| 4x3 | The search field, then twelve tiles (six by two). |
+
+A tile is the site's own `/favicon.ico` (as on the start page, no
+third-party icon service) on a soft round face, falling back to the
+initials of its name; the name is the title, else the host without
+`www.`. Only `http(s)` bookmarks are shown. A tap opens the page
+(`plugin:focus` with `{ url }`, the desktop search's hand-off). Enter in
+the search field sends `{ query }`: `onPluginFocus` / `takeSearchHandOff`
+(`handOffInput()`) accept a phrase of up to 500 characters and open it in a
+new tab through `/api/browser/navigate`, which makes it a search with the
+user's engine or opens it when it is an address. Keys typed in the field
+stay there (no desktop shortcuts), and a reload keeps the field and its
+text. Empty: "No bookmarks yet" (with a button that opens the browser at
+2x2).
+
+Data: `GET /api/browser/bookmarks?limit=24` (newest first), reloaded every
+10 minutes while the desktop is visible, on `browser:bookmarks-changed` and
+on a `browser_bookmark*` assistant action.
 
 ## IPC bridge (`window.ipc.postMessage`)
 
@@ -572,8 +604,11 @@ and clearing its hole, drag hide/restore, tab close, AI `artifact:saved`
 navigation, the clipboard contract (context-menu entries,
 `clipboard:paste` → `liteaura:view: paste`, picks for other windows ignored), the tab
 switcher, and the password manager's wiring (`runJs` bound to the page origin, the
-`page-js` answer, focus after a fill). `web/passwords.test.mjs` covers the page
-scripts themselves.
+`page-js` answer, focus after a fill), and the Bookmarks widget's `{ query }`
+hand-off before and after mount. `web/passwords.test.mjs` covers the page
+scripts themselves; `web/widget.test.mjs` covers the Bookmarks widget (each
+size, empty and unavailable, favicons and names, a tap, the search, a reload
+that keeps the field, unmount).
 
 ```bash
 node --experimental-vm-modules plugins/browser/web/plugin.smoke.mjs

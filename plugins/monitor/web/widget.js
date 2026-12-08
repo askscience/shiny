@@ -11,23 +11,13 @@
  * visible; the sparkline history lives in memory (seeded from the
  * sampler's own history on the first reading). A tap opens the window.
  */
-import { icon, widgetMeter } from '../../ui/index.js';
+import { icon, widgetMeter, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { getLocale, t } from '../../js/i18n.js';
 import { formatBytes, formatNumber, formatRate, formatTemp } from './model.js';
 
 const POLL_MS = 3000;
 const KEEP = 32;
-
-function ensureCss() {
-  const id = 'monitor-widget-css';
-  if (document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = new URL('./widget.css', import.meta.url).href;
-  document.head.appendChild(link);
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -108,7 +98,7 @@ function extras(d, L) {
 
 const system = {
   mount(root, ctx) {
-    ensureCss();
+    widgetStylesheet(import.meta.url, 'monitor-widget-css');
     root.classList.add('monitor-w');
     let size = ctx.size;
     let data = null;

@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Формат",
   "plugin.image.export.quality": "Якість",
   "plugin.image.export.save": "Зберегти",
-  "plugin.image.sheet.label": "Фільтри та корекції"
+  "plugin.image.sheet.label": "Фільтри та корекції",
+
+  "plugin.photos.widget.frame.name": "Фоторамка",
+  "plugin.photos.widget.frame.description": "Ваші фото одне за одним: усі, альбом або цей день у минулі роки",
+  "plugin.photos.widget.onThisDay": "Цього дня",
+  "plugin.photos.widget.unavailable": "Фото недоступні",
+  "plugin.photos.widget.empty": "Фото ще немає",
+  "plugin.photos.widget.openPhotos": "Відкрити Фото",
+  "plugin.photos.widget.openInPhotos": "Відкрити у Фото",
+  "plugin.photos.widget.sourceAll": "Усі фото",
+  "plugin.photos.widget.sourceDay": "Цей день у минулі роки",
+  "plugin.photos.widget.sourceAlbum": "Альбом",
+  "plugin.photos.widget.interval": "Змінювати кожні",
+  "plugin.photos.widget.seconds": "{n} секунд",
+  "plugin.photos.widget.minute": "1 хвилину",
+  "plugin.photos.widget.minutes": "{n} хвилин"
 }

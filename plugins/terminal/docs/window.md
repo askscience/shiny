@@ -148,7 +148,48 @@ Without the handler xterm's own fallback runs `confirm()` and then
 `window.open()`; the kiosk refuses popups, so the link never reached the
 Browser.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `command` ("Command"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `terminal-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The commands, one row each: the name and, under it, the command. |
+| 4x2 (default) | Two columns of command buttons; under them `$ command` and the last line the last run printed. |
+| 4x4 | The buttons on top, the last run's output below (its command, time and up to 40 lines, the newest at the bottom). |
+
+The commands are the widget's own, saved in its `config.commands`
+(`[{ label, command, enter }]`, at most 12). The widget's settings (edit
+mode's cog or its context menu) add one (the command, then the name on the
+button), and per command rename, edit the command, *Run it (press Enter)*,
+move up and remove. Empty: "No commands yet" with *Add command*.
+
+A tap opens the window with `{ run: command, enter }` (`openPluginWith`).
+The window (`plugin.js`, "the Command widget's runs") takes the hand-off at
+boot or from `plugin:focus`, opens a new tab and, once its shell is ready,
+types the command and Enter (only the command when `enter` is false: the
+user reviews it and presses Enter). With eight shells open already it types
+into the focused one. Enter is pressed only for a hand-off that carries a
+one-time `token` the widget minted in this page
+(`Symbol.for('shiny.terminal.runTokens')`): a `{ run }` from anywhere else,
+such as the assistant or a link, only types the command for the user to
+review.
+
+While a run's shell prints, the window keeps the bytes until it is quiet
+for 1.2 s (at most 15 s or 256 KB, then the run is shown as still running),
+turns them into plain text (`panes.js` `runOutputText`: escapes and control
+characters removed, the echoed prompt and command and the returning prompt
+dropped, the last 40 lines) and publishes `{ command, output, running, at }`
+as `terminal:run` and in localStorage (`terminal.widget.lastRun`, this
+browser). The widget redraws on that event and reads the stored run when it
+mounts; it never polls.
+
 ## Development
 
 Vendored xterm lives in `web/vendor/`. The app serves the installed copy at
 `data/plugins/terminal/web/`; copy or reinstall after editing.
+
+Tests: `node plugins/terminal/web/panes.test.mjs` (layout tree, shortcuts,
+palettes, the widget runs' plain-text output) and
+`node plugins/terminal/web/widget.test.mjs` (the Command widget).

@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Mhux definit għal dan il-valur",
   "plugin.calculator.error.tooLarge": "Ir-riżultat huwa kbir wisq",
   "plugin.calculator.error.tooLong": "L-espressjoni hija twila wisq",
-  "plugin.calculator.error.invalid": "Iċċekkja l-espressjoni"
+  "plugin.calculator.error.invalid": "Iċċekkja l-espressjoni",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Ħassar kollox",
+  "plugin.calculator.widget.equals": "Ugwali",
+  "plugin.calculator.widget.error": "Żball",
+  "plugin.calculator.widget.reuse": "Erġa' uża dan ir-riżultat",
+  "plugin.calculator.widget.error.divideByZero": "Ma tistax taqsam b'żero",
+  "plugin.calculator.widget.error.incomplete": "L-espressjoni mhix lesta",
+  "plugin.calculator.widget.error.domain": "Mhux definit għal dan il-valur",
+  "plugin.calculator.widget.error.tooLarge": "Ir-riżultat huwa kbir wisq",
+  "plugin.calculator.widget.error.tooLong": "L-espressjoni hija twila wisq",
+  "plugin.calculator.widget.error.invalid": "Iċċekkja l-espressjoni",
+  "plugin.calculator.widget.calculator.name": "Kalkulatur",
+  "plugin.calculator.widget.calculator.description": "Kalkulatur tal-but dritt fuq id-desktop; agħfas l-iskrin biex tkompli fit-tieqa",
+  "plugin.calculator.widget.open": "Iftaħ fil-Kalkulatur"
 }

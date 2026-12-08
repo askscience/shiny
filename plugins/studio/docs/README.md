@@ -146,7 +146,7 @@ cargo build -p shiny-studio-plugin --release   # or without --release
 mkdir -p data/plugins/studio/{web,skills,migrations}
 cp target/<profile>/libshiny_studio_plugin.{dylib,so,dll} data/plugins/studio/
 cp plugins/studio/plugin.toml                              data/plugins/studio/
-cp plugins/studio/web/plugin.js plugins/studio/web/icon.svg data/plugins/studio/web/
+cp -r plugins/studio/web/* data/plugins/studio/web/         # minus the *.test.mjs files
 cp plugins/studio/skills/studio.md                         data/plugins/studio/skills/
 cp plugins/studio/migrations/*.sql                         data/plugins/studio/migrations/
 ```
@@ -204,6 +204,11 @@ It prints render time, realtime factor, LUFS, peak, sample rate and channel coun
 - Arrangements with tracks, mute/solo (honored by the renderer), clips, clip gain, and
   breakpoint automation lanes.
 - WAV export at 16 or 24-bit, 8 kHz–192 kHz.
+
+**Desktop**
+
+- **Desktop widget** "Studio": the last projects (name, length, when edited; a tap opens
+  one) and the last render, played right in the widget ([window.md](window.md#widget)).
 
 **Output/analysis**
 

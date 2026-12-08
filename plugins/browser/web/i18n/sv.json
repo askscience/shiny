@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Skriver ut…",
   "plugin.browser.print.saved": "{name} sparad i Hämtade filer",
   "plugin.browser.print.failed": "Sidan kunde inte skrivas ut",
-  "plugin.browser.drm.nextStart": "Gäller från nästa start"
+  "plugin.browser.drm.nextStart": "Gäller från nästa start",
+  "plugin.browser.widget.bookmarks.name": "Bokmärken",
+  "plugin.browser.widget.bookmarks.description": "Dina bokmärken som rutor, med en sökning som öppnar webbläsaren",
+  "plugin.browser.widget.search": "Sök på webben",
+  "plugin.browser.widget.unavailable": "Bokmärken är inte tillgängliga",
+  "plugin.browser.widget.empty": "Inga bokmärken än",
+  "plugin.browser.widget.openBrowser": "Öppna Webbläsare"
 }

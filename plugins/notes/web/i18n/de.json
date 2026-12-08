@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Papierkorb der Notizen wird geleert…",
   "plugin.notes.steps.tags": "Tags werden aufgelistet…",
   "plugin.notes.steps.export": "Notiz wird als Datei gespeichert…",
-  "plugin.notes.steps.import": "Datei wird importiert…"
+  "plugin.notes.steps.import": "Datei wird importiert…",
+
+  "plugin.notes.widget.note.name": "Notiz",
+  "plugin.notes.widget.note.description": "Eine Notiz auf dem Desktop, direkt hier geschrieben und abgehakt; die neueste oder die gewählte",
+  "plugin.notes.widget.recent.name": "Letzte Notizen",
+  "plugin.notes.widget.recent.description": "Deine neuesten Notizen, angeheftete zuerst; ein Tipp öffnet eine in Notizen",
+  "plugin.notes.widget.notes": "Notizen",
+  "plugin.notes.widget.placeholder": "Schreib etwas",
+  "plugin.notes.widget.edit": "Bearbeiten",
+  "plugin.notes.widget.empty": "Noch keine Notizen",
+  "plugin.notes.widget.unavailable": "Notizen nicht verfügbar",
+  "plugin.notes.widget.openNotes": "Notizen öffnen",
+  "plugin.notes.widget.openInNotes": "In Notizen öffnen",
+  "plugin.notes.widget.mostRecent": "Neueste Notiz"
 }

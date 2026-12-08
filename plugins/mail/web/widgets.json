@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "inbox",
+      "icon": "ui/mail",
+      "sizes": ["2x1", "2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Inbox",
+      "description": "Unread mail and the latest messages, with a button for a new one"
+    }
+  ]
+}

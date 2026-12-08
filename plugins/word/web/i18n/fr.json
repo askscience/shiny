@@ -241,5 +241,11 @@
   "plugin.word.tpl.reportPoint2": "Deuxième point",
   "plugin.word.tpl.reportConclusions": "Conclusions",
   "plugin.word.tpl.reportEnd": "Ce qui en découle.",
-  "plugin.word.tpl.notesTitle": "Notes"
+  "plugin.word.tpl.notesTitle": "Notes",
+  "plugin.word.widget.recent.name": "Documents récents",
+  "plugin.word.widget.recent.description": "Vos derniers documents : touchez-en un pour l'ouvrir ou créez-en un nouveau",
+  "plugin.word.widget.label": "Documents",
+  "plugin.word.widget.new": "Nouveau document",
+  "plugin.word.widget.empty": "Aucun document pour l'instant",
+  "plugin.word.widget.unavailable": "Indisponible pour le moment"
 }

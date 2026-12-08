@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Привет",
+  "plugin.hello.widget.hello.description": "Приветствие и счётчик: пример виджета, который можно скопировать для своего",
+  "plugin.hello.widget.title": "Привет",
+  "plugin.hello.widget.morning": "Доброе утро",
+  "plugin.hello.widget.afternoon": "Добрый день",
+  "plugin.hello.widget.evening": "Добрый вечер",
+  "plugin.hello.widget.add": "Добавить {n}",
+  "plugin.hello.widget.step": "Считать по {n}",
+  "plugin.hello.widget.reset": "Сбросить счётчик"
+}

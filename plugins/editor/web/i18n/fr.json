@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Impossible d'enregistrer : {error}",
   "plugin.editor.toast.saved": "{name} enregistré",
   "plugin.editor.toast.tooManyTabs": "Fermez d'abord un onglet",
-  "plugin.editor.toolbar.label": "Actions de l'éditeur"
+  "plugin.editor.toolbar.label": "Actions de l'éditeur",
+  "plugin.editor.widget.recent.name": "Fichiers récents",
+  "plugin.editor.widget.recent.description": "Les derniers fichiers ouverts : touchez-en un pour le modifier ou créez un nouveau fichier",
+  "plugin.editor.widget.label": "Fichiers",
+  "plugin.editor.widget.new": "Nouveau fichier",
+  "plugin.editor.widget.empty": "Aucun fichier récent",
+  "plugin.editor.widget.unavailable": "Indisponible pour le moment"
 }

@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "Se pornește episodul…",
   "plugin.feeds.steps.control": "Se controlează redarea…",
   "plugin.feeds.steps.queue": "Se actualizează coada…",
-  "plugin.feeds.steps.download": "Se descarcă episodul…"
+  "plugin.feeds.steps.download": "Se descarcă episodul…",
+  "plugin.feeds.widget.headlines.name": "Titluri",
+  "plugin.feeds.widget.headlines.description": "Cele mai noi titluri din fluxurile tale; atinge unul ca să-l citești",
+  "plugin.feeds.widget.unavailable": "Fluxurile nu sunt disponibile",
+  "plugin.feeds.widget.empty": "Încă nu există titluri",
+  "plugin.feeds.widget.openFeeds": "Deschide Fluxuri",
+  "plugin.feeds.widget.allFeeds": "Toate fluxurile"
 }

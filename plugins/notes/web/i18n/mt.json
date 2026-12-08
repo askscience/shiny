@@ -130,5 +130,18 @@
   "plugin.notes.steps.emptyTrash": "Qed inbattal l-iskart tan-noti…",
   "plugin.notes.steps.tags": "Qed nelenka t-tikketti…",
   "plugin.notes.steps.export": "Qed nissejvja n-nota bħala fajl…",
-  "plugin.notes.steps.import": "Qed nimporta l-fajl…"
+  "plugin.notes.steps.import": "Qed nimporta l-fajl…",
+
+  "plugin.notes.widget.note.name": "Nota",
+  "plugin.notes.widget.note.description": "Nota waħda fuq id-desktop, tiktibha u timmarkaha hawn; l-aktar riċenti jew dik li tagħżel",
+  "plugin.notes.widget.recent.name": "Noti riċenti",
+  "plugin.notes.widget.recent.description": "L-aħħar noti tiegħek, l-imwaħħla l-ewwel; tektika tiftaħ waħda fin-Noti",
+  "plugin.notes.widget.notes": "Noti",
+  "plugin.notes.widget.placeholder": "Ikteb xi ħaġa",
+  "plugin.notes.widget.edit": "Editja",
+  "plugin.notes.widget.empty": "Għad m'hemmx noti",
+  "plugin.notes.widget.unavailable": "In-noti mhumiex disponibbli",
+  "plugin.notes.widget.openNotes": "Iftaħ in-Noti",
+  "plugin.notes.widget.openInNotes": "Iftaħ fin-Noti",
+  "plugin.notes.widget.mostRecent": "L-aktar nota riċenti"
 }

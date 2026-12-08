@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Μορφή",
   "plugin.image.export.quality": "Ποιότητα",
   "plugin.image.export.save": "Αποθήκευση",
-  "plugin.image.sheet.label": "Φίλτρα και ρυθμίσεις"
+  "plugin.image.sheet.label": "Φίλτρα και ρυθμίσεις",
+
+  "plugin.photos.widget.frame.name": "Κορνίζα",
+  "plugin.photos.widget.frame.description": "Οι φωτογραφίες σας η μία μετά την άλλη: όλες, ένα άλμπουμ ή αυτή η μέρα τα προηγούμενα χρόνια",
+  "plugin.photos.widget.onThisDay": "Σαν σήμερα",
+  "plugin.photos.widget.unavailable": "Οι φωτογραφίες δεν είναι διαθέσιμες",
+  "plugin.photos.widget.empty": "Δεν υπάρχουν ακόμη φωτογραφίες",
+  "plugin.photos.widget.openPhotos": "Άνοιγμα Φωτογραφιών",
+  "plugin.photos.widget.openInPhotos": "Άνοιγμα στις Φωτογραφίες",
+  "plugin.photos.widget.sourceAll": "Όλες οι φωτογραφίες",
+  "plugin.photos.widget.sourceDay": "Αυτή η μέρα τα προηγούμενα χρόνια",
+  "plugin.photos.widget.sourceAlbum": "Άλμπουμ",
+  "plugin.photos.widget.interval": "Αλλαγή κάθε",
+  "plugin.photos.widget.seconds": "{n} δευτερόλεπτα",
+  "plugin.photos.widget.minute": "1 λεπτό",
+  "plugin.photos.widget.minutes": "{n} λεπτά"
 }

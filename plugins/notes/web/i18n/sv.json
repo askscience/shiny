@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Tömmer anteckningarnas papperskorg…",
   "plugin.notes.steps.tags": "Listar taggarna…",
   "plugin.notes.steps.export": "Sparar anteckningen som fil…",
-  "plugin.notes.steps.import": "Importerar filen…"
+  "plugin.notes.steps.import": "Importerar filen…",
+
+  "plugin.notes.widget.note.name": "Anteckning",
+  "plugin.notes.widget.note.description": "En anteckning på skrivbordet, som du skriver och bockar av direkt här; den senaste eller den du väljer",
+  "plugin.notes.widget.recent.name": "Senaste anteckningar",
+  "plugin.notes.widget.recent.description": "Dina senaste anteckningar, fästa först; ett tryck öppnar en i Anteckningar",
+  "plugin.notes.widget.notes": "Anteckningar",
+  "plugin.notes.widget.placeholder": "Skriv något",
+  "plugin.notes.widget.edit": "Redigera",
+  "plugin.notes.widget.empty": "Inga anteckningar än",
+  "plugin.notes.widget.unavailable": "Anteckningar är inte tillgängliga",
+  "plugin.notes.widget.openNotes": "Öppna Anteckningar",
+  "plugin.notes.widget.openInNotes": "Öppna i Anteckningar",
+  "plugin.notes.widget.mostRecent": "Senaste anteckningen"
 }

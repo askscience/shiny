@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Non definito per questo valore",
   "plugin.calculator.error.tooLarge": "Il risultato è troppo grande",
   "plugin.calculator.error.tooLong": "L'espressione è troppo lunga",
-  "plugin.calculator.error.invalid": "Controlla l'espressione"
+  "plugin.calculator.error.invalid": "Controlla l'espressione",
+  "plugin.calculator.widget.backspace": "Cancella ultima cifra",
+  "plugin.calculator.widget.clear": "Cancella tutto",
+  "plugin.calculator.widget.equals": "Uguale",
+  "plugin.calculator.widget.error": "Errore",
+  "plugin.calculator.widget.reuse": "Riutilizza questo risultato",
+  "plugin.calculator.widget.error.divideByZero": "Non si può dividere per zero",
+  "plugin.calculator.widget.error.incomplete": "L'espressione non è finita",
+  "plugin.calculator.widget.error.domain": "Non definito per questo valore",
+  "plugin.calculator.widget.error.tooLarge": "Il risultato è troppo grande",
+  "plugin.calculator.widget.error.tooLong": "L'espressione è troppo lunga",
+  "plugin.calculator.widget.error.invalid": "Controlla l'espressione",
+  "plugin.calculator.widget.calculator.name": "Calcolatrice",
+  "plugin.calculator.widget.calculator.description": "Una calcolatrice tascabile sul desktop; tocca il display per continuare nella finestra",
+  "plugin.calculator.widget.open": "Apri in Calcolatrice"
 }

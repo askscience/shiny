@@ -11,6 +11,11 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 
+/* The shared web/ui helpers the widget imports, from their real sources. */
+const sharedFn = (file, name) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../../web/ui/components', file), 'utf8')
+  .match(new RegExp(`^export function ${name}\\([\\s\\S]*?^}\n`, 'm'))[0].replace(/^export /, '');
+const sharedUi = sharedFn('widgetRecent.js', 'widgetStylesheet');
+
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, 'widget.js'), 'utf8')
   .replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '')
@@ -120,7 +125,7 @@ const context = vm.createContext({
   queueMicrotask, console,
   icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow, apiFetch, t, __exports,
 });
-vm.runInContext(source, context);
+vm.runInContext(`${sharedUi}\n${source}`, context);
 const widget = __exports.default['now-playing'];
 assert.ok(widget?.mount, 'the module exports now-playing');
 

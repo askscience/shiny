@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Trimming the recording…",
   "plugin.recorder.steps.export": "Exporting the recording…",
   "plugin.recorder.steps.record": "Getting the recorder ready…",
-  "plugin.recorder.steps.settings": "Checking the recorder settings…"
+  "plugin.recorder.steps.settings": "Checking the recorder settings…",
+  "plugin.recorder.widget.record.name": "Record",
+  "plugin.recorder.widget.record.description": "A big record button, the time while recording and the last memo to play",
+  "plugin.recorder.widget.paused": "Paused",
+  "plugin.recorder.widget.starting": "Starting",
+  "plugin.recorder.widget.unavailable": "Recordings not available",
+  "plugin.recorder.widget.empty": "No recordings yet",
+  "plugin.recorder.widget.pause": "Pause",
+  "plugin.recorder.widget.play": "Play the last recording",
+  "plugin.recorder.widget.open": "Open in Recorder",
+  "plugin.recorder.widget.untitled": "Voice memo",
+  "plugin.recorder.widget.last": "Last recording"
 }

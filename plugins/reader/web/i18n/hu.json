@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitatív biológia",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitatív pénzügyek",
   "plugin.reader.arxiv.cat.econ": "Közgazdaságtan",
-  "plugin.reader.arxiv.cat.eess": "Villamosmérnöki és rendszertudomány"
+  "plugin.reader.arxiv.cat.eess": "Villamosmérnöki és rendszertudomány",
+
+  "plugin.reader.widget.reading.name": "Olvasom",
+  "plugin.reader.widget.reading.description": "A könyv, amit olvasol, hol tartasz, és egy gomb, hogy ott folytasd, ahol abbahagytad",
+  "plugin.reader.widget.continue": "Olvasás folytatása",
+  "plugin.reader.widget.empty": "Nincs elkezdett könyv",
+  "plugin.reader.widget.openLibrary": "Könyvtár megnyitása",
+  "plugin.reader.widget.unavailable": "Az olvasó nem érhető el"
 }

@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "A mentés nem sikerült: {error}",
   "plugin.editor.toast.saved": "{name} mentve",
   "plugin.editor.toast.tooManyTabs": "Előbb zárj be egy lapot",
-  "plugin.editor.toolbar.label": "Szerkesztő műveletei"
+  "plugin.editor.toolbar.label": "Szerkesztő műveletei",
+  "plugin.editor.widget.recent.name": "Legutóbbi fájlok",
+  "plugin.editor.widget.recent.description": "A legutóbb megnyitott fájlok: koppintson egyre a szerkesztéshez, vagy hozzon létre új fájlt",
+  "plugin.editor.widget.label": "Fájlok",
+  "plugin.editor.widget.new": "Új fájl",
+  "plugin.editor.widget.empty": "Nincsenek legutóbbi fájlok",
+  "plugin.editor.widget.unavailable": "Most nem érhető el"
 }

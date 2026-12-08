@@ -75,3 +75,28 @@ the background refresher pings each account after a refresh that brought
 such items (`host::notify`, kind `info`), and the module reads the route at
 once instead of polling; it also reads it when the push stream reconnects.
 On an older server it polls every 3 minutes.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `headlines` ("Headlines"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `feeds-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The latest titles (up to two lines each), source and age under each. |
+| 4x2 (default) | Rows with the article's picture (else the feed's icon), title, source and age. |
+| 4x4 | The newest article with its picture on top (title over a dark scrim), the others as rows under it. |
+
+Data: `GET /api/feeds/items?view=all&limit=24` (newest first) and
+`GET /api/feeds` for the feed names, icons and the image proxy setting
+(pictures go through `/api/feeds/img` when it is on). Unread titles are
+bolder; the rows that do not fit are left out; the age is the window's
+`formatWhen` (`model.js`). A tap opens the article in the window: the
+widget sets `window.__feedsPendingOpen` and sends `feeds:open-item`, the
+same hand-off as a notification's **Read**, then opens Feeds. The settings
+pick "All feeds" or one feed (`config.feed`, sent as `feed_id`; the head
+then shows the feed's name). Empty: "No headlines yet" with a button that
+opens Feeds.
+
+It reloads every five minutes while the desktop is visible and on a
+`feeds_*` assistant action.

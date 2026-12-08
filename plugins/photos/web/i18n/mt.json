@@ -265,5 +265,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Kwalità",
   "plugin.image.export.save": "Issejvja",
-  "plugin.image.sheet.label": "Stili u aġġustamenti"
+  "plugin.image.sheet.label": "Stili u aġġustamenti",
+
+  "plugin.photos.widget.frame.name": "Gwarnić tar-ritratti",
+  "plugin.photos.widget.frame.description": "Ir-ritratti tiegħek wieħed wara l-ieħor: kollha, album jew dan il-jum fis-snin li għaddew",
+  "plugin.photos.widget.onThisDay": "F'dan il-jum",
+  "plugin.photos.widget.unavailable": "Ir-ritratti mhumiex disponibbli",
+  "plugin.photos.widget.empty": "Għad m'hemmx ritratti",
+  "plugin.photos.widget.openPhotos": "Iftaħ ir-Ritratti",
+  "plugin.photos.widget.openInPhotos": "Iftaħ fir-Ritratti",
+  "plugin.photos.widget.sourceAll": "Ir-ritratti kollha",
+  "plugin.photos.widget.sourceDay": "Dan il-jum fis-snin li għaddew",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Ibdel kull",
+  "plugin.photos.widget.seconds": "{n} sekondi",
+  "plugin.photos.widget.minute": "minuta",
+  "plugin.photos.widget.minutes": "{n} minuti"
 }

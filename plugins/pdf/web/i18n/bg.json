@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Този текст е само за четене: отворете го в Word, за да го промените",
   "plugin.pdf.empty.writeInWord": "Пишете в Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Отворете PDF, за да го четете, коментирате и подреждате, или пуснете тук .pdf файл. Документите се пишат в Word, който ги запазва и като PDF.",
-  "plugin.pdf.menu.openInWord": "Отваряне в Word"
+  "plugin.pdf.menu.openInWord": "Отваряне в Word",
+  "plugin.pdf.widget.recent.name": "Последни PDF файлове",
+  "plugin.pdf.widget.recent.description": "Най-новите ви PDF файлове: докоснете някой, за да го прочетете",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Още няма PDF файлове",
+  "plugin.pdf.widget.unavailable": "В момента не е налично"
 }

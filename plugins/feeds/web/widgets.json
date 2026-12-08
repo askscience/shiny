@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "headlines",
+      "icon": "ui/broadcast",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Headlines",
+      "description": "The latest headlines from your feeds; tap one to read it"
+    }
+  ]
+}

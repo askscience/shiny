@@ -43,6 +43,7 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::get("/api/files/download", "files_download"),
         RouteSpec::get("/api/files/search", "files_search"),
         RouteSpec::get("/api/files/recent", "files_recent"),
+        RouteSpec::get("/api/files/space", "files_space"),
         // Removable drives (src/volumes.rs).
         RouteSpec::get("/api/files/volumes", "files_volumes"),
         RouteSpec::post("/api/files/volumes/mount", "files_volumes_mount"),

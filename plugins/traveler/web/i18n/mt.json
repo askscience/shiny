@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Vjaġġ",
+  "plugin.traveler.widget.trip.description": "Fejn int, kemm mxejt illum u b'liema veloċità, flimkien mal-aħħar daħla tad-djarju",
+  "plugin.traveler.widget.today": "Illum",
+  "plugin.traveler.widget.lastSeen": "L-aħħar darba {when}",
+  "plugin.traveler.widget.diary": "Djarju",
+  "plugin.traveler.widget.noDiary": "Għad m'hemmx daħliet fid-djarju",
+  "plugin.traveler.widget.noPosition": "Għad m'hemmx pożizzjoni",
+  "plugin.traveler.widget.open": "Iftaħ Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler mhux disponibbli"
+}

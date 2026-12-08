@@ -102,5 +102,17 @@
   "plugin.updates.pkg.downloading": "Lejupielādē",
   "plugin.updates.pkg.downloaded": "Lejupielādēts",
   "plugin.updates.ollama.installedShort": "Instalēts",
-  "plugin.updates.activity.system": "Sistēmas atjauninājumi"
+  "plugin.updates.activity.system": "Sistēmas atjauninājumi",
+  "plugin.updates.widget.updates.name": "Atjauninājumi",
+  "plugin.updates.widget.label": "Atjauninājumi",
+  "plugin.updates.widget.install": "Instalēt atjauninājumus",
+  "plugin.updates.widget.installing": "Instalē atjauninājumus",
+  "plugin.updates.widget.working": "Strādā…",
+  "plugin.updates.widget.unavailable": "Atjauninājumi nav pieejami",
+  "plugin.updates.widget.available.zero": "Pieejami {count} atjauninājumu",
+  "plugin.updates.widget.available.one": "Pieejams {count} atjauninājums",
+  "plugin.updates.widget.available.other": "Pieejami {count} atjauninājumi",
+  "plugin.updates.widget.updates.description": "Cik sistēmas atjauninājumu gaida, ar pogu to instalēšanai",
+  "plugin.updates.widget.upToDate": "Atjaunināts",
+  "plugin.updates.widget.checked": "Pārbaudīts {time}"
 }

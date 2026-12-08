@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Toinen kohta",
   "plugin.word.tpl.reportConclusions": "Johtopäätökset",
   "plugin.word.tpl.reportEnd": "Mitä tästä seuraa.",
-  "plugin.word.tpl.notesTitle": "Muistiinpanot"
+  "plugin.word.tpl.notesTitle": "Muistiinpanot",
+  "plugin.word.widget.recent.name": "Viimeisimmät asiakirjat",
+  "plugin.word.widget.recent.description": "Uusimmat asiakirjasi: avaa napauttamalla tai aloita uusi",
+  "plugin.word.widget.label": "Asiakirjat",
+  "plugin.word.widget.new": "Uusi asiakirja",
+  "plugin.word.widget.empty": "Ei vielä asiakirjoja",
+  "plugin.word.widget.unavailable": "Ei juuri nyt saatavilla"
 }

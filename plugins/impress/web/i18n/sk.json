@@ -156,5 +156,11 @@
   "plugin.impress.color.dark": "Tmavá",
   "plugin.impress.color.none": "Žiadna",
   "plugin.impress.toolbar.inspector": "Nastavenia snímky",
-  "plugin.impress.inspector.title": "Snímka"
+  "plugin.impress.inspector.title": "Snímka",
+  "plugin.impress.widget.recent.name": "Nedávne prezentácie",
+  "plugin.impress.widget.recent.description": "Vaše najnovšie prezentácie s titulnými snímkami: ťuknutím jednu otvoríte alebo začnite novú",
+  "plugin.impress.widget.label": "Prezentácie",
+  "plugin.impress.widget.new": "Nová prezentácia",
+  "plugin.impress.widget.empty": "Zatiaľ žiadne prezentácie",
+  "plugin.impress.widget.unavailable": "Teraz nie je k dispozícii"
 }

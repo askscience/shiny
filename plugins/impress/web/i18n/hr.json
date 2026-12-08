@@ -154,5 +154,11 @@
   "plugin.impress.color.dark": "Tamna",
   "plugin.impress.color.none": "Bez",
   "plugin.impress.toolbar.inspector": "Postavke slajda",
-  "plugin.impress.inspector.title": "Slajd"
+  "plugin.impress.inspector.title": "Slajd",
+  "plugin.impress.widget.recent.name": "Nedavne prezentacije",
+  "plugin.impress.widget.recent.description": "Vaše najnovije prezentacije s naslovnicama: dodirnite jednu da je otvorite ili započnite novu",
+  "plugin.impress.widget.label": "Prezentacije",
+  "plugin.impress.widget.new": "Nova prezentacija",
+  "plugin.impress.widget.empty": "Još nema prezentacija",
+  "plugin.impress.widget.unavailable": "Trenutačno nije dostupno"
 }

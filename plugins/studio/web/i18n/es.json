@@ -418,5 +418,15 @@
   "plugin.studio.param.damping": "Amortiguación",
   "plugin.studio.param.predelay": "Pre-retardo",
   "plugin.studio.param.width": "Anchura",
-  "plugin.studio.param.spread": "Dispersión"
+  "plugin.studio.param.spread": "Dispersión",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Tus proyectos más recientes y tu último render, listo para sonar",
+  "plugin.studio.widget.empty": "Aún no hay proyectos",
+  "plugin.studio.widget.open": "Abrir Studio",
+  "plugin.studio.widget.unavailable": "Studio no disponible",
+  "plugin.studio.widget.playRender": "Reproducir el último render",
+  "plugin.studio.widget.pause": "Pausa",
+  "plugin.studio.widget.lastRender": "Último render",
+  "plugin.studio.widget.untitled": "Sin título"
 }

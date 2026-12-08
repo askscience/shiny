@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Hello",
+  "plugin.hello.widget.hello.description": "A greeting and a counter: the example widget to copy when writing your own",
+  "plugin.hello.widget.title": "Hello",
+  "plugin.hello.widget.morning": "Good morning",
+  "plugin.hello.widget.afternoon": "Good afternoon",
+  "plugin.hello.widget.evening": "Good evening",
+  "plugin.hello.widget.add": "Add {n}",
+  "plugin.hello.widget.step": "Count by {n}",
+  "plugin.hello.widget.reset": "Reset counter"
+}

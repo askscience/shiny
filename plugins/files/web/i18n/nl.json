@@ -172,5 +172,14 @@
   "plugin.files.bookmark.remove": "Uit zijbalk verwijderen",
   "plugin.files.bookmark.removed": "“{name}” uit de zijbalk verwijderd",
   "plugin.files.bookmark.rename": "Bladwijzer hernoemen…",
-  "plugin.files.bookmark.renameTitle": "Naam van de bladwijzer"
+  "plugin.files.bookmark.renameTitle": "Naam van de bladwijzer",
+
+  "plugin.files.widget.recent.name": "Recent",
+  "plugin.files.widget.recent.description": "De bestanden waaraan je het laatst werkte en hun mappen, met de vrije ruimte op de schijf",
+  "plugin.files.widget.free": "{size} vrij",
+  "plugin.files.widget.ofTotal": "van {size}",
+  "plugin.files.widget.diskTitle": "{free} vrij van {total}",
+  "plugin.files.widget.openFiles": "Bestanden openen",
+  "plugin.files.widget.empty": "Geen recente bestanden",
+  "plugin.files.widget.unavailable": "Bestanden niet beschikbaar"
 }

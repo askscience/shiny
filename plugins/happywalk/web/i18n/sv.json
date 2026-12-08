@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Spela",
+  "plugin.happywalk.widget.play.description": "Dina fall hittills över en vy av staden, och ett tryck tillbaka in i spelet",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Spela",
+  "plugin.happywalk.widget.firstCase": "En klient väntar på kontoret",
+  "plugin.happywalk.widget.inCity": "I {city}",
+  "plugin.happywalk.widget.nextCase": "Fall {n}",
+  "plugin.happywalk.widget.solved": "Lösta",
+  "plugin.happywalk.widget.level": "Nivå",
+  "plugin.happywalk.widget.earned": "Intjänat"
+}

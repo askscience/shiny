@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Enregistrement de la capture…",
   "plugin.screenshot.steps.copy": "Copie de la capture…",
   "plugin.screenshot.steps.open": "Ouverture de la capture…",
-  "plugin.screenshot.steps.delete": "Suppression de la capture…"
+  "plugin.screenshot.steps.delete": "Suppression de la capture…",
+  "plugin.screenshot.widget.shot.name": "Capture d'écran",
+  "plugin.screenshot.widget.shot.description": "Capturez tout l'écran, une zone ou une fenêtre, et ouvrez la dernière capture",
+  "plugin.screenshot.widget.open": "Ouvrir dans Capture d'écran",
+  "plugin.screenshot.widget.smallButton": "Bouton à la plus petite taille"
 }

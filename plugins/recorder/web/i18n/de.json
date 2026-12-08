@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Ich schneide die Aufnahme zu…",
   "plugin.recorder.steps.export": "Ich exportiere die Aufnahme…",
   "plugin.recorder.steps.record": "Ich bereite den Rekorder vor…",
-  "plugin.recorder.steps.settings": "Ich prüfe die Rekorder-Einstellungen…"
+  "plugin.recorder.steps.settings": "Ich prüfe die Rekorder-Einstellungen…",
+  "plugin.recorder.widget.record.name": "Aufnehmen",
+  "plugin.recorder.widget.record.description": "Eine große Aufnahmetaste, die Zeit während der Aufnahme und das letzte Memo zum Abspielen",
+  "plugin.recorder.widget.paused": "Pausiert",
+  "plugin.recorder.widget.starting": "Startet",
+  "plugin.recorder.widget.unavailable": "Aufnahmen nicht verfügbar",
+  "plugin.recorder.widget.empty": "Noch keine Aufnahmen",
+  "plugin.recorder.widget.pause": "Pause",
+  "plugin.recorder.widget.play": "Letzte Aufnahme abspielen",
+  "plugin.recorder.widget.open": "Im Rekorder öffnen",
+  "plugin.recorder.widget.untitled": "Sprachmemo",
+  "plugin.recorder.widget.last": "Letzte Aufnahme"
 }

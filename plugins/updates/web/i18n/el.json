@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Λήψη",
   "plugin.updates.pkg.downloaded": "Ελήφθη",
   "plugin.updates.ollama.installedShort": "Εγκαταστάθηκε",
-  "plugin.updates.activity.system": "Ενημερώσεις συστήματος"
+  "plugin.updates.activity.system": "Ενημερώσεις συστήματος",
+  "plugin.updates.widget.updates.name": "Ενημερώσεις",
+  "plugin.updates.widget.label": "Ενημερώσεις",
+  "plugin.updates.widget.install": "Εγκατάσταση ενημερώσεων",
+  "plugin.updates.widget.installing": "Εγκατάσταση ενημερώσεων",
+  "plugin.updates.widget.working": "Σε εξέλιξη…",
+  "plugin.updates.widget.unavailable": "Οι ενημερώσεις δεν είναι διαθέσιμες",
+  "plugin.updates.widget.available.one": "{count} διαθέσιμη ενημέρωση",
+  "plugin.updates.widget.available.other": "{count} διαθέσιμες ενημερώσεις",
+  "plugin.updates.widget.updates.description": "Πόσες ενημερώσεις συστήματος περιμένουν, με ένα κουμπί για την εγκατάστασή τους",
+  "plugin.updates.widget.upToDate": "Ενημερωμένο",
+  "plugin.updates.widget.checked": "Έλεγχος {time}"
 }

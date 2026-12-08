@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized világos",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Parancs",
+  "plugin.terminal.widget.command.description": "Kedvenc parancsai: egy koppintás futtat egyet a Terminálban, a kimenet itt jelenik meg",
+  "plugin.terminal.widget.title": "Parancsok",
+  "plugin.terminal.widget.empty": "Még nincs parancs",
+  "plugin.terminal.widget.add": "Parancs hozzáadása",
+  "plugin.terminal.widget.askCommand": "Futtatandó parancs",
+  "plugin.terminal.widget.askLabel": "Név a gombon",
+  "plugin.terminal.widget.run": "{command} futtatása a Terminálban",
+  "plugin.terminal.widget.type": "{command} beírása a Terminálba",
+  "plugin.terminal.widget.running": "Fut",
+  "plugin.terminal.widget.noOutput": "Nincs kimenet",
+  "plugin.terminal.widget.hint": "Itt jelenik meg az innen utoljára futtatott parancs kimenete",
+  "plugin.terminal.widget.rename": "Átnevezés",
+  "plugin.terminal.widget.edit": "Parancs szerkesztése",
+  "plugin.terminal.widget.pressEnter": "Futtatás (Enter lenyomása)",
+  "plugin.terminal.widget.moveUp": "Feljebb",
+  "plugin.terminal.widget.remove": "Eltávolítás"
 }

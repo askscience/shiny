@@ -293,5 +293,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Кількісна біологія",
   "plugin.reader.arxiv.cat.q_fin": "Кількісні фінанси",
   "plugin.reader.arxiv.cat.econ": "Економіка",
-  "plugin.reader.arxiv.cat.eess": "Електротехніка і системні науки"
+  "plugin.reader.arxiv.cat.eess": "Електротехніка і системні науки",
+
+  "plugin.reader.widget.reading.name": "Читаю",
+  "plugin.reader.widget.reading.description": "Книжка, яку ви читаєте, скільки прочитано і кнопка, щоб продовжити з місця, де ви зупинилися",
+  "plugin.reader.widget.continue": "Продовжити читання",
+  "plugin.reader.widget.empty": "Немає розпочатої книжки",
+  "plugin.reader.widget.openLibrary": "Відкрити бібліотеку",
+  "plugin.reader.widget.unavailable": "Читалка недоступна"
 }

@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "De aflevering wordt gestart…",
   "plugin.feeds.steps.control": "Het afspelen wordt bediend…",
   "plugin.feeds.steps.queue": "De wachtrij wordt bijgewerkt…",
-  "plugin.feeds.steps.download": "De aflevering wordt gedownload…"
+  "plugin.feeds.steps.download": "De aflevering wordt gedownload…",
+  "plugin.feeds.widget.headlines.name": "Koppen",
+  "plugin.feeds.widget.headlines.description": "De nieuwste koppen uit je feeds; tik op een kop om hem te lezen",
+  "plugin.feeds.widget.unavailable": "Feeds niet beschikbaar",
+  "plugin.feeds.widget.empty": "Nog geen koppen",
+  "plugin.feeds.widget.openFeeds": "Feeds openen",
+  "plugin.feeds.widget.allFeeds": "Alle feeds"
 }

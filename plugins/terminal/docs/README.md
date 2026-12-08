@@ -11,7 +11,7 @@ same user the Shiny server runs as.
 | Version / API level | `0.1.0` / `1` |
 | Crate | `shiny-terminal-plugin` (`libshiny_terminal_plugin.so`) |
 | Database | `terminal_settings` (migration `001`: font size and palette per user) |
-| Web surface | `plugins/terminal/web/plugin.js` (prefix `terminal-*`) |
+| Web surface | `plugins/terminal/web/plugin.js` (prefix `terminal-*`); desktop widget `web/widget.js` + `web/widget.css` (prefix `terminal-w-`) |
 | Agent tools | `terminal_exec` (run a shell command), `terminal_find`, `terminal_pane`, `terminal_appearance` (drive the window) |
 
 ## What it adds
@@ -24,6 +24,9 @@ same user the Shiny server runs as.
   one), stored per user.
 - `/api/terminal/*` routes for session create/stream/input/resize/close
   ([routes.md](routes.md)).
+- **Desktop widget** "Command": favourite commands as buttons; a tap runs
+  one in a new Terminal tab and the widget shows what it printed
+  ([window.md](window.md#widget)).
 - Vendored xterm.js 5.3.0 + addons (`addon-fit`, `addon-webgl`, `addon-canvas`,
   `addon-search` from `xterm-addon-search@0.13.0`) under `web/vendor/`.
 

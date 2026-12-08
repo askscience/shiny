@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Hrát",
+  "plugin.happywalk.widget.play.description": "Vaše dosavadní případy nad pohledem na město a jedním klepnutím zpět do hry",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Hrát",
+  "plugin.happywalk.widget.firstCase": "V kanceláři čeká klient",
+  "plugin.happywalk.widget.inCity": "Ve městě {city}",
+  "plugin.happywalk.widget.nextCase": "Případ {n}",
+  "plugin.happywalk.widget.solved": "Vyřešeno",
+  "plugin.happywalk.widget.level": "Úroveň",
+  "plugin.happywalk.widget.earned": "Vyděláno"
+}

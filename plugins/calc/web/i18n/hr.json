@@ -138,5 +138,11 @@
   "plugin.calc.toolbar.zoomIn": "Povećaj",
   "plugin.calc.toolbar.zoomOut": "Smanji",
   "plugin.calc.cell.edit": "Uredi ćeliju",
-  "plugin.calc.cell.clear": "Očisti ćeliju"
+  "plugin.calc.cell.clear": "Očisti ćeliju",
+  "plugin.calc.widget.recent.name": "Nedavne proračunske tablice",
+  "plugin.calc.widget.recent.description": "Vaše najnovije proračunske tablice: dodirnite jednu da je otvorite ili započnite novu",
+  "plugin.calc.widget.label": "Proračunske tablice",
+  "plugin.calc.widget.new": "Nova proračunska tablica",
+  "plugin.calc.widget.empty": "Još nema proračunskih tablica",
+  "plugin.calc.widget.unavailable": "Trenutačno nije dostupno"
 }

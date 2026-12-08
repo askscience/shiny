@@ -307,5 +307,10 @@
   "plugin.pdf.toast.useWord": "Ovaj je tekst samo za čitanje: otvorite ga u Wordu da biste ga promijenili",
   "plugin.pdf.empty.writeInWord": "Piši u Wordu",
   "plugin.pdf.empty.noPdfsBodyWord": "Otvorite PDF da biste ga čitali, komentirali i slagali ili ovdje ispustite .pdf. Dokumenti se pišu u Wordu, koji ih sprema i kao PDF.",
-  "plugin.pdf.menu.openInWord": "Otvori u Wordu"
+  "plugin.pdf.menu.openInWord": "Otvori u Wordu",
+  "plugin.pdf.widget.recent.name": "Nedavni PDF-ovi",
+  "plugin.pdf.widget.recent.description": "Vaši najnoviji PDF-ovi: dodirnite jedan da ga pročitate",
+  "plugin.pdf.widget.label": "PDF-ovi",
+  "plugin.pdf.widget.empty": "Još nema PDF-ova",
+  "plugin.pdf.widget.unavailable": "Trenutačno nije dostupno"
 }

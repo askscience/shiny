@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Níorbh fhéidir sábháil: {error}",
   "plugin.editor.toast.saved": "Sábháladh {name}",
   "plugin.editor.toast.tooManyTabs": "Dún cluaisín ar dtús",
-  "plugin.editor.toolbar.label": "Gníomhartha an eagarthóra"
+  "plugin.editor.toolbar.label": "Gníomhartha an eagarthóra",
+  "plugin.editor.widget.recent.name": "Comhaid le déanaí",
+  "plugin.editor.widget.recent.description": "Na comhaid a d'oscail tú is déanaí: tapáil ceann chun é a chur in eagar, nó cruthaigh comhad nua",
+  "plugin.editor.widget.label": "Comhaid",
+  "plugin.editor.widget.new": "Comhad nua",
+  "plugin.editor.widget.empty": "Gan comhaid le déanaí",
+  "plugin.editor.widget.unavailable": "Níl sé ar fáil faoi láthair"
 }

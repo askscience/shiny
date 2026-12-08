@@ -138,5 +138,11 @@
   "plugin.calc.tabs.moveLeft": "Déplacer à gauche",
   "plugin.calc.tabs.moveRight": "Déplacer à droite",
   "plugin.calc.tabs.delete": "Supprimer la feuille",
-  "plugin.calc.tabs.deleteConfirm": "Supprimer la feuille « {name} » ? Les formules qui l'utilisent afficheront #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Supprimer la feuille « {name} » ? Les formules qui l'utilisent afficheront #REF!.",
+  "plugin.calc.widget.recent.name": "Tableurs récents",
+  "plugin.calc.widget.recent.description": "Vos derniers tableurs : touchez-en un pour l'ouvrir ou créez-en un nouveau",
+  "plugin.calc.widget.label": "Tableurs",
+  "plugin.calc.widget.new": "Nouveau tableur",
+  "plugin.calc.widget.empty": "Aucun tableur pour l'instant",
+  "plugin.calc.widget.unavailable": "Indisponible pour le moment"
 }

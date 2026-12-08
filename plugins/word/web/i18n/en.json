@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Second point",
   "plugin.word.tpl.reportConclusions": "Conclusions",
   "plugin.word.tpl.reportEnd": "What follows from this.",
-  "plugin.word.tpl.notesTitle": "Notes"
+  "plugin.word.tpl.notesTitle": "Notes",
+  "plugin.word.widget.recent.name": "Recent documents",
+  "plugin.word.widget.recent.description": "Your latest documents: tap one to open it, or start a new one",
+  "plugin.word.widget.label": "Documents",
+  "plugin.word.widget.new": "New document",
+  "plugin.word.widget.empty": "No documents yet",
+  "plugin.word.widget.unavailable": "Not available right now"
 }

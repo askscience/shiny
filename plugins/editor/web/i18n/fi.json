@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Tallennus epäonnistui: {error}",
   "plugin.editor.toast.saved": "{name} tallennettu",
   "plugin.editor.toast.tooManyTabs": "Sulje ensin välilehti",
-  "plugin.editor.toolbar.label": "Editorin toiminnot"
+  "plugin.editor.toolbar.label": "Editorin toiminnot",
+  "plugin.editor.widget.recent.name": "Viimeisimmät tiedostot",
+  "plugin.editor.widget.recent.description": "Viimeksi avatut tiedostot: muokkaa napauttamalla tai aloita uusi tiedosto",
+  "plugin.editor.widget.label": "Tiedostot",
+  "plugin.editor.widget.new": "Uusi tiedosto",
+  "plugin.editor.widget.empty": "Ei viimeisimpiä tiedostoja",
+  "plugin.editor.widget.unavailable": "Ei juuri nyt saatavilla"
 }

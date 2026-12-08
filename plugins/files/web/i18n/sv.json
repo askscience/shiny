@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Ta bort från sidofältet",
   "plugin.files.bookmark.removed": "”{name}” togs bort från sidofältet",
   "plugin.files.bookmark.rename": "Byt namn på bokmärke…",
-  "plugin.files.bookmark.renameTitle": "Bokmärkets namn"
+  "plugin.files.bookmark.renameTitle": "Bokmärkets namn",
+
+  "plugin.files.widget.recent.name": "Senaste",
+  "plugin.files.widget.recent.description": "Filerna du arbetade med senast och deras mappar, med det lediga utrymmet på disken",
+  "plugin.files.widget.free": "{size} ledigt",
+  "plugin.files.widget.ofTotal": "av {size}",
+  "plugin.files.widget.diskTitle": "{free} ledigt av {total}",
+  "plugin.files.widget.openFiles": "Öppna Filer",
+  "plugin.files.widget.empty": "Inga senaste filer",
+  "plugin.files.widget.unavailable": "Filer är inte tillgängliga"
 }

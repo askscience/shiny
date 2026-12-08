@@ -13,7 +13,7 @@
  * settings pick one list or all of them (`config.list`). Reloads every
  * minute while visible and on `tasks:changed`.
  */
-import { icon, widgetEmpty, widgetHead } from '../../ui/index.js';
+import { icon, widgetEmpty, widgetHead, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { getLocale, t } from '../../js/i18n.js';
 import { dueInfo } from './model.js';
@@ -23,16 +23,6 @@ const SETTLE_MS = 1600;
 
 /** Lists seen by any mounted widget, for the synchronous settings menu. */
 let knownLists = [];
-
-function ensureCss() {
-  const id = 'tasks-widget-css';
-  if (document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = new URL('./widget.css', import.meta.url).href;
-  document.head.appendChild(link);
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -70,7 +60,7 @@ async function fetchLists() {
 
 const todo = {
   mount(root, ctx) {
-    ensureCss();
+    widgetStylesheet(import.meta.url, 'tasks-widget-css');
     root.classList.add('tasks-w');
     let size = ctx.size;
     let tasks = [];

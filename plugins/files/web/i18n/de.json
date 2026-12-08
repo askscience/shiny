@@ -172,5 +172,14 @@
   "plugin.files.bookmark.remove": "Aus der Seitenleiste entfernen",
   "plugin.files.bookmark.removed": "„{name}“ aus der Seitenleiste entfernt",
   "plugin.files.bookmark.rename": "Lesezeichen umbenennen…",
-  "plugin.files.bookmark.renameTitle": "Name des Lesezeichens"
+  "plugin.files.bookmark.renameTitle": "Name des Lesezeichens",
+
+  "plugin.files.widget.recent.name": "Zuletzt",
+  "plugin.files.widget.recent.description": "Die Dateien, an denen du zuletzt gearbeitet hast, und ihre Ordner, mit dem freien Speicher auf der Festplatte",
+  "plugin.files.widget.free": "{size} frei",
+  "plugin.files.widget.ofTotal": "von {size}",
+  "plugin.files.widget.diskTitle": "{free} frei von {total}",
+  "plugin.files.widget.openFiles": "Dateien öffnen",
+  "plugin.files.widget.empty": "Keine zuletzt verwendeten Dateien",
+  "plugin.files.widget.unavailable": "Dateien nicht verfügbar"
 }

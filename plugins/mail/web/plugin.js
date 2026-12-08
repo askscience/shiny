@@ -2473,7 +2473,8 @@ export function mountMailTile() {
     pollChanges();
     // A message picked in the launcher's search before the window opened.
     const pending = takeHandOff();
-    if (pending) void showMessage(pending);
+    if (pending?.compose) openCompose();
+    else if (pending) void showMessage(pending);
   });
   startChangesPolling();
   return tileEl;
@@ -2566,11 +2567,12 @@ function onAgentActions(e) {
 
 /* ── Hand-off from the desktop search ───────────────────────── */
 
-/** Open args `{ account, folder, message }` waiting from before the window
- *  mounted (the launcher's search), taken once and only while fresh. */
+/** Open args `{ account, folder, message }` (the launcher's search) or
+ *  `{ compose: true }` (the Inbox widget's pencil) waiting from before the
+ *  window mounted, taken once and only while fresh. */
 function takeHandOff() {
   const pending = window.__pendingPluginFocus;
-  if (pending?.name !== MAIL_PLUGIN || pending.message == null) return null;
+  if (pending?.name !== MAIL_PLUGIN || (pending.message == null && !pending.compose)) return null;
   window.__pendingPluginFocus = null;
   return Date.now() - (pending.ts || 0) < 60000 ? pending : null;
 }
@@ -2604,12 +2606,16 @@ export function wireMailEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
-  // The launcher's search picked a message while the window is open.
+  // The launcher's search or the Inbox widget picked a message, or the
+  // widget asks for a new one, while the window is open.
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
-    if (d?.name !== MAIL_PLUGIN || d.message == null || !tileEl) return;
+    if (d?.name !== MAIL_PLUGIN || (d.message == null && !d.compose) || !tileEl) return;
+    // The window is still loading its accounts: its mount takes the hand-off.
+    if (!accounts.length) return;
     if (window.__pendingPluginFocus?.name === MAIL_PLUGIN) window.__pendingPluginFocus = null;
-    void showMessage(d);
+    if (d.compose) openCompose();
+    else void showMessage(d);
   });
   // Links clicked inside the reader's sandboxed frame (the bridge above).
   window.addEventListener('message', onReaderFrameMessage);

@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized hell",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Befehl",
+  "plugin.terminal.widget.command.description": "Ihre Lieblingsbefehle: Ein Tippen führt einen im Terminal aus, die Ausgabe erscheint hier",
+  "plugin.terminal.widget.title": "Befehle",
+  "plugin.terminal.widget.empty": "Noch keine Befehle",
+  "plugin.terminal.widget.add": "Befehl hinzufügen",
+  "plugin.terminal.widget.askCommand": "Auszuführender Befehl",
+  "plugin.terminal.widget.askLabel": "Name auf der Taste",
+  "plugin.terminal.widget.run": "{command} im Terminal ausführen",
+  "plugin.terminal.widget.type": "{command} im Terminal eingeben",
+  "plugin.terminal.widget.running": "Läuft",
+  "plugin.terminal.widget.noOutput": "Keine Ausgabe",
+  "plugin.terminal.widget.hint": "Hier erscheint die Ausgabe des letzten von hier gestarteten Befehls",
+  "plugin.terminal.widget.rename": "Umbenennen",
+  "plugin.terminal.widget.edit": "Befehl bearbeiten",
+  "plugin.terminal.widget.pressEnter": "Ausführen (Enter drücken)",
+  "plugin.terminal.widget.moveUp": "Nach oben",
+  "plugin.terminal.widget.remove": "Entfernen"
 }

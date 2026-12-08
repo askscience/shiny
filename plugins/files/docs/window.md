@@ -136,6 +136,35 @@ export default {
   with `fileFromHome(path, name)`; Word inserts dropped pictures and imports
   dropped documents.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `files-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | One line per file: its thumbnail (pictures and videos) or type icon, the name and the folder it is in; the free space at the bottom. |
+| 4x2 (default) | A strip of square thumbnails with the names under them (a play badge on videos), as many as fit; the free space and the disk's size. |
+| 4x4 | The folders those files are in (newest first, each once, as chips), then the files with their folder and time; the free space and the disk's size. |
+
+A folder reads as the sidebar names it (`Documents`, translated) or by its
+own name (`Summer` for `Pictures/Summer`). The free space line shows "120
+GB free" (and "of 500 GB" when wide) over a meter of the used share; under
+10% free it turns red. Rows or tiles that do not fit are left out.
+
+Interactions: a file opens in the app that owns its type
+(`pluginForFile` + `openWithPlugin`), or in Files' quick look when no app
+owns it or that app is not installed, as the launcher's recent files do; a
+folder chip opens the folder in Files (`openWithPlugin` with `dir: true`);
+the head opens Files. Empty: "No recent files" with a button that opens
+Files (the disk still shows); "Files not available" when the server does
+not answer.
+
+Data: `GET /api/files/recent?limit=24` and `GET /api/files/space` (the
+meter is left out when the route is missing, an older server), reloaded
+every two minutes while the desktop is visible, on `files:changed` and on
+a `file_*` assistant action. No settings.
+
 ## Thumbnails & previews
 
 - Images: server-cached PNG via `photon-rs`.

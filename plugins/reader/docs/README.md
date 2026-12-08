@@ -17,7 +17,7 @@ text inside the Reader's own binary (no PDF plugin needed).
 | Category | `Media` |
 | Crate | `shiny-reader-plugin` |
 | Tables | `reader_books`, `reader_bookmarks`, `reader_highlights`, `reader_settings`, `reader_catalogs`, `reader_downloads`, `reader_arxiv_follows` (migration `003_arxiv.sql`) |
-| Web surface | `web/plugin.js` + `web/discover.js` + `web/readaloud.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`) |
+| Web surface | `web/plugin.js` + `web/discover.js` + `web/readaloud.js` + `web/model.js` + `web/plugin.css` (prefix `reader-*`); widget `web/widget.js` + `web/widget.css` (prefix `reader-w-`) |
 | Status | in the plugin catalogue |
 
 ## What it adds
@@ -27,6 +27,9 @@ text inside the Reader's own binary (no PDF plugin needed).
   leggendo", "what happened so far", "open Dune at chapter 5").
 - The `/api/reader` routes ([routes.md](routes.md)).
 - The Reader window ([window.md](window.md)).
+- A **desktop widget** "Reading": the book being read, its cover and how
+  far you got, with a button that goes on where you left off
+  ([window.md](window.md#widget)).
 
 ## Library
 

@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Odstrániť z bočného panela",
   "plugin.files.bookmark.removed": "„{name}“ odstránené z bočného panela",
   "plugin.files.bookmark.rename": "Premenovať záložku…",
-  "plugin.files.bookmark.renameTitle": "Názov záložky"
+  "plugin.files.bookmark.renameTitle": "Názov záložky",
+
+  "plugin.files.widget.recent.name": "Nedávne",
+  "plugin.files.widget.recent.description": "Súbory, s ktorými ste naposledy pracovali, a ich priečinky, s voľným miestom na disku",
+  "plugin.files.widget.free": "{size} voľných",
+  "plugin.files.widget.ofTotal": "z {size}",
+  "plugin.files.widget.diskTitle": "{free} voľných z {total}",
+  "plugin.files.widget.openFiles": "Otvoriť Súbory",
+  "plugin.files.widget.empty": "Žiadne nedávne súbory",
+  "plugin.files.widget.unavailable": "Súbory nie sú k dispozícii"
 }

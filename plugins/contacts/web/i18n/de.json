@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Schule",
   "plugin.contacts.add.email": "E-Mail hinzufügen",
   "plugin.contacts.add.phone": "Telefon hinzufügen",
-  "plugin.contacts.add.url": "Website hinzufügen"
+  "plugin.contacts.add.url": "Website hinzufügen",
+  "plugin.contacts.widget.favorites.name": "Favoriten",
+  "plugin.contacts.widget.favorites.description": "Deine Lieblingskontakte als runde Kacheln; tippe auf einen, um ihn zu öffnen",
+  "plugin.contacts.widget.contacts": "Kontakte",
+  "plugin.contacts.widget.unavailable": "Kontakte nicht verfügbar",
+  "plugin.contacts.widget.empty": "Noch keine Kontakte",
+  "plugin.contacts.widget.openContacts": "Kontakte öffnen"
 }

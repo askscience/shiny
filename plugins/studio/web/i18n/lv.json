@@ -418,5 +418,15 @@
   "plugin.studio.param.damping": "Slāpēšana",
   "plugin.studio.param.predelay": "Priekšaizture",
   "plugin.studio.param.width": "Platums",
-  "plugin.studio.param.spread": "Izkliede"
+  "plugin.studio.param.spread": "Izkliede",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Jūsu jaunākie projekti un pēdējais renderējums, gatavs atskaņošanai",
+  "plugin.studio.widget.empty": "Vēl nav projektu",
+  "plugin.studio.widget.open": "Atvērt Studio",
+  "plugin.studio.widget.unavailable": "Studio nav pieejams",
+  "plugin.studio.widget.playRender": "Atskaņot pēdējo renderējumu",
+  "plugin.studio.widget.pause": "Pauze",
+  "plugin.studio.widget.lastRender": "Pēdējais renderējums",
+  "plugin.studio.widget.untitled": "Bez nosaukuma"
 }

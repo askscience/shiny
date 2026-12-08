@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Starter afsnittet…",
   "plugin.feeds.steps.control": "Styrer afspilningen…",
   "plugin.feeds.steps.queue": "Opdaterer køen…",
-  "plugin.feeds.steps.download": "Downloader afsnittet…"
+  "plugin.feeds.steps.download": "Downloader afsnittet…",
+  "plugin.feeds.widget.headlines.name": "Overskrifter",
+  "plugin.feeds.widget.headlines.description": "De seneste overskrifter fra dine feeds; tryk på en for at læse den",
+  "plugin.feeds.widget.unavailable": "Feeds er ikke tilgængelige",
+  "plugin.feeds.widget.empty": "Ingen overskrifter endnu",
+  "plugin.feeds.widget.openFeeds": "Åbn Feeds",
+  "plugin.feeds.widget.allFeeds": "Alle feeds"
 }

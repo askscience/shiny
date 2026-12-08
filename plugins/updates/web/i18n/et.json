@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Allalaadimine",
   "plugin.updates.pkg.downloaded": "Alla laaditud",
   "plugin.updates.ollama.installedShort": "Paigaldatud",
-  "plugin.updates.activity.system": "Süsteemi uuendused"
+  "plugin.updates.activity.system": "Süsteemi uuendused",
+  "plugin.updates.widget.updates.name": "Uuendused",
+  "plugin.updates.widget.label": "Uuendused",
+  "plugin.updates.widget.install": "Paigalda uuendused",
+  "plugin.updates.widget.installing": "Uuenduste paigaldamine",
+  "plugin.updates.widget.working": "Töötan…",
+  "plugin.updates.widget.unavailable": "Uuendused pole saadaval",
+  "plugin.updates.widget.available.one": "{count} uuendus saadaval",
+  "plugin.updates.widget.available.other": "{count} uuendust saadaval",
+  "plugin.updates.widget.updates.description": "Mitu süsteemiuuendust ootab, koos nupuga nende paigaldamiseks",
+  "plugin.updates.widget.upToDate": "Ajakohane",
+  "plugin.updates.widget.checked": "Kontrollitud {time}"
 }

@@ -50,5 +50,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized светлая",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Команда",
+  "plugin.terminal.widget.command.description": "Ваши любимые команды: одно касание запускает команду в Терминале, а вывод появляется здесь",
+  "plugin.terminal.widget.title": "Команды",
+  "plugin.terminal.widget.empty": "Команд пока нет",
+  "plugin.terminal.widget.add": "Добавить команду",
+  "plugin.terminal.widget.askCommand": "Команда для запуска",
+  "plugin.terminal.widget.askLabel": "Название на кнопке",
+  "plugin.terminal.widget.run": "Запустить {command} в Терминале",
+  "plugin.terminal.widget.type": "Ввести {command} в Терминале",
+  "plugin.terminal.widget.running": "Выполняется",
+  "plugin.terminal.widget.noOutput": "Нет вывода",
+  "plugin.terminal.widget.hint": "Здесь появится вывод последней команды, запущенной отсюда",
+  "plugin.terminal.widget.rename": "Переименовать",
+  "plugin.terminal.widget.edit": "Изменить команду",
+  "plugin.terminal.widget.pressEnter": "Выполнить (нажать Enter)",
+  "plugin.terminal.widget.moveUp": "Переместить вверх",
+  "plugin.terminal.widget.remove": "Удалить"
 }

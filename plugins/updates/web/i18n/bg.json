@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Изтегляне",
   "plugin.updates.pkg.downloaded": "Изтеглено",
   "plugin.updates.ollama.installedShort": "Инсталирано",
-  "plugin.updates.activity.system": "Системни обновления"
+  "plugin.updates.activity.system": "Системни обновления",
+  "plugin.updates.widget.updates.name": "Актуализации",
+  "plugin.updates.widget.label": "Актуализации",
+  "plugin.updates.widget.install": "Инсталиране на актуализации",
+  "plugin.updates.widget.installing": "Инсталиране на актуализации",
+  "plugin.updates.widget.working": "Работя…",
+  "plugin.updates.widget.unavailable": "Актуализациите са недостъпни",
+  "plugin.updates.widget.available.one": "{count} налична актуализация",
+  "plugin.updates.widget.available.other": "{count} налични актуализации",
+  "plugin.updates.widget.updates.description": "Колко системни актуализации чакат, с бутон за инсталирането им",
+  "plugin.updates.widget.upToDate": "Актуална",
+  "plugin.updates.widget.checked": "Проверено {time}"
 }

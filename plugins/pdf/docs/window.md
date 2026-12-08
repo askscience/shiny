@@ -87,6 +87,30 @@ Text is written in Word. Documents written here before keep a read-only
 **Text** view and move to Word with **Open in Word**. PDFs get find & replace (doc menu) and comments; their text is not
 retyped in place.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent PDFs"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `pdf-w-`). It has no
+settings. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The latest PDFs, one line each. |
+| 4x2 | The same in two columns with the page count before the time, one column on a narrow phone card. |
+| 4x4 | The latest PDF big, its first page drawn in the widget with the vendored pdf.js from `GET /api/pdfs/:id/file` (about 480 px wide, the icon until it is drawn or if it fails), the others listed under it. |
+
+The PDFs come from `GET /api/pdfs`, newest first. Each row shows the PDF icon, the name and when it was last edited
+("5 min. ago", "yesterday", then the date; `Intl.RelativeTimeFormat` in the
+user's language); the rows that do not fit are left out.
+A tap on a row (or on the big preview) opens it in the window
+(`{ pdf_id }` through `openPluginWith`, taken by `plugin.js` on mount or on
+`plugin:focus`). PDFs are imported, never created, so there is no + button. Empty: the app icon and a line; a tap opens the
+window. It reloads once a minute while the desktop shows it, when it shows again, and on a `pdf_*` assistant action.
+
+The layout and the code are shared with the other office widgets (Word,
+Impress, Calc, Editor, PDF): only the adapter at the end of `widget.js` and
+the preview rules at the end of `widget.css` differ.
+
 ## Development
 
 The app serves the installed copy at `data/plugins/pdf/web/`. Copy or reinstall

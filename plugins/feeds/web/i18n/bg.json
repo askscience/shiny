@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Пускам епизода…",
   "plugin.feeds.steps.control": "Управлявам възпроизвеждането…",
   "plugin.feeds.steps.queue": "Обновявам опашката…",
-  "plugin.feeds.steps.download": "Изтеглям епизода…"
+  "plugin.feeds.steps.download": "Изтеглям епизода…",
+  "plugin.feeds.widget.headlines.name": "Заглавия",
+  "plugin.feeds.widget.headlines.description": "Последните заглавия от вашите емисии; докоснете едно, за да го прочетете",
+  "plugin.feeds.widget.unavailable": "Емисиите не са достъпни",
+  "plugin.feeds.widget.empty": "Все още няма заглавия",
+  "plugin.feeds.widget.openFeeds": "Отвори Емисии",
+  "plugin.feeds.widget.allFeeds": "Всички емисии"
 }

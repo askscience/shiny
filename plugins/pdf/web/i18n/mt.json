@@ -313,5 +313,10 @@
   "plugin.pdf.toast.useWord": "Dan it-test huwa għall-qari biss: iftħu f'Word biex tibdlu",
   "plugin.pdf.empty.writeInWord": "Ikteb f'Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Iftaħ PDF biex taqrah, tikkummenta fuqu u torganizzah, jew itfa' .pdf hawn. Id-dokumenti jinkitbu f'Word, li jissejvjahom ukoll bħala PDF.",
-  "plugin.pdf.menu.openInWord": "Iftaħ f'Word"
+  "plugin.pdf.menu.openInWord": "Iftaħ f'Word",
+  "plugin.pdf.widget.recent.name": "PDFs riċenti",
+  "plugin.pdf.widget.recent.description": "L-aħħar PDFs tiegħek: agħfas wieħed biex taqrah",
+  "plugin.pdf.widget.label": "PDFs",
+  "plugin.pdf.widget.empty": "Għad m'hemmx PDFs",
+  "plugin.pdf.widget.unavailable": "Mhux disponibbli bħalissa"
 }

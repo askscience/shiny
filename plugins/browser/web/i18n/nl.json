@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Bezig met afdrukken…",
   "plugin.browser.print.saved": "{name} opgeslagen in Downloads",
   "plugin.browser.print.failed": "De pagina kon niet worden afgedrukt",
-  "plugin.browser.drm.nextStart": "Geldt vanaf de volgende start"
+  "plugin.browser.drm.nextStart": "Geldt vanaf de volgende start",
+  "plugin.browser.widget.bookmarks.name": "Favorieten",
+  "plugin.browser.widget.bookmarks.description": "Je bladwijzers als tegels, met een zoekveld dat de browser opent",
+  "plugin.browser.widget.search": "Zoeken op het web",
+  "plugin.browser.widget.unavailable": "Bladwijzers niet beschikbaar",
+  "plugin.browser.widget.empty": "Nog geen bladwijzers",
+  "plugin.browser.widget.openBrowser": "Browser openen"
 }

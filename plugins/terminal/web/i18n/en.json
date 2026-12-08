@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized light",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Command",
+  "plugin.terminal.widget.command.description": "Your favourite commands: a tap runs one in Terminal and the output shows here",
+  "plugin.terminal.widget.title": "Commands",
+  "plugin.terminal.widget.empty": "No commands yet",
+  "plugin.terminal.widget.add": "Add command",
+  "plugin.terminal.widget.askCommand": "Command to run",
+  "plugin.terminal.widget.askLabel": "Name on the button",
+  "plugin.terminal.widget.run": "Run {command} in Terminal",
+  "plugin.terminal.widget.type": "Type {command} in Terminal",
+  "plugin.terminal.widget.running": "Running",
+  "plugin.terminal.widget.noOutput": "No output",
+  "plugin.terminal.widget.hint": "The output of the last command run from here shows here",
+  "plugin.terminal.widget.rename": "Rename",
+  "plugin.terminal.widget.edit": "Edit command",
+  "plugin.terminal.widget.pressEnter": "Run it (press Enter)",
+  "plugin.terminal.widget.moveUp": "Move up",
+  "plugin.terminal.widget.remove": "Remove"
 }

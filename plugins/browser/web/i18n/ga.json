@@ -171,5 +171,11 @@
   "plugin.browser.print.working": "Á phriontáil…",
   "plugin.browser.print.saved": "Sábháladh {name} in Íoslódálacha",
   "plugin.browser.print.failed": "Níorbh fhéidir an leathanach a phriontáil",
-  "plugin.browser.drm.nextStart": "I bhfeidhm ón gcéad tosú eile"
+  "plugin.browser.drm.nextStart": "I bhfeidhm ón gcéad tosú eile",
+  "plugin.browser.widget.bookmarks.name": "Leabharmharcanna",
+  "plugin.browser.widget.bookmarks.description": "Do leabharmharcanna mar thíleanna, le cuardach a osclaíonn an brabhsálaí",
+  "plugin.browser.widget.search": "Cuardaigh an gréasán",
+  "plugin.browser.widget.unavailable": "Níl leabharmharcanna ar fáil",
+  "plugin.browser.widget.empty": "Gan leabharmharcanna fós",
+  "plugin.browser.widget.openBrowser": "Oscail Brabhsálaí"
 }

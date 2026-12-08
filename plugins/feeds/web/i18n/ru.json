@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Запускаю эпизод…",
   "plugin.feeds.steps.control": "Управляю воспроизведением…",
   "plugin.feeds.steps.queue": "Обновляю очередь…",
-  "plugin.feeds.steps.download": "Загружаю эпизод…"
+  "plugin.feeds.steps.download": "Загружаю эпизод…",
+  "plugin.feeds.widget.headlines.name": "Заголовки",
+  "plugin.feeds.widget.headlines.description": "Последние заголовки из ваших лент; нажмите, чтобы прочитать",
+  "plugin.feeds.widget.unavailable": "Ленты недоступны",
+  "plugin.feeds.widget.empty": "Пока нет заголовков",
+  "plugin.feeds.widget.openFeeds": "Открыть Ленты",
+  "plugin.feeds.widget.allFeeds": "Все ленты"
 }

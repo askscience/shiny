@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Aloitetaan jaksoa…",
   "plugin.feeds.steps.control": "Ohjataan toistoa…",
   "plugin.feeds.steps.queue": "Päivitetään jonoa…",
-  "plugin.feeds.steps.download": "Ladataan jaksoa…"
+  "plugin.feeds.steps.download": "Ladataan jaksoa…",
+  "plugin.feeds.widget.headlines.name": "Otsikot",
+  "plugin.feeds.widget.headlines.description": "Syötteidesi uusimmat otsikot; lue napauttamalla",
+  "plugin.feeds.widget.unavailable": "Syötteet eivät ole käytettävissä",
+  "plugin.feeds.widget.empty": "Ei vielä otsikoita",
+  "plugin.feeds.widget.openFeeds": "Avaa Syötteet",
+  "plugin.feeds.widget.allFeeds": "Kaikki syötteet"
 }

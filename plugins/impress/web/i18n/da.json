@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Mørk",
   "plugin.impress.color.none": "Ingen",
   "plugin.impress.toolbar.inspector": "Diasindstillinger",
-  "plugin.impress.inspector.title": "Dias"
+  "plugin.impress.inspector.title": "Dias",
+  "plugin.impress.widget.recent.name": "Seneste præsentationer",
+  "plugin.impress.widget.recent.description": "Dine nyeste præsentationer med forsider: tryk på en for at åbne den, eller start en ny",
+  "plugin.impress.widget.label": "Præsentationer",
+  "plugin.impress.widget.new": "Ny præsentation",
+  "plugin.impress.widget.empty": "Ingen præsentationer endnu",
+  "plugin.impress.widget.unavailable": "Ikke tilgængelig lige nu"
 }

@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "rec",
+      "icon": "ui/video",
+      "sizes": ["2x2", "4x2"],
+      "default": "2x2",
+      "name": "Recording",
+      "description": "Start and stop a screen recording, see it live and play the last video"
+    }
+  ]
+}

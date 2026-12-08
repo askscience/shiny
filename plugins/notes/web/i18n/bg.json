@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Изпразвам кошчето с бележки…",
   "plugin.notes.steps.tags": "Изброявам етикетите…",
   "plugin.notes.steps.export": "Запазвам бележката като файл…",
-  "plugin.notes.steps.import": "Импортирам файла…"
+  "plugin.notes.steps.import": "Импортирам файла…",
+
+  "plugin.notes.widget.note.name": "Бележка",
+  "plugin.notes.widget.note.description": "Една бележка на работния плот, която пишете и отмятате тук; най-новата или избраната от вас",
+  "plugin.notes.widget.recent.name": "Последни бележки",
+  "plugin.notes.widget.recent.description": "Последните ви бележки, първо закачените; докосване отваря бележка в Бележки",
+  "plugin.notes.widget.notes": "Бележки",
+  "plugin.notes.widget.placeholder": "Напишете нещо",
+  "plugin.notes.widget.edit": "Редактиране",
+  "plugin.notes.widget.empty": "Още няма бележки",
+  "plugin.notes.widget.unavailable": "Бележките не са достъпни",
+  "plugin.notes.widget.openNotes": "Отвори Бележки",
+  "plugin.notes.widget.openInNotes": "Отвори в Бележки",
+  "plugin.notes.widget.mostRecent": "Най-новата бележка"
 }

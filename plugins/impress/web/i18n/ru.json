@@ -156,5 +156,11 @@
   "plugin.impress.color.dark": "Тёмный",
   "plugin.impress.color.none": "Нет",
   "plugin.impress.toolbar.inspector": "Настройки слайда",
-  "plugin.impress.inspector.title": "Слайд"
+  "plugin.impress.inspector.title": "Слайд",
+  "plugin.impress.widget.recent.name": "Недавние презентации",
+  "plugin.impress.widget.recent.description": "Ваши последние презентации с обложками: коснитесь, чтобы открыть, или начните новую",
+  "plugin.impress.widget.label": "Презентации",
+  "plugin.impress.widget.new": "Новая презентация",
+  "plugin.impress.widget.empty": "Презентаций пока нет",
+  "plugin.impress.widget.unavailable": "Сейчас недоступно"
 }

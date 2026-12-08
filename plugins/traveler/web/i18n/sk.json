@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Cesta",
+  "plugin.traveler.widget.trip.description": "Kde ste, koľko ste dnes prešli a ako rýchlo, s posledným zápisom v denníku",
+  "plugin.traveler.widget.today": "Dnes",
+  "plugin.traveler.widget.lastSeen": "Naposledy {when}",
+  "plugin.traveler.widget.diary": "Denník",
+  "plugin.traveler.widget.noDiary": "Zatiaľ žiadne zápisy v denníku",
+  "plugin.traveler.widget.noPosition": "Zatiaľ žiadna poloha",
+  "plugin.traveler.widget.open": "Otvoriť Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler nie je k dispozícii"
+}

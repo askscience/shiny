@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Завантаження",
   "plugin.updates.pkg.downloaded": "Завантажено",
   "plugin.updates.ollama.installedShort": "Встановлено",
-  "plugin.updates.activity.system": "Оновлення системи"
+  "plugin.updates.activity.system": "Оновлення системи",
+  "plugin.updates.widget.updates.name": "Оновлення",
+  "plugin.updates.widget.label": "Оновлення",
+  "plugin.updates.widget.install": "Встановити оновлення",
+  "plugin.updates.widget.installing": "Встановлення оновлень",
+  "plugin.updates.widget.working": "Працюю…",
+  "plugin.updates.widget.unavailable": "Оновлення недоступні",
+  "plugin.updates.widget.available.one": "Доступне {count} оновлення",
+  "plugin.updates.widget.available.few": "Доступні {count} оновлення",
+  "plugin.updates.widget.available.many": "Доступно {count} оновлень",
+  "plugin.updates.widget.available.other": "Доступно {count} оновлення",
+  "plugin.updates.widget.updates.description": "Скільки системних оновлень чекає, з кнопкою для їх встановлення",
+  "plugin.updates.widget.upToDate": "Актуально",
+  "plugin.updates.widget.checked": "Перевірено {time}"
 }

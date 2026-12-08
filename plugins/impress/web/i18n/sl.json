@@ -156,5 +156,11 @@
   "plugin.impress.color.dark": "Temna",
   "plugin.impress.color.none": "Brez",
   "plugin.impress.toolbar.inspector": "Nastavitve diapozitiva",
-  "plugin.impress.inspector.title": "Diapozitiv"
+  "plugin.impress.inspector.title": "Diapozitiv",
+  "plugin.impress.widget.recent.name": "Nedavne predstavitve",
+  "plugin.impress.widget.recent.description": "Vaše najnovejše predstavitve z naslovnicami: tapnite eno, da jo odprete, ali začnite novo",
+  "plugin.impress.widget.label": "Predstavitve",
+  "plugin.impress.widget.new": "Nova predstavitev",
+  "plugin.impress.widget.empty": "Ni še predstavitev",
+  "plugin.impress.widget.unavailable": "Trenutno ni na voljo"
 }

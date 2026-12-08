@@ -563,6 +563,20 @@ pub async fn search(
 /// holds source trees and build output whose churn is not "recent work".
 /// Hidden entries are skipped, and the walk is bounded by depth and node count
 /// so a huge Downloads folder cannot stall the request.
+/// Total and available bytes of the filesystem holding `path` (statvfs;
+/// "available" is what an unprivileged user may still write).
+pub fn disk_space(path: &Path) -> Option<(u64, u64)> {
+    use std::os::unix::ffi::OsStrExt;
+    let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    // SAFETY: a valid C string and a zeroed out-struct of the right type.
+    if unsafe { libc::statvfs(c.as_ptr(), &mut st) } != 0 {
+        return None;
+    }
+    let frsize = if st.f_frsize > 0 { st.f_frsize } else { st.f_bsize } as u64;
+    Some((st.f_blocks as u64 * frsize, st.f_bavail as u64 * frsize))
+}
+
 pub async fn recent(home: &Path, limit: usize) -> Result<Vec<Value>, AppError> {
     const MAX_DEPTH: usize = 6;
     const MAX_NODES: usize = 20_000;
@@ -617,6 +631,13 @@ pub async fn recent(home: &Path, limit: usize) -> Result<Vec<Value>, AppError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn disk_space_reads_the_filesystem() {
+        let (total, free) = disk_space(&std::env::temp_dir()).expect("statvfs on the temp dir");
+        assert!(total > 0 && free <= total);
+        assert!(disk_space(Path::new("/no/such/place/at/all")).is_none());
+    }
 
     #[test]
     fn trash_paths_are_normalised() {

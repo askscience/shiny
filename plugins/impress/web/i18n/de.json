@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Dunkel",
   "plugin.impress.color.none": "Keine",
   "plugin.impress.toolbar.inspector": "Folieneinstellungen",
-  "plugin.impress.inspector.title": "Folie"
+  "plugin.impress.inspector.title": "Folie",
+  "plugin.impress.widget.recent.name": "Letzte Präsentationen",
+  "plugin.impress.widget.recent.description": "Deine neuesten Präsentationen mit ihren Titelfolien: tippe auf eine, um sie zu öffnen, oder beginne eine neue",
+  "plugin.impress.widget.label": "Präsentationen",
+  "plugin.impress.widget.new": "Neue Präsentation",
+  "plugin.impress.widget.empty": "Noch keine Präsentationen",
+  "plugin.impress.widget.unavailable": "Gerade nicht verfügbar"
 }

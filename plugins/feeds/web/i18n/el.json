@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Έναρξη του επεισοδίου…",
   "plugin.feeds.steps.control": "Έλεγχος της αναπαραγωγής…",
   "plugin.feeds.steps.queue": "Ενημέρωση της ουράς…",
-  "plugin.feeds.steps.download": "Λήψη του επεισοδίου…"
+  "plugin.feeds.steps.download": "Λήψη του επεισοδίου…",
+  "plugin.feeds.widget.headlines.name": "Τίτλοι",
+  "plugin.feeds.widget.headlines.description": "Οι πιο πρόσφατοι τίτλοι από τις ροές σας· πατήστε έναν για να τον διαβάσετε",
+  "plugin.feeds.widget.unavailable": "Οι ροές δεν είναι διαθέσιμες",
+  "plugin.feeds.widget.empty": "Δεν υπάρχουν ακόμη τίτλοι",
+  "plugin.feeds.widget.openFeeds": "Άνοιγμα Ροών",
+  "plugin.feeds.widget.allFeeds": "Όλες οι ροές"
 }

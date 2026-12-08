@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Žaisti",
+  "plugin.happywalk.widget.play.description": "Jūsų iki šiol išspręstos bylos miesto vaizdo fone ir vienas palietimas atgal į žaidimą",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Žaisti",
+  "plugin.happywalk.widget.firstCase": "Biure laukia klientas",
+  "plugin.happywalk.widget.inCity": "Mieste {city}",
+  "plugin.happywalk.widget.nextCase": "Byla {n}",
+  "plugin.happywalk.widget.solved": "Išspręsta",
+  "plugin.happywalk.widget.level": "Lygis",
+  "plugin.happywalk.widget.earned": "Uždirbta"
+}

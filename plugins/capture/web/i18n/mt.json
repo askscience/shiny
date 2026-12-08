@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Reġistrazzjoni",
+  "plugin.capture.widget.rec.description": "Ibda u waqqaf reġistrazzjoni tal-iskrin, segwiha live u ndaqq l-aħħar vidjo",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Irreġistra l-iskrin",
+  "plugin.capture.widget.stop": "Waqqaf",
+  "plugin.capture.widget.pause": "Pawża",
+  "plugin.capture.widget.resume": "Kompli",
+  "plugin.capture.widget.recording": "Qed jirreġistra",
+  "plugin.capture.widget.paused": "Fuq pawża",
+  "plugin.capture.widget.live": "Live",
+  "plugin.capture.widget.liveOn": "Live fuq {names}",
+  "plugin.capture.widget.play": "Indaqq l-aħħar vidjo",
+  "plugin.capture.widget.empty": "Għad m'hemmx vidjos",
+  "plugin.capture.widget.unavailable": "Capture mhuwiex disponibbli",
+  "plugin.capture.widget.startFailed": "Ir-reġistrazzjoni ma setgħetx tibda"
+}

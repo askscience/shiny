@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Guardar",
   "plugin.mail.settings.signatureTitle": "Firma para {email}",
   "plugin.mail.toast.signatureSaved": "Firma guardada",
-  "plugin.mail.compose.suggestions": "Destinatarios sugeridos"
+  "plugin.mail.compose.suggestions": "Destinatarios sugeridos",
+  "plugin.mail.widget.inbox.name": "Bandeja de entrada",
+  "plugin.mail.widget.inbox.description": "El correo sin leer y los últimos mensajes, con un botón para escribir uno nuevo",
+  "plugin.mail.widget.unread": "Sin leer",
+  "plugin.mail.widget.noAccount": "Ninguna cuenta de correo",
+  "plugin.mail.widget.unavailable": "Correo no disponible",
+  "plugin.mail.widget.openMail": "Abrir Correo",
+  "plugin.mail.widget.empty": "No hay mensajes",
+  "plugin.mail.widget.allAccounts": "Todas las cuentas"
 }

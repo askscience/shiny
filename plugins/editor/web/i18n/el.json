@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Αποτυχία αποθήκευσης: {error}",
   "plugin.editor.toast.saved": "Το {name} αποθηκεύτηκε",
   "plugin.editor.toast.tooManyTabs": "Κλείστε πρώτα μια καρτέλα",
-  "plugin.editor.toolbar.label": "Ενέργειες επεξεργαστή"
+  "plugin.editor.toolbar.label": "Ενέργειες επεξεργαστή",
+  "plugin.editor.widget.recent.name": "Πρόσφατα αρχεία",
+  "plugin.editor.widget.recent.description": "Τα αρχεία που ανοίξατε τελευταία: πατήστε ένα για να το επεξεργαστείτε ή δημιουργήστε νέο αρχείο",
+  "plugin.editor.widget.label": "Αρχεία",
+  "plugin.editor.widget.new": "Νέο αρχείο",
+  "plugin.editor.widget.empty": "Δεν υπάρχουν πρόσφατα αρχεία",
+  "plugin.editor.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
 }

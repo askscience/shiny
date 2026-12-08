@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Pašalinti iš šoninės juostos",
   "plugin.files.bookmark.removed": "„{name}“ pašalintas iš šoninės juostos",
   "plugin.files.bookmark.rename": "Pervadinti žymę…",
-  "plugin.files.bookmark.renameTitle": "Žymės pavadinimas"
+  "plugin.files.bookmark.renameTitle": "Žymės pavadinimas",
+
+  "plugin.files.widget.recent.name": "Naujausi",
+  "plugin.files.widget.recent.description": "Failai, su kuriais dirbote paskutiniai, ir jų aplankai, su laisva disko vieta",
+  "plugin.files.widget.free": "{size} laisva",
+  "plugin.files.widget.ofTotal": "iš {size}",
+  "plugin.files.widget.diskTitle": "{free} laisva iš {total}",
+  "plugin.files.widget.openFiles": "Atverti Failus",
+  "plugin.files.widget.empty": "Naujausių failų nėra",
+  "plugin.files.widget.unavailable": "Failai nepasiekiami"
 }

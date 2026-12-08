@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Downloaden",
   "plugin.updates.pkg.downloaded": "Gedownload",
   "plugin.updates.ollama.installedShort": "Geïnstalleerd",
-  "plugin.updates.activity.system": "Systeemupdates"
+  "plugin.updates.activity.system": "Systeemupdates",
+  "plugin.updates.widget.updates.name": "Updates",
+  "plugin.updates.widget.label": "Updates",
+  "plugin.updates.widget.install": "Updates installeren",
+  "plugin.updates.widget.installing": "Updates installeren",
+  "plugin.updates.widget.working": "Bezig…",
+  "plugin.updates.widget.unavailable": "Updates niet beschikbaar",
+  "plugin.updates.widget.available.one": "{count} update beschikbaar",
+  "plugin.updates.widget.available.other": "{count} updates beschikbaar",
+  "plugin.updates.widget.updates.description": "Hoeveel systeemupdates er klaarstaan, met een knop om ze te installeren",
+  "plugin.updates.widget.upToDate": "Bijgewerkt",
+  "plugin.updates.widget.checked": "Gecontroleerd {time}"
 }

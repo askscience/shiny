@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Salvestus",
+  "plugin.capture.widget.rec.description": "Alusta ja lõpeta ekraanisalvestus, jälgi seda otse ja esita viimane video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Salvesta ekraan",
+  "plugin.capture.widget.stop": "Peata",
+  "plugin.capture.widget.pause": "Paus",
+  "plugin.capture.widget.resume": "Jätka",
+  "plugin.capture.widget.recording": "Salvestamine käib",
+  "plugin.capture.widget.paused": "Peatatud",
+  "plugin.capture.widget.live": "Otse",
+  "plugin.capture.widget.liveOn": "Otse: {names}",
+  "plugin.capture.widget.play": "Esita viimane video",
+  "plugin.capture.widget.empty": "Videoid veel pole",
+  "plugin.capture.widget.unavailable": "Capture pole saadaval",
+  "plugin.capture.widget.startFailed": "Salvestust ei õnnestunud alustada"
+}

@@ -139,5 +139,11 @@
   "plugin.calc.toolbar.zoomIn": "Povečaj",
   "plugin.calc.toolbar.zoomOut": "Pomanjšaj",
   "plugin.calc.cell.edit": "Uredi celico",
-  "plugin.calc.cell.clear": "Počisti celico"
+  "plugin.calc.cell.clear": "Počisti celico",
+  "plugin.calc.widget.recent.name": "Nedavne preglednice",
+  "plugin.calc.widget.recent.description": "Vaše najnovejše preglednice: tapnite eno, da jo odprete, ali začnite novo",
+  "plugin.calc.widget.label": "Preglednice",
+  "plugin.calc.widget.new": "Nova preglednica",
+  "plugin.calc.widget.empty": "Ni še preglednic",
+  "plugin.calc.widget.unavailable": "Trenutno ni na voljo"
 }

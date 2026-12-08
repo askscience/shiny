@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Uruchamianie odcinka…",
   "plugin.feeds.steps.control": "Sterowanie odtwarzaniem…",
   "plugin.feeds.steps.queue": "Aktualizowanie kolejki…",
-  "plugin.feeds.steps.download": "Pobieranie odcinka…"
+  "plugin.feeds.steps.download": "Pobieranie odcinka…",
+  "plugin.feeds.widget.headlines.name": "Nagłówki",
+  "plugin.feeds.widget.headlines.description": "Najnowsze nagłówki z Twoich kanałów; dotknij, aby przeczytać",
+  "plugin.feeds.widget.unavailable": "Kanały niedostępne",
+  "plugin.feeds.widget.empty": "Jeszcze brak nagłówków",
+  "plugin.feeds.widget.openFeeds": "Otwórz Kanały",
+  "plugin.feeds.widget.allFeeds": "Wszystkie kanały"
 }

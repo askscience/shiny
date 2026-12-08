@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Mentés",
   "plugin.mail.settings.signatureTitle": "Aláírás: {email}",
   "plugin.mail.toast.signatureSaved": "Aláírás mentve",
-  "plugin.mail.compose.suggestions": "Javasolt címzettek"
+  "plugin.mail.compose.suggestions": "Javasolt címzettek",
+  "plugin.mail.widget.inbox.name": "Beérkezett",
+  "plugin.mail.widget.inbox.description": "Az olvasatlan levelek és a legújabb üzenetek, egy gombbal új levélhez",
+  "plugin.mail.widget.unread": "Olvasatlan",
+  "plugin.mail.widget.noAccount": "Nincs levelezőfiók",
+  "plugin.mail.widget.unavailable": "A levelezés nem érhető el",
+  "plugin.mail.widget.openMail": "Levelezés megnyitása",
+  "plugin.mail.widget.empty": "Nincsenek üzenetek",
+  "plugin.mail.widget.allAccounts": "Minden fiók"
 }

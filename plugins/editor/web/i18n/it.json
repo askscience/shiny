@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Impossibile salvare: {error}",
   "plugin.editor.toast.saved": "{name} salvato",
   "plugin.editor.toast.tooManyTabs": "Chiudi prima una scheda",
-  "plugin.editor.toolbar.label": "Azioni dell'editor"
+  "plugin.editor.toolbar.label": "Azioni dell'editor",
+  "plugin.editor.widget.recent.name": "File recenti",
+  "plugin.editor.widget.recent.description": "I file aperti per ultimi: toccane uno per modificarlo o crea un nuovo file",
+  "plugin.editor.widget.label": "File",
+  "plugin.editor.widget.new": "Nuovo file",
+  "plugin.editor.widget.empty": "Nessun file recente",
+  "plugin.editor.widget.unavailable": "Non disponibile al momento"
 }

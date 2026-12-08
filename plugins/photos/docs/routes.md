@@ -16,7 +16,7 @@ user's library. Ids are numbers; `ids` accepts an array or a comma list.
 
 | Method | Path | Body / query | Returns |
 |---|---|---|---|
-| GET | `/items` | `view` (`all`, `favorites`, `videos`, `recent`, `trash`), `album_id`, `album`, `ids`, `q`, `from`, `to` (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`), `place`, `place_key` (cells joined with `;`), `camera`, `favorites`, `kind` (`photo`, `video`), `limit` | `{ count, items }`, compact rows `[id, taken_ts, kind 0/1, favourite 0/1, seconds, version]` |
+| GET | `/items` | `view` (`all`, `favorites`, `videos`, `recent`, `trash`), `album_id`, `album`, `ids`, `q`, `from`, `to` (`YYYY`, `YYYY-MM`, `YYYY-MM-DD`), `day` (`MM-DD`: taken on this day of any year; with `to` for past years only), `place`, `place_key` (cells joined with `;`), `camera`, `favorites`, `kind` (`photo`, `video`), `limit` | `{ count, items }`, compact rows `[id, taken_ts, kind 0/1, favourite 0/1, seconds, version]` |
 | GET | `/items/:id` | | Everything about one item: dates, place, camera, exposure, size, `home_path`, `can_edit`, `can_rotate`, `thumb_url`, `display_url`, `file_url`, albums |
 | GET | `/thumb/:id` | `size` (snapped to 256, 512, 1024, 2048) | `image/jpeg`; 404 when no decoder can read the file |
 | GET | `/file/:id` | `download=1` | The original file, with `Range` support |

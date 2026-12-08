@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Atsisiunčiama",
   "plugin.updates.pkg.downloaded": "Atsisiųsta",
   "plugin.updates.ollama.installedShort": "Įdiegta",
-  "plugin.updates.activity.system": "Sistemos naujiniai"
+  "plugin.updates.activity.system": "Sistemos naujiniai",
+  "plugin.updates.widget.updates.name": "Naujinimai",
+  "plugin.updates.widget.label": "Naujinimai",
+  "plugin.updates.widget.install": "Įdiegti naujinimus",
+  "plugin.updates.widget.installing": "Diegiami naujinimai",
+  "plugin.updates.widget.working": "Dirbama…",
+  "plugin.updates.widget.unavailable": "Naujinimai nepasiekiami",
+  "plugin.updates.widget.available.one": "Galimas {count} naujinimas",
+  "plugin.updates.widget.available.few": "Galimi {count} naujinimai",
+  "plugin.updates.widget.available.many": "Galima {count} naujinimo",
+  "plugin.updates.widget.available.other": "Galima {count} naujinimų",
+  "plugin.updates.widget.updates.description": "Kiek sistemos naujinių laukia, su mygtuku jiems įdiegti",
+  "plugin.updates.widget.upToDate": "Atnaujinta",
+  "plugin.updates.widget.checked": "Patikrinta {time}"
 }

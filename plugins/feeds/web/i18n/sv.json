@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Startar avsnittet…",
   "plugin.feeds.steps.control": "Styr uppspelningen…",
   "plugin.feeds.steps.queue": "Uppdaterar kön…",
-  "plugin.feeds.steps.download": "Laddar ned avsnittet…"
+  "plugin.feeds.steps.download": "Laddar ned avsnittet…",
+  "plugin.feeds.widget.headlines.name": "Rubriker",
+  "plugin.feeds.widget.headlines.description": "De senaste rubrikerna från dina flöden; tryck på en för att läsa den",
+  "plugin.feeds.widget.unavailable": "Flöden är inte tillgängliga",
+  "plugin.feeds.widget.empty": "Inga rubriker än",
+  "plugin.feeds.widget.openFeeds": "Öppna Flöden",
+  "plugin.feeds.widget.allFeeds": "Alla flöden"
 }

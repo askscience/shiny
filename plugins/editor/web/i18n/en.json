@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Could not save: {error}",
   "plugin.editor.toast.saved": "Saved {name}",
   "plugin.editor.toast.tooManyTabs": "Close a tab first",
-  "plugin.editor.toolbar.label": "Editor actions"
+  "plugin.editor.toolbar.label": "Editor actions",
+  "plugin.editor.widget.recent.name": "Recent files",
+  "plugin.editor.widget.recent.description": "The files you opened last: tap one to edit it, or start a new file",
+  "plugin.editor.widget.label": "Files",
+  "plugin.editor.widget.new": "New file",
+  "plugin.editor.widget.empty": "No recent files",
+  "plugin.editor.widget.unavailable": "Not available right now"
 }

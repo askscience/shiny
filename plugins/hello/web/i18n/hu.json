@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Helló",
+  "plugin.hello.widget.hello.description": "Egy üdvözlés és egy számláló: a mintamodul, amelyet a sajátodhoz másolhatsz",
+  "plugin.hello.widget.title": "Helló",
+  "plugin.hello.widget.morning": "Jó reggelt",
+  "plugin.hello.widget.afternoon": "Jó napot",
+  "plugin.hello.widget.evening": "Jó estét",
+  "plugin.hello.widget.add": "{n} hozzáadása",
+  "plugin.hello.widget.step": "Számlálás {n}-esével",
+  "plugin.hello.widget.reset": "Számláló nullázása"
+}

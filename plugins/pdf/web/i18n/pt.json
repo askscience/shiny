@@ -305,5 +305,10 @@
   "plugin.pdf.toast.useWord": "Este texto é só de leitura: abra-o no Word para o alterar",
   "plugin.pdf.empty.writeInWord": "Escrever no Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Abra um PDF para o ler, comentar e organizar, ou largue aqui um .pdf. Os documentos escrevem-se no Word, que também os guarda em PDF.",
-  "plugin.pdf.menu.openInWord": "Abrir no Word"
+  "plugin.pdf.menu.openInWord": "Abrir no Word",
+  "plugin.pdf.widget.recent.name": "PDF recentes",
+  "plugin.pdf.widget.recent.description": "Os seus PDF mais recentes: toque num para o ler",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Nenhum PDF ainda",
+  "plugin.pdf.widget.unavailable": "Indisponível de momento"
 }

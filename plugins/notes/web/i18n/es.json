@@ -126,5 +126,18 @@
   "plugin.notes.steps.emptyTrash": "Vaciando la papelera de notas…",
   "plugin.notes.steps.tags": "Listando las etiquetas…",
   "plugin.notes.steps.export": "Guardando la nota como archivo…",
-  "plugin.notes.steps.import": "Importando el archivo…"
+  "plugin.notes.steps.import": "Importando el archivo…",
+
+  "plugin.notes.widget.note.name": "Nota",
+  "plugin.notes.widget.note.description": "Una nota en el escritorio, para escribir y marcar aquí mismo; la más reciente o la que elijas",
+  "plugin.notes.widget.recent.name": "Notas recientes",
+  "plugin.notes.widget.recent.description": "Tus últimas notas, primero las fijadas; un toque abre una en Notas",
+  "plugin.notes.widget.notes": "Notas",
+  "plugin.notes.widget.placeholder": "Escribe algo",
+  "plugin.notes.widget.edit": "Editar",
+  "plugin.notes.widget.empty": "Aún no hay notas",
+  "plugin.notes.widget.unavailable": "Notas no disponibles",
+  "plugin.notes.widget.openNotes": "Abrir Notas",
+  "plugin.notes.widget.openInNotes": "Abrir en Notas",
+  "plugin.notes.widget.mostRecent": "Nota más reciente"
 }

@@ -208,6 +208,30 @@ and `.rtf` open in Word from the Files window (`FILE_OPENERS` in
 `web/js/files.js`). Files are draggable out of the Files window (see
 [Files window](../../files/docs/window.md)).
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent documents"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `word-w-`). It has no
+settings. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The latest documents, one line each. |
+| 4x2 | The same in two columns (one on a narrow phone card). |
+| 4x4 | The latest document big, its first page rendered by the plugin (`GET /api/documents/:id/page/1?scale=0.8`, top of the page, the icon if it fails), the others listed under it. |
+
+The documents come from `GET /api/documents`, newest first. Each row shows the Word icon, the name and when it was last edited
+("5 min. ago", "yesterday", then the date; `Intl.RelativeTimeFormat` in the
+user's language); the rows that do not fit are left out.
+A tap on a row (or on the big preview) opens it in the window
+(`{ doc_id }` through `openPluginWith`, taken by `plugin.js` on mount or on
+`plugin:focus`). The + in the head opens the window on a new blank document (`{ new: token }`: `takeNewHandOff()` runs `newDocument()` once per token). Empty: the app icon and a line; a tap opens the
+window. It reloads once a minute while the desktop shows it, when it shows again, and on a `doc_*` assistant action.
+
+The layout and the code are shared with the other office widgets (Word,
+Impress, Calc, Editor, PDF): only the adapter at the end of `widget.js` and
+the preview rules at the end of `widget.css` differ.
+
 ## CSS
 
 All rules live in `web/css/tiles.css` under the `word-` prefix. The paper is

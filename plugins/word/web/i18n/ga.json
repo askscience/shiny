@@ -247,5 +247,11 @@
   "plugin.word.tpl.reportPoint2": "An dara pointe",
   "plugin.word.tpl.reportConclusions": "Conclúidí",
   "plugin.word.tpl.reportEnd": "An toradh a leanann as seo.",
-  "plugin.word.tpl.notesTitle": "Nótaí"
+  "plugin.word.tpl.notesTitle": "Nótaí",
+  "plugin.word.widget.recent.name": "Doiciméid le déanaí",
+  "plugin.word.widget.recent.description": "Na doiciméid is déanaí agat: tapáil ceann chun é a oscailt, nó tosaigh ceann nua",
+  "plugin.word.widget.label": "Doiciméid",
+  "plugin.word.widget.new": "Doiciméad nua",
+  "plugin.word.widget.empty": "Níl aon doiciméad ann fós",
+  "plugin.word.widget.unavailable": "Níl sé ar fáil faoi láthair"
 }

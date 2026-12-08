@@ -420,5 +420,15 @@
   "plugin.studio.param.damping": "Tlmenie",
   "plugin.studio.param.predelay": "Predoneskorenie",
   "plugin.studio.param.width": "Šírka",
-  "plugin.studio.param.spread": "Rozptyl"
+  "plugin.studio.param.spread": "Rozptyl",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Vaše najnovšie projekty a posledný render pripravený na prehratie",
+  "plugin.studio.widget.empty": "Zatiaľ žiadne projekty",
+  "plugin.studio.widget.open": "Otvoriť Studio",
+  "plugin.studio.widget.unavailable": "Studio nie je k dispozícii",
+  "plugin.studio.widget.playRender": "Prehrať posledný render",
+  "plugin.studio.widget.pause": "Pozastaviť",
+  "plugin.studio.widget.lastRender": "Posledný render",
+  "plugin.studio.widget.untitled": "Bez názvu"
 }

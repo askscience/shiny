@@ -293,5 +293,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitativna biologija",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitativne finance",
   "plugin.reader.arxiv.cat.econ": "Ekonomija",
-  "plugin.reader.arxiv.cat.eess": "Elektrotehnika in sistemske vede"
+  "plugin.reader.arxiv.cat.eess": "Elektrotehnika in sistemske vede",
+
+  "plugin.reader.widget.reading.name": "Berem",
+  "plugin.reader.widget.reading.description": "Knjiga, ki jo berete, kako daleč ste prišli, in gumb za nadaljevanje tam, kjer ste ostali",
+  "plugin.reader.widget.continue": "Nadaljuj z branjem",
+  "plugin.reader.widget.empty": "Ni začete knjige",
+  "plugin.reader.widget.openLibrary": "Odpri knjižnico",
+  "plugin.reader.widget.unavailable": "Bralnik ni na voljo"
 }

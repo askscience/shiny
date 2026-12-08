@@ -168,5 +168,11 @@
   "plugin.contacts.label.school": "Skola",
   "plugin.contacts.add.email": "Żid email",
   "plugin.contacts.add.phone": "Żid telefon",
-  "plugin.contacts.add.url": "Żid sit web"
+  "plugin.contacts.add.url": "Żid sit web",
+  "plugin.contacts.widget.favorites.name": "Favoriti",
+  "plugin.contacts.widget.favorites.description": "Il-kuntatti favoriti tiegħek f'madum tond; agħfas wieħed biex tiftħu",
+  "plugin.contacts.widget.contacts": "Kuntatti",
+  "plugin.contacts.widget.unavailable": "Il-kuntatti mhumiex disponibbli",
+  "plugin.contacts.widget.empty": "Għad m'hemmx kuntatti",
+  "plugin.contacts.widget.openContacts": "Iftaħ il-Kuntatti"
 }

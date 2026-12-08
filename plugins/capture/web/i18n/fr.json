@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Enregistrement",
+  "plugin.capture.widget.rec.description": "Démarrez et arrêtez un enregistrement d'écran, suivez-le en direct et lisez la dernière vidéo",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Enregistrer l'écran",
+  "plugin.capture.widget.stop": "Arrêter",
+  "plugin.capture.widget.pause": "Pause",
+  "plugin.capture.widget.resume": "Reprendre",
+  "plugin.capture.widget.recording": "Enregistrement en cours",
+  "plugin.capture.widget.paused": "En pause",
+  "plugin.capture.widget.live": "En direct",
+  "plugin.capture.widget.liveOn": "En direct sur {names}",
+  "plugin.capture.widget.play": "Lire la dernière vidéo",
+  "plugin.capture.widget.empty": "Aucune vidéo pour l'instant",
+  "plugin.capture.widget.unavailable": "Capture indisponible",
+  "plugin.capture.widget.startFailed": "L'enregistrement n'a pas pu démarrer"
+}

@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Jakość",
   "plugin.image.export.save": "Zapisz",
-  "plugin.image.sheet.label": "Efekty i korekty"
+  "plugin.image.sheet.label": "Efekty i korekty",
+
+  "plugin.photos.widget.frame.name": "Ramka na zdjęcia",
+  "plugin.photos.widget.frame.description": "Twoje zdjęcia jedno po drugim: wszystkie, album lub ten dzień w poprzednich latach",
+  "plugin.photos.widget.onThisDay": "Tego dnia",
+  "plugin.photos.widget.unavailable": "Zdjęcia niedostępne",
+  "plugin.photos.widget.empty": "Brak zdjęć",
+  "plugin.photos.widget.openPhotos": "Otwórz Zdjęcia",
+  "plugin.photos.widget.openInPhotos": "Otwórz w Zdjęciach",
+  "plugin.photos.widget.sourceAll": "Wszystkie zdjęcia",
+  "plugin.photos.widget.sourceDay": "Ten dzień w poprzednich latach",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Zmieniaj co",
+  "plugin.photos.widget.seconds": "{n} sekund",
+  "plugin.photos.widget.minute": "1 minutę",
+  "plugin.photos.widget.minutes": "{n} minut"
 }

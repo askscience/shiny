@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Für diesen Wert nicht definiert",
   "plugin.calculator.error.tooLarge": "Das Ergebnis ist zu groß",
   "plugin.calculator.error.tooLong": "Der Ausdruck ist zu lang",
-  "plugin.calculator.error.invalid": "Ausdruck überprüfen"
+  "plugin.calculator.error.invalid": "Ausdruck überprüfen",
+  "plugin.calculator.widget.backspace": "Rücktaste",
+  "plugin.calculator.widget.clear": "Alles löschen",
+  "plugin.calculator.widget.equals": "Gleich",
+  "plugin.calculator.widget.error": "Fehler",
+  "plugin.calculator.widget.reuse": "Dieses Ergebnis wiederverwenden",
+  "plugin.calculator.widget.error.divideByZero": "Durch null kann man nicht teilen",
+  "plugin.calculator.widget.error.incomplete": "Der Ausdruck ist nicht vollständig",
+  "plugin.calculator.widget.error.domain": "Für diesen Wert nicht definiert",
+  "plugin.calculator.widget.error.tooLarge": "Das Ergebnis ist zu groß",
+  "plugin.calculator.widget.error.tooLong": "Der Ausdruck ist zu lang",
+  "plugin.calculator.widget.error.invalid": "Ausdruck überprüfen",
+  "plugin.calculator.widget.calculator.name": "Rechner",
+  "plugin.calculator.widget.calculator.description": "Ein Taschenrechner direkt auf dem Desktop; tippe auf die Anzeige, um im Fenster weiterzurechnen",
+  "plugin.calculator.widget.open": "Im Rechner öffnen"
 }

@@ -126,5 +126,18 @@
   "plugin.notes.steps.emptyTrash": "Vidage de la corbeille des notes…",
   "plugin.notes.steps.tags": "Liste des étiquettes…",
   "plugin.notes.steps.export": "Enregistrement de la note dans un fichier…",
-  "plugin.notes.steps.import": "Import du fichier…"
+  "plugin.notes.steps.import": "Import du fichier…",
+
+  "plugin.notes.widget.note.name": "Note",
+  "plugin.notes.widget.note.description": "Une note sur le bureau, à écrire et cocher ici même ; la plus récente ou celle de votre choix",
+  "plugin.notes.widget.recent.name": "Notes récentes",
+  "plugin.notes.widget.recent.description": "Vos dernières notes, épinglées en premier ; un appui en ouvre une dans Notes",
+  "plugin.notes.widget.notes": "Notes",
+  "plugin.notes.widget.placeholder": "Écrivez quelque chose",
+  "plugin.notes.widget.edit": "Modifier",
+  "plugin.notes.widget.empty": "Aucune note pour l'instant",
+  "plugin.notes.widget.unavailable": "Notes indisponibles",
+  "plugin.notes.widget.openNotes": "Ouvrir Notes",
+  "plugin.notes.widget.openInNotes": "Ouvrir dans Notes",
+  "plugin.notes.widget.mostRecent": "Note la plus récente"
 }

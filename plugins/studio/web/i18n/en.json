@@ -418,5 +418,15 @@
   "plugin.studio.param.damping": "Damping",
   "plugin.studio.param.predelay": "Pre-Delay",
   "plugin.studio.param.width": "Width",
-  "plugin.studio.param.spread": "Spread"
+  "plugin.studio.param.spread": "Spread",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Your latest projects and your last render, ready to play",
+  "plugin.studio.widget.empty": "No projects yet",
+  "plugin.studio.widget.open": "Open Studio",
+  "plugin.studio.widget.unavailable": "Studio not available",
+  "plugin.studio.widget.playRender": "Play the last render",
+  "plugin.studio.widget.pause": "Pause",
+  "plugin.studio.widget.lastRender": "Last render",
+  "plugin.studio.widget.untitled": "Untitled"
 }

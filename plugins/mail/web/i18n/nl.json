@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Opslaan",
   "plugin.mail.settings.signatureTitle": "Handtekening voor {email}",
   "plugin.mail.toast.signatureSaved": "Handtekening opgeslagen",
-  "plugin.mail.compose.suggestions": "Voorgestelde ontvangers"
+  "plugin.mail.compose.suggestions": "Voorgestelde ontvangers",
+  "plugin.mail.widget.inbox.name": "Postvak IN",
+  "plugin.mail.widget.inbox.description": "Ongelezen mail en de nieuwste berichten, met een knop voor een nieuw bericht",
+  "plugin.mail.widget.unread": "Ongelezen",
+  "plugin.mail.widget.noAccount": "Geen mailaccount",
+  "plugin.mail.widget.unavailable": "Mail niet beschikbaar",
+  "plugin.mail.widget.openMail": "Mail openen",
+  "plugin.mail.widget.empty": "Geen berichten",
+  "plugin.mail.widget.allAccounts": "Alle accounts"
 }

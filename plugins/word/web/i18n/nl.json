@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Tweede punt",
   "plugin.word.tpl.reportConclusions": "Conclusies",
   "plugin.word.tpl.reportEnd": "Wat hieruit volgt.",
-  "plugin.word.tpl.notesTitle": "Notities"
+  "plugin.word.tpl.notesTitle": "Notities",
+  "plugin.word.widget.recent.name": "Recente documenten",
+  "plugin.word.widget.recent.description": "Je nieuwste documenten: tik erop om er een te openen of begin een nieuw document",
+  "plugin.word.widget.label": "Documenten",
+  "plugin.word.widget.new": "Nieuw document",
+  "plugin.word.widget.empty": "Nog geen documenten",
+  "plugin.word.widget.unavailable": "Nu niet beschikbaar"
 }

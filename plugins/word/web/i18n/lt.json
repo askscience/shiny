@@ -244,5 +244,11 @@
   "plugin.word.tpl.reportPoint2": "Antras punktas",
   "plugin.word.tpl.reportConclusions": "Išvados",
   "plugin.word.tpl.reportEnd": "Kas iš to išplaukia.",
-  "plugin.word.tpl.notesTitle": "Užrašai"
+  "plugin.word.tpl.notesTitle": "Užrašai",
+  "plugin.word.widget.recent.name": "Naujausi dokumentai",
+  "plugin.word.widget.recent.description": "Jūsų naujausi dokumentai: bakstelėkite vieną, kad atidarytumėte, arba pradėkite naują",
+  "plugin.word.widget.label": "Dokumentai",
+  "plugin.word.widget.new": "Naujas dokumentas",
+  "plugin.word.widget.empty": "Dar nėra dokumentų",
+  "plugin.word.widget.unavailable": "Šiuo metu nepasiekiama"
 }

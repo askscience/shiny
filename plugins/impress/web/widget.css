@@ -1,0 +1,56 @@
+/* impress widget: the rules of its own; the list, rows and hero are widgetRecent's (web/ui/ui.css). */
+
+/* Impress: a deck's cover, a 16:9 slide drawn from its first slide. */
+.impress-w-slide {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.ui-wrecent-preview > .impress-w-slide {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 50%;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 20px);
+  aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.impress-w-slide-rule { position: absolute; left: 9%; top: 62%; width: 16%; height: 3.5%; min-height: 1px; border-radius: 2px; }
+.impress-w-slide--content .impress-w-slide-rule,
+.impress-w-slide--two-column .impress-w-slide-rule,
+.impress-w-slide--blank .impress-w-slide-rule { top: 24%; }
+.impress-w-slide-title {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 42%;
+  font-weight: 700;
+  font-size: 7.5cqi;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.impress-w-slide-sub {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  top: 68%;
+  font-size: 4cqi;
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.impress-w-slide--content .impress-w-slide-title,
+.impress-w-slide--two-column .impress-w-slide-title,
+.impress-w-slide--blank .impress-w-slide-title { top: 9%; bottom: auto; font-size: 6cqi; }

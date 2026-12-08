@@ -114,5 +114,19 @@
   "plugin.updates.pkg.downloading": "Qed jitniżżel",
   "plugin.updates.pkg.downloaded": "Imniżżel",
   "plugin.updates.ollama.installedShort": "Installat",
-  "plugin.updates.activity.system": "Aġġornamenti tas-sistema"
+  "plugin.updates.activity.system": "Aġġornamenti tas-sistema",
+  "plugin.updates.widget.updates.name": "Aġġornamenti",
+  "plugin.updates.widget.label": "Aġġornamenti",
+  "plugin.updates.widget.install": "Installa l-aġġornamenti",
+  "plugin.updates.widget.installing": "Qed jiġu installati l-aġġornamenti",
+  "plugin.updates.widget.working": "Qed jaħdem…",
+  "plugin.updates.widget.unavailable": "Aġġornamenti mhux disponibbli",
+  "plugin.updates.widget.available.one": "{count} aġġornament disponibbli",
+  "plugin.updates.widget.available.two": "{count} aġġornamenti disponibbli",
+  "plugin.updates.widget.available.few": "{count} aġġornamenti disponibbli",
+  "plugin.updates.widget.available.many": "{count}-il aġġornament disponibbli",
+  "plugin.updates.widget.available.other": "{count} aġġornament disponibbli",
+  "plugin.updates.widget.updates.description": "Kemm hemm aġġornamenti tas-sistema jistennew, b'buttuna biex tinstallahom",
+  "plugin.updates.widget.upToDate": "Aġġornat",
+  "plugin.updates.widget.checked": "Iċċekkjat {time}"
 }

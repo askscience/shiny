@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Tume",
   "plugin.impress.color.none": "Puudub",
   "plugin.impress.toolbar.inspector": "Slaidi seaded",
-  "plugin.impress.inspector.title": "Slaid"
+  "plugin.impress.inspector.title": "Slaid",
+  "plugin.impress.widget.recent.name": "Viimased esitlused",
+  "plugin.impress.widget.recent.description": "Sinu uusimad esitlused koos kaanega: puuduta ühte, et see avada, või alusta uut",
+  "plugin.impress.widget.label": "Esitlused",
+  "plugin.impress.widget.new": "Uus esitlus",
+  "plugin.impress.widget.empty": "Esitlusi veel pole",
+  "plugin.impress.widget.unavailable": "Praegu pole saadaval"
 }

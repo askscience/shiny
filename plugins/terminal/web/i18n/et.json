@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized hele",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Käsk",
+  "plugin.terminal.widget.command.description": "Sinu lemmikkäsud: puudutus käivitab käsu Terminalis ja väljund kuvatakse siin",
+  "plugin.terminal.widget.title": "Käsud",
+  "plugin.terminal.widget.empty": "Käske veel pole",
+  "plugin.terminal.widget.add": "Lisa käsk",
+  "plugin.terminal.widget.askCommand": "Käivitatav käsk",
+  "plugin.terminal.widget.askLabel": "Nimi nupul",
+  "plugin.terminal.widget.run": "Käivita {command} Terminalis",
+  "plugin.terminal.widget.type": "Sisesta {command} Terminali",
+  "plugin.terminal.widget.running": "Töötab",
+  "plugin.terminal.widget.noOutput": "Väljund puudub",
+  "plugin.terminal.widget.hint": "Siin kuvatakse viimase siit käivitatud käsu väljund",
+  "plugin.terminal.widget.rename": "Nimeta ümber",
+  "plugin.terminal.widget.edit": "Muuda käsku",
+  "plugin.terminal.widget.pressEnter": "Käivita (vajuta Enter)",
+  "plugin.terminal.widget.moveUp": "Liiguta üles",
+  "plugin.terminal.widget.remove": "Eemalda"
 }

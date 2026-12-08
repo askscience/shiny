@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Навчання",
   "plugin.contacts.add.email": "Додати ел. пошту",
   "plugin.contacts.add.phone": "Додати телефон",
-  "plugin.contacts.add.url": "Додати вебсайт"
+  "plugin.contacts.add.url": "Додати вебсайт",
+  "plugin.contacts.widget.favorites.name": "Обране",
+  "plugin.contacts.widget.favorites.description": "Улюблені контакти круглими плитками; торкніться, щоб відкрити",
+  "plugin.contacts.widget.contacts": "Контакти",
+  "plugin.contacts.widget.unavailable": "Контакти недоступні",
+  "plugin.contacts.widget.empty": "Контактів поки немає",
+  "plugin.contacts.widget.openContacts": "Відкрити Контакти"
 }

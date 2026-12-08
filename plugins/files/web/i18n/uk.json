@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Прибрати з бічної панелі",
   "plugin.files.bookmark.removed": "«{name}» прибрано з бічної панелі",
   "plugin.files.bookmark.rename": "Перейменувати закладку…",
-  "plugin.files.bookmark.renameTitle": "Назва закладки"
+  "plugin.files.bookmark.renameTitle": "Назва закладки",
+
+  "plugin.files.widget.recent.name": "Недавні",
+  "plugin.files.widget.recent.description": "Файли, з якими ви працювали останніми, та їхні теки, з вільним місцем на диску",
+  "plugin.files.widget.free": "{size} вільно",
+  "plugin.files.widget.ofTotal": "з {size}",
+  "plugin.files.widget.diskTitle": "{free} вільно з {total}",
+  "plugin.files.widget.openFiles": "Відкрити Файли",
+  "plugin.files.widget.empty": "Недавніх файлів немає",
+  "plugin.files.widget.unavailable": "Файли недоступні"
 }

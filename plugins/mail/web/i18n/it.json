@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Salva",
   "plugin.mail.settings.signatureTitle": "Firma per {email}",
   "plugin.mail.toast.signatureSaved": "Firma salvata",
-  "plugin.mail.compose.suggestions": "Destinatari suggeriti"
+  "plugin.mail.compose.suggestions": "Destinatari suggeriti",
+  "plugin.mail.widget.inbox.name": "Posta in arrivo",
+  "plugin.mail.widget.inbox.description": "La posta non letta e gli ultimi messaggi, con un pulsante per scriverne uno nuovo",
+  "plugin.mail.widget.unread": "Non letti",
+  "plugin.mail.widget.noAccount": "Nessun account di posta",
+  "plugin.mail.widget.unavailable": "Posta non disponibile",
+  "plugin.mail.widget.openMail": "Apri Posta",
+  "plugin.mail.widget.empty": "Nessun messaggio",
+  "plugin.mail.widget.allAccounts": "Tutti gli account"
 }

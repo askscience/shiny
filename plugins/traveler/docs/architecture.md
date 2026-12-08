@@ -27,7 +27,7 @@ plugins/traveler/
 │       ├── diary_tools.rs         list/get/search/generate
 │       ├── plan.rs                plan_trip
 │       └── artifacts.rs           show_artifact / update_artifact
-└── web/icon.svg
+└── web/                       icon.svg, the desktop widget (widgets.json, widget.js, widget.css, i18n/)
 ```
 
 ## Core ↔ plugin split

@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Количествена биология",
   "plugin.reader.arxiv.cat.q_fin": "Количествени финанси",
   "plugin.reader.arxiv.cat.econ": "Икономика",
-  "plugin.reader.arxiv.cat.eess": "Електротехника и системни науки"
+  "plugin.reader.arxiv.cat.eess": "Електротехника и системни науки",
+
+  "plugin.reader.widget.reading.name": "Чета",
+  "plugin.reader.widget.reading.description": "Книгата, която четете, докъде сте стигнали и бутон за продължаване оттам, където сте спрели",
+  "plugin.reader.widget.continue": "Продължи четенето",
+  "plugin.reader.widget.empty": "Няма започната книга",
+  "plugin.reader.widget.openLibrary": "Отвори библиотеката",
+  "plugin.reader.widget.unavailable": "Четецът не е достъпен"
 }

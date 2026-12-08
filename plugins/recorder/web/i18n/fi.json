@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Rajaan tallennetta…",
   "plugin.recorder.steps.export": "Vien tallennetta…",
   "plugin.recorder.steps.record": "Valmistelen nauhuria…",
-  "plugin.recorder.steps.settings": "Tarkistan nauhurin asetuksia…"
+  "plugin.recorder.steps.settings": "Tarkistan nauhurin asetuksia…",
+  "plugin.recorder.widget.record.name": "Tallenna",
+  "plugin.recorder.widget.record.description": "Iso tallennuspainike, aika tallennuksen aikana ja viimeisin muistio toistettavaksi",
+  "plugin.recorder.widget.paused": "Tauolla",
+  "plugin.recorder.widget.starting": "Käynnistetään",
+  "plugin.recorder.widget.unavailable": "Tallenteet eivät ole saatavilla",
+  "plugin.recorder.widget.empty": "Ei vielä tallenteita",
+  "plugin.recorder.widget.pause": "Tauko",
+  "plugin.recorder.widget.play": "Toista viimeisin tallenne",
+  "plugin.recorder.widget.open": "Avaa Nauhurissa",
+  "plugin.recorder.widget.untitled": "Äänimuistio",
+  "plugin.recorder.widget.last": "Viimeisin tallenne"
 }

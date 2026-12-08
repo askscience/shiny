@@ -40,6 +40,8 @@ Category: **Office**. See the [plugin docs index](../../../docs/plugins/README.m
 - **REST routes** under `/api/pdfs` — [routes.md](routes.md).
 - **Window** — [window.md](window.md); styles in core `web/css/tiles.css`
   ("PDF plugin").
+- **Desktop widget** "Recent PDFs": the latest PDFs, a tap opens one; at 4x4
+  the first page big ([window.md](window.md#widget)).
 
 ## Migration: writing moved to Word
 

@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Enregistrer",
   "plugin.mail.settings.signatureTitle": "Signature pour {email}",
   "plugin.mail.toast.signatureSaved": "Signature enregistrée",
-  "plugin.mail.compose.suggestions": "Destinataires suggérés"
+  "plugin.mail.compose.suggestions": "Destinataires suggérés",
+  "plugin.mail.widget.inbox.name": "Boîte de réception",
+  "plugin.mail.widget.inbox.description": "Les messages non lus et les plus récents, avec un bouton pour en écrire un nouveau",
+  "plugin.mail.widget.unread": "Non lus",
+  "plugin.mail.widget.noAccount": "Aucun compte de messagerie",
+  "plugin.mail.widget.unavailable": "Messagerie indisponible",
+  "plugin.mail.widget.openMail": "Ouvrir Mail",
+  "plugin.mail.widget.empty": "Aucun message",
+  "plugin.mail.widget.allAccounts": "Tous les comptes"
 }

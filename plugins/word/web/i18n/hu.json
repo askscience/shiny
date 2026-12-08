@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Második pont",
   "plugin.word.tpl.reportConclusions": "Következtetések",
   "plugin.word.tpl.reportEnd": "Mi következik ebből.",
-  "plugin.word.tpl.notesTitle": "Jegyzetek"
+  "plugin.word.tpl.notesTitle": "Jegyzetek",
+  "plugin.word.widget.recent.name": "Legutóbbi dokumentumok",
+  "plugin.word.widget.recent.description": "A legújabb dokumentumai: koppintson egyre a megnyitásához, vagy kezdjen újat",
+  "plugin.word.widget.label": "Dokumentumok",
+  "plugin.word.widget.new": "Új dokumentum",
+  "plugin.word.widget.empty": "Még nincsenek dokumentumok",
+  "plugin.word.widget.unavailable": "Most nem érhető el"
 }

@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Не визначено для цього значення",
   "plugin.calculator.error.tooLarge": "Результат завеликий",
   "plugin.calculator.error.tooLong": "Вираз задовгий",
-  "plugin.calculator.error.invalid": "Перевірте вираз"
+  "plugin.calculator.error.invalid": "Перевірте вираз",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Очистити все",
+  "plugin.calculator.widget.equals": "Дорівнює",
+  "plugin.calculator.widget.error": "Помилка",
+  "plugin.calculator.widget.reuse": "Використати цей результат",
+  "plugin.calculator.widget.error.divideByZero": "На нуль ділити не можна",
+  "plugin.calculator.widget.error.incomplete": "Вираз не завершено",
+  "plugin.calculator.widget.error.domain": "Не визначено для цього значення",
+  "plugin.calculator.widget.error.tooLarge": "Результат завеликий",
+  "plugin.calculator.widget.error.tooLong": "Вираз задовгий",
+  "plugin.calculator.widget.error.invalid": "Перевірте вираз",
+  "plugin.calculator.widget.calculator.name": "Калькулятор",
+  "plugin.calculator.widget.calculator.description": "Кишеньковий калькулятор просто на робочому столі; торкніться дисплея, щоб продовжити у вікні",
+  "plugin.calculator.widget.open": "Відкрити в Калькуляторі"
 }

@@ -137,5 +137,11 @@
   "plugin.calc.tabs.moveLeft": "Nach links verschieben",
   "plugin.calc.tabs.moveRight": "Nach rechts verschieben",
   "plugin.calc.tabs.delete": "Tabellenblatt löschen",
-  "plugin.calc.tabs.deleteConfirm": "Tabellenblatt „{name}“ löschen? Formeln, die es verwenden, zeigen dann #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Tabellenblatt „{name}“ löschen? Formeln, die es verwenden, zeigen dann #REF!.",
+  "plugin.calc.widget.recent.name": "Letzte Tabellen",
+  "plugin.calc.widget.recent.description": "Deine neuesten Tabellen: tippe auf eine, um sie zu öffnen, oder beginne eine neue",
+  "plugin.calc.widget.label": "Tabellen",
+  "plugin.calc.widget.new": "Neue Tabelle",
+  "plugin.calc.widget.empty": "Noch keine Tabellen",
+  "plugin.calc.widget.unavailable": "Gerade nicht verfügbar"
 }

@@ -309,5 +309,10 @@
   "plugin.pdf.toast.useWord": "Tento text je jen pro čtení: otevřete ho ve Wordu a upravte ho tam",
   "plugin.pdf.empty.writeInWord": "Psát ve Wordu",
   "plugin.pdf.empty.noPdfsBodyWord": "Otevřete PDF, abyste ho mohli číst, komentovat a uspořádat, nebo sem přetáhněte soubor .pdf. Dokumenty se píší ve Wordu, který je uloží i jako PDF.",
-  "plugin.pdf.menu.openInWord": "Otevřít ve Wordu"
+  "plugin.pdf.menu.openInWord": "Otevřít ve Wordu",
+  "plugin.pdf.widget.recent.name": "Nedávná PDF",
+  "plugin.pdf.widget.recent.description": "Vaše nejnovější PDF: klepnutím jedno přečtete",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Zatím žádná PDF",
+  "plugin.pdf.widget.unavailable": "Teď není k dispozici"
 }

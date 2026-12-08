@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Skola",
   "plugin.contacts.add.email": "Lägg till e-post",
   "plugin.contacts.add.phone": "Lägg till telefon",
-  "plugin.contacts.add.url": "Lägg till webbplats"
+  "plugin.contacts.add.url": "Lägg till webbplats",
+  "plugin.contacts.widget.favorites.name": "Favoriter",
+  "plugin.contacts.widget.favorites.description": "Dina favoritkontakter som runda rutor; tryck på en för att öppna den",
+  "plugin.contacts.widget.contacts": "Kontakter",
+  "plugin.contacts.widget.unavailable": "Kontakter är inte tillgängliga",
+  "plugin.contacts.widget.empty": "Inga kontakter än",
+  "plugin.contacts.widget.openContacts": "Öppna Kontakter"
 }

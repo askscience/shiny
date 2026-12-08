@@ -1,0 +1,81 @@
+/* Terminal's desktop widget (widget.js). The card is .desk-widget
+   (container-type: size), its body .ui-widget.terminal-w with data-size. */
+
+.terminal-w { --terminal-w-mono: ui-monospace, 'JetBrains Mono', 'DejaVu Sans Mono', monospace; }
+
+/* The commands: rows at 2x2, two columns of buttons from 4 wide. */
+.terminal-w-cmds { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 4px; }
+.terminal-w[data-size='4x2'] .terminal-w-cmds,
+.terminal-w[data-size='4x4'] .terminal-w-cmds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 6px 8px;
+}
+.terminal-w[data-size='4x4'] .terminal-w-cmds { flex: none; max-height: 45%; }
+
+.terminal-w-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.terminal-w-cmd:hover { background: color-mix(in srgb, var(--text) 13%, transparent); }
+.terminal-w-cmd:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.terminal-w-cmd > .ui-icon { flex: none; color: var(--accent); }
+.terminal-w-cmd-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.terminal-w-cmd-label { font-size: 13px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal-w-cmd-label.is-code { font-family: var(--terminal-w-mono); font-weight: 500; font-size: 12.5px; }
+.terminal-w-cmd-code { font-family: var(--terminal-w-mono); font-size: 11.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 4x2: the last run on one line. */
+.terminal-w-last { flex: none; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-family: var(--terminal-w-mono); font-size: 11.5px; }
+.terminal-w-last-text { flex: 1; min-width: 0; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal-w-out-cmd { flex: none; max-width: 50%; color: var(--accent); font-family: var(--terminal-w-mono); font-size: 11.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 4x4: the last run's output. */
+.terminal-w-out {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  overflow: hidden;
+}
+.terminal-w-out.is-hint { justify-content: center; text-align: center; font-size: 12px; color: var(--text-secondary); }
+.terminal-w-out-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.terminal-w-out-time { flex: none; font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.terminal-w-out-text {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-family: var(--terminal-w-mono);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.terminal-w-out-text.is-empty { color: var(--text-secondary); justify-content: flex-start; }
+
+@media (pointer: coarse) {
+  .terminal-w-cmd { padding: 8px 10px; }
+}

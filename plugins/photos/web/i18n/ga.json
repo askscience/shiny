@@ -265,5 +265,20 @@
   "plugin.image.export.format": "Formáid",
   "plugin.image.export.quality": "Cáilíocht",
   "plugin.image.export.save": "Sábháil",
-  "plugin.image.sheet.label": "Cumaí agus coigeartuithe"
+  "plugin.image.sheet.label": "Cumaí agus coigeartuithe",
+
+  "plugin.photos.widget.frame.name": "Fráma grianghraf",
+  "plugin.photos.widget.frame.description": "Do ghrianghraif ceann i ndiaidh a chéile: iad uile, albam nó an lá seo sna blianta roimhe",
+  "plugin.photos.widget.onThisDay": "Ar an lá seo",
+  "plugin.photos.widget.unavailable": "Níl na grianghraif ar fáil",
+  "plugin.photos.widget.empty": "Níl aon ghrianghraif fós",
+  "plugin.photos.widget.openPhotos": "Oscail Grianghraif",
+  "plugin.photos.widget.openInPhotos": "Oscail i nGrianghraif",
+  "plugin.photos.widget.sourceAll": "Gach grianghraf",
+  "plugin.photos.widget.sourceDay": "An lá seo sna blianta roimhe",
+  "plugin.photos.widget.sourceAlbum": "Albam",
+  "plugin.photos.widget.interval": "Athraigh gach",
+  "plugin.photos.widget.seconds": "{n} soicind",
+  "plugin.photos.widget.minute": "1 nóiméad",
+  "plugin.photos.widget.minutes": "{n} nóiméad"
 }

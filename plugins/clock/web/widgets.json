@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "alarms",
+      "icon": "hud/clock",
+      "sizes": ["2x1", "2x2", "4x2"],
+      "default": "2x2",
+      "name": "Alarms & timers",
+      "description": "The next alarm with its switch, running timers you can pause and the stopwatch"
+    }
+  ]
+}

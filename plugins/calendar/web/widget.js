@@ -11,23 +11,13 @@
  * `{ event_id, date }`). Reads `/api/calendar/range`, every minute while
  * the desktop is visible.
  */
-import { widgetEmpty, widgetHead } from '../../ui/index.js';
+import { widgetEmpty, widgetHead, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { getLocale, t } from '../../js/i18n.js';
 import * as M from './model.js';
 
 const REFRESH_MS = 60000;
 const AHEAD_DAYS = 7;
-
-function ensureCss() {
-  const id = 'calendar-widget-css';
-  if (document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = new URL('./widget.css', import.meta.url).href;
-  document.head.appendChild(link);
-}
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -67,7 +57,7 @@ function isOver(item, day, nowIso, nowMin) {
 
 const today = {
   mount(root, ctx) {
-    ensureCss();
+    widgetStylesheet(import.meta.url, 'calendar-widget-css');
     root.classList.add('calendar-w');
     let size = ctx.size;
     let items = [];

@@ -139,5 +139,11 @@
   "plugin.calc.toolbar.zoomIn": "Didinti",
   "plugin.calc.toolbar.zoomOut": "Mažinti",
   "plugin.calc.cell.edit": "Redaguoti langelį",
-  "plugin.calc.cell.clear": "Valyti langelį"
+  "plugin.calc.cell.clear": "Valyti langelį",
+  "plugin.calc.widget.recent.name": "Naujausios skaičiuoklės",
+  "plugin.calc.widget.recent.description": "Jūsų naujausios skaičiuoklės: bakstelėkite vieną, kad atidarytumėte, arba pradėkite naują",
+  "plugin.calc.widget.label": "Skaičiuoklės",
+  "plugin.calc.widget.new": "Nauja skaičiuoklė",
+  "plugin.calc.widget.empty": "Dar nėra skaičiuoklių",
+  "plugin.calc.widget.unavailable": "Šiuo metu nepasiekiama"
 }

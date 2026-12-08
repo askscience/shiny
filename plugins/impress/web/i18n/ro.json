@@ -154,5 +154,11 @@
   "plugin.impress.color.dark": "Închis",
   "plugin.impress.color.none": "Fără",
   "plugin.impress.toolbar.inspector": "Setările diapozitivului",
-  "plugin.impress.inspector.title": "Diapozitiv"
+  "plugin.impress.inspector.title": "Diapozitiv",
+  "plugin.impress.widget.recent.name": "Prezentări recente",
+  "plugin.impress.widget.recent.description": "Cele mai noi prezentări, cu copertele lor: atinge una ca s-o deschizi sau începe una nouă",
+  "plugin.impress.widget.label": "Prezentări",
+  "plugin.impress.widget.new": "Prezentare nouă",
+  "plugin.impress.widget.empty": "Încă nicio prezentare",
+  "plugin.impress.widget.unavailable": "Indisponibil acum"
 }

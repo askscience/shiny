@@ -25,6 +25,7 @@ Status: in the plugin catalogue.
 | Notification | After a capture: the thumbnail, the size, Edit and Copy. |
 | History | The 100 newest shots per user, newest first. |
 | Phone | The list and the editor in a pane stack, icon-only actions, the capture buttons in the window bar (no bottom action bar). |
+| Desktop widget | "Screenshot": round buttons for the whole screen, a region and a window, and the last shot's thumbnail, which opens it in the editor ([window.md](window.md#widget)). |
 
 ## Platform
 
@@ -52,6 +53,7 @@ always includes the page.
 | `web/editor.js`, `web/shapes.js` | The canvas editor and its pure rules (same numbers as `render.rs`). |
 | `web/hud.js` | Print Screen keys, the assistant's confirmation, notification buttons. |
 | `web/plugin.js`, `web/plugin.css` | The window. |
+| `web/widgets.json`, `web/widget.js`, `web/widget.css` | The desktop widget (prefix `screenshot-w-`). |
 
 Working files: `~/.local/share/shiny/screenshots/<user>/<id>.png` (the
 original) and `<id>.jpg` (the history thumbnail of the edited picture).
@@ -68,7 +70,7 @@ the user gives or from the shot's size.
 
 - `cargo test -p shiny-screenshot-plugin` (rasteriser, store, tools).
 - `Xvfb :99 & DISPLAY=:99 cargo test -p shiny-screenshot-plugin -- --ignored` grabs a real X display.
-- `node plugins/screenshot/web/shapes.test.mjs`, `node plugins/screenshot/web/i18n.test.mjs`.
+- `node plugins/screenshot/web/shapes.test.mjs`, `node plugins/screenshot/web/i18n.test.mjs`, `node plugins/screenshot/web/widget.test.mjs`.
 
 See [routes.md](routes.md), [tools.md](tools.md) and [window.md](window.md).
 

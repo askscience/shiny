@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Запис",
+  "plugin.capture.widget.rec.description": "Запускайте й зупиняйте запис екрана, стежте за ним наживо та відтворюйте останнє відео",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Записати екран",
+  "plugin.capture.widget.stop": "Зупинити",
+  "plugin.capture.widget.pause": "Пауза",
+  "plugin.capture.widget.resume": "Продовжити",
+  "plugin.capture.widget.recording": "Триває запис",
+  "plugin.capture.widget.paused": "Призупинено",
+  "plugin.capture.widget.live": "Наживо",
+  "plugin.capture.widget.liveOn": "Наживо на {names}",
+  "plugin.capture.widget.play": "Відтворити останнє відео",
+  "plugin.capture.widget.empty": "Відео ще немає",
+  "plugin.capture.widget.unavailable": "Capture недоступний",
+  "plugin.capture.widget.startFailed": "Не вдалося почати запис"
+}

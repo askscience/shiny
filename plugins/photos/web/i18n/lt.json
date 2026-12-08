@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Formatas",
   "plugin.image.export.quality": "Kokybė",
   "plugin.image.export.save": "Įrašyti",
-  "plugin.image.sheet.label": "Efektai ir koregavimas"
+  "plugin.image.sheet.label": "Efektai ir koregavimas",
+
+  "plugin.photos.widget.frame.name": "Nuotraukų rėmelis",
+  "plugin.photos.widget.frame.description": "Jūsų nuotraukos viena po kitos: visos, albumas arba ši diena ankstesniais metais",
+  "plugin.photos.widget.onThisDay": "Šią dieną",
+  "plugin.photos.widget.unavailable": "Nuotraukos nepasiekiamos",
+  "plugin.photos.widget.empty": "Nuotraukų dar nėra",
+  "plugin.photos.widget.openPhotos": "Atverti Nuotraukas",
+  "plugin.photos.widget.openInPhotos": "Atverti Nuotraukose",
+  "plugin.photos.widget.sourceAll": "Visos nuotraukos",
+  "plugin.photos.widget.sourceDay": "Ši diena ankstesniais metais",
+  "plugin.photos.widget.sourceAlbum": "Albumas",
+  "plugin.photos.widget.interval": "Keisti kas",
+  "plugin.photos.widget.seconds": "{n} sekundžių",
+  "plugin.photos.widget.minute": "1 minutę",
+  "plugin.photos.widget.minutes": "{n} minučių"
 }

@@ -196,3 +196,37 @@ export function paletteVars(name) {
   const values = [p.bg, p.fg, p.cursor, p.selection, ...p.ansi];
   return names.map((n, i) => [n, values[i] || '']);
 }
+
+/* ── The Command widget: what a run printed ───────────────────── */
+
+// CSI sequences, OSC (BEL or ST ended), DCS/PM/APC strings, then any other
+// two-byte escape.
+const ESCAPES = /\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b[PX^_][^\x1b]*(?:\x1b\\)?|\x1b[@-Z\\-_]|\x1b./g;
+
+/**
+ * Plain text of what a shell printed after the Command widget typed
+ * `command` (plugin.js captures it, widget.js shows it): escape sequences
+ * and control characters removed, a carriage return keeps what was written
+ * last on its line, the echoed command line (prompt and command) and the
+ * prompt that came back at the end are dropped, and only the last
+ * `maxLines` lines (at most `maxChars` characters) are kept.
+ */
+export function runOutputText(raw, command = '', { maxLines = 40, maxChars = 4000 } = {}) {
+  const clean = String(raw || '')
+    .replace(ESCAPES, '')
+    .replace(/\r+\n/g, '\n')
+    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '');
+  let lines = clean.split('\n').map((line) => line.split('\r').filter(Boolean).pop() || '');
+  const cmd = String(command || '').trim();
+  if (cmd) {
+    const at = lines.findIndex((line) => line.includes(cmd));
+    if (at >= 0) lines = lines.slice(at + 1);
+  }
+  // Output that does not end with a newline ends with the next prompt.
+  if (!/\n\s*$/.test(clean) && lines.length) lines.pop();
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+  let text = lines.slice(-Math.max(1, maxLines)).map((line) => line.replace(/\s+$/, '')).join('\n');
+  if (text.length > maxChars) text = text.slice(text.length - maxChars);
+  return text;
+}

@@ -94,6 +94,30 @@ Styles: `web/css/tiles.css`, "Impress plugin window".
 - Opening a `.pptx` from Files needs the core file-opener map
   (`web/js/files.js`) to route `.pptx` to Impress; `.odp` already does.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `recent` ("Recent presentations"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `impress-w-`). It has no
+settings. Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The latest decks, one line each. |
+| 4x2 | The same in two columns (one on a narrow phone card). |
+| 4x4 | The latest cover big, 16:9, with its title and subtitle, the others listed under it. |
+
+The decks come from `GET /api/presentations`, newest first. Each row shows a small cover (the first slide's background in the deck's theme with its accent rule, drawn from the list's `cover` and `theme`, no request per deck), the name and when it was last edited
+("5 min. ago", "yesterday", then the date; `Intl.RelativeTimeFormat` in the
+user's language); the rows that do not fit are left out.
+A tap on a row (or on the big preview) opens it in the window
+(`{ deck_id }` through `openPluginWith`, taken by `plugin.js` on mount or on
+`plugin:focus`). The + in the head opens the window on a new deck (`{ new: token }`: `takeNewHandOff()` runs `newDeck()` once per token). Empty: the app icon and a line; a tap opens the
+window. The covers are a sketch of the slide (`cover()` in `widget.js`, from `slide-spec.js`), not the stage renderer, which stays in `plugin.js`. It reloads once a minute while the desktop shows it, when it shows again, and on a `slide_*` assistant action.
+
+The layout and the code are shared with the other office widgets (Word,
+Impress, Calc, Editor, PDF): only the adapter at the end of `widget.js` and
+the preview rules at the end of `widget.css` differ.
+
 ## Development
 
 The app serves the installed copy at `data/plugins/impress/web/`; copy or

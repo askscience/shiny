@@ -1,0 +1,4 @@
+/* word widget: the rules of its own; the list, rows and hero are widgetRecent's (web/ui/ui.css). */
+
+/* Word: the first page, white like paper. */
+.ui-wrecent-preview > img.word-w-page { background: #fff; }

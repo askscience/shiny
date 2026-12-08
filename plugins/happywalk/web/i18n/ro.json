@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Joacă",
+  "plugin.happywalk.widget.play.description": "Cazurile tale de până acum peste o imagine a orașului și o atingere ca să revii în joc",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Joacă",
+  "plugin.happywalk.widget.firstCase": "Un client așteaptă la birou",
+  "plugin.happywalk.widget.inCity": "În {city}",
+  "plugin.happywalk.widget.nextCase": "Cazul {n}",
+  "plugin.happywalk.widget.solved": "Rezolvate",
+  "plugin.happywalk.widget.level": "Nivel",
+  "plugin.happywalk.widget.earned": "Câștigat"
+}

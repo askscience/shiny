@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Sťahovanie",
   "plugin.updates.pkg.downloaded": "Stiahnuté",
   "plugin.updates.ollama.installedShort": "Nainštalované",
-  "plugin.updates.activity.system": "Aktualizácie systému"
+  "plugin.updates.activity.system": "Aktualizácie systému",
+  "plugin.updates.widget.updates.name": "Aktualizácie",
+  "plugin.updates.widget.label": "Aktualizácie",
+  "plugin.updates.widget.install": "Nainštalovať aktualizácie",
+  "plugin.updates.widget.installing": "Inštalujú sa aktualizácie",
+  "plugin.updates.widget.working": "Pracuje sa…",
+  "plugin.updates.widget.unavailable": "Aktualizácie nie sú dostupné",
+  "plugin.updates.widget.available.one": "{count} dostupná aktualizácia",
+  "plugin.updates.widget.available.few": "{count} dostupné aktualizácie",
+  "plugin.updates.widget.available.many": "{count} dostupnej aktualizácie",
+  "plugin.updates.widget.available.other": "{count} dostupných aktualizácií",
+  "plugin.updates.widget.updates.description": "Koľko systémových aktualizácií čaká, s tlačidlom na ich inštaláciu",
+  "plugin.updates.widget.upToDate": "Aktuálne",
+  "plugin.updates.widget.checked": "Skontrolované {time}"
 }

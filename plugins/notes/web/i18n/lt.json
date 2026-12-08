@@ -128,5 +128,18 @@
   "plugin.notes.steps.emptyTrash": "Valau užrašų šiukšlinę…",
   "plugin.notes.steps.tags": "Renku žymų sąrašą…",
   "plugin.notes.steps.export": "Įrašau užrašą į failą…",
-  "plugin.notes.steps.import": "Importuoju failą…"
+  "plugin.notes.steps.import": "Importuoju failą…",
+
+  "plugin.notes.widget.note.name": "Užrašas",
+  "plugin.notes.widget.note.description": "Vienas užrašas darbalaukyje, rašomas ir žymimas čia pat; naujausias arba jūsų pasirinktas",
+  "plugin.notes.widget.recent.name": "Naujausi užrašai",
+  "plugin.notes.widget.recent.description": "Jūsų naujausi užrašai, prisegti pirmiau; bakstelėjimas atveria užrašą Užrašuose",
+  "plugin.notes.widget.notes": "Užrašai",
+  "plugin.notes.widget.placeholder": "Parašykite ką nors",
+  "plugin.notes.widget.edit": "Redaguoti",
+  "plugin.notes.widget.empty": "Užrašų dar nėra",
+  "plugin.notes.widget.unavailable": "Užrašai nepasiekiami",
+  "plugin.notes.widget.openNotes": "Atverti Užrašus",
+  "plugin.notes.widget.openInNotes": "Atverti Užrašuose",
+  "plugin.notes.widget.mostRecent": "Naujausias užrašas"
 }

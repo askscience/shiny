@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Játék",
+  "plugin.happywalk.widget.play.description": "Eddigi ügyeid a város képe előtt, és egy koppintással vissza a játékba",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Játék",
+  "plugin.happywalk.widget.firstCase": "Egy ügyfél vár az irodában",
+  "plugin.happywalk.widget.inCity": "Helyszín: {city}",
+  "plugin.happywalk.widget.nextCase": "{n}. ügy",
+  "plugin.happywalk.widget.solved": "Megoldva",
+  "plugin.happywalk.widget.level": "Szint",
+  "plugin.happywalk.widget.earned": "Keresett"
+}

@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Cześć",
+  "plugin.hello.widget.hello.description": "Powitanie i licznik: przykładowy widżet do skopiowania przy pisaniu własnego",
+  "plugin.hello.widget.title": "Cześć",
+  "plugin.hello.widget.morning": "Dzień dobry",
+  "plugin.hello.widget.afternoon": "Dzień dobry",
+  "plugin.hello.widget.evening": "Dobry wieczór",
+  "plugin.hello.widget.add": "Dodaj {n}",
+  "plugin.hello.widget.step": "Licz co {n}",
+  "plugin.hello.widget.reset": "Wyzeruj licznik"
+}

@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Deze tekst is alleen-lezen: open hem in Word om hem te wijzigen",
   "plugin.pdf.empty.writeInWord": "Schrijven in Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Open een pdf om te lezen, van opmerkingen te voorzien en te ordenen, of zet hier een .pdf neer. Documenten schrijf je in Word, dat ze ook als pdf opslaat.",
-  "plugin.pdf.menu.openInWord": "Openen in Word"
+  "plugin.pdf.menu.openInWord": "Openen in Word",
+  "plugin.pdf.widget.recent.name": "Recente pdf's",
+  "plugin.pdf.widget.recent.description": "Je nieuwste pdf's: tik erop om er een te lezen",
+  "plugin.pdf.widget.label": "Pdf's",
+  "plugin.pdf.widget.empty": "Nog geen pdf's",
+  "plugin.pdf.widget.unavailable": "Nu niet beschikbaar"
 }

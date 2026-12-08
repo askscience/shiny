@@ -289,5 +289,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitatīvā bioloģija",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitatīvās finanses",
   "plugin.reader.arxiv.cat.econ": "Ekonomika",
-  "plugin.reader.arxiv.cat.eess": "Elektrotehnika un sistēmu zinātne"
+  "plugin.reader.arxiv.cat.eess": "Elektrotehnika un sistēmu zinātne",
+
+  "plugin.reader.widget.reading.name": "Lasu",
+  "plugin.reader.widget.reading.description": "Grāmata, ko lasi, cik tālu esi ticis, un poga, lai turpinātu, kur pārtrauci",
+  "plugin.reader.widget.continue": "Turpināt lasīt",
+  "plugin.reader.widget.empty": "Nav iesāktas grāmatas",
+  "plugin.reader.widget.openLibrary": "Atvērt bibliotēku",
+  "plugin.reader.widget.unavailable": "Lasītājs nav pieejams"
 }

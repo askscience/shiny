@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Inspelning",
+  "plugin.capture.widget.rec.description": "Starta och stoppa en skärminspelning, följ den live och spela upp den senaste videon",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Spela in skärmen",
+  "plugin.capture.widget.stop": "Stoppa",
+  "plugin.capture.widget.pause": "Pausa",
+  "plugin.capture.widget.resume": "Fortsätt",
+  "plugin.capture.widget.recording": "Spelar in",
+  "plugin.capture.widget.paused": "Pausad",
+  "plugin.capture.widget.live": "Live",
+  "plugin.capture.widget.liveOn": "Live på {names}",
+  "plugin.capture.widget.play": "Spela upp den senaste videon",
+  "plugin.capture.widget.empty": "Inga videor än",
+  "plugin.capture.widget.unavailable": "Capture är inte tillgängligt",
+  "plugin.capture.widget.startFailed": "Inspelningen kunde inte starta"
+}

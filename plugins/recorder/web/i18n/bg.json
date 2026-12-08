@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Изрязвам записа…",
   "plugin.recorder.steps.export": "Изнасям записа…",
   "plugin.recorder.steps.record": "Подготвям диктофона…",
-  "plugin.recorder.steps.settings": "Проверявам настройките на диктофона…"
+  "plugin.recorder.steps.settings": "Проверявам настройките на диктофона…",
+  "plugin.recorder.widget.record.name": "Запис",
+  "plugin.recorder.widget.record.description": "Голям бутон за запис, времето по време на запис и последната бележка за пускане",
+  "plugin.recorder.widget.paused": "На пауза",
+  "plugin.recorder.widget.starting": "Стартиране",
+  "plugin.recorder.widget.unavailable": "Записите не са налични",
+  "plugin.recorder.widget.empty": "Все още няма записи",
+  "plugin.recorder.widget.pause": "Пауза",
+  "plugin.recorder.widget.play": "Пусни последния запис",
+  "plugin.recorder.widget.open": "Отвори в Диктофон",
+  "plugin.recorder.widget.untitled": "Гласова бележка",
+  "plugin.recorder.widget.last": "Последен запис"
 }

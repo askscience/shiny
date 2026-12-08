@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "play",
+      "icon": "ui/star",
+      "sizes": ["2x2", "4x2"],
+      "default": "4x2",
+      "name": "Play",
+      "description": "Your planet: its era, its people and how close the next age is, with one tap back to it"
+    }
+  ]
+}

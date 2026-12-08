@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Tyhjennetään muistiinpanojen roskakoria…",
   "plugin.notes.steps.tags": "Luetellaan tunnisteita…",
   "plugin.notes.steps.export": "Tallennetaan muistiinpanoa tiedostoksi…",
-  "plugin.notes.steps.import": "Tuodaan tiedostoa…"
+  "plugin.notes.steps.import": "Tuodaan tiedostoa…",
+
+  "plugin.notes.widget.note.name": "Muistiinpano",
+  "plugin.notes.widget.note.description": "Yksi muistiinpano työpöydällä, kirjoitettavissa ja rastitettavissa tässä; uusin tai valitsemasi",
+  "plugin.notes.widget.recent.name": "Viimeisimmät muistiinpanot",
+  "plugin.notes.widget.recent.description": "Uusimmat muistiinpanosi, kiinnitetyt ensin; napautus avaa sen Muistiinpanoissa",
+  "plugin.notes.widget.notes": "Muistiinpanot",
+  "plugin.notes.widget.placeholder": "Kirjoita jotain",
+  "plugin.notes.widget.edit": "Muokkaa",
+  "plugin.notes.widget.empty": "Ei vielä muistiinpanoja",
+  "plugin.notes.widget.unavailable": "Muistiinpanot eivät ole käytettävissä",
+  "plugin.notes.widget.openNotes": "Avaa Muistiinpanot",
+  "plugin.notes.widget.openInNotes": "Avaa Muistiinpanoissa",
+  "plugin.notes.widget.mostRecent": "Uusin muistiinpano"
 }

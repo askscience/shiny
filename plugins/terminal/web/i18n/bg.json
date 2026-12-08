@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized светла",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Команда",
+  "plugin.terminal.widget.command.description": "Любимите ви команди: едно докосване изпълнява команда в Терминал и резултатът се показва тук",
+  "plugin.terminal.widget.title": "Команди",
+  "plugin.terminal.widget.empty": "Все още няма команди",
+  "plugin.terminal.widget.add": "Добави команда",
+  "plugin.terminal.widget.askCommand": "Команда за изпълнение",
+  "plugin.terminal.widget.askLabel": "Име на бутона",
+  "plugin.terminal.widget.run": "Изпълни {command} в Терминал",
+  "plugin.terminal.widget.type": "Въведи {command} в Терминал",
+  "plugin.terminal.widget.running": "Изпълнява се",
+  "plugin.terminal.widget.noOutput": "Няма резултат",
+  "plugin.terminal.widget.hint": "Тук се показва резултатът от последната команда, пусната оттук",
+  "plugin.terminal.widget.rename": "Преименувай",
+  "plugin.terminal.widget.edit": "Редактирай командата",
+  "plugin.terminal.widget.pressEnter": "Изпълни я (натисни Enter)",
+  "plugin.terminal.widget.moveUp": "Премести нагоре",
+  "plugin.terminal.widget.remove": "Премахни"
 }

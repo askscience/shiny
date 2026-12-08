@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Формат",
   "plugin.image.export.quality": "Качество",
   "plugin.image.export.save": "Запази",
-  "plugin.image.sheet.label": "Ефекти и корекции"
+  "plugin.image.sheet.label": "Ефекти и корекции",
+
+  "plugin.photos.widget.frame.name": "Фоторамка",
+  "plugin.photos.widget.frame.description": "Снимките ви една след друга: всички, албум или този ден през минали години",
+  "plugin.photos.widget.onThisDay": "На този ден",
+  "plugin.photos.widget.unavailable": "Снимките не са достъпни",
+  "plugin.photos.widget.empty": "Още няма снимки",
+  "plugin.photos.widget.openPhotos": "Отвори Снимки",
+  "plugin.photos.widget.openInPhotos": "Отвори в Снимки",
+  "plugin.photos.widget.sourceAll": "Всички снимки",
+  "plugin.photos.widget.sourceDay": "Този ден през минали години",
+  "plugin.photos.widget.sourceAlbum": "Албум",
+  "plugin.photos.widget.interval": "Смяна на всеки",
+  "plugin.photos.widget.seconds": "{n} секунди",
+  "plugin.photos.widget.minute": "1 минута",
+  "plugin.photos.widget.minutes": "{n} минути"
 }

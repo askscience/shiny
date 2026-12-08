@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kwantitatieve biologie",
   "plugin.reader.arxiv.cat.q_fin": "Kwantitatieve financiën",
   "plugin.reader.arxiv.cat.econ": "Economie",
-  "plugin.reader.arxiv.cat.eess": "Elektrotechniek en systeemwetenschappen"
+  "plugin.reader.arxiv.cat.eess": "Elektrotechniek en systeemwetenschappen",
+
+  "plugin.reader.widget.reading.name": "Aan het lezen",
+  "plugin.reader.widget.reading.description": "Het boek dat je leest, hoe ver je bent en een knop om verder te gaan waar je was gebleven",
+  "plugin.reader.widget.continue": "Verder lezen",
+  "plugin.reader.widget.empty": "Geen boek in uitvoering",
+  "plugin.reader.widget.openLibrary": "Bibliotheek openen",
+  "plugin.reader.widget.unavailable": "Lezer niet beschikbaar"
 }

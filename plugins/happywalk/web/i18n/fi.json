@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Pelaa",
+  "plugin.happywalk.widget.play.description": "Tähänastiset tapauksesi kaupunkinäkymän päällä, ja yhdellä napautuksella takaisin peliin",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Pelaa",
+  "plugin.happywalk.widget.firstCase": "Asiakas odottaa toimistolla",
+  "plugin.happywalk.widget.inCity": "Kaupungissa {city}",
+  "plugin.happywalk.widget.nextCase": "Tapaus {n}",
+  "plugin.happywalk.widget.solved": "Ratkaistu",
+  "plugin.happywalk.widget.level": "Taso",
+  "plugin.happywalk.widget.earned": "Ansaittu"
+}

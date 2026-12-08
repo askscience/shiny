@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Printing…",
   "plugin.browser.print.saved": "Saved {name} to Downloads",
   "plugin.browser.print.failed": "Could not print the page",
-  "plugin.browser.drm.nextStart": "Applies from the next start"
+  "plugin.browser.drm.nextStart": "Applies from the next start",
+  "plugin.browser.widget.bookmarks.name": "Bookmarks",
+  "plugin.browser.widget.bookmarks.description": "Your bookmarks as tiles, with a search that opens the browser",
+  "plugin.browser.widget.search": "Search the web",
+  "plugin.browser.widget.unavailable": "Bookmarks not available",
+  "plugin.browser.widget.empty": "No bookmarks yet",
+  "plugin.browser.widget.openBrowser": "Open Browser"
 }

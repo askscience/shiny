@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "calculator",
+      "icon": "ui/calculator",
+      "sizes": ["2x2", "2x3", "4x3"],
+      "default": "2x2",
+      "name": "Calculator",
+      "description": "A pocket calculator right on the desktop; tap the display to continue in the window"
+    }
+  ]
+}

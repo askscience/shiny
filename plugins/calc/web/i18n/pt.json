@@ -138,5 +138,11 @@
   "plugin.calc.tabs.moveLeft": "Mover para a esquerda",
   "plugin.calc.tabs.moveRight": "Mover para a direita",
   "plugin.calc.tabs.delete": "Eliminar folha",
-  "plugin.calc.tabs.deleteConfirm": "Eliminar a folha \"{name}\"? As fórmulas que a usam vão mostrar #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Eliminar a folha \"{name}\"? As fórmulas que a usam vão mostrar #REF!.",
+  "plugin.calc.widget.recent.name": "Planilhas recentes",
+  "plugin.calc.widget.recent.description": "As suas planilhas mais recentes: toque numa para a abrir ou crie uma nova",
+  "plugin.calc.widget.label": "Planilhas",
+  "plugin.calc.widget.new": "Nova planilha",
+  "plugin.calc.widget.empty": "Nenhuma planilha ainda",
+  "plugin.calc.widget.unavailable": "Indisponível de momento"
 }

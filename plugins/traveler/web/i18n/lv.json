@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Ceļojums",
+  "plugin.traveler.widget.trip.description": "Kur jūs esat, cik tālu šodien nokļuvāt un cik ātri, ar pēdējo dienasgrāmatas ierakstu",
+  "plugin.traveler.widget.today": "Šodien",
+  "plugin.traveler.widget.lastSeen": "Pēdējoreiz redzēts {when}",
+  "plugin.traveler.widget.diary": "Dienasgrāmata",
+  "plugin.traveler.widget.noDiary": "Vēl nav dienasgrāmatas ierakstu",
+  "plugin.traveler.widget.noPosition": "Vēl nav atrašanās vietas",
+  "plugin.traveler.widget.open": "Atvērt Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler nav pieejams"
+}

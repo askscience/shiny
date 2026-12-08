@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Matka",
+  "plugin.traveler.widget.trip.description": "Missä olet, kuinka pitkälle kuljit tänään ja kuinka nopeasti, sekä viimeisin päiväkirjamerkintäsi",
+  "plugin.traveler.widget.today": "Tänään",
+  "plugin.traveler.widget.lastSeen": "Viimeksi nähty {when}",
+  "plugin.traveler.widget.diary": "Päiväkirja",
+  "plugin.traveler.widget.noDiary": "Ei vielä päiväkirjamerkintöjä",
+  "plugin.traveler.widget.noPosition": "Ei vielä sijaintia",
+  "plugin.traveler.widget.open": "Avaa Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler ei ole saatavilla"
+}

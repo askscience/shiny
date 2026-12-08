@@ -178,5 +178,14 @@
   "plugin.files.bookmark.remove": "Noņemt no sānjoslas",
   "plugin.files.bookmark.removed": "“{name}” noņemta no sānjoslas",
   "plugin.files.bookmark.rename": "Pārdēvēt grāmatzīmi…",
-  "plugin.files.bookmark.renameTitle": "Grāmatzīmes nosaukums"
+  "plugin.files.bookmark.renameTitle": "Grāmatzīmes nosaukums",
+
+  "plugin.files.widget.recent.name": "Nesenie",
+  "plugin.files.widget.recent.description": "Faili, ar kuriem strādāji pēdējos, un to mapes, ar brīvo vietu diskā",
+  "plugin.files.widget.free": "{size} brīvi",
+  "plugin.files.widget.ofTotal": "no {size}",
+  "plugin.files.widget.diskTitle": "{free} brīvi no {total}",
+  "plugin.files.widget.openFiles": "Atvērt Failus",
+  "plugin.files.widget.empty": "Nav nesenu failu",
+  "plugin.files.widget.unavailable": "Faili nav pieejami"
 }

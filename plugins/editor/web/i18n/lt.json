@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Nepavyko įrašyti: {error}",
   "plugin.editor.toast.saved": "{name} įrašytas",
   "plugin.editor.toast.tooManyTabs": "Pirmiausia uždarykite kortelę",
-  "plugin.editor.toolbar.label": "Redaktoriaus veiksmai"
+  "plugin.editor.toolbar.label": "Redaktoriaus veiksmai",
+  "plugin.editor.widget.recent.name": "Naujausi failai",
+  "plugin.editor.widget.recent.description": "Paskutiniai atidaryti failai: bakstelėkite vieną, kad redaguotumėte, arba sukurkite naują failą",
+  "plugin.editor.widget.label": "Failai",
+  "plugin.editor.widget.new": "Naujas failas",
+  "plugin.editor.widget.empty": "Naujausių failų nėra",
+  "plugin.editor.widget.unavailable": "Šiuo metu nepasiekiama"
 }

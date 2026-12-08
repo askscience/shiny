@@ -313,5 +313,10 @@
   "plugin.pdf.toast.useWord": "Is téacs inléite amháin é seo: oscail in Word é chun é a athrú",
   "plugin.pdf.empty.writeInWord": "Scríobh in Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Oscail PDF chun é a léamh, trácht a dhéanamh air agus é a eagrú, nó scaoil .pdf anseo. Scríobhtar doiciméid in Word, a shábhálann iad mar PDF freisin.",
-  "plugin.pdf.menu.openInWord": "Oscail in Word"
+  "plugin.pdf.menu.openInWord": "Oscail in Word",
+  "plugin.pdf.widget.recent.name": "PDFanna le déanaí",
+  "plugin.pdf.widget.recent.description": "Na PDFanna is déanaí agat: tapáil ceann chun é a léamh",
+  "plugin.pdf.widget.label": "PDFanna",
+  "plugin.pdf.widget.empty": "Níl aon PDF ann fós",
+  "plugin.pdf.widget.unavailable": "Níl sé ar fáil faoi láthair"
 }

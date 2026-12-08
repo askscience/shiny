@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Emptying the notes trash…",
   "plugin.notes.steps.tags": "Listing the tags…",
   "plugin.notes.steps.export": "Saving the note as a file…",
-  "plugin.notes.steps.import": "Importing the file…"
+  "plugin.notes.steps.import": "Importing the file…",
+
+  "plugin.notes.widget.note.name": "Note",
+  "plugin.notes.widget.note.description": "One note on the desktop, written and ticked right here; the most recent or the one you choose",
+  "plugin.notes.widget.recent.name": "Recent notes",
+  "plugin.notes.widget.recent.description": "Your latest notes, pinned first; a tap opens one in Notes",
+  "plugin.notes.widget.notes": "Notes",
+  "plugin.notes.widget.placeholder": "Write something",
+  "plugin.notes.widget.edit": "Edit",
+  "plugin.notes.widget.empty": "No notes yet",
+  "plugin.notes.widget.unavailable": "Notes not available",
+  "plugin.notes.widget.openNotes": "Open Notes",
+  "plugin.notes.widget.openInNotes": "Open in Notes",
+  "plugin.notes.widget.mostRecent": "Most recent note"
 }

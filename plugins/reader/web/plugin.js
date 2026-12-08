@@ -933,8 +933,11 @@ async function savePosition() {
   book.chapter = chapterIndex;
   book.offset = offset;
   try {
-    const res = await putJson(`/api/reader/books/${enc(book.book_id)}/position`, { chapter: chapterIndex, offset, fraction });
+    const id = book.book_id;
+    const res = await putJson(`/api/reader/books/${enc(id)}/position`, { chapter: chapterIndex, offset, fraction });
     if (res && book) book.progress = res.progress;
+    // The desktop widget follows the reading.
+    if (res) window.dispatchEvent(new CustomEvent('reader:position', { detail: { book_id: id, progress: res.progress } }));
   } catch (_) { /* the next turn saves again */ }
 }
 

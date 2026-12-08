@@ -169,5 +169,11 @@
   "plugin.browser.print.working": "Друк…",
   "plugin.browser.print.saved": "{name} збережено в Завантаженнях",
   "plugin.browser.print.failed": "Не вдалося надрукувати сторінку",
-  "plugin.browser.drm.nextStart": "Діє з наступного запуску"
+  "plugin.browser.drm.nextStart": "Діє з наступного запуску",
+  "plugin.browser.widget.bookmarks.name": "Закладки",
+  "plugin.browser.widget.bookmarks.description": "Ваші закладки плитками і пошук, що відкриває браузер",
+  "plugin.browser.widget.search": "Шукати в інтернеті",
+  "plugin.browser.widget.unavailable": "Закладки недоступні",
+  "plugin.browser.widget.empty": "Поки немає закладок",
+  "plugin.browser.widget.openBrowser": "Відкрити Браузер"
 }

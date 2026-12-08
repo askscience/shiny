@@ -48,6 +48,8 @@ It is part of the OpenDocument office suite alongside
   colours, alignment, lists, links, pictures, tables, page breaks), a bottom
   status line with zoom, Word/PDF export, a **Design** dialog and an **AI**
   menu that asks the assistant about the open document.
+- **Desktop widget** "Recent documents": the latest documents, a tap opens
+  one, + starts a new one; at 4x4 the first page big ([window.md](window.md#widget)).
 - **A persona fragment** — *"a writer's assistant; draft, edit and manage the
   user's documents"* — plus the embedded [skill](../skills/word.md) that teaches the
   agent the `doc_*` contract.

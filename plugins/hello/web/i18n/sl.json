@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Živjo",
+  "plugin.hello.widget.hello.description": "Pozdrav in števec: zgled pripomočka, ki ga kopirate, ko pišete svojega",
+  "plugin.hello.widget.title": "Živjo",
+  "plugin.hello.widget.morning": "Dobro jutro",
+  "plugin.hello.widget.afternoon": "Dober dan",
+  "plugin.hello.widget.evening": "Dober večer",
+  "plugin.hello.widget.add": "Dodaj {n}",
+  "plugin.hello.widget.step": "Štej po {n}",
+  "plugin.hello.widget.reset": "Ponastavi števec"
+}

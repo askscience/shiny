@@ -142,28 +142,34 @@ function ensureStylesheet() {
 
 /* ── API ────────────────────────────────────────────────────── */
 
+/** Tell other views (the Favorites widget) that the address book changed. */
+function changed(value) {
+  window.dispatchEvent(new CustomEvent('contacts:changed', { detail: { source: 'window' } }));
+  return value;
+}
+
 const api = {
   list: () => apiFetch('/api/contacts').then((r) => r?.data || {}),
   get: (id) => apiFetch(`/api/contacts/${encodeURIComponent(id)}`).then((r) => r?.data),
-  create: (body) => apiFetch('/api/contacts', { method: 'POST', body: JSON.stringify(body) }).then((r) => r?.data),
-  update: (id, body) => apiFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }).then((r) => r?.data),
-  remove: (id) => apiFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
-  removeMany: (ids) => apiFetch('/api/contacts/delete', { method: 'POST', body: JSON.stringify({ ids }) }).then((r) => r?.data),
+  create: (body) => apiFetch('/api/contacts', { method: 'POST', body: JSON.stringify(body) }).then((r) => changed(r?.data)),
+  update: (id, body) => apiFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(body) }).then((r) => changed(r?.data)),
+  remove: (id) => apiFetch(`/api/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' }).then(changed),
+  removeMany: (ids) => apiFetch('/api/contacts/delete', { method: 'POST', body: JSON.stringify({ ids }) }).then((r) => changed(r?.data)),
   photo: (id, data) => apiFetch(`/api/contacts/${encodeURIComponent(id)}/photo`, data
     ? { method: 'PUT', body: JSON.stringify({ data }) }
-    : { method: 'DELETE' }).then((r) => r?.data),
+    : { method: 'DELETE' }).then((r) => changed(r?.data)),
   assign: (ids, group, add = true) => apiFetch('/api/contacts/groups/assign', { method: 'POST', body: JSON.stringify({ ids, group, add }) }),
   renameGroup: (from, to) => apiFetch('/api/contacts/groups/rename', { method: 'POST', body: JSON.stringify({ from, to }) }),
   duplicates: () => apiFetch('/api/contacts/duplicates').then((r) => r?.data?.groups || []),
-  merge: (ids) => apiFetch('/api/contacts/merge', { method: 'POST', body: JSON.stringify({ ids }) }).then((r) => r?.data),
-  importVcf: (vcf) => apiFetch('/api/contacts/import', { method: 'POST', body: JSON.stringify({ vcf }) }).then((r) => r?.data),
+  merge: (ids) => apiFetch('/api/contacts/merge', { method: 'POST', body: JSON.stringify({ ids }) }).then((r) => changed(r?.data)),
+  importVcf: (vcf) => apiFetch('/api/contacts/import', { method: 'POST', body: JSON.stringify({ vcf }) }).then((r) => changed(r?.data)),
   exportVcf: (body) => apiFetch('/api/contacts/export', { method: 'POST', body: JSON.stringify(body), responseType: 'blob' }),
   birthdays: (days) => apiFetch(`/api/contacts/birthdays?days=${days}`).then((r) => r?.data?.birthdays || []),
   saveSettings: (body) => apiFetch('/api/contacts/settings', { method: 'PUT', body: JSON.stringify(body) }).then((r) => r?.data),
   accounts: () => apiFetch('/api/contacts/accounts').then((r) => r?.data?.accounts || []),
   addAccount: (body) => apiFetch('/api/contacts/accounts', { method: 'POST', body: JSON.stringify(body) }).then((r) => r?.data),
   removeAccount: (id, keep) => apiFetch(`/api/contacts/accounts/${encodeURIComponent(id)}?keep=${keep ? 1 : 0}`, { method: 'DELETE' }),
-  sync: (id) => apiFetch(`/api/contacts/accounts/${encodeURIComponent(id)}/sync`, { method: 'POST' }).then((r) => r?.data),
+  sync: (id) => apiFetch(`/api/contacts/accounts/${encodeURIComponent(id)}/sync`, { method: 'POST' }).then((r) => changed(r?.data)),
 };
 
 /* ── Loading ────────────────────────────────────────────────── */

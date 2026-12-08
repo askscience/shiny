@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Nagrywanie",
+  "plugin.capture.widget.rec.description": "Uruchamiaj i zatrzymuj nagrywanie ekranu, śledź je na żywo i odtwórz ostatni film",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Nagraj ekran",
+  "plugin.capture.widget.stop": "Zatrzymaj",
+  "plugin.capture.widget.pause": "Wstrzymaj",
+  "plugin.capture.widget.resume": "Wznów",
+  "plugin.capture.widget.recording": "Nagrywanie",
+  "plugin.capture.widget.paused": "Wstrzymano",
+  "plugin.capture.widget.live": "Na żywo",
+  "plugin.capture.widget.liveOn": "Na żywo w {names}",
+  "plugin.capture.widget.play": "Odtwórz ostatni film",
+  "plugin.capture.widget.empty": "Brak filmów",
+  "plugin.capture.widget.unavailable": "Capture niedostępny",
+  "plugin.capture.widget.startFailed": "Nie udało się rozpocząć nagrywania"
+}

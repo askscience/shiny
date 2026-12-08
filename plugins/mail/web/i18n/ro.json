@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Salvează",
   "plugin.mail.settings.signatureTitle": "Semnătură pentru {email}",
   "plugin.mail.toast.signatureSaved": "Semnătură salvată",
-  "plugin.mail.compose.suggestions": "Destinatari sugerați"
+  "plugin.mail.compose.suggestions": "Destinatari sugerați",
+  "plugin.mail.widget.inbox.name": "Mesaje primite",
+  "plugin.mail.widget.inbox.description": "E-mailurile necitite și cele mai noi mesaje, cu un buton pentru unul nou",
+  "plugin.mail.widget.unread": "Necitite",
+  "plugin.mail.widget.noAccount": "Niciun cont de e-mail",
+  "plugin.mail.widget.unavailable": "E-mailul nu este disponibil",
+  "plugin.mail.widget.openMail": "Deschide E-mail",
+  "plugin.mail.widget.empty": "Niciun mesaj",
+  "plugin.mail.widget.allAccounts": "Toate conturile"
 }

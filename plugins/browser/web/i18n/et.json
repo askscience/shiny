@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Prinditakse…",
   "plugin.browser.print.saved": "{name} salvestati allalaadimistesse",
   "plugin.browser.print.failed": "Lehte ei saanud printida",
-  "plugin.browser.drm.nextStart": "Kehtib järgmisest käivitusest"
+  "plugin.browser.drm.nextStart": "Kehtib järgmisest käivitusest",
+  "plugin.browser.widget.bookmarks.name": "Järjehoidjad",
+  "plugin.browser.widget.bookmarks.description": "Sinu järjehoidjad paanidena ja otsing, mis avab brauseri",
+  "plugin.browser.widget.search": "Otsi veebist",
+  "plugin.browser.widget.unavailable": "Järjehoidjad pole saadaval",
+  "plugin.browser.widget.empty": "Järjehoidjaid veel pole",
+  "plugin.browser.widget.openBrowser": "Ava Brauser"
 }

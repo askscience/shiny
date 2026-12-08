@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "recent",
+      "icon": "apps/editor",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Recent files",
+      "description": "The files you opened last: tap one to edit it, or start a new file"
+    }
+  ]
+}

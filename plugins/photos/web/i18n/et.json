@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Vorming",
   "plugin.image.export.quality": "Kvaliteet",
   "plugin.image.export.save": "Salvesta",
-  "plugin.image.sheet.label": "Stiilid ja kohandused"
+  "plugin.image.sheet.label": "Stiilid ja kohandused",
+
+  "plugin.photos.widget.frame.name": "Fotoraam",
+  "plugin.photos.widget.frame.description": "Sinu fotod üksteise järel: kõik, album või see päev varasematel aastatel",
+  "plugin.photos.widget.onThisDay": "Sel päeval",
+  "plugin.photos.widget.unavailable": "Fotod pole saadaval",
+  "plugin.photos.widget.empty": "Fotosid veel pole",
+  "plugin.photos.widget.openPhotos": "Ava Fotod",
+  "plugin.photos.widget.openInPhotos": "Ava Fotodes",
+  "plugin.photos.widget.sourceAll": "Kõik fotod",
+  "plugin.photos.widget.sourceDay": "See päev varasematel aastatel",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Vahetuse sagedus",
+  "plugin.photos.widget.seconds": "{n} sekundi järel",
+  "plugin.photos.widget.minute": "1 minuti järel",
+  "plugin.photos.widget.minutes": "{n} minuti järel"
 }

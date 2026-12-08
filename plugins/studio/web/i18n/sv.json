@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Dämpning",
   "plugin.studio.param.predelay": "Förfördröjning",
   "plugin.studio.param.width": "Bredd",
-  "plugin.studio.param.spread": "Spridning"
+  "plugin.studio.param.spread": "Spridning",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Dina senaste projekt och din senaste rendering, redo att spelas",
+  "plugin.studio.widget.empty": "Inga projekt ännu",
+  "plugin.studio.widget.open": "Öppna Studio",
+  "plugin.studio.widget.unavailable": "Studio är inte tillgänglig",
+  "plugin.studio.widget.playRender": "Spela den senaste renderingen",
+  "plugin.studio.widget.pause": "Pausa",
+  "plugin.studio.widget.lastRender": "Senaste rendering",
+  "plugin.studio.widget.untitled": "Namnlös"
 }

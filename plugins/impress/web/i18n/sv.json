@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Mörk",
   "plugin.impress.color.none": "Ingen",
   "plugin.impress.toolbar.inspector": "Bildinställningar",
-  "plugin.impress.inspector.title": "Bild"
+  "plugin.impress.inspector.title": "Bild",
+  "plugin.impress.widget.recent.name": "Senaste presentationer",
+  "plugin.impress.widget.recent.description": "Dina senaste presentationer med omslag: tryck på en för att öppna den eller börja på en ny",
+  "plugin.impress.widget.label": "Presentationer",
+  "plugin.impress.widget.new": "Ny presentation",
+  "plugin.impress.widget.empty": "Inga presentationer än",
+  "plugin.impress.widget.unavailable": "Inte tillgänglig just nu"
 }

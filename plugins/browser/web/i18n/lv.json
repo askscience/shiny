@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "Drukā…",
   "plugin.browser.print.saved": "{name} saglabāts lejupielādēs",
   "plugin.browser.print.failed": "Lapu neizdevās izdrukāt",
-  "plugin.browser.drm.nextStart": "Darbojas no nākamās palaišanas"
+  "plugin.browser.drm.nextStart": "Darbojas no nākamās palaišanas",
+  "plugin.browser.widget.bookmarks.name": "Grāmatzīmes",
+  "plugin.browser.widget.bookmarks.description": "Tavas grāmatzīmes flīzēs un meklēšana, kas atver pārlūku",
+  "plugin.browser.widget.search": "Meklēt tīmeklī",
+  "plugin.browser.widget.unavailable": "Grāmatzīmes nav pieejamas",
+  "plugin.browser.widget.empty": "Vēl nav grāmatzīmju",
+  "plugin.browser.widget.openBrowser": "Atvērt Pārlūku"
 }

@@ -50,5 +50,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized svetla",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Ukaz",
+  "plugin.terminal.widget.command.description": "Vaši priljubljeni ukazi: dotik zažene ukaz v Terminalu, izpis pa se prikaže tukaj",
+  "plugin.terminal.widget.title": "Ukazi",
+  "plugin.terminal.widget.empty": "Še ni ukazov",
+  "plugin.terminal.widget.add": "Dodaj ukaz",
+  "plugin.terminal.widget.askCommand": "Ukaz za zagon",
+  "plugin.terminal.widget.askLabel": "Ime na gumbu",
+  "plugin.terminal.widget.run": "Zaženi {command} v Terminalu",
+  "plugin.terminal.widget.type": "Vpiši {command} v Terminal",
+  "plugin.terminal.widget.running": "Teče",
+  "plugin.terminal.widget.noOutput": "Ni izpisa",
+  "plugin.terminal.widget.hint": "Tukaj se prikaže izpis zadnjega ukaza, zagnanega od tod",
+  "plugin.terminal.widget.rename": "Preimenuj",
+  "plugin.terminal.widget.edit": "Uredi ukaz",
+  "plugin.terminal.widget.pressEnter": "Zaženi (pritisni Enter)",
+  "plugin.terminal.widget.moveUp": "Premakni gor",
+  "plugin.terminal.widget.remove": "Odstrani"
 }

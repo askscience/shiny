@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "play",
+      "icon": "ui/walk",
+      "sizes": ["2x2", "4x2"],
+      "default": "4x2",
+      "name": "Play",
+      "description": "Your cases so far over a view of the city, and one tap back into the game"
+    }
+  ]
+}

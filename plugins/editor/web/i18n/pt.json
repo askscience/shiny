@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Não foi possível guardar: {error}",
   "plugin.editor.toast.saved": "{name} guardado",
   "plugin.editor.toast.tooManyTabs": "Feche primeiro um separador",
-  "plugin.editor.toolbar.label": "Ações do editor"
+  "plugin.editor.toolbar.label": "Ações do editor",
+  "plugin.editor.widget.recent.name": "Ficheiros recentes",
+  "plugin.editor.widget.recent.description": "Os últimos ficheiros abertos: toque num para o editar ou crie um ficheiro novo",
+  "plugin.editor.widget.label": "Ficheiros",
+  "plugin.editor.widget.new": "Novo ficheiro",
+  "plugin.editor.widget.empty": "Sem ficheiros recentes",
+  "plugin.editor.widget.unavailable": "Indisponível de momento"
 }

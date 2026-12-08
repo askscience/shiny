@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Dia duit",
+  "plugin.hello.widget.hello.description": "Beannacht agus áiritheoir: an giuirléid samplach le cóipeáil agus do cheann féin á scríobh agat",
+  "plugin.hello.widget.title": "Dia duit",
+  "plugin.hello.widget.morning": "Maidin mhaith",
+  "plugin.hello.widget.afternoon": "Tráthnóna maith",
+  "plugin.hello.widget.evening": "Tráthnóna maith",
+  "plugin.hello.widget.add": "Cuir {n} leis",
+  "plugin.hello.widget.step": "Comhair de réir {n}",
+  "plugin.hello.widget.reset": "Athshocraigh an t-áiritheoir"
+}

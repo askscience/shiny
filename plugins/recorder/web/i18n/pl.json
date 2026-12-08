@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Przycinam nagranie…",
   "plugin.recorder.steps.export": "Eksportuję nagranie…",
   "plugin.recorder.steps.record": "Przygotowuję dyktafon…",
-  "plugin.recorder.steps.settings": "Sprawdzam ustawienia dyktafonu…"
+  "plugin.recorder.steps.settings": "Sprawdzam ustawienia dyktafonu…",
+  "plugin.recorder.widget.record.name": "Nagrywaj",
+  "plugin.recorder.widget.record.description": "Duży przycisk nagrywania, czas podczas nagrywania i ostatnia notatka do odtworzenia",
+  "plugin.recorder.widget.paused": "Wstrzymano",
+  "plugin.recorder.widget.starting": "Uruchamianie",
+  "plugin.recorder.widget.unavailable": "Nagrania niedostępne",
+  "plugin.recorder.widget.empty": "Brak nagrań",
+  "plugin.recorder.widget.pause": "Wstrzymaj",
+  "plugin.recorder.widget.play": "Odtwórz ostatnie nagranie",
+  "plugin.recorder.widget.open": "Otwórz w Dyktafonie",
+  "plugin.recorder.widget.untitled": "Notatka głosowa",
+  "plugin.recorder.widget.last": "Ostatnie nagranie"
 }

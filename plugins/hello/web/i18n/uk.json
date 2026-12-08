@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Привіт",
+  "plugin.hello.widget.hello.description": "Привітання й лічильник: приклад віджета, який можна скопіювати для власного",
+  "plugin.hello.widget.title": "Привіт",
+  "plugin.hello.widget.morning": "Доброго ранку",
+  "plugin.hello.widget.afternoon": "Добрий день",
+  "plugin.hello.widget.evening": "Добрий вечір",
+  "plugin.hello.widget.add": "Додати {n}",
+  "plugin.hello.widget.step": "Рахувати по {n}",
+  "plugin.hello.widget.reset": "Скинути лічильник"
+}

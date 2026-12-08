@@ -156,5 +156,11 @@
   "plugin.impress.color.dark": "Tamsi",
   "plugin.impress.color.none": "Nėra",
   "plugin.impress.toolbar.inspector": "Skaidrės nustatymai",
-  "plugin.impress.inspector.title": "Skaidrė"
+  "plugin.impress.inspector.title": "Skaidrė",
+  "plugin.impress.widget.recent.name": "Naujausios pateiktys",
+  "plugin.impress.widget.recent.description": "Jūsų naujausios pateiktys su viršeliais: bakstelėkite vieną, kad atidarytumėte, arba pradėkite naują",
+  "plugin.impress.widget.label": "Pateiktys",
+  "plugin.impress.widget.new": "Nauja pateiktis",
+  "plugin.impress.widget.empty": "Dar nėra pateikčių",
+  "plugin.impress.widget.unavailable": "Šiuo metu nepasiekiama"
 }

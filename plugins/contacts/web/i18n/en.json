@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "School",
   "plugin.contacts.add.email": "Add email",
   "plugin.contacts.add.phone": "Add phone",
-  "plugin.contacts.add.url": "Add website"
+  "plugin.contacts.add.url": "Add website",
+  "plugin.contacts.widget.favorites.name": "Favourites",
+  "plugin.contacts.widget.favorites.description": "Your favourite contacts as round tiles; tap one to open it",
+  "plugin.contacts.widget.contacts": "Contacts",
+  "plugin.contacts.widget.unavailable": "Contacts not available",
+  "plugin.contacts.widget.empty": "No contacts yet",
+  "plugin.contacts.widget.openContacts": "Open Contacts"
 }

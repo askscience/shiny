@@ -68,9 +68,58 @@ fenced code, rules, GFM tables, bold, italic, strikethrough, `==mark==`,
 inline code, links (http, https, mailto, tel), autolinks, pictures (own
 files, `data:image/*`, http(s)) and hashtag pills.
 
+## Widget
+
+`web/widgets.json` offers two desktop widgets, drawn by `web/widget.js`
+with `web/widget.css` (prefix `notes-w-`; the window's `plugin.css` is not
+loaded on the desktop, so the widget styles the rendered markdown itself).
+
+**`note` ("Note")**, sizes 2x2 (default), 4x2, 4x4:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The note's title in the head (a pin icon when pinned, the note's colour as a bar), the note rendered below, fading out at the bottom. |
+| 4x2 | The same, wider. |
+| 4x4 | The note on top, then "Recent notes": the latest other notes (title, date, first line), as many as fit. |
+
+Which note: the one chosen in the widget's settings (`config.note`; the
+cog in edit mode or its context menu lists "Most recent note" and the
+latest notes), by default the note changed last (`updated_at`, so a pinned
+note that has not changed lately is not it). A chosen note that went to
+the trash falls back to the most recent. A first heading that repeats the
+title is left out of the rendering.
+
+Interactions: a checklist box ticks the item in place
+(`toggleTaskLine`, saved at once); a link opens through the link router; a
+tag opens the note in the window; a tap anywhere else on the text turns
+the note into a plain text field (the markdown source), saved by itself
+800 ms after the last keystroke with `PUT /api/notes/:id` and flushed when
+the field loses focus (Escape leaves it), then rendered again. A reload
+never replaces the text being typed; a failed save outlines the field in
+red and is retried. The head's button opens the note in the window.
+
+**`recent` ("Recent notes")**, sizes 2x2 (default), 4x2, 4x4: the latest
+notes as the window lists them (pinned first, then by last change), one
+line of title and one of text each, with the note's colour as a bar; 4x2
+in two columns (one on a narrow phone card), 4x4 with the date at the end
+of each title. Rows that do not fit are left out. A tap opens the note; the
+head's plus opens the window on a new note.
+
+Empty: "No notes yet" with a button that opens Notes; "Notes not
+available" when the server does not answer.
+
+Data: `GET /api/notes?view=notes&limit=24` and `GET /api/notes/:id`,
+reloaded every minute while the desktop is visible, on `notes:changed` and
+on a `notes_*` assistant action. Hand-offs to the window (`plugin:focus`
+or, before it mounts, `openPluginWith`): `{ note }` shows a note,
+`{ new: true }` starts one. Both sides send `notes:changed`
+(`{ note_id, source: 'widget' | 'window' }`) after a save; the window
+reloads the open note from a widget save unless it is being edited there.
+
 ## Verification
 
-`node plugins/notes/web/markdown.test.mjs`. The window was also driven in
+`node plugins/notes/web/markdown.test.mjs` and
+`node plugins/notes/web/widget.test.mjs` (the widgets against a DOM shim). The window was also driven in
 Playwright against an in-memory API at desktop, a 420 px window, phone
 portrait and landscape (rows, opening, Read mode and ticking a box, list
 continuation while creating a note, search highlight, the trash), with no

@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Γεια",
+  "plugin.hello.widget.hello.description": "Ένας χαιρετισμός και ένας μετρητής: το παράδειγμα γραφικού στοιχείου για αντιγραφή όταν γράφετε το δικό σας",
+  "plugin.hello.widget.title": "Γεια",
+  "plugin.hello.widget.morning": "Καλημέρα",
+  "plugin.hello.widget.afternoon": "Καλό απόγευμα",
+  "plugin.hello.widget.evening": "Καλησπέρα",
+  "plugin.hello.widget.add": "Πρόσθεση {n}",
+  "plugin.hello.widget.step": "Μέτρηση ανά {n}",
+  "plugin.hello.widget.reset": "Μηδενισμός μετρητή"
+}

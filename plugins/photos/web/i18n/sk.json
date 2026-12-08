@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Formát",
   "plugin.image.export.quality": "Kvalita",
   "plugin.image.export.save": "Uložiť",
-  "plugin.image.sheet.label": "Filtre a úpravy"
+  "plugin.image.sheet.label": "Filtre a úpravy",
+
+  "plugin.photos.widget.frame.name": "Fotorámik",
+  "plugin.photos.widget.frame.description": "Vaše fotky jedna po druhej: všetky, album alebo tento deň v minulých rokoch",
+  "plugin.photos.widget.onThisDay": "V tento deň",
+  "plugin.photos.widget.unavailable": "Fotky nie sú k dispozícii",
+  "plugin.photos.widget.empty": "Zatiaľ žiadne fotky",
+  "plugin.photos.widget.openPhotos": "Otvoriť Fotky",
+  "plugin.photos.widget.openInPhotos": "Otvoriť vo Fotkách",
+  "plugin.photos.widget.sourceAll": "Všetky fotky",
+  "plugin.photos.widget.sourceDay": "Tento deň v minulých rokoch",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Meniť každých",
+  "plugin.photos.widget.seconds": "{n} sekúnd",
+  "plugin.photos.widget.minute": "1 minútu",
+  "plugin.photos.widget.minutes": "{n} minút"
 }

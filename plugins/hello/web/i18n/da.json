@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Hej",
+  "plugin.hello.widget.hello.description": "En hilsen og en tæller: eksempelwidgetten, du kan kopiere, når du skriver din egen",
+  "plugin.hello.widget.title": "Hej",
+  "plugin.hello.widget.morning": "Godmorgen",
+  "plugin.hello.widget.afternoon": "God eftermiddag",
+  "plugin.hello.widget.evening": "God aften",
+  "plugin.hello.widget.add": "Læg {n} til",
+  "plugin.hello.widget.step": "Tæl med {n}",
+  "plugin.hello.widget.reset": "Nulstil tælleren"
+}

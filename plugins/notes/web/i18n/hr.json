@@ -126,5 +126,18 @@
   "plugin.notes.steps.emptyTrash": "Praznim koš za smeće s bilješkama…",
   "plugin.notes.steps.tags": "Popisujem oznake…",
   "plugin.notes.steps.export": "Spremam bilješku kao datoteku…",
-  "plugin.notes.steps.import": "Uvozim datoteku…"
+  "plugin.notes.steps.import": "Uvozim datoteku…",
+
+  "plugin.notes.widget.note.name": "Bilješka",
+  "plugin.notes.widget.note.description": "Jedna bilješka na radnoj površini, pišete je i označavate ovdje; najnovija ili ona koju odaberete",
+  "plugin.notes.widget.recent.name": "Nedavne bilješke",
+  "plugin.notes.widget.recent.description": "Vaše najnovije bilješke, prvo prikvačene; dodir otvara bilješku u Bilješkama",
+  "plugin.notes.widget.notes": "Bilješke",
+  "plugin.notes.widget.placeholder": "Napišite nešto",
+  "plugin.notes.widget.edit": "Uredi",
+  "plugin.notes.widget.empty": "Još nema bilješki",
+  "plugin.notes.widget.unavailable": "Bilješke nisu dostupne",
+  "plugin.notes.widget.openNotes": "Otvori Bilješke",
+  "plugin.notes.widget.openInNotes": "Otvori u Bilješkama",
+  "plugin.notes.widget.mostRecent": "Najnovija bilješka"
 }

@@ -67,6 +67,7 @@ and `target_triple`/`signature` = `None`.
 | REST routes | 37 routes under `/api/browser/*`, all `auth` |
 | Migrations | `002` to `009` creating `liteaura_history`, `browser_settings`, `browser_downloads`, `browser_bookmarks`, `browser_vault`, `browser_passwords`, `browser_site_zoom` |
 | Window surface | `web/plugin.js` + `web/plugin.css` + `web/icon.svg`, served at `/plugins/browser/` |
+| Desktop widget | `web/widgets.json` + `web/widget.js` + `web/widget.css`: "Bookmarks", the bookmarks as favicon tiles with a web search at 4x sizes (see [`window.md`](window.md#bookmarks-widget)) |
 | Link handler | `capabilities = ["open-urls"]` — the default target of core's `web/js/linkRouter.js`; links clicked anywhere in the app open here as new tabs (see [`window.md`](window.md)) |
 | `on_load` work | Idempotent schema repairs (`history`, `settings`, `downloads`, `bookmarks`, `vault`) and a background ad-filter load |
 | Persona/window identity | `data-plugin="browser"`, route namespace `browser`, artifact owner `browser` |

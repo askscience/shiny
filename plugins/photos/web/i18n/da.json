@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Kvalitet",
   "plugin.image.export.save": "Gem",
-  "plugin.image.sheet.label": "Effekter og justeringer"
+  "plugin.image.sheet.label": "Effekter og justeringer",
+
+  "plugin.photos.widget.frame.name": "Fotoramme",
+  "plugin.photos.widget.frame.description": "Dine fotos efter hinanden: alle, et album eller denne dag i tidligere år",
+  "plugin.photos.widget.onThisDay": "På denne dag",
+  "plugin.photos.widget.unavailable": "Fotos er ikke tilgængelige",
+  "plugin.photos.widget.empty": "Ingen fotos endnu",
+  "plugin.photos.widget.openPhotos": "Åbn Fotos",
+  "plugin.photos.widget.openInPhotos": "Åbn i Fotos",
+  "plugin.photos.widget.sourceAll": "Alle fotos",
+  "plugin.photos.widget.sourceDay": "Denne dag i tidligere år",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Skift hver",
+  "plugin.photos.widget.seconds": "{n} sekunder",
+  "plugin.photos.widget.minute": "1 minut",
+  "plugin.photos.widget.minutes": "{n} minutter"
 }

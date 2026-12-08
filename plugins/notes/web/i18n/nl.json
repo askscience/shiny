@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Prullenbak van notities legen…",
   "plugin.notes.steps.tags": "Tags opsommen…",
   "plugin.notes.steps.export": "Notitie als bestand opslaan…",
-  "plugin.notes.steps.import": "Bestand importeren…"
+  "plugin.notes.steps.import": "Bestand importeren…",
+
+  "plugin.notes.widget.note.name": "Notitie",
+  "plugin.notes.widget.note.description": "Eén notitie op het bureaublad, hier te schrijven en af te vinken; de nieuwste of die je kiest",
+  "plugin.notes.widget.recent.name": "Recente notities",
+  "plugin.notes.widget.recent.description": "Je nieuwste notities, vastgezette eerst; een tik opent er een in Notities",
+  "plugin.notes.widget.notes": "Notities",
+  "plugin.notes.widget.placeholder": "Schrijf iets",
+  "plugin.notes.widget.edit": "Bewerken",
+  "plugin.notes.widget.empty": "Nog geen notities",
+  "plugin.notes.widget.unavailable": "Notities niet beschikbaar",
+  "plugin.notes.widget.openNotes": "Notities openen",
+  "plugin.notes.widget.openInNotes": "Openen in Notities",
+  "plugin.notes.widget.mostRecent": "Nieuwste notitie"
 }

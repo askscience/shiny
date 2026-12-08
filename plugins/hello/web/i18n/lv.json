@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Sveiki",
+  "plugin.hello.widget.hello.description": "Sveiciens un skaitītājs: parauga logrīks, ko kopēt, rakstot savu",
+  "plugin.hello.widget.title": "Sveiki",
+  "plugin.hello.widget.morning": "Labrīt",
+  "plugin.hello.widget.afternoon": "Labdien",
+  "plugin.hello.widget.evening": "Labvakar",
+  "plugin.hello.widget.add": "Pievienot {n}",
+  "plugin.hello.widget.step": "Skaitīt pa {n}",
+  "plugin.hello.widget.reset": "Atiestatīt skaitītāju"
+}

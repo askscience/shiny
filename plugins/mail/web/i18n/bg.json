@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Запази",
   "plugin.mail.settings.signatureTitle": "Подпис за {email}",
   "plugin.mail.toast.signatureSaved": "Подписът е запазен",
-  "plugin.mail.compose.suggestions": "Предложени получатели"
+  "plugin.mail.compose.suggestions": "Предложени получатели",
+  "plugin.mail.widget.inbox.name": "Входящи",
+  "plugin.mail.widget.inbox.description": "Непрочетената поща и последните писма, с бутон за ново писмо",
+  "plugin.mail.widget.unread": "Непрочетени",
+  "plugin.mail.widget.noAccount": "Няма пощенски акаунт",
+  "plugin.mail.widget.unavailable": "Пощата не е достъпна",
+  "plugin.mail.widget.openMail": "Отвори Поща",
+  "plugin.mail.widget.empty": "Няма писма",
+  "plugin.mail.widget.allAccounts": "Всички акаунти"
 }

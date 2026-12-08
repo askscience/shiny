@@ -1,0 +1,12 @@
+{
+  "plugin.traveler.widget.title": "Traveler",
+  "plugin.traveler.widget.trip.name": "Resa",
+  "plugin.traveler.widget.trip.description": "Var du är, hur långt du har kommit i dag och hur fort, med ditt senaste dagboksinlägg",
+  "plugin.traveler.widget.today": "I dag",
+  "plugin.traveler.widget.lastSeen": "Senast sedd {when}",
+  "plugin.traveler.widget.diary": "Dagbok",
+  "plugin.traveler.widget.noDiary": "Inga dagboksinlägg ännu",
+  "plugin.traveler.widget.noPosition": "Ingen position ännu",
+  "plugin.traveler.widget.open": "Öppna Traveler",
+  "plugin.traveler.widget.unavailable": "Traveler är inte tillgänglig"
+}

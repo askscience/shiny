@@ -45,6 +45,13 @@
  * Closing the window does NOT kill the shells: the tab list lives in
  * `sessionStorage`, so reopening (or reloading the page) reattaches every tab
  * and replays recent output.
+ *
+ *   widget → the desktop Command widget (widget.js) opens the window with
+ *            `{ run: command, enter }` (openPluginWith): a new tab types the
+ *            command once its shell is ready (Enter too, only with the
+ *            widget's one-time `token`, and unless `enter` is
+ *            false), and what it prints until the shell goes quiet is kept
+ *            as plain text for the widget (`terminal:run`, `RUN_KEY`)
  */
 
 import {
@@ -65,7 +72,7 @@ import {
 import {
   PALETTE_NAMES, DEFAULT_PALETTE, paletteVars, normalizePalette,
   DEFAULT_FONT_SIZE, clampFontSize, terminalShortcut, removeLeaf, splitLeaf, leaves, layoutToStored, storedToLayout,
-  neighbourLeaf,
+  neighbourLeaf, runOutputText,
 } from './panes.js';
 
 const { apiFetch, getToken } = coreApi;
@@ -1025,6 +1032,8 @@ function createTab({ sessionId = null, layout = null, focus = null, activate = t
 
 /** Tear a pane down: timers, observer, xterm, host. */
 function destroyPane(tab) {
+  if (tab.capture) finishCapture(tab);
+  tab.runOnReady = null;
   if (tab.observer) {
     tab.observer.disconnect();
     tab.observer = null;
@@ -1604,10 +1613,16 @@ function applyReady(tab, msg) {
   updateTabStatus(tab, t('plugin.terminal.status.connected', null, 'connected'));
   renderTabs(); // the tooltip can name the shell now
   onHostResized(tab);
+  if (tab.runOnReady) {
+    const job = tab.runOnReady;
+    tab.runOnReady = null;
+    sendRun(tab, job);
+  }
 }
 
 /** Buffer a chunk of a tab's output and schedule the coalesced write. */
 function queueOutput(tab, bytes) {
+  if (tab.capture) captureOutput(tab, bytes);
   tab.outQueue.push(bytes);
   tab.outBytes += bytes.length;
   if (tab.outTimer === null) tab.outTimer = window.setTimeout(() => flushOutput(tab), OUT_FLUSH_MS);
@@ -1658,10 +1673,15 @@ async function boot() {
   await loadSettings();
   if (!tileEl) return;
   await restoreTabs();
-  if (tileEl) connect();
+  if (!tileEl) return;
+  connect();
+  booted = true;
+  takeRunHandOff();
+  runPending();
 }
 
 export function unmountTerminalTile() {
+  booted = false;
   stopStream();
   for (const pane of panes) destroyPane(pane);
   panes = [];
@@ -1708,6 +1728,113 @@ export function wireTerminalEvents() {
   });
   /* The assistant's terminal_find / terminal_pane / terminal_appearance. */
   window.addEventListener('agent:actions', onAgentActions);
+  /* The Command widget: `{ run, enter }` through openPluginWith. */
+  window.addEventListener('plugin:focus', (event) => {
+    const d = event.detail;
+    if (d?.name !== TERMINAL_PLUGIN || typeof d.run !== 'string') return;
+    if (window.__pendingPluginFocus?.name === TERMINAL_PLUGIN) window.__pendingPluginFocus = null;
+    pendingRun = { command: d.run, enter: d.enter !== false && takeRunToken(d.token), ts: Date.now() };
+    runPending();
+  });
+}
+
+/* ── the Command widget's runs (widget.js) ────────────────────── */
+
+/** Where the last run's output is kept for the widget (this browser). */
+const RUN_KEY = 'terminal.widget.lastRun';
+/** A run's output is complete once the shell is quiet this long… */
+const RUN_QUIET_MS = 1200;
+/** …or after this long (a command that keeps printing), or this much. */
+const RUN_MAX_MS = 15000;
+const RUN_MAX_BYTES = 256 * 1024;
+
+/** A run asked for before the window had booted (`{ command, enter, ts }`). */
+let pendingRun = null;
+let booted = false;
+
+/** A hand-off left before the window mounted (`openPluginWith`). */
+function takeRunHandOff() {
+  const p = window.__pendingPluginFocus;
+  if (p?.name !== TERMINAL_PLUGIN || typeof p.run !== 'string') return;
+  window.__pendingPluginFocus = null;
+  pendingRun = { command: p.run, enter: p.enter !== false && takeRunToken(p.token), ts: p.ts || Date.now() };
+}
+
+/** Only the Command widget may press Enter: it mints a one-time token in
+ *  this page (widget.js run()); a hand-off without one only types. */
+function takeRunToken(token) {
+  const tokens = window[Symbol.for('shiny.terminal.runTokens')];
+  return typeof token === 'string' && !!tokens?.delete(token);
+}
+
+/** Run the pending command in a new tab (or the focused shell when the
+ *  window already has its eight shells). */
+function runPending() {
+  const job = pendingRun;
+  if (!job || !tileEl || !booted) return;
+  pendingRun = null;
+  if (Date.now() - (job.ts || 0) > 60000) return;
+  const command = job.command.replace(/[\r\n]+$/, '');
+  if (!command.trim()) return;
+  const run = { command, enter: job.enter };
+  if (panes.length < MAX_TABS) {
+    const tab = createTab({});
+    const pane = tab ? focusedPane(tab) : null;
+    if (pane) {
+      pane.runOnReady = run;
+      return;
+    }
+  }
+  const pane = activePane();
+  if (pane?.sessionId) sendRun(pane, run);
+}
+
+/** Type the command; with Enter, keep what it prints for the widget. */
+function sendRun(pane, { command, enter }) {
+  queueInput(pane, enter ? `${command}\r` : command);
+  if (!enter) return;
+  if (pane.capture) finishCapture(pane);
+  pane.capture = { command, chunks: [], bytes: 0, quiet: 0, cut: false };
+  pane.capture.max = window.setTimeout(() => {
+    if (pane.capture) pane.capture.cut = true;
+    finishCapture(pane);
+  }, RUN_MAX_MS);
+  publishRun({ command, output: '', running: true, at: Date.now() });
+}
+
+function captureOutput(pane, bytes) {
+  const cap = pane.capture;
+  cap.chunks.push(bytes);
+  cap.bytes += bytes.length;
+  window.clearTimeout(cap.quiet);
+  if (cap.bytes >= RUN_MAX_BYTES) {
+    cap.cut = true;
+    finishCapture(pane);
+    return;
+  }
+  cap.quiet = window.setTimeout(() => finishCapture(pane), RUN_QUIET_MS);
+}
+
+function finishCapture(pane) {
+  const cap = pane.capture;
+  if (!cap) return;
+  pane.capture = null;
+  window.clearTimeout(cap.quiet);
+  window.clearTimeout(cap.max);
+  const all = new Uint8Array(cap.bytes);
+  let at = 0;
+  for (const chunk of cap.chunks) {
+    all.set(chunk, at);
+    at += chunk.length;
+  }
+  const output = runOutputText(new TextDecoder().decode(all), cap.command);
+  publishRun({ command: cap.command, output, running: cap.cut, at: Date.now() });
+}
+
+/** Keep the last run for the widget and tell it (`terminal:run`). */
+function publishRun(run) {
+  try { localStorage.setItem(RUN_KEY, JSON.stringify(run)); } catch (_) { /* private mode */ }
+  window.dispatchEvent(new CustomEvent('terminal:run', { detail: run }));
 }
 
 /** Apply the assistant's window tools (`src/view_tools.rs`). */

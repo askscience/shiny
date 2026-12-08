@@ -256,5 +256,20 @@
   "plugin.image.export.format": "Формат",
   "plugin.image.export.quality": "Качество",
   "plugin.image.export.save": "Сохранить",
-  "plugin.image.sheet.label": "Эффекты и настройки"
+  "plugin.image.sheet.label": "Эффекты и настройки",
+
+  "plugin.photos.widget.frame.name": "Фоторамка",
+  "plugin.photos.widget.frame.description": "Ваши фото одно за другим: все, альбом или этот день в прошлые годы",
+  "plugin.photos.widget.onThisDay": "В этот день",
+  "plugin.photos.widget.unavailable": "Фото недоступны",
+  "plugin.photos.widget.empty": "Фото пока нет",
+  "plugin.photos.widget.openPhotos": "Открыть Фото",
+  "plugin.photos.widget.openInPhotos": "Открыть в Фото",
+  "plugin.photos.widget.sourceAll": "Все фото",
+  "plugin.photos.widget.sourceDay": "Этот день в прошлые годы",
+  "plugin.photos.widget.sourceAlbum": "Альбом",
+  "plugin.photos.widget.interval": "Менять каждые",
+  "plugin.photos.widget.seconds": "{n} секунд",
+  "plugin.photos.widget.minute": "1 минуту",
+  "plugin.photos.widget.minutes": "{n} минут"
 }

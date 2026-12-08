@@ -247,5 +247,20 @@
   "plugin.image.export.title": "Salva una copia",
   "plugin.image.export.format": "Formato",
   "plugin.image.export.quality": "Qualità",
-  "plugin.image.export.save": "Salva"
+  "plugin.image.export.save": "Salva",
+
+  "plugin.photos.widget.frame.name": "Cornice",
+  "plugin.photos.widget.frame.description": "Le tue foto una dopo l'altra: tutte, un album o questo giorno negli anni passati",
+  "plugin.photos.widget.onThisDay": "In questo giorno",
+  "plugin.photos.widget.unavailable": "Foto non disponibili",
+  "plugin.photos.widget.empty": "Ancora nessuna foto",
+  "plugin.photos.widget.openPhotos": "Apri Foto",
+  "plugin.photos.widget.openInPhotos": "Apri in Foto",
+  "plugin.photos.widget.sourceAll": "Tutte le foto",
+  "plugin.photos.widget.sourceDay": "Questo giorno negli anni passati",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Cambia ogni",
+  "plugin.photos.widget.seconds": "{n} secondi",
+  "plugin.photos.widget.minute": "1 minuto",
+  "plugin.photos.widget.minutes": "{n} minuti"
 }

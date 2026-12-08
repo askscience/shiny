@@ -420,5 +420,15 @@
   "plugin.studio.param.damping": "Dušenje",
   "plugin.studio.param.predelay": "Predzakasnitev",
   "plugin.studio.param.width": "Širina",
-  "plugin.studio.param.spread": "Razpršenost"
+  "plugin.studio.param.spread": "Razpršenost",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Vaši najnovejši projekti in zadnji izris, pripravljen za predvajanje",
+  "plugin.studio.widget.empty": "Še ni projektov",
+  "plugin.studio.widget.open": "Odpri Studio",
+  "plugin.studio.widget.unavailable": "Studio ni na voljo",
+  "plugin.studio.widget.playRender": "Predvajaj zadnji izris",
+  "plugin.studio.widget.pause": "Premor",
+  "plugin.studio.widget.lastRender": "Zadnji izris",
+  "plugin.studio.widget.untitled": "Brez naslova"
 }

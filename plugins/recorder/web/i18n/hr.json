@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Režem snimku…",
   "plugin.recorder.steps.export": "Izvozim snimku…",
   "plugin.recorder.steps.record": "Pripremam diktafon…",
-  "plugin.recorder.steps.settings": "Provjeravam postavke diktafona…"
+  "plugin.recorder.steps.settings": "Provjeravam postavke diktafona…",
+  "plugin.recorder.widget.record.name": "Snimi",
+  "plugin.recorder.widget.record.description": "Veliki gumb za snimanje, vrijeme tijekom snimanja i posljednja bilješka za reprodukciju",
+  "plugin.recorder.widget.paused": "Pauzirano",
+  "plugin.recorder.widget.starting": "Pokretanje",
+  "plugin.recorder.widget.unavailable": "Snimke nisu dostupne",
+  "plugin.recorder.widget.empty": "Još nema snimki",
+  "plugin.recorder.widget.pause": "Pauza",
+  "plugin.recorder.widget.play": "Reproduciraj posljednju snimku",
+  "plugin.recorder.widget.open": "Otvori u Diktafonu",
+  "plugin.recorder.widget.untitled": "Glasovna bilješka",
+  "plugin.recorder.widget.last": "Posljednja snimka"
 }

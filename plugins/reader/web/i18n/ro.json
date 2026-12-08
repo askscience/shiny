@@ -289,5 +289,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Biologie cantitativă",
   "plugin.reader.arxiv.cat.q_fin": "Finanțe cantitative",
   "plugin.reader.arxiv.cat.econ": "Economie",
-  "plugin.reader.arxiv.cat.eess": "Inginerie electrică și științe ale sistemelor"
+  "plugin.reader.arxiv.cat.eess": "Inginerie electrică și științe ale sistemelor",
+
+  "plugin.reader.widget.reading.name": "Citesc",
+  "plugin.reader.widget.reading.description": "Cartea pe care o citești, cât ai ajuns și un buton pentru a continua de unde ai rămas",
+  "plugin.reader.widget.continue": "Continuă lectura",
+  "plugin.reader.widget.empty": "Nicio carte începută",
+  "plugin.reader.widget.openLibrary": "Deschide biblioteca",
+  "plugin.reader.widget.unavailable": "Cititorul nu este disponibil"
 }

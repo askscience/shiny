@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Ei määritelty tälle arvolle",
   "plugin.calculator.error.tooLarge": "Tulos on liian suuri",
   "plugin.calculator.error.tooLong": "Lauseke on liian pitkä",
-  "plugin.calculator.error.invalid": "Tarkista lauseke"
+  "plugin.calculator.error.invalid": "Tarkista lauseke",
+  "plugin.calculator.widget.backspace": "Askelpalautin",
+  "plugin.calculator.widget.clear": "Tyhjennä kaikki",
+  "plugin.calculator.widget.equals": "Yhtä suuri kuin",
+  "plugin.calculator.widget.error": "Virhe",
+  "plugin.calculator.widget.reuse": "Käytä tätä tulosta uudelleen",
+  "plugin.calculator.widget.error.divideByZero": "Nollalla ei voi jakaa",
+  "plugin.calculator.widget.error.incomplete": "Lauseke on kesken",
+  "plugin.calculator.widget.error.domain": "Ei määritelty tälle arvolle",
+  "plugin.calculator.widget.error.tooLarge": "Tulos on liian suuri",
+  "plugin.calculator.widget.error.tooLong": "Lauseke on liian pitkä",
+  "plugin.calculator.widget.error.invalid": "Tarkista lauseke",
+  "plugin.calculator.widget.calculator.name": "Laskin",
+  "plugin.calculator.widget.calculator.description": "Taskulaskin suoraan työpöydällä; napauta näyttöä jatkaaksesi ikkunassa",
+  "plugin.calculator.widget.open": "Avaa Laskimessa"
 }

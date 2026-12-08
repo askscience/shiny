@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Lähennä",
   "plugin.calc.toolbar.zoomOut": "Loitonna",
   "plugin.calc.cell.edit": "Muokkaa solua",
-  "plugin.calc.cell.clear": "Tyhjennä solu"
+  "plugin.calc.cell.clear": "Tyhjennä solu",
+  "plugin.calc.widget.recent.name": "Viimeisimmät taulukot",
+  "plugin.calc.widget.recent.description": "Uusimmat taulukkosi: avaa napauttamalla tai aloita uusi",
+  "plugin.calc.widget.label": "Taulukot",
+  "plugin.calc.widget.new": "Uusi taulukko",
+  "plugin.calc.widget.empty": "Ei vielä taulukoita",
+  "plugin.calc.widget.unavailable": "Ei juuri nyt saatavilla"
 }

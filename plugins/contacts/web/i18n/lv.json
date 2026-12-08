@@ -156,5 +156,11 @@
   "plugin.contacts.label.school": "Skola",
   "plugin.contacts.add.email": "Pievienot e-pastu",
   "plugin.contacts.add.phone": "Pievienot tālruni",
-  "plugin.contacts.add.url": "Pievienot tīmekļa vietni"
+  "plugin.contacts.add.url": "Pievienot tīmekļa vietni",
+  "plugin.contacts.widget.favorites.name": "Izlase",
+  "plugin.contacts.widget.favorites.description": "Tavi izlases kontakti apaļās flīzēs; pieskaries, lai atvērtu",
+  "plugin.contacts.widget.contacts": "Kontakti",
+  "plugin.contacts.widget.unavailable": "Kontakti nav pieejami",
+  "plugin.contacts.widget.empty": "Vēl nav kontaktu",
+  "plugin.contacts.widget.openContacts": "Atvērt Kontaktus"
 }

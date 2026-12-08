@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "updates",
+      "icon": "ui/download",
+      "sizes": ["1x1", "2x1", "2x2"],
+      "default": "2x1",
+      "name": "Updates",
+      "description": "How many system updates are waiting, with a button to install them"
+    }
+  ]
+}

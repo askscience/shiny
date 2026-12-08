@@ -23,6 +23,12 @@ Part of the OpenDocument office suite with [`word`](../../word/docs/README.md)
 | Codecs | SDK `odp.rs` + look `odp_spec.rs`; plugin `src/odpx.rs` (objects in .odp), `src/pptx.rs`, `web/pdf.js` |
 | Web surface | `plugins/impress/web/plugin.js` (prefix `impress-*`) |
 
+## Desktop widget
+
+"Recent presentations": the latest decks with their covers, a tap opens
+one, + starts a new one; at 4x4 the latest cover big. See
+[window.md](window.md#widget).
+
 ## Slide model
 
 - `layout`: `title`, `section`, `content`, `two-column`, `quote`, `blank`

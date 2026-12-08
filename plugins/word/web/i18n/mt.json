@@ -247,5 +247,11 @@
   "plugin.word.tpl.reportPoint2": "It-tieni punt",
   "plugin.word.tpl.reportConclusions": "Konklużjonijiet",
   "plugin.word.tpl.reportEnd": "X'joħroġ minn dan.",
-  "plugin.word.tpl.notesTitle": "Noti"
+  "plugin.word.tpl.notesTitle": "Noti",
+  "plugin.word.widget.recent.name": "Dokumenti riċenti",
+  "plugin.word.widget.recent.description": "L-aħħar dokumenti tiegħek: agħfas wieħed biex tiftħu, jew ibda wieħed ġdid",
+  "plugin.word.widget.label": "Dokumenti",
+  "plugin.word.widget.new": "Dokument ġdid",
+  "plugin.word.widget.empty": "Għad m'hemmx dokumenti",
+  "plugin.word.widget.unavailable": "Mhux disponibbli bħalissa"
 }

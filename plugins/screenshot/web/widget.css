@@ -1,0 +1,62 @@
+/* Screenshot's desktop widget (widget.js). The card is .desk-widget
+   (container-type: size), its body .ui-widget.screenshot-w with data-size. */
+
+.screenshot-w { position: relative; }
+.screenshot-w[data-size='1x1'] { padding: 0; align-items: center; justify-content: center; }
+.screenshot-w[data-size='1x1'] .ui-widget-action { width: min(56px, 62cqw); height: min(56px, 62cqh); }
+.screenshot-w .ui-widget-action:disabled { opacity: 0.45; cursor: default; transform: none; }
+.screenshot-w.is-busy { cursor: progress; }
+
+/* The last shot. */
+.screenshot-w-thumb {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-secondary);
+  font: inherit;
+}
+button.screenshot-w-thumb { cursor: pointer; }
+button.screenshot-w-thumb:hover img { transform: scale(1.03); }
+button.screenshot-w-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.screenshot-w-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+.screenshot-w-empty { font-size: 12px; text-align: center; padding: 0 8px; }
+
+/* Three round capture buttons. */
+.screenshot-w-actions { flex: none; display: flex; justify-content: center; gap: 10px; }
+.screenshot-w-btn.ui-btn--icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+.screenshot-w-btn.ui-btn--icon:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 16%, transparent); }
+.screenshot-w-btn.ui-btn--icon:disabled { opacity: 0.4; cursor: default; }
+
+/* 4x2: the thumbnail left, the rest right. */
+.screenshot-w[data-size='4x2'] { flex-direction: row; gap: 14px; }
+.screenshot-w[data-size='4x2'] .screenshot-w-thumb { flex: none; width: min(46%, calc((100cqh - 28px) * 1.6)); height: 100%; }
+.screenshot-w-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.screenshot-w-text { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.screenshot-w-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screenshot-w-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screenshot-w-sub.is-warn { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.screenshot-w[data-size='4x2'] .screenshot-w-actions { justify-content: flex-start; }
+
+@container (max-width: 380px) {
+  .screenshot-w[data-size='4x2'] .screenshot-w-actions { gap: 6px; }
+  .screenshot-w[data-size='4x2'] .screenshot-w-btn.ui-btn--icon { width: 34px; height: 34px; }
+}

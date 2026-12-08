@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized licht",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Opdracht",
+  "plugin.terminal.widget.command.description": "Je favoriete opdrachten: een tik voert er een uit in Terminal en de uitvoer verschijnt hier",
+  "plugin.terminal.widget.title": "Opdrachten",
+  "plugin.terminal.widget.empty": "Nog geen opdrachten",
+  "plugin.terminal.widget.add": "Opdracht toevoegen",
+  "plugin.terminal.widget.askCommand": "Uit te voeren opdracht",
+  "plugin.terminal.widget.askLabel": "Naam op de knop",
+  "plugin.terminal.widget.run": "{command} uitvoeren in Terminal",
+  "plugin.terminal.widget.type": "{command} typen in Terminal",
+  "plugin.terminal.widget.running": "Bezig",
+  "plugin.terminal.widget.noOutput": "Geen uitvoer",
+  "plugin.terminal.widget.hint": "Hier verschijnt de uitvoer van de laatste opdracht die je hier startte",
+  "plugin.terminal.widget.rename": "Naam wijzigen",
+  "plugin.terminal.widget.edit": "Opdracht bewerken",
+  "plugin.terminal.widget.pressEnter": "Uitvoeren (op Enter drukken)",
+  "plugin.terminal.widget.moveUp": "Omhoog",
+  "plugin.terminal.widget.remove": "Verwijderen"
 }

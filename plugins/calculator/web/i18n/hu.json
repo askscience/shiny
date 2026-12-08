@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Erre az értékre nincs értelmezve",
   "plugin.calculator.error.tooLarge": "Az eredmény túl nagy",
   "plugin.calculator.error.tooLong": "A kifejezés túl hosszú",
-  "plugin.calculator.error.invalid": "Ellenőrizze a kifejezést"
+  "plugin.calculator.error.invalid": "Ellenőrizze a kifejezést",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Összes törlése",
+  "plugin.calculator.widget.equals": "Egyenlő",
+  "plugin.calculator.widget.error": "Hiba",
+  "plugin.calculator.widget.reuse": "Az eredmény újrafelhasználása",
+  "plugin.calculator.widget.error.divideByZero": "Nullával nem lehet osztani",
+  "plugin.calculator.widget.error.incomplete": "A kifejezés nincs befejezve",
+  "plugin.calculator.widget.error.domain": "Erre az értékre nincs értelmezve",
+  "plugin.calculator.widget.error.tooLarge": "Az eredmény túl nagy",
+  "plugin.calculator.widget.error.tooLong": "A kifejezés túl hosszú",
+  "plugin.calculator.widget.error.invalid": "Ellenőrizze a kifejezést",
+  "plugin.calculator.widget.calculator.name": "Számológép",
+  "plugin.calculator.widget.calculator.description": "Zsebszámológép közvetlenül az asztalon; koppints a kijelzőre a folytatáshoz az ablakban",
+  "plugin.calculator.widget.open": "Megnyitás a Számológépben"
 }

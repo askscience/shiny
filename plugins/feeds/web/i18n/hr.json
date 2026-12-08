@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "Pokrećem epizodu…",
   "plugin.feeds.steps.control": "Upravljam reprodukcijom…",
   "plugin.feeds.steps.queue": "Ažuriram red čekanja…",
-  "plugin.feeds.steps.download": "Preuzimam epizodu…"
+  "plugin.feeds.steps.download": "Preuzimam epizodu…",
+  "plugin.feeds.widget.headlines.name": "Naslovi",
+  "plugin.feeds.widget.headlines.description": "Najnoviji naslovi iz vaših izvora; dodirnite jedan da ga pročitate",
+  "plugin.feeds.widget.unavailable": "Izvori nisu dostupni",
+  "plugin.feeds.widget.empty": "Još nema naslova",
+  "plugin.feeds.widget.openFeeds": "Otvori Izvore",
+  "plugin.feeds.widget.allFeeds": "Svi izvori"
 }

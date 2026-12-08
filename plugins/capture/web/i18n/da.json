@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Optagelse",
+  "plugin.capture.widget.rec.description": "Start og stop en skærmoptagelse, følg den live og afspil den seneste video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Optag skærmen",
+  "plugin.capture.widget.stop": "Stop",
+  "plugin.capture.widget.pause": "Pause",
+  "plugin.capture.widget.resume": "Genoptag",
+  "plugin.capture.widget.recording": "Optager",
+  "plugin.capture.widget.paused": "Sat på pause",
+  "plugin.capture.widget.live": "Live",
+  "plugin.capture.widget.liveOn": "Live på {names}",
+  "plugin.capture.widget.play": "Afspil den seneste video",
+  "plugin.capture.widget.empty": "Ingen videoer endnu",
+  "plugin.capture.widget.unavailable": "Capture er ikke tilgængelig",
+  "plugin.capture.widget.startFailed": "Optagelsen kunne ikke starte"
+}

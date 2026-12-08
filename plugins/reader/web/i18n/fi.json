@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitatiivinen biologia",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitatiivinen rahoitus",
   "plugin.reader.arxiv.cat.econ": "Taloustiede",
-  "plugin.reader.arxiv.cat.eess": "Sähkötekniikka ja systeemitiede"
+  "plugin.reader.arxiv.cat.eess": "Sähkötekniikka ja systeemitiede",
+
+  "plugin.reader.widget.reading.name": "Luen",
+  "plugin.reader.widget.reading.description": "Kirja, jota luet, kuinka pitkällä olet ja painike, jolla jatkat siitä mihin jäit",
+  "plugin.reader.widget.continue": "Jatka lukemista",
+  "plugin.reader.widget.empty": "Ei kesken olevaa kirjaa",
+  "plugin.reader.widget.openLibrary": "Avaa kirjasto",
+  "plugin.reader.widget.unavailable": "Lukija ei ole käytettävissä"
 }

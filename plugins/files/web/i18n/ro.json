@@ -178,5 +178,14 @@
   "plugin.files.bookmark.remove": "Elimină din bara laterală",
   "plugin.files.bookmark.removed": "„{name}” eliminat din bara laterală",
   "plugin.files.bookmark.rename": "Redenumește marcajul…",
-  "plugin.files.bookmark.renameTitle": "Numele marcajului"
+  "plugin.files.bookmark.renameTitle": "Numele marcajului",
+
+  "plugin.files.widget.recent.name": "Recente",
+  "plugin.files.widget.recent.description": "Fișierele la care ai lucrat ultima dată și folderele lor, cu spațiul liber de pe disc",
+  "plugin.files.widget.free": "{size} liberi",
+  "plugin.files.widget.ofTotal": "din {size}",
+  "plugin.files.widget.diskTitle": "{free} liberi din {total}",
+  "plugin.files.widget.openFiles": "Deschide Fișiere",
+  "plugin.files.widget.empty": "Niciun fișier recent",
+  "plugin.files.widget.unavailable": "Fișierele nu sunt disponibile"
 }

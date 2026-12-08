@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Spremanje nije uspjelo: {error}",
   "plugin.editor.toast.saved": "{name} spremljena",
   "plugin.editor.toast.tooManyTabs": "Najprije zatvorite karticu",
-  "plugin.editor.toolbar.label": "Radnje uređivača"
+  "plugin.editor.toolbar.label": "Radnje uređivača",
+  "plugin.editor.widget.recent.name": "Nedavne datoteke",
+  "plugin.editor.widget.recent.description": "Nedavno otvorene datoteke: dodirnite jednu da je uredite ili stvorite novu datoteku",
+  "plugin.editor.widget.label": "Datoteke",
+  "plugin.editor.widget.new": "Nova datoteka",
+  "plugin.editor.widget.empty": "Nema nedavnih datoteka",
+  "plugin.editor.widget.unavailable": "Trenutačno nije dostupno"
 }

@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Igraj",
+  "plugin.happywalk.widget.play.description": "Vaši dosadašnji slučajevi na pogledu na grad i jedan dodir natrag u igru",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Igraj",
+  "plugin.happywalk.widget.firstCase": "U uredu čeka klijent",
+  "plugin.happywalk.widget.inCity": "U gradu {city}",
+  "plugin.happywalk.widget.nextCase": "Slučaj {n}",
+  "plugin.happywalk.widget.solved": "Riješeno",
+  "plugin.happywalk.widget.level": "Razina",
+  "plugin.happywalk.widget.earned": "Zarađeno"
+}

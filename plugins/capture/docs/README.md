@@ -19,6 +19,7 @@ with free HTML graphics that keep one visual style.
 | **Agent tools** | 18 — see [tools](./tools.md) |
 | **REST routes** | 36 under `/api/capture` — see [routes](./routes.md) |
 | **Window surface** | yes — [`web/plugin.js`](./window.md) plus a top-bar chip ([`web/hud.js`](./window.md#top-bar-chip)) |
+| **Desktop widget** | "Recording": start and stop a screen recording, its live state and time, the last video's thumbnail ([`web/widget.js`](./window.md#widget)) |
 | **Database tables** | `capture_settings`, `capture_destinations` ([`migrations/001_init.sql`](../migrations/001_init.sql)) |
 | **Files** | recordings in `$XDG_VIDEOS_DIR/LiteAura`, projects in `…/LiteAura/Projects`, exports in `…/LiteAura/Exports` |
 | **Runtime needs** | `ffmpeg`, `ffprobe`, `pactl`/`parec` (PipeWire or PulseAudio), an X11 session; optional VA-API driver; `liteaura-capture-render` for HTML graphics in exports |
@@ -28,7 +29,7 @@ with free HTML graphics that keep one visual style.
 - [architecture.md](./architecture.md): the capture engine, the encoder, the numbers.
 - [routes.md](./routes.md): every `/api/capture` route.
 - [tools.md](./tools.md): the agent tools and how the AI edits.
-- [window.md](./window.md): the window, the webcam bubble, the top-bar chip, the editor.
+- [window.md](./window.md): the window, the webcam bubble, the top-bar chip, the editor, the desktop widget.
 
 ## Privacy
 
@@ -53,6 +54,9 @@ with free HTML graphics that keep one visual style.
   (audio clock, live `tee` escaping), V4L2 conversions, platforms and keys,
   the project model and its operations, export graphs, transcript analysis.
 - `web/js/tests/timeline.test.mjs`: the shared time scales and meter maths.
+- `node plugins/capture/web/widget.test.mjs`: the desktop widget (sizes,
+  record from the card or through the window, live state, pause and stop,
+  the last video, unmount).
 - `scripts/test-responsive-ui.mjs capture`: the window at phone, tablet and
   desktop sizes.
 - `plugins/capture/tests/e2e/run.sh` (Playwright, under `xvfb-run`, never

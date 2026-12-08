@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Ma setax jiġi ssejvjat: {error}",
   "plugin.editor.toast.saved": "{name} ġie ssejvjat",
   "plugin.editor.toast.tooManyTabs": "L-ewwel agħlaq tab",
-  "plugin.editor.toolbar.label": "Azzjonijiet tal-editur"
+  "plugin.editor.toolbar.label": "Azzjonijiet tal-editur",
+  "plugin.editor.widget.recent.name": "Fajls riċenti",
+  "plugin.editor.widget.recent.description": "L-aħħar fajls li ftaħt: agħfas wieħed biex teditjah, jew oħloq fajl ġdid",
+  "plugin.editor.widget.label": "Fajls",
+  "plugin.editor.widget.new": "Fajl ġdid",
+  "plugin.editor.widget.empty": "L-ebda fajl riċenti",
+  "plugin.editor.widget.unavailable": "Mhux disponibbli bħalissa"
 }

@@ -198,5 +198,13 @@
   "plugin.mail.settings.save": "Sábháil",
   "plugin.mail.settings.signatureTitle": "Síniú do {email}",
   "plugin.mail.toast.signatureSaved": "Síniú sábháilte",
-  "plugin.mail.compose.suggestions": "Faighteoirí molta"
+  "plugin.mail.compose.suggestions": "Faighteoirí molta",
+  "plugin.mail.widget.inbox.name": "Bosca isteach",
+  "plugin.mail.widget.inbox.description": "An ríomhphost nár léadh agus na teachtaireachtaí is déanaí, le cnaipe le haghaidh ceann nua",
+  "plugin.mail.widget.unread": "Gan léamh",
+  "plugin.mail.widget.noAccount": "Gan cuntas ríomhphoist",
+  "plugin.mail.widget.unavailable": "Níl ríomhphost ar fáil",
+  "plugin.mail.widget.openMail": "Oscail Ríomhphost",
+  "plugin.mail.widget.empty": "Gan teachtaireachtaí",
+  "plugin.mail.widget.allAccounts": "Gach cuntas"
 }

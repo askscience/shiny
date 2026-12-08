@@ -102,5 +102,17 @@
   "plugin.updates.pkg.downloading": "Preuzimanje",
   "plugin.updates.pkg.downloaded": "Preuzeto",
   "plugin.updates.ollama.installedShort": "Instalirano",
-  "plugin.updates.activity.system": "Ažuriranja sustava"
+  "plugin.updates.activity.system": "Ažuriranja sustava",
+  "plugin.updates.widget.updates.name": "Ažuriranja",
+  "plugin.updates.widget.label": "Ažuriranja",
+  "plugin.updates.widget.install": "Instaliraj ažuriranja",
+  "plugin.updates.widget.installing": "Instaliranje ažuriranja",
+  "plugin.updates.widget.working": "Radim…",
+  "plugin.updates.widget.unavailable": "Ažuriranja nisu dostupna",
+  "plugin.updates.widget.available.one": "Dostupno {count} ažuriranje",
+  "plugin.updates.widget.available.few": "Dostupna {count} ažuriranja",
+  "plugin.updates.widget.available.other": "Dostupno {count} ažuriranja",
+  "plugin.updates.widget.updates.description": "Koliko ažuriranja sustava čeka, s gumbom za njihovu instalaciju",
+  "plugin.updates.widget.upToDate": "Ažurno",
+  "plugin.updates.widget.checked": "Provjereno {time}"
 }

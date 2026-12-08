@@ -126,5 +126,18 @@
   "plugin.notes.steps.emptyTrash": "Iztukšoju piezīmju atkritni…",
   "plugin.notes.steps.tags": "Apkopoju birkas…",
   "plugin.notes.steps.export": "Saglabāju piezīmi failā…",
-  "plugin.notes.steps.import": "Importēju failu…"
+  "plugin.notes.steps.import": "Importēju failu…",
+
+  "plugin.notes.widget.note.name": "Piezīme",
+  "plugin.notes.widget.note.description": "Viena piezīme darbvirsmā, ko raksti un atzīmē tepat; jaunākā vai tevis izvēlētā",
+  "plugin.notes.widget.recent.name": "Nesenās piezīmes",
+  "plugin.notes.widget.recent.description": "Tavas jaunākās piezīmes, piespraustās vispirms; pieskāriens atver to Piezīmēs",
+  "plugin.notes.widget.notes": "Piezīmes",
+  "plugin.notes.widget.placeholder": "Uzraksti kaut ko",
+  "plugin.notes.widget.edit": "Rediģēt",
+  "plugin.notes.widget.empty": "Vēl nav piezīmju",
+  "plugin.notes.widget.unavailable": "Piezīmes nav pieejamas",
+  "plugin.notes.widget.openNotes": "Atvērt Piezīmes",
+  "plugin.notes.widget.openInNotes": "Atvērt Piezīmēs",
+  "plugin.notes.widget.mostRecent": "Jaunākā piezīme"
 }

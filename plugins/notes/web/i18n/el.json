@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Αδειάζω τον κάδο των σημειώσεων…",
   "plugin.notes.steps.tags": "Συγκεντρώνω τις ετικέτες…",
   "plugin.notes.steps.export": "Αποθηκεύω τη σημείωση ως αρχείο…",
-  "plugin.notes.steps.import": "Εισάγω το αρχείο…"
+  "plugin.notes.steps.import": "Εισάγω το αρχείο…",
+
+  "plugin.notes.widget.note.name": "Σημείωση",
+  "plugin.notes.widget.note.description": "Μία σημείωση στην επιφάνεια εργασίας, που γράφετε και τσεκάρετε εδώ· η πιο πρόσφατη ή όποια επιλέξετε",
+  "plugin.notes.widget.recent.name": "Πρόσφατες σημειώσεις",
+  "plugin.notes.widget.recent.description": "Οι τελευταίες σημειώσεις σας, πρώτα οι καρφιτσωμένες· ένα πάτημα ανοίγει μία στις Σημειώσεις",
+  "plugin.notes.widget.notes": "Σημειώσεις",
+  "plugin.notes.widget.placeholder": "Γράψτε κάτι",
+  "plugin.notes.widget.edit": "Επεξεργασία",
+  "plugin.notes.widget.empty": "Δεν υπάρχουν ακόμη σημειώσεις",
+  "plugin.notes.widget.unavailable": "Οι σημειώσεις δεν είναι διαθέσιμες",
+  "plugin.notes.widget.openNotes": "Άνοιγμα Σημειώσεων",
+  "plugin.notes.widget.openInNotes": "Άνοιγμα στις Σημειώσεις",
+  "plugin.notes.widget.mostRecent": "Πιο πρόσφατη σημείωση"
 }

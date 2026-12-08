@@ -12,13 +12,15 @@ desktop rings them through the plugin's HUD module (`web/hud.js`).
 | Runtime | `process` (binary `shiny-plugin-clock`, crate `shiny-clock-plugin`) |
 | Idle stop | none: the scheduler must keep running while alarms or timers are set |
 | Database tables | `clock_alarms`, `clock_timers`, `clock_presets`, `clock_cities`, `clock_rings` |
-| Web surface | `web/plugin.js` (window), `web/hud.js` (ringer), `web/plugin.css` (prefix `clock-*`) |
+| Web surface | `web/plugin.js` (window), `web/hud.js` (ringer), `web/plugin.css` (prefix `clock-*`), `web/widget.js` + `web/widget.css` (desktop widget, prefix `clock-w-`) |
 
 ## What it adds
 
 - The `clock_*` agent tools ([tools.md](tools.md)) and the skill `skills/clock.md`.
 - The `/api/clock/*` routes ([routes.md](routes.md)).
 - The Clock window ([window.md](window.md)).
+- **Desktop widget** "Alarms & timers": the next alarm with its switch,
+  running timers with pause and the stopwatch ([window.md](window.md#widget)).
 - A HUD module that rings alarms and timers on any screen. It adds no top bar
   chip, because the core clock chip (`web/js/clockMenu.js`) already shows the time.
 
@@ -87,4 +89,5 @@ plugins/clock/
 - `cargo test -p shiny-clock-plugin`: parsing, scheduling (DST included),
   `process_due`, city search and the tool helpers.
 - `node plugins/clock/web/model.test.mjs`: the window's pure logic.
+- `node plugins/clock/web/widget.test.mjs`: the desktop widget (DOM shim).
 - `node scripts/test-responsive-ui.mjs clock`: the window at phone and narrow sizes.

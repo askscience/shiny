@@ -23,6 +23,9 @@ crate `shiny-editor-plugin`, no build step for the web side.
 - **AI tools**: `editor_open`, `editor_read`, `editor_write`, `editor_patch`,
   `editor_find`, `editor_list_open`. See [tools.md](tools.md) and
   [`skills/editor.md`](../skills/editor.md).
+- **Desktop widget** "Recent files": the files opened last, a tap opens one,
+  + opens a new tab; at 4x4 the first lines of the latest
+  ([window.md](window.md#widget)).
 - **Routes**: [routes.md](routes.md).
 
 ## Layout of the source

@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Salvestamine ebaõnnestus: {error}",
   "plugin.editor.toast.saved": "{name} salvestatud",
   "plugin.editor.toast.tooManyTabs": "Sulge kõigepealt üks kaart",
-  "plugin.editor.toolbar.label": "Redaktori toimingud"
+  "plugin.editor.toolbar.label": "Redaktori toimingud",
+  "plugin.editor.widget.recent.name": "Viimased failid",
+  "plugin.editor.widget.recent.description": "Viimati avatud failid: puuduta ühte, et seda muuta, või alusta uut faili",
+  "plugin.editor.widget.label": "Failid",
+  "plugin.editor.widget.new": "Uus fail",
+  "plugin.editor.widget.empty": "Viimaseid faile pole",
+  "plugin.editor.widget.unavailable": "Praegu pole saadaval"
 }

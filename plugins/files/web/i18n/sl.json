@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Odstrani iz stranske vrstice",
   "plugin.files.bookmark.removed": "»{name}« odstranjeno iz stranske vrstice",
   "plugin.files.bookmark.rename": "Preimenuj zaznamek…",
-  "plugin.files.bookmark.renameTitle": "Ime zaznamka"
+  "plugin.files.bookmark.renameTitle": "Ime zaznamka",
+
+  "plugin.files.widget.recent.name": "Nedavno",
+  "plugin.files.widget.recent.description": "Datoteke, s katerimi ste nazadnje delali, in njihove mape, s prostim prostorom na disku",
+  "plugin.files.widget.free": "{size} prosto",
+  "plugin.files.widget.ofTotal": "od {size}",
+  "plugin.files.widget.diskTitle": "{free} prosto od {total}",
+  "plugin.files.widget.openFiles": "Odpri Datoteke",
+  "plugin.files.widget.empty": "Ni nedavnih datotek",
+  "plugin.files.widget.unavailable": "Datoteke niso na voljo"
 }

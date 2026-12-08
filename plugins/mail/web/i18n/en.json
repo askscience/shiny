@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Save",
   "plugin.mail.settings.signatureTitle": "Signature for {email}",
   "plugin.mail.toast.signatureSaved": "Signature saved",
-  "plugin.mail.compose.suggestions": "Suggested recipients"
+  "plugin.mail.compose.suggestions": "Suggested recipients",
+  "plugin.mail.widget.inbox.name": "Inbox",
+  "plugin.mail.widget.inbox.description": "Unread mail and the latest messages, with a button for a new one",
+  "plugin.mail.widget.unread": "Unread",
+  "plugin.mail.widget.noAccount": "No mail account",
+  "plugin.mail.widget.unavailable": "Mail not available",
+  "plugin.mail.widget.openMail": "Open Mail",
+  "plugin.mail.widget.empty": "No messages",
+  "plugin.mail.widget.allAccounts": "All accounts"
 }

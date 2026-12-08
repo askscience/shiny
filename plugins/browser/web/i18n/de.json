@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Wird gedruckt…",
   "plugin.browser.print.saved": "{name} in Downloads gespeichert",
   "plugin.browser.print.failed": "Die Seite konnte nicht gedruckt werden",
-  "plugin.browser.drm.nextStart": "Gilt ab dem nächsten Start"
+  "plugin.browser.drm.nextStart": "Gilt ab dem nächsten Start",
+  "plugin.browser.widget.bookmarks.name": "Lesezeichen",
+  "plugin.browser.widget.bookmarks.description": "Deine Lesezeichen als Kacheln, mit einer Suche, die den Browser öffnet",
+  "plugin.browser.widget.search": "Im Web suchen",
+  "plugin.browser.widget.unavailable": "Lesezeichen nicht verfügbar",
+  "plugin.browser.widget.empty": "Noch keine Lesezeichen",
+  "plugin.browser.widget.openBrowser": "Browser öffnen"
 }

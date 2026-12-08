@@ -154,5 +154,11 @@
   "plugin.impress.color.dark": "Tumša",
   "plugin.impress.color.none": "Nav",
   "plugin.impress.toolbar.inspector": "Slaida iestatījumi",
-  "plugin.impress.inspector.title": "Slaids"
+  "plugin.impress.inspector.title": "Slaids",
+  "plugin.impress.widget.recent.name": "Nesenās prezentācijas",
+  "plugin.impress.widget.recent.description": "Jūsu jaunākās prezentācijas ar vākiem: pieskarieties vienai, lai to atvērtu, vai sāciet jaunu",
+  "plugin.impress.widget.label": "Prezentācijas",
+  "plugin.impress.widget.new": "Jauna prezentācija",
+  "plugin.impress.widget.empty": "Vēl nav prezentāciju",
+  "plugin.impress.widget.unavailable": "Pašlaik nav pieejams"
 }

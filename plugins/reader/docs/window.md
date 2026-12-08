@@ -116,7 +116,8 @@
 - Touch: swipe to turn pages; tap zones (left 30% back, right 30% forward,
   middle toggles the bars).
 - Wheel turns pages in paged mode.
-- The position is saved 800 ms after the page settles.
+- The position is saved 800 ms after the page settles, and each save sends
+  `reader:position` (`{ book_id, progress }`) for the desktop widget.
 
 ## Phone
 
@@ -128,3 +129,27 @@ window bar (sections, search, Import; Discover, Look for new books and the
 sort fold into More) is hidden while a book or Discover is open
 (`data-pane` on the tile), and on a phone the empty header row with it; the title keeps at least 96px on a phone or a narrow
 window, so other actions fold into More first.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `reading` ("Reading"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `reader-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The cover with the round continue button beside it, the title (two lines), a meter with the percentage read. |
+| 4x2 | The cover at full height, then "Reading", the title, the authors, and at the foot the meter with the percentage and the continue button. |
+
+The book is the first of `GET /api/reader/library?filter=reading` (started,
+not finished, most recently opened first) whose file is still there. A
+book without a cover gets the library's coloured one with its initials.
+Continue, the cover or the title open the book in the window where it was
+left (`{ book }` hand-off, `plugin:focus` or `openPluginWith` before the
+window mounts; the window opens it at its saved position). Empty: "No book
+in progress" with a button that opens the library; "Reader not available"
+when the server does not answer. No settings.
+
+The library is read every five minutes while the desktop is visible and on
+a `reader_*` assistant action. While the window reads, `reader:position`
+moves the meter of the same book without a request, and a different book
+makes the widget reload (it is now the latest).

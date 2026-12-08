@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Uložiť",
   "plugin.mail.settings.signatureTitle": "Podpis pre {email}",
   "plugin.mail.toast.signatureSaved": "Podpis uložený",
-  "plugin.mail.compose.suggestions": "Navrhovaní príjemcovia"
+  "plugin.mail.compose.suggestions": "Navrhovaní príjemcovia",
+  "plugin.mail.widget.inbox.name": "Doručená pošta",
+  "plugin.mail.widget.inbox.description": "Neprečítaná pošta a najnovšie správy, s tlačidlom pre novú správu",
+  "plugin.mail.widget.unread": "Neprečítané",
+  "plugin.mail.widget.noAccount": "Žiadny poštový účet",
+  "plugin.mail.widget.unavailable": "Pošta nie je dostupná",
+  "plugin.mail.widget.openMail": "Otvoriť Poštu",
+  "plugin.mail.widget.empty": "Žiadne správy",
+  "plugin.mail.widget.allAccounts": "Všetky účty"
 }

@@ -422,5 +422,15 @@
   "plugin.studio.param.damping": "Maolú",
   "plugin.studio.param.predelay": "Réamh-mhoill",
   "plugin.studio.param.width": "Leithead",
-  "plugin.studio.param.spread": "Leathadh"
+  "plugin.studio.param.spread": "Leathadh",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Do thionscadail is déanaí agus do rindreáil dheireanach, réidh le seinm",
+  "plugin.studio.widget.empty": "Níl aon tionscadal fós",
+  "plugin.studio.widget.open": "Oscail Studio",
+  "plugin.studio.widget.unavailable": "Níl Studio ar fáil",
+  "plugin.studio.widget.playRender": "Seinn an rindreáil dheireanach",
+  "plugin.studio.widget.pause": "Sos",
+  "plugin.studio.widget.lastRender": "Rindreáil dheireanach",
+  "plugin.studio.widget.untitled": "Gan teideal"
 }

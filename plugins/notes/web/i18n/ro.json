@@ -126,5 +126,18 @@
   "plugin.notes.steps.emptyTrash": "Golesc coșul de gunoi al notițelor…",
   "plugin.notes.steps.tags": "Listez etichetele…",
   "plugin.notes.steps.export": "Salvez notița ca fișier…",
-  "plugin.notes.steps.import": "Import fișierul…"
+  "plugin.notes.steps.import": "Import fișierul…",
+
+  "plugin.notes.widget.note.name": "Notiță",
+  "plugin.notes.widget.note.description": "O notiță pe desktop, scrisă și bifată chiar aici; cea mai recentă sau cea aleasă de tine",
+  "plugin.notes.widget.recent.name": "Notițe recente",
+  "plugin.notes.widget.recent.description": "Cele mai noi notițe, întâi cele fixate; o atingere deschide una în Notițe",
+  "plugin.notes.widget.notes": "Notițe",
+  "plugin.notes.widget.placeholder": "Scrie ceva",
+  "plugin.notes.widget.edit": "Editează",
+  "plugin.notes.widget.empty": "Încă nu există notițe",
+  "plugin.notes.widget.unavailable": "Notițele nu sunt disponibile",
+  "plugin.notes.widget.openNotes": "Deschide Notițe",
+  "plugin.notes.widget.openInNotes": "Deschide în Notițe",
+  "plugin.notes.widget.mostRecent": "Cea mai recentă notiță"
 }

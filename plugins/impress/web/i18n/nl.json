@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Donker",
   "plugin.impress.color.none": "Geen",
   "plugin.impress.toolbar.inspector": "Dia-instellingen",
-  "plugin.impress.inspector.title": "Dia"
+  "plugin.impress.inspector.title": "Dia",
+  "plugin.impress.widget.recent.name": "Recente presentaties",
+  "plugin.impress.widget.recent.description": "Je nieuwste presentaties met hun omslag: tik erop om er een te openen of begin een nieuwe",
+  "plugin.impress.widget.label": "Presentaties",
+  "plugin.impress.widget.new": "Nieuwe presentatie",
+  "plugin.impress.widget.empty": "Nog geen presentaties",
+  "plugin.impress.widget.unavailable": "Nu niet beschikbaar"
 }

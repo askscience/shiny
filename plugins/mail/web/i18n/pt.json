@@ -194,5 +194,13 @@
   "plugin.mail.settings.save": "Salvar",
   "plugin.mail.settings.signatureTitle": "Assinatura para {email}",
   "plugin.mail.toast.signatureSaved": "Assinatura salva",
-  "plugin.mail.compose.suggestions": "Destinatários sugeridos"
+  "plugin.mail.compose.suggestions": "Destinatários sugeridos",
+  "plugin.mail.widget.inbox.name": "Caixa de entrada",
+  "plugin.mail.widget.inbox.description": "O correio não lido e as mensagens mais recentes, com um botão para escrever uma nova",
+  "plugin.mail.widget.unread": "Não lidas",
+  "plugin.mail.widget.noAccount": "Nenhuma conta de correio",
+  "plugin.mail.widget.unavailable": "Correio indisponível",
+  "plugin.mail.widget.openMail": "Abrir Correio",
+  "plugin.mail.widget.empty": "Sem mensagens",
+  "plugin.mail.widget.allAccounts": "Todas as contas"
 }

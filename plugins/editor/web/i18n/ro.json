@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Nu s-a putut salva: {error}",
   "plugin.editor.toast.saved": "{name} salvat",
   "plugin.editor.toast.tooManyTabs": "Închide mai întâi o filă",
-  "plugin.editor.toolbar.label": "Acțiunile editorului"
+  "plugin.editor.toolbar.label": "Acțiunile editorului",
+  "plugin.editor.widget.recent.name": "Fișiere recente",
+  "plugin.editor.widget.recent.description": "Fișierele deschise ultima dată: atinge unul ca să-l editezi sau creează un fișier nou",
+  "plugin.editor.widget.label": "Fișiere",
+  "plugin.editor.widget.new": "Fișier nou",
+  "plugin.editor.widget.empty": "Niciun fișier recent",
+  "plugin.editor.widget.unavailable": "Indisponibil acum"
 }

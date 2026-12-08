@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Biologia quantitativa",
   "plugin.reader.arxiv.cat.q_fin": "Finanças quantitativas",
   "plugin.reader.arxiv.cat.econ": "Economia",
-  "plugin.reader.arxiv.cat.eess": "Engenharia eletrotécnica e ciência de sistemas"
+  "plugin.reader.arxiv.cat.eess": "Engenharia eletrotécnica e ciência de sistemas",
+
+  "plugin.reader.widget.reading.name": "A ler",
+  "plugin.reader.widget.reading.description": "O livro que está a ler, até onde chegou e um botão para continuar onde parou",
+  "plugin.reader.widget.continue": "Continuar a ler",
+  "plugin.reader.widget.empty": "Nenhum livro em curso",
+  "plugin.reader.widget.openLibrary": "Abrir a biblioteca",
+  "plugin.reader.widget.unavailable": "Leitor indisponível"
 }

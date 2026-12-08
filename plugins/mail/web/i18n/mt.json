@@ -198,5 +198,13 @@
   "plugin.mail.settings.save": "Issejvja",
   "plugin.mail.settings.signatureTitle": "Firma għal {email}",
   "plugin.mail.toast.signatureSaved": "Firma ssejvjata",
-  "plugin.mail.compose.suggestions": "Riċevituri suġġeriti"
+  "plugin.mail.compose.suggestions": "Riċevituri suġġeriti",
+  "plugin.mail.widget.inbox.name": "Inbox",
+  "plugin.mail.widget.inbox.description": "Il-posta mhux moqrija u l-aħħar messaġġi, b'buttuna għal wieħed ġdid",
+  "plugin.mail.widget.unread": "Mhux moqrija",
+  "plugin.mail.widget.noAccount": "L-ebda kont tal-posta",
+  "plugin.mail.widget.unavailable": "Il-posta mhix disponibbli",
+  "plugin.mail.widget.openMail": "Iftaħ il-Posta",
+  "plugin.mail.widget.empty": "L-ebda messaġġ",
+  "plugin.mail.widget.allAccounts": "Il-kontijiet kollha"
 }

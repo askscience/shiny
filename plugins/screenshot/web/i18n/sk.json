@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Ukladám snímku…",
   "plugin.screenshot.steps.copy": "Kopírujem snímku…",
   "plugin.screenshot.steps.open": "Otváram snímku…",
-  "plugin.screenshot.steps.delete": "Odstraňujem snímku…"
+  "plugin.screenshot.steps.delete": "Odstraňujem snímku…",
+  "plugin.screenshot.widget.shot.name": "Snímka obrazovky",
+  "plugin.screenshot.widget.shot.description": "Zachyťte celú obrazovku, oblasť alebo okno a otvorte poslednú snímku",
+  "plugin.screenshot.widget.open": "Otvoriť v Snímke obrazovky",
+  "plugin.screenshot.widget.smallButton": "Tlačidlo v najmenšej veľkosti"
 }

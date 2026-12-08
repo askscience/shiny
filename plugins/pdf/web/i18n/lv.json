@@ -307,5 +307,10 @@
   "plugin.pdf.toast.useWord": "Šis teksts ir tikai lasāms: atveriet to programmā Word, lai to mainītu",
   "plugin.pdf.empty.writeInWord": "Rakstīt programmā Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Atveriet PDF, lai to lasītu, komentētu un kārtotu, vai ievelciet šeit .pdf failu. Dokumentus raksta programmā Word, kas tos saglabā arī kā PDF.",
-  "plugin.pdf.menu.openInWord": "Atvērt programmā Word"
+  "plugin.pdf.menu.openInWord": "Atvērt programmā Word",
+  "plugin.pdf.widget.recent.name": "Nesenie PDF",
+  "plugin.pdf.widget.recent.description": "Jūsu jaunākie PDF: pieskarieties vienam, lai to izlasītu",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Vēl nav PDF",
+  "plugin.pdf.widget.unavailable": "Pašlaik nav pieejams"
 }

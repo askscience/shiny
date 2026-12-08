@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Speichern",
   "plugin.mail.settings.signatureTitle": "Signatur für {email}",
   "plugin.mail.toast.signatureSaved": "Signatur gespeichert",
-  "plugin.mail.compose.suggestions": "Vorgeschlagene Empfänger"
+  "plugin.mail.compose.suggestions": "Vorgeschlagene Empfänger",
+  "plugin.mail.widget.inbox.name": "Posteingang",
+  "plugin.mail.widget.inbox.description": "Ungelesene E-Mails und die neuesten Nachrichten, mit einer Taste für eine neue",
+  "plugin.mail.widget.unread": "Ungelesen",
+  "plugin.mail.widget.noAccount": "Kein E-Mail-Konto",
+  "plugin.mail.widget.unavailable": "E-Mail nicht verfügbar",
+  "plugin.mail.widget.openMail": "E-Mail öffnen",
+  "plugin.mail.widget.empty": "Keine Nachrichten",
+  "plugin.mail.widget.allAccounts": "Alle Konten"
 }

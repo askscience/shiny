@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Qed naqta' r-reġistrazzjoni…",
   "plugin.recorder.steps.export": "Qed nesporta r-reġistrazzjoni…",
   "plugin.recorder.steps.record": "Qed inħejji r-reġistratur…",
-  "plugin.recorder.steps.settings": "Qed niċċekkja l-issettjar tar-reġistratur…"
+  "plugin.recorder.steps.settings": "Qed niċċekkja l-issettjar tar-reġistratur…",
+  "plugin.recorder.widget.record.name": "Irreġistra",
+  "plugin.recorder.widget.record.description": "Buttuna kbira biex tirreġistra, il-ħin waqt ir-reġistrazzjoni u l-aħħar nota biex tindaqq",
+  "plugin.recorder.widget.paused": "Fuq pawża",
+  "plugin.recorder.widget.starting": "Qed jibda",
+  "plugin.recorder.widget.unavailable": "Ir-reġistrazzjonijiet mhumiex disponibbli",
+  "plugin.recorder.widget.empty": "Għad m'hemmx reġistrazzjonijiet",
+  "plugin.recorder.widget.pause": "Pawża",
+  "plugin.recorder.widget.play": "Indaqq l-aħħar reġistrazzjoni",
+  "plugin.recorder.widget.open": "Iftaħ fir-Reġistratur",
+  "plugin.recorder.widget.untitled": "Nota bil-vuċi",
+  "plugin.recorder.widget.last": "L-aħħar reġistrazzjoni"
 }

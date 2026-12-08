@@ -297,5 +297,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Bijoloġija kwantitattiva",
   "plugin.reader.arxiv.cat.q_fin": "Finanzi kwantitattivi",
   "plugin.reader.arxiv.cat.econ": "Ekonomija",
-  "plugin.reader.arxiv.cat.eess": "Inġinerija elettrika u xjenza tas-sistemi"
+  "plugin.reader.arxiv.cat.eess": "Inġinerija elettrika u xjenza tas-sistemi",
+
+  "plugin.reader.widget.reading.name": "Qed naqra",
+  "plugin.reader.widget.reading.description": "Il-ktieb li qed taqra, kemm wasalt, u buttuna biex tkompli minn fejn ħallejt",
+  "plugin.reader.widget.continue": "Kompli aqra",
+  "plugin.reader.widget.empty": "L-ebda ktieb għaddej",
+  "plugin.reader.widget.openLibrary": "Iftaħ il-librerija",
+  "plugin.reader.widget.unavailable": "Il-Qarrej mhux disponibbli"
 }

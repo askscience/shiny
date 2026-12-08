@@ -139,5 +139,11 @@
   "plugin.calc.toolbar.zoomIn": "Увеличить",
   "plugin.calc.toolbar.zoomOut": "Уменьшить",
   "plugin.calc.cell.edit": "Изменить ячейку",
-  "plugin.calc.cell.clear": "Очистить ячейку"
+  "plugin.calc.cell.clear": "Очистить ячейку",
+  "plugin.calc.widget.recent.name": "Недавние таблицы",
+  "plugin.calc.widget.recent.description": "Ваши последние таблицы: коснитесь, чтобы открыть, или начните новую",
+  "plugin.calc.widget.label": "Таблицы",
+  "plugin.calc.widget.new": "Новая таблица",
+  "plugin.calc.widget.empty": "Таблиц пока нет",
+  "plugin.calc.widget.unavailable": "Сейчас недоступно"
 }

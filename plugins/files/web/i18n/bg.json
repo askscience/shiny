@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Премахване от страничната лента",
   "plugin.files.bookmark.removed": "„{name}“ е премахната от страничната лента",
   "plugin.files.bookmark.rename": "Преименуване на отметката…",
-  "plugin.files.bookmark.renameTitle": "Име на отметката"
+  "plugin.files.bookmark.renameTitle": "Име на отметката",
+
+  "plugin.files.widget.recent.name": "Последни",
+  "plugin.files.widget.recent.description": "Файловете, с които сте работили последно, и техните папки, със свободното място на диска",
+  "plugin.files.widget.free": "{size} свободни",
+  "plugin.files.widget.ofTotal": "от {size}",
+  "plugin.files.widget.diskTitle": "{free} свободни от {total}",
+  "plugin.files.widget.openFiles": "Отвори Файлове",
+  "plugin.files.widget.empty": "Няма последни файлове",
+  "plugin.files.widget.unavailable": "Файловете не са достъпни"
 }

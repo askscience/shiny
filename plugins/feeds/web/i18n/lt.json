@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Paleidžiamas epizodas…",
   "plugin.feeds.steps.control": "Valdomas grojimas…",
   "plugin.feeds.steps.queue": "Atnaujinama eilė…",
-  "plugin.feeds.steps.download": "Atsisiunčiamas epizodas…"
+  "plugin.feeds.steps.download": "Atsisiunčiamas epizodas…",
+  "plugin.feeds.widget.headlines.name": "Antraštės",
+  "plugin.feeds.widget.headlines.description": "Naujausios jūsų kanalų antraštės; palieskite, kad skaitytumėte",
+  "plugin.feeds.widget.unavailable": "Kanalai nepasiekiami",
+  "plugin.feeds.widget.empty": "Antraščių dar nėra",
+  "plugin.feeds.widget.openFeeds": "Atidaryti Kanalus",
+  "plugin.feeds.widget.allFeeds": "Visi kanalai"
 }

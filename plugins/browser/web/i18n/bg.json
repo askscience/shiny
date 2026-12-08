@@ -165,5 +165,11 @@
   "plugin.browser.print.working": "Печат…",
   "plugin.browser.print.saved": "{name} е запазен в Изтегляния",
   "plugin.browser.print.failed": "Страницата не може да бъде отпечатана",
-  "plugin.browser.drm.nextStart": "Важи от следващото стартиране"
+  "plugin.browser.drm.nextStart": "Важи от следващото стартиране",
+  "plugin.browser.widget.bookmarks.name": "Отметки",
+  "plugin.browser.widget.bookmarks.description": "Отметките ви като плочки, с търсене, което отваря браузъра",
+  "plugin.browser.widget.search": "Търсене в мрежата",
+  "plugin.browser.widget.unavailable": "Отметките не са достъпни",
+  "plugin.browser.widget.empty": "Все още няма отметки",
+  "plugin.browser.widget.openBrowser": "Отвори Браузър"
 }

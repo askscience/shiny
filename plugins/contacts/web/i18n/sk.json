@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Škola",
   "plugin.contacts.add.email": "Pridať e-mail",
   "plugin.contacts.add.phone": "Pridať telefón",
-  "plugin.contacts.add.url": "Pridať web"
+  "plugin.contacts.add.url": "Pridať web",
+  "plugin.contacts.widget.favorites.name": "Obľúbené",
+  "plugin.contacts.widget.favorites.description": "Obľúbené kontakty ako okrúhle dlaždice; ťuknutím kontakt otvoríte",
+  "plugin.contacts.widget.contacts": "Kontakty",
+  "plugin.contacts.widget.unavailable": "Kontakty nie sú dostupné",
+  "plugin.contacts.widget.empty": "Zatiaľ žiadne kontakty",
+  "plugin.contacts.widget.openContacts": "Otvoriť Kontakty"
 }

@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Eltávolítás az oldalsávról",
   "plugin.files.bookmark.removed": "„{name}” eltávolítva az oldalsávról",
   "plugin.files.bookmark.rename": "Könyvjelző átnevezése…",
-  "plugin.files.bookmark.renameTitle": "Könyvjelző neve"
+  "plugin.files.bookmark.renameTitle": "Könyvjelző neve",
+
+  "plugin.files.widget.recent.name": "Legutóbbiak",
+  "plugin.files.widget.recent.description": "A fájlok, amelyeken legutóbb dolgoztál, és a mappáik, a lemez szabad helyével",
+  "plugin.files.widget.free": "{size} szabad",
+  "plugin.files.widget.ofTotal": "/ {size}",
+  "plugin.files.widget.diskTitle": "{free} szabad, összesen {total}",
+  "plugin.files.widget.openFiles": "Fájlok megnyitása",
+  "plugin.files.widget.empty": "Nincsenek legutóbbi fájlok",
+  "plugin.files.widget.unavailable": "A fájlok nem érhetők el"
 }

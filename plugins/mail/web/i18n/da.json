@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Gem",
   "plugin.mail.settings.signatureTitle": "Signatur til {email}",
   "plugin.mail.toast.signatureSaved": "Signatur gemt",
-  "plugin.mail.compose.suggestions": "Foreslåede modtagere"
+  "plugin.mail.compose.suggestions": "Foreslåede modtagere",
+  "plugin.mail.widget.inbox.name": "Indbakke",
+  "plugin.mail.widget.inbox.description": "Ulæst post og de seneste beskeder, med en knap til en ny",
+  "plugin.mail.widget.unread": "Ulæst",
+  "plugin.mail.widget.noAccount": "Ingen mailkonto",
+  "plugin.mail.widget.unavailable": "Mail er ikke tilgængelig",
+  "plugin.mail.widget.openMail": "Åbn Mail",
+  "plugin.mail.widget.empty": "Ingen beskeder",
+  "plugin.mail.widget.allAccounts": "Alle konti"
 }

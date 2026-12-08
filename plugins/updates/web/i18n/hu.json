@@ -96,5 +96,16 @@
   "plugin.updates.pkg.downloading": "Letöltés",
   "plugin.updates.pkg.downloaded": "Letöltve",
   "plugin.updates.ollama.installedShort": "Telepítve",
-  "plugin.updates.activity.system": "Rendszerfrissítések"
+  "plugin.updates.activity.system": "Rendszerfrissítések",
+  "plugin.updates.widget.updates.name": "Frissítések",
+  "plugin.updates.widget.label": "Frissítések",
+  "plugin.updates.widget.install": "Frissítések telepítése",
+  "plugin.updates.widget.installing": "Frissítések telepítése",
+  "plugin.updates.widget.working": "Dolgozom…",
+  "plugin.updates.widget.unavailable": "A frissítések nem érhetők el",
+  "plugin.updates.widget.available.one": "{count} frissítés érhető el",
+  "plugin.updates.widget.available.other": "{count} frissítés érhető el",
+  "plugin.updates.widget.updates.description": "Hány rendszerfrissítés vár, egy gombbal a telepítésükhöz",
+  "plugin.updates.widget.upToDate": "Naprakész",
+  "plugin.updates.widget.checked": "Ellenőrizve: {time}"
 }

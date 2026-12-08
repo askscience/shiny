@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Pre túto hodnotu nie je definované",
   "plugin.calculator.error.tooLarge": "Výsledok je príliš veľký",
   "plugin.calculator.error.tooLong": "Výraz je príliš dlhý",
-  "plugin.calculator.error.invalid": "Skontrolujte výraz"
+  "plugin.calculator.error.invalid": "Skontrolujte výraz",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Vymazať všetko",
+  "plugin.calculator.widget.equals": "Rovná sa",
+  "plugin.calculator.widget.error": "Chyba",
+  "plugin.calculator.widget.reuse": "Použiť tento výsledok znova",
+  "plugin.calculator.widget.error.divideByZero": "Nulou sa deliť nedá",
+  "plugin.calculator.widget.error.incomplete": "Výraz nie je dokončený",
+  "plugin.calculator.widget.error.domain": "Pre túto hodnotu nie je definované",
+  "plugin.calculator.widget.error.tooLarge": "Výsledok je príliš veľký",
+  "plugin.calculator.widget.error.tooLong": "Výraz je príliš dlhý",
+  "plugin.calculator.widget.error.invalid": "Skontrolujte výraz",
+  "plugin.calculator.widget.calculator.name": "Kalkulačka",
+  "plugin.calculator.widget.calculator.description": "Vreckový kalkulátor priamo na ploche; ťuknutím na displej pokračujete v okne",
+  "plugin.calculator.widget.open": "Otvoriť v Kalkulačke"
 }

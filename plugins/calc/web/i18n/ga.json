@@ -140,5 +140,11 @@
   "plugin.calc.toolbar.zoomIn": "Zúmáil isteach",
   "plugin.calc.toolbar.zoomOut": "Zúmáil amach",
   "plugin.calc.cell.edit": "Cuir an cheall in eagar",
-  "plugin.calc.cell.clear": "Glan an cheall"
+  "plugin.calc.cell.clear": "Glan an cheall",
+  "plugin.calc.widget.recent.name": "Scarbhileoga le déanaí",
+  "plugin.calc.widget.recent.description": "Na scarbhileoga is déanaí agat: tapáil ceann chun é a oscailt, nó tosaigh ceann nua",
+  "plugin.calc.widget.label": "Scarbhileoga",
+  "plugin.calc.widget.new": "Scarbhileog nua",
+  "plugin.calc.widget.empty": "Níl aon scarbhileog ann fós",
+  "plugin.calc.widget.unavailable": "Níl sé ar fáil faoi láthair"
 }

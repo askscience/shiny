@@ -138,5 +138,11 @@
   "plugin.calc.tabs.moveLeft": "Sposta a sinistra",
   "plugin.calc.tabs.moveRight": "Sposta a destra",
   "plugin.calc.tabs.delete": "Elimina foglio",
-  "plugin.calc.tabs.deleteConfirm": "Eliminare il foglio \"{name}\"? Le formule che lo usano mostreranno #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Eliminare il foglio \"{name}\"? Le formule che lo usano mostreranno #REF!.",
+  "plugin.calc.widget.recent.name": "Fogli di calcolo recenti",
+  "plugin.calc.widget.recent.description": "I tuoi ultimi fogli di calcolo: toccane uno per aprirlo o creane uno nuovo",
+  "plugin.calc.widget.label": "Fogli di calcolo",
+  "plugin.calc.widget.new": "Nuovo foglio di calcolo",
+  "plugin.calc.widget.empty": "Ancora nessun foglio di calcolo",
+  "plugin.calc.widget.unavailable": "Non disponibile al momento"
 }

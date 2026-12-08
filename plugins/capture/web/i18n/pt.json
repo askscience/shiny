@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Gravação",
+  "plugin.capture.widget.rec.description": "Inicie e pare uma gravação do ecrã, acompanhe-a em direto e reproduza o último vídeo",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Gravar o ecrã",
+  "plugin.capture.widget.stop": "Parar",
+  "plugin.capture.widget.pause": "Pausa",
+  "plugin.capture.widget.resume": "Retomar",
+  "plugin.capture.widget.recording": "A gravar",
+  "plugin.capture.widget.paused": "Em pausa",
+  "plugin.capture.widget.live": "Em direto",
+  "plugin.capture.widget.liveOn": "Em direto em {names}",
+  "plugin.capture.widget.play": "Reproduzir o último vídeo",
+  "plugin.capture.widget.empty": "Ainda sem vídeos",
+  "plugin.capture.widget.unavailable": "Capture indisponível",
+  "plugin.capture.widget.startFailed": "Não foi possível iniciar a gravação"
+}

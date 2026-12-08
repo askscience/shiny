@@ -244,5 +244,11 @@
   "plugin.word.tpl.reportPoint2": "Другий пункт",
   "plugin.word.tpl.reportConclusions": "Висновки",
   "plugin.word.tpl.reportEnd": "Що з цього випливає.",
-  "plugin.word.tpl.notesTitle": "Нотатки"
+  "plugin.word.tpl.notesTitle": "Нотатки",
+  "plugin.word.widget.recent.name": "Нещодавні документи",
+  "plugin.word.widget.recent.description": "Ваші останні документи: торкніться, щоб відкрити, або почніть новий",
+  "plugin.word.widget.label": "Документи",
+  "plugin.word.widget.new": "Новий документ",
+  "plugin.word.widget.empty": "Ще немає документів",
+  "plugin.word.widget.unavailable": "Зараз недоступно"
 }

@@ -1,0 +1,112 @@
+/* The Calculator desktop widget (widget.js): display, keypad, tape. The
+   card and the .ui-widget pieces come from the desktop. */
+
+.calculator-w { padding: 10px; gap: 6px; outline: none; }
+.calculator-w:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 70%, transparent); border-radius: inherit; }
+.calculator-w[data-size='4x3'] { flex-direction: row; gap: 12px; padding: 12px; }
+
+.calculator-w-main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* The display: a button (a tap opens the window), right aligned. */
+.calculator-w-display {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 0;
+  min-width: 0;
+  padding: 2px 6px 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.calculator-w-display:hover { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.calculator-w-display:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.calculator-w-expr {
+  max-width: 100%;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calculator-w-result {
+  max-width: 100%;
+  font-size: clamp(20px, 13cqh, 34px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calculator-w-result.is-long { font-size: clamp(16px, 9cqh, 26px); }
+.calculator-w-result.is-preview,
+.calculator-w-result.is-empty { color: var(--text-secondary); }
+.calculator-w-result.is-error { color: var(--error, #e5484d); font-size: clamp(16px, 9cqh, 24px); }
+
+/* The keypad fills what is left; keys are flat pills. */
+.calculator-w-keys { flex: 1; min-height: 0; display: grid; grid-auto-rows: minmax(0, 1fr); gap: 4px; }
+.calculator-w-key {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: clamp(13px, 7cqh, 19px);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.08s ease;
+}
+.calculator-w-key:hover { background: color-mix(in srgb, var(--text) 14%, transparent); }
+.calculator-w-key:active { transform: scale(0.95); }
+.calculator-w-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.calculator-w-key.is-op { color: var(--accent); font-weight: 650; }
+.calculator-w-key.is-fn { color: var(--text-secondary); background: color-mix(in srgb, var(--text) 5%, transparent); }
+.calculator-w-key.is-clear { color: var(--error, #e5484d); }
+.calculator-w-key.is-equals { background: var(--accent); color: var(--accent-contrast, #fff); font-weight: 700; }
+.calculator-w-key.is-equals:hover { background: color-mix(in srgb, var(--accent) 86%, var(--text)); }
+.calculator-w[data-size='2x3'] .calculator-w-keys { gap: 6px; }
+.calculator-w[data-size='2x3'] .calculator-w-result { font-size: clamp(24px, 10cqh, 38px); }
+.calculator-w[data-size='2x3'] .calculator-w-key { font-size: clamp(15px, 5.5cqh, 21px); border-radius: 11px; }
+.calculator-w[data-size='4x3'] .calculator-w-main { flex: 1.5; }
+
+/* 4x3: the tape of this session's results, newest on top. */
+.calculator-w-tape { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; scrollbar-width: none; }
+.calculator-w-tape:empty { border-right: 1px dashed color-mix(in srgb, var(--text) 18%, transparent); }
+.calculator-w-tape-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.calculator-w-tape-row:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.calculator-w-tape-expr { max-width: 100%; font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.calculator-w-tape-result { max-width: 100%; font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A narrow 4x3 (phone): the tape steps aside for the keys. */
+@container (max-width: 340px) {
+  .calculator-w[data-size='4x3'] .calculator-w-tape { display: none; }
+}

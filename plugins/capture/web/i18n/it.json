@@ -179,5 +179,20 @@
   "plugin.capture.view.edit": "Monta",
   "plugin.capture.view.label": "Vista",
   "plugin.capture.view.library": "Libreria",
-  "plugin.capture.view.record": "Registra"
+  "plugin.capture.view.record": "Registra",
+  "plugin.capture.widget.rec.name": "Registrazione",
+  "plugin.capture.widget.rec.description": "Avvia e ferma una registrazione dello schermo, seguila dal vivo e riproduci l'ultimo video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Registra lo schermo",
+  "plugin.capture.widget.stop": "Ferma",
+  "plugin.capture.widget.pause": "Pausa",
+  "plugin.capture.widget.resume": "Riprendi",
+  "plugin.capture.widget.recording": "In registrazione",
+  "plugin.capture.widget.paused": "In pausa",
+  "plugin.capture.widget.live": "In diretta",
+  "plugin.capture.widget.liveOn": "In diretta su {names}",
+  "plugin.capture.widget.play": "Riproduci l'ultimo video",
+  "plugin.capture.widget.empty": "Ancora nessun video",
+  "plugin.capture.widget.unavailable": "Capture non disponibile",
+  "plugin.capture.widget.startFailed": "Impossibile avviare la registrazione"
 }

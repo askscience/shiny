@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "Ispisivanje…",
   "plugin.browser.print.saved": "{name} spremljeno u Preuzimanja",
   "plugin.browser.print.failed": "Stranicu nije moguće ispisati",
-  "plugin.browser.drm.nextStart": "Vrijedi od sljedećeg pokretanja"
+  "plugin.browser.drm.nextStart": "Vrijedi od sljedećeg pokretanja",
+  "plugin.browser.widget.bookmarks.name": "Zabilješke",
+  "plugin.browser.widget.bookmarks.description": "Vaše oznake kao pločice, s pretraživanjem koje otvara preglednik",
+  "plugin.browser.widget.search": "Pretraži web",
+  "plugin.browser.widget.unavailable": "Oznake nisu dostupne",
+  "plugin.browser.widget.empty": "Još nema oznaka",
+  "plugin.browser.widget.openBrowser": "Otvori Preglednik"
 }

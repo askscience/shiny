@@ -418,5 +418,15 @@
   "plugin.studio.param.damping": "Amortizare",
   "plugin.studio.param.predelay": "Pre-întârziere",
   "plugin.studio.param.width": "Lățime",
-  "plugin.studio.param.spread": "Dispersie"
+  "plugin.studio.param.spread": "Dispersie",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Cele mai noi proiecte ale tale și ultima randare, gata de redat",
+  "plugin.studio.widget.empty": "Încă nu există proiecte",
+  "plugin.studio.widget.open": "Deschide Studio",
+  "plugin.studio.widget.unavailable": "Studio nu este disponibil",
+  "plugin.studio.widget.playRender": "Redă ultima randare",
+  "plugin.studio.widget.pause": "Pauză",
+  "plugin.studio.widget.lastRender": "Ultima randare",
+  "plugin.studio.widget.untitled": "Fără titlu"
 }

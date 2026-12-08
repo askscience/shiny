@@ -18,7 +18,8 @@
  *   };
  *
  * ctx: { plugin, widget, size: {w,h}, config, setConfig(patch), open(args),
- *        visible(), onVisible(cb) → off }.
+ *        visible(), onVisible(cb) → off }. The controller mount() returns
+ *        may have config(next), called after each setConfig.
  * Widgets poll only while visible (not covered by windows, page shown).
  * The layout rules are pure and tested: widgets/widgetGrid.js.
  * See docs/core/widgets.md.
@@ -162,9 +163,17 @@ function ctxFor(item, entry) {
     get size() { return { w: entry.size.w, h: entry.size.h }; },
     get config() { return { ...(currentItem(item.id)?.config || {}) }; },
     setConfig(patch) {
-      const items = itemsIn(store, currentSlot()).map((it) => (it.id === item.id
-        ? { ...it, config: { ...it.config, ...patch } } : it));
+      let next = null;
+      const items = itemsIn(store, currentSlot()).map((it) => {
+        if (it.id !== item.id) return it;
+        next = { ...it.config, ...patch };
+        return { ...it, config: next };
+      });
       save(withItems(store, currentSlot(), items));
+      // Tell the widget, so a setting chosen from the cog redraws it.
+      if (next) {
+        try { entry.ctrl?.config?.({ ...next }); } catch (err) { console.warn('widget config failed', err); }
+      }
     },
     open(args = {}) {
       if (item.plugin === 'core') return;

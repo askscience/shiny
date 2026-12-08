@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Неуспешно запазване: {error}",
   "plugin.editor.toast.saved": "{name} е запазен",
   "plugin.editor.toast.tooManyTabs": "Първо затворете раздел",
-  "plugin.editor.toolbar.label": "Действия на редактора"
+  "plugin.editor.toolbar.label": "Действия на редактора",
+  "plugin.editor.widget.recent.name": "Последни файлове",
+  "plugin.editor.widget.recent.description": "Последно отваряните файлове: докоснете някой, за да го редактирате, или създайте нов файл",
+  "plugin.editor.widget.label": "Файлове",
+  "plugin.editor.widget.new": "Нов файл",
+  "plugin.editor.widget.empty": "Няма последни файлове",
+  "plugin.editor.widget.unavailable": "В момента не е налично"
 }

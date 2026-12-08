@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Περικόπτω την ηχογράφηση…",
   "plugin.recorder.steps.export": "Εξάγω την ηχογράφηση…",
   "plugin.recorder.steps.record": "Ετοιμάζω την εγγραφή…",
-  "plugin.recorder.steps.settings": "Ελέγχω τις ρυθμίσεις εγγραφής…"
+  "plugin.recorder.steps.settings": "Ελέγχω τις ρυθμίσεις εγγραφής…",
+  "plugin.recorder.widget.record.name": "Εγγραφή",
+  "plugin.recorder.widget.record.description": "Ένα μεγάλο κουμπί εγγραφής, ο χρόνος κατά την εγγραφή και η τελευταία σημείωση για αναπαραγωγή",
+  "plugin.recorder.widget.paused": "Σε παύση",
+  "plugin.recorder.widget.starting": "Έναρξη",
+  "plugin.recorder.widget.unavailable": "Οι ηχογραφήσεις δεν είναι διαθέσιμες",
+  "plugin.recorder.widget.empty": "Δεν υπάρχουν ακόμη ηχογραφήσεις",
+  "plugin.recorder.widget.pause": "Παύση",
+  "plugin.recorder.widget.play": "Αναπαραγωγή της τελευταίας ηχογράφησης",
+  "plugin.recorder.widget.open": "Άνοιγμα στην Εγγραφή",
+  "plugin.recorder.widget.untitled": "Φωνητική σημείωση",
+  "plugin.recorder.widget.last": "Τελευταία ηχογράφηση"
 }

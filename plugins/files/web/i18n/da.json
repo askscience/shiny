@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Fjern fra sidepanelet",
   "plugin.files.bookmark.removed": "“{name}” fjernet fra sidepanelet",
   "plugin.files.bookmark.rename": "Omdøb bogmærke…",
-  "plugin.files.bookmark.renameTitle": "Bogmærkets navn"
+  "plugin.files.bookmark.renameTitle": "Bogmærkets navn",
+
+  "plugin.files.widget.recent.name": "Seneste",
+  "plugin.files.widget.recent.description": "De filer, du senest har arbejdet med, og deres mapper, med den ledige plads på disken",
+  "plugin.files.widget.free": "{size} ledig",
+  "plugin.files.widget.ofTotal": "af {size}",
+  "plugin.files.widget.diskTitle": "{free} ledig af {total}",
+  "plugin.files.widget.openFiles": "Åbn Filer",
+  "plugin.files.widget.empty": "Ingen seneste filer",
+  "plugin.files.widget.unavailable": "Filer er ikke tilgængelige"
 }

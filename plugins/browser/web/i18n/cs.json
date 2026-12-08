@@ -169,5 +169,11 @@
   "plugin.browser.print.working": "Tisk…",
   "plugin.browser.print.saved": "{name} uloženo do Stažených",
   "plugin.browser.print.failed": "Stránku nelze vytisknout",
-  "plugin.browser.drm.nextStart": "Platí od příštího spuštění"
+  "plugin.browser.drm.nextStart": "Platí od příštího spuštění",
+  "plugin.browser.widget.bookmarks.name": "Záložky",
+  "plugin.browser.widget.bookmarks.description": "Vaše záložky jako dlaždice, s vyhledáváním, které otevře prohlížeč",
+  "plugin.browser.widget.search": "Hledat na webu",
+  "plugin.browser.widget.unavailable": "Záložky nejsou dostupné",
+  "plugin.browser.widget.empty": "Zatím žádné záložky",
+  "plugin.browser.widget.openBrowser": "Otevřít Prohlížeč"
 }

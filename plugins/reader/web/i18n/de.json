@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Quantitative Biologie",
   "plugin.reader.arxiv.cat.q_fin": "Quantitative Finanzen",
   "plugin.reader.arxiv.cat.econ": "Wirtschaft",
-  "plugin.reader.arxiv.cat.eess": "Elektrotechnik und Systemwissenschaft"
+  "plugin.reader.arxiv.cat.eess": "Elektrotechnik und Systemwissenschaft",
+
+  "plugin.reader.widget.reading.name": "Am Lesen",
+  "plugin.reader.widget.reading.description": "Das Buch, das du liest, wie weit du bist, und eine Taste, um dort weiterzulesen, wo du aufgehört hast",
+  "plugin.reader.widget.continue": "Weiterlesen",
+  "plugin.reader.widget.empty": "Kein angefangenes Buch",
+  "plugin.reader.widget.openLibrary": "Bibliothek öffnen",
+  "plugin.reader.widget.unavailable": "Reader nicht verfügbar"
 }

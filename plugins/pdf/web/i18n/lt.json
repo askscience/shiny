@@ -309,5 +309,10 @@
   "plugin.pdf.toast.useWord": "Šis tekstas tik skaitomas: atverkite jį programoje Word, kad pakeistumėte",
   "plugin.pdf.empty.writeInWord": "Rašyti programoje Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Atverkite PDF, kad jį skaitytumėte, komentuotumėte ir tvarkytumėte, arba numeskite čia .pdf failą. Dokumentai rašomi programoje Word, kuri juos įrašo ir kaip PDF.",
-  "plugin.pdf.menu.openInWord": "Atverti programoje Word"
+  "plugin.pdf.menu.openInWord": "Atverti programoje Word",
+  "plugin.pdf.widget.recent.name": "Naujausi PDF",
+  "plugin.pdf.widget.recent.description": "Jūsų naujausi PDF: bakstelėkite vieną, kad perskaitytumėte",
+  "plugin.pdf.widget.label": "PDF",
+  "plugin.pdf.widget.empty": "Dar nėra PDF",
+  "plugin.pdf.widget.unavailable": "Šiuo metu nepasiekiama"
 }

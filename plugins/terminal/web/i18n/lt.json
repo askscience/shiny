@@ -50,5 +50,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized šviesi",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Komanda",
+  "plugin.terminal.widget.command.description": "Mėgstamos komandos: palietus komanda paleidžiama Terminale, o išvestis rodoma čia",
+  "plugin.terminal.widget.title": "Komandos",
+  "plugin.terminal.widget.empty": "Komandų dar nėra",
+  "plugin.terminal.widget.add": "Pridėti komandą",
+  "plugin.terminal.widget.askCommand": "Vykdoma komanda",
+  "plugin.terminal.widget.askLabel": "Pavadinimas ant mygtuko",
+  "plugin.terminal.widget.run": "Vykdyti {command} Terminale",
+  "plugin.terminal.widget.type": "Įvesti {command} Terminale",
+  "plugin.terminal.widget.running": "Vykdoma",
+  "plugin.terminal.widget.noOutput": "Išvesties nėra",
+  "plugin.terminal.widget.hint": "Čia rodoma paskutinės iš čia paleistos komandos išvestis",
+  "plugin.terminal.widget.rename": "Pervadinti",
+  "plugin.terminal.widget.edit": "Redaguoti komandą",
+  "plugin.terminal.widget.pressEnter": "Vykdyti (paspausti Enter)",
+  "plugin.terminal.widget.moveUp": "Perkelti aukštyn",
+  "plugin.terminal.widget.remove": "Pašalinti"
 }

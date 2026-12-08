@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Iskola",
   "plugin.contacts.add.email": "E-mail hozzáadása",
   "plugin.contacts.add.phone": "Telefon hozzáadása",
-  "plugin.contacts.add.url": "Weboldal hozzáadása"
+  "plugin.contacts.add.url": "Weboldal hozzáadása",
+  "plugin.contacts.widget.favorites.name": "Kedvencek",
+  "plugin.contacts.widget.favorites.description": "Kedvenc névjegyeid kerek csempékként; koppints egyre a megnyitásához",
+  "plugin.contacts.widget.contacts": "Névjegyek",
+  "plugin.contacts.widget.unavailable": "A névjegyek nem érhetők el",
+  "plugin.contacts.widget.empty": "Még nincsenek névjegyek",
+  "plugin.contacts.widget.openContacts": "Névjegyek megnyitása"
 }

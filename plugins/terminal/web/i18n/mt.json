@@ -51,5 +51,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized ċar",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Kmand",
+  "plugin.terminal.widget.command.description": "Il-kmandi favoriti tiegħek: mess wieħed iħaddem kmand fit-Terminal u l-output jidher hawn",
+  "plugin.terminal.widget.title": "Kmandi",
+  "plugin.terminal.widget.empty": "Għad m'hemmx kmandi",
+  "plugin.terminal.widget.add": "Żid kmand",
+  "plugin.terminal.widget.askCommand": "Kmand li jitħaddem",
+  "plugin.terminal.widget.askLabel": "Isem fuq il-buttuna",
+  "plugin.terminal.widget.run": "Ħaddem {command} fit-Terminal",
+  "plugin.terminal.widget.type": "Ikteb {command} fit-Terminal",
+  "plugin.terminal.widget.running": "Qed jaħdem",
+  "plugin.terminal.widget.noOutput": "L-ebda output",
+  "plugin.terminal.widget.hint": "Hawn jidher l-output tal-aħħar kmand imħaddem minn hawn",
+  "plugin.terminal.widget.rename": "Semmi mill-ġdid",
+  "plugin.terminal.widget.edit": "Editja l-kmand",
+  "plugin.terminal.widget.pressEnter": "Ħaddmu (agħfas Enter)",
+  "plugin.terminal.widget.moveUp": "Ċaqlaq 'il fuq",
+  "plugin.terminal.widget.remove": "Neħħi"
 }

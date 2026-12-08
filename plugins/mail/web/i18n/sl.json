@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Shrani",
   "plugin.mail.settings.signatureTitle": "Podpis za {email}",
   "plugin.mail.toast.signatureSaved": "Podpis shranjen",
-  "plugin.mail.compose.suggestions": "Predlagani prejemniki"
+  "plugin.mail.compose.suggestions": "Predlagani prejemniki",
+  "plugin.mail.widget.inbox.name": "Prejeto",
+  "plugin.mail.widget.inbox.description": "Neprebrana pošta in najnovejša sporočila, z gumbom za novo sporočilo",
+  "plugin.mail.widget.unread": "Neprebrano",
+  "plugin.mail.widget.noAccount": "Ni poštnega računa",
+  "plugin.mail.widget.unavailable": "Pošta ni na voljo",
+  "plugin.mail.widget.openMail": "Odpri Pošto",
+  "plugin.mail.widget.empty": "Ni sporočil",
+  "plugin.mail.widget.allAccounts": "Vsi računi"
 }

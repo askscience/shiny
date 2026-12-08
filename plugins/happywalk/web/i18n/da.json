@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Spil",
+  "plugin.happywalk.widget.play.description": "Dine sager indtil nu over et kig ud over byen, og ét tryk tilbage i spillet",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Spil",
+  "plugin.happywalk.widget.firstCase": "En klient venter på kontoret",
+  "plugin.happywalk.widget.inCity": "I {city}",
+  "plugin.happywalk.widget.nextCase": "Sag {n}",
+  "plugin.happywalk.widget.solved": "Opklaret",
+  "plugin.happywalk.widget.level": "Niveau",
+  "plugin.happywalk.widget.earned": "Tjent"
+}

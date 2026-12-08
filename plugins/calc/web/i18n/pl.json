@@ -139,5 +139,11 @@
   "plugin.calc.tabs.moveLeft": "Przenieś w lewo",
   "plugin.calc.tabs.moveRight": "Przenieś w prawo",
   "plugin.calc.tabs.delete": "Usuń arkusz",
-  "plugin.calc.tabs.deleteConfirm": "Usunąć arkusz „{name}”? Formuły, które go używają, pokażą #REF!."
+  "plugin.calc.tabs.deleteConfirm": "Usunąć arkusz „{name}”? Formuły, które go używają, pokażą #REF!.",
+  "plugin.calc.widget.recent.name": "Ostatnie arkusze",
+  "plugin.calc.widget.recent.description": "Twoje najnowsze arkusze: dotknij jednego, aby go otworzyć, lub zacznij nowy",
+  "plugin.calc.widget.label": "Arkusze",
+  "plugin.calc.widget.new": "Nowy arkusz",
+  "plugin.calc.widget.empty": "Brak arkuszy",
+  "plugin.calc.widget.unavailable": "Teraz niedostępne"
 }

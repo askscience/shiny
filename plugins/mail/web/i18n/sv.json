@@ -192,5 +192,13 @@
   "plugin.mail.settings.save": "Spara",
   "plugin.mail.settings.signatureTitle": "Signatur för {email}",
   "plugin.mail.toast.signatureSaved": "Signatur sparad",
-  "plugin.mail.compose.suggestions": "Föreslagna mottagare"
+  "plugin.mail.compose.suggestions": "Föreslagna mottagare",
+  "plugin.mail.widget.inbox.name": "Inkorg",
+  "plugin.mail.widget.inbox.description": "Oläst e-post och de senaste meddelandena, med en knapp för ett nytt",
+  "plugin.mail.widget.unread": "Olästa",
+  "plugin.mail.widget.noAccount": "Inget e-postkonto",
+  "plugin.mail.widget.unavailable": "E-post är inte tillgänglig",
+  "plugin.mail.widget.openMail": "Öppna E-post",
+  "plugin.mail.widget.empty": "Inga meddelanden",
+  "plugin.mail.widget.allAccounts": "Alla konton"
 }

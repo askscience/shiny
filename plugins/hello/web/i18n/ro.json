@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Salut",
+  "plugin.hello.widget.hello.description": "Un salut și un contor: widgetul exemplu de copiat când îl scrii pe al tău",
+  "plugin.hello.widget.title": "Salut",
+  "plugin.hello.widget.morning": "Bună dimineața",
+  "plugin.hello.widget.afternoon": "Bună ziua",
+  "plugin.hello.widget.evening": "Bună seara",
+  "plugin.hello.widget.add": "Adaugă {n}",
+  "plugin.hello.widget.step": "Numără din {n} în {n}",
+  "plugin.hello.widget.reset": "Resetează contorul"
+}

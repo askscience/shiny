@@ -581,6 +581,7 @@ export function mountCalculatorTile() {
 
   renderDisplay();
   document.addEventListener('keydown', onKeydown);
+  takePendingExpression();
   return tileEl;
 }
 
@@ -629,11 +630,42 @@ function onAgentActions(e) {
   if (historyOpen) void refreshHistory();
 }
 
+/* ── Hand-off ───────────────────────────────────────────────── */
+
+/* The desktop widget continues here: `plugin:focus` with
+   `{ name: 'calculator', expression }` puts its expression (plain evaluator
+   text) on the display. One that arrives before the window mounts waits in
+   `window.__pendingPluginFocus` (core's openPluginWith). */
+const MAX_HANDOFF = 500;
+
+function showExpression(text) {
+  const src = String(text).slice(0, MAX_HANDOFF);
+  lastResult = null;
+  previewText = '';
+  setExpression(src);
+}
+
+function onFocus(e) {
+  const d = e.detail;
+  if (d?.name !== CALCULATOR_PLUGIN || typeof d.expression !== 'string') return;
+  if (!tileEl) return; // the mount takes it from __pendingPluginFocus
+  if (window.__pendingPluginFocus?.name === CALCULATOR_PLUGIN) window.__pendingPluginFocus = null;
+  showExpression(d.expression);
+}
+
+function takePendingExpression() {
+  const pending = window.__pendingPluginFocus;
+  if (pending?.name !== CALCULATOR_PLUGIN || typeof pending.expression !== 'string') return;
+  window.__pendingPluginFocus = null;
+  if (Date.now() - (pending.ts || 0) < 60000) showExpression(pending.expression);
+}
+
 let wired = false;
 export function wireCalculatorEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', onAgentActions);
+  window.addEventListener('plugin:focus', onFocus);
 }
 
 /** Entries core splices into this window's right-click menu (PLUGINS.md §19).

@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Σκούρο",
   "plugin.impress.color.none": "Κανένα",
   "plugin.impress.toolbar.inspector": "Ρυθμίσεις διαφάνειας",
-  "plugin.impress.inspector.title": "Διαφάνεια"
+  "plugin.impress.inspector.title": "Διαφάνεια",
+  "plugin.impress.widget.recent.name": "Πρόσφατες παρουσιάσεις",
+  "plugin.impress.widget.recent.description": "Οι πιο πρόσφατες παρουσιάσεις σας με τα εξώφυλλά τους: πατήστε μία για να την ανοίξετε ή ξεκινήστε νέα",
+  "plugin.impress.widget.label": "Παρουσιάσεις",
+  "plugin.impress.widget.new": "Νέα παρουσίαση",
+  "plugin.impress.widget.empty": "Δεν υπάρχουν παρουσιάσεις ακόμη",
+  "plugin.impress.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
 }

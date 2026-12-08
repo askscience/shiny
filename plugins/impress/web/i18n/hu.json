@@ -152,5 +152,11 @@
   "plugin.impress.color.dark": "Sötét",
   "plugin.impress.color.none": "Nincs",
   "plugin.impress.toolbar.inspector": "Dia beállításai",
-  "plugin.impress.inspector.title": "Dia"
+  "plugin.impress.inspector.title": "Dia",
+  "plugin.impress.widget.recent.name": "Legutóbbi bemutatók",
+  "plugin.impress.widget.recent.description": "A legújabb bemutatói borítóval: koppintson egyre a megnyitásához, vagy kezdjen újat",
+  "plugin.impress.widget.label": "Bemutatók",
+  "plugin.impress.widget.new": "Új bemutató",
+  "plugin.impress.widget.empty": "Még nincsenek bemutatók",
+  "plugin.impress.widget.unavailable": "Most nem érhető el"
 }

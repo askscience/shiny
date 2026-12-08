@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "recent",
+      "icon": "apps/word",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Recent documents",
+      "description": "Your latest documents: tap one to open it, or start a new one"
+    }
+  ]
+}

@@ -161,9 +161,46 @@ Module state: `expression` (string), `lastResult` (number-as-string or `null`),
 |---|---|---|
 | `agent:actions` | listened (`window.addEventListener`, via `wireCalculatorEvents`) | Filters actions whose `action` matches `/^calculator_/`. Dispatches `plugin:focus` with `{ name: 'calculator' }`; on a successful `calculator_eval` it sets `lastResult` from `data.result_text` and refreshes history when open. |
 | `plugin:focus` | dispatched | `CustomEvent('plugin:focus', { detail: { name: CALCULATOR_PLUGIN } })` so core raises the window. |
+| `plugin:focus` | listened (`onFocus`) | `{ name: 'calculator', expression }` (the desktop widget's display): the expression goes on the display, previewed. One sent before the window mounts waits in `window.__pendingPluginFocus` and is taken at mount (`takePendingExpression`). |
 
 `wireCalculatorEvents()` guards with a module-level `wired` flag, so repeated
 calls are no-ops.
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `calculator` ("Calculator"),
+drawn by `web/widget.js` with `web/widget.css` (prefix `calculator-w-`).
+Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 (default) | The display (expression line over the result) and a 4x5 keypad: C, Backspace, %, ÷ / 7 8 9 × / 4 5 6 − / 1 2 3 + / ± 0 . = |
+| 2x3 | The same with roomier keys and a bigger result. |
+| 4x3 | A tape of this session's results (newest on top; a tap brings an answer back) beside a 5-column keypad that adds ( ) ^ √ π. On a narrow phone card the tape steps aside. |
+
+It works without the server: `web/evaluate.js` is a small safe evaluator
+(numbers, + - * / % ^, unary minus, brackets, `pi`, `e`, `sqrt(`, implicit
+multiplication; `%` is the remainder and -2^2 is -4, as in `src/eval.rs`; no
+`eval`), so the widget answers at once and writes nothing to the history.
+It reuses `expr.js` for the display (`prettyExpr`), ± (`toggleSign`),
+closing brackets on `=` (`closeParens`) and naming errors (`errorKind`, the
+`plugin.calculator.widget.error.*` strings in the result's tooltip). The
+result line previews the answer, muted, while typing; after `=` an operator
+continues from the answer and a digit starts afresh, like the window.
+
+Keyboard: the card is focusable (Tab, or a click on a key); while it has the
+focus, digits, `+ - * x / % ^ ( ) . ,`, Enter or `=`, Backspace, Delete, and
+Escape when something shows are handled there and kept from the desktop's
+shortcuts. The window's own key handler ignores them (it only listens while
+its window is focused).
+
+A tap on the display opens the Calculator window with what it shows
+(`plugin:focus` with `{ expression }`: the plain evaluator text being typed,
+or the last answer); an empty display just opens the window. The state lives
+as long as the widget is mounted (a resize keeps it). No settings.
+
+`node plugins/calculator/web/widget.test.mjs` covers the evaluator and the
+widget (DOM shim).
 
 ## API calls
 

@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Înregistrare",
+  "plugin.capture.widget.rec.description": "Pornește și oprește o înregistrare a ecranului, urmărește-o în direct și redă ultimul videoclip",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Înregistrează ecranul",
+  "plugin.capture.widget.stop": "Oprește",
+  "plugin.capture.widget.pause": "Pauză",
+  "plugin.capture.widget.resume": "Reia",
+  "plugin.capture.widget.recording": "Se înregistrează",
+  "plugin.capture.widget.paused": "În pauză",
+  "plugin.capture.widget.live": "În direct",
+  "plugin.capture.widget.liveOn": "În direct pe {names}",
+  "plugin.capture.widget.play": "Redă ultimul videoclip",
+  "plugin.capture.widget.empty": "Încă nu există videoclipuri",
+  "plugin.capture.widget.unavailable": "Capture nu este disponibil",
+  "plugin.capture.widget.startFailed": "Înregistrarea nu a putut porni"
+}

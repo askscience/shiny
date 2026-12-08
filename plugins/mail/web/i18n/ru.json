@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Сохранить",
   "plugin.mail.settings.signatureTitle": "Подпись для {email}",
   "plugin.mail.toast.signatureSaved": "Подпись сохранена",
-  "plugin.mail.compose.suggestions": "Предлагаемые получатели"
+  "plugin.mail.compose.suggestions": "Предлагаемые получатели",
+  "plugin.mail.widget.inbox.name": "Входящие",
+  "plugin.mail.widget.inbox.description": "Непрочитанные и последние письма, с кнопкой для нового письма",
+  "plugin.mail.widget.unread": "Непрочитанные",
+  "plugin.mail.widget.noAccount": "Нет почтового аккаунта",
+  "plugin.mail.widget.unavailable": "Почта недоступна",
+  "plugin.mail.widget.openMail": "Открыть Почту",
+  "plugin.mail.widget.empty": "Нет писем",
+  "plugin.mail.widget.allAccounts": "Все аккаунты"
 }

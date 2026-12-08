@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Ahoj",
+  "plugin.hello.widget.hello.description": "Pozdrav a počítadlo: ukážkový widget na skopírovanie pri písaní vlastného",
+  "plugin.hello.widget.title": "Ahoj",
+  "plugin.hello.widget.morning": "Dobré ráno",
+  "plugin.hello.widget.afternoon": "Dobré popoludnie",
+  "plugin.hello.widget.evening": "Dobrý večer",
+  "plugin.hello.widget.add": "Pridať {n}",
+  "plugin.hello.widget.step": "Počítať po {n}",
+  "plugin.hello.widget.reset": "Vynulovať počítadlo"
+}

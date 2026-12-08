@@ -416,5 +416,15 @@
   "plugin.studio.param.damping": "Dämpfung",
   "plugin.studio.param.predelay": "Vorverzögerung",
   "plugin.studio.param.width": "Breite",
-  "plugin.studio.param.spread": "Streuung"
+  "plugin.studio.param.spread": "Streuung",
+  "plugin.studio.widget.projects.name": "Studio",
+  "plugin.studio.widget.title": "Studio",
+  "plugin.studio.widget.projects.description": "Deine neuesten Projekte und dein letzter Export, bereit zum Abspielen",
+  "plugin.studio.widget.empty": "Noch keine Projekte",
+  "plugin.studio.widget.open": "Studio öffnen",
+  "plugin.studio.widget.unavailable": "Studio nicht verfügbar",
+  "plugin.studio.widget.playRender": "Letzten Export abspielen",
+  "plugin.studio.widget.pause": "Pause",
+  "plugin.studio.widget.lastRender": "Letzter Export",
+  "plugin.studio.widget.untitled": "Ohne Titel"
 }

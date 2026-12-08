@@ -103,5 +103,16 @@
   "plugin.recorder.steps.trim": "Tai înregistrarea…",
   "plugin.recorder.steps.export": "Export înregistrarea…",
   "plugin.recorder.steps.record": "Pregătesc reportofonul…",
-  "plugin.recorder.steps.settings": "Verific setările reportofonului…"
+  "plugin.recorder.steps.settings": "Verific setările reportofonului…",
+  "plugin.recorder.widget.record.name": "Înregistrează",
+  "plugin.recorder.widget.record.description": "Un buton mare de înregistrare, timpul în timpul înregistrării și ultima notiță de redat",
+  "plugin.recorder.widget.paused": "În pauză",
+  "plugin.recorder.widget.starting": "Se pornește",
+  "plugin.recorder.widget.unavailable": "Înregistrările nu sunt disponibile",
+  "plugin.recorder.widget.empty": "Încă nu există înregistrări",
+  "plugin.recorder.widget.pause": "Pauză",
+  "plugin.recorder.widget.play": "Redă ultima înregistrare",
+  "plugin.recorder.widget.open": "Deschide în Reportofon",
+  "plugin.recorder.widget.untitled": "Notiță vocală",
+  "plugin.recorder.widget.last": "Ultima înregistrare"
 }

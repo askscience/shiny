@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "Stampa in corso…",
   "plugin.browser.print.saved": "{name} salvato in Download",
   "plugin.browser.print.failed": "Impossibile stampare la pagina",
-  "plugin.browser.drm.nextStart": "Vale dal prossimo avvio"
+  "plugin.browser.drm.nextStart": "Vale dal prossimo avvio",
+  "plugin.browser.widget.bookmarks.name": "Segnalibri",
+  "plugin.browser.widget.bookmarks.description": "I tuoi segnalibri in riquadri, con una ricerca che apre il browser",
+  "plugin.browser.widget.search": "Cerca sul web",
+  "plugin.browser.widget.unavailable": "Segnalibri non disponibili",
+  "plugin.browser.widget.empty": "Ancora nessun segnalibro",
+  "plugin.browser.widget.openBrowser": "Apri Browser"
 }

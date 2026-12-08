@@ -1,0 +1,20 @@
+{
+  "widgets": [
+    {
+      "id": "note",
+      "icon": "ui/pencil",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Note",
+      "description": "One note on the desktop, written and ticked right here; the most recent or the one you choose"
+    },
+    {
+      "id": "recent",
+      "icon": "ui/doc",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Recent notes",
+      "description": "Your latest notes, pinned first; a tap opens one in Notes"
+    }
+  ]
+}

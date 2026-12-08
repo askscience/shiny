@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "hello",
+      "icon": "ui/message-circle",
+      "sizes": ["2x1", "2x2"],
+      "default": "2x1",
+      "name": "Hello",
+      "description": "A greeting and a counter: the example widget to copy when writing your own"
+    }
+  ]
+}

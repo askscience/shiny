@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Prenašanje",
   "plugin.updates.pkg.downloaded": "Preneseno",
   "plugin.updates.ollama.installedShort": "Nameščeno",
-  "plugin.updates.activity.system": "Posodobitve sistema"
+  "plugin.updates.activity.system": "Posodobitve sistema",
+  "plugin.updates.widget.updates.name": "Posodobitve",
+  "plugin.updates.widget.label": "Posodobitve",
+  "plugin.updates.widget.install": "Namesti posodobitve",
+  "plugin.updates.widget.installing": "Nameščanje posodobitev",
+  "plugin.updates.widget.working": "Delam…",
+  "plugin.updates.widget.unavailable": "Posodobitve niso na voljo",
+  "plugin.updates.widget.available.one": "{count} razpoložljiva posodobitev",
+  "plugin.updates.widget.available.two": "{count} razpoložljivi posodobitvi",
+  "plugin.updates.widget.available.few": "{count} razpoložljive posodobitve",
+  "plugin.updates.widget.available.other": "{count} razpoložljivih posodobitev",
+  "plugin.updates.widget.updates.description": "Koliko sistemskih posodobitev čaka, z gumbom za njihovo namestitev",
+  "plugin.updates.widget.upToDate": "Posodobljeno",
+  "plugin.updates.widget.checked": "Preverjeno {time}"
 }

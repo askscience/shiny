@@ -186,5 +186,14 @@
   "plugin.files.bookmark.remove": "Убрать с боковой панели",
   "plugin.files.bookmark.removed": "«{name}» убрана с боковой панели",
   "plugin.files.bookmark.rename": "Переименовать закладку…",
-  "plugin.files.bookmark.renameTitle": "Имя закладки"
+  "plugin.files.bookmark.renameTitle": "Имя закладки",
+
+  "plugin.files.widget.recent.name": "Недавние",
+  "plugin.files.widget.recent.description": "Файлы, с которыми вы работали последними, и их папки, со свободным местом на диске",
+  "plugin.files.widget.free": "{size} свободно",
+  "plugin.files.widget.ofTotal": "из {size}",
+  "plugin.files.widget.diskTitle": "{free} свободно из {total}",
+  "plugin.files.widget.openFiles": "Открыть Файлы",
+  "plugin.files.widget.empty": "Недавних файлов нет",
+  "plugin.files.widget.unavailable": "Файлы недоступны"
 }

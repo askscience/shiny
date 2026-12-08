@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Грати",
+  "plugin.happywalk.widget.play.description": "Ваші справи на тлі краєвиду міста й один дотик, щоб повернутися до гри",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Грати",
+  "plugin.happywalk.widget.firstCase": "В офісі чекає клієнт",
+  "plugin.happywalk.widget.inCity": "Місто: {city}",
+  "plugin.happywalk.widget.nextCase": "Справа {n}",
+  "plugin.happywalk.widget.solved": "Розкрито",
+  "plugin.happywalk.widget.level": "Рівень",
+  "plugin.happywalk.widget.earned": "Зароблено"
+}

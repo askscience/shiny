@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Starting the episode…",
   "plugin.feeds.steps.control": "Controlling playback…",
   "plugin.feeds.steps.queue": "Updating the queue…",
-  "plugin.feeds.steps.download": "Downloading the episode…"
+  "plugin.feeds.steps.download": "Downloading the episode…",
+  "plugin.feeds.widget.headlines.name": "Headlines",
+  "plugin.feeds.widget.headlines.description": "The latest headlines from your feeds; tap one to read it",
+  "plugin.feeds.widget.unavailable": "Feeds not available",
+  "plugin.feeds.widget.empty": "No headlines yet",
+  "plugin.feeds.widget.openFeeds": "Open Feeds",
+  "plugin.feeds.widget.allFeeds": "All feeds"
 }

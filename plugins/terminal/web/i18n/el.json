@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized ανοιχτό",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Εντολή",
+  "plugin.terminal.widget.command.description": "Οι αγαπημένες σας εντολές: ένα πάτημα εκτελεί μία στο Τερματικό και η έξοδος εμφανίζεται εδώ",
+  "plugin.terminal.widget.title": "Εντολές",
+  "plugin.terminal.widget.empty": "Δεν υπάρχουν ακόμη εντολές",
+  "plugin.terminal.widget.add": "Προσθήκη εντολής",
+  "plugin.terminal.widget.askCommand": "Εντολή προς εκτέλεση",
+  "plugin.terminal.widget.askLabel": "Όνομα στο κουμπί",
+  "plugin.terminal.widget.run": "Εκτέλεση {command} στο Τερματικό",
+  "plugin.terminal.widget.type": "Πληκτρολόγηση {command} στο Τερματικό",
+  "plugin.terminal.widget.running": "Εκτελείται",
+  "plugin.terminal.widget.noOutput": "Καμία έξοδος",
+  "plugin.terminal.widget.hint": "Εδώ εμφανίζεται η έξοδος της τελευταίας εντολής που εκτελέστηκε από εδώ",
+  "plugin.terminal.widget.rename": "Μετονομασία",
+  "plugin.terminal.widget.edit": "Επεξεργασία εντολής",
+  "plugin.terminal.widget.pressEnter": "Εκτέλεση (πάτημα Enter)",
+  "plugin.terminal.widget.moveUp": "Μετακίνηση πάνω",
+  "plugin.terminal.widget.remove": "Αφαίρεση"
 }

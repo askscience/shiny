@@ -1,0 +1,12 @@
+{
+  "plugin.happywalk.widget.play.name": "Igraj",
+  "plugin.happywalk.widget.play.description": "Vaši dosedanji primeri na pogledu na mesto in en dotik nazaj v igro",
+  "plugin.happywalk.widget.title": "Happy Walk",
+  "plugin.happywalk.widget.play": "Igraj",
+  "plugin.happywalk.widget.firstCase": "V pisarni čaka stranka",
+  "plugin.happywalk.widget.inCity": "V mestu {city}",
+  "plugin.happywalk.widget.nextCase": "Primer {n}",
+  "plugin.happywalk.widget.solved": "Rešeno",
+  "plugin.happywalk.widget.level": "Raven",
+  "plugin.happywalk.widget.earned": "Zaslužek"
+}

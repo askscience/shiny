@@ -241,5 +241,11 @@
   "plugin.word.tpl.reportPoint2": "Al doilea punct",
   "plugin.word.tpl.reportConclusions": "Concluzii",
   "plugin.word.tpl.reportEnd": "Ce rezultă de aici.",
-  "plugin.word.tpl.notesTitle": "Notițe"
+  "plugin.word.tpl.notesTitle": "Notițe",
+  "plugin.word.widget.recent.name": "Documente recente",
+  "plugin.word.widget.recent.description": "Cele mai noi documente: atinge unul ca să-l deschizi sau începe unul nou",
+  "plugin.word.widget.label": "Documente",
+  "plugin.word.widget.new": "Document nou",
+  "plugin.word.widget.empty": "Încă niciun document",
+  "plugin.word.widget.unavailable": "Indisponibil acum"
 }

@@ -161,5 +161,11 @@
   "plugin.feeds.steps.play": "Avvio dell'episodio…",
   "plugin.feeds.steps.control": "Controllo della riproduzione…",
   "plugin.feeds.steps.queue": "Aggiornamento della coda…",
-  "plugin.feeds.steps.download": "Download dell'episodio…"
+  "plugin.feeds.steps.download": "Download dell'episodio…",
+  "plugin.feeds.widget.headlines.name": "Titoli",
+  "plugin.feeds.widget.headlines.description": "Gli ultimi titoli dei tuoi feed; toccane uno per leggerlo",
+  "plugin.feeds.widget.unavailable": "Feed non disponibili",
+  "plugin.feeds.widget.empty": "Ancora nessun titolo",
+  "plugin.feeds.widget.openFeeds": "Apri Feed",
+  "plugin.feeds.widget.allFeeds": "Tutti i feed"
 }

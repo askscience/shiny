@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Запись",
+  "plugin.capture.widget.rec.description": "Запускайте и останавливайте запись экрана, следите за ней вживую и смотрите последнее видео",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Записать экран",
+  "plugin.capture.widget.stop": "Остановить",
+  "plugin.capture.widget.pause": "Пауза",
+  "plugin.capture.widget.resume": "Продолжить",
+  "plugin.capture.widget.recording": "Идёт запись",
+  "plugin.capture.widget.paused": "Пауза",
+  "plugin.capture.widget.live": "В эфире",
+  "plugin.capture.widget.liveOn": "В эфире: {names}",
+  "plugin.capture.widget.play": "Воспроизвести последнее видео",
+  "plugin.capture.widget.empty": "Видео пока нет",
+  "plugin.capture.widget.unavailable": "Capture недоступен",
+  "plugin.capture.widget.startFailed": "Не удалось начать запись"
+}

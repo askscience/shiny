@@ -48,5 +48,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized lys",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Kommando",
+  "plugin.terminal.widget.command.description": "Dine foretrukne kommandoer: et tryk kører en i Terminal, og outputtet vises her",
+  "plugin.terminal.widget.title": "Kommandoer",
+  "plugin.terminal.widget.empty": "Ingen kommandoer endnu",
+  "plugin.terminal.widget.add": "Tilføj kommando",
+  "plugin.terminal.widget.askCommand": "Kommando der skal køres",
+  "plugin.terminal.widget.askLabel": "Navn på knappen",
+  "plugin.terminal.widget.run": "Kør {command} i Terminal",
+  "plugin.terminal.widget.type": "Skriv {command} i Terminal",
+  "plugin.terminal.widget.running": "Kører",
+  "plugin.terminal.widget.noOutput": "Intet output",
+  "plugin.terminal.widget.hint": "Her vises outputtet fra den seneste kommando, der blev kørt herfra",
+  "plugin.terminal.widget.rename": "Omdøb",
+  "plugin.terminal.widget.edit": "Rediger kommando",
+  "plugin.terminal.widget.pressEnter": "Kør den (tryk Enter)",
+  "plugin.terminal.widget.moveUp": "Flyt op",
+  "plugin.terminal.widget.remove": "Fjern"
 }

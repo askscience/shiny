@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Tühjendan märkmete prügikasti…",
   "plugin.notes.steps.tags": "Loetlen silte…",
   "plugin.notes.steps.export": "Salvestan märkme failina…",
-  "plugin.notes.steps.import": "Impordin faili…"
+  "plugin.notes.steps.import": "Impordin faili…",
+
+  "plugin.notes.widget.note.name": "Märge",
+  "plugin.notes.widget.note.description": "Üks märge töölaual, mida kirjutad ja märgid otse siin; uusim või sinu valitud",
+  "plugin.notes.widget.recent.name": "Viimased märkmed",
+  "plugin.notes.widget.recent.description": "Sinu viimased märkmed, kinnitatud eespool; puudutus avab märkme rakenduses Märkmed",
+  "plugin.notes.widget.notes": "Märkmed",
+  "plugin.notes.widget.placeholder": "Kirjuta midagi",
+  "plugin.notes.widget.edit": "Muuda",
+  "plugin.notes.widget.empty": "Märkmeid veel pole",
+  "plugin.notes.widget.unavailable": "Märkmed pole saadaval",
+  "plugin.notes.widget.openNotes": "Ava Märkmed",
+  "plugin.notes.widget.openInNotes": "Ava Märkmetes",
+  "plugin.notes.widget.mostRecent": "Uusim märge"
 }

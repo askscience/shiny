@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Dieser Text ist schreibgeschützt: öffne ihn in Word, um ihn zu ändern",
   "plugin.pdf.empty.writeInWord": "In Word schreiben",
   "plugin.pdf.empty.noPdfsBodyWord": "Öffne ein PDF, um es zu lesen, zu kommentieren und zu ordnen, oder zieh eine .pdf hierher. Dokumente schreibst du in Word, das sie auch als PDF speichert.",
-  "plugin.pdf.menu.openInWord": "In Word öffnen"
+  "plugin.pdf.menu.openInWord": "In Word öffnen",
+  "plugin.pdf.widget.recent.name": "Letzte PDFs",
+  "plugin.pdf.widget.recent.description": "Deine neuesten PDFs: tippe auf eins, um es zu lesen",
+  "plugin.pdf.widget.label": "PDFs",
+  "plugin.pdf.widget.empty": "Noch keine PDFs",
+  "plugin.pdf.widget.unavailable": "Gerade nicht verfügbar"
 }

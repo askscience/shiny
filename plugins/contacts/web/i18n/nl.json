@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "School",
   "plugin.contacts.add.email": "E-mail toevoegen",
   "plugin.contacts.add.phone": "Telefoon toevoegen",
-  "plugin.contacts.add.url": "Website toevoegen"
+  "plugin.contacts.add.url": "Website toevoegen",
+  "plugin.contacts.widget.favorites.name": "Favorieten",
+  "plugin.contacts.widget.favorites.description": "Je favoriete contacten als ronde tegels; tik op een contact om het te openen",
+  "plugin.contacts.widget.contacts": "Contacten",
+  "plugin.contacts.widget.unavailable": "Contacten niet beschikbaar",
+  "plugin.contacts.widget.empty": "Nog geen contacten",
+  "plugin.contacts.widget.openContacts": "Contacten openen"
 }

@@ -49,5 +49,22 @@
   "plugin.terminal.palette.solarized-light": "Solarized chiaro",
   "plugin.terminal.palette.dracula": "Dracula",
   "plugin.terminal.palette.gruvbox": "Gruvbox",
-  "plugin.terminal.palette.nord": "Nord"
+  "plugin.terminal.palette.nord": "Nord",
+  "plugin.terminal.widget.command.name": "Comando",
+  "plugin.terminal.widget.command.description": "I tuoi comandi preferiti: un tocco ne esegue uno in Terminale e l'output compare qui",
+  "plugin.terminal.widget.title": "Comandi",
+  "plugin.terminal.widget.empty": "Ancora nessun comando",
+  "plugin.terminal.widget.add": "Aggiungi comando",
+  "plugin.terminal.widget.askCommand": "Comando da eseguire",
+  "plugin.terminal.widget.askLabel": "Nome sul pulsante",
+  "plugin.terminal.widget.run": "Esegui {command} in Terminale",
+  "plugin.terminal.widget.type": "Scrivi {command} in Terminale",
+  "plugin.terminal.widget.running": "In esecuzione",
+  "plugin.terminal.widget.noOutput": "Nessun output",
+  "plugin.terminal.widget.hint": "Qui compare l'output dell'ultimo comando eseguito da qui",
+  "plugin.terminal.widget.rename": "Rinomina",
+  "plugin.terminal.widget.edit": "Modifica comando",
+  "plugin.terminal.widget.pressEnter": "Eseguilo (premi Invio)",
+  "plugin.terminal.widget.moveUp": "Sposta in alto",
+  "plugin.terminal.widget.remove": "Rimuovi"
 }

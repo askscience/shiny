@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Neizdevās saglabāt: {error}",
   "plugin.editor.toast.saved": "{name} saglabāts",
   "plugin.editor.toast.tooManyTabs": "Vispirms aizveriet cilni",
-  "plugin.editor.toolbar.label": "Redaktora darbības"
+  "plugin.editor.toolbar.label": "Redaktora darbības",
+  "plugin.editor.widget.recent.name": "Nesenie faili",
+  "plugin.editor.widget.recent.description": "Pēdējie atvērtie faili: pieskarieties vienam, lai to rediģētu, vai izveidojiet jaunu failu",
+  "plugin.editor.widget.label": "Faili",
+  "plugin.editor.widget.new": "Jauns fails",
+  "plugin.editor.widget.empty": "Nav nesenu failu",
+  "plugin.editor.widget.unavailable": "Pašlaik nav pieejams"
 }

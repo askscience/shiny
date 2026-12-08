@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Zapisuję zrzut…",
   "plugin.screenshot.steps.copy": "Kopiuję zrzut…",
   "plugin.screenshot.steps.open": "Otwieram zrzut…",
-  "plugin.screenshot.steps.delete": "Usuwam zrzut…"
+  "plugin.screenshot.steps.delete": "Usuwam zrzut…",
+  "plugin.screenshot.widget.shot.name": "Zrzut ekranu",
+  "plugin.screenshot.widget.shot.description": "Przechwyć cały ekran, obszar lub okno i otwórz ostatni zrzut",
+  "plugin.screenshot.widget.open": "Otwórz w Zrzucie ekranu",
+  "plugin.screenshot.widget.smallButton": "Przycisk w najmniejszym rozmiarze"
 }

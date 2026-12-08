@@ -1,0 +1,80 @@
+/* Capture's desktop widget (widget.js). The card is .desk-widget
+   (container-type: size), its body .ui-widget.capture-w with data-size.
+   The record and stop buttons are web/ui's widgetAction (tone danger). */
+
+.capture-w { position: relative; }
+.capture-w-rec:disabled { opacity: 0.5; cursor: default; transform: none; }
+
+/* The last video (or, at 4x2 while recording, the composed frame). */
+.capture-w-row { position: relative; flex: 1; min-height: 0; display: flex; }
+.capture-w-thumb {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-secondary);
+  font: inherit;
+}
+button.capture-w-thumb { cursor: pointer; }
+button.capture-w-thumb:hover img { transform: scale(1.03); }
+button.capture-w-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.capture-w-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease; }
+.capture-w-thumb img[hidden] { display: none; }
+.capture-w-empty { max-width: 60%; font-size: 12px; text-align: center; justify-self: start; margin-left: 12px; }
+.capture-w-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2x2: the record button sits on the thumbnail's corner. */
+.capture-w-row > .capture-w-rec { position: absolute; right: 8px; bottom: 8px; width: 48px; height: 48px; }
+
+/* State and time while recording or live. */
+.capture-w-state { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: #e5484d; text-transform: none; letter-spacing: 0; }
+.capture-w-state-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-w-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; animation: capture-w-blink 1.4s ease-in-out infinite; }
+.capture-w.is-paused .capture-w-state { color: var(--text-secondary); }
+.capture-w.is-paused .capture-w-dot { background: var(--text-secondary); animation: none; }
+@keyframes capture-w-blink { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .capture-w-dot { animation: none; } }
+.capture-w-time { font-size: clamp(24px, 20cqh, 44px); font-weight: 700; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--text); }
+.capture-w-info { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.capture-w.is-active .capture-w-info { justify-content: space-between; }
+.capture-w-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.capture-w-controls .capture-w-stop { width: 48px; height: 48px; }
+.capture-w-btn.ui-btn--icon {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+}
+.capture-w-btn.ui-btn--icon:hover { background: color-mix(in srgb, var(--text) 16%, transparent); }
+
+/* 4x2: the picture left, the rest right. */
+.capture-w[data-size='4x2'] { flex-direction: row; gap: 14px; }
+.capture-w[data-size='4x2'] .capture-w-thumb { flex: none; width: min(48%, calc((100cqh - 28px) * 1.78)); height: 100%; }
+.capture-w-preview { background: #000; }
+.capture-w-text { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.capture-w-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-w-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capture-w[data-size='4x2'] .capture-w-info > .capture-w-rec { align-self: flex-end; width: 48px; height: 48px; }
+.capture-w[data-size='4x2'].is-active .capture-w-time { font-size: clamp(26px, 24cqh, 48px); }

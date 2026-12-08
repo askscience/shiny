@@ -305,5 +305,10 @@
   "plugin.pdf.toast.useWord": "This text is read only: open it in Word to change it",
   "plugin.pdf.empty.writeInWord": "Write in Word",
   "plugin.pdf.empty.noPdfsBodyWord": "Open a PDF to read, comment and organise it, or drop a .pdf here. Documents are written in Word, which saves them as PDF.",
-  "plugin.pdf.menu.openInWord": "Open in Word"
+  "plugin.pdf.menu.openInWord": "Open in Word",
+  "plugin.pdf.widget.recent.name": "Recent PDFs",
+  "plugin.pdf.widget.recent.description": "Your latest PDFs: tap one to read it",
+  "plugin.pdf.widget.label": "PDFs",
+  "plugin.pdf.widget.empty": "No PDFs yet",
+  "plugin.pdf.widget.unavailable": "Not available right now"
 }

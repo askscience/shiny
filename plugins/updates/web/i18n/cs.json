@@ -108,5 +108,18 @@
   "plugin.updates.pkg.downloading": "Stahování",
   "plugin.updates.pkg.downloaded": "Staženo",
   "plugin.updates.ollama.installedShort": "Nainstalováno",
-  "plugin.updates.activity.system": "Aktualizace systému"
+  "plugin.updates.activity.system": "Aktualizace systému",
+  "plugin.updates.widget.updates.name": "Aktualizace",
+  "plugin.updates.widget.label": "Aktualizace",
+  "plugin.updates.widget.install": "Nainstalovat aktualizace",
+  "plugin.updates.widget.installing": "Instalace aktualizací",
+  "plugin.updates.widget.working": "Pracuji…",
+  "plugin.updates.widget.unavailable": "Aktualizace nejsou dostupné",
+  "plugin.updates.widget.available.one": "{count} dostupná aktualizace",
+  "plugin.updates.widget.available.few": "{count} dostupné aktualizace",
+  "plugin.updates.widget.available.many": "{count} dostupné aktualizace",
+  "plugin.updates.widget.available.other": "{count} dostupných aktualizací",
+  "plugin.updates.widget.updates.description": "Kolik systémových aktualizací čeká, s tlačítkem pro jejich instalaci",
+  "plugin.updates.widget.upToDate": "Aktuální",
+  "plugin.updates.widget.checked": "Zkontrolováno {time}"
 }

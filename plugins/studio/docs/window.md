@@ -89,6 +89,30 @@ density; its styles live in `web/css/tiles.css` (the Studio sections).
 - The window listens for `agent:actions` so AI renders/arrangements appear live,
   and can set the tile glow from artwork/track colour.
 
+## Widget
+
+`web/widgets.json` offers one desktop widget, `projects` ("Studio"), drawn by
+`web/widget.js` with `web/widget.css` (prefix `studio-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 2x2 | The last projects, one line each: name, length (`length_beats × 60 / bpm`, as `m:ss`) and when it was edited ("5 minutes ago"); the head holds a small play button for the last render. |
+| 4x2 (default) | The last render on the left (a round play/pause, its name, a progress bar with the time), the projects on the right with an icon each. Without a render the list takes the whole card. On a narrow phone card the render sits above one project. |
+
+Projects are the saved arrangements, newest first (`GET
+/api/studio/arrangement`); the rows that do not fit are left out. A tap on
+a row opens that project in the window (`plugin:focus` with
+`{ project: id }`, the hand-off the launcher's search already uses). The
+last render is the newest WAV under `Music/Studio/` from `GET
+/api/studio/audio/library` (what the window's export writes, generated
+songs left out). Play fetches it once (`GET /api/studio/audio/file`) and
+plays it in the widget with an `Audio` element: nothing is rendered, the
+window stays closed; playback stops and the blob is freed when the widget
+is removed. Empty: "No projects yet", with a button that opens Studio.
+
+It reloads every minute while the desktop is visible and on a `studio_*`
+assistant action (`agent:actions`). No settings.
+
 ## Data flow
 
 - Track CRUD and rendering go through `/api/studio/*` (see

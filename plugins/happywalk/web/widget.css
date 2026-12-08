@@ -1,0 +1,47 @@
+/* Happy Walk's Play widget (widget.js). The card is the host's
+   (container-type: size); its body is .ui-widget.ui-widget--bleed.happywalk-w. */
+
+.happywalk-w { position: relative; overflow: hidden; cursor: pointer; justify-content: flex-end; }
+.happywalk-w-art { position: absolute; inset: 0; overflow: hidden; }
+.happywalk-w-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block; transition: transform 0.6s ease; }
+.happywalk-w:hover .happywalk-w-art img { transform: scale(1.03); }
+.happywalk-w-art.is-empty { background: linear-gradient(150deg, #9fd3e6, #f3d9a4 60%, #f2b7a8); }
+
+.happywalk-w-scrim {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 40px 12px 12px 14px;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.72) 60%);
+}
+.happywalk-w-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.happywalk-w-title { font-size: 16px; font-weight: 700; line-height: 1.2; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.happywalk-w-sub { font-size: 12.5px; line-height: 1.3; color: rgba(255, 255, 255, 0.85); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.happywalk-w-stats { display: flex; gap: 16px; margin-top: 6px; min-width: 0; }
+.happywalk-w-stat { display: flex; flex-direction: column; min-width: 0; }
+.happywalk-w-stat-value { font-size: 18px; font-weight: 700; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.happywalk-w-stat-label { font-size: 11px; color: rgba(255, 255, 255, 0.78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.happywalk-w .ui-widget-action { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }
+
+/* 2x2: a smaller play button so the text keeps its room. */
+.happywalk-w[data-size='2x2'] .ui-widget-action { width: 44px; height: 44px; }
+.happywalk-w[data-size='2x2'] .happywalk-w-scrim { padding: 32px 10px 10px 12px; gap: 8px; }
+.happywalk-w[data-size='2x2'] .happywalk-w-title { font-size: 14.5px; }
+.happywalk-w[data-size='2x2'] .happywalk-w-sub { font-size: 12px; }
+
+/* 4x2: the scrim fills the lower half, the button sits centred on it. */
+.happywalk-w[data-size='4x2'] .happywalk-w-scrim { align-items: center; padding: 44px 16px 14px; }
+.happywalk-w[data-size='4x2'] .happywalk-w-title { font-size: 18px; }
+
+/* A narrow 4x2 (phone): tighter numbers. */
+@container (max-width: 360px) {
+  .happywalk-w[data-size='4x2'] .happywalk-w-stats { gap: 12px; }
+  .happywalk-w[data-size='4x2'] .happywalk-w-stat-value { font-size: 16px; }
+  .happywalk-w[data-size='4x2'] .ui-widget-action { width: 48px; height: 48px; }
+}
+@container (max-height: 150px) {
+  .happywalk-w[data-size='4x2'] .happywalk-w-scrim { padding-top: 28px; }
+  .happywalk-w[data-size='4x2'] .happywalk-w-stats { margin-top: 3px; }
+}

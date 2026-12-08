@@ -23,5 +23,19 @@
   "plugin.calculator.error.domain": "Δεν ορίζεται για αυτή την τιμή",
   "plugin.calculator.error.tooLarge": "Το αποτέλεσμα είναι πολύ μεγάλο",
   "plugin.calculator.error.tooLong": "Η παράσταση είναι πολύ μεγάλη",
-  "plugin.calculator.error.invalid": "Ελέγξτε την παράσταση"
+  "plugin.calculator.error.invalid": "Ελέγξτε την παράσταση",
+  "plugin.calculator.widget.backspace": "Backspace",
+  "plugin.calculator.widget.clear": "Εκκαθάριση όλων",
+  "plugin.calculator.widget.equals": "Ίσον",
+  "plugin.calculator.widget.error": "Σφάλμα",
+  "plugin.calculator.widget.reuse": "Επαναχρησιμοποίηση αυτού του αποτελέσματος",
+  "plugin.calculator.widget.error.divideByZero": "Δεν γίνεται διαίρεση με το μηδέν",
+  "plugin.calculator.widget.error.incomplete": "Η παράσταση δεν έχει ολοκληρωθεί",
+  "plugin.calculator.widget.error.domain": "Δεν ορίζεται για αυτή την τιμή",
+  "plugin.calculator.widget.error.tooLarge": "Το αποτέλεσμα είναι πολύ μεγάλο",
+  "plugin.calculator.widget.error.tooLong": "Η παράσταση είναι πολύ μεγάλη",
+  "plugin.calculator.widget.error.invalid": "Ελέγξτε την παράσταση",
+  "plugin.calculator.widget.calculator.name": "Αριθμομηχανή",
+  "plugin.calculator.widget.calculator.description": "Μια αριθμομηχανή τσέπης στην επιφάνεια εργασίας· πατήστε την οθόνη για να συνεχίσετε στο παράθυρο",
+  "plugin.calculator.widget.open": "Άνοιγμα στην Αριθμομηχανή"
 }

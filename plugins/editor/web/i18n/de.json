@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Speichern fehlgeschlagen: {error}",
   "plugin.editor.toast.saved": "{name} gespeichert",
   "plugin.editor.toast.tooManyTabs": "Schließe zuerst einen Tab",
-  "plugin.editor.toolbar.label": "Editor-Aktionen"
+  "plugin.editor.toolbar.label": "Editor-Aktionen",
+  "plugin.editor.widget.recent.name": "Zuletzt verwendete Dateien",
+  "plugin.editor.widget.recent.description": "Die zuletzt geöffneten Dateien: tippe auf eine, um sie zu bearbeiten, oder beginne eine neue Datei",
+  "plugin.editor.widget.label": "Dateien",
+  "plugin.editor.widget.new": "Neue Datei",
+  "plugin.editor.widget.empty": "Keine zuletzt verwendeten Dateien",
+  "plugin.editor.widget.unavailable": "Gerade nicht verfügbar"
 }

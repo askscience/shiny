@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Zapisz",
   "plugin.mail.settings.signatureTitle": "Podpis dla {email}",
   "plugin.mail.toast.signatureSaved": "Podpis zapisany",
-  "plugin.mail.compose.suggestions": "Sugerowani odbiorcy"
+  "plugin.mail.compose.suggestions": "Sugerowani odbiorcy",
+  "plugin.mail.widget.inbox.name": "Odebrane",
+  "plugin.mail.widget.inbox.description": "Nieprzeczytana poczta i najnowsze wiadomości, z przyciskiem nowej wiadomości",
+  "plugin.mail.widget.unread": "Nieprzeczytane",
+  "plugin.mail.widget.noAccount": "Brak konta pocztowego",
+  "plugin.mail.widget.unavailable": "Poczta niedostępna",
+  "plugin.mail.widget.openMail": "Otwórz Pocztę",
+  "plugin.mail.widget.empty": "Brak wiadomości",
+  "plugin.mail.widget.allAccounts": "Wszystkie konta"
 }

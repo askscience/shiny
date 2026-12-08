@@ -31,6 +31,9 @@ Part of the office suite with [`word`](../../word/docs/README.md) and
 - The `/api/spreadsheets` REST routes ([routes.md](routes.md)).
 - The Calc window ([window.md](window.md)): sheet tabs, a formatting row,
   a virtual grid, charts drawn as SVG.
+- A desktop widget, "Recent spreadsheets": the latest spreadsheets, a tap
+  opens one, + starts a new one; at 4x4 the top left cells of the latest
+  ([window.md](window.md#widget)).
 
 ## Desktop search
 

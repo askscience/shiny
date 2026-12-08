@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "A jegyzetek lomtárának ürítése…",
   "plugin.notes.steps.tags": "Címkék listázása…",
   "plugin.notes.steps.export": "Jegyzet mentése fájlként…",
-  "plugin.notes.steps.import": "Fájl importálása…"
+  "plugin.notes.steps.import": "Fájl importálása…",
+
+  "plugin.notes.widget.note.name": "Jegyzet",
+  "plugin.notes.widget.note.description": "Egy jegyzet az asztalon, itt írhatod és pipálhatod; a legutóbbi vagy a választott",
+  "plugin.notes.widget.recent.name": "Legutóbbi jegyzetek",
+  "plugin.notes.widget.recent.description": "A legújabb jegyzeteid, elöl a kitűzöttek; egy koppintás megnyitja a Jegyzetekben",
+  "plugin.notes.widget.notes": "Jegyzetek",
+  "plugin.notes.widget.placeholder": "Írj valamit",
+  "plugin.notes.widget.edit": "Szerkesztés",
+  "plugin.notes.widget.empty": "Még nincsenek jegyzetek",
+  "plugin.notes.widget.unavailable": "A jegyzetek nem érhetők el",
+  "plugin.notes.widget.openNotes": "Jegyzetek megnyitása",
+  "plugin.notes.widget.openInNotes": "Megnyitás a Jegyzetekben",
+  "plugin.notes.widget.mostRecent": "Legutóbbi jegyzet"
 }

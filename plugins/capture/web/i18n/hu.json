@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Felvétel",
+  "plugin.capture.widget.rec.description": "Indítsa el és állítsa le a képernyőfelvételt, kövesse élőben, és játssza le a legutóbbi videót",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Képernyő felvétele",
+  "plugin.capture.widget.stop": "Leállítás",
+  "plugin.capture.widget.pause": "Szünet",
+  "plugin.capture.widget.resume": "Folytatás",
+  "plugin.capture.widget.recording": "Felvétel folyamatban",
+  "plugin.capture.widget.paused": "Szüneteltetve",
+  "plugin.capture.widget.live": "Élő",
+  "plugin.capture.widget.liveOn": "Élőben: {names}",
+  "plugin.capture.widget.play": "A legutóbbi videó lejátszása",
+  "plugin.capture.widget.empty": "Még nincs videó",
+  "plugin.capture.widget.unavailable": "A Capture nem érhető el",
+  "plugin.capture.widget.startFailed": "A felvétel nem indult el"
+}

@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "projects",
+      "icon": "apps/studio",
+      "sizes": ["2x2", "4x2"],
+      "default": "4x2",
+      "name": "Studio",
+      "description": "Your latest projects and your last render, ready to play"
+    }
+  ]
+}

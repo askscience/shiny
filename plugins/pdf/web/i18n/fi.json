@@ -303,5 +303,10 @@
   "plugin.pdf.toast.useWord": "Tämä teksti on vain luku: avaa se Wordissa muuttaaksesi sitä",
   "plugin.pdf.empty.writeInWord": "Kirjoita Wordissa",
   "plugin.pdf.empty.noPdfsBodyWord": "Avaa PDF lukeaksesi, kommentoidaksesi ja järjestääksesi sitä, tai pudota .pdf tähän. Asiakirjat kirjoitetaan Wordissa, joka tallentaa ne myös PDF:nä.",
-  "plugin.pdf.menu.openInWord": "Avaa Wordissa"
+  "plugin.pdf.menu.openInWord": "Avaa Wordissa",
+  "plugin.pdf.widget.recent.name": "Viimeisimmät PDF:t",
+  "plugin.pdf.widget.recent.description": "Uusimmat PDF-tiedostosi: lue napauttamalla",
+  "plugin.pdf.widget.label": "PDF:t",
+  "plugin.pdf.widget.empty": "Ei vielä PDF-tiedostoja",
+  "plugin.pdf.widget.unavailable": "Ei juuri nyt saatavilla"
 }

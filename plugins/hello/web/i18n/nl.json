@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Hallo",
+  "plugin.hello.widget.hello.description": "Een groet en een teller: de voorbeeldwidget om te kopiëren als je je eigen schrijft",
+  "plugin.hello.widget.title": "Hallo",
+  "plugin.hello.widget.morning": "Goedemorgen",
+  "plugin.hello.widget.afternoon": "Goedemiddag",
+  "plugin.hello.widget.evening": "Goedenavond",
+  "plugin.hello.widget.add": "{n} optellen",
+  "plugin.hello.widget.step": "Tellen per {n}",
+  "plugin.hello.widget.reset": "Teller op nul zetten"
+}

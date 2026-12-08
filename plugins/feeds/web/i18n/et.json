@@ -153,5 +153,11 @@
   "plugin.feeds.steps.play": "Osa käivitamine…",
   "plugin.feeds.steps.control": "Taasesituse juhtimine…",
   "plugin.feeds.steps.queue": "Järjekorra uuendamine…",
-  "plugin.feeds.steps.download": "Osa allalaadimine…"
+  "plugin.feeds.steps.download": "Osa allalaadimine…",
+  "plugin.feeds.widget.headlines.name": "Pealkirjad",
+  "plugin.feeds.widget.headlines.description": "Sinu voogude viimased pealkirjad; puuduta lugemiseks",
+  "plugin.feeds.widget.unavailable": "Vood pole saadaval",
+  "plugin.feeds.widget.empty": "Pealkirju veel pole",
+  "plugin.feeds.widget.openFeeds": "Ava Vood",
+  "plugin.feeds.widget.allFeeds": "Kõik vood"
 }

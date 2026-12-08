@@ -238,5 +238,20 @@
   "plugin.image.export.format": "Format",
   "plugin.image.export.quality": "Qualität",
   "plugin.image.export.save": "Speichern",
-  "plugin.image.sheet.label": "Looks und Anpassungen"
+  "plugin.image.sheet.label": "Looks und Anpassungen",
+
+  "plugin.photos.widget.frame.name": "Bilderrahmen",
+  "plugin.photos.widget.frame.description": "Deine Fotos nacheinander: alle, ein Album oder dieser Tag in früheren Jahren",
+  "plugin.photos.widget.onThisDay": "An diesem Tag",
+  "plugin.photos.widget.unavailable": "Fotos nicht verfügbar",
+  "plugin.photos.widget.empty": "Noch keine Fotos",
+  "plugin.photos.widget.openPhotos": "Fotos öffnen",
+  "plugin.photos.widget.openInPhotos": "In Fotos öffnen",
+  "plugin.photos.widget.sourceAll": "Alle Fotos",
+  "plugin.photos.widget.sourceDay": "Dieser Tag in früheren Jahren",
+  "plugin.photos.widget.sourceAlbum": "Album",
+  "plugin.photos.widget.interval": "Wechseln alle",
+  "plugin.photos.widget.seconds": "{n} Sekunden",
+  "plugin.photos.widget.minute": "1 Minute",
+  "plugin.photos.widget.minutes": "{n} Minuten"
 }

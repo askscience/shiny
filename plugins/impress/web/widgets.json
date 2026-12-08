@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "recent",
+      "icon": "apps/impress",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "2x2",
+      "name": "Recent presentations",
+      "description": "Your latest presentations with their covers: tap one to open it, or start a new one"
+    }
+  ]
+}

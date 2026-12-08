@@ -1,0 +1,19 @@
+/* The Browser's desktop widget (widget.js): bookmarks and a search. The
+   card and the .ui-widget pieces come from the desktop. */
+
+.browser-w-search { flex: none; }
+.browser-w-tiles { flex: 1; row-gap: 8px; column-gap: 6px; align-content: space-evenly; }
+.browser-w[data-size='4x2'] .browser-w-tiles { align-content: center; }
+
+/* The favicon sits small in a soft round face, the initials under it. */
+.browser-w .ui-widget-tile-face { position: relative; background: color-mix(in srgb, var(--text) 9%, transparent); }
+.browser-w .ui-widget-tile-face img { width: 24px; height: 24px; object-fit: contain; }
+.browser-w .ui-widget-tile-text { color: var(--text); opacity: 0.85; }
+.browser-w .ui-widget-tile:focus-visible { outline: none; }
+.browser-w .ui-widget-tile:focus-visible .ui-widget-tile-face { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* A small card (phone 2x2 or 4x2): the faces shrink a little. */
+@container (max-height: 180px) {
+  .browser-w .ui-widget-tile-face { width: 40px; height: 40px; }
+  .browser-w-tiles { row-gap: 6px; }
+}

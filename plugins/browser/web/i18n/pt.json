@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "A imprimir…",
   "plugin.browser.print.saved": "{name} guardado em Transferências",
   "plugin.browser.print.failed": "Não foi possível imprimir a página",
-  "plugin.browser.drm.nextStart": "Aplica-se no próximo arranque"
+  "plugin.browser.drm.nextStart": "Aplica-se no próximo arranque",
+  "plugin.browser.widget.bookmarks.name": "Favoritos",
+  "plugin.browser.widget.bookmarks.description": "Os seus marcadores em mosaicos, com uma pesquisa que abre o navegador",
+  "plugin.browser.widget.search": "Pesquisar na web",
+  "plugin.browser.widget.unavailable": "Marcadores indisponíveis",
+  "plugin.browser.widget.empty": "Ainda sem marcadores",
+  "plugin.browser.widget.openBrowser": "Abrir Navegador"
 }

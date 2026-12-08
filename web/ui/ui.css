@@ -1327,3 +1327,159 @@ button.ui-widget-row:hover { background: color-mix(in srgb, var(--text) 6%, tran
 .ui-widget-row-sub { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-widget-scrim { margin-top: auto; position: relative; padding: 12px 14px; color: #fff; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.7)); }
 .ui-widget-scrim .ui-widget-head, .ui-widget-scrim .ui-widget-row-sub { color: rgba(255, 255, 255, 0.8); }
+.ui-widget-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-widget-stat-value { font-size: clamp(26px, 22cqh, 52px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ui-widget-stat-label { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-widget-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 10px 8px; align-content: start; min-height: 0; overflow: hidden; }
+.ui-widget-tile { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+button.ui-widget-tile { cursor: pointer; }
+.ui-widget-tile-face { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); font-size: 15px; font-weight: 700; transition: transform 0.15s ease; }
+button.ui-widget-tile:hover .ui-widget-tile-face { transform: scale(1.06); }
+.ui-widget-tile-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ui-widget-tile-text { max-width: 100%; font-size: 11.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-widget-action { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; color: var(--accent-contrast, #fff); background: var(--accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); transition: transform 0.15s ease; }
+.ui-widget-action:hover { transform: scale(1.05); }
+.ui-widget-action:active { transform: scale(0.96); }
+.ui-widget-action.is-danger { color: #fff; background: #e5484d; box-shadow: 0 6px 18px rgba(229, 72, 77, 0.35); }
+.ui-widget-action.is-neutral { background: var(--text); color: var(--bg); box-shadow: none; }
+
+/* widgetRecent: the recent documents widget of Word, Impress, Calc, Editor and PDF. */
+
+.ui-wrecent .ui-wrecent-new.ui-btn--icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: -6px -7px -6px auto;
+  padding: 0;
+  color: var(--text-secondary);
+}
+.ui-wrecent .ui-wrecent-new.ui-btn--icon:hover { color: var(--accent); }
+
+.ui-wrecent-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -5px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ui-wrecent-row,
+.ui-wrecent-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 5px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.ui-wrecent-row { flex: none; width: 100%; }
+.ui-wrecent-row:hover,
+.ui-wrecent-hero:hover { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.ui-wrecent-row:focus-visible,
+.ui-wrecent-hero:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.ui-wrecent-art {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.ui-wrecent-art.is-icon { background: none; }
+.ui-wrecent-art.is-wide { width: 48px; height: 27px; border-radius: 5px; }
+.ui-wrecent-art > img,
+.ui-wrecent-art > canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.ui-wrecent-text,
+.ui-wrecent-cap { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.ui-wrecent-cap { flex: none; padding: 0 2px; }
+.ui-wrecent-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ui-wrecent-when {
+  font-size: 12px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2x2: a little tighter, so three documents fit. */
+.ui-wrecent[data-size='2x2'] .ui-wrecent-row { gap: 8px; padding: 3px 5px; }
+.ui-wrecent[data-size='2x2'] .ui-wrecent-art { width: 28px; height: 28px; }
+.ui-wrecent[data-size='2x2'] .ui-wrecent-art.is-wide { width: 40px; height: 23px; }
+.ui-wrecent[data-size='2x2'] .ui-wrecent-title { font-size: 13px; }
+.ui-wrecent[data-size='2x2'] .ui-wrecent-when { font-size: 11.5px; }
+
+/* 4x2, and the list under the 4x4 preview: two columns. */
+.ui-wrecent[data-size^='4x'] .ui-wrecent-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: max-content;
+  align-content: start;
+  column-gap: 10px;
+  row-gap: 2px;
+}
+
+/* 4x4: the latest document big, the others under it. */
+.ui-wrecent-hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -5px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  padding: 5px;
+}
+.ui-wrecent-frame {
+  flex: 1 1 auto;
+  min-height: 64px;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.ui-wrecent-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ui-wrecent-preview > img,
+.ui-wrecent-preview > canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+.ui-wrecent-preview.is-icon { opacity: 0.9; }
+.ui-wrecent[data-size='4x4'] .ui-wrecent-list { flex: 0 1 auto; max-height: 44%; }
+
+.ui-wrecent-empty { cursor: pointer; }
+
+/* A narrow card (a phone): one column, so the names keep their room. */
+@container (max-width: 380px) {
+  .ui-wrecent[data-size^='4x'] .ui-wrecent-list { grid-template-columns: 1fr; }
+}
+

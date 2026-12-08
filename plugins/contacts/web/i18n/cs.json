@@ -162,5 +162,11 @@
   "plugin.contacts.label.school": "Škola",
   "plugin.contacts.add.email": "Přidat e-mail",
   "plugin.contacts.add.phone": "Přidat telefon",
-  "plugin.contacts.add.url": "Přidat web"
+  "plugin.contacts.add.url": "Přidat web",
+  "plugin.contacts.widget.favorites.name": "Oblíbené",
+  "plugin.contacts.widget.favorites.description": "Oblíbené kontakty jako kulaté dlaždice; klepnutím kontakt otevřete",
+  "plugin.contacts.widget.contacts": "Kontakty",
+  "plugin.contacts.widget.unavailable": "Kontakty nejsou dostupné",
+  "plugin.contacts.widget.empty": "Zatím žádné kontakty",
+  "plugin.contacts.widget.openContacts": "Otevřít Kontakty"
 }

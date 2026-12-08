@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Kan niet opslaan: {error}",
   "plugin.editor.toast.saved": "{name} opgeslagen",
   "plugin.editor.toast.tooManyTabs": "Sluit eerst een tabblad",
-  "plugin.editor.toolbar.label": "Editoracties"
+  "plugin.editor.toolbar.label": "Editoracties",
+  "plugin.editor.widget.recent.name": "Recente bestanden",
+  "plugin.editor.widget.recent.description": "De laatst geopende bestanden: tik erop om er een te bewerken of begin een nieuw bestand",
+  "plugin.editor.widget.label": "Bestanden",
+  "plugin.editor.widget.new": "Nieuw bestand",
+  "plugin.editor.widget.empty": "Geen recente bestanden",
+  "plugin.editor.widget.unavailable": "Nu niet beschikbaar"
 }

@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "bookmarks",
+      "icon": "ui/star",
+      "sizes": ["2x2", "4x2", "4x3"],
+      "default": "4x2",
+      "name": "Bookmarks",
+      "description": "Your bookmarks as tiles, with a search that opens the browser"
+    }
+  ]
+}

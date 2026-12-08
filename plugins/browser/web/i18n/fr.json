@@ -167,5 +167,11 @@
   "plugin.browser.print.working": "Impression…",
   "plugin.browser.print.saved": "{name} enregistré dans Téléchargements",
   "plugin.browser.print.failed": "Impossible d’imprimer la page",
-  "plugin.browser.drm.nextStart": "S'applique au prochain démarrage"
+  "plugin.browser.drm.nextStart": "S'applique au prochain démarrage",
+  "plugin.browser.widget.bookmarks.name": "Favoris",
+  "plugin.browser.widget.bookmarks.description": "Vos favoris en vignettes, avec une recherche qui ouvre le navigateur",
+  "plugin.browser.widget.search": "Rechercher sur le web",
+  "plugin.browser.widget.unavailable": "Favoris indisponibles",
+  "plugin.browser.widget.empty": "Aucun favori pour l’instant",
+  "plugin.browser.widget.openBrowser": "Ouvrir Navigateur"
 }

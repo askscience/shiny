@@ -150,5 +150,11 @@
   "plugin.contacts.label.school": "Kool",
   "plugin.contacts.add.email": "Lisa e-post",
   "plugin.contacts.add.phone": "Lisa telefon",
-  "plugin.contacts.add.url": "Lisa veebisait"
+  "plugin.contacts.add.url": "Lisa veebisait",
+  "plugin.contacts.widget.favorites.name": "Lemmikud",
+  "plugin.contacts.widget.favorites.description": "Sinu lemmikkontaktid ümarate paanidena; puuduta avamiseks",
+  "plugin.contacts.widget.contacts": "Kontaktid",
+  "plugin.contacts.widget.unavailable": "Kontaktid pole saadaval",
+  "plugin.contacts.widget.empty": "Kontakte veel pole",
+  "plugin.contacts.widget.openContacts": "Ava Kontaktid"
 }

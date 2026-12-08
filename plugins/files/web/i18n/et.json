@@ -170,5 +170,14 @@
   "plugin.files.bookmark.remove": "Eemalda külgribalt",
   "plugin.files.bookmark.removed": "„{name}” eemaldati külgribalt",
   "plugin.files.bookmark.rename": "Nimeta järjehoidja ümber…",
-  "plugin.files.bookmark.renameTitle": "Järjehoidja nimi"
+  "plugin.files.bookmark.renameTitle": "Järjehoidja nimi",
+
+  "plugin.files.widget.recent.name": "Hiljutised",
+  "plugin.files.widget.recent.description": "Failid, millega viimati töötasid, ja nende kaustad, koos vaba kettaruumiga",
+  "plugin.files.widget.free": "{size} vaba",
+  "plugin.files.widget.ofTotal": "/ {size}",
+  "plugin.files.widget.diskTitle": "{free} vaba, kokku {total}",
+  "plugin.files.widget.openFiles": "Ava Failid",
+  "plugin.files.widget.empty": "Hiljutisi faile pole",
+  "plugin.files.widget.unavailable": "Failid pole saadaval"
 }

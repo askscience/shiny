@@ -196,5 +196,13 @@
   "plugin.mail.settings.save": "Зберегти",
   "plugin.mail.settings.signatureTitle": "Підпис для {email}",
   "plugin.mail.toast.signatureSaved": "Підпис збережено",
-  "plugin.mail.compose.suggestions": "Запропоновані одержувачі"
+  "plugin.mail.compose.suggestions": "Запропоновані одержувачі",
+  "plugin.mail.widget.inbox.name": "Вхідні",
+  "plugin.mail.widget.inbox.description": "Непрочитані й останні листи, з кнопкою для нового листа",
+  "plugin.mail.widget.unread": "Непрочитані",
+  "plugin.mail.widget.noAccount": "Немає поштового облікового запису",
+  "plugin.mail.widget.unavailable": "Пошта недоступна",
+  "plugin.mail.widget.openMail": "Відкрити Пошту",
+  "plugin.mail.widget.empty": "Немає листів",
+  "plugin.mail.widget.allAccounts": "Усі облікові записи"
 }

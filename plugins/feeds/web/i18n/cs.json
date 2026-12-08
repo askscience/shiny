@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Spouštím epizodu…",
   "plugin.feeds.steps.control": "Ovládám přehrávání…",
   "plugin.feeds.steps.queue": "Aktualizuji frontu…",
-  "plugin.feeds.steps.download": "Stahuji epizodu…"
+  "plugin.feeds.steps.download": "Stahuji epizodu…",
+  "plugin.feeds.widget.headlines.name": "Titulky",
+  "plugin.feeds.widget.headlines.description": "Nejnovější titulky z vašich kanálů; klepnutím článek přečtete",
+  "plugin.feeds.widget.unavailable": "Kanály nejsou dostupné",
+  "plugin.feeds.widget.empty": "Zatím žádné titulky",
+  "plugin.feeds.widget.openFeeds": "Otevřít Kanály",
+  "plugin.feeds.widget.allFeeds": "Všechny kanály"
 }

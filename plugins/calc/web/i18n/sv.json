@@ -137,5 +137,11 @@
   "plugin.calc.toolbar.zoomIn": "Zooma in",
   "plugin.calc.toolbar.zoomOut": "Zooma ut",
   "plugin.calc.cell.edit": "Redigera cell",
-  "plugin.calc.cell.clear": "Rensa cell"
+  "plugin.calc.cell.clear": "Rensa cell",
+  "plugin.calc.widget.recent.name": "Senaste kalkylblad",
+  "plugin.calc.widget.recent.description": "Dina senaste kalkylblad: tryck på ett för att öppna det eller börja på ett nytt",
+  "plugin.calc.widget.label": "Kalkylblad",
+  "plugin.calc.widget.new": "Nytt kalkylblad",
+  "plugin.calc.widget.empty": "Inga kalkylblad än",
+  "plugin.calc.widget.unavailable": "Inte tillgänglig just nu"
 }

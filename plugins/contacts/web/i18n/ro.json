@@ -156,5 +156,11 @@
   "plugin.contacts.label.school": "Școală",
   "plugin.contacts.add.email": "Adaugă e-mail",
   "plugin.contacts.add.phone": "Adaugă telefon",
-  "plugin.contacts.add.url": "Adaugă site web"
+  "plugin.contacts.add.url": "Adaugă site web",
+  "plugin.contacts.widget.favorites.name": "Favorite",
+  "plugin.contacts.widget.favorites.description": "Contactele tale preferate ca dale rotunde; atinge unul ca să-l deschizi",
+  "plugin.contacts.widget.contacts": "Contacte",
+  "plugin.contacts.widget.unavailable": "Contactele nu sunt disponibile",
+  "plugin.contacts.widget.empty": "Încă nu ai contacte",
+  "plugin.contacts.widget.openContacts": "Deschide Contacte"
 }

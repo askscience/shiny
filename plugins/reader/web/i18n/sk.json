@@ -293,5 +293,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Kvantitatívna biológia",
   "plugin.reader.arxiv.cat.q_fin": "Kvantitatívne financie",
   "plugin.reader.arxiv.cat.econ": "Ekonómia",
-  "plugin.reader.arxiv.cat.eess": "Elektrotechnika a systémové vedy"
+  "plugin.reader.arxiv.cat.eess": "Elektrotechnika a systémové vedy",
+
+  "plugin.reader.widget.reading.name": "Čítam",
+  "plugin.reader.widget.reading.description": "Kniha, ktorú čítate, kam ste sa dostali, a tlačidlo na pokračovanie tam, kde ste skončili",
+  "plugin.reader.widget.continue": "Pokračovať v čítaní",
+  "plugin.reader.widget.empty": "Žiadna rozčítaná kniha",
+  "plugin.reader.widget.openLibrary": "Otvoriť knižnicu",
+  "plugin.reader.widget.unavailable": "Čítačka nie je k dispozícii"
 }

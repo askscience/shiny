@@ -51,6 +51,9 @@ category = "Office"
 - **3 REST routes** — `POST /api/calculator/eval`, `GET /api/calculator/history`, `DELETE /api/calculator/history`.
 - **Window** — `web/plugin.js` (Calculator tile), icon `web/icon.svg` (mapped to shared `apps/calculator` in `web/js/pluginIcon.js`).
 - **1 table** — `calculator_history`.
+- **Desktop widget** "Calculator": a working pocket calculator on the desktop
+  (keypad, keyboard, a tape at 4x3); a tap on its display continues in the
+  window ([window.md](window.md#widget)).
 
 ---
 

@@ -169,5 +169,11 @@
   "plugin.feeds.steps.play": "Запускаю епізод…",
   "plugin.feeds.steps.control": "Керую відтворенням…",
   "plugin.feeds.steps.queue": "Оновлюю чергу…",
-  "plugin.feeds.steps.download": "Завантажую епізод…"
+  "plugin.feeds.steps.download": "Завантажую епізод…",
+  "plugin.feeds.widget.headlines.name": "Заголовки",
+  "plugin.feeds.widget.headlines.description": "Останні заголовки з ваших стрічок; торкніться, щоб прочитати",
+  "plugin.feeds.widget.unavailable": "Стрічки недоступні",
+  "plugin.feeds.widget.empty": "Поки немає заголовків",
+  "plugin.feeds.widget.openFeeds": "Відкрити Стрічки",
+  "plugin.feeds.widget.allFeeds": "Усі стрічки"
 }

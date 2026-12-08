@@ -1,0 +1,17 @@
+{
+  "plugin.capture.widget.rec.name": "Aufnahme",
+  "plugin.capture.widget.rec.description": "Eine Bildschirmaufnahme starten und stoppen, live verfolgen und das letzte Video abspielen",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Bildschirm aufnehmen",
+  "plugin.capture.widget.stop": "Stopp",
+  "plugin.capture.widget.pause": "Pause",
+  "plugin.capture.widget.resume": "Fortsetzen",
+  "plugin.capture.widget.recording": "Aufnahme läuft",
+  "plugin.capture.widget.paused": "Pausiert",
+  "plugin.capture.widget.live": "Live",
+  "plugin.capture.widget.liveOn": "Live auf {names}",
+  "plugin.capture.widget.play": "Letztes Video abspielen",
+  "plugin.capture.widget.empty": "Noch keine Videos",
+  "plugin.capture.widget.unavailable": "Capture nicht verfügbar",
+  "plugin.capture.widget.startFailed": "Die Aufnahme konnte nicht starten"
+}

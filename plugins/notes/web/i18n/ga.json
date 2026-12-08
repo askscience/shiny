@@ -130,5 +130,18 @@
   "plugin.notes.steps.emptyTrash": "Ag folmhú Bhosca Bruscair na nótaí…",
   "plugin.notes.steps.tags": "Ag liostú na gclibeanna…",
   "plugin.notes.steps.export": "Ag sábháil an nóta mar chomhad…",
-  "plugin.notes.steps.import": "Ag iompórtáil an chomhaid…"
+  "plugin.notes.steps.import": "Ag iompórtáil an chomhaid…",
+
+  "plugin.notes.widget.note.name": "Nóta",
+  "plugin.notes.widget.note.description": "Nóta amháin ar an deasc, le scríobh agus le ticeáil anseo; an ceann is déanaí nó an ceann a roghnaíonn tú",
+  "plugin.notes.widget.recent.name": "Nótaí le déanaí",
+  "plugin.notes.widget.recent.description": "Do nótaí is déanaí, na cinn phrionáilte ar dtús; osclaíonn tapáil nóta i Nótaí",
+  "plugin.notes.widget.notes": "Nótaí",
+  "plugin.notes.widget.placeholder": "Scríobh rud éigin",
+  "plugin.notes.widget.edit": "Cuir in eagar",
+  "plugin.notes.widget.empty": "Níl aon nótaí fós",
+  "plugin.notes.widget.unavailable": "Níl na nótaí ar fáil",
+  "plugin.notes.widget.openNotes": "Oscail Nótaí",
+  "plugin.notes.widget.openInNotes": "Oscail i Nótaí",
+  "plugin.notes.widget.mostRecent": "An nóta is déanaí"
 }

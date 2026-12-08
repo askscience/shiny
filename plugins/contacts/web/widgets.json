@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "favorites",
+      "icon": "ui/user",
+      "sizes": ["2x2", "4x2", "4x4"],
+      "default": "4x2",
+      "name": "Favourites",
+      "description": "Your favourite contacts as round tiles; tap one to open it"
+    }
+  ]
+}

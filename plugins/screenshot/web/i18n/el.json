@@ -81,5 +81,9 @@
   "plugin.screenshot.steps.save": "Αποθήκευση στιγμιότυπου…",
   "plugin.screenshot.steps.copy": "Αντιγραφή στιγμιότυπου…",
   "plugin.screenshot.steps.open": "Άνοιγμα στιγμιότυπου…",
-  "plugin.screenshot.steps.delete": "Διαγραφή στιγμιότυπου…"
+  "plugin.screenshot.steps.delete": "Διαγραφή στιγμιότυπου…",
+  "plugin.screenshot.widget.shot.name": "Στιγμιότυπο οθόνης",
+  "plugin.screenshot.widget.shot.description": "Καταγράψτε όλη την οθόνη, μια περιοχή ή ένα παράθυρο και ανοίξτε το τελευταίο στιγμιότυπο",
+  "plugin.screenshot.widget.open": "Άνοιγμα στο Στιγμιότυπο οθόνης",
+  "plugin.screenshot.widget.smallButton": "Κουμπί στο μικρότερο μέγεθος"
 }

@@ -285,5 +285,12 @@
   "plugin.reader.arxiv.cat.q_bio": "Ποσοτική βιολογία",
   "plugin.reader.arxiv.cat.q_fin": "Ποσοτική χρηματοοικονομική",
   "plugin.reader.arxiv.cat.econ": "Οικονομικά",
-  "plugin.reader.arxiv.cat.eess": "Ηλεκτρολογία και επιστήμη συστημάτων"
+  "plugin.reader.arxiv.cat.eess": "Ηλεκτρολογία και επιστήμη συστημάτων",
+
+  "plugin.reader.widget.reading.name": "Διαβάζω",
+  "plugin.reader.widget.reading.description": "Το βιβλίο που διαβάζετε, πόσο έχετε προχωρήσει και ένα κουμπί για να συνεχίσετε από εκεί που σταματήσατε",
+  "plugin.reader.widget.continue": "Συνέχεια ανάγνωσης",
+  "plugin.reader.widget.empty": "Κανένα βιβλίο σε εξέλιξη",
+  "plugin.reader.widget.openLibrary": "Άνοιγμα βιβλιοθήκης",
+  "plugin.reader.widget.unavailable": "Ο αναγνώστης δεν είναι διαθέσιμος"
 }

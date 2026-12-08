@@ -69,5 +69,11 @@
   "plugin.editor.toast.saveFailed": "Shranjevanje ni uspelo: {error}",
   "plugin.editor.toast.saved": "{name} shranjena",
   "plugin.editor.toast.tooManyTabs": "Najprej zaprite zavihek",
-  "plugin.editor.toolbar.label": "Dejanja urejevalnika"
+  "plugin.editor.toolbar.label": "Dejanja urejevalnika",
+  "plugin.editor.widget.recent.name": "Nedavne datoteke",
+  "plugin.editor.widget.recent.description": "Nazadnje odprte datoteke: tapnite eno, da jo uredite, ali ustvarite novo datoteko",
+  "plugin.editor.widget.label": "Datoteke",
+  "plugin.editor.widget.new": "Nova datoteka",
+  "plugin.editor.widget.empty": "Ni nedavnih datotek",
+  "plugin.editor.widget.unavailable": "Trenutno ni na voljo"
 }

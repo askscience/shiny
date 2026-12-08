@@ -238,5 +238,11 @@
   "plugin.word.tpl.reportPoint2": "Δεύτερο σημείο",
   "plugin.word.tpl.reportConclusions": "Συμπεράσματα",
   "plugin.word.tpl.reportEnd": "Τι προκύπτει από αυτό.",
-  "plugin.word.tpl.notesTitle": "Σημειώσεις"
+  "plugin.word.tpl.notesTitle": "Σημειώσεις",
+  "plugin.word.widget.recent.name": "Πρόσφατα έγγραφα",
+  "plugin.word.widget.recent.description": "Τα πιο πρόσφατα έγγραφά σας: πατήστε ένα για να το ανοίξετε ή ξεκινήστε νέο",
+  "plugin.word.widget.label": "Έγγραφα",
+  "plugin.word.widget.new": "Νέο έγγραφο",
+  "plugin.word.widget.empty": "Δεν υπάρχουν έγγραφα ακόμη",
+  "plugin.word.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
 }

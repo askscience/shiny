@@ -145,6 +145,7 @@ const windowStub = {
   removeEventListener: (type, fn) => {
     windowListeners[type] = (windowListeners[type] || []).filter((f) => f !== fn);
   },
+  dispatchEvent: (event) => { for (const fn of [...(windowListeners[event.type] || [])]) fn(event); return true; },
   document: documentStub,
   // Present at import time, so `nativeAvailable` is true.
   ipc: { postMessage: (message) => ipcMessages.push(String(message)) },
@@ -414,6 +415,7 @@ const moduleSource = source
 const context = vm.createContext({
   console, document: documentStub, window: windowStub,
   KeyboardEvent: class { constructor(type, init = {}) { Object.assign(this, init); this.type = type; } },
+  CustomEvent: class { constructor(type, init = {}) { this.type = type; this.detail = init.detail; } },
   apiFetch, icon, iconButton, button, paneStack, loadIconSvg, searchBar, tabStrip, tabItem, openWithPlugin, pluginForFile, revealInFiles,
   toolbar: (children = [], { className = '' } = {}) => { const node = makeElement('div'); node.className = `ui-toolbar ${className}`; node.append(...children); return node; },
   controlButton: () => { const node = makeElement('button'); node.type = 'button'; return node; },
@@ -1097,6 +1099,28 @@ check(
     && calls.navigate.some((n) => n.input === 'https://links.example/late'),
   JSON.stringify(calls.navigate.slice(-2)),
 );
+mod.namespace.unmountBrowserTile?.();
+
+/* The Bookmarks widget's search: `{ query }` before the window mounts, and
+   while it is open. */
+const queryBefore = calls.navigate.length;
+windowStub.__pendingPluginFocus = { name: 'browser', query: '  rust widgets ', ts: Date.now() };
+mod.namespace.mountBrowserTile();
+await tick(60);
+check(
+  'a pending widget search opens once the window mounts',
+  calls.navigate.slice(queryBefore).some((n) => n.input === 'rust widgets'),
+  JSON.stringify(calls.navigate.slice(-2)),
+);
+const liveBefore = calls.navigate.length;
+for (const fn of windowListeners['plugin:focus'] || []) fn({ detail: { name: 'browser', query: 'weather rome' } });
+await tick(60);
+check('a widget search while open navigates', calls.navigate.slice(liveBefore).some((n) => n.input === 'weather rome'),
+  JSON.stringify(calls.navigate.slice(-2)));
+const emptyBefore = calls.navigate.length;
+for (const fn of windowListeners['plugin:focus'] || []) fn({ detail: { name: 'browser', query: '   ' } });
+await tick(30);
+check('an empty widget search is ignored', calls.navigate.length === emptyBefore);
 mod.namespace.unmountBrowserTile?.();
 
 if (failures.length) {

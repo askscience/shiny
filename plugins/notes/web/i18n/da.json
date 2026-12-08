@@ -124,5 +124,18 @@
   "plugin.notes.steps.emptyTrash": "Tømmer papirkurven for noter…",
   "plugin.notes.steps.tags": "Viser tags…",
   "plugin.notes.steps.export": "Gemmer noten som fil…",
-  "plugin.notes.steps.import": "Importerer filen…"
+  "plugin.notes.steps.import": "Importerer filen…",
+
+  "plugin.notes.widget.note.name": "Note",
+  "plugin.notes.widget.note.description": "Én note på skrivebordet, som du skriver og krydser af lige her; den nyeste eller den, du vælger",
+  "plugin.notes.widget.recent.name": "Seneste noter",
+  "plugin.notes.widget.recent.description": "Dine seneste noter, fastgjorte først; et tryk åbner en i Noter",
+  "plugin.notes.widget.notes": "Noter",
+  "plugin.notes.widget.placeholder": "Skriv noget",
+  "plugin.notes.widget.edit": "Rediger",
+  "plugin.notes.widget.empty": "Ingen noter endnu",
+  "plugin.notes.widget.unavailable": "Noter er ikke tilgængelige",
+  "plugin.notes.widget.openNotes": "Åbn Noter",
+  "plugin.notes.widget.openInNotes": "Åbn i Noter",
+  "plugin.notes.widget.mostRecent": "Nyeste note"
 }

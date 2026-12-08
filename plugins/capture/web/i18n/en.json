@@ -179,5 +179,20 @@
   "plugin.capture.view.edit": "Edit",
   "plugin.capture.view.label": "View",
   "plugin.capture.view.library": "Library",
-  "plugin.capture.view.record": "Record"
+  "plugin.capture.view.record": "Record",
+  "plugin.capture.widget.rec.name": "Recording",
+  "plugin.capture.widget.rec.description": "Start and stop a screen recording, see it live and play the last video",
+  "plugin.capture.widget.title": "Capture",
+  "plugin.capture.widget.record": "Record the screen",
+  "plugin.capture.widget.stop": "Stop",
+  "plugin.capture.widget.pause": "Pause",
+  "plugin.capture.widget.resume": "Resume",
+  "plugin.capture.widget.recording": "Recording",
+  "plugin.capture.widget.paused": "Paused",
+  "plugin.capture.widget.live": "Live",
+  "plugin.capture.widget.liveOn": "Live on {names}",
+  "plugin.capture.widget.play": "Play the last video",
+  "plugin.capture.widget.empty": "No videos yet",
+  "plugin.capture.widget.unavailable": "Capture not available",
+  "plugin.capture.widget.startFailed": "The recording could not start"
 }

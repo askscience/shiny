@@ -41,6 +41,12 @@ import {
  * AI wiring: `recorder_*` outcomes arrive via `agent:actions`. The
  * assistant never records: `recorder_record` opens the recorder ready, and
  * the user presses the button.
+ *
+ * Desktop widget (widget.js): the window publishes the recording's state as
+ * `recorder:live` (and `window.__recorderLive`) and takes the widget's
+ * buttons as `recorder:command` (`record`, `stop`, `pause`); with the
+ * window closed the widget opens it with `{ record: true }`, which starts
+ * recording at once.
  */
 
 export const RECORDER_PLUGIN = 'recorder';
@@ -396,6 +402,7 @@ function setCapStatus(text, kind = '') {
 }
 
 function renderCapture() {
+  publishLive();
   if (!recordBtn) return;
   const state = rec?.state || 'idle';
   const live = state === 'recording' || state === 'paused';
@@ -509,7 +516,7 @@ async function startRecording() {
   for (const [blob, secs] of queued) uploader.push(blob, secs);
   mine.state = 'recording';
   setCapStatus('');
-  if (tileEl) renderCapture();
+  renderCapture();
   window.dispatchEvent(new CustomEvent('recorder:changed'));
   void loadList();
 }
@@ -562,6 +569,7 @@ async function stopRecording() {
     offerDownload(mine);
   }
   rec = null;
+  publishLive();
   window.dispatchEvent(new CustomEvent('recorder:changed'));
   if (!tileEl) return;
   renderCapture();
@@ -603,6 +611,7 @@ async function discardRecording() {
     await api(`/recordings/${enc(mine.id)}`, { method: 'DELETE' }).catch(() => null);
   }
   rec = null;
+  publishLive();
   window.dispatchEvent(new CustomEvent('recorder:changed'));
   if (!tileEl) return;
   renderCapture();
@@ -1381,9 +1390,10 @@ export function mountRecorderTile() {
   renderCapture();
   document.addEventListener('keydown', onKeydown);
   void loadStatus().then(() => { if (current) renderPlayer(); });
+  const handOff = takeHandOff();
+  if (handOff?.record) recordFromOutside();
   void loadList().then(() => {
-    const id = takeHandOff();
-    if (id) void showMemo(id);
+    if (handOff?.memo) void showMemo(handOff.memo);
   });
   void refreshDevices();
   navigator.mediaDevices?.addEventListener?.('devicechange', refreshDevices);
@@ -1392,12 +1402,49 @@ export function mountRecorderTile() {
 
 /* ── Opening a memo from outside (the launcher's search) ─────── */
 
-/** A hand-off left before the window mounted (`openPluginWith`). */
+/** A hand-off left before the window mounted (`openPluginWith`):
+ *  `{ memo: id }` (the launcher's search) or `{ record: true }` (the
+ *  desktop widget). */
 function takeHandOff() {
   const pending = window.__pendingPluginFocus;
-  if (pending?.name !== RECORDER_PLUGIN || typeof pending.memo !== 'string') return null;
+  if (pending?.name !== RECORDER_PLUGIN) return null;
+  const memo = typeof pending.memo === 'string' ? pending.memo : null;
+  const record = pending.record === true;
+  if (!memo && !record) return null;
   window.__pendingPluginFocus = null;
-  return Date.now() - (pending.ts || 0) < 60000 ? pending.memo : null;
+  return Date.now() - (pending.ts || 0) < 60000 ? { memo, record } : null;
+}
+
+/* ── The desktop widget's side (widget.js) ───────────────────── */
+
+/** What the widget shows: `recorder:live` with this snapshot, also kept in
+ *  `window.__recorderLive` for a widget mounted later. `elapsed` is the
+ *  recorded time at `at` (it grows while `state` is `recording`). */
+function publishLive() {
+  const snap = {
+    mounted: !!tileEl,
+    state: rec?.state || 'idle',
+    title: rec?.title || '',
+    elapsed: rec?.engine?.elapsed?.() || 0,
+    at: Date.now(),
+  };
+  window.__recorderLive = snap;
+  window.dispatchEvent(new CustomEvent('recorder:live', { detail: snap }));
+}
+
+/** The widget's record button: start now, on the recorder view. */
+function recordFromOutside() {
+  if (!tileEl || rec) return;
+  openCapture();
+  void startRecording();
+}
+
+/** The widget's buttons while the window is open (`recorder:command`). */
+function onCommand(e) {
+  const command = e.detail?.command;
+  if (command === 'record') recordFromOutside();
+  else if (command === 'stop') void stopRecording();
+  else if (command === 'pause') togglePause();
 }
 
 /** Show one memo in the player, unless a recording is in progress. */
@@ -1433,6 +1480,7 @@ export function unmountRecorderTile() {
   current = null;
   trim = null;
   view = 'capture';
+  publishLive();
 }
 
 export function getRecorderTileElement() {
@@ -1478,11 +1526,15 @@ export function wireRecorderEvents() {
   if (wired) return;
   wired = true;
   window.addEventListener('agent:actions', (e) => void onAgentActions(e));
+  window.addEventListener('recorder:command', onCommand);
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
-    if (d?.name !== RECORDER_PLUGIN || typeof d.memo !== 'string' || !tileEl) return;
+    if (d?.name !== RECORDER_PLUGIN || !tileEl) return;
+    const memo = typeof d.memo === 'string' ? d.memo : null;
+    if (!memo && d.record !== true) return;
     if (window.__pendingPluginFocus?.name === RECORDER_PLUGIN) window.__pendingPluginFocus = null;
-    void showMemo(d.memo);
+    if (d.record === true) recordFromOutside();
+    else void showMemo(memo);
   });
 }
 

@@ -1,0 +1,11 @@
+{
+  "plugin.hello.widget.hello.name": "Hallo",
+  "plugin.hello.widget.hello.description": "Ein Gruß und ein Zähler: das Beispiel-Widget zum Kopieren für dein eigenes",
+  "plugin.hello.widget.title": "Hallo",
+  "plugin.hello.widget.morning": "Guten Morgen",
+  "plugin.hello.widget.afternoon": "Guten Tag",
+  "plugin.hello.widget.evening": "Guten Abend",
+  "plugin.hello.widget.add": "{n} hinzufügen",
+  "plugin.hello.widget.step": "In {n}er-Schritten zählen",
+  "plugin.hello.widget.reset": "Zähler zurücksetzen"
+}

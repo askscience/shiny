@@ -46,3 +46,26 @@ shows a notification with Edit and Copy.
 `screenshot_*` outcomes reload the list; a shot the assistant annotated or
 saved is reloaded in the editor (unsaved local edits give way, with a
 toast).
+
+## Widget
+
+`web/widgets.json` offers one desktop widget, `shot` ("Screenshot"), drawn
+by `web/widget.js` with `web/widget.css` (prefix `screenshot-w-`). Sizes:
+
+| Size | Shows |
+|---|---|
+| 1x1 | One round capture button: the whole screen, or a region or a window (the widget's settings). |
+| 2x2 (default) | The last shot's thumbnail over three round buttons: whole screen, region, window. |
+| 4x2 | The thumbnail on the left; on the right what was captured (the window's title, Region, Whole screen), when and how big, and the three buttons. |
+
+The buttons run capture.js `takeScreenshot`, the same flow as the window
+and Print Screen: the region is dragged over the frozen screen, the window
+is clicked, and the notification with Edit and Copy follows. The thumbnail
+opens the shot in the window's editor (`openInWindow`). The last shot comes
+from `GET /api/screenshot/shots?limit=1` (with `/api/screenshot/status`,
+cached) once a minute while the desktop is visible, on `screenshot:taken`
+(a shot from anywhere, shown at once) and on `screenshot_*` assistant
+actions. Without an X11 session, from a remote client or with the server
+away the buttons are off and their tooltip (and the 4x2 text) says why.
+Empty: "No screenshots yet". The settings (edit mode or the widget's
+context menu) pick the 1x1 button, saved in `config.mode`.
