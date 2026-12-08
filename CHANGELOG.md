@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The server no longer fails to start when two plugins serve the same
+  route, as when the old Image plugin is still installed beside Photos,
+  which replaced it: the plugin loaded later keeps the route and the
+  other is logged and skipped.
+
 ## [0.4.3] - 2026-12-07
 
 ### Published plugins

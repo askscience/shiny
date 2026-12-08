@@ -69,7 +69,8 @@ pub fn apply() {
         format!("{flags} --widevine-path={path}")
     };
     std::env::set_var("QTWEBENGINE_CHROMIUM_FLAGS", joined);
-    println!("liteaura: protected content on ({path})");
+    // stderr: the session script keeps only that stream in its log.
+    eprintln!("liteaura: protected content on ({path})");
 }
 
 #[cfg(test)]

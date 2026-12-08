@@ -474,7 +474,10 @@ async fn strip_identity_headers(
 /// plugin's `RouteSpec` routes plus its served `web/` assets.
 fn build_plugin_routes(state: &AppState) -> Router<AppState> {
     let mut router: Router<AppState> = Router::new();
-    for (_name, spec, handler) in state.plugins.routes() {
+    let routes = drop_overlapping_routes(state.plugins.routes(), |(name, spec, _)| {
+        (name.as_str(), spec.method, spec.path.as_str())
+    });
+    for (_name, spec, handler) in routes {
         router = router.merge(plugin_route(state, spec, handler));
     }
     // Plugin upload routes (multipart archives/documents/images) routinely
@@ -502,6 +505,45 @@ fn build_plugin_routes(state: &AppState) -> Router<AppState> {
         }
     }
     router
+}
+
+/// Two plugins claiming the same method and path would make axum panic while
+/// the router is built, and the whole server would fail to start (a stale
+/// plugin left beside the one that replaced it, e.g. Image beside Photos).
+/// Keep one route per method and path: the plugin loaded later wins, since the
+/// writable plugins dir loads after the system baseline and holds the newer
+/// installs. Path parameters are compared by position, not by name.
+fn drop_overlapping_routes<T>(
+    routes: Vec<T>,
+    key: impl Fn(&T) -> (&str, HttpMethod, &str),
+) -> Vec<T> {
+    fn shape(path: &str) -> String {
+        path.split('/')
+            .map(|seg| match seg.chars().next() {
+                Some(':') | Some('{') => ":",
+                Some('*') => "*",
+                _ => seg,
+            })
+            .collect::<Vec<_>>()
+            .join("/")
+    }
+    let mut seen: std::collections::HashMap<(HttpMethod, String), String> =
+        std::collections::HashMap::new();
+    let mut kept = Vec::with_capacity(routes.len());
+    for route in routes.into_iter().rev() {
+        let (name, method, path) = key(&route);
+        let slot = (method, shape(path));
+        if let Some(winner) = seen.get(&slot) {
+            tracing::warn!(
+                "plugin '{name}' route {method:?} {path} is already served by plugin '{winner}'; skipped"
+            );
+            continue;
+        }
+        seen.insert(slot, name.to_string());
+        kept.push(route);
+    }
+    kept.reverse();
+    kept
 }
 
 /// The directory a plugin serves at `/plugins/<name>/`, or `None` when it
@@ -969,6 +1011,30 @@ pub fn build_router(state: AppState) -> Router {
 
 #[cfg(test)]
 mod shell_path_tests {
+
+    #[test]
+    fn overlapping_plugin_routes_keep_the_later_plugin() {
+        use shiny_plugin_sdk::routes::HttpMethod::{Get, Post};
+        let routes = vec![
+            ("image", Get, "/api/images"),
+            ("image", Get, "/api/images/:id"),
+            ("image", Get, "/api/image-only"),
+            ("photos", Get, "/api/images"),
+            ("photos", Post, "/api/images"),
+            ("photos", Get, "/api/images/{image}"),
+        ];
+        let kept = super::drop_overlapping_routes(routes, |r| (r.0, r.1, r.2));
+        assert_eq!(
+            kept,
+            vec![
+                ("image", Get, "/api/image-only"),
+                ("photos", Get, "/api/images"),
+                ("photos", Post, "/api/images"),
+                ("photos", Get, "/api/images/{image}"),
+            ]
+        );
+    }
+
     use super::is_shell_asset_path;
 
     #[test]
