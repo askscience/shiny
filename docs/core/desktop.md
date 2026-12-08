@@ -1027,7 +1027,13 @@ While a card travels, the edge it heads for lights up in proportion
 early): `.overview-edge--close`, a red glow along the top with an x, and
 `.overview-edge--focus`, the focus palette (`--focus-bar`) along the bottom
 with the eye. Both get `is-armed` once letting go will act. A swipe down is
-an elastic that runs out before the card leaves the screen. Editorial and
+an elastic that runs out before the card leaves the screen, always past the
+distance that acts (`pullDown()`, a short landscape screen too). The room
+between the cards (the backdrop) takes the same swipes, a touch while a card
+is still leaving finishes its close first, a touch the system cancels acts on
+nothing, and the left-edge Back swipe stands down while the switcher is up
+(Back and Escape still close it). A window put in focus shows its frame on
+its card at once, whatever the layout. Editorial and
 Dusk drop their receding frame on a phone, so the carousel has the screen.
 
 How the cards travel follows the motion language (`<html data-motion>`,

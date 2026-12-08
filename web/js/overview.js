@@ -39,7 +39,7 @@ import { iconButton } from '../ui/components/button.js';
 import { createTransition, clamp01 } from './gestureTransition.js';
 import {
   gridLayout, motionFor, blurFor, LABEL_H, LABEL_H_PHONE,
-  carouselLayout, carouselCard, carouselSnap, cardSwipe,
+  carouselLayout, carouselCard, carouselSnap, cardSwipe, pullDown,
 } from './overviewGrid.js';
 import { icon } from '../ui/icon.js';
 import { pluginIconEl } from './pluginIcon.js';
@@ -271,13 +271,14 @@ function animate(ms, step, done) {
 function settleCarousel(to) {
   if (!stage) return;
   stage.stopGlide?.();
+  stage.glideTo = to;
   const fromPos = stage.pos;
   const from = stage.items.map((it) => it.slot);
   stage.stopGlide = animate(280, (k) => {
     stage.pos = fromPos + (to - fromPos) * k;
     stage.items.forEach((it, i) => { it.slot = from[i] + (i - from[i]) * k; });
     render();
-  });
+  }, () => { stage.glideTo = null; });
 }
 
 /** Let a dragged card go: back to its place. */
@@ -292,19 +293,36 @@ function springBack(it) {
   }, () => { stage.hint = null; paintEdges(); });
 }
 
-/** A card swiped up: it leaves through the top and its window closes. */
+/** A card swiped up: it leaves through the top and its window closes.
+ *  Once let go it is committed: a new touch finishes it at once. */
 function flyOff(it) {
   const from = it.dy || 0;
   const to = -(stage.H * 0.9);
   it.stop?.();
+  it.leaving = true;
   it.stop = animate(200, (k) => {
     it.dy = from + (to - from) * k;
     render();
-  }, () => {
-    stage.hint = null;
-    paintEdges();
-    closeCard(it);
-  });
+  }, () => finishLeaving(it));
+}
+
+/** Jump a glide in flight to where it was going. */
+function finishGlide() {
+  if (!stage || stage.glideTo == null) return;
+  stage.stopGlide?.();
+  stage.pos = stage.glideTo;
+  stage.glideTo = null;
+  stage.items.forEach((it, i) => { it.slot = i; });
+  render();
+}
+
+function finishLeaving(it) {
+  if (!it.leaving || !stage) return;
+  it.leaving = false;
+  it.stop?.();
+  stage.hint = null;
+  paintEdges();
+  closeCard(it);
 }
 
 /** Close one window from the overview; the others close ranks. */
@@ -643,8 +661,7 @@ function carouselMove(e) {
   } else {
     // Down is a firmer pull than up: an elastic that runs out before the
     // card leaves the screen.
-    const maxDown = stage.H * 0.28;
-    press.item.dy = dy > 0 ? maxDown * (1 - Math.exp(-dy / maxDown)) : dy;
+    press.item.dy = pullDown(dy, stage.H);
     stage.hint = cardSwipe(press.item.dy, press.vy, stage.H);
   }
   render();
@@ -695,7 +712,10 @@ export function initOverview() {
 
   // Capture-phase so a tap selects the window instead of reaching a button
   // inside it. A tap picks on release; a drag scrolls a grid that overflows.
-  grid.addEventListener('pointerdown', (e) => {
+  const onDown = (e) => {
+    // The backdrop (the room between the phone's cards) is part of the
+    // carousel's surface; on a desktop it only closes (its click).
+    if (e.currentTarget === backdrop && !stage?.phone) return;
     if (!stage) {
       // Clear any stale swallow from a previous pointerdown that never
       // produced a click (a drag, say).
@@ -705,15 +725,26 @@ export function initOverview() {
     e.preventDefault();
     e.stopPropagation();
     if (!open || e.button > 0) return;
+    // A card still on its way out closes now, so this touch meets the
+    // carousel as it will be.
+    let target = e.target;
+    if (stage.phone && stage.items.some((it) => it.leaving)) {
+      for (const it of [...stage.items]) if (it.leaving) finishLeaving(it);
+      if (!stage) return;
+      finishGlide();
+      target = document.elementFromPoint(e.clientX, e.clientY) || target;
+    }
     press = {
-      id: e.pointerId, x: e.clientX, y: e.clientY, lastY: e.clientY, target: e.target, dragging: false,
+      id: e.pointerId, x: e.clientX, y: e.clientY, lastY: e.clientY, target, dragging: false,
       // The phone's carousel: which way the finger goes, and how fast.
       axis: null, startPos: stage.pos, t: performance.now(), lx: e.clientX, ly: e.clientY, vx: 0, vy: 0,
-      item: stage.items.find((it) => it.el.contains(e.target)) || null,
+      item: stage.items.find((it) => it.el.contains(target)) || null,
     };
     try { grid.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events */ }
-  }, true);
-  grid.addEventListener('pointermove', (e) => {
+  };
+  grid.addEventListener('pointerdown', onDown, true);
+  backdrop?.addEventListener('pointerdown', onDown);
+  const onMove = (e) => {
     if (!stage) return;
     e.stopPropagation();
     if (!press || e.pointerId !== press.id) return;
@@ -726,8 +757,10 @@ export function initOverview() {
       scrollBy(press.lastY - e.clientY);
       press.lastY = e.clientY;
     }
-  }, true);
-  grid.addEventListener('pointerup', (e) => {
+  };
+  grid.addEventListener('pointermove', onMove, true);
+  backdrop?.addEventListener('pointermove', onMove);
+  const onUp = (e) => {
     if (!stage) return;
     e.preventDefault();
     e.stopPropagation();
@@ -742,11 +775,18 @@ export function initOverview() {
     if (dragging || !open) return;
     // Outside every window is the backdrop: leave.
     if (!pick(target)) closeOverview();
-  }, true);
-  grid.addEventListener('pointercancel', () => {
-    if (stage?.phone && press?.axis) carouselRelease({ ...press, vx: 0, vy: 0 });
+  };
+  grid.addEventListener('pointerup', onUp, true);
+  backdrop?.addEventListener('pointerup', onUp);
+  // The system took the touch away (a call, a system gesture): nothing
+  // acts, the carousel settles and a dragged card goes back.
+  const onCancel = () => {
+    if (stage?.phone && press?.axis === 'x') settleCarousel(Math.max(0, Math.min(stage.items.length - 1, Math.round(stage.pos))));
+    else if (stage?.phone && press?.axis === 'y' && press.item) springBack(press.item);
     press = null;
-  }, true);
+  };
+  grid.addEventListener('pointercancel', onCancel, true);
+  backdrop?.addEventListener('pointercancel', onCancel);
   grid.addEventListener('click', (e) => {
     if (!stage && !swallowNextClick) return;
     swallowNextClick = false;
@@ -764,7 +804,8 @@ export function initOverview() {
   grid.addEventListener('wheel', onWheel, { capture: true, passive: false });
   backdrop?.addEventListener('wheel', onWheel, { passive: false });
 
-  backdrop?.addEventListener('click', () => closeOverview());
+  // On a phone the tap is handled on release (onDown's pointer capture).
+  backdrop?.addEventListener('click', () => { if (!stage?.phone) closeOverview(); });
 
   window.addEventListener('keydown', (e) => {
     if (!open) return;

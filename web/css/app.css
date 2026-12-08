@@ -634,6 +634,10 @@ html[data-window-menu='menubar'] .hud-window-menubar {
   pointer-events: none;
 }
 .hud-notif-badge[hidden] { display: none; }
+/* `.ui-hud-menu-popup` (later in this file) scrolls the whole popup; here
+   only the list scrolls, under a header that stays. */
+.ui-hud-menu-popup.notif-center { overflow: hidden; }
+.ui-hud-menu-popup.notif-center > .notif-body { flex: 1 1 auto; min-height: 0; }
 .notif-center {
   min-width: 0;
   width: min(380px, calc(100vw - 24px));

@@ -1292,9 +1292,12 @@ export function initTileManager() {
     // focus-only repaint there would leave the old master in place (or the old
     // window in front) until some unrelated render happened to apply it.
     // Only the Columns layout paints focus without moving anything.
-    if (isFocusOnlyChange(e.detail) && getLayout().mode === 'columns') {
+    // While the overview owns the tiles nothing re-tiles (it restores the
+    // layout on close), but a window put in focus from it shows its frame now.
+    if (isFocusOnlyChange(e.detail)
+      && (getLayout().mode === 'columns' || document.documentElement.dataset.overview)) {
       repaintWindowFocus();
-      return;
+      if (!document.documentElement.dataset.overview) return;
     }
 
     const idx = activeWorkspaceIndex();

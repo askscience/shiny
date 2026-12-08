@@ -194,8 +194,22 @@ export function carouselSnap(pos, vx, count) {
  * stage: which way it means, and how sure (0..1, 1 = letting go acts).
  * A fast enough flick (`vy` px/ms) acts at any distance past a few px.
  */
+const swipeReach = (H) => Math.max(60, H * 0.15);
+
+/** How far a card can be pulled down (an elastic that runs out there):
+ *  always past the distance that acts, on a short landscape screen too. */
+export function pullLimit(H) {
+  return Math.max(swipeReach(H) * 1.8, H * 0.28);
+}
+
+/** The elastic for a downward pull of `dy` px. */
+export function pullDown(dy, H) {
+  const max = pullLimit(H);
+  return dy > 0 ? max * (1 - Math.exp(-dy / max)) : dy;
+}
+
 export function cardSwipe(dy, vy, H) {
-  const reach = Math.max(80, H * 0.17);
+  const reach = swipeReach(H);
   const kind = dy < 0 ? 'close' : dy > 0 ? 'focus' : null;
   const k = kind ? Math.min(1, Math.abs(dy) / reach) : 0;
   const flick = kind && Math.abs(dy) > 24 && Math.sign(vy) === Math.sign(dy) && Math.abs(vy) > 0.6;

@@ -26,6 +26,8 @@
   -webkit-backdrop-filter: blur(10px) saturate(0.9);
   pointer-events: auto;
   opacity: var(--overview-p, 0);
+  /* On a phone the room between the cards is the carousel's too. */
+  touch-action: none;
 }
 
 /* The tiles themselves are the overview: lift the grid over the chrome and

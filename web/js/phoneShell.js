@@ -25,7 +25,8 @@
  *    gesture) first closes what is open on top — a pushed pane, a sheet, a
  *    dialog (ui/backStack.js) — and only then goes home instead of leaving
  *    the page: one history entry is held while a window is up and given
- *    back on the way home. A swipe in from the left edge is the same Back.
+ *    back on the way home. A swipe in from the left edge is the same Back
+ *    (not while the switcher is up: its carousel owns sideways swipes).
  *
  * The assistant's actions come from app.js (`setPhoneBarActions`), which owns
  * the voice bar's own. Everything is keyed to the phone breakpoint
@@ -315,6 +316,9 @@ let edge = null;
 function onEdgeDown(e) {
   if (!isPhone() || isHome() || e.pointerType === 'mouse' || e.button > 0) return;
   if (e.clientX > EDGE_PX) return;
+  // The switcher's carousel owns every sideways swipe, from the edge too
+  // (Back and Escape still close it).
+  if (isOverviewActive()) return;
   // A control at the edge keeps its own touch.
   if (e.target.closest?.('button, a, input, textarea, select, [role="slider"], .phone-dock')) return;
   edge = { id: e.pointerId, x: e.clientX, y: e.clientY, done: false };

@@ -4,7 +4,7 @@
  *   node web/js/tests/overviewGrid.test.mjs
  */
 
-import { gridLayout, motionFor, blurFor, MOTION, LABEL_H, LABEL_H_PHONE, carouselLayout, carouselCard, carouselSnap, cardSwipe } from '../overviewGrid.js';
+import { gridLayout, motionFor, blurFor, MOTION, LABEL_H, LABEL_H_PHONE, carouselLayout, carouselCard, carouselSnap, cardSwipe, pullDown, pullLimit } from '../overviewGrid.js';
 
 let failures = 0;
 function check(name, condition, detail = '') {
@@ -121,6 +121,11 @@ check('the other languages never blur', blurFor('kinetic', 0.3) === 0 && blurFor
   check('swipe: down is focus', cardSwipe(200, 0, H).kind === 'focus' && cardSwipe(200, 0, H).act);
   check('swipe: a flick acts early', cardSwipe(-50, -1.2, H).act);
   check('swipe: a flick the other way does not', !cardSwipe(-50, 1.2, H).act);
+  for (const h of [330, 600, 760, 900]) {
+    check(`pull: down can always reach the focus line (H=${h})`, cardSwipe(pullDown(h, h), 0, h).act, String(pullDown(h, h)));
+    check(`pull: the elastic stops before the edge (H=${h})`, pullDown(5000, h) <= pullLimit(h) && pullLimit(h) < h * 0.5);
+  }
+  check('pull: up is not elastic', pullDown(-120, 760) === -120);
   check('swipe: no movement, no meaning', cardSwipe(0, 0, H).kind === null && cardSwipe(0, 0, H).k === 0);
 }
 
