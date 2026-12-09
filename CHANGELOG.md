@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A card saved by the assistant (a trip from Traveler) no longer shows as a
+  button above the dock during other tasks: saved cards live only in the
+  Traveler window.
+
 ## [0.4.9] - 2026-12-09
 
 ### Published plugins

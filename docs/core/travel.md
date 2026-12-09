@@ -102,6 +102,9 @@ hidden (`web/css/app.css`); `map.js` adds the window's own inside the stage
   `cardEnter` and reveals its icons; a card saved into a dock already showing
   reveals just the newcomer (`listReveal`). Its accessible name is set from
   `hud.savedCards`.
+  It is the only place saved cards show: the status dock above the bottom bar
+  (`#artifact-dock`) carries the agent's step bubble and the composer, never
+  cards, so a trip planned in one chat does not stay above the dock.
 
 ## Navigation
 

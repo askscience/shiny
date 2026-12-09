@@ -167,10 +167,8 @@ function dockStepLive() {
 }
 
 export function renderArtifactDock(artifacts) {
-  // The dock lives INSIDE the traveler window whenever the traveler plugin
-  // is active — even on phones where another window is currently shown (the
-  // dock stays with its window instead of jumping to the chrome dock).
-  // The chrome-bottom dock is only the chat-only fallback.
+  // The cards' dock lives INSIDE the traveler window, and only there — even on
+  // phones where another window is currently shown.
   const tileDock = document.getElementById('map-tile-dock');
   const tileDockIcons = document.getElementById('map-tile-dock-icons');
   const inTile = !!tileDock && isPluginActive('traveler');
@@ -189,38 +187,20 @@ export function renderArtifactDock(artifacts) {
   if (tileDock) tileDock.classList.toggle('hidden', !inTile || !list.length);
   if (tileDock) labelTileDock(tileDock, tileDockIcons, list.length);
 
-  const container = inTile ? tileDock : dock;
-  const iconsEl = inTile ? tileDockIcons : dockIcons;
-  if (!container || !iconsEl) return;
-  iconsEl.innerHTML = '';
-
+  // Saved cards live only in the traveler window's own dock. The chrome dock
+  // above the bottom bar is the agent's status bubble and the composer, never
+  // a list of cards: it used to take the cards whenever the traveler window
+  // was not showing its dock, and a travel plan made in one chat then sat
+  // above the dock through every other task.
   const composeOpen = document.body.classList.contains('compose-active');
-
-  // The chrome dock is also the status bubble floating above the voice bar
-  // (dockStep.js), so a live step line keeps it up whether the saved cards
-  // happen to live in this dock or in the traveler window's own dock.
-  const keepForStep = dockStepLive();
-
-  if (!inTile) {
-    // Chat-only mode (traveler deactivated): the chrome dock stays hidden —
-    // the compose input re-shows it via the compose-active CSS when needed.
-    if (!isPluginActive('traveler')) {
-      if (!composeOpen && !keepForStep) dock.classList.add('hidden');
-      return;
-    }
-    if (!list.length) {
-      if (!composeOpen && !keepForStep) dock.classList.add('hidden');
-      return;
-    }
-    if (!composeOpen) {
-      dock.classList.remove('hidden');
-    }
-  } else if (keepForStep || composeOpen) {
-    // Traveler mode: the cards are the tile dock's, but the bubble and the
-    // composer are still the chrome dock's, and neither is this render's to
-    // hide. Without this a composer opened while idle stays hidden away.
-    dock.classList.remove('hidden');
+  if (dock) {
+    for (const stale of dockIcons ? [...dockIcons.children] : []) stale.remove();
+    if (!composeOpen && !dockStepLive()) dock.classList.add('hidden');
+    else dock.classList.remove('hidden');
   }
+  if (!inTile || !tileDock || !tileDockIcons) return;
+  const iconsEl = tileDockIcons;
+  iconsEl.innerHTML = '';
 
   const visible = list.slice(0, MAX_VISIBLE);
   const overflow = list.length - visible.length;
@@ -245,18 +225,15 @@ export function renderArtifactDock(artifacts) {
     }));
   }
 
-  // Motion for the traveler window's dock only: the dock arriving is a card
-  // entering; a card saved into a dock already showing is a list reveal of
-  // just the newcomer (not every re-render).
-  if (inTile) {
-    if (tileDockWasHidden && list.length) {
-      void cardEnter(tileDock);
-      void listReveal(iconsEl.children);
-    } else if (fresh.length) {
-      void listReveal(fresh);
-    }
-    tileDockSeen = new Set(visible.map((item) => item.id));
+  // The dock arriving is a card entering; a card saved into a dock already
+  // showing is a list reveal of just the newcomer (not every re-render).
+  if (tileDockWasHidden && list.length) {
+    void cardEnter(tileDock);
+    void listReveal(iconsEl.children);
+  } else if (fresh.length) {
+    void listReveal(fresh);
   }
+  tileDockSeen = new Set(visible.map((item) => item.id));
 }
 
 /**
