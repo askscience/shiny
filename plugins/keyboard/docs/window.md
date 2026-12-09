@@ -99,22 +99,31 @@ into a return arrow (the catalog has no dedicated return or backspace icon).
 
 ## Layouts
 
-`LAYOUTS` (`web/js/keyboard.js:27`) declares **8 layouts**:
+`LAYOUTS` in [`web/js/keyboardLayouts.js`](../../../web/js/keyboardLayouts.js)
+has one layout for each interface language (26) plus Arabic: QWERTY, QWERTZ
+(de, cs, sk, hu, hr, sl), AZERTY (fr), Nordic rows with `å æ ø ä ö` (da, sv,
+fi, et), Cyrillic (ru, uk, Bulgarian phonetic), Greek and Arabic (rtl,
+`noShift`). Every layout keeps three letter rows of at most twelve keys; the
+letters with no room sit behind a **long press** on their base letter
+(`variants`: `e` → `è é` in Italian, `z` → `ż ź` in Polish, `s` → `ș` in
+Romanian). Keys carry the lower-case letter and Shift types its
+`toUpperCase()`, which covers Greek and Cyrillic too.
 
-| Index | `code` | Label | Direction | Notes |
-|---|---|---|---|---|
-| 0 | `en` | `EN` | ltr | QWERTY |
-| 1 | `it` | `IT` | ltr | `è`, `ù` |
-| 2 | `es` | `ES` | ltr | `ñ` |
-| 3 | `fr` | `FR` | ltr | AZERTY, `è` |
-| 4 | `de` | `DE` | ltr | QWERTZ, `ü ö ä` |
-| 5 | `ru` | `RU` | ltr | Cyrillic + `shiftRows` |
-| 6 | `el` | `ΕΛ` | ltr | Greek + `shiftRows` |
-| 7 | `ar` | `ع` | rtl | Arabic, `noShift: true` |
+`SYMBOL_ROWS` is the language-independent `123` page, with its own long
+presses (`$` → `€ £ ¥`, `?` → `¿`, quotes → `« » „ “ ”`).
 
-`SYMBOL_ROWS` (`web/js/keyboard.js:105`) is a language-independent `123` page.
-Layout cycling is `pressKey('lang')`; the selection is persisted per traveler
-under `localStorage['keyboard.lang.<travelerId|default>']`.
+The language key (`pressKey('lang')`) cycles through the **enabled** layouts
+only: Settings → Keyboard, `keyboard.settings.layouts`; by default the
+interface language's, then English. The layout in use is persisted per
+traveler under `localStorage['keyboard.lang.<travelerId|default>']`.
+
+### Long press
+
+A key with variants types on **release**: holding it 380 ms opens
+`.keyboard-variants` above the key (the first one highlighted), sliding picks
+one by column, letting go types it, sliding far below cancels. The key takes
+pointer capture so the slide keeps reaching it. A quick tap types the plain
+letter; keys without variants still type on press.
 
 The desktop control row exposes fullscreen (`Alt+Enter`), previous/next
 workspace (`Alt+,` / `Alt+.`), new/remove workspace (`Alt+N` / `Alt+Shift+N`) and
@@ -153,6 +162,9 @@ All wired once by `wireEvents()` (`web/js/keyboard.js:495`):
 | `keydown` | document | `Escape` closes the bar |
 | `selectionchange` | document | Keep the saved contenteditable `Range` fresh |
 | `plugins:changed` | window | `refreshKeyboard()` |
+| `keyboard:settings` | window | Layouts, suggestions or autocorrect changed in Settings: re-render |
+| `keyboard:dictionaries` | window | A dictionary was downloaded or deleted: re-read which languages have one |
+| `locale:change` | window | Re-render (the default layouts follow the interface language) and fetch its dictionary |
 
 The HUD button (`#hud-keyboard-btn`) toggles a **pinned** state: `pinned = true;
 open()`. While pinned, blur/outside-tap/iframe handlers will not auto-close it.
@@ -168,7 +180,9 @@ open()`. While pinned, blur/outside-tap/iframe handlers will not auto-close it.
 
 | Call | When |
 |---|---|
-| `GET /api/keyboard/suggest?lang=it&word=cas` | After every key, for the word before the caret (`{ items, autocorrect, known }`; an answer for an older keystroke is dropped) |
+| `GET /api/keyboard/suggest?lang=it&word=cas` | After every key, for the word before the caret (`{ items, autocorrect, known, available }`; an answer for an older keystroke is dropped) |
+| `GET /api/keyboard/dictionaries` | On activation and after a download: which languages have a dictionary |
+| `POST /api/keyboard/dictionaries/:lang` | Once per language, for the interface language only (see below) |
 | `POST /api/keyboard/learn { lang, word }` | A word is committed: space, Enter, punctuation, a picked suggestion, or an autocorrect taken back |
 | `DELETE /api/keyboard/words?lang=it` | Forget the learned words (no UI yet) |
 
@@ -186,8 +200,21 @@ URL, number and phone inputs, and anything with `spellcheck="false"` or
   word (underlined in the middle slot). Backspace right after takes it back,
   restores the typed word, learns it, and that word is never corrected again in
   this session (`keptWords`).
-- Only layouts with a word list show the strip (`SUGGEST_LANGS`: Italian for
-  now).
+- Only languages whose dictionary is on the server show the strip
+  (`dictMissing`, from `GET /api/keyboard/dictionaries` and from
+  `available: false` answers). Settings can turn the strip off
+  (`suggestions`) or keep it without correcting on space (`autocorrect`).
+
+## Dictionaries
+
+Each language's dictionary is a download (see
+[suggestions.md](suggestions.md#dictionaries)). The keyboard fetches only the
+**interface language's**, when the plugin becomes active or the language
+changes, and only once: the language goes into
+`keyboard.settings.autoDownloaded`, so a dictionary the user deletes in
+Settings is not fetched again behind their back. Every other language is the
+user's choice in Settings → Keyboard. While a download runs the keyboard polls
+the list every 2 s and announces `keyboard:dictionaries` when it is over.
 
 ## State & persistence
 
@@ -197,12 +224,17 @@ URL, number and phone inputs, and anything with `spellcheck="false"` or
 | `hudBtn` | Top-bar toggle |
 | `active` / `visible` / `pinned` | Plugin active / bar open / manually toggled open |
 | `target`, `activeRange` | Focused editable + saved contenteditable caret |
-| `layoutIdx`, `shift`, `symbols` | Render state |
+| `layoutCode`, `shift`, `symbols` | Render state |
 | `markedInputs` | Inputs given `inputmode="none"`/`readOnly` |
 | `repeatTimer` | Backspace auto-repeat (400 ms delay, 60 ms interval) |
 | `stripEl`, `suggestion`, `suggestSeq` | Suggestion strip, the last answer and its request counter |
 | `undoFix`, `keptWords` | The autocorrect Backspace can take back; words taken back |
+| `dictMissing` | Languages without a dictionary on the server |
+| `variantPop` | The open long-press row |
 
-Persisted: the active layout code only (`keyboard.lang.<travelerId|default>` in
-`localStorage`). The words the user commits are counted on the server, per
+Persisted: the active layout code (`keyboard.lang.<travelerId|default>` in
+`localStorage`) and the user preference `keyboard.settings`
+(`{ layouts, suggestions, autocorrect, autoDownloaded }`, `preferences.js`
+`getKeyboardSettings` / `setKeyboardSettings`, stored on the server like every
+preference). The words the user commits are counted on the server, per
 user and language (`keyboard_words`), to rank the suggestions.

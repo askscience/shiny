@@ -1,15 +1,18 @@
 //! Keyboard routes: word suggestions for the virtual keyboard's strip, and
 //! the words it learns from the user.
 //!
-//! - `GET /api/keyboard/suggest?lang=it&word=cas` → `{ items, autocorrect, known }`
+//! - `GET /api/keyboard/suggest?lang=it&word=cas` → `{ items, autocorrect, known, available }`
 //! - `POST /api/keyboard/learn { lang, word }` → counts one use of a word
 //! - `DELETE /api/keyboard/words?lang=it` → forgets the learned words
+//! - `GET /api/keyboard/dictionaries` → every language's word list and its state
+//! - `POST /api/keyboard/dictionaries/:lang` → download it (in the background)
+//! - `DELETE /api/keyboard/dictionaries/:lang` → remove it
 //!
-//! A language without a word list answers with an empty strip, so the
-//! keyboard simply shows none.
+//! A language whose word list is not downloaded answers with an empty strip
+//! and `available: false`, so the keyboard shows none.
 
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use axum::extract::FromRequest;
 use serde::Deserialize;
@@ -17,11 +20,12 @@ use serde_json::json;
 
 use shiny_plugin_sdk::db::Value;
 use shiny_plugin_sdk::errors::AppError;
-use shiny_plugin_sdk::routes::{bridged_route, ok, take_query, user_id, RouteHandler};
+use shiny_plugin_sdk::routes::{bridged_route, ok, take_path, take_query, user_id, RouteHandler};
 use shiny_plugin_sdk::services::PluginCtx;
 use shiny_plugin_sdk::util::{as_int, as_text};
 
-use crate::suggest::{Lexicon, Suggestions};
+use crate::languages::find;
+use crate::store::{start_download, store};
 
 /// Learned words read per request: the ones sharing the typed word's first
 /// letter, most used first.
@@ -34,17 +38,11 @@ pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "suggest" => suggest(ctx),
         "learn" => learn(ctx),
         "forget" => forget(ctx),
+        "dictionaries" => dictionaries(),
+        "dictionary_get" => dictionary_download(),
+        "dictionary_delete" => dictionary_delete(),
         _ => return None,
     })
-}
-
-/// The word list for `lang`, built once per process on first use.
-fn lexicon(lang: &str) -> Option<&'static Lexicon> {
-    static IT: OnceLock<Lexicon> = OnceLock::new();
-    match lang {
-        "it" => Some(IT.get_or_init(|| Lexicon::from_list(include_str!("../words/it.txt")))),
-        _ => None,
-    }
 }
 
 /// A word worth learning: letters, at most one trailing apostrophe.
@@ -73,8 +71,8 @@ fn suggest(ctx: Arc<PluginCtx>) -> RouteHandler {
             let (q, _req) = take_query::<Q>(req).await?;
             let lang = lang_code(q.lang);
             let word: String = q.word.unwrap_or_default().chars().take(MAX_WORD).collect();
-            let Some(lx) = lexicon(&lang) else {
-                return Ok(ok(json!(Suggestions { items: vec![], autocorrect: None, known: false })));
+            let Some(lx) = store().lexicon(&lang) else {
+                return Ok(ok(json!({ "items": [], "autocorrect": null, "known": false, "available": false })));
             };
             let lower = word.to_lowercase();
             let mut user = HashMap::new();
@@ -89,7 +87,9 @@ fn suggest(ctx: Arc<PluginCtx>) -> RouteHandler {
                     user.insert(as_text(&r[0]), as_int(&r[1]).clamp(0, u32::MAX as i64) as u32);
                 }
             }
-            Ok(ok(json!(lx.suggest(&word, &user))))
+            let mut out = json!(lx.suggest(&word, &user));
+            out["available"] = json!(true);
+            Ok(ok(out))
         }
     })
 }
@@ -110,7 +110,7 @@ fn learn(ctx: Arc<PluginCtx>) -> RouteHandler {
                 .map_err(|e| AppError::BadRequest(format!("invalid JSON body: {e}")))?;
             let lang = lang_code(body.lang);
             let word = body.word.unwrap_or_default().trim().to_lowercase();
-            if lexicon(&lang).is_none() || !learnable(&word) {
+            if find(&lang).is_none() || !learnable(&word) {
                 return Ok(ok(json!({ "learned": false })));
             }
             ctx.db().execute(
@@ -148,6 +148,35 @@ fn forget(ctx: Arc<PluginCtx>) -> RouteHandler {
     })
 }
 
+fn dictionaries() -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| async move {
+        user_id(&req)?;
+        Ok(ok(json!({ "languages": store().all() })))
+    })
+}
+
+fn language_of(req: &axum::extract::Request) -> Result<&'static crate::languages::Language, AppError> {
+    let code = take_path(req)?.to_lowercase();
+    find(&code).ok_or_else(|| AppError::NotFound(format!("no word list for '{code}'")))
+}
+
+fn dictionary_download() -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| async move {
+        user_id(&req)?;
+        let lang = language_of(&req)?;
+        Ok(ok(start_download(lang)))
+    })
+}
+
+fn dictionary_delete() -> RouteHandler {
+    bridged_route(move |req: axum::extract::Request| async move {
+        user_id(&req)?;
+        let lang = language_of(&req)?;
+        store().remove(lang.code);
+        Ok(ok(store().info(lang)))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -163,9 +192,4 @@ mod tests {
         assert!(!learnable("l''"));
     }
 
-    #[test]
-    fn italian_only_for_now() {
-        assert!(lexicon("it").is_some());
-        assert!(lexicon("en").is_none());
-    }
 }

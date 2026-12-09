@@ -4,7 +4,7 @@ api_level = 1
 runtime = "process"
 entry_symbol = "shiny_plugin_entry"
 description = "Virtual multi-language keyboard at the bottom of the screen: types into any focused input, with word suggestions"
-summary = "Virtual keyboard: types into any text input (8 language layouts)"
+summary = "Virtual keyboard: types into any text input (27 language layouts)"
 author = "shiny"
 
 category = "System"

@@ -5,9 +5,6 @@
  * to the keyboard plugin (`GET /api/keyboard/suggest`, `POST /api/keyboard/learn`).
  */
 
-/** Layouts that have a word list on the server. */
-export const SUGGEST_LANGS = new Set(['it']);
-
 /**
  * The word right before the caret: the letters back to the last non-letter.
  * An apostrophe ends a word ("dell'" then "acqua"), so it is never part of

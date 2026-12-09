@@ -1596,3 +1596,34 @@ if (typeof document !== 'undefined') {
   applyHudWidgets();
   applyLauncher();
 }
+
+/* ── Keyboard ──────────────────────────────────────────────────
+ * The virtual keyboard's choices (the Keyboard plugin draws it): which
+ * layouts the language key cycles through, whether the strip suggests words
+ * and whether space corrects a misspelt one. `autoDownloaded` remembers the
+ * languages whose dictionary was fetched on its own, so one the user deleted
+ * is not fetched again behind their back. An empty `layouts` means the
+ * default: the interface language, then English.
+ * ───────────────────────────────────────────────────────────── */
+
+const KEYBOARD_KEY = 'keyboard.settings';
+
+export function getKeyboardSettings() {
+  const stored = readJson(scopedKey(KEYBOARD_KEY), {});
+  const src = (stored && typeof stored === 'object' && !Array.isArray(stored)) ? stored : {};
+  const codes = (v) => (Array.isArray(v) ? v.filter((c) => typeof c === 'string' && /^[a-z]{2}$/.test(c)) : []);
+  return {
+    layouts: codes(src.layouts),
+    suggestions: src.suggestions !== false,
+    autocorrect: src.autocorrect !== false,
+    autoDownloaded: codes(src.autoDownloaded),
+  };
+}
+
+export function setKeyboardSettings(patch) {
+  const merged = { ...getKeyboardSettings(), ...patch };
+  const raw = JSON.stringify(merged);
+  localStorage.setItem(scopedKey(KEYBOARD_KEY), raw);
+  persist(KEYBOARD_KEY, raw);
+  window.dispatchEvent(new CustomEvent('keyboard:settings', { detail: merged }));
+}

@@ -3,7 +3,7 @@
  *   node web/js/tests/keyboardSuggest.test.mjs
  */
 import assert from 'node:assert/strict';
-import { wordBefore, suggestsFor, stripOrder, SUGGEST_LANGS } from '../keyboardSuggest.js';
+import { wordBefore, suggestsFor, stripOrder } from '../keyboardSuggest.js';
 
 let passed = 0;
 const check = (name, fn) => { fn(); passed += 1; console.log(`ok - ${name}`); };
@@ -43,5 +43,4 @@ check('best suggestion in the middle', () => {
   assert.deepEqual(stripOrder(['casa']), ['', 'casa', '']);
   assert.deepEqual(stripOrder([]), ['', '', '']);
 });
-check('Italian has a word list', () => { assert.ok(SUGGEST_LANGS.has('it')); });
 console.log(`\nall ${passed} keyboardSuggest checks passed`);

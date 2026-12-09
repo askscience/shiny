@@ -1,18 +1,20 @@
 # Keyboard word lists
 
-`it.txt` is one Italian word per line with how often it is used
-(`word frequency`, most used first). The keyboard plugin builds its
-suggestion dictionary from it at start-up (`src/suggest.rs`).
+The keyboard plugin bundles no dictionary: each language's is downloaded on
+request and prepared by `src/prepare.rs` (see
+[docs/suggestions.md](../docs/suggestions.md#dictionaries)).
 
-## Source and licence
+`it.txt` is the engine's test fixture: one Italian word per line with how
+often it is used (`word frequency`, most used first), made the same way.
 
-Derived from **FrequencyWords** by Hermit Dave
-(<https://github.com/hermitdave/FrequencyWords>, `content/2018/it/it_50k.txt`),
-word counts of the OpenSubtitles 2018 corpus, licensed
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The derived
-list is shared under the same licence.
+## Sources and licences
 
-`build_it.py` makes `it.txt` from the original: it keeps Italian words only,
-drops a short list of offensive words (the keyboard learns them from a user
-who types them, it never offers them unasked), and folds the accent slips
-subtitles are full of (perche, perchè, piu, perche') into the right spelling.
+- **FrequencyWords** by Hermit Dave
+  (<https://github.com/hermitdave/FrequencyWords>, `content/2018/<lang>/<lang>_50k.txt`),
+  word counts of the OpenSubtitles 2018 corpus, licensed
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). `it.txt`
+  and the downloaded dictionaries made from it are shared under the same
+  licence.
+- **Leipzig Corpora Collection** (<https://wortschatz.uni-leipzig.de/en/download>),
+  Wikipedia 2021 30K corpora for Irish and Maltese, licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

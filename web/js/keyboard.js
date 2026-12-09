@@ -12,104 +12,20 @@ import { controlButton } from '../ui/components/button.js';
  */
 import { refreshActivePlugins } from './activePlugins.js';
 import { apiFetch, getTraveler } from './api.js';
-import { SUGGEST_LANGS, wordBefore, suggestsFor, stripOrder } from './keyboardSuggest.js';
+import { wordBefore, suggestsFor, stripOrder } from './keyboardSuggest.js';
+import { LAYOUTS, SYMBOL_ROWS, cleanLayouts, findLayout, variantsFor } from './keyboardLayouts.js';
+import { getKeyboardSettings, setKeyboardSettings } from './preferences.js';
 import {
   cycleFocusActive, createWorkspace,
   removeWorkspace, switchWorkspace,
 } from './desktop.js';
 import { toggleWindowFullscreenActive } from './fullscreen.js';
 import { icon, setIcon } from '../ui/index.js';
-import { t } from './i18n.js';
+import { t, getLocale } from './i18n.js';
 
 export const KEYBOARD_PLUGIN = 'keyboard';
 
 const TOUCH = window.matchMedia('(pointer: coarse)').matches;
-
-/* ── Layouts ────────────────────────────────────────────────── */
-
-const LAYOUTS = [
-  {
-    code: 'en', label: 'EN', dir: 'ltr',
-    rows: [
-      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
-      ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
-    ],
-  },
-  {
-    code: 'it', label: 'IT', dir: 'ltr',
-    rows: [
-      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'è'],
-      ['z', 'x', 'c', 'v', 'b', 'n', 'm', 'ù'],
-    ],
-  },
-  {
-    code: 'es', label: 'ES', dir: 'ltr',
-    rows: [
-      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ñ'],
-      ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
-    ],
-  },
-  {
-    code: 'fr', label: 'FR', dir: 'ltr',
-    rows: [
-      ['a', 'z', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
-      ['q', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm'],
-      ['w', 'x', 'c', 'v', 'b', 'n', 'è'],
-    ],
-  },
-  {
-    code: 'de', label: 'DE', dir: 'ltr',
-    rows: [
-      ['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', 'ü'],
-      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ö', 'ä'],
-      ['y', 'x', 'c', 'v', 'b', 'n', 'm'],
-    ],
-  },
-  {
-    code: 'ru', label: 'RU', dir: 'ltr',
-    rows: [
-      ['й', 'ц', 'у', 'к', 'е', 'н', 'г', 'ш', 'щ', 'з', 'х'],
-      ['ф', 'ы', 'в', 'а', 'п', 'р', 'о', 'л', 'д', 'ж', 'э'],
-      ['я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю'],
-    ],
-    shiftRows: [
-      ['Й', 'Ц', 'У', 'К', 'Е', 'Н', 'Г', 'Ш', 'Щ', 'З', 'Х'],
-      ['Ф', 'Ы', 'В', 'А', 'П', 'Р', 'О', 'Л', 'Д', 'Ж', 'Э'],
-      ['Я', 'Ч', 'С', 'М', 'И', 'Т', 'Ь', 'Б', 'Ю'],
-    ],
-  },
-  {
-    code: 'el', label: 'ΕΛ', dir: 'ltr',
-    rows: [
-      ['ς', 'ε', 'ρ', 'τ', 'υ', 'θ', 'ι', 'ο', 'π'],
-      ['α', 'σ', 'δ', 'φ', 'γ', 'η', 'ξ', 'κ', 'λ'],
-      ['ζ', 'χ', 'ψ', 'ω', 'β', 'ν', 'μ'],
-    ],
-    shiftRows: [
-      ['Σ', 'Ε', 'Ρ', 'Τ', 'Υ', 'Θ', 'Ι', 'Ο', 'Π'],
-      ['Α', 'Σ', 'Δ', 'Φ', 'Γ', 'Η', 'Ξ', 'Κ', 'Λ'],
-      ['Ζ', 'Χ', 'Ψ', 'Ω', 'Β', 'Ν', 'Μ'],
-    ],
-  },
-  {
-    code: 'ar', label: 'ع', dir: 'rtl', noShift: true,
-    rows: [
-      ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'د'],
-      ['ش', 'س', 'ي', 'ب', 'ل', 'ا', 'ت', 'ن', 'م', 'ك', 'ط'],
-      ['ئ', 'ء', 'ؤ', 'ر', 'لا', 'ى', 'ة', 'و', 'ز', 'ظ'],
-    ],
-  },
-];
-
-/* Symbols page (123) — independent of the active language. */
-const SYMBOL_ROWS = [
-  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
-  ['-', '/', ':', ';', '(', ')', '$', '&', '@', '"'],
-  ['#', '=', '+', '.', ',', '?', '!', "'"],
-];
 
 /* ── State ──────────────────────────────────────────────────── */
 
@@ -121,7 +37,7 @@ let visible = false;     // keyboard open on screen
 let pinned = false;      // manual toggle keeps it open
 let target = null;       // focused editable element
 let activeRange = null;  // caret range (contenteditable)
-let layoutIdx = 0;
+let layoutCode = '';     // the layout typed with (one of the enabled ones)
 let shift = false;
 let symbols = false;
 let suppressFocusOut = false;
@@ -133,6 +49,8 @@ let suggestSeq = 0;
 /** False once the server answered that it has no suggestion routes (an
  *  older keyboard plugin): the strip stays hidden instead of empty. */
 let serverSuggests = true;
+/** Languages the server has no dictionary for: no strip while typing them. */
+const dictMissing = new Set();
 /** An autocorrect Backspace can still take back: { original, replaced }. */
 let undoFix = null;
 /** A word the user took back from autocorrect: left alone from then on. */
@@ -143,8 +61,14 @@ function langKey() {
   return `keyboard.lang.${id}`;
 }
 
+/** The layouts the language key cycles through (Settings → Keyboard). */
+function enabledLayouts() {
+  return cleanLayouts(getKeyboardSettings().layouts, getLocale()).map(findLayout);
+}
+
 function layout() {
-  return LAYOUTS[layoutIdx];
+  const list = enabledLayouts();
+  return list.find((l) => l.code === layoutCode) || list[0];
 }
 
 function isEditable(el) {
@@ -338,7 +262,9 @@ function typedWord() {
 }
 
 function suggesting() {
-  return active && serverSuggests && !!target && SUGGEST_LANGS.has(layout().code) && suggestsFor(target);
+  if (!active || !serverSuggests || !target || !getKeyboardSettings().suggestions) return false;
+  if (dictMissing.has(layout().code)) return false;
+  return suggestsFor(target);
 }
 
 /** Swap the `count` characters before the caret for `text`. */
@@ -371,6 +297,7 @@ function renderStrip() {
     b.dataset.word = w;
     // The middle one is what space will put in, when it is a correction.
     b.classList.toggle('is-fix', i === 1 && !!fresh && !!suggestion.autocorrect
+      && getKeyboardSettings().autocorrect
       && suggestion.autocorrect === w && !keptWords.has(word.toLowerCase()));
   });
 }
@@ -385,6 +312,10 @@ function updateSuggestions() {
     .then((res) => {
       if (seq !== suggestSeq) return; // a newer keystroke asked since
       const d = res?.data || {};
+      if (d.available === false) {
+        // No dictionary for this language (yet): no strip until one arrives.
+        dictMissing.add(lang);
+      }
       suggestion = { word, items: Array.isArray(d.items) ? d.items : [], autocorrect: d.autocorrect || null };
       renderStrip();
     })
@@ -410,7 +341,7 @@ function commitWordOnSpace() {
   const typed = typedWord();
   undoFix = null;
   if (!typed) return;
-  const fix = suggestion?.word === typed ? suggestion.autocorrect : null;
+  const fix = suggestion?.word === typed && getKeyboardSettings().autocorrect ? suggestion.autocorrect : null;
   if (fix && fix !== typed && !keptWords.has(typed.toLowerCase())) {
     replaceBefore(typed.length, fix);
     undoFix = { original: typed, replaced: fix };
@@ -445,12 +376,15 @@ function pressKey(k) {
     case 'shift':
       setShift(!shift);
       return;
-    case 'lang':
-      layoutIdx = (layoutIdx + 1) % LAYOUTS.length;
-      localStorage.setItem(langKey(), LAYOUTS[layoutIdx].code);
+    case 'lang': {
+      const list = enabledLayouts();
+      const next = list[(list.indexOf(layout()) + 1) % list.length];
+      layoutCode = next.code;
+      localStorage.setItem(langKey(), layoutCode);
       render();
       updateSuggestions();
       return;
+    }
     case 'sym':
       symbols = !symbols;
       render();
@@ -507,6 +441,10 @@ function keyButton(k, label, cls = '', iconName = '') {
   } else {
     b.textContent = label;
   }
+  if (!iconName && k.length && !['space', 'lang', 'sym'].includes(k)) {
+    wireLetterKey(b, k);
+    return b;
+  }
   b.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     pressKey(k);
@@ -518,6 +456,105 @@ function keyButton(k, label, cls = '', iconName = '') {
     });
   }
   return b;
+}
+
+/* ── Long press: accent variants ─────────────────────────────
+ * A letter with variants types on release, not on press: holding it opens a
+ * row of its accented forms above the key, sliding picks one, letting go
+ * types it. Letters without variants still type on press. */
+
+const LONG_PRESS_MS = 380;
+let variantPop = null; // { el, items: [button], index, key }
+
+function hideVariants() {
+  variantPop?.el.remove();
+  variantPop = null;
+}
+
+function showVariants(keyEl, list) {
+  hideVariants();
+  if (!bar) return;
+  const pop = document.createElement('div');
+  pop.className = 'keyboard-variants';
+  pop.setAttribute('role', 'listbox');
+  const items = list.map((ch, i) => {
+    const it = document.createElement('span');
+    it.className = 'keyboard-variant';
+    it.setAttribute('role', 'option');
+    it.dataset.ch = ch;
+    it.textContent = shift && !symbols ? ch.toUpperCase() : ch;
+    if (i === 0) it.classList.add('is-active');
+    pop.appendChild(it);
+    return it;
+  });
+  bar.appendChild(pop);
+  const k = keyEl.getBoundingClientRect();
+  const host = bar.getBoundingClientRect();
+  const w = pop.offsetWidth;
+  const left = Math.min(Math.max(4, k.left - host.left + k.width / 2 - w / 2), host.width - w - 4);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${k.top - host.top - pop.offsetHeight - 6}px`;
+  variantPop = { el: pop, items, index: 0, keyBottom: k.bottom };
+}
+
+/** The variant under the finger, by column; -1 when it slid far below. */
+function pickVariant(x, y) {
+  if (!variantPop) return;
+  let index = -1;
+  if (y <= variantPop.keyBottom + 24) {
+    let best = Infinity;
+    variantPop.items.forEach((it, i) => {
+      const r = it.getBoundingClientRect();
+      const d = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+      if (d < best) { best = d; index = i; }
+    });
+  }
+  variantPop.index = index;
+  variantPop.items.forEach((it, i) => it.classList.toggle('is-active', i === index));
+}
+
+function wireLetterKey(b, k) {
+  let timer = null;
+  let pressing = false;
+  const reset = () => {
+    if (timer) window.clearTimeout(timer);
+    timer = null;
+    pressing = false;
+  };
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const list = variantsFor(layout(), k, symbols);
+    if (!list.length) {
+      pressKey(k);
+      return;
+    }
+    reset();
+    pressing = true;
+    try { b.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events */ }
+    timer = window.setTimeout(() => {
+      timer = null;
+      if (pressing) showVariants(b, list);
+    }, LONG_PRESS_MS);
+  });
+  b.addEventListener('pointermove', (e) => {
+    if (pressing && variantPop) pickVariant(e.clientX, e.clientY);
+  });
+  b.addEventListener('pointerup', () => {
+    if (!pressing) return;
+    const pop = variantPop;
+    reset();
+    if (pop) {
+      const ch = pop.items[pop.index]?.dataset.ch;
+      hideVariants();
+      if (ch) pressKey(ch);
+    } else {
+      pressKey(k);
+    }
+  });
+  b.addEventListener('pointercancel', () => {
+    reset();
+    hideVariants();
+  });
 }
 
 /* Hold backspace to keep deleting. */
@@ -573,13 +610,12 @@ function renderDesktopRow() {
 
 function render() {
   if (!rowsEl) return;
+  hideVariants();
   rowsEl.textContent = '';
   rowsEl.appendChild(renderDesktopRow());
   const l = layout();
 
-  const rows = symbols
-    ? SYMBOL_ROWS
-    : (shift && l.shiftRows ? l.shiftRows : l.rows);
+  const rows = symbols ? SYMBOL_ROWS : l.rows;
 
   rows.forEach((row, i) => {
     const r = document.createElement('div');
@@ -633,6 +669,7 @@ function close() {
   visible = false;
   pinned = false;
   stopRepeat();
+  hideVariants();
   bar.classList.remove('visible');
   document.body.classList.remove('keyboard-open', 'keyboard-suggesting');
   hudBtn?.setAttribute('aria-pressed', 'false');
@@ -861,12 +898,84 @@ export function initKeyboard() {
   if (initialized) return;
   initialized = true;
 
-  const saved = localStorage.getItem(langKey());
-  const idx = LAYOUTS.findIndex((l) => l.code === saved);
-  layoutIdx = idx >= 0 ? idx : 0;
+  layoutCode = localStorage.getItem(langKey()) || '';
 
   wireEvents();
   window.addEventListener('plugins:changed', () => { void refreshKeyboard(); });
+  // Settings → Keyboard: other layouts, suggestions or autocorrect.
+  window.addEventListener('keyboard:settings', () => {
+    render();
+    updateSuggestions();
+  });
+  // A dictionary was downloaded or deleted (Settings, or the download below).
+  window.addEventListener('keyboard:dictionaries', () => { void refreshDictionaries(); });
+  window.addEventListener('locale:change', () => {
+    render();
+    void autoDownload();
+  });
+}
+
+/* ── Dictionaries ───────────────────────────────────────────── */
+
+/**
+ * Which languages the server can suggest in. Each dictionary is a download
+ * the user chooses in Settings → Keyboard; only the interface language's is
+ * fetched on its own (once: one the user deletes stays deleted).
+ */
+async function fetchDictionaries() {
+  const res = await apiFetch('/api/keyboard/dictionaries', { authRedirect: false });
+  return Array.isArray(res?.data?.languages) ? res.data.languages : [];
+}
+
+async function refreshDictionaries() {
+  if (!active) return [];
+  let list;
+  try {
+    list = await fetchDictionaries();
+  } catch (e) {
+    if (e?.status === 404) serverSuggests = false;
+    return [];
+  }
+  const installed = new Set(list.filter((d) => d.state === 'installed').map((d) => d.lang));
+  dictMissing.clear();
+  for (const l of LAYOUTS) if (!installed.has(l.code)) dictMissing.add(l.code);
+  renderStrip();
+  return list;
+}
+
+let downloadWatch = null;
+
+async function autoDownload() {
+  if (!active || !serverSuggests) return;
+  const prefs = getKeyboardSettings();
+  const lang = getLocale();
+  if (!prefs.suggestions || prefs.autoDownloaded.includes(lang)) return;
+  const list = await refreshDictionaries();
+  const entry = list.find((d) => d.lang === lang);
+  if (!entry) return; // no dictionary for this language, or no server
+  if (entry.state === 'missing') {
+    try {
+      await apiFetch(`/api/keyboard/dictionaries/${encodeURIComponent(lang)}`, { method: 'POST' });
+    } catch (_) {
+      return; // tried again next time
+    }
+  }
+  setKeyboardSettings({ autoDownloaded: [...prefs.autoDownloaded, lang] });
+  if (entry.state !== 'installed') watchDownload();
+}
+
+/** Poll until no download runs, then let the strip know. */
+function watchDownload() {
+  if (downloadWatch) return;
+  downloadWatch = window.setInterval(async () => {
+    let list = [];
+    try { list = await fetchDictionaries(); } catch (_) { /* keep polling */ }
+    if (!active || !list.some((d) => d.state === 'downloading')) {
+      window.clearInterval(downloadWatch);
+      downloadWatch = null;
+      window.dispatchEvent(new CustomEvent('keyboard:dictionaries'));
+    }
+  }, 2000);
 }
 
 export async function refreshKeyboard() {
@@ -874,8 +983,12 @@ export async function refreshKeyboard() {
   const nowActive = activeSet.has(KEYBOARD_PLUGIN);
   if (nowActive === active) return;
   active = nowActive;
-  if (active) mount();
-  else unmount();
+  if (active) {
+    mount();
+    void autoDownload().then(() => refreshDictionaries());
+  } else {
+    unmount();
+  }
 }
 
 /**

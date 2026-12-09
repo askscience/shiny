@@ -7322,10 +7322,16 @@ version = "0.1.0"
 dependencies = [
  "async-trait",
  "axum",
+ "flate2",
  "fst",
+ "reqwest 0.12.28",
  "serde",
  "serde_json",
  "shiny-plugin-sdk",
+ "tar",
+ "tokio",
+ "tracing",
+ "unicode-normalization",
 ]
 
 [[package]]

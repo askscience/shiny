@@ -4,14 +4,28 @@
 
 ### Added
 
-- Keyboard: word suggestions over the keys, in Italian for now. Three
-  words, the likeliest in the middle: tap one to put it in. It completes
-  the word you are typing, fixes slips (grazei → grazie, prechè → perché,
-  perche → perché) and learns the words you use, names included. When the
-  word typed is clearly a slip, space corrects it; Backspace right after
-  puts back what you typed, and the keyboard leaves that word alone from
-  then on. Nothing leaves the computer, and password fields get no
-  suggestions.
+- Keyboard: word suggestions over the keys, in all 26 languages of the
+  interface. Three words, the likeliest in the middle: tap one to put it in.
+  It completes the word you are typing, fixes slips (grazei → grazie,
+  prechè → perché, tambien → también, zolw → żółw, спосибо → спасибо) and
+  learns the words you use, names included. When the word typed is clearly
+  a slip, space corrects it; Backspace right after puts back what you typed,
+  and the keyboard leaves that word alone from then on. Nothing you type
+  leaves the computer, and password fields get no suggestions.
+- Keyboard dictionaries are downloads: only the one for the interface
+  language comes on its own (once, so one you delete stays deleted); the
+  others you download or delete in Settings → Keyboard. Each is a few
+  hundred KB.
+- Keyboard: a layout for every interface language (Czech, Polish, Danish,
+  Swedish, Finnish, Estonian, Dutch, Portuguese, Hungarian, Croatian,
+  Slovenian, Romanian, Lithuanian, Latvian, Irish, Maltese, Ukrainian,
+  Bulgarian and the rest), and a long press on a letter offers its accents
+  (e → è é, z → ż ź, s → ș). The language key goes through the layouts you
+  chose only.
+- Settings → Keyboard: the on-screen keyboard (on or off, layouts,
+  suggestions, correct with space, dictionaries) and the physical keyboard
+  of the computer (layout, repeat delay and rate, kept when a keyboard is
+  plugged in).
 
 ### Fixed
 

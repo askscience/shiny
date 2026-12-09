@@ -9,9 +9,12 @@ plugins/keyboard/
 ├── plugin.toml         name, api_level, description
 ├── src/plugin.rs       registers the suggestion routes, nothing for the AI
 ├── src/suggest.rs      the suggestion engine (fst word list, typo ranking)
-├── src/routes.rs       /api/keyboard/suggest, /learn, /words
+├── src/languages.rs    the 26 languages: script, word-list source, elision
+├── src/prepare.rs      raw word counts → clean dictionary (per language)
+├── src/store.rs        downloaded dictionaries on disk, download jobs
+├── src/routes.rs       /api/keyboard/suggest, /learn, /words, /dictionaries
 ├── migrations/         keyboard_words (learned words)
-├── words/              it.txt word list + build_it.py
+├── words/              it.txt test fixture + credits
 └── web/icon.svg         identity icon
 ```
 
@@ -34,8 +37,12 @@ their own folder.
 
 ## Layouts
 
-The keyboard ships 8 language layouts; the user selects one, and taps type into
-the focused input.
+One layout per interface language plus Arabic, in core's
+`web/js/keyboardLayouts.js`, with long-press accent variants. Settings →
+Keyboard (`web/js/settings/keyboard.js`) chooses which layouts the language
+key cycles through, turns suggestions and autocorrect on or off and downloads
+or deletes each language's dictionary; the same section sets the physical
+keyboard (`/api/physical-keyboard`, core, not this plugin).
 
 ## Related
 

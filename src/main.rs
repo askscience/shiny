@@ -80,6 +80,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     workers.track(state.battery.start_tracked().await);
     // Mouse/touchpad options: applied when X comes up and on every hotplug.
     state.pointer.start();
+    state.hw_keyboard.start();
     // Optional services never prevent the desktop from becoming available.
     tracing::info!("Optional providers will be probed on use; unavailable services retain their existing fallbacks");
 

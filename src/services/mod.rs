@@ -9,6 +9,7 @@ pub mod web_search;
 pub mod gpsd;
 pub mod gpu;
 pub mod network;
+pub mod hw_keyboard;
 pub mod pointer;
 pub mod power;
 pub mod osm;

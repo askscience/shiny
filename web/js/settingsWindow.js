@@ -13,6 +13,8 @@
  *   Desktop    — tiling layout
  *   Search     — what the launcher's search may read and keep
  *   Mouse & touchpad — pointer speed, tap to click, scrolling, buttons
+ *   Keyboard   — on-screen keyboard (layouts, suggestions, dictionaries) and
+ *                the physical keyboard's layout and key repeat
  *   Assistant  — name, provider, model
  *   Voice      — language, speech recognition, speech output
  *   Images     — local image generation model, quality + downloads
@@ -45,6 +47,7 @@ import { createMusicSection } from './settings/music.js';
 import { createDesktopSection } from './settings/desktop.js';
 import { createSearchSection } from './settings/search.js';
 import { createPointerSection } from './settings/pointer.js';
+import { createKeyboardSection, keyboardSummary } from './settings/keyboard.js';
 import { createSystemSection } from './settings/system.js';
 import { createTouchBarSection } from './settings/touchbar.js';
 import { createRemoteSection } from './settings/remote.js';
@@ -87,6 +90,13 @@ const SECTION_DEFS = [
     descKey: 'settings.section.pointer.desc',
     icon: 'ui/touchpad',
     build: createPointerSection,
+  },
+  {
+    id: 'keyboard',
+    labelKey: 'settings.section.keyboard',
+    descKey: 'settings.section.keyboard.desc',
+    icon: 'ui/type',
+    build: createKeyboardSection,
   },
   {
     id: 'assistant',
@@ -285,6 +295,11 @@ function sectionDetails(id) {
         ? t('settings.manifest.on', null, 'On')
         : t('settings.manifest.off', null, 'Off')),
       manifestRow(t('settings.search.filesHeading', null, 'Home files'), search.enabled ? files[search.files] || files.titles : files.off),
+    ];
+  }
+  if (id === 'keyboard') {
+    return [
+      manifestRow(t('settings.keyboard.languages', null, 'Languages'), keyboardSummary()),
     ];
   }
   if (id === 'assistant') {

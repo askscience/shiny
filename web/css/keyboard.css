@@ -245,6 +245,37 @@ body.keyboard-open #artifact-dock-step {
   .keyboard-key { height: 38px; font-size: 15px; }
 }
 
+/* Long press: the accented forms of a letter, in a row above its key. */
+.keyboard-variants {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-sm, 10px);
+  background: var(--surface-raised, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 22%, transparent);
+  pointer-events: none;
+}
+
+.keyboard-variant {
+  min-width: 36px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius-sm, 10px) - 3px);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+
+.keyboard-variant.is-active {
+  background: var(--ed-pill-dark, var(--text));
+  color: var(--ed-pill-dark-ink, var(--bg));
+}
+
 /* A short landscape viewport still needs room for the field being edited. */
 @media (pointer: coarse) and (max-height: 500px) {
   :root { --keyboard-height: 180px; }

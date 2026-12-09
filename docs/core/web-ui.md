@@ -307,8 +307,8 @@ words rising as they are said, the voice bar's state label, depth's accent aura
 (`#motion-aura`, following `<html data-voice>`) and pointer parallax, and the
 three theme view transitions (`<html data-vt>` while one runs).
 
-Settings has 12 section IDs (Touch Bar appears only on hosts that
-expose one; Search, then Mouse & touchpad, follow Desktop) and direct navigation. The surface follows the Installer's
+Settings has 13 section IDs (Touch Bar appears only on hosts that
+expose one; Search, Mouse & touchpad and Keyboard follow Desktop) and direct navigation. The surface follows the Installer's
 three-column grammar: a numbered section rail, the active panel on the middle
 stage, and a live "at a glance" manifest, in the editorial window language
 (`web/css/settings.css`): the window bar carries a mono "SETTINGS" name and one

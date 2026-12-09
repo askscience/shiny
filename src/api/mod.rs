@@ -26,6 +26,7 @@ pub mod battery;
 pub mod bluetooth;
 pub mod power;
 pub mod display;
+pub mod hw_keyboard;
 pub mod pointer;
 pub mod touchbar;
 pub mod keyboard_backlight;
@@ -202,6 +203,7 @@ pub struct AppState {
     pub display: DisplayService,
     /// Host mouse/touchpad options (libinput device properties over XInput2).
     pub pointer: PointerService,
+    pub hw_keyboard: crate::services::hw_keyboard::HwKeyboardService,
     /// Host Touch Bar capability (T2 MacBook); the web UI listens for its keys.
     pub touchbar: TouchBarService,
     /// Host keyboard backlight LED (the Mac's `kbd_backlight`).
@@ -862,6 +864,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/power/suspend", post(power::suspend))
         .route("/api/display", get(display::status).put(display::set_scale))
         .route("/api/pointer", get(pointer::status).put(pointer::update))
+        .route("/api/physical-keyboard", get(hw_keyboard::status).put(hw_keyboard::update))
         .route("/api/touchbar", get(touchbar::status))
         .route(
             "/api/keyboard/backlight",

@@ -2,8 +2,8 @@
 
 Host integrations that are all "write the machine, not the page": the
 **interface scale**, **screen brightness**, **keyboard backlight**, the
-**Touch Bar**, **mouse and touchpad options**, and **three-finger trackpad
-gestures**.
+**Touch Bar**, **mouse and touchpad options**, the **physical keyboard's
+layout and key repeat**, and **three-finger trackpad gestures**.
 
 Source: [`src/services/display.rs`](../../src/services/display.rs),
 [`keyboard_backlight.rs`](../../src/services/keyboard_backlight.rs),
@@ -11,6 +11,7 @@ Source: [`src/services/display.rs`](../../src/services/display.rs),
 [`backlight.rs`](../../src/services/backlight.rs),
 [`touchbar.rs`](../../src/services/touchbar.rs),
 [`pointer.rs`](../../src/services/pointer.rs),
+[`hw_keyboard.rs`](../../src/services/hw_keyboard.rs),
 [`crates/liteaura/src/gestures.rs`](../../crates/liteaura/src/gestures.rs).
 
 ---
@@ -241,6 +242,28 @@ shows its group.
 
 ---
 
+## Physical keyboard
+
+**Settings → Keyboard** (the same section as the on-screen keyboard of the
+Keyboard plugin) sets the XKB layout and the key repeat of every keyboard on
+the machine. `HwKeyboardService` runs `setxkbmap` and `xset` against the X
+display (`$DISPLAY`, else the lowest `/tmp/.X11-unix` socket), so the deb
+depends on `x11-xkb-utils` and `x11-xserver-utils`.
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| `GET` | `/api/physical-keyboard` | Bearer/cookie | `{ available, settings, current, ranges, layouts }`: the saved choice, what the X server has now (`setxkbmap -query`, `xset q`), the slider ranges and the layouts of `/usr/share/X11/xkb/rules/evdev.lst`. Remote → `available:false`. |
+| `PUT` | `/api/physical-keyboard` | **loopback** | A partial change, e.g. `{ "layout": "it" }`, `{ "repeat_delay": 300, "repeat_rate": 40 }`; `null` returns an option to the system's own. Returns the new status. |
+
+Names are checked before they reach a command (XKB names only), the delay is
+150–1000 ms and the rate 5–60 keys per second; a new layout drops the old
+variant. The choice lives in `~/.config/liteaura/keyboard.json`
+(`LITEAURA_KEYBOARD_FILE` overrides it). A plugged-in keyboard starts from the
+X server's defaults, so a background thread applies the file when the display
+comes up and again on every XInput2 hierarchy event that adds a device.
+
+---
+
 ## Trackpad gestures
 
 The kiosk recognises three-finger trackpad swipes:
@@ -319,5 +342,6 @@ unchanged. `LITEAURA_TOUCHPAD=/dev/input/eventN` overrides discovery.
 | No Touch Bar | `auto` mode never activates; `install-touchbar.sh` exits doing nothing. |
 | No readable touchpad | Gesture reader stays off; pointer/scroll unaffected. |
 | No X display / not libinput | `/api/pointer` reports `available:false` or no devices; the Settings section says so. |
+| No X display / no `setxkbmap` | `/api/physical-keyboard` reports `available:false`; Settings → Keyboard says so. |
 | No `tiny-dfr` | Linux T2 bar simply isn't driven. |
 | Remote client | Reads report unavailable; all writes rejected. |

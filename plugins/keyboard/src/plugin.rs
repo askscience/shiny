@@ -15,6 +15,9 @@ fn route_specs() -> Vec<RouteSpec> {
         RouteSpec::get("/api/keyboard/suggest", "suggest"),
         RouteSpec::post("/api/keyboard/learn", "learn"),
         RouteSpec::delete("/api/keyboard/words", "forget"),
+        RouteSpec::get("/api/keyboard/dictionaries", "dictionaries"),
+        RouteSpec::post("/api/keyboard/dictionaries/:lang", "dictionary_get"),
+        RouteSpec::delete("/api/keyboard/dictionaries/:lang", "dictionary_delete"),
     ]
 }
 

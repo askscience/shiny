@@ -21,6 +21,8 @@ use std::collections::HashMap;
 
 use fst::automaton::{Automaton, Levenshtein, Str};
 use fst::{IntoStreamer, Map, MapBuilder, Streamer};
+use unicode_normalization::char::is_combining_mark;
+use unicode_normalization::UnicodeNormalization;
 
 /// How many suggestions the keyboard strip shows.
 pub const STRIP: usize = 3;
@@ -36,23 +38,30 @@ const COMPLETION_COST: f32 = 0.6;
 const EXACT_BONUS: f32 = 3.0;
 /// Weight of the user's own uses of a word.
 const USER_WEIGHT: f32 = 1.6;
+/// An accent slip typed exactly gives up the exact-word bonus and this much.
+const SLIP_COST: f32 = 1.0;
 /// Frequency one use of a word only the user knows is worth.
 const USER_ONLY_FREQ: u64 = 2000;
 /// Autocorrect needs this much score over the runner-up.
 const AUTOCORRECT_MARGIN: f32 = 1.0;
 
+/// A missing or different accent: nearly the same letter.
+const ACCENT_COST: f32 = 0.1;
 /// QWERTY rows (the Italian layout adds è and ù at the ends).
 const ROWS: [&str; 3] = ["qwertyuiopè", "asdfghjklù", "zxcvbnm"];
 
 pub struct Lexicon {
     /// word → frequency.
     map: Map<Vec<u8>>,
-    /// The same words without accents → index into `groups`. Every search
-    /// runs here: the automata then only ever see plain letters, and typing
-    /// without accents finds the accented word (perche → perché).
+    /// The same words without accents, written in `alphabet` codes → index
+    /// into `groups`. Every search runs here: typing without accents finds
+    /// the accented word (perche → perché, zolw → żółw), and the automata
+    /// only ever see one byte per letter, whatever the script.
     folded: Map<Vec<u8>>,
     /// The words sharing one folded spelling (papa, papà), with frequencies.
     groups: Vec<Vec<(String, u64)>>,
+    /// Folded letter → its one-byte code (printable ASCII).
+    alphabet: HashMap<char, u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
@@ -75,43 +84,91 @@ fn build_map(entries: impl Iterator<Item = (String, u64)>) -> Map<Vec<u8>> {
     Map::new(bytes).unwrap_or_default()
 }
 
+/// First code of the alphabet; codes run through printable ASCII.
+const CODE_FIRST: u8 = 0x21;
+const CODE_LAST: u8 = 0x7e;
+/// A typed letter the language does not have: never matches, costs an edit.
+const CODE_FOREIGN: char = ' ';
+
 impl Lexicon {
-    /// Build from lines of `word frequency`. Words are lower-cased; a word
-    /// listed twice keeps its higher count.
+    /// Build from lines of `word frequency`.
     pub fn from_list(text: &str) -> Lexicon {
-        let mut words: Vec<(String, u64)> = text
-            .lines()
-            .filter_map(|line| {
-                let mut it = line.split_whitespace();
-                let w = it.next()?.to_lowercase();
-                let f = it.next()?.parse::<u64>().ok()?;
-                Some((w, f))
-            })
-            .collect();
+        Lexicon::from_words(
+            text.lines()
+                .filter_map(|line| {
+                    let mut it = line.split_whitespace();
+                    Some((it.next()?.to_string(), it.next()?.parse::<u64>().ok()?))
+                })
+                .collect(),
+        )
+    }
+
+    /// Build from `(word, frequency)` pairs. Words are lower-cased; a word
+    /// listed twice keeps its higher count.
+    pub fn from_words(words: Vec<(String, u64)>) -> Lexicon {
+        let mut words: Vec<(String, u64)> = words.into_iter().map(|(w, f)| (w.to_lowercase(), f)).collect();
         words.sort_by(|a, b| a.0.cmp(&b.0).then(b.1.cmp(&a.1)));
         words.dedup_by(|a, b| a.0 == b.0);
 
+        // The alphabet, most used letters first (so they get codes when a
+        // script has more letters than codes, which none of ours does).
+        let mut counts: HashMap<char, u64> = HashMap::new();
+        for (w, f) in &words {
+            for c in fold(w).chars() {
+                *counts.entry(c).or_insert(0) += f;
+            }
+        }
+        let mut letters: Vec<(char, u64)> = counts.into_iter().collect();
+        letters.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        let alphabet: HashMap<char, u8> = letters
+            .into_iter()
+            .zip(CODE_FIRST..=CODE_LAST)
+            .map(|((c, _), code)| (c, code))
+            .collect();
+
+        let mut lexicon = Lexicon { map: Map::default(), folded: Map::default(), groups: Vec::new(), alphabet };
         let mut by_fold: Vec<(String, (String, u64))> =
-            words.iter().map(|(w, f)| (fold(w), (w.clone(), *f))).collect();
+            words.iter().map(|(w, f)| (lexicon.encode(&fold(w)), (w.clone(), *f))).collect();
         by_fold.sort_by(|a, b| a.0.cmp(&b.0));
-        let mut groups: Vec<Vec<(String, u64)>> = Vec::new();
         let mut keys: Vec<(String, u64)> = Vec::new();
         for (k, entry) in by_fold {
             if keys.last().map(|(last, _)| last) == Some(&k) {
-                if let Some(g) = groups.last_mut() {
+                if let Some(g) = lexicon.groups.last_mut() {
                     g.push(entry);
                 }
             } else {
-                keys.push((k, groups.len() as u64));
-                groups.push(vec![entry]);
+                keys.push((k, lexicon.groups.len() as u64));
+                lexicon.groups.push(vec![entry]);
             }
         }
+        lexicon.map = build_map(words.into_iter());
+        lexicon.folded = build_map(keys.into_iter());
+        lexicon
+    }
 
-        Lexicon {
-            map: build_map(words.into_iter()),
-            folded: build_map(keys.into_iter()),
-            groups,
+    /// Rebuild from the bytes [`Lexicon::fst_bytes`] gave (a word list saved
+    /// on disk).
+    pub fn from_fst_bytes(bytes: Vec<u8>) -> Result<Lexicon, String> {
+        let map = Map::new(bytes).map_err(|e| e.to_string())?;
+        let mut words = Vec::with_capacity(map.len());
+        let mut stream = map.stream();
+        while let Some((k, f)) = stream.next() {
+            words.push((String::from_utf8_lossy(k).into_owned(), f));
         }
+        Ok(Lexicon::from_words(words))
+    }
+
+    /// The word → frequency map, to save on disk.
+    pub fn fst_bytes(&self) -> &[u8] {
+        self.map.as_fst().as_bytes()
+    }
+
+    /// A folded word in alphabet codes.
+    fn encode(&self, folded: &str) -> String {
+        folded
+            .chars()
+            .map(|c| self.alphabet.get(&c).map_or(CODE_FOREIGN, |&b| b as char))
+            .collect()
     }
 
     pub fn len(&self) -> usize {
@@ -126,13 +183,25 @@ impl Lexicon {
         self.map.get(word.to_lowercase())
     }
 
-    /// Every word whose folded spelling the automaton accepts.
-    fn each<A: Automaton>(&self, aut: A, mut f: impl FnMut(&str, u64)) {
+    /// Every word whose folded spelling the automaton accepts, with whether
+    /// it is an accent slip: a word without accents whose accented twin is
+    /// used at least a quarter as often (subtitles write "tambien" for
+    /// "también", "manana" for "mañana"). A slip stays a word (never
+    /// autocorrected away, since "esta" and "está" are both right) but its
+    /// accented twin is offered first.
+    fn each<A: Automaton>(&self, aut: A, mut f: impl FnMut(&str, u64, bool)) {
         let mut stream = self.folded.search(aut).into_stream();
         while let Some((_, idx)) = stream.next() {
             if let Some(group) = self.groups.get(idx as usize) {
+                let accented = group
+                    .iter()
+                    .filter(|(w, _)| fold(w) != *w)
+                    .map(|(_, f)| *f)
+                    .max()
+                    .unwrap_or(0);
                 for (w, freq) in group {
-                    f(w, *freq);
+                    let slip = accented > 0 && accented.saturating_mul(4) >= *freq && fold(w) == *w;
+                    f(w, *freq, slip);
                 }
             }
         }
@@ -143,7 +212,7 @@ impl Lexicon {
     /// user knows take part too.
     pub fn suggest(&self, typed: &str, user: &HashMap<String, u32>) -> Suggestions {
         let lower = typed.to_lowercase();
-        let plain = fold(&lower);
+        let plain = self.encode(&fold(&lower));
         let n = lower.chars().count();
         if n == 0 {
             return Suggestions { items: Vec::new(), autocorrect: None, known: false };
@@ -164,9 +233,9 @@ impl Lexicon {
 
         // Completions, the typed word itself included (accents aside:
         // perch → perché costs only the accent).
-        self.each(Str::new(&plain).starts_with(), |w, f| {
+        self.each(Str::new(&plain).starts_with(), |w, f, slip| {
             if w == lower {
-                offer(w, f, 0.0, EXACT_BONUS);
+                offer(w, f, 0.0, if slip { -SLIP_COST } else { EXACT_BONUS });
             } else {
                 let cost = typo_cost(&lower, &head(w));
                 let extra = if w.chars().count() == n { 0.0 } else { -COMPLETION_COST };
@@ -181,7 +250,7 @@ impl Lexicon {
             3..=4 => 1,
             _ => 2,
         };
-        let mut correction = |w: &str, f: u64| {
+        let mut correction = |w: &str, f: u64, _slip: bool| {
             if w == lower {
                 return;
             }
@@ -217,8 +286,8 @@ impl Lexicon {
         // Completions of a prefix with one typo, once the prefix says enough.
         if n >= 4 {
             if let Ok(lev) = Levenshtein::new(&plain, 1) {
-                self.each(lev.starts_with(), |w, f| {
-                    if fold(w).starts_with(&plain) {
+                self.each(lev.starts_with(), |w, f, _slip| {
+                    if self.encode(&fold(w)).starts_with(&plain) {
                         return; // already a plain completion
                     }
                     let cost = typo_cost(&lower, &head(w)).max(0.5);
@@ -254,9 +323,21 @@ impl Lexicon {
     }
 }
 
-/// A word with its accents taken off: perché → perche.
-fn fold(w: &str) -> String {
-    w.chars().map(base).collect()
+/// A word with its accents taken off: perché → perche, żółw → zolw,
+/// ёлка → елка, ά → α. Unicode decomposition drops the combining marks; a few
+/// letters that do not decompose are mapped by hand.
+pub fn fold(w: &str) -> String {
+    w.nfd()
+        .filter(|&c| !is_combining_mark(c))
+        .map(|c| match c {
+            'ł' => 'l',
+            'đ' => 'd',
+            'ħ' => 'h',
+            'ø' => 'o',
+            'ı' => 'i',
+            other => other,
+        })
+        .collect()
 }
 
 /// Where a key sits on the keyboard, for the neighbour discount.
@@ -282,16 +363,10 @@ fn neighbours(a: char, b: char) -> bool {
     }
 }
 
-/// Accents are the same key to the eye: e/è/é, a/à, …
+/// Accents are the same key to the eye: e/è/é, c/č, и/й…
 fn base(c: char) -> char {
-    match c {
-        'à' | 'á' => 'a',
-        'è' | 'é' => 'e',
-        'ì' | 'í' => 'i',
-        'ò' | 'ó' => 'o',
-        'ù' | 'ú' => 'u',
-        _ => c,
-    }
+    let mut buf = [0u8; 4];
+    fold(c.encode_utf8(&mut buf)).chars().next().unwrap_or(c)
 }
 
 /// Edit distance (Damerau: a swap of two letters is one edit) where a slip
@@ -312,7 +387,7 @@ pub fn typo_cost(typed: &str, word: &str) -> f32 {
             let sub = if a[i - 1] == b[j - 1] {
                 0.0
             } else if base(a[i - 1]) == base(b[j - 1]) {
-                0.25
+                ACCENT_COST
             } else if neighbours(a[i - 1], b[j - 1]) {
                 NEIGHBOUR_COST
             } else {
@@ -458,5 +533,42 @@ mod sample {
             let s = lx.suggest(w, &none);
             println!("{w:>16} {:>6}µs  {:?}  auto={:?} known={}", t.elapsed().as_micros(), s.items, s.autocorrect, s.known);
         }
+    }
+}
+
+#[cfg(test)]
+mod slips {
+    use super::*;
+
+    #[test]
+    fn the_accented_twin_comes_first_but_the_bare_word_stays_a_word() {
+        let lx = Lexicon::from_words(vec![
+            ("tambien".into(), 2000), ("también".into(), 1500), ("esta".into(), 9000), ("está".into(), 8000),
+            ("tampoco".into(), 900),
+        ]);
+        let none = HashMap::new();
+        let s = lx.suggest("tambien", &none);
+        assert_eq!(s.items[0], "también", "{s:?}");
+        assert!(s.known && s.autocorrect.is_none(), "{s:?}");
+        let s = lx.suggest("esta", &none);
+        assert_eq!(s.items[0], "está", "{s:?}");
+        assert!(s.items.contains(&"esta".to_string()) && s.autocorrect.is_none(), "{s:?}");
+    }
+
+    #[test]
+    fn folds_every_script() {
+        assert_eq!(fold("żółw"), "zolw");
+        assert_eq!(fold("ďakujem"), "dakujem");
+        assert_eq!(fold("ёлка"), "елка");
+        assert_eq!(fold("καλημέρα"), "καλημερα");
+        assert_eq!(fold("għaliex"), "ghaliex");
+        assert_eq!(fold("mulțumesc"), "multumesc");
+    }
+
+    #[test]
+    fn cyrillic_corrections_work() {
+        let lx = Lexicon::from_words(vec![("спасибо".into(), 5000), ("способ".into(), 800), ("завтра".into(), 3000)]);
+        let s = lx.suggest("спосибо", &HashMap::new());
+        assert_eq!(s.autocorrect.as_deref(), Some("спасибо"), "{s:?}");
     }
 }

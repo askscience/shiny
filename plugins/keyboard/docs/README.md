@@ -15,11 +15,11 @@ currently has focus. The Rust half is intentionally empty; the UI is shipped as
 | **Author** | `shiny` |
 | **Rust crate** | `shiny-keyboard-plugin` → `libshiny_keyboard_plugin.so` |
 | **Agent tools** | **none** — the AI never sees this plugin |
-| **REST routes** | word suggestions for the keyboard's strip: `GET /api/keyboard/suggest`, `POST /api/keyboard/learn`, `DELETE /api/keyboard/words` ([suggestions.md](suggestions.md)) |
+| **REST routes** | word suggestions for the keyboard's strip: `GET /api/keyboard/suggest`, `POST /api/keyboard/learn`, `DELETE /api/keyboard/words`; dictionaries: `GET /api/keyboard/dictionaries`, `POST`/`DELETE /api/keyboard/dictionaries/:lang` ([suggestions.md](suggestions.md)) |
 | **Window surface** | none (`web/` ships only `icon.svg`; `plugin.js` is absent → `surface: false`) |
 | **Frontend** | core chrome: `web/js/keyboard.js` + `web/css/keyboard.css` |
 | **Database tables** | `keyboard_words` (words learned per user and language) |
-| **Runtime deps** | `shiny-plugin-sdk`, `async-trait`, `axum`, `serde`, `fst` |
+| **Runtime deps** | `shiny-plugin-sdk`, `axum`, `serde`, `fst`, `unicode-normalization`, `reqwest`, `flate2`, `tar` |
 
 ## Manifest
 
@@ -35,7 +35,7 @@ populates all three defaults, matching every other plugin.
 | `api_level` | `1` |
 | `entry_symbol` | `shiny_plugin_entry` |
 | `description` | `Virtual multi-language keyboard at the bottom of the screen — types into any focused input` |
-| `summary` | `Virtual keyboard: types into any text input (8 language layouts)` |
+| `summary` | `Virtual keyboard: types into any text input (27 language layouts)` |
 | `author` | `shiny` |
 | `category` | `System` |
 | `migrations_dir` / `skills_dir` / `web_dir` | *(absent in TOML; runtime defaults to `migrations`/`skills`/`web`)* |
@@ -91,7 +91,9 @@ input-target binding and persistence — is documented in
 | `plugins/keyboard/src/lib.rs` | Module root + doc comment stating it contributes no agent surface |
 | `plugins/keyboard/src/plugin.rs` | `Plugin` impl (empty `register`), C entry symbol |
 | `plugins/keyboard/web/icon.svg` | Plugin icon |
-| `web/js/keyboard.js` | **Core** frontend: layout tables, DOM, events, HUD toggle, public API |
+| `web/js/keyboard.js` | **Core** frontend: DOM, events, long press, suggestion strip, HUD toggle, public API |
+| `web/js/keyboardLayouts.js` | **Core** layout tables and long-press variants (pure) |
+| `web/js/settings/keyboard.js` | **Core** Settings → Keyboard: layouts, suggestions, dictionaries, physical keyboard |
 | `web/css/keyboard.css` | **Core** styling for `#keyboard-bar` and keys |
 | `web/js/touchbar.js` | Touch Bar `Keys` button → `toggleKeyboard()` |
 | `web/js/pluginIcon.js` | `keyboard → apps/keyboard` icon mapping |
@@ -106,8 +108,8 @@ cargo build --release -p shiny-keyboard-plugin
 Package `plugin.toml` + the cdylib (+ `web/icon.svg`) and POST to
 `/api/plugins/install` exactly as for any plugin. Because the UI is core chrome,
 **there is no `plugin.js` to edit inside the plugin**; changes to the keyboard
-behaviour go in `web/js/keyboard.js`. Adding a language is a one-line-layout
-addition to `LAYOUTS`; adding a key means touching `render()`/`pressKey()`.
+behaviour go in `web/js/keyboard.js`. Adding a language is a layout in
+`web/js/keyboardLayouts.js` plus an entry in `src/languages.rs`; adding a key means touching `render()`/`pressKey()`.
 
 - The keyboard suppresses the native OS keyboard on touch devices by setting
   `inputmode="none"` (and `readOnly` on coarse pointers) on every input.

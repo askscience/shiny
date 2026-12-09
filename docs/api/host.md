@@ -90,6 +90,8 @@ Details: [host/battery-power](../host/battery-power.md).
 | `PUT` | `/api/display` | ✔ | `{ "scale": "auto" | 1.25 }` |
 | `GET` | `/api/pointer` | — | — |
 | `PUT` | `/api/pointer` | ✔ | `{ "touchpad": { … }, "mouse": { … } }` (partial) |
+| `GET` | `/api/physical-keyboard` | — | — |
+| `PUT` | `/api/physical-keyboard` | ✔ | `{ "layout", "variant", "repeat_delay", "repeat_rate" }` (partial) |
 | `GET` | `/api/touchbar` | — | — |
 | `GET` | `/api/keyboard/backlight` | — | — |
 | `POST` | `/api/keyboard/backlight` | ✔ | `{ value }` |
@@ -103,7 +105,7 @@ Details: [host/display-input](../host/display-input.md).
 ## Response envelopes
 
 Reads use the standard `{ "success": true, "data": { … } }` shape. Mutations
-return `{ "success": true }` (or the updated value for `PUT /api/display` and `PUT /api/pointer`).
+return `{ "success": true }` (or the updated value for `PUT /api/display`, `PUT /api/pointer` and `PUT /api/physical-keyboard`).
 A rejected remote mutation returns `401`; an absent daemon read returns
 `available:false` inside `data`.
 
