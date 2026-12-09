@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Matkojen seuranta, GPS, päiväkirja, kartta ja navigointi tekoälyavustajalle",
+  "plugin.traveler.meta.summary": "Matkojen seuranta, GPS, päiväkirja, kartat, navigointi",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Matka",
   "plugin.traveler.widget.trip.description": "Missä olet, kuinka pitkälle kuljit tänään ja kuinka nopeasti, sekä viimeisin päiväkirjamerkintäsi",

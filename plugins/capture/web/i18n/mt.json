@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Reġistrazzjoni tal-iskrin, xandir dirett u editur tal-vidjo bl-IA",
+  "plugin.capture.meta.summary": "Capture: irreġistra l-iskrin jew tieqa b'bużżieqa tal-webcam, mur live, editja bl-IA",
   "plugin.capture.widget.rec.name": "Reġistrazzjoni",
   "plugin.capture.widget.rec.description": "Ibda u waqqaf reġistrazzjoni tal-iskrin, segwiha live u ndaqq l-aħħar vidjo",
   "plugin.capture.widget.title": "Capture",

@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Nahrávanie obrazovky, živé vysielanie a videoeditor s AI",
+  "plugin.capture.meta.summary": "Capture: nahrávajte obrazovku alebo okno s bublinou webkamery, vysielajte naživo, strihajte s AI",
   "plugin.capture.widget.rec.name": "Nahrávanie",
   "plugin.capture.widget.rec.description": "Spustite a zastavte nahrávanie obrazovky, sledujte ho naživo a prehrajte posledné video",
   "plugin.capture.widget.title": "Capture",

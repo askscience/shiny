@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Grabación de pantalla, emisión en directo y un editor de vídeo con IA",
+  "plugin.capture.meta.summary": "Capture: graba la pantalla o una ventana con la burbuja de la webcam, emite en directo, edita con IA",
   "plugin.capture.widget.rec.name": "Grabación",
   "plugin.capture.widget.rec.description": "Inicia y detén una grabación de pantalla, síguela en directo y reproduce el último vídeo",
   "plugin.capture.widget.title": "Capture",

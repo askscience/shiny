@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Ekrano įrašymas, tiesioginės transliacijos ir vaizdo redaktorius su DI",
+  "plugin.capture.meta.summary": "Capture: įrašykite ekraną ar langą su internetinės kameros burbulu, transliuokite, redaguokite su DI",
   "plugin.capture.widget.rec.name": "Įrašymas",
   "plugin.capture.widget.rec.description": "Pradėkite ir sustabdykite ekrano įrašymą, stebėkite jį tiesiogiai ir paleiskite paskutinį vaizdo įrašą",
   "plugin.capture.widget.title": "Capture",

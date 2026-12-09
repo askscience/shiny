@@ -1,0 +1,83 @@
+{
+  "version": "0.1.6",
+  "changes": {
+    "en": [
+      "A working calculator as a desktop widget"
+    ],
+    "bg": [
+      "Работещ калкулатор като джаджа на работния плот"
+    ],
+    "cs": [
+      "Plně funkční kalkulačka jako widget na ploše"
+    ],
+    "da": [
+      "En fuldt fungerende lommeregner som widget på skrivebordet"
+    ],
+    "de": [
+      "Ein voll funktionsfähiger Taschenrechner als Desktop-Widget"
+    ],
+    "el": [
+      "Μια κανονική αριθμομηχανή ως γραφικό στοιχείο στην επιφάνεια εργασίας"
+    ],
+    "es": [
+      "Una calculadora que funciona como widget de escritorio"
+    ],
+    "et": [
+      "Täielikult töötav kalkulaator töölaua vidinana"
+    ],
+    "fi": [
+      "Toimiva laskin työpöydän pienoisohjelmana"
+    ],
+    "fr": [
+      "Une vraie calculatrice en widget sur le bureau"
+    ],
+    "ga": [
+      "Áireamhán a oibríonn mar ghiuirléid deisce"
+    ],
+    "hr": [
+      "Pravi kalkulator kao widget na radnoj površini"
+    ],
+    "hu": [
+      "Működő számológép asztali widgetként"
+    ],
+    "it": [
+      "Una calcolatrice vera e propria come widget sul desktop"
+    ],
+    "lt": [
+      "Veikiantis skaičiuotuvas kaip darbalaukio valdiklis"
+    ],
+    "lv": [
+      "Pilnvērtīgs kalkulators kā darbvirsmas logrīks"
+    ],
+    "mt": [
+      "Kalkulatriċi li taħdem bħala widget fuq id-desktop"
+    ],
+    "nl": [
+      "Een werkende rekenmachine als bureaubladwidget"
+    ],
+    "pl": [
+      "W pełni działający kalkulator jako widżet na pulpicie"
+    ],
+    "pt": [
+      "Uma calculadora completa como widget da área de trabalho"
+    ],
+    "ro": [
+      "Un calculator complet ca widget pe desktop"
+    ],
+    "ru": [
+      "Полноценный калькулятор в виде виджета на рабочем столе"
+    ],
+    "sk": [
+      "Plne funkčná kalkulačka ako widget na ploche"
+    ],
+    "sl": [
+      "Pravi kalkulator kot gradnik na namizju"
+    ],
+    "sv": [
+      "En fullt fungerande miniräknare som widget på skrivbordet"
+    ],
+    "uk": [
+      "Повноцінний калькулятор як віджет на робочому столі"
+    ]
+  }
+}

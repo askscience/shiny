@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Εγγραφή οθόνης, ζωντανή μετάδοση και επεξεργαστής βίντεο με ΤΝ",
+  "plugin.capture.meta.summary": "Capture: εγγραφή οθόνης ή παραθύρου με φούσκα κάμερας, ζωντανή μετάδοση, μοντάζ με ΤΝ",
   "plugin.capture.widget.rec.name": "Εγγραφή",
   "plugin.capture.widget.rec.description": "Ξεκινήστε και σταματήστε μια εγγραφή οθόνης, παρακολουθήστε τη ζωντανά και αναπαράγετε το τελευταίο βίντεο",
   "plugin.capture.widget.title": "Capture",

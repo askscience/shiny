@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Schermopname, livestreamen en een video-editor met AI",
+  "plugin.capture.meta.summary": "Capture: neem het scherm of een venster op met een webcambubbel, ga live, monteer met AI",
   "plugin.capture.widget.rec.name": "Opname",
   "plugin.capture.widget.rec.description": "Start en stop een schermopname, volg die live en speel de laatste video af",
   "plugin.capture.widget.title": "Capture",

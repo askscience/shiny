@@ -1,0 +1,109 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "Tap a screenshot notification to edit it",
+      "Capture the screen, a region or a window from a widget"
+    ],
+    "bg": [
+      "Докоснете известие за екранна снимка, за да я редактирате",
+      "Снимка на екрана, област или прозорец от джаджа"
+    ],
+    "cs": [
+      "Klepnutím na oznámení o snímku obrazovky ho upravíte",
+      "Snímek obrazovky, oblasti nebo okna z widgetu"
+    ],
+    "da": [
+      "Tryk på en notifikation om et skærmbillede for at redigere det",
+      "Tag et billede af skærmen, et område eller et vindue fra en widget"
+    ],
+    "de": [
+      "Ein Tipp auf die Mitteilung öffnet den Screenshot zum Bearbeiten",
+      "Bildschirm, Bereich oder Fenster per Widget aufnehmen"
+    ],
+    "el": [
+      "Πατήστε την ειδοποίηση στιγμιότυπου για να το επεξεργαστείτε",
+      "Στιγμιότυπο οθόνης, περιοχής ή παραθύρου από γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca el aviso de una captura para editarla",
+      "Captura la pantalla, una zona o una ventana desde un widget"
+    ],
+    "et": [
+      "Puuduta ekraanipildi teadet, et seda muuta",
+      "Pildista ekraani, ala või akent vidinast"
+    ],
+    "fi": [
+      "Napauta kuvakaappauksen ilmoitusta muokataksesi sitä",
+      "Kaappaa näyttö, alue tai ikkuna pienoisohjelmasta"
+    ],
+    "fr": [
+      "Touchez la notification d'une capture pour la modifier",
+      "Capturez l'écran, une zone ou une fenêtre depuis un widget"
+    ],
+    "ga": [
+      "Tapáil fógra gabháil scáileáin chun é a chur in eagar",
+      "Gabh an scáileán, réigiún nó fuinneog ó ghiuirléid"
+    ],
+    "hr": [
+      "Dodirnite obavijest o snimci zaslona da je uredite",
+      "Snimite zaslon, područje ili prozor iz widgeta"
+    ],
+    "hu": [
+      "Koppints a képernyőkép értesítésére a szerkesztéshez",
+      "A képernyő, egy terület vagy egy ablak rögzítése widgetből"
+    ],
+    "it": [
+      "Tocca la notifica di uno screenshot per modificarlo",
+      "Cattura lo schermo, un'area o una finestra da un widget"
+    ],
+    "lt": [
+      "Bakstelėkite ekrano kopijos pranešimą, kad ją redaguotumėte",
+      "Užfiksuokite ekraną, sritį ar langą iš valdiklio"
+    ],
+    "lv": [
+      "Pieskarieties ekrānuzņēmuma paziņojumam, lai to rediģētu",
+      "Uzņemiet ekrānu, apgabalu vai logu no logrīka"
+    ],
+    "mt": [
+      "Agħfas notifika ta' screenshot biex teditjah",
+      "Ħu stampa tal-iskrin, ta' parti jew ta' tieqa minn widget"
+    ],
+    "nl": [
+      "Tik op de melding van een schermafbeelding om die te bewerken",
+      "Leg het scherm, een gebied of een venster vast vanuit een widget"
+    ],
+    "pl": [
+      "Stuknij powiadomienie o zrzucie ekranu, aby go edytować",
+      "Zrzut ekranu, obszaru lub okna z widżetu"
+    ],
+    "pt": [
+      "Toque no aviso de uma captura de tela para editá-la",
+      "Capture a tela, uma área ou uma janela por um widget"
+    ],
+    "ro": [
+      "Atinge notificarea unei capturi de ecran pentru a o edita",
+      "Capturează ecranul, o zonă sau o fereastră dintr-un widget"
+    ],
+    "ru": [
+      "Нажмите на уведомление о снимке экрана, чтобы изменить его",
+      "Снимок экрана, области или окна из виджета"
+    ],
+    "sk": [
+      "Ťuknutím na upozornenie o snímke obrazovky ju upravíte",
+      "Snímka obrazovky, oblasti alebo okna z widgetu"
+    ],
+    "sl": [
+      "Tapnite obvestilo o posnetku zaslona, da ga uredite",
+      "Zajemite zaslon, območje ali okno iz gradnika"
+    ],
+    "sv": [
+      "Tryck på aviseringen om en skärmbild för att redigera den",
+      "Ta en bild av skärmen, ett område eller ett fönster från en widget"
+    ],
+    "uk": [
+      "Торкніться сповіщення про знімок екрана, щоб змінити його",
+      "Знімок екрана, області чи вікна з віджета"
+    ]
+  }
+}

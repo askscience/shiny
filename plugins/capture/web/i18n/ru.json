@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Запись экрана, прямые трансляции и видеоредактор с ИИ",
+  "plugin.capture.meta.summary": "Capture: запись экрана или окна с пузырём веб-камеры, прямой эфир, монтаж с ИИ",
   "plugin.capture.widget.rec.name": "Запись",
   "plugin.capture.widget.rec.description": "Запускайте и останавливайте запись экрана, следите за ней вживую и смотрите последнее видео",
   "plugin.capture.widget.title": "Capture",

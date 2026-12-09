@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Taifeadadh scáileáin, sruthú beo agus eagarthóir físe le hIS",
+  "plugin.capture.meta.summary": "Capture: taifead an scáileán nó fuinneog le bolgán ceamara gréasáin, téigh beo, cuir in eagar le hIS",
   "plugin.capture.widget.rec.name": "Taifeadadh",
   "plugin.capture.widget.rec.description": "Tosaigh agus stop taifeadadh scáileáin, féach air beo agus seinn an físeán is déanaí",
   "plugin.capture.widget.title": "Capture",

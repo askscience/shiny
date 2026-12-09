@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Înregistrare de ecran, transmisiuni live și un editor video cu IA",
+  "plugin.capture.meta.summary": "Capture: înregistrează ecranul sau o fereastră cu bula camerei web, transmite live, editează cu IA",
   "plugin.capture.widget.rec.name": "Înregistrare",
   "plugin.capture.widget.rec.description": "Pornește și oprește o înregistrare a ecranului, urmărește-o în direct și redă ultimul videoclip",
   "plugin.capture.widget.title": "Capture",

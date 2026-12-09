@@ -1,0 +1,109 @@
+{
+  "version": "0.1.4",
+  "changes": {
+    "en": [
+      "Tap an alarm or timer notification to open it",
+      "Next alarm and pausable timers in a widget"
+    ],
+    "bg": [
+      "Докоснете известие за аларма или таймер, за да го отворите",
+      "Следващата аларма и таймери с пауза в джаджа"
+    ],
+    "cs": [
+      "Klepnutím na oznámení budíku či minutky je otevřete",
+      "Příští budík a minutky s pauzou ve widgetu"
+    ],
+    "da": [
+      "Tryk på en notifikation om alarm eller timer for at åbne den",
+      "Næste alarm og timere, du kan sætte på pause, i en widget"
+    ],
+    "de": [
+      "Ein Tipp auf eine Wecker- oder Timer-Mitteilung öffnet sie",
+      "Nächster Wecker und pausierbare Timer im Widget"
+    ],
+    "el": [
+      "Πατήστε μια ειδοποίηση ξυπνητηριού ή χρονομέτρου για να ανοίξει",
+      "Το επόμενο ξυπνητήρι και χρονόμετρα με παύση σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca un aviso de alarma o temporizador para abrirlo",
+      "La próxima alarma y temporizadores con pausa en un widget"
+    ],
+    "et": [
+      "Puuduta äratuse või taimeri teadet, et see avada",
+      "Järgmine äratus ja peatatavad taimerid vidinas"
+    ],
+    "fi": [
+      "Napauta herätyksen tai ajastimen ilmoitusta avataksesi sen",
+      "Seuraava herätys ja keskeytettävät ajastimet pienoisohjelmassa"
+    ],
+    "fr": [
+      "Touchez une alerte de réveil ou de minuteur pour l'ouvrir",
+      "Le prochain réveil et les minuteurs, avec pause, dans un widget"
+    ],
+    "ga": [
+      "Tapáil fógra aláraim nó amadóra chun é a oscailt",
+      "An chéad aláram eile agus amadóirí is féidir a chur ar sos, i ngiuirléid"
+    ],
+    "hr": [
+      "Dodirnite obavijest alarma ili mjerača vremena da je otvorite",
+      "Sljedeći alarm i mjerači vremena s pauzom u widgetu"
+    ],
+    "hu": [
+      "Koppints egy ébresztő vagy időzítő értesítésére a megnyitáshoz",
+      "A következő ébresztő és szüneteltethető időzítők widgetben"
+    ],
+    "it": [
+      "Tocca la notifica di una sveglia o di un timer per aprirla",
+      "La prossima sveglia e i timer, da mettere in pausa, in un widget"
+    ],
+    "lt": [
+      "Bakstelėkite žadintuvo ar laikmačio pranešimą, kad jį atvertumėte",
+      "Kitas žadintuvas ir pristabdomi laikmačiai valdiklyje"
+    ],
+    "lv": [
+      "Pieskarieties modinātāja vai taimera paziņojumam, lai to atvērtu",
+      "Nākamais modinātājs un apturami taimeri logrīkā"
+    ],
+    "mt": [
+      "Agħfas notifika ta' allarm jew timer biex tiftaħha",
+      "L-allarm li jmiss u timers li tista' twaqqaf, f'widget"
+    ],
+    "nl": [
+      "Tik op een melding van een wekker of timer om die te openen",
+      "Volgende wekker en timers die je kunt pauzeren, in een widget"
+    ],
+    "pl": [
+      "Stuknij powiadomienie budzika lub minutnika, aby je otworzyć",
+      "Najbliższy budzik i minutniki z pauzą w widżecie"
+    ],
+    "pt": [
+      "Toque em um aviso de alarme ou timer para abri-lo",
+      "O próximo alarme e timers com pausa em um widget"
+    ],
+    "ro": [
+      "Atinge notificarea unei alarme sau a unui cronometru ca s-o deschizi",
+      "Următoarea alarmă și cronometre cu pauză într-un widget"
+    ],
+    "ru": [
+      "Нажмите на уведомление будильника или таймера, чтобы открыть его",
+      "Ближайший будильник и таймеры с паузой в виджете"
+    ],
+    "sk": [
+      "Ťuknutím na upozornenie budíka či minútky ho otvoríte",
+      "Najbližší budík a minútky s pauzou vo widgete"
+    ],
+    "sl": [
+      "Tapnite obvestilo budilke ali časovnika, da ga odprete",
+      "Naslednja budilka in časovniki s premorom v gradniku"
+    ],
+    "sv": [
+      "Tryck på en avisering från ett alarm eller en timer för att öppna den",
+      "Nästa alarm och timrar du kan pausa, i en widget"
+    ],
+    "uk": [
+      "Торкніться сповіщення будильника чи таймера, щоб відкрити його",
+      "Найближчий будильник і таймери з паузою у віджеті"
+    ]
+  }
+}

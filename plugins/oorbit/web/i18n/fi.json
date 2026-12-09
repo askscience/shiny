@@ -1,4 +1,6 @@
 {
+  "plugin.oorbit.meta.description": "Oorbit: pieni planeetta, jonka yhteiskunta kasvaa kivikaudelta avaruuteen reaaliajassa ystäviesi planeettojen rinnalla",
+  "plugin.oorbit.meta.summary": "Oorbit: verkkainen planeettapeli",
   "plugin.oorbit.widget.play.name": "Pelaa",
   "plugin.oorbit.widget.title": "Oorbit",
   "plugin.oorbit.widget.play": "Pelaa",

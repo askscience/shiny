@@ -1,0 +1,83 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "A big record button and your last memo in a widget"
+    ],
+    "bg": [
+      "Голям бутон за запис и последният гласов запис в джаджа"
+    ],
+    "cs": [
+      "Velké tlačítko nahrávání a poslední hlasová poznámka ve widgetu"
+    ],
+    "da": [
+      "En stor optageknap og dit seneste memo i en widget"
+    ],
+    "de": [
+      "Eine große Aufnahmetaste und dein letztes Memo im Widget"
+    ],
+    "el": [
+      "Μεγάλο κουμπί εγγραφής και η τελευταία φωνητική σημείωση"
+    ],
+    "es": [
+      "Un gran botón de grabar y tu última nota de voz en un widget"
+    ],
+    "et": [
+      "Suur salvestusnupp ja viimane häälmemo vidinas"
+    ],
+    "fi": [
+      "Iso tallennuspainike ja viimeisin muistio pienoisohjelmassa"
+    ],
+    "fr": [
+      "Un gros bouton d'enregistrement et votre dernier mémo en widget"
+    ],
+    "ga": [
+      "Cnaipe mór taifeadta agus do mheamram is déanaí i ngiuirléid"
+    ],
+    "hr": [
+      "Veliki gumb za snimanje i zadnja glasovna bilješka u widgetu"
+    ],
+    "hu": [
+      "Nagy felvétel gomb és a legutóbbi hangjegyzet egy widgetben"
+    ],
+    "it": [
+      "Un grande tasto di registrazione e l'ultimo memo in un widget"
+    ],
+    "lt": [
+      "Didelis įrašymo mygtukas ir paskutinis balso įrašas valdiklyje"
+    ],
+    "lv": [
+      "Liela ierakstīšanas poga un pēdējā balss piezīme logrīkā"
+    ],
+    "mt": [
+      "Buttuna kbira biex tirrekordja u l-aħħar memo tiegħek f'widget"
+    ],
+    "nl": [
+      "Een grote opnameknop en je laatste memo in een widget"
+    ],
+    "pl": [
+      "Duży przycisk nagrywania i ostatnia notatka głosowa w widżecie"
+    ],
+    "pt": [
+      "Um botão grande de gravar e seu último memo em um widget"
+    ],
+    "ro": [
+      "Un buton mare de înregistrare și ultima notă vocală într-un widget"
+    ],
+    "ru": [
+      "Большая кнопка записи и последняя голосовая заметка в виджете"
+    ],
+    "sk": [
+      "Veľké tlačidlo nahrávania a posledná hlasová poznámka vo widgete"
+    ],
+    "sl": [
+      "Velik gumb za snemanje in zadnji glasovni zapisek v gradniku"
+    ],
+    "sv": [
+      "En stor inspelningsknapp och ditt senaste memo i en widget"
+    ],
+    "uk": [
+      "Велика кнопка запису й остання голосова нотатка у віджеті"
+    ]
+  }
+}

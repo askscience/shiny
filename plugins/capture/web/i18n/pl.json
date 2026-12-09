@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Nagrywanie ekranu, transmisje na żywo i edytor wideo z AI",
+  "plugin.capture.meta.summary": "Capture: nagrywaj ekran lub okno z dymkiem kamery, nadawaj na żywo, montuj z AI",
   "plugin.capture.widget.rec.name": "Nagrywanie",
   "plugin.capture.widget.rec.description": "Uruchamiaj i zatrzymuj nagrywanie ekranu, śledź je na żywo i odtwórz ostatni film",
   "plugin.capture.widget.title": "Capture",

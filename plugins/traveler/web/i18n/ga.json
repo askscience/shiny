@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Rianú turas, GPS, dialann, léarscáil agus nascleanúint don chúntóir IS",
+  "plugin.traveler.meta.summary": "Rianú turas, GPS, dialann, léarscáileanna, nascleanúint",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Turas",
   "plugin.traveler.widget.trip.description": "Cá bhfuil tú, an fad a chuaigh tú inniu agus cé chomh tapa, le d'iontráil dialainne is déanaí",

@@ -130,5 +130,65 @@ class Repository(unittest.TestCase):
             self.assertEqual(sorted(catalog.repo_plugins(repo)), ["ready"])
 
 
+class Store(unittest.TestCase):
+    PNG = (b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\rIHDR" + (640).to_bytes(4, "big")
+           + (400).to_bytes(4, "big") + b"\x08\x02\x00\x00\x00")
+
+    def repo(self, root):
+        plugin = pathlib.Path(root) / "plugins" / "word"
+        (plugin / "web" / "i18n").mkdir(parents=True)
+        (plugin / "store" / "screenshots").mkdir(parents=True)
+        (plugin / "web" / "i18n" / "it.json").write_text(
+            '{"plugin.word.meta.description": "Scrivi", "other": "x"}')
+        (plugin / "store" / "changes.json").write_text(
+            '{"version": "1.2.0", "changes": {"en": ["Faster"], "it": ["Più veloce"]}}')
+        (plugin / "store" / "screenshots" / "1-main.png").write_bytes(self.PNG)
+        (plugin / "store" / "screenshots" / "notes.txt").write_text("not a picture")
+        return pathlib.Path(root)
+
+    manifest = {"version": "1.2.0", "description": "Write", "summary": "Docs", "runtime": "process"}
+
+    def test_a_bundle_holds_texts_changes_and_screenshots(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = self.repo(root)
+            body, assets = catalog.store_bundle("word", self.manifest, "https://h/r/", repo)
+            bundle = catalog.json.loads(body)
+            self.assertEqual(bundle["i18n"]["it"], {"description": "Scrivi"})
+            self.assertEqual(bundle["i18n"]["en"], {"description": "Write", "summary": "Docs"})
+            self.assertEqual(bundle["changes"]["it"], ["Più veloce"])
+            self.assertEqual(bundle["version"], "1.2.0")
+            [shot] = bundle["screenshots"]
+            self.assertEqual((shot["width"], shot["height"]), (640, 400))
+            self.assertTrue(shot["url"].startswith("https://h/r/word-shot-"))
+            self.assertEqual(list(assets.values()), [self.PNG])
+
+    def test_attaching_points_entries_and_reports_only_changes(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = self.repo(root)
+            idx = index(entry("word", "1.2.0"), entry("word", "1.0.0"), entry("calc", "0.1.0"))
+            plugins = {"word": self.manifest, "notes": self.manifest}
+            changed, assets = catalog.attach_store(idx, plugins, "https://h/r", repo)
+            self.assertEqual(changed, ["word"])
+            self.assertEqual(len(assets), 2)
+            refs = [e.get("store") for e in idx["plugins"]]
+            self.assertEqual(refs[0], refs[1])
+            self.assertIsNone(refs[2])
+            self.assertEqual(catalog.attach_store(idx, plugins, "https://h/r", repo), ([], {}))
+            # A merge keeps the published page.
+            merged = catalog.merge(idx, index())
+            self.assertTrue(all(e.get("store") for e in merged["plugins"] if e["name"] == "word"))
+
+    def test_changes_need_english_and_a_version(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = self.repo(root)
+            changes = repo / "plugins" / "word" / "store" / "changes.json"
+            changes.write_text('{"version": "1.2.0", "changes": {"it": ["x"]}}')
+            with self.assertRaises(ValueError):
+                catalog.store_bundle("word", self.manifest, "https://h", repo)
+            changes.write_text('{"changes": {"en": ["x"]}}')
+            with self.assertRaises(ValueError):
+                catalog.store_bundle("word", self.manifest, "https://h", repo)
+
+
 if __name__ == "__main__":
     unittest.main()

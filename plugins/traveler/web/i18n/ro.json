@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Urmărirea călătoriilor, GPS, jurnal, hartă și navigare pentru asistentul IA",
+  "plugin.traveler.meta.summary": "Urmărirea călătoriilor, GPS, jurnal, hărți, navigare",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Călătorie",
   "plugin.traveler.widget.trip.description": "Unde ești, cât ai parcurs azi și cât de repede, cu ultima însemnare din jurnal",

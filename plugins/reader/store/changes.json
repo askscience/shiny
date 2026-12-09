@@ -1,0 +1,83 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "The book you are reading in a desktop widget"
+    ],
+    "bg": [
+      "Книгата, която четете, в джаджа на работния плот"
+    ],
+    "cs": [
+      "Kniha, kterou čtete, ve widgetu na ploše"
+    ],
+    "da": [
+      "Bogen, du læser, i en widget på skrivebordet"
+    ],
+    "de": [
+      "Das Buch, das du gerade liest, als Desktop-Widget"
+    ],
+    "el": [
+      "Το βιβλίο που διαβάζετε σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "El libro que estás leyendo en un widget de escritorio"
+    ],
+    "et": [
+      "Raamat, mida loed, töölaua vidinas"
+    ],
+    "fi": [
+      "Kesken oleva kirja työpöydän pienoisohjelmassa"
+    ],
+    "fr": [
+      "Le livre que vous lisez dans un widget du bureau"
+    ],
+    "ga": [
+      "An leabhar atá á léamh agat i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Knjiga koju čitate u widgetu na radnoj površini"
+    ],
+    "hu": [
+      "Az éppen olvasott könyv egy asztali widgetben"
+    ],
+    "it": [
+      "Il libro che stai leggendo in un widget sul desktop"
+    ],
+    "lt": [
+      "Skaitoma knyga darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Grāmata, ko lasāt, darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "Il-ktieb li qed taqra f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Het boek dat je leest in een bureaubladwidget"
+    ],
+    "pl": [
+      "Czytana książka w widżecie na pulpicie"
+    ],
+    "pt": [
+      "O livro que você está lendo em um widget"
+    ],
+    "ro": [
+      "Cartea pe care o citești, într-un widget pe desktop"
+    ],
+    "ru": [
+      "Книга, которую вы читаете, в виджете на рабочем столе"
+    ],
+    "sk": [
+      "Kniha, ktorú čítate, vo widgete na ploche"
+    ],
+    "sl": [
+      "Knjiga, ki jo berete, v gradniku na namizju"
+    ],
+    "sv": [
+      "Boken du läser i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Книжка, яку ви читаєте, у віджеті на робочому столі"
+    ]
+  }
+}

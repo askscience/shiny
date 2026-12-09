@@ -1,0 +1,83 @@
+{
+  "version": "0.2.2",
+  "changes": {
+    "en": [
+      "A photo frame widget: an album or this day in past years"
+    ],
+    "bg": [
+      "Джаджа фоторамка: албум или този ден в минали години"
+    ],
+    "cs": [
+      "Widget fotorámeček: album nebo tento den v minulých letech"
+    ],
+    "da": [
+      "En billedramme-widget: et album eller denne dag i tidligere år"
+    ],
+    "de": [
+      "Ein Bilderrahmen-Widget: ein Album oder dieser Tag in früheren Jahren"
+    ],
+    "el": [
+      "Ψηφιακή κορνίζα: ένα άλμπουμ ή αυτή η μέρα τα προηγούμενα χρόνια"
+    ],
+    "es": [
+      "Un marco de fotos en widget: un álbum o este día en años anteriores"
+    ],
+    "et": [
+      "Pildiraami vidin: album või see päev varasematel aastatel"
+    ],
+    "fi": [
+      "Valokuvakehys: albumi tai tämä päivä aiempina vuosina"
+    ],
+    "fr": [
+      "Un cadre photo en widget, avec un album ou ce jour au fil des ans"
+    ],
+    "ga": [
+      "Giuirléid fráma grianghraf: albam nó an lá seo i mblianta eile"
+    ],
+    "hr": [
+      "Widget okvir za fotografije: album ili ovaj dan prijašnjih godina"
+    ],
+    "hu": [
+      "Fotókeret widget: egy album vagy ez a nap a korábbi években"
+    ],
+    "it": [
+      "Una cornice digitale: un album o questo giorno negli anni passati"
+    ],
+    "lt": [
+      "Nuotraukų rėmelio valdiklis: albumas arba ši diena ankstesniais metais"
+    ],
+    "lv": [
+      "Fotorāmja logrīks: albums vai šī diena iepriekšējos gados"
+    ],
+    "mt": [
+      "Gwarniċ tar-ritratti f'widget: album jew dan il-jum fis-snin li għaddew"
+    ],
+    "nl": [
+      "Een fotolijstwidget: een album of deze dag in eerdere jaren"
+    ],
+    "pl": [
+      "Widżet ramki na zdjęcia: album lub ten dzień w minionych latach"
+    ],
+    "pt": [
+      "Um porta-retratos em widget: um álbum ou este dia em anos anteriores"
+    ],
+    "ro": [
+      "Un widget ramă foto: un album sau ziua de azi în anii trecuți"
+    ],
+    "ru": [
+      "Виджет-фоторамка: альбом или этот день в прошлые годы"
+    ],
+    "sk": [
+      "Widget fotorámik: album alebo tento deň v minulých rokoch"
+    ],
+    "sl": [
+      "Gradnik foto okvir: album ali ta dan v preteklih letih"
+    ],
+    "sv": [
+      "En fotoram-widget: ett album eller den här dagen tidigare år"
+    ],
+    "uk": [
+      "Віджет-фоторамка: альбом або цей день у минулі роки"
+    ]
+  }
+}

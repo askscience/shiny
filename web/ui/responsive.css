@@ -243,6 +243,11 @@ html[data-phone='1'] .ui-btn:not(.ui-btn--icon,.ui-btn--labelled,.ui-tool,.ui-me
 html[data-phone='1'] .ui-menu-trigger .ui-menu-trigger-label { display: none; }
 html[data-phone='1'] .ui-segmented > button.has-icon > span:not(.ui-icon) { display: none; }
 html[data-phone='1'] .ui-segmented > button.has-icon { padding: 8px 10px; min-width: 44px; justify-content: center; }
+.ui-segmented-badge { display: inline-block; min-width: 18px; margin-inline-start: 7px; padding: 0 6px; border-radius: 999px; background: var(--text); color: var(--bg, #fff); font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; font-variant-numeric: tabular-nums; vertical-align: 1px; }
+.ui-segmented-badge[hidden] { display: none; }
+.ui-segmented > button.has-icon .ui-segmented-badge { margin-inline-start: 0; }
+html[data-phone='1'] .ui-segmented > button.has-icon { position: relative; }
+html[data-phone='1'] .ui-segmented > button.has-icon .ui-segmented-badge { position: absolute; top: 1px; right: 1px; min-width: 15px; padding: 0 4px; font-size: 9px; line-height: 15px; }
 .ui-segmented > button.has-icon { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 html[data-phone='1'] .ui-dialog-actions { justify-content: flex-end; gap: 12px; }
 

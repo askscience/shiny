@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Запис на екрана, предаване на живо и видеоредактор с ИИ",
+  "plugin.capture.meta.summary": "Capture: запис на екрана или прозорец с балонче от уебкамерата, предаване на живо, монтаж с ИИ",
   "plugin.capture.widget.rec.name": "Запис",
   "plugin.capture.widget.rec.description": "Стартирайте и спирайте запис на екрана, следете го на живо и пуснете последното видео",
   "plugin.capture.widget.title": "Capture",

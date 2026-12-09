@@ -307,7 +307,7 @@ server that understands the field (`src/plugins/catalog.rs`):
 - the background maintenance installs the new plugin wherever the old one is
   installed, and treats it as a default where the default list still names
   the old one; a user who removed the old plugin does not get the new one;
-- installing the new plugin (by maintenance or **Get**) carries every user's
+- installing the new plugin (by maintenance or **Install**) carries every user's
   activation of the old plugin over (`carry_activation`; a choice the user
   already made for the new plugin wins), then uninstalls the old plugin. Its
   database tables stay, so the new plugin's migrations can read them. A copy
@@ -322,11 +322,49 @@ it). Data the old plugin kept in the browser, not in its tables, is the new
 window's to migrate. A plugin installed by hand from an archive does not
 retire anything; only the catalogue path does.
 
+### Store pages
+
+Each plugin has a store page in the catalogue, published **without** raising
+its version (a push that touches `plugins/*/store/**` or
+`plugins/*/web/i18n/**` is enough):
+
+- `plugins/<name>/store/changes.json`: what changed in a version, a few
+  short lines in every interface language (English required):
+
+  ```json
+  { "version": "0.1.9", "changes": { "en": ["Recent documents in a desktop widget"], "it": ["…"] } }
+  ```
+
+  The window shows them only for the version they name, so write the next
+  version's changes with the bump that publishes it.
+- `plugins/<name>/store/screenshots/*.jpg|png|webp`: two or three real
+  screenshots of the window, in name order (the first is the hero picture);
+  about 1440×900, at most 4 MB each (aim for 250 KB).
+- the localized description and summary come from the plugin's
+  `web/i18n/<code>.json` (`plugin.<name>.meta.description|summary`).
+
+`scripts/plugin-catalog.py store <index.json> <out-dir> <base-url>` builds a
+bundle per published plugin (`<name>-store-<sha>.json`: texts, changes and
+the screenshots' URLs, sizes and SHA-256) and the pictures
+(`<name>-shot-<sha>.<ext>`). It points the index entries at the bundles
+(`"store": {url, sha256, size}`, which servers that predate it ignore) and
+prints the plugins whose page changed (`--check` only prints). The publish
+workflow runs it on every publication and uploads the files next to the
+archives.
+
+The server fetches a bundle after the index, checks it against the SHA-256
+the signed index gives, and caches bundles and pictures by hash in
+`<plugins dir>/.catalog-store/`. `/api/plugins/catalog` gives each plugin's
+description, summary and changes in the request's language (its base
+language, then English), and its screenshots' hashes.
+`GET /api/plugins/catalog/screenshot/:sha256` serves a picture after checking
+it.
+
 ## The catalogue
 
-The Plugin manager's **Apps** section lists what the catalogue offers for
+The Plugin manager's **Explore** view lists what the catalogue offers for
 this server: matching architecture, a shared protocol version and a server
-new enough (`min_host`). **Get** and **Update** download the archive, check
+new enough (`min_host`). **Install** and **Update** download the archive, check
 it against the SHA-256 in the signed index and install it with the ordinary
 installer. **Remove** uninstalls it.
 

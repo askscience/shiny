@@ -105,7 +105,7 @@ The shell is split by concern. Grouped:
 | Module | Role |
 |---|---|
 | `settingsWindow.js`, `preferences.js` | Settings window (section rail, panel stage, live manifest) + per-user preferences. |
-| `pluginsWindow.js`, `activePlugins.js`, `pluginIcon.js` | Plugin manager as an app store (Discover / Installed / Updates, detail pages), active set, icon resolution (theme icon → `icon.svg` → `icon.png`). |
+| `pluginsWindow.js`, `activePlugins.js`, `pluginIcon.js` | Plugin manager as a software centre (Explore / Installed / Updates, app pages with screenshots and what changed), active set, icon resolution (theme icon → `icon.svg` → `icon.png`). |
 | `pluginName.js` | A plugin's name on screen: a proper noun, the same in every language and place (dock, launcher, search, window titles, menus); its id with a capital, or its usual spelling (PDF). |
 | `craftStore.js` | Craft App Suite catalog + the background updater (install/update via `/api/plugins/store`, including an install still missing its AI control); also toggles an app's AI control (its MCP server). |
 | `webAppSurface.js` | Window surface for a framed plugin (`kind = "web"` or `"hybrid"`): the iframe that hosts its static site, the `shiny:context` hand-off (the LiteAura interface language and theme, with `color-scheme` so `prefers-color-scheme` follows), plus the page half of live AI control (detects `window[<app>].request` — looking again every 250 ms for up to two minutes after `load`, since a Craft app defines it only once its WebAssembly has started — and answers the core's control-channel proxy) and the file-input shim that gives every app's Open… the shell's picker. |

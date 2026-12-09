@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Enregistrement d'écran, diffusion en direct et montage vidéo par IA",
+  "plugin.capture.meta.summary": "Capture : enregistrez l'écran ou une fenêtre avec une bulle webcam, passez en direct, montez avec l'IA",
   "plugin.capture.widget.rec.name": "Enregistrement",
   "plugin.capture.widget.rec.description": "Démarrez et arrêtez un enregistrement d'écran, suivez-le en direct et lisez la dernière vidéo",
   "plugin.capture.widget.title": "Capture",

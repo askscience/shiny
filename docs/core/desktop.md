@@ -1102,43 +1102,49 @@ Settings (`web/js/settingsWindow.js`), Plugins (`pluginsWindow.js`) and Chats
 (`chatHistory.js`) are built-in windows, not plugin tiles. They share the window
 chrome and the UI library, and are opened from the right of the HUD.
 
-The Plugins window (`pluginsWindow.js`, `web/css/plugins.css`) speaks the
-editorial window language of Settings and the Installer: the window bar
-carries a mono "PLUGINS" name, the search, install-from-a-file and one mono
-status with a dot ("1 to update"); below it a numbered rail (01 Craft apps · 02
-Installed · 03 Updates · 04 Install activity, each with a mono count), a stage
-and a live manifest.
+The Plugins window (`pluginsWindow.js`, `web/css/plugins.css`) is a software
+centre. The window bar holds three views as tabs (the shared `segmented`
+control, with a count on Updates): **Explore**, **Installed** and
+**Updates**. On the left is Search (Back when a page is open), on the right a
+menu with Install from a file, Install activity and Refresh. Pages open over
+a view, and Back in the bar, Escape or the phone's Back (`pushBack`) closes
+them.
 
-- **Stage** — a mono "01 / 04" kicker over a large display title and a
-  one-line description, then an *index*: hairline rows with a mono number, the
-  app's icon, its name in display type, a muted line, mono metadata and one
-  arrow pill (Get / Update / Open, or Turn on for a plugin). A download fills
-  the row's own hairline in the accent. Craft opens with big display counts
-  (apps, installed, new) on hairlines and Get all; Installed has category chips;
-  Updates has Update all, Check for updates and the automatic-update switch;
-  Install activity is the log as mono lines on hairlines. The search lists
-  Craft apps and plugins in one index.
-- **Manifest** — the selected app (by default the newest one not installed):
-  its icon as a 3D slab — eight layers behind the face, each a step darker in
-  the app's brand colour, a sheen and a floor shadow — that the pointer or a
-  finger tilts; then the name, its line, the action, mono key/value rows
-  (version, latest, size, publisher, status), AI control, how its window opens,
-  links and removal with an inline confirmation.
-- **Narrower windows** — below 1080 px the manifest becomes a panel that slides
-  over the stage when an app is picked (back button or Escape closes it); below
-  760 px the rail becomes a numbered strip over the stage; below 560 px the index
-  drops its numbers and lines. A phone reads the same window.
+- **Explore** has a hero of featured catalogue apps (the shared `heroBanner`)
+  on their first real screenshot. Below it come the categories as tiles, a
+  grid of cards picked from the catalogue (not installed first), and the Craft
+  suite. A card shows the icon, the name, one line and a round action: Install,
+  Update, a ring while it downloads, or a check when it is there. A category
+  tile opens that category's cards. Craft apps have their own page with Get
+  all.
+- **Installed** shows how many plugins there are, how many are on and their
+  size, and a bar of the space by category. The updates waiting appear as a
+  dark boxed list: the first three, and "See all" for the Updates tab. Then
+  every installed app is a row of a boxed list, with its version, its line, a
+  ⋮ menu (Open, About, In the bar, Remove) and its switch.
+- **Updates** starts with the system and Ollama (`systemUpdates.js`: the
+  ring, the meters and a row per package). The apps follow, each with its
+  versions and a download button, then Update all, Check for updates and the
+  automatic-update switch.
+- **An app's page** has a 96 px icon, the name, "publisher · category ·
+  version", and the one action it offers now, with a bar while it installs.
+  Next come its screenshots in a row that scrolls, with arrow buttons. A row
+  of facts follows: Signed, download size, version (→ the new one), category,
+  status, or AI control for a Craft app. Then the description and a "What's
+  new in X" box with the changes of that version. Last are its settings: AI
+  control, Turned on, In the bar, Opens as, links and Remove (with a
+  confirmation).
 
-Motion follows Settings → Appearance → Motion: a section change cascades the
-stage in with `listReveal()`, counts roll (`rollNumber()`), a new selection
-brings the slab in with `cardEnter()` and the manifest with `listReveal()`.
-In CSS, per language: the slab turns slowly on a cinematic ease (kinetic),
-bobs on a spring (fluid) or orbits in depth with its shadow breathing (depth),
-and its tilt settles on the same curve; a hovered row slides its name
-(kinetic), springs its icon (fluid) or lifts its icon while the other rows step
-back (depth); the manifest panel slides on the matching curve. While the store
-is polled during a download only the percentages are patched in place, so the
-slab, hovers and scroll never reset.
+The texts, changes and screenshots come from the catalogue's store pages,
+served by the server in the user's language (see
+[process plugins](../plugins/process-plugins.md#store-pages)). A catalogue
+summary that starts with the app's name ("Music: …") is shown without it
+under the name. Screenshots are fetched with the session token from
+`/api/plugins/catalog/screenshot/:sha256` into object URLs.
+
+While the catalogue is polled during a download only the percentages (row
+lines, rings, the page's bar) are patched in place. The page is otherwise
+rebuilt when what it shows changes, cascading in with `listReveal()`.
 
 Craft icons come from `/api/plugins/store/icon` (so they show before the
 install); every other colour is a theme token.

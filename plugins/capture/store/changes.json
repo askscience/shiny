@@ -1,0 +1,109 @@
+{
+  "version": "0.2.2",
+  "changes": {
+    "en": [
+      "Tap the notification to watch your recording",
+      "Start, stop and watch recordings from a widget"
+    ],
+    "bg": [
+      "Докоснете известието, за да гледате записа си",
+      "Пускайте, спирайте и гледайте записи от джаджа"
+    ],
+    "cs": [
+      "Klepnutím na oznámení si přehrajete svůj záznam",
+      "Spouštějte, zastavujte a sledujte záznamy z widgetu"
+    ],
+    "da": [
+      "Tryk på notifikationen for at se din optagelse",
+      "Start, stop og se optagelser fra en widget"
+    ],
+    "de": [
+      "Ein Tipp auf die Mitteilung spielt deine Aufnahme ab",
+      "Aufnahmen per Widget starten, stoppen und ansehen"
+    ],
+    "el": [
+      "Πατήστε την ειδοποίηση για να δείτε την εγγραφή σας",
+      "Ξεκινήστε, σταματήστε και δείτε εγγραφές από γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca la notificación para ver tu grabación",
+      "Inicia, detén y mira grabaciones desde un widget"
+    ],
+    "et": [
+      "Puuduta teadet, et oma salvestist vaadata",
+      "Alusta, peata ja vaata salvestisi vidinast"
+    ],
+    "fi": [
+      "Napauta ilmoitusta, niin näet tallenteesi",
+      "Aloita, lopeta ja katso tallenteita pienoisohjelmasta"
+    ],
+    "fr": [
+      "Touchez la notification pour regarder votre enregistrement",
+      "Lancez, arrêtez et regardez vos enregistrements depuis un widget"
+    ],
+    "ga": [
+      "Tapáil an fógra chun féachaint ar do thaifeadadh",
+      "Tosaigh, stop agus féach ar thaifeadtaí ó ghiuirléid"
+    ],
+    "hr": [
+      "Dodirnite obavijest da pogledate svoju snimku",
+      "Pokrenite, zaustavite i gledajte snimke iz widgeta"
+    ],
+    "hu": [
+      "Koppints az értesítésre, és megnézheted a felvételt",
+      "Felvétel indítása, leállítása és visszanézése widgetből"
+    ],
+    "it": [
+      "Tocca la notifica per guardare la registrazione",
+      "Avvia, ferma e guarda le registrazioni da un widget"
+    ],
+    "lt": [
+      "Bakstelėkite pranešimą ir peržiūrėkite savo įrašą",
+      "Pradėkite, sustabdykite ir žiūrėkite įrašus iš valdiklio"
+    ],
+    "lv": [
+      "Pieskarieties paziņojumam, lai skatītos savu ierakstu",
+      "Sāciet, apturiet un skatieties ierakstus no logrīka"
+    ],
+    "mt": [
+      "Agħfas in-notifika biex tara r-reġistrazzjoni tiegħek",
+      "Ibda, waqqaf u ara r-reġistrazzjonijiet minn widget"
+    ],
+    "nl": [
+      "Tik op de melding om je opname te bekijken",
+      "Opnames starten, stoppen en bekijken vanuit een widget"
+    ],
+    "pl": [
+      "Stuknij powiadomienie, aby obejrzeć nagranie",
+      "Uruchamiaj, zatrzymuj i oglądaj nagrania z widżetu"
+    ],
+    "pt": [
+      "Toque na notificação para assistir à sua gravação",
+      "Inicie, pare e assista a gravações por um widget"
+    ],
+    "ro": [
+      "Atinge notificarea pentru a-ți viziona înregistrarea",
+      "Pornește, oprește și vizionează înregistrări dintr-un widget"
+    ],
+    "ru": [
+      "Нажмите на уведомление, чтобы посмотреть запись",
+      "Запускайте, останавливайте и смотрите записи из виджета"
+    ],
+    "sk": [
+      "Ťuknutím na upozornenie si pozriete svoj záznam",
+      "Spúšťajte, zastavujte a pozerajte záznamy z widgetu"
+    ],
+    "sl": [
+      "Tapnite obvestilo, da si ogledate svoj posnetek",
+      "Začnite, ustavite in glejte posnetke iz gradnika"
+    ],
+    "sv": [
+      "Tryck på aviseringen för att se din inspelning",
+      "Starta, stoppa och titta på inspelningar från en widget"
+    ],
+    "uk": [
+      "Торкніться сповіщення, щоб переглянути запис",
+      "Запускайте, зупиняйте й переглядайте записи з віджета"
+    ]
+  }
+}

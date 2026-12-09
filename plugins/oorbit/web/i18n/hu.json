@@ -1,4 +1,6 @@
 {
+  "plugin.oorbit.meta.description": "Oorbit: egy apró bolygó, amelynek társadalma valós időben jut el a kőkorszaktól az űrig, a barátaid bolygói mellett",
+  "plugin.oorbit.meta.summary": "Oorbit: lassú bolygós játék",
   "plugin.oorbit.widget.play.name": "Játék",
   "plugin.oorbit.widget.title": "Oorbit",
   "plugin.oorbit.widget.play": "Játék",

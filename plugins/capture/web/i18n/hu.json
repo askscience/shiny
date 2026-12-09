@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Képernyőfelvétel, élő közvetítés és MI-alapú videószerkesztő",
+  "plugin.capture.meta.summary": "Capture: rögzítsd a képernyőt vagy egy ablakot webkamera-buborékkal, közvetíts élőben, vágj MI-vel",
   "plugin.capture.widget.rec.name": "Felvétel",
   "plugin.capture.widget.rec.description": "Indítsa el és állítsa le a képernyőfelvételt, kövesse élőben, és játssza le a legutóbbi videót",
   "plugin.capture.widget.title": "Capture",

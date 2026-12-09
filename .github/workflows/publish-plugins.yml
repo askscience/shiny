@@ -5,6 +5,11 @@ name: Publish plugins
 # `plugins` release and the signed catalogue there (index.json) is updated.
 # Work in progress on main is not published until the version is raised.
 #
+# A plugin's store page (store/changes.json, store/screenshots/, the meta
+# texts in web/i18n) is published on its own, without a version bump: the
+# bundle and pictures go to the same release and the catalogue entry points
+# at them (scripts/plugin-catalog.py store).
+#
 # The catalogue is what servers newer than 0.2.9 read
 # (src/plugins/catalog.rs, DEFAULT_INDEX_URL). See docs/plugins/process-plugins.md.
 
@@ -13,6 +18,8 @@ on:
     branches: [main]
     paths:
       - "plugins/*/plugin.toml"
+      - "plugins/*/store/**"
+      - "plugins/*/web/i18n/**"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       names: ${{ steps.pending.outputs.names }}
+      store: ${{ steps.pending.outputs.store }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +64,10 @@ jobs:
           names=$(python3 scripts/plugin-catalog.py pending published/index.json | tr '\n' ' ')
           echo "pending: ${names:-none}"
           echo "names=${names% }" >> "$GITHUB_OUTPUT"
+          store=$(python3 scripts/plugin-catalog.py store published/index.json /tmp/store \
+            "https://github.com/${{ github.repository }}/releases/download/$CATALOG_RELEASE" --check | tr '\n' ' ')
+          echo "store pages changed: ${store:-none}"
+          echo "store=${store% }" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -159,15 +171,33 @@ jobs:
           retention-days: 14
 
   publish:
-    needs: build
+    needs: [plan, build]
+    # Also when only store pages changed (the build was skipped).
+    if: >-
+      always() && needs.plan.result == 'success' && needs.build.result != 'failure'
+      && needs.build.result != 'cancelled'
+      && (needs.plan.outputs.names != '' || needs.plan.outputs.store != '')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/download-artifact@v4
+        if: needs.build.result == 'success'
         with:
           name: plugin-archives
           path: out
+
+      - uses: actions/download-artifact@v4
+        if: needs.build.result != 'success'
+        with:
+          name: published-catalogue
+          path: out
+
+      - name: Attach the store pages
+        run: |
+          set -euo pipefail
+          python3 scripts/plugin-catalog.py store out/index.json out/store \
+            "https://github.com/${{ github.repository }}/releases/download/$CATALOG_RELEASE"
 
       - name: Import signing key
         id: signing
@@ -205,8 +235,14 @@ jobs:
               --notes "Plugin archives and their signed catalogue (index.json). Updated whenever a plugin's version goes up; servers read it on their own." \
               --latest=false
           fi
-          # Archives first: the catalogue must never point at a missing file.
-          gh release upload "$CATALOG_RELEASE" out/*.tar.gz --clobber
+          # Archives and store pages first: the catalogue must never point at
+          # a missing file.
+          if compgen -G "out/store/*" >/dev/null; then
+            gh release upload "$CATALOG_RELEASE" out/store/* --clobber
+          fi
+          if compgen -G "out/*.tar.gz" >/dev/null; then
+            gh release upload "$CATALOG_RELEASE" out/*.tar.gz --clobber
+          fi
           # A server that reads the catalogue between these two files finds a
           # signature that does not match and asks again two minutes later.
           gh release upload "$CATALOG_RELEASE" out/index.json out/index.json.sig --clobber

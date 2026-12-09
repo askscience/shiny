@@ -1,0 +1,83 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "CPU and memory at a glance in a desktop widget"
+    ],
+    "bg": [
+      "Процесор и памет с един поглед в джаджа на работния плот"
+    ],
+    "cs": [
+      "Procesor a paměť na první pohled ve widgetu na ploše"
+    ],
+    "da": [
+      "CPU og hukommelse med ét blik i en widget på skrivebordet"
+    ],
+    "de": [
+      "CPU und Arbeitsspeicher auf einen Blick als Desktop-Widget"
+    ],
+    "el": [
+      "CPU και μνήμη με μια ματιά σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "CPU y memoria de un vistazo en un widget de escritorio"
+    ],
+    "et": [
+      "Protsessor ja mälu ühe pilguga töölaua vidinas"
+    ],
+    "fi": [
+      "Suoritin ja muisti yhdellä silmäyksellä työpöydällä"
+    ],
+    "fr": [
+      "Processeur et mémoire en un coup d'œil dans un widget"
+    ],
+    "ga": [
+      "LAP agus cuimhne d'aon sracfhéachaint i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Procesor i memorija na prvi pogled u widgetu"
+    ],
+    "hu": [
+      "Processzor és memória egy pillantással, asztali widgetben"
+    ],
+    "it": [
+      "CPU e memoria a colpo d'occhio in un widget sul desktop"
+    ],
+    "lt": [
+      "Procesorius ir atmintis iš pirmo žvilgsnio darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Procesors un atmiņa vienā mirklī darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "CPU u memorja f'daqqa t'għajn f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Processor en geheugen in één oogopslag in een bureaubladwidget"
+    ],
+    "pl": [
+      "Procesor i pamięć w mgnieniu oka w widżecie na pulpicie"
+    ],
+    "pt": [
+      "CPU e memória de relance em um widget da área de trabalho"
+    ],
+    "ro": [
+      "Procesor și memorie dintr-o privire, într-un widget pe desktop"
+    ],
+    "ru": [
+      "Процессор и память с одного взгляда в виджете"
+    ],
+    "sk": [
+      "Procesor a pamäť na prvý pohľad vo widgete na ploche"
+    ],
+    "sl": [
+      "Procesor in pomnilnik na prvi pogled v gradniku na namizju"
+    ],
+    "sv": [
+      "CPU och minne med en blick i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Процесор і пам'ять з першого погляду у віджеті"
+    ]
+  }
+}

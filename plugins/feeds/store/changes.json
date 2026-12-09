@@ -1,0 +1,109 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "Tap a news notification to read the article",
+      "Latest headlines in a desktop widget"
+    ],
+    "bg": [
+      "Докоснете известие за новина, за да прочетете статията",
+      "Последните заглавия в джаджа на работния плот"
+    ],
+    "cs": [
+      "Klepnutím na oznámení o novince si přečtete článek",
+      "Nejnovější titulky ve widgetu na ploše"
+    ],
+    "da": [
+      "Tryk på en nyhedsnotifikation for at læse artiklen",
+      "De seneste overskrifter i en widget på skrivebordet"
+    ],
+    "de": [
+      "Ein Tipp auf eine Nachrichten-Mitteilung öffnet den Artikel",
+      "Die neuesten Schlagzeilen als Desktop-Widget"
+    ],
+    "el": [
+      "Πατήστε μια ειδοποίηση ειδήσεων για να διαβάσετε το άρθρο",
+      "Οι τελευταίοι τίτλοι σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca una notificación de noticias para leer el artículo",
+      "Los últimos titulares en un widget de escritorio"
+    ],
+    "et": [
+      "Puuduta uudisteadet, et artiklit lugeda",
+      "Värskeimad pealkirjad töölaua vidinas"
+    ],
+    "fi": [
+      "Napauta uutisilmoitusta lukeaksesi artikkelin",
+      "Tuoreimmat otsikot työpöydän pienoisohjelmassa"
+    ],
+    "fr": [
+      "Touchez une notification d'actualité pour lire l'article",
+      "Les derniers titres dans un widget du bureau"
+    ],
+    "ga": [
+      "Tapáil fógra nuachta chun an t-alt a léamh",
+      "Na ceannlínte is déanaí i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Dodirnite obavijest o vijesti da pročitate članak",
+      "Najnoviji naslovi u widgetu na radnoj površini"
+    ],
+    "hu": [
+      "Koppints egy hírértesítésre, és elolvashatod a cikket",
+      "A legfrissebb címek egy asztali widgetben"
+    ],
+    "it": [
+      "Tocca la notifica di una notizia per leggere l'articolo",
+      "Gli ultimi titoli in un widget sul desktop"
+    ],
+    "lt": [
+      "Bakstelėkite naujienos pranešimą ir skaitykite straipsnį",
+      "Naujausios antraštės darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Pieskarieties ziņu paziņojumam, lai lasītu rakstu",
+      "Jaunākie virsraksti darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "Agħfas notifika tal-aħbarijiet biex taqra l-artiklu",
+      "L-aħħar titli f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Tik op een nieuwsmelding om het artikel te lezen",
+      "De nieuwste koppen in een bureaubladwidget"
+    ],
+    "pl": [
+      "Stuknij powiadomienie o wiadomości, aby przeczytać artykuł",
+      "Najnowsze nagłówki w widżecie na pulpicie"
+    ],
+    "pt": [
+      "Toque em uma notificação de notícia para ler o artigo",
+      "As últimas manchetes em um widget da área de trabalho"
+    ],
+    "ro": [
+      "Atinge o notificare de știri pentru a citi articolul",
+      "Cele mai noi titluri într-un widget pe desktop"
+    ],
+    "ru": [
+      "Нажмите на уведомление о новости, чтобы прочитать статью",
+      "Свежие заголовки в виджете на рабочем столе"
+    ],
+    "sk": [
+      "Ťuknutím na upozornenie o novinke si prečítate článok",
+      "Najnovšie titulky vo widgete na ploche"
+    ],
+    "sl": [
+      "Tapnite obvestilo o novici, da preberete članek",
+      "Najnovejši naslovi v gradniku na namizju"
+    ],
+    "sv": [
+      "Tryck på en nyhetsavisering för att läsa artikeln",
+      "De senaste rubrikerna i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Торкніться сповіщення про новину, щоб прочитати статтю",
+      "Найсвіжіші заголовки у віджеті на робочому столі"
+    ]
+  }
+}

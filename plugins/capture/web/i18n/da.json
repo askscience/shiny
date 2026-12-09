@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Skærmoptagelse, livestreaming og en videoredigering med AI",
+  "plugin.capture.meta.summary": "Capture: optag skærmen eller et vindue med en webcamboble, gå live, redigér med AI",
   "plugin.capture.widget.rec.name": "Optagelse",
   "plugin.capture.widget.rec.description": "Start og stop en skærmoptagelse, følg den live og afspil den seneste video",
   "plugin.capture.widget.title": "Capture",

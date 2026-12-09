@@ -1,0 +1,83 @@
+{
+  "version": "0.1.9",
+  "changes": {
+    "en": [
+      "Recent documents in a desktop widget, with a preview"
+    ],
+    "bg": [
+      "Последните документи в джаджа на работния плот, с преглед"
+    ],
+    "cs": [
+      "Nedávné dokumenty ve widgetu na ploše, s náhledem"
+    ],
+    "da": [
+      "Seneste dokumenter i en widget på skrivebordet, med forhåndsvisning"
+    ],
+    "de": [
+      "Zuletzt geöffnete Dokumente als Desktop-Widget, mit Vorschau"
+    ],
+    "el": [
+      "Πρόσφατα έγγραφα σε γραφικό στοιχείο, με προεπισκόπηση"
+    ],
+    "es": [
+      "Documentos recientes en un widget de escritorio, con vista previa"
+    ],
+    "et": [
+      "Viimased dokumendid töölaua vidinas, koos eelvaatega"
+    ],
+    "fi": [
+      "Viimeisimmät asiakirjat työpöydällä esikatselun kera"
+    ],
+    "fr": [
+      "Documents récents dans un widget du bureau, avec aperçu"
+    ],
+    "ga": [
+      "Doiciméid le déanaí i ngiuirléid deisce, le réamhamharc"
+    ],
+    "hr": [
+      "Nedavni dokumenti u widgetu na radnoj površini, s pregledom"
+    ],
+    "hu": [
+      "Legutóbbi dokumentumok asztali widgetben, előnézettel"
+    ],
+    "it": [
+      "Documenti recenti in un widget sul desktop, con anteprima"
+    ],
+    "lt": [
+      "Naujausi dokumentai darbalaukio valdiklyje su peržiūra"
+    ],
+    "lv": [
+      "Nesenie dokumenti darbvirsmas logrīkā ar priekšskatījumu"
+    ],
+    "mt": [
+      "Dokumenti riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+    ],
+    "nl": [
+      "Recente documenten in een bureaubladwidget, met voorbeeld"
+    ],
+    "pl": [
+      "Ostatnie dokumenty w widżecie na pulpicie, z podglądem"
+    ],
+    "pt": [
+      "Documentos recentes em um widget da área de trabalho, com prévia"
+    ],
+    "ro": [
+      "Documente recente într-un widget pe desktop, cu previzualizare"
+    ],
+    "ru": [
+      "Недавние документы в виджете на рабочем столе, с превью"
+    ],
+    "sk": [
+      "Nedávne dokumenty vo widgete na ploche, s náhľadom"
+    ],
+    "sl": [
+      "Nedavni dokumenti v gradniku na namizju, s predogledom"
+    ],
+    "sv": [
+      "Senaste dokumenten i en widget på skrivbordet, med förhandsvisning"
+    ],
+    "uk": [
+      "Недавні документи у віджеті на робочому столі, з попереднім переглядом"
+    ]
+  }
+}

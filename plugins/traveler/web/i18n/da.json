@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Turregistrering, GPS, dagbog, kort og navigation til AI-assistenten",
+  "plugin.traveler.meta.summary": "Turregistrering, GPS, dagbog, kort, navigation",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Rejse",
   "plugin.traveler.widget.trip.description": "Hvor du er, hvor langt du er kommet i dag og hvor hurtigt, med dit seneste dagbogsindlæg",

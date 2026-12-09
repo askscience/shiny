@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Skärminspelning, livesändning och en videoredigerare med AI",
+  "plugin.capture.meta.summary": "Capture: spela in skärmen eller ett fönster med en webbkamerabubbla, sänd live, redigera med AI",
   "plugin.capture.widget.rec.name": "Inspelning",
   "plugin.capture.widget.rec.description": "Starta och stoppa en skärminspelning, följ den live och spela upp den senaste videon",
   "plugin.capture.widget.title": "Capture",

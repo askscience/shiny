@@ -1,0 +1,135 @@
+{
+  "version": "0.1.6",
+  "changes": {
+    "en": [
+      "What's playing, with its controls, in a desktop widget",
+      "Opens on a home with trending tracks and shelves",
+      "A floating player, compact on phones"
+    ],
+    "bg": [
+      "Какво звучи и бутоните за управление в джаджа на работния плот",
+      "Отваря се на начална страница с актуални песни и рафтове",
+      "Плаващ плейър, компактен на телефона"
+    ],
+    "cs": [
+      "Co právě hraje, s ovládáním, ve widgetu na ploše",
+      "Otevírá se na domovské stránce s populárními skladbami a policemi",
+      "Plovoucí přehrávač, na telefonu kompaktní"
+    ],
+    "da": [
+      "Det, der spiller, med knapper, i en widget på skrivebordet",
+      "Åbner på en forside med populære numre og hylder",
+      "En svævende afspiller, kompakt på telefonen"
+    ],
+    "de": [
+      "Was gerade läuft, mit Steuerung, als Desktop-Widget",
+      "Startet auf einer Startseite mit angesagten Titeln und Regalen",
+      "Ein schwebender Player, kompakt auf dem Handy"
+    ],
+    "el": [
+      "Τι παίζει τώρα, με τα χειριστήρια, σε γραφικό στοιχείο",
+      "Ανοίγει σε αρχική σελίδα με δημοφιλή κομμάτια και ράφια",
+      "Αιωρούμενο πρόγραμμα αναπαραγωγής, συμπαγές στο κινητό"
+    ],
+    "es": [
+      "Lo que suena, con sus controles, en un widget de escritorio",
+      "Se abre en un inicio con temas en tendencia y estanterías",
+      "Un reproductor flotante, compacto en el móvil"
+    ],
+    "et": [
+      "Mis praegu mängib, koos nuppudega, töölaua vidinas",
+      "Avaneb avalehel populaarsete lugude ja riiulitega",
+      "Hõljuv mängija, telefonis kompaktne"
+    ],
+    "fi": [
+      "Soiva kappale ohjaimineen työpöydän pienoisohjelmassa",
+      "Avautuu etusivulle, jossa on suosittuja kappaleita ja hyllyjä",
+      "Kelluva soitin, puhelimessa tiivis"
+    ],
+    "fr": [
+      "Le titre en cours et ses commandes dans un widget du bureau",
+      "S'ouvre sur un accueil avec titres tendance et étagères",
+      "Un lecteur flottant, compact sur téléphone"
+    ],
+    "ga": [
+      "An rud atá ag seinm, lena rialtáin, i ngiuirléid deisce",
+      "Osclaíonn sé ar leathanach baile le rianta faiseanta agus seilfeanna",
+      "Seinnteoir ar snámh, dlúth ar an bhfón"
+    ],
+    "hr": [
+      "Što svira, s kontrolama, u widgetu na radnoj površini",
+      "Otvara se na početnoj s popularnim pjesmama i policama",
+      "Plutajući player, kompaktan na telefonu"
+    ],
+    "hu": [
+      "Ami éppen szól, vezérlőkkel, egy asztali widgetben",
+      "Kezdőlappal nyílik, felkapott számokkal és polcokkal",
+      "Lebegő lejátszó, telefonon kompakt"
+    ],
+    "it": [
+      "Il brano in riproduzione e i comandi in un widget sul desktop",
+      "Si apre su una home con brani di tendenza e scaffali",
+      "Un lettore fluttuante, compatto sul telefono"
+    ],
+    "lt": [
+      "Dabar grojama daina su mygtukais darbalaukio valdiklyje",
+      "Atsidaro pradžios puslapyje su populiariais kūriniais ir lentynomis",
+      "Plaukiojantis grotuvas, telefone kompaktiškas"
+    ],
+    "lv": [
+      "Tas, kas skan, ar vadīklām, darbvirsmas logrīkā",
+      "Atveras sākumlapā ar populāriem skaņdarbiem un plauktiem",
+      "Peldošs atskaņotājs, tālrunī kompakts"
+    ],
+    "mt": [
+      "Dak li qed idoqq, bil-kontrolli, f'widget fuq id-desktop",
+      "Jiftaħ fuq paġna ewlenija b'kanzunetti popolari u xkafef",
+      "Player li jżomm fil-wiċċ, kompatt fuq il-mowbajl"
+    ],
+    "nl": [
+      "Wat er speelt, met bediening, in een bureaubladwidget",
+      "Opent op een startpagina met populaire nummers en schappen",
+      "Een zwevende speler, compact op de telefoon"
+    ],
+    "pl": [
+      "To, co gra, wraz ze sterowaniem, w widżecie na pulpicie",
+      "Otwiera się na stronie głównej z popularnymi utworami i półkami",
+      "Pływający odtwarzacz, kompaktowy na telefonie"
+    ],
+    "pt": [
+      "O que está tocando, com os controles, em um widget",
+      "Abre em uma página inicial com faixas em alta e prateleiras",
+      "Um player flutuante, compacto no celular"
+    ],
+    "ro": [
+      "Ce se aude acum, cu comenzile, într-un widget pe desktop",
+      "Se deschide pe o pagină de start cu piese în trend și rafturi",
+      "Un player plutitor, compact pe telefon"
+    ],
+    "ru": [
+      "Что играет сейчас, с кнопками управления, в виджете",
+      "Открывается на главной с популярными треками и подборками",
+      "Плавающий плеер, компактный на телефоне"
+    ],
+    "sk": [
+      "Čo práve hrá, s ovládaním, vo widgete na ploche",
+      "Otvára sa na domovskej stránke s populárnymi skladbami a policami",
+      "Plávajúci prehrávač, na telefóne kompaktný"
+    ],
+    "sl": [
+      "Kar se predvaja, s kontrolniki, v gradniku na namizju",
+      "Odpre se na začetni strani s priljubljenimi skladbami in policami",
+      "Plavajoči predvajalnik, na telefonu kompakten"
+    ],
+    "sv": [
+      "Det som spelas, med kontroller, i en widget på skrivbordet",
+      "Öppnar på en startsida med populära låtar och hyllor",
+      "En svävande spelare, kompakt på telefonen"
+    ],
+    "uk": [
+      "Що зараз грає, з керуванням, у віджеті на робочому столі",
+      "Відкривається на головній з популярними треками та добірками",
+      "Плаваючий плеєр, компактний на телефоні"
+    ]
+  }
+}

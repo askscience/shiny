@@ -70,6 +70,10 @@ const INDEX_TTL: Duration = Duration::from_secs(6 * 3600);
 const RETRY_TTL: Duration = Duration::from_secs(120);
 const MAX_INDEX_BYTES: usize = 1024 * 1024;
 const MAX_ARCHIVE_BYTES: u64 = 512 * 1024 * 1024;
+const MAX_STORE_BYTES: u64 = 1024 * 1024;
+const MAX_SCREENSHOT_BYTES: u64 = 4 * 1024 * 1024;
+/// Store bundles and screenshots, by SHA-256 (in the plugins directory).
+const STORE_CACHE_DIR: &str = ".catalog-store";
 /// Remembers which defaults were installed once (in the plugins directory).
 const SEEDED_FILE: &str = ".catalog-seeded.json";
 
@@ -152,6 +156,68 @@ pub struct Entry {
     /// installing it carries their activation over and uninstalls them.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub replaces: Vec<String>,
+    /// The plugin's store page ([`StoreBundle`]): localized texts, the
+    /// changes of this version and screenshots. Absent in older indexes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub store: Option<StoreRef>,
+}
+
+/// Where a plugin's store bundle is, and how to check it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StoreRef {
+    pub url: String,
+    pub sha256: String,
+    pub size: u64,
+}
+
+/// A plugin's store page, as `scripts/plugin-store.py` writes it: kept apart
+/// from the index so the index stays small, checked by the SHA-256 the
+/// signed index gives for it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct StoreBundle {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub version: String,
+    /// Language code -> `{"description": .., "summary": ..}`.
+    #[serde(default)]
+    pub i18n: HashMap<String, HashMap<String, String>>,
+    /// Language code -> what changed in `version`, one short line each.
+    #[serde(default)]
+    pub changes: HashMap<String, Vec<String>>,
+    #[serde(default)]
+    pub screenshots: Vec<Screenshot>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Screenshot {
+    pub url: String,
+    pub sha256: String,
+    pub size: u64,
+    #[serde(default)]
+    pub width: u32,
+    #[serde(default)]
+    pub height: u32,
+}
+
+impl StoreBundle {
+    /// The value for `locale`, its base language, then English.
+    fn pick<'a, T>(map: &'a HashMap<String, T>, locale: &str) -> Option<&'a T> {
+        let base = locale.split(['-', '_']).next().unwrap_or(locale);
+        [locale, base, "en"].into_iter().find_map(|code| map.get(code))
+    }
+
+    fn text(&self, locale: &str, field: &str) -> Option<String> {
+        let base = locale.split(['-', '_']).next().unwrap_or(locale);
+        [locale, base, "en"]
+            .into_iter()
+            .filter_map(|code| self.i18n.get(code))
+            .find_map(|t| t.get(field).filter(|v| !v.trim().is_empty()).cloned())
+    }
+
+    fn changes_for(&self, locale: &str) -> Vec<String> {
+        Self::pick(&self.changes, locale).cloned().unwrap_or_default()
+    }
 }
 
 impl Entry {
@@ -349,6 +415,9 @@ struct Inner {
     cached: parking_lot::Mutex<Option<Cached>>,
     refreshing: AtomicBool,
     status: parking_lot::Mutex<HashMap<String, Status>>,
+    /// Store bundles by SHA-256.
+    store: parking_lot::Mutex<HashMap<String, Arc<StoreBundle>>>,
+    store_loading: AtomicBool,
 }
 
 impl Catalog {
@@ -369,6 +438,8 @@ impl Catalog {
                 cached: parking_lot::Mutex::new(None),
                 refreshing: AtomicBool::new(false),
                 status: parking_lot::Mutex::new(HashMap::new()),
+                store: parking_lot::Mutex::new(HashMap::new()),
+                store_loading: AtomicBool::new(false),
             }),
         }
     }
@@ -494,6 +565,110 @@ impl Catalog {
         );
     }
 
+    /// Fetch, check and cache the store bundles `offers` point at that are
+    /// not in memory yet, in the background. Bundles live on disk by hash, so
+    /// a restart does not download them again.
+    fn spawn_store_load(&self, cache_dir: PathBuf, refs: Vec<StoreRef>) {
+        if self.missing_store(&refs).is_empty() || self.inner.store_loading.swap(true, Ordering::SeqCst) {
+            return;
+        }
+        let catalog = self.clone();
+        tokio::spawn(async move {
+            catalog.load_store(&cache_dir, refs).await;
+            catalog.inner.store_loading.store(false, Ordering::SeqCst);
+        });
+    }
+
+    fn missing_store(&self, refs: &[StoreRef]) -> Vec<StoreRef> {
+        let store = self.inner.store.lock();
+        refs.iter()
+            .filter(|r| !store.contains_key(&r.sha256.to_ascii_lowercase()))
+            .cloned()
+            .collect()
+    }
+
+    async fn load_store(&self, cache_dir: &Path, refs: Vec<StoreRef>) {
+        for r in self.missing_store(&refs) {
+            match self.cached_blob(cache_dir, &r.url, &r.sha256, MAX_STORE_BYTES.min(r.size.max(1))).await {
+                Ok(bytes) => match serde_json::from_slice::<StoreBundle>(&bytes) {
+                    Ok(bundle) => {
+                        self.inner.store.lock().insert(r.sha256.to_ascii_lowercase(), Arc::new(bundle));
+                    }
+                    Err(error) => tracing::warn!("plugin store page {}: {error}", r.url),
+                },
+                Err(error) => tracing::info!("plugin store page {}: {error}", r.url),
+            }
+        }
+    }
+
+    /// Bytes with a known SHA-256: from the cache directory when present,
+    /// else downloaded, checked and written there.
+    async fn cached_blob(&self, cache_dir: &Path, url: &str, sha256: &str, max: u64) -> Result<Vec<u8>, String> {
+        let sha = sha256.to_ascii_lowercase();
+        if sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(format!("bad checksum '{sha256}'"));
+        }
+        let path = cache_dir.join(&sha);
+        if let Ok(bytes) = std::fs::read(&path) {
+            if hex::encode(sha2::Sha256::digest(&bytes)) == sha {
+                return Ok(bytes);
+            }
+            let _ = std::fs::remove_file(&path);
+        }
+        let bytes = self.fetch(url, max, None).await?;
+        let actual = hex::encode(sha2::Sha256::digest(&bytes));
+        if actual != sha {
+            return Err(format!("checksum mismatch for {url}: expected {sha}, got {actual}"));
+        }
+        if std::fs::create_dir_all(cache_dir).is_ok() {
+            let tmp = cache_dir.join(format!(".{sha}.part"));
+            if std::fs::write(&tmp, &bytes).is_ok() {
+                let _ = std::fs::rename(&tmp, &path);
+            }
+        }
+        Ok(bytes)
+    }
+
+    /// The bundle an entry points at, when it has been loaded.
+    fn store_of(&self, entry: &Entry) -> Option<Arc<StoreBundle>> {
+        let r = entry.store.as_ref()?;
+        self.inner.store.lock().get(&r.sha256.to_ascii_lowercase()).cloned()
+    }
+
+    /// A screenshot of an offered plugin, by its SHA-256.
+    pub async fn screenshot(&self, state: &AppState, sha256: &str) -> Option<Vec<u8>> {
+        let sha = sha256.to_ascii_lowercase();
+        let cache_dir = PathBuf::from(&state.config.plugins_dir).join(STORE_CACHE_DIR);
+        let find = || {
+            let store = self.inner.store.lock();
+            store
+                .values()
+                .flat_map(|b| b.screenshots.iter())
+                .find(|s| s.sha256.eq_ignore_ascii_case(&sha))
+                .cloned()
+        };
+        let shot = match find() {
+            Some(shot) => shot,
+            // Asked before the store pages were loaded (a fresh start).
+            None => {
+                let index = self.index(false).await.ok()?;
+                let refs: Vec<StoreRef> = index.offers().iter().filter_map(|e| e.store.clone()).collect();
+                self.load_store(&cache_dir, refs).await;
+                find()?
+            }
+        };
+        match self
+            .cached_blob(&cache_dir, &shot.url, &shot.sha256, MAX_SCREENSHOT_BYTES.min(shot.size.max(1)))
+            .await
+        {
+            Ok(bytes) => Some(bytes),
+            Err(error) => {
+                tracing::info!("plugin screenshot: {error}");
+                None
+            }
+        }
+    }
+
     fn busy(&self, name: &str) -> bool {
         self.inner
             .status
@@ -526,12 +701,41 @@ impl Catalog {
             Some(Err(error)) => (None, Some(error)),
             None => (None, None),
         };
-        let plugins: Vec<serde_json::Value> = index
+        let offers: Vec<&Entry> = index
             .as_ref()
             .map(|index| index.offers())
-            .unwrap_or_default()
+            .unwrap_or_default();
+        let refs: Vec<StoreRef> = offers.iter().filter_map(|e| e.store.clone()).collect();
+        self.spawn_store_load(
+            PathBuf::from(&state.config.plugins_dir).join(STORE_CACHE_DIR),
+            refs,
+        );
+        let locale = crate::i18n::current_locale();
+        let plugins: Vec<serde_json::Value> = offers
             .into_iter()
             .map(|entry| {
+                let store = self.store_of(entry);
+                let text = |field: &str, fallback: &str| {
+                    store
+                        .as_ref()
+                        .and_then(|b| b.text(&locale, field))
+                        .unwrap_or_else(|| fallback.to_string())
+                };
+                // Changes are shown for the version they describe only.
+                let changes = store
+                    .as_ref()
+                    .filter(|b| b.version == entry.version)
+                    .map(|b| b.changes_for(&locale))
+                    .unwrap_or_default();
+                let screenshots: Vec<serde_json::Value> = store
+                    .as_ref()
+                    .map(|b| {
+                        b.screenshots
+                            .iter()
+                            .map(|s| json!({ "sha256": s.sha256, "width": s.width, "height": s.height }))
+                            .collect()
+                    })
+                    .unwrap_or_default();
                 let installed_version = installed.get(&entry.name).cloned();
                 let update_available = installed_version
                     .as_deref()
@@ -541,8 +745,10 @@ impl Catalog {
                 json!({
                     "name": entry.name,
                     "version": entry.version,
-                    "description": entry.description,
-                    "summary": entry.summary,
+                    "description": text("description", &entry.description),
+                    "summary": text("summary", &entry.summary),
+                    "changes": changes,
+                    "screenshots": screenshots,
                     "category": entry.category,
                     "size": entry.size,
                     "installed_version": installed_version,
@@ -556,7 +762,8 @@ impl Catalog {
             })
             .collect();
         json!({
-            "refreshing": self.inner.refreshing.load(Ordering::SeqCst),
+            "refreshing": self.inner.refreshing.load(Ordering::SeqCst)
+                || self.inner.store_loading.load(Ordering::SeqCst),
             "release": index.as_ref().map(|i| i.release.clone()),
             // No network is a wait; anything else (not published yet, a bad
             // signature) is the catalogue being unavailable.
@@ -907,6 +1114,33 @@ pub async fn catalog_refresh(
     ))
 }
 
+/// GET /api/plugins/catalog/screenshot/:sha256 — a store screenshot.
+pub async fn catalog_screenshot(
+    State(state): State<AppState>,
+    Extension(_traveler): Extension<Traveler>,
+    axum::extract::Path(sha): axum::extract::Path<String>,
+) -> Result<axum::response::Response, AppError> {
+    use axum::response::IntoResponse;
+    let bytes = state
+        .catalog
+        .screenshot(&state, &sha)
+        .await
+        .ok_or_else(|| AppError::NotFound(format!("no screenshot '{sha}'")))?;
+    let mime = match bytes.get(..4) {
+        Some([0x89, b'P', b'N', b'G']) => "image/png",
+        Some([b'R', b'I', b'F', b'F']) => "image/webp",
+        _ => "image/jpeg",
+    };
+    Ok((
+        [
+            (axum::http::header::CONTENT_TYPE, mime),
+            (axum::http::header::CACHE_CONTROL, "private, max-age=31536000, immutable"),
+        ],
+        bytes,
+    )
+        .into_response())
+}
+
 /// POST /api/plugins/catalog/install  body {"name":"word"} — install or update.
 pub async fn catalog_install(
     State(state): State<AppState>,
@@ -968,6 +1202,7 @@ mod tests {
             sha256: String::new(),
             min_host: None,
             replaces: Vec::new(),
+            store: None,
         };
         assert!(entry(host_arch(), proto::PROTOCOL_MIN, proto::PROTOCOL_MAX).compatible());
         assert!(!entry("sparc", proto::PROTOCOL_MIN, proto::PROTOCOL_MAX).compatible());
@@ -977,6 +1212,60 @@ mod tests {
             proto::PROTOCOL_MAX + 2
         )
         .compatible());
+    }
+
+    #[test]
+    fn a_store_bundle_reads_in_the_language_asked_with_english_behind() {
+        let bundle: StoreBundle = serde_json::from_value(json!({
+            "name": "word", "version": "1.2.0",
+            "i18n": {
+                "en": {"description": "Write documents", "summary": "Docs"},
+                "it": {"description": "Scrivi documenti", "summary": ""},
+                "pt": {"description": "Escreva documentos"}
+            },
+            "changes": {"en": ["Faster"], "it": ["Più veloce"]},
+            "screenshots": [{"url": "https://github.com/x.png", "sha256": "ab", "size": 3}]
+        }))
+        .unwrap();
+        assert_eq!(bundle.text("it", "description").as_deref(), Some("Scrivi documenti"));
+        // An empty translation falls back to English.
+        assert_eq!(bundle.text("it", "summary").as_deref(), Some("Docs"));
+        assert_eq!(bundle.text("pt-BR", "description").as_deref(), Some("Escreva documentos"));
+        assert_eq!(bundle.text("ja", "description").as_deref(), Some("Write documents"));
+        assert_eq!(bundle.changes_for("it"), vec!["Più veloce".to_string()]);
+        assert_eq!(bundle.changes_for("de"), vec!["Faster".to_string()]);
+        assert_eq!(bundle.screenshots[0].width, 0);
+    }
+
+    #[test]
+    fn an_index_entry_reads_and_writes_its_store_page_additively() {
+        let mut value = serde_json::to_value(offer("word", "1.0.0", None)).unwrap();
+        assert!(value.get("store").is_none());
+        value["store"] = json!({"url": "https://github.com/s.json", "sha256": "cd", "size": 9});
+        let entry: Entry = serde_json::from_value(value).unwrap();
+        assert_eq!(entry.store.unwrap().size, 9);
+    }
+
+    #[tokio::test]
+    async fn a_cached_blob_is_checked_against_its_hash() {
+        let dir = tempfile::tempdir().unwrap();
+        let src = dir.path().join("shot.png");
+        std::fs::write(&src, b"pixels").unwrap();
+        let sha = hex::encode(sha2::Sha256::digest(b"pixels"));
+        let mut settings = catalog().inner.settings.clone();
+        settings.allow_any_host = true;
+        let c = Catalog::new(settings);
+        let cache = dir.path().join("cache");
+        let url = format!("file://{}", src.display());
+        assert_eq!(c.cached_blob(&cache, &url, &sha, 100).await.unwrap(), b"pixels");
+        // Served from the cache once the source is gone.
+        std::fs::remove_file(&src).unwrap();
+        assert_eq!(c.cached_blob(&cache, &url, &sha, 100).await.unwrap(), b"pixels");
+        // A wrong hash is refused.
+        std::fs::write(&src, b"other").unwrap();
+        let wrong = hex::encode(sha2::Sha256::digest(b"nope"));
+        assert!(c.cached_blob(&cache, &url, &wrong, 100).await.is_err());
+        assert!(c.cached_blob(&cache, &url, "../etc", 100).await.is_err());
     }
 
     #[test]
@@ -1002,6 +1291,7 @@ mod tests {
             sha256: String::new(),
             min_host: min_host.map(str::to_string),
             replaces: Vec::new(),
+            store: None,
         }
     }
 

@@ -1,0 +1,83 @@
+{
+  "version": "0.1.3",
+  "changes": {
+    "en": [
+      "Write and tick off a note right on the desktop"
+    ],
+    "bg": [
+      "Пишете и отмятайте бележка направо на работния плот"
+    ],
+    "cs": [
+      "Pište a odškrtávejte poznámku přímo na ploše"
+    ],
+    "da": [
+      "Skriv og afkryds en note direkte på skrivebordet"
+    ],
+    "de": [
+      "Eine Notiz direkt auf dem Desktop schreiben und abhaken"
+    ],
+    "el": [
+      "Γράψτε και τσεκάρετε μια σημείωση απευθείας στην επιφάνεια εργασίας"
+    ],
+    "es": [
+      "Escribe y marca una nota directamente en el escritorio"
+    ],
+    "et": [
+      "Kirjuta ja märgi märkmeid otse töölaual"
+    ],
+    "fi": [
+      "Kirjoita ja ruksaa muistiinpano suoraan työpöydällä"
+    ],
+    "fr": [
+      "Écrivez et cochez une note directement sur le bureau"
+    ],
+    "ga": [
+      "Scríobh agus ticeáil nóta díreach ar an deasc"
+    ],
+    "hr": [
+      "Pišite i označujte bilješku izravno na radnoj površini"
+    ],
+    "hu": [
+      "Jegyzet írása és kipipálása közvetlenül az asztalon"
+    ],
+    "it": [
+      "Scrivi e spunta una nota direttamente sul desktop"
+    ],
+    "lt": [
+      "Rašykite ir žymėkite užrašą tiesiai darbalaukyje"
+    ],
+    "lv": [
+      "Rakstiet un atzīmējiet piezīmi tieši darbvirsmā"
+    ],
+    "mt": [
+      "Ikteb u immarka nota dritt fuq id-desktop"
+    ],
+    "nl": [
+      "Schrijf en vink een notitie af, direct op het bureaublad"
+    ],
+    "pl": [
+      "Pisz i odhaczaj notatkę prosto na pulpicie"
+    ],
+    "pt": [
+      "Escreva e marque uma nota direto na área de trabalho"
+    ],
+    "ro": [
+      "Scrie și bifează o notiță direct pe desktop"
+    ],
+    "ru": [
+      "Пишите и отмечайте заметку прямо на рабочем столе"
+    ],
+    "sk": [
+      "Píšte a odškrtávajte poznámku priamo na ploche"
+    ],
+    "sl": [
+      "Pišite in odkljukajte zapisek kar na namizju"
+    ],
+    "sv": [
+      "Skriv och bocka av en anteckning direkt på skrivbordet"
+    ],
+    "uk": [
+      "Пишіть і відмічайте нотатку просто на робочому столі"
+    ]
+  }
+}

@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Snemanje zaslona, prenos v živo in urejevalnik videa z UI",
+  "plugin.capture.meta.summary": "Capture: snemajte zaslon ali okno z mehurčkom spletne kamere, oddajajte v živo, urejajte z UI",
   "plugin.capture.widget.rec.name": "Snemanje",
   "plugin.capture.widget.rec.description": "Začnite in ustavite snemanje zaslona, ga spremljajte v živo in predvajajte zadnji videoposnetek",
   "plugin.capture.widget.title": "Capture",

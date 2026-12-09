@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Gravação de tela, transmissão ao vivo e um editor de vídeo com IA",
+  "plugin.capture.meta.summary": "Capture: grave a tela ou uma janela com a bolha da webcam, transmita ao vivo, edite com IA",
   "plugin.capture.widget.rec.name": "Gravação",
   "plugin.capture.widget.rec.description": "Inicie e pare uma gravação do ecrã, acompanhe-a em direto e reproduza o último vídeo",
   "plugin.capture.widget.title": "Capture",

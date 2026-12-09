@@ -1,0 +1,83 @@
+{
+  "version": "0.3.3",
+  "changes": {
+    "en": [
+      "Bookmarks and a web search in a desktop widget"
+    ],
+    "bg": [
+      "Отметки и търсене в мрежата в джаджа на работния плот"
+    ],
+    "cs": [
+      "Záložky a hledání na webu ve widgetu na ploše"
+    ],
+    "da": [
+      "Bogmærker og websøgning i en widget på skrivebordet"
+    ],
+    "de": [
+      "Lesezeichen und Websuche in einem Desktop-Widget"
+    ],
+    "el": [
+      "Σελιδοδείκτες και αναζήτηση στο διαδίκτυο σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Marcadores y búsqueda web en un widget de escritorio"
+    ],
+    "et": [
+      "Järjehoidjad ja veebiotsing töölaua vidinas"
+    ],
+    "fi": [
+      "Kirjanmerkit ja verkkohaku työpöydän pienoisohjelmassa"
+    ],
+    "fr": [
+      "Favoris et recherche web dans un widget du bureau"
+    ],
+    "ga": [
+      "Leabharmharcanna agus cuardach gréasáin i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Oznake i pretraživanje weba u widgetu na radnoj površini"
+    ],
+    "hu": [
+      "Könyvjelzők és webes keresés egy asztali widgetben"
+    ],
+    "it": [
+      "Segnalibri e ricerca web in un widget sul desktop"
+    ],
+    "lt": [
+      "Žymės ir paieška žiniatinklyje darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Grāmatzīmes un tīmekļa meklēšana darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "Bookmarks u tfittxija fuq il-web f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Bladwijzers en zoeken op het web in een bureaubladwidget"
+    ],
+    "pl": [
+      "Zakładki i wyszukiwanie w sieci w widżecie na pulpicie"
+    ],
+    "pt": [
+      "Favoritos e busca na web em um widget da área de trabalho"
+    ],
+    "ro": [
+      "Marcaje și căutare pe web într-un widget pe desktop"
+    ],
+    "ru": [
+      "Закладки и поиск в интернете в виджете на рабочем столе"
+    ],
+    "sk": [
+      "Záložky a vyhľadávanie na webe vo widgete na ploche"
+    ],
+    "sl": [
+      "Zaznamki in spletno iskanje v gradniku na namizju"
+    ],
+    "sv": [
+      "Bokmärken och webbsökning i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Закладки й пошук в інтернеті у віджеті на робочому столі"
+    ]
+  }
+}

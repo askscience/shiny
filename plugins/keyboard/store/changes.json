@@ -1,0 +1,135 @@
+{
+  "version": "0.1.4",
+  "changes": {
+    "en": [
+      "Word suggestions in 26 languages, dictionaries on demand",
+      "A layout for every language, 27 in all",
+      "Long press a letter for its accents"
+    ],
+    "bg": [
+      "Предложения за думи на 26 езика, речници при нужда",
+      "Подредба за всеки език, общо 27",
+      "Задръжте буква за вариантите ѝ с диакритични знаци"
+    ],
+    "cs": [
+      "Návrhy slov v 26 jazycích, slovníky ke stažení",
+      "Rozložení pro každý jazyk, celkem 27",
+      "Dlouhým stiskem písmene zobrazíte jeho diakritiku"
+    ],
+    "da": [
+      "Ordforslag på 26 sprog, ordbøger efter behov",
+      "Et layout til hvert sprog, 27 i alt",
+      "Hold et bogstav nede for at få dets accenter"
+    ],
+    "de": [
+      "Wortvorschläge in 26 Sprachen, Wörterbücher bei Bedarf",
+      "Ein Layout für jede Sprache, 27 insgesamt",
+      "Lange auf einen Buchstaben drücken für seine Akzente"
+    ],
+    "el": [
+      "Προτάσεις λέξεων σε 26 γλώσσες, λεξικά όποτε τα θέλετε",
+      "Μια διάταξη για κάθε γλώσσα, 27 συνολικά",
+      "Παρατεταμένο πάτημα σε ένα γράμμα για τους τόνους του"
+    ],
+    "es": [
+      "Sugerencias de palabras en 26 idiomas, diccionarios a demanda",
+      "Una distribución para cada idioma, 27 en total",
+      "Mantén pulsada una letra para ver sus acentos"
+    ],
+    "et": [
+      "Sõnasoovitused 26 keeles, sõnastikud vastavalt vajadusele",
+      "Paigutus igale keelele, kokku 27",
+      "Hoia tähte all, et näha selle diakriitilisi märke"
+    ],
+    "fi": [
+      "Sanaehdotukset 26 kielellä, sanakirjat tarpeen mukaan",
+      "Asettelu jokaiselle kielelle, yhteensä 27",
+      "Pitkä painallus kirjaimeen näyttää sen tarkkeet"
+    ],
+    "fr": [
+      "Suggestions de mots en 26 langues, dictionnaires à la demande",
+      "Une disposition pour chaque langue, 27 en tout",
+      "Appui long sur une lettre pour ses accents"
+    ],
+    "ga": [
+      "Moltaí focal i 26 teanga, foclóirí nuair is mian leat",
+      "Leagan amach do gach teanga, 27 ar fad",
+      "Brúigh litir go fada chun a síntí a fháil"
+    ],
+    "hr": [
+      "Prijedlozi riječi na 26 jezika, rječnici po potrebi",
+      "Raspored za svaki jezik, ukupno 27",
+      "Dugo pritisnite slovo za njegove dijakritičke znakove"
+    ],
+    "hu": [
+      "Szójavaslatok 26 nyelven, szótárak igény szerint",
+      "Kiosztás minden nyelvhez, összesen 27",
+      "Hosszan nyomj egy betűt az ékezetes változataihoz"
+    ],
+    "it": [
+      "Suggerimenti di parole in 26 lingue, dizionari da scaricare",
+      "Un layout per ogni lingua, 27 in tutto",
+      "Tieni premuta una lettera per le varianti accentate"
+    ],
+    "lt": [
+      "Žodžių pasiūlymai 26 kalbomis, žodynai pagal poreikį",
+      "Išdėstymas kiekvienai kalbai, iš viso 27",
+      "Ilgai paspauskite raidę, kad pamatytumėte jos diakritikus"
+    ],
+    "lv": [
+      "Vārdu ieteikumi 26 valodās, vārdnīcas pēc vajadzības",
+      "Izkārtojums katrai valodai, kopā 27",
+      "Turiet burtu nospiestu, lai redzētu tā diakritiskās zīmes"
+    ],
+    "mt": [
+      "Suġġerimenti ta' kliem f'26 lingwa, dizzjunarji meta trid",
+      "Tqassim għal kull lingwa, 27 b'kollox",
+      "Żomm ittra magħfusa għall-aċċenti tagħha"
+    ],
+    "nl": [
+      "Woordsuggesties in 26 talen, woordenboeken naar wens",
+      "Een indeling voor elke taal, 27 in totaal",
+      "Houd een letter ingedrukt voor de accenten"
+    ],
+    "pl": [
+      "Podpowiedzi słów w 26 językach, słowniki na żądanie",
+      "Układ dla każdego języka, łącznie 27",
+      "Przytrzymaj literę, aby wybrać znaki diakrytyczne"
+    ],
+    "pt": [
+      "Sugestões de palavras em 26 idiomas, dicionários sob demanda",
+      "Um layout para cada idioma, 27 no total",
+      "Toque e segure uma letra para ver os acentos"
+    ],
+    "ro": [
+      "Sugestii de cuvinte în 26 de limbi, dicționare la cerere",
+      "Un aranjament pentru fiecare limbă, 27 în total",
+      "Ține apăsat pe o literă pentru diacritice"
+    ],
+    "ru": [
+      "Подсказки слов на 26 языках, словари по запросу",
+      "Раскладка для каждого языка, всего 27",
+      "Удерживайте букву, чтобы выбрать варианты с диакритикой"
+    ],
+    "sk": [
+      "Návrhy slov v 26 jazykoch, slovníky na stiahnutie",
+      "Rozloženie pre každý jazyk, spolu 27",
+      "Dlhým stlačením písmena zobrazíte jeho diakritiku"
+    ],
+    "sl": [
+      "Predlogi besed v 26 jezikih, slovarji po potrebi",
+      "Razporeditev za vsak jezik, skupaj 27",
+      "Dolg pritisk na črko ponudi njene naglase"
+    ],
+    "sv": [
+      "Ordförslag på 26 språk, ordlistor vid behov",
+      "En layout för varje språk, 27 totalt",
+      "Håll in en bokstav för dess accenter"
+    ],
+    "uk": [
+      "Підказки слів 26 мовами, словники за потреби",
+      "Розкладка для кожної мови, всього 27",
+      "Утримуйте літеру, щоб вибрати варіанти з діакритикою"
+    ]
+  }
+}

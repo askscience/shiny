@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Näytön tallennus, suoratoisto ja tekoälyä käyttävä videoeditori",
+  "plugin.capture.meta.summary": "Capture: tallenna näyttö tai ikkuna verkkokamerakuplan kanssa, lähetä suorana, editoi tekoälyllä",
   "plugin.capture.widget.rec.name": "Tallennus",
   "plugin.capture.widget.rec.description": "Aloita ja lopeta näytön tallennus, seuraa sitä livenä ja toista viimeisin video",
   "plugin.capture.widget.title": "Capture",

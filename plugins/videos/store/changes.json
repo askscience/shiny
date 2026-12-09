@@ -1,0 +1,135 @@
+{
+  "version": "0.1.2",
+  "changes": {
+    "en": [
+      "Continue watching from a desktop widget",
+      "Free, legal films, shows and talks in one player",
+      "Picks up where you stopped, with subtitles"
+    ],
+    "bg": [
+      "Продължете гледането от джаджа на работния плот",
+      "Безплатни, легални филми, сериали и лекции в един плейър",
+      "Продължава оттам, докъдето сте стигнали, със субтитри"
+    ],
+    "cs": [
+      "Pokračujte ve sledování z widgetu na ploše",
+      "Bezplatné a legální filmy, pořady a přednášky v jednom přehrávači",
+      "Pokračuje tam, kde jste přestali, s titulky"
+    ],
+    "da": [
+      "Fortsæt med at se fra en widget på skrivebordet",
+      "Gratis, lovlige film, serier og foredrag i én afspiller",
+      "Fortsætter, hvor du slap, med undertekster"
+    ],
+    "de": [
+      "Weiterschauen direkt vom Desktop-Widget",
+      "Kostenlose, legale Filme, Serien und Vorträge in einem Player",
+      "Macht dort weiter, wo du aufgehört hast, mit Untertiteln"
+    ],
+    "el": [
+      "Συνεχίστε την παρακολούθηση από γραφικό στοιχείο",
+      "Δωρεάν, νόμιμες ταινίες, σειρές και ομιλίες σε ένα πρόγραμμα",
+      "Συνεχίζει από εκεί που σταματήσατε, με υπότιτλους"
+    ],
+    "es": [
+      "Sigue viendo desde un widget de escritorio",
+      "Películas, series y charlas gratis y legales en un solo reproductor",
+      "Sigue donde lo dejaste, con subtítulos"
+    ],
+    "et": [
+      "Jätka vaatamist töölaua vidinast",
+      "Tasuta ja seaduslikud filmid, saated ja loengud ühes mängijas",
+      "Jätkab sealt, kus pooleli jäi, koos subtiitritega"
+    ],
+    "fi": [
+      "Jatka katselua työpöydän pienoisohjelmasta",
+      "Ilmaisia ja laillisia elokuvia, sarjoja ja puheita yhdessä soittimessa",
+      "Jatkaa siitä, mihin jäit, tekstitysten kera"
+    ],
+    "fr": [
+      "Reprenez la lecture depuis un widget du bureau",
+      "Films, séries et conférences gratuits et légaux dans un seul lecteur",
+      "Reprend là où vous vous êtes arrêté, avec sous-titres"
+    ],
+    "ga": [
+      "Lean ort ag féachaint ó ghiuirléid deisce",
+      "Scannáin, seónna agus cainteanna saora dlíthiúla in aon seinnteoir",
+      "Leanann sé ón áit ar stop tú, le fotheidil"
+    ],
+    "hr": [
+      "Nastavite gledati iz widgeta na radnoj površini",
+      "Besplatni, legalni filmovi, serije i predavanja u jednom playeru",
+      "Nastavlja gdje ste stali, s titlovima"
+    ],
+    "hu": [
+      "Folytasd a nézést egy asztali widgetből",
+      "Ingyenes, legális filmek, sorozatok és előadások egy lejátszóban",
+      "Ott folytatja, ahol abbahagytad, feliratokkal"
+    ],
+    "it": [
+      "Riprendi la visione da un widget sul desktop",
+      "Film, serie e conferenze gratuiti e legali in un unico lettore",
+      "Riprende da dove eri rimasto, con i sottotitoli"
+    ],
+    "lt": [
+      "Tęskite žiūrėjimą iš darbalaukio valdiklio",
+      "Nemokami, legalūs filmai, laidos ir paskaitos viename grotuve",
+      "Tęsia nuo ten, kur sustojote, su subtitrais"
+    ],
+    "lv": [
+      "Turpiniet skatīties no darbvirsmas logrīka",
+      "Bezmaksas, legālas filmas, raidījumi un lekcijas vienā atskaņotājā",
+      "Turpina no vietas, kur apstājāties, ar subtitriem"
+    ],
+    "mt": [
+      "Kompli ara minn widget fuq id-desktop",
+      "Films, serje u taħdidiet b'xejn u legali f'player wieħed",
+      "Ikompli minn fejn waqaft, bis-sottotitoli"
+    ],
+    "nl": [
+      "Verder kijken vanuit een bureaubladwidget",
+      "Gratis, legale films, series en lezingen in één speler",
+      "Gaat verder waar je was, met ondertitels"
+    ],
+    "pl": [
+      "Kontynuuj oglądanie z widżetu na pulpicie",
+      "Darmowe, legalne filmy, seriale i wykłady w jednym odtwarzaczu",
+      "Wznawia od miejsca, w którym przerwano, z napisami"
+    ],
+    "pt": [
+      "Continue assistindo por um widget da área de trabalho",
+      "Filmes, séries e palestras gratuitos e legais em um só player",
+      "Continua de onde você parou, com legendas"
+    ],
+    "ro": [
+      "Continuă vizionarea dintr-un widget pe desktop",
+      "Filme, seriale și conferințe gratuite și legale într-un singur player",
+      "Continuă de unde ai rămas, cu subtitrări"
+    ],
+    "ru": [
+      "Продолжайте просмотр из виджета на рабочем столе",
+      "Бесплатные и легальные фильмы, сериалы и лекции в одном плеере",
+      "Продолжает с того места, где вы остановились, с субтитрами"
+    ],
+    "sk": [
+      "Pokračujte v pozeraní z widgetu na ploche",
+      "Bezplatné a legálne filmy, relácie a prednášky v jednom prehrávači",
+      "Pokračuje tam, kde ste prestali, s titulkami"
+    ],
+    "sl": [
+      "Nadaljujte z ogledom iz gradnika na namizju",
+      "Brezplačni, zakoniti filmi, oddaje in predavanja v enem predvajalniku",
+      "Nadaljuje, kjer ste končali, s podnapisi"
+    ],
+    "sv": [
+      "Fortsätt titta från en widget på skrivbordet",
+      "Gratis och lagliga filmer, serier och föredrag i en spelare",
+      "Fortsätter där du slutade, med undertexter"
+    ],
+    "uk": [
+      "Продовжуйте перегляд із віджета на робочому столі",
+      "Безкоштовні легальні фільми, серіали й лекції в одному плеєрі",
+      "Продовжує з того місця, де ви зупинилися, із субтитрами"
+    ]
+  }
+}

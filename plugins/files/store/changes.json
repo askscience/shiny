@@ -1,0 +1,109 @@
+{
+  "version": "0.1.9",
+  "changes": {
+    "en": [
+      "Tap an upload notification to open its folder",
+      "Recent files and free space in a desktop widget"
+    ],
+    "bg": [
+      "Докоснете известие за качване, за да отворите папката",
+      "Последните файлове и свободното място в джаджа на работния плот"
+    ],
+    "cs": [
+      "Klepnutím na oznámení o nahrání otevřete jeho složku",
+      "Nedávné soubory a volné místo ve widgetu na ploše"
+    ],
+    "da": [
+      "Tryk på en notifikation om upload for at åbne mappen",
+      "Seneste filer og ledig plads i en widget på skrivebordet"
+    ],
+    "de": [
+      "Ein Tipp auf eine Upload-Mitteilung öffnet den Ordner",
+      "Zuletzt genutzte Dateien und freier Speicher als Desktop-Widget"
+    ],
+    "el": [
+      "Πατήστε μια ειδοποίηση μεταφόρτωσης για να ανοίξει ο φάκελος",
+      "Πρόσφατα αρχεία και ελεύθερος χώρος σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca el aviso de una subida para abrir su carpeta",
+      "Archivos recientes y espacio libre en un widget de escritorio"
+    ],
+    "et": [
+      "Puuduta üleslaadimise teadet, et kaust avada",
+      "Viimased failid ja vaba ruum töölaua vidinas"
+    ],
+    "fi": [
+      "Napauta latausilmoitusta, niin kansio avautuu",
+      "Viimeisimmät tiedostot ja vapaa tila työpöydän pienoisohjelmassa"
+    ],
+    "fr": [
+      "Touchez la notification d'un envoi pour ouvrir son dossier",
+      "Fichiers récents et espace libre dans un widget du bureau"
+    ],
+    "ga": [
+      "Tapáil fógra uaslódála chun an fillteán a oscailt",
+      "Comhaid le déanaí agus spás saor i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Dodirnite obavijest o prijenosu da otvorite mapu",
+      "Nedavne datoteke i slobodan prostor u widgetu na radnoj površini"
+    ],
+    "hu": [
+      "Koppints egy feltöltési értesítésre, és megnyílik a mappa",
+      "Legutóbbi fájlok és szabad hely egy asztali widgetben"
+    ],
+    "it": [
+      "Tocca la notifica di un caricamento per aprire la cartella",
+      "File recenti e spazio libero in un widget sul desktop"
+    ],
+    "lt": [
+      "Bakstelėkite įkėlimo pranešimą ir atsivers aplankas",
+      "Naujausi failai ir laisva vieta darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Pieskarieties augšupielādes paziņojumam, lai atvērtu mapi",
+      "Nesenie faili un brīvā vieta darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "Agħfas notifika ta' upload biex tiftaħ il-folder",
+      "Fajls riċenti u spazju liberu f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Tik op een uploadmelding om de map te openen",
+      "Recente bestanden en vrije ruimte in een bureaubladwidget"
+    ],
+    "pl": [
+      "Stuknij powiadomienie o przesłaniu, aby otworzyć folder",
+      "Ostatnie pliki i wolne miejsce w widżecie na pulpicie"
+    ],
+    "pt": [
+      "Toque em um aviso de envio para abrir a pasta",
+      "Arquivos recentes e espaço livre em um widget da área de trabalho"
+    ],
+    "ro": [
+      "Atinge notificarea unei încărcări pentru a deschide dosarul",
+      "Fișiere recente și spațiu liber într-un widget pe desktop"
+    ],
+    "ru": [
+      "Нажмите на уведомление о загрузке, чтобы открыть папку",
+      "Недавние файлы и свободное место в виджете на рабочем столе"
+    ],
+    "sk": [
+      "Ťuknutím na upozornenie o nahratí otvoríte priečinok",
+      "Nedávne súbory a voľné miesto vo widgete na ploche"
+    ],
+    "sl": [
+      "Tapnite obvestilo o nalaganju, da odprete mapo",
+      "Nedavne datoteke in prosti prostor v gradniku na namizju"
+    ],
+    "sv": [
+      "Tryck på en uppladdningsavisering för att öppna mappen",
+      "Senaste filerna och ledigt utrymme i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Торкніться сповіщення про вивантаження, щоб відкрити теку",
+      "Недавні файли й вільне місце у віджеті на робочому столі"
+    ]
+  }
+}

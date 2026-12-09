@@ -1,4 +1,6 @@
 {
+  "plugin.oorbit.meta.description": "Oorbit: en lille planet, hvis samfund vokser fra stenalderen til rummet, i realtid, ved siden af dine venners planeter",
+  "plugin.oorbit.meta.summary": "Oorbit: et langsomt planetspil",
   "plugin.oorbit.widget.play.name": "Spil",
   "plugin.oorbit.widget.title": "Oorbit",
   "plugin.oorbit.widget.play": "Spil",

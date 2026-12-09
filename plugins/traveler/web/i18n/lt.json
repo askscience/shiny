@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Kelionių sekimas, GPS, dienoraštis, žemėlapis ir navigacija DI asistentui",
+  "plugin.traveler.meta.summary": "Kelionių sekimas, GPS, dienoraštis, žemėlapiai, navigacija",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Kelionė",
   "plugin.traveler.widget.trip.description": "Kur esate, kiek šiandien nukeliavote ir kokiu greičiu, su paskutiniu dienoraščio įrašu",

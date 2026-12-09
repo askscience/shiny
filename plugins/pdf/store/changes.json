@@ -1,0 +1,83 @@
+{
+  "version": "0.3.8",
+  "changes": {
+    "en": [
+      "Recent PDFs in a desktop widget, with a preview"
+    ],
+    "bg": [
+      "Последните PDF файлове в джаджа на работния плот, с преглед"
+    ],
+    "cs": [
+      "Nedávná PDF ve widgetu na ploše, s náhledem"
+    ],
+    "da": [
+      "Seneste PDF'er i en widget på skrivebordet, med forhåndsvisning"
+    ],
+    "de": [
+      "Zuletzt geöffnete PDFs als Desktop-Widget, mit Vorschau"
+    ],
+    "el": [
+      "Πρόσφατα PDF σε γραφικό στοιχείο, με προεπισκόπηση"
+    ],
+    "es": [
+      "PDF recientes en un widget de escritorio, con vista previa"
+    ],
+    "et": [
+      "Viimased PDF-id töölaua vidinas, koos eelvaatega"
+    ],
+    "fi": [
+      "Viimeisimmät PDF-tiedostot työpöydällä esikatselun kera"
+    ],
+    "fr": [
+      "PDF récents dans un widget du bureau, avec aperçu"
+    ],
+    "ga": [
+      "Comhaid PDF le déanaí i ngiuirléid deisce, le réamhamharc"
+    ],
+    "hr": [
+      "Nedavni PDF-ovi u widgetu na radnoj površini, s pregledom"
+    ],
+    "hu": [
+      "Legutóbbi PDF-ek asztali widgetben, előnézettel"
+    ],
+    "it": [
+      "PDF recenti in un widget sul desktop, con anteprima"
+    ],
+    "lt": [
+      "Naujausi PDF darbalaukio valdiklyje su peržiūra"
+    ],
+    "lv": [
+      "Nesenie PDF darbvirsmas logrīkā ar priekšskatījumu"
+    ],
+    "mt": [
+      "PDFs riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+    ],
+    "nl": [
+      "Recente PDF's in een bureaubladwidget, met voorbeeld"
+    ],
+    "pl": [
+      "Ostatnie pliki PDF w widżecie na pulpicie, z podglądem"
+    ],
+    "pt": [
+      "PDFs recentes em um widget da área de trabalho, com prévia"
+    ],
+    "ro": [
+      "PDF-uri recente într-un widget pe desktop, cu previzualizare"
+    ],
+    "ru": [
+      "Недавние PDF в виджете на рабочем столе, с превью"
+    ],
+    "sk": [
+      "Nedávne PDF vo widgete na ploche, s náhľadom"
+    ],
+    "sl": [
+      "Nedavni PDF-ji v gradniku na namizju, s predogledom"
+    ],
+    "sv": [
+      "Senaste PDF-filerna i en widget på skrivbordet, med förhandsvisning"
+    ],
+    "uk": [
+      "Недавні PDF у віджеті на робочому столі, з попереднім переглядом"
+    ]
+  }
+}

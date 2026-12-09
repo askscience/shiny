@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Reselogg, GPS, dagbok, karta och navigering för AI-assistenten",
+  "plugin.traveler.meta.summary": "Reselogg, GPS, dagbok, kartor, navigering",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Resa",
   "plugin.traveler.widget.trip.description": "Var du är, hur långt du har kommit i dag och hur fort, med ditt senaste dagboksinlägg",

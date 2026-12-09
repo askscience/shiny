@@ -1,51 +1,36 @@
 /**
- * pluginsWindow.js — the Plugins window.
+ * pluginsWindow.js — the Plugins window, a software centre.
  *
- * In the editorial window language of Settings and the Installer — a
- * numbered rail, a stage with a mono kicker over a large display title, and a
- * live manifest of mono key/value rows on hairlines — with one object of its
- * own: the selected app as a 3D slab in its brand colour, which tilts with the
- * pointer and idles in the user's motion language.
+ * The window bar holds three views as tabs, Explore · Installed · Updates
+ * (with a count), a search button and a menu (install from a file, install
+ * activity, refresh). Pages open over a view with Back in the bar (and the
+ * phone's Back, `pushBack`): an app's page, a category, the activity log.
  *
- *  - Rail: 01 Apps · 02 Craft · 03 Installed · 04 Updates · 05 Activity,
- *    each with a mono count. Apps is the LiteAura plugin catalogue
- *    (`/api/plugins/catalog`, `src/plugins/catalog.rs`): process plugins
- *    published as signed archives with every release.
- *  - Stage: an index of apps — mono number, the name in display type, a
- *    muted line, mono metadata and one arrow pill (Get / Update / Open). A
- *    download fills the row's own hairline. The Craft catalog is the core's
- *    (`/api/plugins/store`), which also finds new Craft apps on its own
- *    (`src/plugins/craft_discovery.rs`). The search in the window bar covers
- *    every app and plugin.
- *  - Updates is the one place for every update: the system and Ollama (the
- *    Updates plugin is its engine; `systemUpdates.js` draws the overview ring,
- *    the download and install meters and a row per package) and the apps.
- *    The top bar's update chip opens it (`selectSection`).
- *  - Manifest: the selected app — the slab, its name, publisher and actions,
- *    then VERSION / SIZE / PUBLISHER / STATUS rows, AI control, how its window
- *    opens, links and removal.
+ *  - Explore: a hero of featured apps from the LiteAura plugin catalogue
+ *    (`/api/plugins/catalog`, `src/plugins/catalog.rs`) with their real
+ *    screenshots, the categories as tiles, cards picked from the catalogue
+ *    and the Craft suite (`/api/plugins/store`, `craftStore.js`).
+ *  - Installed: how many, how many on and their size; the updates waiting;
+ *    every installed app as a row of a boxed list with its switch and menu.
+ *  - Updates: the system and Ollama (`systemUpdates.js`, the Updates plugin is
+ *    its engine) and the apps, with "Update all" and automatic updates.
+ *  - An app's page: a large icon and name, the one action it offers now, its
+ *    screenshots, a row of facts, the description and what changed in this
+ *    version, in the user's language (the catalogue's store page, served by
+ *    the server: `scripts/plugin-catalog.py store`), then its settings.
  *
- * As the window narrows the manifest becomes a panel over the stage (opened
- * by picking an app, closed with its back button or Escape), then the rail
- * becomes a numbered strip over the stage — a phone reads the same window.
- *
- * Motion follows Settings → Appearance → Motion (`motionStyle.js`): a section
- * change cascades the stage in with `listReveal()`, a new selection brings the
- * slab in with `cardEnter()` and the manifest rows with `listReveal()`, counts
- * roll, and the slab's idle float, tilt easing and row hovers are per language
- * in `css/plugins.css`.
- *
- * Installing/uninstalling is server-wide; turning a plugin on/off is per user.
+ * Installing and uninstalling is server-wide; turning a plugin on or off is
+ * per user.
  */
 import { apiFetch, getToken } from './api.js';
 import { refreshActivePlugins, refreshPluginCatalog } from './activePlugins.js';
 import {
-  element as el, chip as uiChip, listReveal, cardEnter, rollNumber, eyebrow,
-  toast, button, iconButton, emptyState, searchBar, select, toggle, confirmDialog,
-  reducedMotion, paneStack, pullRefresh,
+  element as el, listReveal, toast, button, iconButton, emptyState, searchBar, select, toggle,
+  confirmDialog, segmented, heroBanner, pushBack, pullRefresh, icon, eyebrow,
 } from '../ui/index.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { pickFiles } from './files.js';
+import { openContextMenu } from './contextMenu.js';
 import {
   getPluginLayout, setPluginLayout, getStoreAutoUpdate, setStoreAutoUpdate, isPluginPinned, setPluginPinned,
 } from './preferences.js';
@@ -53,7 +38,7 @@ import {
   loadStore, refreshStore, installCraftApp, setCraftMcp, craftAppBusy, storeSnapshot,
   storeWaitingForNetwork, storeLoadFailed,
 } from './craftStore.js';
-import { t } from './i18n.js';
+import { t, tp } from './i18n.js';
 import {
   loadSystemUpdates, onSystemUpdatesChange, systemPendingCount, renderOverview, renderSystemBlocks,
   systemHistory, systemSignature,
@@ -61,7 +46,9 @@ import {
 
 export const PLUGINS_WINDOW = 'plugins';
 
-const SECTIONS = ['apps', 'craft', 'installed', 'updates', 'activity'];
+const TABS = ['explore', 'installed', 'updates'];
+/** Section names other code opens (`selectSection`) and the tab each is in. */
+const SECTION_ALIASES = { apps: 'explore', craft: 'explore', discover: 'explore', activity: 'installed' };
 
 let tileEl = null;
 let refs = null;
@@ -70,40 +57,52 @@ let plugins = [];
 let activeSet = new Set();
 let pluginsLoaded = false;
 let query = '';
-let category = 'all';
+let searching = false;
 let busy = false;
-let section = 'apps';
+let tab = 'explore';
+/** Pages open over the tab, newest last: `{ page: 'app', kind, id }`,
+ *  `{ page: 'category', cat }`, `{ page: 'activity' }`, `{ page: 'craft' }`. */
+let pages = [];
+let releaseBack = null;
 /** The LiteAura plugin catalogue (`/api/plugins/catalog`), null until loaded. */
 let catalog = null;
 let catalogFailed = false;
-/** The app in the manifest: `{ kind: 'craft', id }` or `{ kind: 'plugin', id }`. */
-let selected = null;
 let storePollTimer = null;
 let storeBusySeen = new Set();
-/** Cascade the stage on the next render (a section opened, first load). */
+let catalogBusySeen = new Set();
 let revealNext = true;
-/** The selection the manifest last animated in, so a repaint does not. */
-let shownKey = '';
-/** Store icons by app id: a promise of an object URL (or null). */
+let lastSignature = '';
+/** Store icons by Craft app id, screenshots by SHA-256: promises of object
+ *  URLs (or null), and the ones already resolved. */
 const iconUrls = new Map();
+const shotUrls = new Map();
+const shotReady = new Map();
 
 function on(target, event, handler, opts) {
   target?.addEventListener(event, handler, opts);
   cleanups.push(() => target?.removeEventListener(event, handler, opts));
 }
 
-const pad = (n) => String(n).padStart(2, '0');
-
 function niceName(p) {
   return p.name.charAt(0).toUpperCase() + p.name.slice(1);
 }
 
-function categoryLabel(cat) {
-  return cat === 'Other' ? t('plugins.categoryOther', null, 'Other') : cat;
+/** A catalogue summary reads "Music: plays your library"; under the name the
+ *  "Music:" is said already. */
+function lineOf(text) {
+  const m = /^([^:]{1,32}):\s+(\S.*)$/s.exec(String(text || '').trim());
+  if (!m || m[1].trim().split(/\s+/).length > 3) return String(text || '');
+  return m[2].charAt(0).toUpperCase() + m[2].slice(1);
 }
 
 function categoryOf(p) {
   return (p.category || '').trim() || 'Other';
+}
+
+/** A category as published (`Office`, `Media`…), in the user's language. */
+function categoryLabel(cat) {
+  if (!cat || cat === 'Other') return t('plugins.categoryOther', null, 'Other');
+  return t(`plugins.cat.${cat}`, null, cat);
 }
 
 function notifyPluginsChanged(opened) {
@@ -131,6 +130,13 @@ function needsUpdate(app) {
 
 function pendingUpdates() {
   return storeApps().filter((a) => needsUpdate(a) || (a.installed_version && craftAppBusy(a)));
+}
+
+function authHeaders() {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
 }
 
 /* ── Data ───────────────────────────────────────────────────── */
@@ -163,6 +169,10 @@ function catalogUpdates() {
   return catalogApps().filter((a) => a.update_available || (a.installed_version && catalogBusy(a)));
 }
 
+function updateCount() {
+  return pendingUpdates().length + catalogUpdates().length + systemPendingCount();
+}
+
 async function installFromCatalog(name) {
   try {
     await apiFetch('/api/plugins/catalog/install', { method: 'POST', body: JSON.stringify({ name }) });
@@ -192,14 +202,14 @@ async function loadPlugins(force = false) {
 }
 
 async function loadStoreAndRender() {
-  try { await loadStore(); } catch (_) { /* the stage shows the state */ }
+  try { await loadStore(); } catch (_) { /* the page shows the state */ }
   if (refs) render();
 }
 
 async function onPluginAction(action, name) {
   if (!refs || busy) return;
   busy = true;
-  refs.layout.classList.add('is-busy');
+  refs.root.classList.add('is-busy');
   const endpoint = action === 'uninstall' ? '/api/plugins/uninstall'
     : action === 'activate' ? '/api/plugins/activate'
       : '/api/plugins/deactivate';
@@ -213,15 +223,15 @@ async function onPluginAction(action, name) {
     toast(err.message || t('plugins.actionFailed', null, 'Action failed'), { type: 'error' });
   } finally {
     busy = false;
-    refs?.layout.classList.remove('is-busy');
+    refs?.root.classList.remove('is-busy');
   }
 }
 
 /* ── One app, whatever it is ────────────────────────────────── */
 
 /**
- * A row's worth of facts about a Craft app or a plugin, so the index and the
- * manifest read both the same way.
+ * The facts about a catalogue app (`app`), a Craft app (`craft`) or another
+ * installed plugin (`plugin`), so every page reads them the same way.
  */
 function describe(kind, id) {
   if (kind === 'app') {
@@ -230,15 +240,18 @@ function describe(kind, id) {
     return {
       kind, id, app,
       name: niceName(app),
-      line: app.description || app.summary || '',
+      line: lineOf(app.summary || app.description),
+      text: app.description || app.summary || '',
       by: 'LiteAura',
-      color: null,
       version: app.installed_version || app.version,
       size: formatSize(app.size),
       installed: !!app.installed_version,
       system: !!app.system,
       active: activeSet.has(app.name),
-      category: app.category ? categoryLabel(app.category) : '',
+      cat: categoryOf(app),
+      category: categoryLabel(categoryOf(app)),
+      changes: app.changes || [],
+      screenshots: app.screenshots || [],
     };
   }
   if (kind === 'craft') {
@@ -248,13 +261,19 @@ function describe(kind, id) {
       kind, id, app,
       name: app.name,
       line: app.tagline || '',
+      text: app.description || app.tagline || '',
       by: app.publisher || 'ArtCraft',
       color: app.color || null,
       version: app.installed_version || app.latest_version || '',
       size: formatSize(app.asset_size),
       installed: !!app.installed_version,
+      active: activeSet.has(app.id),
       community: !!app.community,
       fresh: !!app.discovered && !app.installed_version,
+      cat: 'Craft',
+      category: 'Craft',
+      changes: [],
+      screenshots: [],
     };
   }
   const p = plugins.find((x) => x.name === id);
@@ -262,53 +281,63 @@ function describe(kind, id) {
   return {
     kind, id, p,
     name: niceName(p),
-    line: p.description || p.summary || '',
-    by: p.author || "LiteAura",
-    color: null,
+    line: lineOf(p.summary || p.description),
+    text: p.description || p.summary || '',
+    by: p.author || 'LiteAura',
     version: p.version,
     size: '',
     installed: true,
     active: activeSet.has(p.name),
+    cat: categoryOf(p),
     category: categoryLabel(categoryOf(p)),
+    changes: [],
+    screenshots: [],
   };
 }
 
-/** What the row says on the right: state first, facts otherwise. */
-function metaOf(d) {
-  if (d.kind === 'app') {
-    const { app } = d;
-    if (catalogBusy(app)) {
-      return app.state === 'downloading'
-        ? t('plugins.storeDownloading', { percent: app.progress ?? 0 }, `Downloading ${app.progress ?? 0}%`)
-        : t('plugins.storeInstallingNow', null, 'Installing…');
-    }
-    if (app.state === 'failed') return t('plugins.installFailed', null, 'Install failed');
-    if (app.update_available) return `v${app.installed_version} → v${app.version}`;
-    return [d.version && `v${d.version}`, d.size].filter(Boolean).join(' · ');
+/** What a busy, failed or outdated app says about itself; '' otherwise. */
+function stateText(d) {
+  const app = d.app;
+  if (!app) return '';
+  const working = d.kind === 'app' ? catalogBusy(app) : d.kind === 'craft' && craftAppBusy(app);
+  if (working) {
+    return app.state === 'downloading'
+      ? t('plugins.storeDownloading', { percent: app.progress ?? 0 }, `Downloading ${app.progress ?? 0}%`)
+      : t('plugins.storeInstallingNow', null, 'Installing…');
   }
-  if (d.kind === 'craft') {
-    const { app } = d;
-    if (craftAppBusy(app)) {
-      return app.state === 'downloading'
-        ? t('plugins.storeDownloading', { percent: app.progress ?? 0 }, `Downloading ${app.progress ?? 0}%`)
-        : t('plugins.storeInstallingNow', null, 'Installing…');
-    }
-    if (app.state === 'failed') return t('plugins.installFailed', null, 'Install failed');
-    if (app.waiting_for_network) return t('plugins.storeWaitingForConnection', null, 'Waiting for connection');
-    if (needsUpdate(app) && app.latest_version) return `v${app.installed_version} → v${app.latest_version}`;
-    return [d.version && `v${d.version}`, d.size].filter(Boolean).join(' · ');
-  }
-  return [`v${d.version}`, d.category].join(' · ');
+  if (app.state === 'failed') return t('plugins.installFailed', null, 'Install failed');
+  if (d.kind === 'craft' && app.waiting_for_network) return t('plugins.storeWaitingForConnection', null, 'Waiting for connection');
+  return '';
 }
 
-/* ── Icons ──────────────────────────────────────────────────── */
+function isWorking(d) {
+  return d.kind === 'app' ? catalogBusy(d.app) : d.kind === 'craft' && craftAppBusy(d.app);
+}
+
+function progressOf(d) {
+  return d.app?.state === 'downloading' ? (d.app.progress ?? 0) : 100;
+}
+
+function hasUpdate(d) {
+  return d.kind === 'app' ? !!d.app.update_available : d.kind === 'craft' && needsUpdate(d.app);
+}
+
+function latestOf(d) {
+  return d.kind === 'app' ? d.app.version : d.app?.latest_version || '';
+}
+
+function hasWindow(d) {
+  if (d.id === 'keyboard') return false;
+  if (d.kind === 'craft') return d.installed;
+  const p = plugins.find((x) => x.name === d.id);
+  return d.installed && !!p && !!(p.surface || p.web_app);
+}
+
+/* ── Pictures ───────────────────────────────────────────────── */
 
 function storeIconUrl(id) {
   if (!iconUrls.has(id)) {
-    const headers = {};
-    const token = getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    iconUrls.set(id, fetch(`/api/plugins/store/icon?id=${encodeURIComponent(id)}`, { headers })
+    iconUrls.set(id, fetch(`/api/plugins/store/icon?id=${encodeURIComponent(id)}`, { headers: authHeaders() })
       .then((res) => (res.ok ? res.blob() : null))
       .then((blob) => (blob ? URL.createObjectURL(blob) : null))
       .catch(() => null));
@@ -316,142 +345,54 @@ function storeIconUrl(id) {
   return iconUrls.get(id);
 }
 
-/** The picture on an icon face: the Craft app's own icon over its initial, or
- *  a plugin's monochrome icon. */
-function iconFace(d, size) {
-  const face = el('span', 'pw-face');
-  if (d.kind !== 'craft') {
-    // A catalogue plugin not installed yet has no icon served: the puzzle.
-    face.appendChild(pluginIconEl(d.id, { size: Math.round(size * 0.44), fallback: 'ui/puzzle' }));
-    return face;
+/** A screenshot's object URL; the first ask starts the download and a render
+ *  follows when it lands. */
+function shotUrl(sha) {
+  if (!shotUrls.has(sha)) {
+    shotUrls.set(sha, fetch(`/api/plugins/catalog/screenshot/${encodeURIComponent(sha)}`, { headers: authHeaders() })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => (blob ? URL.createObjectURL(blob) : null))
+      .catch(() => null)
+      .then((url) => {
+        shotReady.set(sha, url);
+        return url;
+      }));
   }
-  face.appendChild(el('span', 'pw-face-letter', d.name.charAt(0)));
+  return shotUrls.get(sha);
+}
+
+/** An app's icon on a rounded tile: the Craft app's own picture, or the
+ *  plugin's icon from the icon set. */
+function appIcon(d, size = 48) {
+  const tile = el('span', `pw-av${d.installed ? ' is-on' : ''}${d.kind === 'craft' ? ' is-craft' : ''}`);
+  tile.style.setProperty('--av', `${size}px`);
+  if (d.color) tile.style.setProperty('--app-color', d.color);
+  if (d.kind !== 'craft') {
+    tile.appendChild(pluginIconEl(d.id, { size: Math.round(size * 0.5), fallback: 'ui/puzzle' }));
+    return tile;
+  }
+  tile.appendChild(el('span', 'pw-av-letter', d.name.charAt(0)));
   void storeIconUrl(d.id).then((url) => {
     if (!url) return;
     const img = document.createElement('img');
     img.alt = '';
     img.decoding = 'async';
     img.src = url;
-    img.addEventListener('load', () => face.classList.add('has-image'), { once: true });
-    face.appendChild(img);
+    img.addEventListener('load', () => tile.classList.add('has-image'), { once: true });
+    tile.appendChild(img);
   });
-  return face;
-}
-
-/** The flat icon of an index row. */
-function rowIcon(d) {
-  const tile = el('span', `pw-icon${d.kind === 'craft' ? ' is-craft' : ''}`);
-  if (d.color) tile.style.setProperty('--app-color', d.color);
-  tile.appendChild(iconFace(d, 40));
   return tile;
-}
-
-/**
- * The manifest's object: the app's icon as a slab with depth — a stack of
- * layers behind the face in a darker brand colour, a sheen that follows the
- * pointer and a soft shadow under it. Pointer and finger tilt it.
- */
-function slab(d) {
-  const wrap = el('div', `pw-object${d.kind === 'craft' ? ' is-craft' : ''}`);
-  if (d.color) wrap.style.setProperty('--app-color', d.color);
-  wrap.setAttribute('aria-hidden', 'true');
-  const float = el('div', 'pw-object-float');
-  const body = el('div', 'pw-object-body');
-  for (let i = 8; i >= 1; i -= 1) {
-    const layer = el('span', 'pw-object-layer');
-    layer.style.setProperty('--z', String(i));
-    body.appendChild(layer);
-  }
-  body.appendChild(iconFace(d, 168));
-  body.appendChild(el('span', 'pw-object-sheen'));
-  float.appendChild(body);
-  wrap.append(el('span', 'pw-object-shadow'), float);
-
-  const tilt = (x, y) => {
-    wrap.style.setProperty('--rx', `${(-y * 22).toFixed(2)}deg`);
-    wrap.style.setProperty('--ry', `${(x * 26).toFixed(2)}deg`);
-    wrap.style.setProperty('--mx', `${(50 + x * 50).toFixed(1)}%`);
-    wrap.style.setProperty('--my', `${(50 + y * 50).toFixed(1)}%`);
-  };
-  const rest = () => {
-    wrap.classList.remove('is-tilting');
-    ['--rx', '--ry', '--mx', '--my'].forEach((v) => wrap.style.removeProperty(v));
-  };
-  wrap.addEventListener('pointermove', (e) => {
-    if (reducedMotion()) return;
-    const r = wrap.getBoundingClientRect();
-    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
-    const y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
-    wrap.classList.add('is-tilting');
-    tilt(x, y);
-  });
-  wrap.addEventListener('pointerleave', rest);
-  wrap.addEventListener('pointercancel', rest);
-  wrap.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') rest(); });
-  return wrap;
 }
 
 /* ── Actions ────────────────────────────────────────────────── */
 
-/** An arrow pill. Its icon is what a phone shows: there the label steps back
- *  (`.ui-btn--labelled`, ui/responsive.css) and stays the button's name. */
-function arrowPill(label, onClick, { primary = false, disabled = false, size = 'sm', icon = null } = {}) {
-  return button({
-    label,
-    icon: icon || undefined,
-    variant: primary ? 'primary' : 'ghost',
-    size,
-    arrow: true,
-    disabled,
-    className: 'pw-pill',
-    onClick: (e) => { e.stopPropagation(); onClick(); },
-  });
-}
-
-/** The one action an app offers now; null while it is busy (the row says so). */
-function actionOf(d, opts = {}) {
-  if (d.kind === 'app') {
-    const { app } = d;
-    if (catalogBusy(app)) return null;
-    if (!app.installed_version) {
-      return arrowPill(t('plugins.get', null, 'Get'), () => void installFromCatalog(app.name), { primary: true, ...opts, icon: 'ui/download' });
-    }
-    if (app.update_available) {
-      return arrowPill(t('plugins.storeUpdate', null, 'Update'), () => void installFromCatalog(app.name), { primary: true, ...opts, icon: 'ui/refresh' });
-    }
-    const p = plugins.find((x) => x.name === app.name);
-    if (!d.active) return arrowPill(t('ctx.activate', null, 'Turn on'), () => void onPluginAction('activate', app.name), { primary: true, ...opts, icon: 'ui/power' });
-    if (p && (p.surface || p.web_app)) {
-      return arrowPill(t('plugins.open', null, 'Open'),
-        () => window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: app.name } })), { ...opts, icon: 'ui/expand' });
-    }
-    return null;
-  }
-  if (d.kind === 'craft') {
-    const { app } = d;
-    if (craftAppBusy(app)) return null;
-    const waiting = app.waiting_for_network || (storeSnapshot()?.refreshing && !app.latest_version);
-    if (!app.installed_version) {
-      return arrowPill(t('plugins.get', null, 'Get'), () => void installFromStore(app.id, app.name),
-        { primary: true, disabled: waiting || !app.latest_version, ...opts, icon: 'ui/download' });
-    }
-    if (needsUpdate(app)) {
-      return arrowPill(t('plugins.storeUpdate', null, 'Update'), () => void installFromStore(app.id, app.name), { primary: true, ...opts, icon: 'ui/refresh' });
-    }
-    return arrowPill(t('plugins.open', null, 'Open'), () => void openCraftApp(app), { ...opts, icon: 'ui/expand' });
-  }
-  const { p } = d;
-  if (d.active && (p.surface || p.web_app)) {
-    return arrowPill(t('plugins.open', null, 'Open'),
-      () => window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: p.name } })), { ...opts, icon: 'ui/expand' });
-  }
-  if (!d.active) return arrowPill(t('ctx.activate', null, 'Turn on'), () => void onPluginAction('activate', p.name), { primary: true, ...opts, icon: 'ui/power' });
-  return null;
-}
-
 async function openCraftApp(app) {
   if (!activeSet.has(app.id)) await onPluginAction('activate', app.id);
   window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: app.id } }));
+}
+
+function openPlugin(name) {
+  window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name } }));
 }
 
 async function installFromStore(id, name) {
@@ -493,7 +434,7 @@ async function installAllFromStore({ updatesOnly = false, confirm = true } = {})
 }
 
 /** Update every app with a newer version, from the catalogue and the Craft
- *  store, without asking again (the Updates section's "Update all"). */
+ *  store, without asking again. */
 async function updateAllApps() {
   for (const app of catalogUpdates().filter((a) => !catalogBusy(a))) {
     try {
@@ -512,7 +453,7 @@ async function setCraftAiControl(app, enable) {
     const size = app.mcp_size ? ` (~${formatSize(app.mcp_size)})` : '';
     const confirmed = await confirmDialog(t('plugins.storeAiControlConfirm', { name: app.name, size },
       `Give the AI control of ${app.name}${size}? It can drive the app while its window is open; focus mode narrows it to the apps you focus.`));
-    if (!confirmed) { render(); return; }
+    if (!confirmed) { lastSignature = ''; render(); return; }
   }
   try {
     await setCraftMcp(app.id, enable);
@@ -527,107 +468,215 @@ async function setCraftAiControl(app, enable) {
   await loadStoreAndRender();
 }
 
-/* ── Rail ───────────────────────────────────────────────────── */
-
-function sectionLabel(id) {
-  return {
-    apps: t('plugins.tabApps', null, 'Apps'),
-    craft: t('plugins.tabStore', null, 'Craft apps'),
-    installed: t('plugins.tabInstalled', null, 'Installed'),
-    updates: t('plugins.tabUpdates', null, 'Updates'),
-    activity: t('plugins.installActivity', null, 'Install activity'),
-  }[id];
-}
-
-function sectionCount(id) {
-  if (id === 'apps') return catalogApps().length || null;
-  if (id === 'updates') return (pendingUpdates().length + catalogUpdates().length + systemPendingCount()) || null;
-  if (id === 'craft') return storeApps().length || null;
-  if (id === 'installed') return plugins.length || null;
+/**
+ * The one thing an app offers now, as `{ label, icon, run, primary }`, or
+ * null (busy, or nothing to do).
+ */
+function primaryAction(d) {
+  if (isWorking(d)) return null;
+  const app = d.app;
+  if (d.kind === 'app') {
+    if (!d.installed) return { label: t('plugins.install', null, 'Install'), icon: 'ui/plus', primary: true, run: () => void installFromCatalog(app.name) };
+    if (app.update_available) return { label: t('plugins.storeUpdate', null, 'Update'), icon: 'ui/download', primary: true, run: () => void installFromCatalog(app.name) };
+  }
+  if (d.kind === 'craft') {
+    const waiting = app.waiting_for_network || (storeSnapshot()?.refreshing && !app.latest_version);
+    if (!d.installed) {
+      return { label: t('plugins.install', null, 'Install'), icon: 'ui/plus', primary: true, disabled: waiting || !app.latest_version, run: () => void installFromStore(app.id, app.name) };
+    }
+    if (needsUpdate(app)) return { label: t('plugins.storeUpdate', null, 'Update'), icon: 'ui/download', primary: true, run: () => void installFromStore(app.id, app.name) };
+    return { label: t('plugins.open', null, 'Open'), icon: 'ui/expand', run: () => void openCraftApp(app) };
+  }
+  if (!d.active) return { label: t('ctx.activate', null, 'Turn on'), icon: 'ui/power', primary: true, run: () => void onPluginAction('activate', d.id) };
+  if (hasWindow(d)) return { label: t('plugins.open', null, 'Open'), icon: 'ui/expand', run: () => openPlugin(d.id) };
   return null;
 }
 
-function renderRail() {
-  for (const item of refs.railItems) {
-    const id = item.dataset.section;
-    const active = id === section && !query.trim();
-    item.classList.toggle('is-active', active);
-    item.setAttribute('aria-current', active ? 'page' : 'false');
-    const count = sectionCount(id);
-    const text = count === null ? '' : pad(count);
-    if (item.count.textContent !== text) {
-      item.count.textContent = text;
-      if (text) rollNumber(item.count, { duration: 600 });
-    }
-    item.classList.toggle('has-news', id === 'updates' && !!count);
-  }
-}
-
-/* ── Stage ──────────────────────────────────────────────────── */
-
-function stageHead(kicker, title, subtitle) {
-  const head = el('header', 'pw-stage-head');
-  head.append(eyebrow(kicker, 'pw-kicker'), el('h2', 'pw-title', title));
-  if (subtitle) head.appendChild(el('p', 'pw-subtitle', subtitle));
-  return head;
-}
-
-function indexRow(d, number) {
-  const r = el('div', 'pw-row');
-  r.dataset.key = `${d.kind}:${d.id}`;
-  r.tabIndex = 0;
-  r.setAttribute('role', 'button');
-  r.setAttribute('aria-label', d.name);
-  const key = `${d.kind}:${d.id}`;
-  const isSel = selected && `${selected.kind}:${selected.id}` === key;
-  r.classList.toggle('is-selected', !!isSel);
-  r.classList.toggle('is-dim', (d.kind === 'plugin' && !d.active) || (d.kind === 'app' && d.installed && !d.active));
-  if (d.kind === 'craft' && craftAppBusy(d.app)) {
-    r.classList.add('is-busy');
-    r.style.setProperty('--p', String(d.app.state === 'downloading' ? (d.app.progress ?? 0) : 100));
-  }
-  if (d.kind === 'craft' && d.app.state === 'failed') r.classList.add('is-failed');
-  if (d.kind === 'app' && catalogBusy(d.app)) {
-    r.classList.add('is-busy');
-    r.style.setProperty('--p', String(d.app.state === 'downloading' ? (d.app.progress ?? 0) : 100));
-  }
-  if (d.kind === 'app' && d.app.state === 'failed') r.classList.add('is-failed');
-
-  const num = el('span', 'pw-row-num', pad(number));
-  const text = el('div', 'pw-row-text');
-  const name = el('span', 'pw-row-name', d.name);
-  if (d.fresh) name.appendChild(el('span', 'pw-row-new', t('plugins.storeNew', null, 'New')));
-  if (d.community) name.appendChild(el('span', 'pw-row-new', t('plugins.community', null, 'Community')));
-  text.append(name);
-  if (d.line) text.appendChild(el('span', 'pw-row-line', d.line));
-  const meta = el('span', 'pw-row-meta', metaOf(d));
-  const action = actionOf(d) || el('span', 'pw-pill-spacer');
-  r.append(num, rowIcon(d), text, meta, action);
-  const pick = () => select_({ kind: d.kind, id: d.id }, { open: true });
-  r.addEventListener('click', pick);
-  r.addEventListener('keydown', (e) => {
-    if (e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); }
+/** The action as a pill (an app's page, the hero) or a round button (cards). */
+function actionPill(d, { size } = {}) {
+  const a = primaryAction(d);
+  if (!a) return null;
+  return button({
+    label: a.label, icon: a.icon, variant: a.primary ? 'primary' : 'ghost', size, disabled: a.disabled,
+    className: 'pw-pill',
+    onClick: (e) => { e.stopPropagation(); a.run(); },
   });
-  return r;
 }
 
-function indexList(items) {
-  const list = el('div', 'pw-index');
-  list.setAttribute('role', 'list');
-  items.forEach((d, i) => list.appendChild(indexRow(d, i + 1)));
-  return list;
+function actionRound(d) {
+  if (isWorking(d)) {
+    const ring = el('span', 'pw-ring');
+    ring.style.setProperty('--p', String(progressOf(d)));
+    ring.title = stateText(d);
+    return ring;
+  }
+  const a = primaryAction(d);
+  if (!a) {
+    const done = el('span', 'pw-done');
+    done.appendChild(icon('ui/check', { size: 16 }));
+    done.title = t('plugins.storeInstalled', null, 'Installed');
+    return done;
+  }
+  return iconButton({
+    icon: a.icon, label: a.label, variant: a.primary ? 'primary' : 'ghost', disabled: a.disabled,
+    className: 'pw-round',
+    onClick: (e) => { e.stopPropagation(); a.run(); },
+  });
 }
 
-function stageEmpty(o) {
+/** The ⋮ menu of an installed app. */
+function appMenu(d, anchor) {
+  const entries = [];
+  if (hasWindow(d) && d.active) {
+    entries.push({ type: 'item', label: t('plugins.open', null, 'Open'), icon: 'ui/expand', onClick: () => (d.kind === 'craft' ? void openCraftApp(d.app) : openPlugin(d.id)) });
+  }
+  entries.push({ type: 'item', label: t('plugins.about', null, 'About'), icon: 'ui/info', onClick: () => openPage({ page: 'app', kind: d.kind, id: d.id }) });
+  entries.push({
+    type: 'item',
+    label: t('plugins.inBar', null, 'In the bar'),
+    icon: 'ui/pin',
+    checked: isPluginPinned(d.id),
+    onClick: () => { setPluginPinned(d.id, !isPluginPinned(d.id)); },
+  });
+  if (removable(d)) {
+    entries.push({ type: 'separator' });
+    entries.push({ type: 'item', label: t('plugins.removeShort', null, 'Remove'), icon: 'ui/trash', danger: true, onClick: () => void askRemove(d) });
+  }
+  const r = anchor.getBoundingClientRect();
+  openContextMenu(entries, r.left, r.bottom + 4);
+}
+
+function removable(d) {
+  return d.installed && !isWorking(d) && !(d.kind === 'app' && d.system);
+}
+
+async function askRemove(d) {
+  const ok = await confirmDialog(t('plugins.uninstallConfirm', { name: d.name }, `Remove plugin “${d.name}”? Its saved data will be kept.`));
+  if (!ok) return;
+  if (pages.some((p) => p.page === 'app' && p.id === d.id)) closePages();
+  await onPluginAction('uninstall', d.id);
+}
+
+/* ── Building blocks ────────────────────────────────────────── */
+
+function heading(text, more) {
+  const h = el('h2', 'pw-h2', text);
+  if (more) {
+    const link = el('button', 'pw-more', more.label);
+    link.type = 'button';
+    link.addEventListener('click', more.onClick);
+    h.appendChild(link);
+  }
+  return h;
+}
+
+function sectionLine(text, action) {
+  const s = el('div', 'pw-sec');
+  s.appendChild(eyebrow(text));
+  if (action) s.appendChild(action);
+  return s;
+}
+
+function emptyBox(o) {
   const box = el('div', 'pw-empty');
   box.appendChild(emptyState(o));
   return box;
 }
 
+/** A card of the Explore grids: icon, name, one line, a round action. */
+function card(d) {
+  const c = el('div', 'pw-card');
+  c.dataset.key = `${d.kind}:${d.id}`;
+  c.tabIndex = 0;
+  c.setAttribute('role', 'button');
+  c.setAttribute('aria-label', d.name);
+  const text = el('div', 'pw-grow');
+  const name = el('div', 'pw-nm', d.name);
+  if (d.fresh) name.appendChild(el('span', 'pw-tag', t('plugins.storeNew', null, 'New')));
+  text.append(name, el('div', 'pw-sm', stateText(d) || d.line));
+  c.append(appIcon(d), text, actionRound(d));
+  const open = () => openPage({ page: 'app', kind: d.kind, id: d.id });
+  c.addEventListener('click', open);
+  c.addEventListener('keydown', (e) => {
+    if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
+  });
+  return c;
+}
+
+function cards(list) {
+  const grid = el('div', 'pw-cards');
+  list.filter(Boolean).forEach((d) => grid.appendChild(card(d)));
+  return grid;
+}
+
+/** A row of a boxed list: icon, name and version, a line, then controls. */
+function itemRow(d, { controls = [], meta = '' } = {}) {
+  const r = el('div', 'pw-item');
+  r.dataset.key = `${d.kind}:${d.id}`;
+  r.tabIndex = 0;
+  r.setAttribute('role', 'button');
+  r.setAttribute('aria-label', d.name);
+  if (isWorking(d)) {
+    r.classList.add('is-busy');
+    r.style.setProperty('--p', String(progressOf(d)));
+  }
+  const text = el('div', 'pw-grow');
+  const name = el('div', 'pw-nm', d.name);
+  if (d.version) name.appendChild(el('small', 'pw-ver', `v${d.version}`));
+  text.append(name, el('div', 'pw-sm', stateText(d) || d.line));
+  r.append(appIcon(d, 44), text);
+  if (meta) r.appendChild(el('span', 'pw-meta', meta));
+  for (const c of controls) if (c) r.appendChild(c);
+  const open = () => openPage({ page: 'app', kind: d.kind, id: d.id });
+  r.addEventListener('click', (e) => { if (!e.target.closest('button, .ui-toggle, a')) open(); });
+  r.addEventListener('keydown', (e) => {
+    if (e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(); }
+  });
+  return r;
+}
+
+function box(rows, className = '') {
+  const b = el('div', `pw-box ${className}`.trim());
+  rows.filter(Boolean).forEach((r) => b.appendChild(r));
+  return b;
+}
+
+function moreButton(d) {
+  const more = iconButton({ icon: 'ui/more', label: t('common.more', null, 'More'), variant: 'quiet', size: 'sm' });
+  more.addEventListener('click', (e) => { e.stopPropagation(); appMenu(d, more); });
+  return more;
+}
+
+function onSwitch(d) {
+  const sw = toggle({ checked: d.active, onChange: (v) => void onPluginAction(v ? 'activate' : 'deactivate', d.id) });
+  sw.setAttribute('aria-label', t('plugins.turnedOn', null, 'Turned on'));
+  sw.disabled = isWorking(d) || busy;
+  return sw;
+}
+
+/** An update row: the versions and one download button. */
+function updateRow(d) {
+  const ver = el('span', 'pw-upver');
+  ver.append(el('span', '', `${d.app.installed_version || ''} → `), el('b', '', latestOf(d) || ''));
+  const go = isWorking(d) ? null : iconButton({
+    icon: 'ui/download', label: t('plugins.storeUpdate', null, 'Update'), variant: 'primary', className: 'pw-round',
+    onClick: (e) => {
+      e.stopPropagation();
+      if (d.kind === 'app') void installFromCatalog(d.id);
+      else void installFromStore(d.id, d.name);
+    },
+  });
+  const r = itemRow(d, { meta: d.size, controls: [ver, go] });
+  r.querySelector('.pw-ver')?.remove();
+  const sm = r.querySelector('.pw-sm');
+  if (sm && !stateText(d) && d.changes.length) sm.textContent = d.changes.join(' · ');
+  return r;
+}
+
 function storeMissing() {
   const waiting = storeWaitingForNetwork();
   const failed = storeLoadFailed();
-  return stageEmpty({
+  return emptyBox({
     icon: waiting ? 'ui/network' : (failed ? 'ui/warning' : 'ui/download'),
     title: waiting
       ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
@@ -638,252 +687,285 @@ function storeMissing() {
   });
 }
 
-function kicker(id) {
-  return `${pad(SECTIONS.indexOf(id) + 1)} / ${pad(SECTIONS.length)}`;
-}
-
-function renderStage() {
-  const stage = refs.stageBody;
-  stage.textContent = '';
-  const q = query.trim().toLowerCase();
-  if (q) {
-    const match = (...f) => f.filter(Boolean).some((s) => String(s).toLowerCase().includes(q));
-    const craftIds = new Set(storeApps().map((a) => a.id));
-    const appNames = new Set(catalogApps().map((a) => a.name));
-    const items = [
-      ...catalogApps().filter((a) => match(a.name, a.description, a.summary, a.category)).map((a) => describe('app', a.name)),
-      ...storeApps().filter((a) => match(a.name, a.id, a.tagline, a.publisher)).map((a) => describe('craft', a.id)),
-      ...plugins.filter((p) => !craftIds.has(p.name) && !appNames.has(p.name) && match(p.name, p.description, p.summary, categoryOf(p)))
-        .map((p) => describe('plugin', p.name)),
-    ].filter(Boolean);
-    stage.appendChild(stageHead(t('plugins.searchResults', null, 'Results'), `“${query.trim()}”`,
-      t('plugins.searchCount', { count: items.length }, `${items.length} found`)));
-    stage.appendChild(items.length ? indexList(items) : stageEmpty({
-      icon: 'ui/search',
-      title: t('plugins.noMatch', null, 'No matching plugins'),
-      body: t('plugins.noMatchBody', null, 'Try a different search or category.'),
-    }));
-    return;
-  }
-
-  if (section === 'apps') {
-    stage.appendChild(stageHead(kicker('apps'), t('plugins.tabApps', null, 'Apps'),
-      t('plugins.subtitleApps', null, 'LiteAura apps, each running on its own: install what you use, remove what you do not.')));
-    if (!catalog) {
-      stage.appendChild(stageEmpty({
-        icon: catalogFailed ? 'ui/warning' : 'ui/download',
-        title: catalogFailed ? t('plugins.storeUnavailable', null, 'Store unavailable') : t('plugins.storeConnecting', null, 'Connecting…'),
-        body: t('plugins.storeConnectingBody', null, 'The app catalog will load on its own as soon as the network is ready.'),
-      }));
-      return;
-    }
-    const apps = catalogApps();
-    if (!apps.length) {
-      // No network is a wait; any other error is a catalogue that is not
-      // there (not published for this version yet, or not trusted).
-      const waiting = catalog.error && catalog.offline;
-      stage.appendChild(stageEmpty({
-        icon: waiting ? 'ui/network' : catalog.error ? 'ui/warning' : 'ui/check',
-        title: waiting ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
-          : catalog.error ? t('plugins.appsUnavailable', null, 'Catalogue unavailable')
-            : t('plugins.appsNone', null, 'Nothing to install'),
-        body: waiting ? t('plugins.storeConnectingBody', null, 'The app catalog will load on its own as soon as the network is ready.')
-          : catalog.error ? t('plugins.appsUnavailableBody', null, 'No app catalogue is published for this version yet. Installed apps keep working.')
-            : '',
-      }));
-      return;
-    }
-    const facts = el('div', 'pw-facts');
-    const fact = (n, label) => {
-      const f = el('div', 'pw-fact');
-      const num = el('span', 'pw-fact-num', pad(n));
-      f.append(num, eyebrow(label));
-      facts.appendChild(f);
-      if (revealNext) rollNumber(num, { duration: 900 });
-    };
-    fact(apps.length, t('plugins.factApps', null, 'Apps'));
-    fact(apps.filter((a) => a.installed_version).length, t('plugins.factInstalled', null, 'Installed'));
-    stage.appendChild(facts);
-    // Not installed first, then the installed ones, each by name.
-    const ordered = [...apps].sort((a, b) => (!!a.installed_version - !!b.installed_version) || a.name.localeCompare(b.name));
-    stage.appendChild(indexList(ordered.map((a) => describe('app', a.name)).filter(Boolean)));
-    return;
-  }
-
-  if (section === 'craft') {
-    const data = storeSnapshot();
-    stage.appendChild(stageHead(kicker('craft'), t('plugins.tabStore', null, 'Craft apps'),
-      t('plugins.subtitleCraft', null, 'The Craft suite, each app in a window of its own. Installed in one step, kept up to date, and open to the assistant if you want it.')));
-    if (!data) { stage.appendChild(storeMissing()); return; }
-    const apps = data.apps || [];
-    const missing = apps.filter((a) => !a.installed_version && !craftAppBusy(a) && a.latest_version);
-    const facts = el('div', 'pw-facts');
-    const fact = (n, label) => {
-      const f = el('div', 'pw-fact');
-      const num = el('span', 'pw-fact-num', pad(n));
-      f.append(num, eyebrow(label));
-      facts.appendChild(f);
-      if (revealNext) rollNumber(num, { duration: 900 });
-    };
-    fact(apps.length, t('plugins.factApps', null, 'Apps'));
-    fact(apps.filter((a) => a.installed_version).length, t('plugins.factInstalled', null, 'Installed'));
-    const fresh = apps.filter((a) => a.discovered).length;
-    if (fresh) fact(fresh, t('plugins.factNew', null, 'New'));
-    if (missing.length > 1) {
-      const all = arrowPill(t('plugins.getAll', null, 'Get all'), () => void installAllFromStore(), { icon: 'ui/download' });
-      all.classList.add('pw-facts-action');
-      facts.appendChild(all);
-    }
-    stage.appendChild(facts);
-    // New apps first, then the suite in its own order.
-    const ordered = [...apps.filter((a) => a.discovered), ...apps.filter((a) => !a.discovered)];
-    stage.appendChild(indexList(ordered.map((a) => describe('craft', a.id)).filter(Boolean)));
-    return;
-  }
-
-  if (section === 'installed') {
-    stage.appendChild(stageHead(kicker('installed'), t('plugins.tabInstalled', null, 'Installed'),
-      t('plugins.metaInstalled', { active: activeSet.size, total: plugins.length },
-        `${plugins.length} installed · ${activeSet.size} active`)));
-    if (!pluginsLoaded) return;
-    if (!plugins.length) {
-      stage.appendChild(stageEmpty({
-        icon: 'ui/puzzle',
-        title: t('plugins.none', null, 'No plugins installed'),
-        body: t('plugins.noneBody', null, "LiteAura is running in its bare form. Install a plugin to add apps and new skills for the assistant."),
-      }));
-      return;
-    }
-    const cats = ['all', ...new Set(plugins.map(categoryOf).sort((a, b) => a.localeCompare(b)))];
-    const chips = el('div', 'pw-chips');
-    chips.setAttribute('role', 'toolbar');
-    chips.setAttribute('aria-label', t('plugins.categories', null, 'Plugin categories'));
-    for (const cat of cats) {
-      chips.appendChild(uiChip({
-        label: cat === 'all' ? t('plugins.categoryAll', null, 'All') : categoryLabel(cat),
-        active: cat === category,
-        onClick: () => { category = cat; revealNext = true; render(); },
-      }));
-    }
-    stage.appendChild(chips);
-    const list = plugins.filter((p) => category === 'all' || categoryOf(p) === category)
-      .map((p) => (craftApp(p.name) ? describe('craft', p.name) : describe('plugin', p.name)))
-      .filter(Boolean);
-    stage.appendChild(list.length ? indexList(list)
-      : stageEmpty({ icon: 'ui/search', title: t('plugins.noMatch', null, 'No matching plugins') }));
-    return;
-  }
-
-  if (section === 'updates') {
-    // One place for every update: the system and Ollama (the Updates
-    // plugin's engine, systemUpdates.js) and the apps.
-    const pending = pendingUpdates();
-    const appUpdates = catalogUpdates();
-    const appCount = pending.length + appUpdates.length;
-    const total = appCount + systemPendingCount();
-    stage.appendChild(stageHead(kicker('updates'), t('plugins.tabUpdates', null, 'Updates'),
-      total
-        ? t('plugins.metaUpdates', { count: total }, `${total} to update`)
-        : t('plugins.allUpToDate', null, 'Everything is up to date')));
-
-    const busyApps = [...appUpdates.filter((a) => catalogBusy(a)), ...pending.filter((a) => craftAppBusy(a))];
-    const appsPercent = busyApps.length
-      ? busyApps.reduce((sum, a) => sum + (a.state === 'downloading' ? (a.progress ?? 0) : 100), 0) / busyApps.length
-      : null;
-    stage.appendChild(renderOverview({
-      count: appCount,
-      busy: busyApps.length > 0,
-      percent: appsPercent,
-      updateAll: () => void updateAllApps(),
-    }));
-    for (const block of renderSystemBlocks()) stage.appendChild(block);
-
-    // Apps: the catalogue's and the Craft store's, with their own controls.
-    const apps = el('section', 'pw-up-block pw-up-block--apps');
-    const head = el('header', 'pw-up-block-head');
-    const title = el('div', 'pw-up-block-title');
-    title.append(eyebrow(appCount
-      ? t('plugins.metaUpdates', { count: appCount }, `${appCount} to update`)
-      : t('plugins.allUpToDate', null, 'Everything is up to date'), 'pw-up-block-kicker'),
-    el('h3', 'pw-up-block-name', t('plugins.tabApps', null, 'Apps')));
-    head.appendChild(title);
-    const controls = el('div', 'pw-up-block-actions');
-    if (appCount && [...pending, ...appUpdates].some((a) => !craftAppBusy(a) && !catalogBusy(a))) {
-      controls.appendChild(arrowPill(t('plugins.updateAll', null, 'Update all'), () => void updateAllApps(), { icon: 'ui/download' }));
-    }
-    const check = iconButton({ icon: 'ui/refresh', label: t('plugins.storeCheck', null, 'Check for updates'), variant: 'quiet', size: 'sm' });
-    check.addEventListener('click', async () => {
-      check.setLoading?.(true);
-      void loadCatalog({ refresh: true });
-      void loadSystemUpdates(true);
-      try { await refreshStore(); } catch (e) {
-        toast(storeWaitingForNetwork()
-          ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
-          : (e.message || t('plugins.storeUnavailable', null, 'Store unavailable')), { type: 'error' });
-      } finally {
-        check.setLoading?.(false);
-        render();
-      }
+function catalogMissing() {
+  if (!catalog) {
+    return emptyBox({
+      icon: catalogFailed ? 'ui/warning' : 'ui/download',
+      title: catalogFailed ? t('plugins.storeUnavailable', null, 'Store unavailable') : t('plugins.storeConnecting', null, 'Connecting…'),
+      body: t('plugins.storeConnectingBody', null, 'The app catalog will load on its own as soon as the network is ready.'),
     });
-    controls.appendChild(check);
-    head.appendChild(controls);
-    apps.appendChild(head);
-    if (appUpdates.length || pending.length) {
-      apps.appendChild(indexList([
-        ...appUpdates.map((a) => describe('app', a.name)),
-        ...pending.map((a) => describe('craft', a.id)),
-      ].filter(Boolean)));
-    } else if (!storeSnapshot() && !catalog) {
-      apps.appendChild(storeMissing());
-    } else {
-      apps.appendChild(el('p', 'pw-up-note', getStoreAutoUpdate()
-        ? t('plugins.allUpToDateAuto', null, 'New versions install on their own.')
-        : t('plugins.allUpToDateManual', null, 'New versions will show here.')));
-    }
-    const auto = el('label', 'pw-auto');
-    auto.appendChild(eyebrow(t('plugins.storeAuto', null, 'Update automatically')));
-    const autoToggle = toggle({ checked: getStoreAutoUpdate(), onChange: (v) => { setStoreAutoUpdate(v); render(); } });
-    autoToggle.setAttribute('aria-label', t('plugins.storeAuto', null, 'Update automatically'));
-    auto.appendChild(autoToggle);
-    apps.appendChild(auto);
-    stage.appendChild(apps);
-    return;
   }
-
-  // Activity: the install log as mono lines on hairlines.
-  stage.appendChild(stageHead(kicker('activity'), t('plugins.installActivity', null, 'Install activity'),
-    t('plugins.subtitleActivity', null, 'Every install, update and removal, newest last.')));
-  const log = el('div', 'pw-log');
-  log.appendChild(el('div', 'pw-log-note', t('plugins.activityLoading', null, 'Loading…')));
-  stage.appendChild(log);
-  void refreshActivity(log);
-  // The system's own updates (the Updates plugin's history), when it is there.
-  const sys = el('div', 'pw-log pw-log--system');
-  stage.appendChild(sys);
-  void systemHistory().then((rows) => {
-    if (!rows.length || !sys.isConnected) return;
-    sys.appendChild(eyebrow(t('plugin.updates.activity.system', null, 'System updates'), 'pw-log-head'));
-    for (const r of rows) {
-      const line = `${r.at || ''}  ${r.action}${r.manager ? ` · ${r.manager}` : ''}${r.detail ? ` — ${r.detail}` : ''}`;
-      sys.appendChild(el('div', `pw-log-line is-${r.status === 'ok' ? 'ok' : 'error'}`, line));
-    }
+  // No network is a wait; any other error is a catalogue that is not there.
+  const waiting = catalog.error && catalog.offline;
+  return emptyBox({
+    icon: waiting ? 'ui/network' : catalog.error ? 'ui/warning' : 'ui/check',
+    title: waiting ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
+      : catalog.error ? t('plugins.appsUnavailable', null, 'Catalogue unavailable')
+        : t('plugins.appsNone', null, 'Nothing to install'),
+    body: waiting ? t('plugins.storeConnectingBody', null, 'The app catalog will load on its own as soon as the network is ready.')
+      : catalog.error ? t('plugins.appsUnavailableBody', null, 'No app catalogue is published for this version yet. Installed apps keep working.')
+        : '',
   });
 }
 
-/* ── Manifest ───────────────────────────────────────────────── */
+/* ── Explore ────────────────────────────────────────────────── */
 
-function kv(label, value) {
-  if (value === null || value === undefined || value === '') return null;
-  const r = el('div', 'pw-kv');
-  r.append(el('span', 'pw-kv-key', label), el('span', 'pw-kv-val', String(value)));
-  return r;
+/** Featured apps: the ones with screenshots, not installed first, turning
+ *  with the day so the hero is not always the same. */
+function featured() {
+  const withShots = catalogApps().filter((a) => a.screenshots?.length);
+  const pool = withShots.length ? withShots : catalogApps();
+  const day = Math.floor(Date.now() / 86400000);
+  const ordered = [...pool].sort((a, b) => (!!a.installed_version - !!b.installed_version) || a.name.localeCompare(b.name));
+  const fresh = ordered.filter((a) => !a.installed_version);
+  const list = fresh.length >= 3 ? fresh : ordered;
+  const start = list.length ? day % list.length : 0;
+  return [...list.slice(start), ...list.slice(0, start)].slice(0, 4);
 }
+
+function hero() {
+  const items = featured().map((app) => {
+    const d = describe('app', app.name);
+    const sha = app.screenshots?.[0]?.sha256;
+    if (sha && !shotReady.has(sha)) void shotUrl(sha).then(() => { if (refs) render(); });
+    const a = primaryAction(d);
+    return {
+      image: sha ? shotReady.get(sha) || undefined : undefined,
+      kicker: `${t('plugins.featured', null, 'Featured')} · ${d.category}`,
+      title: d.name,
+      meta: d.line,
+      actions: [
+        a ? { label: a.label, icon: a.icon, primary: true, onClick: a.run } : null,
+        { label: t('plugins.about', null, 'About'), icon: 'ui/info', onClick: () => openPage({ page: 'app', kind: 'app', id: app.name }) },
+      ].filter(Boolean),
+    };
+  });
+  if (!items.length) return null;
+  const banner = heroBanner({ items, className: 'pw-hero' });
+  banner.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const title = banner.querySelector('.ui-hero-title')?.textContent;
+    const app = featured().find((a) => niceName(a) === title);
+    if (app) openPage({ page: 'app', kind: 'app', id: app.name });
+  });
+  return banner;
+}
+
+function categoryTiles() {
+  const counts = new Map();
+  for (const a of catalogApps()) counts.set(categoryOf(a), (counts.get(categoryOf(a)) || 0) + 1);
+  const grid = el('div', 'pw-cats');
+  const order = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
+  for (const cat of order) {
+    const tile = el('button', 'pw-cat');
+    tile.type = 'button';
+    tile.append(el('b', '', categoryLabel(cat)),
+      el('span', 'pw-cat-n', tp('plugins.countApps', counts.get(cat), null, `${counts.get(cat)} apps`)));
+    tile.addEventListener('click', () => openPage({ page: 'category', cat }));
+    grid.appendChild(tile);
+  }
+  if (storeApps().length) {
+    const tile = el('button', 'pw-cat');
+    tile.type = 'button';
+    tile.append(el('b', '', t('plugins.tabStore', null, 'Craft apps')),
+      el('span', 'pw-cat-n', tp('plugins.countApps', storeApps().length, null, `${storeApps().length} apps`)));
+    tile.addEventListener('click', () => openPage({ page: 'craft' }));
+    grid.appendChild(tile);
+  }
+  return grid;
+}
+
+function renderExplore(body) {
+  const apps = catalogApps();
+  if (apps.length) {
+    const h = hero();
+    if (h) body.appendChild(h);
+    body.appendChild(heading(t('plugins.categoriesTitle', null, 'Categories')));
+    body.appendChild(categoryTiles());
+    // Not installed first, then by name; the rest is a category away.
+    const picks = [...apps].sort((a, b) => (!!a.installed_version - !!b.installed_version) || a.name.localeCompare(b.name))
+      .slice(0, 9).map((a) => describe('app', a.name));
+    body.appendChild(heading(t('plugins.pickedForYou', null, 'Picked for you'),
+      apps.length > 9 ? { label: t('plugins.seeAll', null, 'See all'), onClick: () => openPage({ page: 'category', cat: '*' }) } : null));
+    body.appendChild(cards(picks));
+  } else {
+    body.appendChild(catalogMissing());
+  }
+  const craft = storeApps();
+  if (craft.length) {
+    body.appendChild(heading(t('plugins.tabStore', null, 'Craft apps'),
+      { label: t('plugins.seeAll', null, 'See all'), onClick: () => openPage({ page: 'craft' }) }));
+    const ordered = [...craft.filter((a) => a.discovered), ...craft.filter((a) => !a.discovered)];
+    body.appendChild(cards(ordered.slice(0, 6).map((a) => describe('craft', a.id))));
+  } else if (!storeSnapshot() && apps.length) {
+    body.appendChild(heading(t('plugins.tabStore', null, 'Craft apps')));
+    body.appendChild(storeMissing());
+  }
+}
+
+function renderCategory(body, cat) {
+  const all = cat === '*';
+  body.appendChild(el('h1', 'pw-big', all ? t('plugins.tabApps', null, 'Apps') : categoryLabel(cat)));
+  const apps = catalogApps().filter((a) => all || categoryOf(a) === cat)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  body.appendChild(apps.length ? cards(apps.map((a) => describe('app', a.name))) : catalogMissing());
+}
+
+function renderCraft(body) {
+  const data = storeSnapshot();
+  const head = el('div', 'pw-big');
+  head.append(el('span', '', t('plugins.tabStore', null, 'Craft apps')));
+  body.appendChild(head);
+  body.appendChild(el('p', 'pw-lede', t('plugins.subtitleCraft', null, 'The Craft suite, each app in a window of its own. Installed in one step, kept up to date, and open to the assistant if you want it.')));
+  if (!data) { body.appendChild(storeMissing()); return; }
+  const apps = data.apps || [];
+  const missing = apps.filter((a) => !a.installed_version && !craftAppBusy(a) && a.latest_version);
+  if (missing.length > 1) {
+    body.appendChild(sectionLine(tp('plugins.countApps', apps.length, null, `${apps.length} apps`), button({
+      label: t('plugins.getAll', null, 'Get all'), icon: 'ui/download', variant: 'ghost', size: 'sm',
+      onClick: () => void installAllFromStore(),
+    })));
+  }
+  const ordered = [...apps.filter((a) => a.discovered), ...apps.filter((a) => !a.discovered)];
+  body.appendChild(cards(ordered.map((a) => describe('craft', a.id))));
+}
+
+/* ── Installed ──────────────────────────────────────────────── */
+
+function installedList() {
+  const craftIds = new Set(storeApps().map((a) => a.id));
+  return plugins.map((p) => {
+    if (craftIds.has(p.name)) return describe('craft', p.name);
+    if (catalogApp(p.name)) return describe('app', p.name);
+    return describe('plugin', p.name);
+  }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function appUpdates() {
+  return [
+    ...catalogUpdates().map((a) => describe('app', a.name)),
+    ...pendingUpdates().map((a) => describe('craft', a.id)),
+  ].filter(Boolean);
+}
+
+function renderInstalled(body) {
+  if (!pluginsLoaded) return;
+  const list = installedList();
+  const bytes = list.reduce((sum, d) => sum + (d.app?.size || d.app?.asset_size || 0), 0);
+  const big = el('div', 'pw-big');
+  big.append(el('span', '', tp('plugins.countPlugins', list.length, null, `${list.length} plugins`)),
+    eyebrow([t('plugins.countActive', { count: list.filter((d) => d.active).length }, `Active: ${list.filter((d) => d.active).length}`), formatSize(bytes)].filter(Boolean).join(' · ')));
+  body.appendChild(big);
+
+  // A bar of what the space goes to, by category.
+  if (bytes) {
+    const byCat = new Map();
+    for (const d of list) byCat.set(d.category, (byCat.get(d.category) || 0) + (d.app?.size || d.app?.asset_size || 0));
+    const top = [...byCat.entries()].filter(([, b]) => b).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const storage = el('div', 'pw-storage');
+    const bar = el('div', 'pw-bar');
+    top.forEach(([, b], i) => {
+      const seg = el('i', `pw-bar-${i}`);
+      seg.style.width = `${Math.max(2, (b / bytes) * 100).toFixed(1)}%`;
+      bar.appendChild(seg);
+    });
+    storage.append(bar, eyebrow(top.map(([c]) => c).join(' · ')));
+    body.appendChild(storage);
+  }
+
+  const ups = appUpdates();
+  if (ups.length) {
+    const all = ups.some((d) => !isWorking(d))
+      ? button({ label: t('plugins.updateAll', null, 'Update all'), variant: 'ghost', size: 'sm', onClick: () => void updateAllApps() })
+      : null;
+    body.appendChild(sectionLine(t('plugins.updatesReady', null, 'Updates ready'), all));
+    // The first few; the Updates tab has them all.
+    const rows = ups.slice(0, 3).map(updateRow);
+    if (ups.length > 3) {
+      const rest = el('button', 'pw-item pw-item--more', t('plugins.seeAllCount', { count: ups.length }, `See all ${ups.length}`));
+      rest.type = 'button';
+      rest.addEventListener('click', () => setTab('updates'));
+      rows.push(rest);
+    }
+    body.appendChild(box(rows, 'pw-box--dark'));
+  }
+
+  if (!list.length) {
+    body.appendChild(emptyBox({
+      icon: 'ui/puzzle',
+      title: t('plugins.none', null, 'No plugins installed'),
+      body: t('plugins.noneBody', null, 'LiteAura is running in its bare form. Install a plugin to add apps and new skills for the assistant.'),
+    }));
+    return;
+  }
+  body.appendChild(sectionLine(t('plugins.onThisComputer', null, 'On this computer'), el('span', 'pw-sec-end', t('plugins.turnedOn', null, 'Turned on'))));
+  body.appendChild(box(list.map((d) => itemRow(d, { meta: d.size, controls: [moreButton(d), onSwitch(d)] }))));
+}
+
+/* ── Updates ────────────────────────────────────────────────── */
+
+function renderUpdates(body) {
+  const ups = appUpdates();
+  const appCount = ups.length;
+  const total = appCount + systemPendingCount();
+  const big = el('div', 'pw-big');
+  big.append(el('span', '', t('plugins.tabUpdates', null, 'Updates')),
+    eyebrow(total ? t('plugins.metaUpdates', { count: total }, `${total} to update`) : t('plugins.allUpToDate', null, 'Everything is up to date')));
+  body.appendChild(big);
+
+  const busyApps = ups.filter(isWorking);
+  const appsPercent = busyApps.length
+    ? busyApps.reduce((sum, d) => sum + progressOf(d), 0) / busyApps.length
+    : null;
+  body.appendChild(renderOverview({
+    count: appCount,
+    busy: busyApps.length > 0,
+    percent: appsPercent,
+    updateAll: () => void updateAllApps(),
+  }));
+  for (const block of renderSystemBlocks()) body.appendChild(block);
+
+  const check = iconButton({ icon: 'ui/refresh', label: t('plugins.storeCheck', null, 'Check for updates'), variant: 'quiet', size: 'sm' });
+  check.addEventListener('click', async () => {
+    check.setLoading?.(true);
+    void loadCatalog({ refresh: true });
+    void loadSystemUpdates(true);
+    try { await refreshStore(); } catch (e) {
+      toast(storeWaitingForNetwork()
+        ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
+        : (e.message || t('plugins.storeUnavailable', null, 'Store unavailable')), { type: 'error' });
+    } finally {
+      check.setLoading?.(false);
+      render();
+    }
+  });
+  const actions = el('span', 'pw-sec-actions');
+  if (ups.some((d) => !isWorking(d))) {
+    actions.appendChild(button({ label: t('plugins.updateAll', null, 'Update all'), variant: 'ghost', size: 'sm', onClick: () => void updateAllApps() }));
+  }
+  actions.appendChild(check);
+  body.appendChild(sectionLine(t('plugins.tabApps', null, 'Apps'), actions));
+  if (ups.length) {
+    body.appendChild(box(ups.map(updateRow), 'pw-box--dark'));
+  } else if (!storeSnapshot() && !catalog) {
+    body.appendChild(storeMissing());
+  } else {
+    body.appendChild(el('p', 'pw-note', getStoreAutoUpdate()
+      ? t('plugins.allUpToDateAuto', null, 'New versions install on their own.')
+      : t('plugins.allUpToDateManual', null, 'New versions will show here.')));
+  }
+  const auto = toggle({ checked: getStoreAutoUpdate(), onChange: (v) => { setStoreAutoUpdate(v); lastSignature = ''; render(); } });
+  auto.setAttribute('aria-label', t('plugins.storeAuto', null, 'Update automatically'));
+  body.appendChild(box([settingRow(t('plugins.storeAuto', null, 'Update automatically'), auto)]));
+}
+
+/* ── An app's page ──────────────────────────────────────────── */
 
 function settingRow(label, control, hint = '') {
   const r = el('div', 'pw-setting');
-  const text = el('div', 'pw-setting-text');
-  text.appendChild(el('span', 'pw-setting-label', label));
-  if (hint) text.appendChild(el('span', 'pw-setting-hint', hint));
+  const text = el('div', 'pw-grow');
+  text.appendChild(el('div', 'pw-setting-label', label));
+  if (hint) text.appendChild(el('div', 'pw-sm', hint));
   r.append(text, control);
   return r;
 }
@@ -906,234 +988,331 @@ function windowMode(id, label) {
   return settingRow(t('plugins.windowMode', null, 'Opens as'), mode);
 }
 
-function removeControl(name, onConfirm) {
-  const wrap = el('div', 'pw-remove');
-  const ask = button({ label: t('plugins.remove', { name }, `Remove ${name}`), icon: 'ui/trash', variant: 'ghost', size: 'sm' });
-  const confirmRow = el('div', 'pw-remove-confirm hidden');
-  confirmRow.append(
-    el('span', 'pw-remove-text', t('plugins.uninstallConfirm', { name }, `Remove plugin “${name}”? Its saved data will be kept.`)),
-    button({
-      label: t('common.cancel', null, 'Cancel'), variant: 'ghost', size: 'sm',
-      onClick: () => { confirmRow.classList.add('hidden'); ask.classList.remove('hidden'); },
-    }),
-    button({ label: t('plugins.removeShort', null, 'Remove'), variant: 'danger', size: 'sm', onClick: onConfirm }),
-  );
-  ask.addEventListener('click', () => { ask.classList.add('hidden'); confirmRow.classList.remove('hidden'); });
-  wrap.append(ask, confirmRow);
+/** The screenshots: a row that scrolls, with a button to the next ones. */
+function screenshots(d) {
+  if (!d.screenshots.length) return null;
+  const wrap = el('div', 'pw-shots');
+  const strip = el('div', 'pw-shots-strip');
+  strip.tabIndex = 0;
+  strip.setAttribute('aria-label', t('plugins.screenshots', null, 'Screenshots'));
+  for (const s of d.screenshots) {
+    const shot = el('div', 'pw-shot');
+    if (s.width && s.height) shot.style.aspectRatio = `${s.width} / ${s.height}`;
+    const ready = shotReady.get(s.sha256);
+    const put = (url) => {
+      if (!url) { shot.classList.add('is-missing'); return; }
+      const img = document.createElement('img');
+      img.alt = '';
+      img.decoding = 'async';
+      img.src = url;
+      shot.appendChild(img);
+    };
+    if (shotReady.has(s.sha256)) put(ready);
+    else void shotUrl(s.sha256).then(put);
+    strip.appendChild(shot);
+  }
+  const step = (dir) => strip.scrollBy({ left: dir * strip.clientWidth * 0.8, behavior: 'smooth' });
+  const prev = iconButton({ icon: 'ui/chevron-left', label: t('common.previous', null, 'Previous'), className: 'pw-shots-nav is-prev', onClick: () => step(-1) });
+  const next = iconButton({ icon: 'ui/chevron-right', label: t('common.next', null, 'Next'), className: 'pw-shots-nav is-next', onClick: () => step(1) });
+  const sync = () => {
+    prev.hidden = strip.scrollLeft < 8;
+    next.hidden = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8;
+  };
+  strip.addEventListener('scroll', sync, { passive: true });
+  requestAnimationFrame(sync);
+  wrap.append(strip, prev, next);
   return wrap;
 }
 
-function link(label, href) {
-  const a = document.createElement('a');
-  a.className = 'pw-link';
-  a.href = href;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  a.append(el('span', '', label), el('span', 'pw-link-arrow', '↗'));
-  return a;
+function badges(d) {
+  const items = [];
+  const add = (ic, value, label, strong = false) => {
+    if (!value) return;
+    const b = el('div', 'pw-badge');
+    const circle = el('span', `pw-badge-ico${strong ? ' is-strong' : ''}`);
+    circle.appendChild(icon(ic, { size: 16 }));
+    b.append(circle, el('b', '', value), el('span', 'pw-badge-label', label));
+    items.push(b);
+  };
+  if (d.kind === 'app') {
+    add('ui/shield', t('plugins.badgeSigned', null, 'Signed'), t('plugins.badgeSignedBody', null, 'Verified catalogue'), true);
+  } else if (d.kind === 'craft') {
+    add('ui/shield', d.community ? t('plugins.community', null, 'Community') : d.by, t('plugins.infoPublisher', null, 'Publisher'), !d.community);
+  } else {
+    add('ui/shield', d.by, t('plugins.infoPublisher', null, 'Publisher'), true);
+  }
+  add('ui/download', d.size, t('plugins.badgeDownload', null, 'Download'));
+  add('ui/info', d.version && `v${d.version}`, hasUpdate(d) ? `→ v${latestOf(d)}` : t('plugins.infoVersion', null, 'Version'));
+  add('ui/grid', d.category, t('plugins.infoCategory', null, 'Category'));
+  if (d.kind === 'craft' && d.app.mcp_available) {
+    add('ui/brain', d.app.mcp_enabled !== false ? t('plugins.statusOnShort', null, 'On') : t('plugins.statusOff', null, 'Off'), t('plugins.storeAiControl', null, 'AI control'));
+  } else {
+    add('ui/power', d.installed ? (d.active ? t('plugins.activeBadge', null, 'Active') : t('plugins.statusOff', null, 'Off')) : t('plugins.statusNotInstalled', null, 'Not installed'), t('plugins.infoStatus', null, 'Status'));
+  }
+  const row = el('div', 'pw-badges');
+  row.style.setProperty('--n', String(items.length));
+  items.forEach((b) => row.appendChild(b));
+  return row;
 }
 
-/** The selection, or the first thing worth showing in this section. */
-function currentSelection() {
-  if (selected && describe(selected.kind, selected.id)) return selected;
-  if (section === 'apps') {
-    const first = catalogApps().find((a) => !a.installed_version) || catalogApps()[0];
-    return first ? { kind: 'app', id: first.name } : null;
-  }
-  if (section === 'installed') {
-    const first = plugins.filter((p) => category === 'all' || categoryOf(p) === category)[0];
-    return first ? { kind: craftApp(first.name) ? 'craft' : 'plugin', id: first.name } : null;
-  }
-  if (section === 'updates') {
-    const first = pendingUpdates()[0];
-    return first ? { kind: 'craft', id: first.id } : null;
-  }
-  const apps = storeApps();
-  const first = apps.find((a) => a.discovered && !a.installed_version)
-    || apps.find((a) => !a.installed_version) || apps[0];
-  return first ? { kind: 'craft', id: first.id } : null;
-}
-
-function renderManifest() {
-  const box = refs.manifestBody;
-  box.textContent = '';
-  const sel = currentSelection();
-  const d = sel && describe(sel.kind, sel.id);
+function renderApp(body, ref) {
+  const d = describe(ref.kind, ref.id);
   if (!d) {
-    box.appendChild(el('p', 'pw-manifest-note', t('plugins.selectApp', null, 'Pick an app to see it here.')));
-    shownKey = '';
+    body.appendChild(emptyBox({ icon: 'ui/puzzle', title: t('plugins.noMatch', null, 'No matching plugins') }));
     return;
   }
-  const key = `${d.kind}:${d.id}`;
-  refs.manifestName.textContent = d.name;
-
-  const object = slab(d);
-  const head = el('div', 'pw-manifest-head');
+  const head = el('div', 'pw-head');
   head.dataset.contentTitle = '';
-  head.append(
-    eyebrow(d.kind === 'craft' ? (d.fresh ? t('plugins.featuredNew', null, 'New in the store') : 'Craft') : d.category || '', 'pw-kicker'),
-    el('h3', 'pw-manifest-title', d.name),
-  );
-  if (d.line) head.appendChild(el('p', 'pw-manifest-line', d.line));
-  const actions = el('div', 'pw-manifest-actions');
-  const action = actionOf(d, { size: 'md' });
-  if (action) actions.appendChild(action);
-  if ((d.kind === 'craft' && craftAppBusy(d.app)) || (d.kind === 'app' && catalogBusy(d.app))) {
-    const bar = el('div', 'pw-progress');
-    bar.style.setProperty('--p', String(d.app.state === 'downloading' ? (d.app.progress ?? 0) : 100));
-    bar.appendChild(el('span', 'pw-progress-text', metaOf(d)));
-    actions.appendChild(bar);
+  const title = el('div', 'pw-grow');
+  title.append(el('h1', 'pw-title', d.name),
+    el('div', 'pw-by', [d.by, d.category, d.version && `v${d.version}`].filter(Boolean).join(' · ')));
+  const act = el('div', 'pw-act');
+  if (d.installed) act.appendChild(moreButton(d));
+  const pill = actionPill(d);
+  if (pill) act.appendChild(pill);
+  if (isWorking(d) || d.app?.state === 'failed') {
+    const bar = el('div', `pw-progress${d.app.state === 'failed' ? ' is-failed' : ''}`);
+    bar.style.setProperty('--p', String(d.app.state === 'failed' ? 100 : progressOf(d)));
+    bar.appendChild(el('span', 'pw-progress-text', d.app.state === 'failed' ? (d.app.error || stateText(d)) : stateText(d)));
+    act.appendChild(bar);
   }
-  head.appendChild(actions);
+  head.append(appIcon(d, 96), title, act);
+  body.appendChild(head);
 
-  const rows = el('div', 'pw-kvs');
-  const status = d.kind === 'app'
-    ? (catalogBusy(d.app) ? metaOf(d)
-      : d.app.state === 'failed' ? (d.app.error || t('plugins.installFailed', null, 'Install failed'))
-        : d.app.update_available ? t('plugins.storeUpdateReady', null, 'Update available')
-          : d.installed ? (d.active ? t('plugins.activeBadge', null, 'Active') : t('plugins.statusOff', null, 'Off'))
-            : t('plugins.statusNotInstalled', null, 'Not installed'))
-    : d.kind === 'craft'
-    ? (craftAppBusy(d.app) ? metaOf(d)
-      : d.app.state === 'failed' ? (d.app.error || t('plugins.installFailed', null, 'Install failed'))
-        : needsUpdate(d.app) ? t('plugins.storeUpdateReady', null, 'Update available')
-          : d.installed ? t('plugins.storeUpToDate', null, 'Up to date')
-            : t('plugins.statusNotInstalled', null, 'Not installed'))
-    : (d.active ? t('plugins.activeBadge', null, 'Active') : t('plugins.statusOff', null, 'Off'));
-  for (const r of [
-    kv(t('plugins.infoVersion', null, 'Version'), d.version && `v${d.version}`),
-    d.kind === 'craft' && needsUpdate(d.app) ? kv(t('plugins.infoLatest', null, 'Latest'), `v${d.app.latest_version}`) : null,
-    d.kind === 'app' && d.app.update_available ? kv(t('plugins.infoLatest', null, 'Latest'), `v${d.app.version}`) : null,
-    kv(t('plugins.infoSize', null, 'Size'), d.size),
-    kv(t('plugins.infoPublisher', null, 'Publisher'), d.by + (d.community ? ` · ${t('plugins.community', null, 'Community')}` : '')),
-    d.kind === 'plugin' ? kv(t('plugins.infoApi', null, 'API'), d.p.api_level) : null,
-    kv(t('plugins.infoStatus', null, 'Status'), status),
-  ]) if (r) rows.appendChild(r);
+  const shots = screenshots(d);
+  if (shots) body.appendChild(shots);
+  body.appendChild(badges(d));
 
-  const settings = el('div', 'pw-settings');
+  const two = el('div', `pw-two${d.changes.length ? '' : ' is-single'}`);
+  const about = el('div', 'pw-about');
+  for (const para of String(d.text || '').split(/\n{2,}/).filter(Boolean)) about.appendChild(el('p', '', para));
+  two.appendChild(about);
+  if (d.changes.length) {
+    const news = el('div', 'pw-new');
+    news.appendChild(el('h4', '', t('plugins.whatsNew', { version: latestOf(d) || d.version }, `What's new in ${latestOf(d) || d.version}`)));
+    const ul = el('ul');
+    d.changes.forEach((line) => ul.appendChild(el('li', '', line)));
+    news.appendChild(ul);
+    two.appendChild(news);
+  }
+  body.appendChild(two);
+
+  // Settings: AI control, on/off, the bar, how its window opens.
+  const rows = [];
   if (d.kind === 'craft' && d.app.mcp_available) {
     const app = d.app;
     const ai = toggle({ checked: app.mcp_enabled !== false, onChange: (v) => void setCraftAiControl(app, v) });
     ai.setAttribute('aria-label', t('plugins.storeAiControlName', { name: app.name }, `AI control for ${app.name}`));
     ai.disabled = craftAppBusy(app);
-    settings.appendChild(settingRow(t('plugins.storeAiControl', null, 'AI control'), ai,
+    rows.push(settingRow(t('plugins.storeAiControl', null, 'AI control'), ai,
       app.mcp_installed && app.mcp_version
         ? t('plugins.storeAiControlVersion', { version: app.mcp_version }, `AI control v${app.mcp_version}`)
         : t('plugins.storeAiControlIncluded', null, 'Installs with the app')));
   }
-  if (d.kind === 'plugin' || (d.kind === 'app' && d.installed)) {
-    const sw = toggle({ checked: d.active, onChange: (v) => void onPluginAction(v ? 'activate' : 'deactivate', d.id) });
-    sw.setAttribute('aria-label', t('plugins.turnedOn', null, 'Turned on'));
-    settings.appendChild(settingRow(t('plugins.turnedOn', null, 'Turned on'), sw));
-  }
-  if (d.kind === 'plugin' || d.installed) {
+  if (d.installed && d.kind !== 'craft') rows.push(settingRow(t('plugins.turnedOn', null, 'Turned on'), onSwitch(d)));
+  if (d.installed) {
     // Kept in the bar like a dock; an open window shows in the bar anyway.
     const bar = toggle({ checked: isPluginPinned(d.id), onChange: (v) => setPluginPinned(d.id, v) });
     bar.setAttribute('aria-label', t('plugins.inBar', null, 'In the bar'));
-    settings.appendChild(settingRow(t('plugins.inBar', null, 'In the bar'), bar));
+    rows.push(settingRow(t('plugins.inBar', null, 'In the bar'), bar));
   }
-  const p = plugins.find((x) => x.name === d.id);
-  const hasWindow = d.kind === 'craft' ? d.installed
-    : d.kind === 'app' ? d.installed && !!p && (p.surface || p.web_app) && d.id !== 'keyboard'
-      : (d.p.surface || d.p.web_app) && d.id !== 'keyboard';
-  if (hasWindow && activeSet.has(d.id)) settings.appendChild(windowMode(d.id, d.name));
-
-  const links = el('div', 'pw-links');
-  if (d.kind === 'craft') {
-    if (d.app.website) links.appendChild(link(t('plugins.website', null, 'Website'), d.app.website));
-    if (d.app.repo) links.appendChild(link(t('plugins.source', null, 'Source code'), d.app.repo));
+  if (hasWindow(d) && d.active) rows.push(windowMode(d.id, d.name));
+  if (d.kind === 'plugin' && d.p.api_level) {
+    rows.push(settingRow(t('plugins.infoApi', null, 'API'), el('span', 'pw-meta', String(d.p.api_level))));
   }
-
-  box.append(object, head, rows);
-  if (settings.childElementCount) box.appendChild(settings);
-  if (links.childElementCount) box.appendChild(links);
-  // A plugin the system package ships cannot be removed, only turned off.
-  if (d.installed && !(d.kind === 'craft' && craftAppBusy(d.app))
-    && !(d.kind === 'app' && (catalogBusy(d.app) || d.system))) {
-    box.appendChild(removeControl(d.name, () => {
-      selected = null;
-      void onPluginAction('uninstall', d.id);
-    }));
+  const link = (label, href) => {
+    const a = document.createElement('a');
+    a.className = 'pw-link';
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.append(el('span', '', label), el('span', 'pw-link-arrow', '↗'));
+    return settingRow(label, a);
+  };
+  if (d.kind === 'craft' && d.app.website) rows.push(link(t('plugins.website', null, 'Website'), d.app.website));
+  if (d.kind === 'craft' && d.app.repo) rows.push(link(t('plugins.source', null, 'Source code'), d.app.repo));
+  if (removable(d)) {
+    rows.push(settingRow(t('plugins.remove', { name: d.name }, `Remove ${d.name}`), button({
+      label: t('plugins.removeShort', null, 'Remove'), icon: 'ui/trash', variant: 'ghost', size: 'sm', className: 'pw-remove',
+      onClick: () => void askRemove(d),
+    }), t('plugins.removeHint', null, 'Its saved data is kept.')));
   }
-
-  // A new selection arrives in the motion language; a repaint stays still.
-  if (key !== shownKey) {
-    shownKey = key;
-    void cardEnter(object);
-    void listReveal([head, ...box.children].filter((n) => n !== object));
+  if (rows.length) {
+    body.appendChild(sectionLine(t('plugins.settingsSection', null, 'Settings')));
+    body.appendChild(box(rows));
   }
 }
 
-/** Show an app in the manifest; on a narrow window, open it as a pane
- *  over the stage (the shared pane stack, ui/components/panes.js). */
-function select_(next, { open = false } = {}) {
-  selected = next;
+/* ── Activity ───────────────────────────────────────────────── */
+
+function renderActivity(body) {
+  const big = el('div', 'pw-big');
+  big.append(el('span', '', t('plugins.installActivity', null, 'Install activity')),
+    eyebrow(t('plugins.subtitleActivity', null, 'Every install, update and removal, newest last.')));
+  body.appendChild(big);
+  const log = el('div', 'pw-log');
+  log.appendChild(el('div', 'pw-log-note', t('plugins.activityLoading', null, 'Loading…')));
+  body.appendChild(log);
+  void refreshActivity(log);
+  // The system's own updates (the Updates plugin's history), when it is there.
+  const sys = el('div', 'pw-log pw-log--system');
+  body.appendChild(sys);
+  void systemHistory().then((rows) => {
+    if (!rows.length || !sys.isConnected) return;
+    sys.appendChild(eyebrow(t('plugin.updates.activity.system', null, 'System updates'), 'pw-log-head'));
+    for (const r of rows) {
+      const line = `${r.at || ''}  ${r.action}${r.manager ? ` · ${r.manager}` : ''}${r.detail ? ` — ${r.detail}` : ''}`;
+      sys.appendChild(el('div', `pw-log-line is-${r.status === 'ok' ? 'ok' : 'error'}`, line));
+    }
+  });
+}
+
+async function refreshActivity(log) {
+  const note = (text) => { log.textContent = ''; log.appendChild(el('div', 'pw-log-note', text)); };
+  try {
+    const res = await fetch('/api/plugins/install.log', { headers: authHeaders() });
+    if (!res.ok) { note(t('plugins.activityUnavailable', null, 'Activity unavailable.')); return; }
+    const text = (await res.text()).trim();
+    if (!text) { note(t('plugins.activityEmpty', null, 'No install events yet.')); return; }
+    log.textContent = '';
+    for (const line of text.split('\n').slice(-80)) {
+      let cls = 'ok';
+      if (/reject|failed|missing/i.test(line)) cls = 'error';
+      else if (/deactivate|uninstall/i.test(line)) cls = 'warn';
+      log.appendChild(el('div', `pw-log-line is-${cls}`, line));
+    }
+  } catch (_) {
+    note(t('plugins.activityUnavailable', null, 'Activity unavailable.'));
+  }
+}
+
+/* ── Search ─────────────────────────────────────────────────── */
+
+function renderSearch(body) {
+  const q = query.trim().toLowerCase();
+  if (!q) {
+    renderTab(body);
+    return;
+  }
+  const match = (...f) => f.filter(Boolean).some((s) => String(s).toLowerCase().includes(q));
+  const craftIds = new Set(storeApps().map((a) => a.id));
+  const appNames = new Set(catalogApps().map((a) => a.name));
+  const items = [
+    ...catalogApps().filter((a) => match(a.name, a.description, a.summary, a.category, categoryLabel(categoryOf(a)))).map((a) => describe('app', a.name)),
+    ...storeApps().filter((a) => match(a.name, a.id, a.tagline, a.publisher)).map((a) => describe('craft', a.id)),
+    ...plugins.filter((p) => !craftIds.has(p.name) && !appNames.has(p.name) && match(p.name, p.description, p.summary, categoryOf(p)))
+      .map((p) => describe('plugin', p.name)),
+  ].filter(Boolean);
+  const big = el('div', 'pw-big');
+  big.append(el('span', '', `“${query.trim()}”`), eyebrow(t('plugins.searchCount', { count: items.length }, `${items.length} found`)));
+  body.appendChild(big);
+  body.appendChild(items.length ? cards(items) : emptyBox({
+    icon: 'ui/search',
+    title: t('plugins.noMatch', null, 'No matching plugins'),
+    body: t('plugins.noMatchBody', null, 'Try a different search or category.'),
+  }));
+}
+
+/* ── Pages and tabs ─────────────────────────────────────────── */
+
+function openPage(page) {
+  pages.push(page);
+  if (!releaseBack) releaseBack = pushBack(() => { popPage(); return true; });
+  revealNext = true;
+  refs.body.scrollTop = 0;
   render();
-  if (open) refs.nav?.show('manifest');
 }
 
-function closeManifest() {
-  return !!refs?.nav?.reset();
+function popPage() {
+  pages.pop();
+  if (!pages.length) { releaseBack?.(); releaseBack = null; }
+  revealNext = true;
+  render();
 }
 
-/* ── Render ─────────────────────────────────────────────────── */
+function closePages() {
+  pages = [];
+  releaseBack?.();
+  releaseBack = null;
+}
+
+function renderTab(body) {
+  if (tab === 'installed') renderInstalled(body);
+  else if (tab === 'updates') renderUpdates(body);
+  else renderExplore(body);
+}
+
+function renderBody() {
+  const body = refs.col;
+  body.textContent = '';
+  const page = pages[pages.length - 1];
+  refs.col.dataset.page = page ? page.page : tab;
+  if (page?.page === 'app') renderApp(body, page);
+  else if (page?.page === 'category') renderCategory(body, page.cat);
+  else if (page?.page === 'craft') renderCraft(body);
+  else if (page?.page === 'activity') renderActivity(body);
+  else if (searching && query.trim()) renderSearch(body);
+  else renderTab(body);
+}
+
+function renderBar() {
+  const deep = pages.length > 0;
+  refs.back.hidden = !deep;
+  refs.searchBtn.hidden = deep || searching;
+  refs.search.hidden = !searching || deep;
+  refs.tabs.hidden = searching && !deep;
+  if (refs.tabs.value !== tab) refs.tabs.setValue(tab, { silent: true });
+  const n = updateCount();
+  refs.tabs.setBadge('updates', n || '');
+}
 
 /**
  * What the page shows, minus the download percentages: when only those
- * moved (the store is polled while something downloads), the rows and the
- * manifest are patched in place instead of rebuilt — the slab keeps its
- * tilt, hovers stay, nothing re-animates.
+ * moved (the catalogue is polled while something downloads), the rows are
+ * patched in place instead of rebuilt.
  */
 function signature() {
   return JSON.stringify([
-    section, query, category, selected,
+    tab, pages, searching, query,
     storeSnapshot() ? storeApps().map((a) => [a.id, a.state, a.installed_version, a.latest_version,
       a.update_available, a.mcp_pending, a.mcp_enabled, a.mcp_installed, a.waiting_for_network, a.error])
       : storeLoadFailed(),
     pluginsLoaded, plugins.map((p) => `${p.name}@${p.version}`), [...activeSet].sort(),
-    catalogFailed, catalogApps().map((a) => [a.name, a.state, a.installed_version, a.version, a.update_available, a.error]),
-    refs?.nav?.top() || '',
-    section === 'updates' || section === 'activity' ? systemSignature() : '',
+    catalogFailed, catalog?.error || '',
+    catalogApps().map((a) => [a.name, a.state, a.installed_version, a.version, a.update_available, a.error,
+      a.description, (a.changes || []).length, (a.screenshots || []).length]),
+    [...shotReady.keys()].length,
+    tab === 'updates' || pages.some((p) => p.page === 'activity') ? systemSignature() : '',
   ]);
 }
-let lastSignature = '';
 
 /** Patch the download progress where it is shown. */
 function patchProgress() {
-  for (const app of catalogApps().filter(catalogBusy)) {
-    const pct = String(app.state === 'downloading' ? (app.progress ?? 0) : 100);
-    const d = describe('app', app.name);
-    refs.root.querySelectorAll(`.pw-row[data-key="app:${CSS.escape(app.name)}"]`).forEach((r) => {
-      r.style.setProperty('--p', pct);
-      const meta = r.querySelector('.pw-row-meta');
-      if (meta && d) meta.textContent = metaOf(d);
+  const busyNow = [
+    ...catalogApps().filter(catalogBusy).map((a) => describe('app', a.name)),
+    ...storeApps().filter(craftAppBusy).map((a) => describe('craft', a.id)),
+  ].filter(Boolean);
+  for (const d of busyNow) {
+    const key = CSS.escape(`${d.kind}:${d.id}`);
+    refs.root.querySelectorAll(`[data-key="${key}"]`).forEach((r) => {
+      r.style.setProperty('--p', String(progressOf(d)));
+      r.querySelector('.pw-ring')?.style.setProperty('--p', String(progressOf(d)));
+      const sm = r.querySelector('.pw-sm');
+      if (sm) sm.textContent = stateText(d);
     });
-    if (shownKey === `app:${app.name}`) {
-      const bar = refs.manifestBody.querySelector('.pw-progress');
-      bar?.style.setProperty('--p', pct);
+    const page = pages[pages.length - 1];
+    if (page?.page === 'app' && page.kind === d.kind && page.id === d.id) {
+      const bar = refs.col.querySelector('.pw-progress');
+      bar?.style.setProperty('--p', String(progressOf(d)));
       const text = bar?.querySelector('.pw-progress-text');
-      if (text && d) text.textContent = metaOf(d);
-    }
-  }
-  for (const app of storeApps().filter(craftAppBusy)) {
-    const pct = String(app.state === 'downloading' ? (app.progress ?? 0) : 100);
-    const d = describe('craft', app.id);
-    refs.root.querySelectorAll(`.pw-row[data-key="craft:${CSS.escape(app.id)}"]`).forEach((r) => {
-      r.style.setProperty('--p', pct);
-      const meta = r.querySelector('.pw-row-meta');
-      if (meta && d) meta.textContent = metaOf(d);
-    });
-    if (shownKey === `craft:${app.id}`) {
-      const bar = refs.manifestBody.querySelector('.pw-progress');
-      bar?.style.setProperty('--p', pct);
-      const text = bar?.querySelector('.pw-progress-text');
-      if (text && d) text.textContent = metaOf(d);
+      if (text) text.textContent = stateText(d);
     }
   }
 }
 
 function render() {
   if (!refs) return;
+  renderBar();
   const sig = signature();
   if (sig === lastSignature) {
     patchProgress();
@@ -1141,27 +1320,16 @@ function render() {
     return;
   }
   lastSignature = sig;
-  renderRail();
-  renderStage();
-  renderManifest();
-  const pending = pendingUpdates().length + catalogUpdates().length;
-  refs.status.textContent = storeWaitingForNetwork()
-    ? t('plugins.storeWaitingForConnection', null, 'Waiting for connection')
-    : pending
-      ? t('plugins.metaUpdates', { count: pending }, `${pending} to update`)
-      : t('plugins.allUpToDate', null, 'Everything is up to date');
-  refs.statusDot.classList.toggle('is-news', !!pending);
-  refs.installBtn.classList.toggle('hidden', section !== 'installed');
+  renderBody();
   if (revealNext) {
     revealNext = false;
-    void listReveal([...refs.stageBody.querySelectorAll('.pw-stage-head > *, .pw-facts, .pw-chips, .pw-controls, .pw-row')]);
+    void listReveal([...refs.col.children]);
   }
   reportFinishedInstalls(storeApps());
   reportFinishedCatalogInstalls();
   scheduleStorePoll();
 }
 
-let catalogBusySeen = new Set();
 function reportFinishedCatalogInstalls() {
   const busyNow = new Set(catalogApps().filter(catalogBusy).map((a) => a.name));
   const finished = [...catalogBusySeen].filter((name) => !busyNow.has(name));
@@ -1193,7 +1361,7 @@ function scheduleStorePoll() {
   }, 900);
 }
 
-/* ── Install from a file, activity ──────────────────────────── */
+/* ── Install from a file ────────────────────────────────────── */
 
 async function uploadArchive(file) {
   if (busy || !file || !refs) return;
@@ -1215,48 +1383,48 @@ async function uploadArchive(file) {
   }
 }
 
-async function refreshActivity(log) {
-  const note = (text) => { log.textContent = ''; log.appendChild(el('div', 'pw-log-note', text)); };
-  try {
-    const headers = {};
-    const token = getToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch('/api/plugins/install.log', { headers });
-    if (!res.ok) { note(t('plugins.activityUnavailable', null, 'Activity unavailable.')); return; }
-    const text = (await res.text()).trim();
-    if (!text) { note(t('plugins.activityEmpty', null, 'No install events yet.')); return; }
-    log.textContent = '';
-    for (const line of text.split('\n').slice(-80)) {
-      let cls = 'ok';
-      if (/reject|failed|missing/i.test(line)) cls = 'error';
-      else if (/deactivate|uninstall/i.test(line)) cls = 'warn';
-      log.appendChild(el('div', `pw-log-line is-${cls}`, line));
-    }
-  } catch (_) {
-    note(t('plugins.activityUnavailable', null, 'Activity unavailable.'));
-  }
+async function chooseArchive() {
+  const [file] = await pickFiles({ accept: '.zip,.tar.gz,.tgz,application/zip,application/gzip' });
+  if (file) void uploadArchive(file);
 }
 
 /* ── Surface ────────────────────────────────────────────────── */
 
-function setSection(next) {
-  if (!SECTIONS.includes(next)) return;
-  if (next !== section || query.trim()) revealNext = true;
-  section = next;
+function closeSearch() {
+  searching = false;
+  query = '';
+  const input = refs.search.querySelector('input');
+  if (input) input.value = '';
+}
+
+function setTab(next) {
+  const id = SECTION_ALIASES[next] || next;
+  if (!TABS.includes(id)) return;
+  revealNext = true;
+  tab = id;
+  closePages();
+  if (searching) closeSearch();
+  if (next === 'activity') openPage({ page: 'activity' });
+  else if (next === 'craft') openPage({ page: 'craft' });
   window.dispatchEvent(new CustomEvent('touchbar:refresh'));
-  selected = null;
-  if (query.trim()) {
-    query = '';
-    const input = refs.search.querySelector('input');
-    if (input) input.value = '';
-  }
-  closeManifest();
-  refs.stage.scrollTop = 0;
+  refs.body.scrollTop = 0;
   render();
-  if (next === 'installed') void loadPlugins();
-  else if (next === 'apps') { void loadCatalog(); void loadPlugins(); }
-  else if (next !== 'activity') { void loadStoreAndRender(); void loadCatalog(); }
-  if (next === 'updates' || next === 'activity') void loadSystemUpdates();
+  if (id === 'installed') { void loadPlugins(); void loadCatalog(); }
+  else if (id === 'explore') { void loadCatalog(); void loadPlugins(); void loadStoreAndRender(); }
+  else { void loadStoreAndRender(); void loadCatalog(); void loadSystemUpdates(); }
+}
+
+function tabLabel(id) {
+  return {
+    explore: t('plugins.tabExplore', null, 'Explore'),
+    installed: t('plugins.tabInstalled', null, 'Installed'),
+    updates: t('plugins.tabUpdates', null, 'Updates'),
+  }[id];
+}
+
+function windowMenu(anchor) {
+  const r = anchor.getBoundingClientRect();
+  openContextMenu(pluginsContextMenu(), r.left, r.bottom + 4);
 }
 
 function mountPlugins() {
@@ -1265,88 +1433,63 @@ function mountPlugins() {
   tileEl = el('section', 'tile plugins-tile');
   tileEl.dataset.plugin = PLUGINS_WINDOW;
 
-  // The window bar (merged into the core title row): a mono window name, the
-  // search, install-from-a-file and one mono status — Settings' grammar.
+  // The window bar (merged into the core title row): Back or search on the
+  // left, the three views in the middle, the menu on the right.
   const bar = el('div', 'pw-chrome');
   bar.dataset.windowBar = '';
-  const barName = eyebrow(t('hud.plugins', null, 'Plugins'), 'pw-chrome-title');
-  const spacer = el('span', 'pw-chrome-spacer');
+  const start = el('div', 'pw-chrome-start');
+  const back = iconButton({ icon: 'ui/chevron-left', label: t('plugins.back', null, 'Back'), variant: 'quiet', onClick: () => popPage() });
+  const searchBtn = iconButton({
+    icon: 'ui/search', label: t('plugins.search', null, 'Search'), variant: 'quiet',
+    onClick: () => {
+      searching = true;
+      render();
+      refs.search.querySelector('input')?.focus();
+    },
+  });
   const search = searchBar({
     placeholder: t('plugins.searchStore', null, 'Search apps and plugins'),
-    onInput: (value) => { query = value; revealNext = true; selected = null; render(); },
+    onInput: (value) => { query = value; revealNext = true; render(); },
   });
   search.classList.add('pw-search');
-  const installBtn = iconButton({ icon: 'ui/upload', variant: 'ghost', size: 'sm', label: t('plugins.installFromFile', null, 'Install from a file') });
-  on(installBtn, 'click', async () => {
-    const [file] = await pickFiles({ accept: '.zip,.tar.gz,.tgz,application/zip,application/gzip' });
-    if (file) void uploadArchive(file);
+  on(search, 'keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeSearch(); render(); }
   });
-  const statusWrap = el('span', 'pw-chrome-status');
-  const statusDot = el('span', 'pw-status-dot');
-  const status = eyebrow('', 'pw-status-text');
-  statusWrap.append(statusDot, status);
-  bar.append(barName, spacer, search, installBtn, statusWrap);
-
-  // Rail: the numbered sections.
-  const rail = el('nav', 'pw-rail');
-  rail.setAttribute('aria-label', t('hud.plugins', null, 'Plugins'));
-  const railHead = el('div', 'pw-rail-head');
-  railHead.append(eyebrow("LiteAura"), el('h2', 'pw-rail-title', t('hud.plugins', null, 'Plugins')));
-  const railList = el('div', 'pw-rail-list');
-  const railItems = SECTIONS.map((id, i) => {
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'pw-rail-item';
-    item.dataset.section = id;
-    item.append(el('span', 'pw-rail-num', pad(i + 1)), el('span', 'pw-rail-label', sectionLabel(id)));
-    const count = el('span', 'pw-rail-count');
-    item.appendChild(count);
-    item.count = count;
-    item.addEventListener('click', () => setSection(id));
-    railList.appendChild(item);
-    return item;
+  on(search, 'focusout', () => {
+    setTimeout(() => {
+      if (refs && searching && !query.trim() && !refs.search.contains(document.activeElement)) { closeSearch(); render(); }
+    }, 120);
   });
-  rail.append(railHead, railList);
+  start.append(back, searchBtn, search);
+  const tabs = segmented({
+    label: t('hud.plugins', null, 'Plugins'),
+    options: TABS.map((id) => ({
+      value: id,
+      label: tabLabel(id),
+      icon: { explore: 'ui/star', installed: 'ui/grid', updates: 'ui/download' }[id],
+    })),
+    value: tab,
+    onChange: (id) => setTab(id),
+  });
+  tabs.classList.add('pw-tabs');
+  const end = el('div', 'pw-chrome-end');
+  const menu = iconButton({ icon: 'ui/more', label: t('common.more', null, 'More'), variant: 'quiet' });
+  menu.addEventListener('click', () => windowMenu(menu));
+  end.appendChild(menu);
+  bar.append(start, tabs, end);
 
-  // Stage.
-  const stage = el('main', 'pw-stage');
-  const stageBody = el('div', 'pw-stage-body');
-  stage.appendChild(stageBody);
-
-  // Manifest.
-  const manifest = el('aside', 'pw-manifest');
-  manifest.setAttribute('aria-label', t('plugins.atAGlance', null, 'At a glance'));
-  // Its top row is the pane bar: while the manifest is a pane over the
-  // stage, the shared Back lands at its start.
-  const manifestTop = el('div', 'pw-manifest-top');
-  manifestTop.dataset.paneBar = '';
-  const manifestName = el('span', 'pw-manifest-name');
-  manifestTop.append(eyebrow(t('plugins.atAGlance', null, 'At a glance'), 'pw-manifest-eyebrow'), manifestName);
-  const manifestBody = el('div', 'pw-manifest-body');
-  manifest.append(manifestTop, manifestBody);
-
-  const layout = el('div', 'pw-layout');
-  layout.append(rail, stage, manifest);
+  const body = el('main', 'pw-body');
+  const col = el('div', 'pw-col');
+  body.appendChild(col);
   const root = el('div', 'pw-window');
-  root.appendChild(layout);
+  root.appendChild(body);
   tileEl.append(bar, root);
 
-  // Rail · stage · manifest side by side while wide; under 1080px (or on a
-  // phone) the manifest is a pane that slides over the stage when an app is
-  // picked and closes with Back / Escape, the rail a strip above the stage.
-  const nav = paneStack(layout, {
-    panes: [{ id: 'stage', el: stage }, { id: 'manifest', el: manifest }],
-    compactWhen: ({ width, phone }) => phone || width <= 1080,
-    onChange: () => { if (refs) render(); },
-  });
-  cleanups.push(() => nav.destroy());
-  // A finger pulls the stage down to look again (the store, the plugins).
-  cleanups.push(pullRefresh(stage, () => Promise.all([loadPlugins(true), loadStoreAndRender(), loadCatalog({ refresh: true })])));
+  // A finger pulls the page down to look again.
+  cleanups.push(pullRefresh(body, () => Promise.all([loadPlugins(true), loadStoreAndRender(), loadCatalog({ refresh: true })])));
+  cleanups.push(() => tabs.destroy?.());
 
-  refs = {
-    root, layout, stage, stageBody, manifest, manifestBody, manifestName, search, installBtn,
-    status, statusDot, railItems, nav,
-  };
+  refs = { root, body, col, back, searchBtn, search, tabs };
 
   // Drag a plugin archive anywhere over the window to install it.
   ['dragenter', 'dragover'].forEach((evt) => on(tileEl, evt, (e) => {
@@ -1373,16 +1516,15 @@ function mountPlugins() {
 
   storeBusySeen = new Set(storeApps().filter(craftAppBusy).map((app) => app.id));
   revealNext = true;
-  shownKey = '';
   render();
   void loadPlugins();
   void loadStoreAndRender();
   void loadCatalog();
   // The system's updates: a change repaints the window; the running job's
-  // progress patches its own numbers and only the rail is refreshed here.
+  // progress patches its own numbers and only the tab badge is refreshed.
   onSystemUpdatesChange((kind) => {
     if (!refs) return;
-    if (kind === 'progress') { renderRail(); return; }
+    if (kind === 'progress') { renderBar(); return; }
     render();
   });
   cleanups.push(() => onSystemUpdatesChange(null));
@@ -1395,10 +1537,12 @@ function unmountPlugins() {
     try { dispose(); } catch (_) { /* ignore */ }
   }
   cleanups = [];
+  closePages();
   tileEl?.remove();
   tileEl = null;
   refs = null;
-  selected = null;
+  searching = false;
+  query = '';
   lastSignature = '';
 }
 
@@ -1408,6 +1552,18 @@ export function getPluginsElement() {
 
 export function pluginsContextMenu() {
   return [
+    {
+      type: 'item',
+      label: t('plugins.installFromFile', null, 'Install from a file'),
+      icon: 'ui/upload',
+      onClick: () => void chooseArchive(),
+    },
+    {
+      type: 'item',
+      label: t('plugins.installActivity', null, 'Install activity'),
+      icon: 'ui/history',
+      onClick: () => { if (refs) openPage({ page: 'activity' }); },
+    },
     {
       type: 'item',
       label: t('plugins.refresh', null, 'Refresh'),
@@ -1429,15 +1585,15 @@ export default {
   getElement: getPluginsElement,
   contextMenu: pluginsContextMenu,
   // `openCoreWindowSection('plugins', 'updates')`: the top bar's update chip.
-  selectSection: (id) => setSection(id),
-  // The Touch Bar: the window's sections, then what its menu offers.
+  selectSection: (id) => setTab(id),
+  // The Touch Bar: the window's views, then what its menu offers.
   touchBar: () => [
-    ...SECTIONS.map((id) => ({
+    ...TABS.map((id) => ({
       id,
-      label: sectionLabel(id),
-      active: id === section,
+      label: tabLabel(id),
+      active: id === tab,
       showLabel: true,
-      onClick: () => setSection(id),
+      onClick: () => setTab(id),
     })),
     ...pluginsContextMenu().filter((entry) => entry?.type === 'item' || entry?.label),
   ],

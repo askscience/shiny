@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Praćenje putovanja, GPS, dnevnik, karta i navigacija za asistenta s UI",
+  "plugin.traveler.meta.summary": "Praćenje putovanja, GPS, dnevnik, karte, navigacija",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Putovanje",
   "plugin.traveler.widget.trip.description": "Gdje ste, koliko ste danas prešli i kojom brzinom, uz zadnji zapis u dnevniku",

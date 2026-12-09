@@ -1,0 +1,109 @@
+{
+  "version": "0.1.1",
+  "changes": {
+    "en": [
+      "Recent files in a desktop widget, with a preview",
+      "On phones, actions sit in the top toolbar"
+    ],
+    "bg": [
+      "Последните файлове в джаджа на работния плот, с преглед",
+      "На телефона действията са в горната лента с инструменти"
+    ],
+    "cs": [
+      "Nedávné soubory ve widgetu na ploše, s náhledem",
+      "Na telefonu jsou akce v horní liště nástrojů"
+    ],
+    "da": [
+      "Seneste filer i en widget på skrivebordet, med forhåndsvisning",
+      "På telefonen ligger handlingerne i værktøjslinjen øverst"
+    ],
+    "de": [
+      "Zuletzt geöffnete Dateien als Desktop-Widget, mit Vorschau",
+      "Auf dem Handy liegen die Aktionen in der oberen Werkzeugleiste"
+    ],
+    "el": [
+      "Πρόσφατα αρχεία σε γραφικό στοιχείο, με προεπισκόπηση",
+      "Στο κινητό οι ενέργειες βρίσκονται στην επάνω γραμμή εργαλείων"
+    ],
+    "es": [
+      "Archivos recientes en un widget de escritorio, con vista previa",
+      "En el móvil, las acciones están en la barra superior"
+    ],
+    "et": [
+      "Viimased failid töölaua vidinas, koos eelvaatega",
+      "Telefonis on toimingud ülemisel tööriistaribal"
+    ],
+    "fi": [
+      "Viimeisimmät tiedostot työpöydällä esikatselun kera",
+      "Puhelimessa toiminnot ovat yläreunan työkalupalkissa"
+    ],
+    "fr": [
+      "Fichiers récents dans un widget du bureau, avec aperçu",
+      "Sur téléphone, les actions sont dans la barre du haut"
+    ],
+    "ga": [
+      "Comhaid le déanaí i ngiuirléid deisce, le réamhamharc",
+      "Ar an bhfón, tá na gníomhartha sa bharra uirlisí thuas"
+    ],
+    "hr": [
+      "Nedavne datoteke u widgetu na radnoj površini, s pregledom",
+      "Na telefonu su radnje u gornjoj alatnoj traci"
+    ],
+    "hu": [
+      "Legutóbbi fájlok asztali widgetben, előnézettel",
+      "Telefonon a műveletek a felső eszköztáron vannak"
+    ],
+    "it": [
+      "File recenti in un widget sul desktop, con anteprima",
+      "Sul telefono le azioni sono nella barra in alto"
+    ],
+    "lt": [
+      "Naujausi failai darbalaukio valdiklyje su peržiūra",
+      "Telefone veiksmai yra viršutinėje įrankių juostoje"
+    ],
+    "lv": [
+      "Nesenie faili darbvirsmas logrīkā ar priekšskatījumu",
+      "Tālrunī darbības ir augšējā rīkjoslā"
+    ],
+    "mt": [
+      "Fajls riċenti f'widget fuq id-desktop, b'dehra minn qabel",
+      "Fuq il-mowbajl, l-azzjonijiet jinsabu fil-bar ta' fuq"
+    ],
+    "nl": [
+      "Recente bestanden in een bureaubladwidget, met voorbeeld",
+      "Op de telefoon staan de acties in de bovenste werkbalk"
+    ],
+    "pl": [
+      "Ostatnie pliki w widżecie na pulpicie, z podglądem",
+      "Na telefonie akcje są na górnym pasku narzędzi"
+    ],
+    "pt": [
+      "Arquivos recentes em um widget da área de trabalho, com prévia",
+      "No celular, as ações ficam na barra superior"
+    ],
+    "ro": [
+      "Fișiere recente într-un widget pe desktop, cu previzualizare",
+      "Pe telefon, acțiunile sunt în bara de sus"
+    ],
+    "ru": [
+      "Недавние файлы в виджете на рабочем столе, с превью",
+      "На телефоне действия находятся на верхней панели"
+    ],
+    "sk": [
+      "Nedávne súbory vo widgete na ploche, s náhľadom",
+      "Na telefóne sú akcie na hornom paneli nástrojov"
+    ],
+    "sl": [
+      "Nedavne datoteke v gradniku na namizju, s predogledom",
+      "Na telefonu so dejanja v zgornji orodni vrstici"
+    ],
+    "sv": [
+      "Senaste filerna i en widget på skrivbordet, med förhandsvisning",
+      "På telefonen finns åtgärderna i verktygsfältet överst"
+    ],
+    "uk": [
+      "Недавні файли у віджеті на робочому столі, з попереднім переглядом",
+      "На телефоні дії розміщено на верхній панелі"
+    ]
+  }
+}

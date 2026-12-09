@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Καταγραφή ταξιδιών, GPS, ημερολόγιο, χάρτης και πλοήγηση για τον βοηθό ΤΝ",
+  "plugin.traveler.meta.summary": "Καταγραφή ταξιδιών, GPS, ημερολόγιο, χάρτες, πλοήγηση",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Ταξίδι",
   "plugin.traveler.widget.trip.description": "Πού βρίσκεστε, πόσο διανύσατε σήμερα και πόσο γρήγορα, με την τελευταία καταχώριση στο ημερολόγιο",

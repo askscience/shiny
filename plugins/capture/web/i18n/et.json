@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Ekraanisalvestus, otseülekanne ja tehisaruga videotöötlus",
+  "plugin.capture.meta.summary": "Capture: salvesta ekraani või akent veebikaamera mulliga, mine otse-eetrisse, monteeri tehisaruga",
   "plugin.capture.widget.rec.name": "Salvestus",
   "plugin.capture.widget.rec.description": "Alusta ja lõpeta ekraanisalvestus, jälgi seda otse ja esita viimane video",
   "plugin.capture.widget.title": "Capture",

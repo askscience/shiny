@@ -1,0 +1,109 @@
+{
+  "version": "0.1.9",
+  "changes": {
+    "en": [
+      "Tap a reminder to open the calendar",
+      "Today's events in a desktop widget"
+    ],
+    "bg": [
+      "Докоснете напомняне, за да отворите календара",
+      "Днешните събития в джаджа на работния плот"
+    ],
+    "cs": [
+      "Klepnutím na připomínku otevřete kalendář",
+      "Dnešní události ve widgetu na ploše"
+    ],
+    "da": [
+      "Tryk på en påmindelse for at åbne kalenderen",
+      "Dagens begivenheder i en widget på skrivebordet"
+    ],
+    "de": [
+      "Ein Tipp auf eine Erinnerung öffnet den Kalender",
+      "Die Termine von heute als Desktop-Widget"
+    ],
+    "el": [
+      "Πατήστε μια υπενθύμιση για να ανοίξει το ημερολόγιο",
+      "Τα σημερινά γεγονότα σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Toca un recordatorio para abrir el calendario",
+      "Los eventos de hoy en un widget de escritorio"
+    ],
+    "et": [
+      "Puuduta meeldetuletust, et kalender avada",
+      "Tänased sündmused töölaua vidinas"
+    ],
+    "fi": [
+      "Napauta muistutusta, niin kalenteri avautuu",
+      "Päivän tapahtumat työpöydän pienoisohjelmassa"
+    ],
+    "fr": [
+      "Touchez un rappel pour ouvrir le calendrier",
+      "Les événements du jour dans un widget du bureau"
+    ],
+    "ga": [
+      "Tapáil meabhrúchán chun an féilire a oscailt",
+      "Imeachtaí an lae inniu i ngiuirléid deisce"
+    ],
+    "hr": [
+      "Dodirnite podsjetnik da otvorite kalendar",
+      "Današnji događaji u widgetu na radnoj površini"
+    ],
+    "hu": [
+      "Koppints egy emlékeztetőre, és megnyílik a naptár",
+      "A mai események egy asztali widgetben"
+    ],
+    "it": [
+      "Tocca un promemoria per aprire il calendario",
+      "Gli impegni di oggi in un widget sul desktop"
+    ],
+    "lt": [
+      "Bakstelėkite priminimą ir atsivers kalendorius",
+      "Šiandienos įvykiai darbalaukio valdiklyje"
+    ],
+    "lv": [
+      "Pieskarieties atgādinājumam, lai atvērtu kalendāru",
+      "Šodienas notikumi darbvirsmas logrīkā"
+    ],
+    "mt": [
+      "Agħfas fakkra biex tiftaħ il-kalendarju",
+      "L-avvenimenti tal-lum f'widget fuq id-desktop"
+    ],
+    "nl": [
+      "Tik op een herinnering om de agenda te openen",
+      "De afspraken van vandaag in een bureaubladwidget"
+    ],
+    "pl": [
+      "Stuknij przypomnienie, aby otworzyć kalendarz",
+      "Dzisiejsze wydarzenia w widżecie na pulpicie"
+    ],
+    "pt": [
+      "Toque em um lembrete para abrir o calendário",
+      "Os eventos de hoje em um widget da área de trabalho"
+    ],
+    "ro": [
+      "Atinge un memento pentru a deschide calendarul",
+      "Evenimentele de azi într-un widget pe desktop"
+    ],
+    "ru": [
+      "Нажмите на напоминание, чтобы открыть календарь",
+      "События на сегодня в виджете на рабочем столе"
+    ],
+    "sk": [
+      "Ťuknutím na pripomienku otvoríte kalendár",
+      "Dnešné udalosti vo widgete na ploche"
+    ],
+    "sl": [
+      "Tapnite opomnik, da odprete koledar",
+      "Današnji dogodki v gradniku na namizju"
+    ],
+    "sv": [
+      "Tryck på en påminnelse för att öppna kalendern",
+      "Dagens händelser i en widget på skrivbordet"
+    ],
+    "uk": [
+      "Торкніться нагадування, щоб відкрити календар",
+      "Сьогоднішні події у віджеті на робочому столі"
+    ]
+  }
+}

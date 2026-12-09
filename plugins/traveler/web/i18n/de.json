@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Reiseaufzeichnung, GPS, Tagebuch, Karte und Navigation für den KI-Assistenten",
+  "plugin.traveler.meta.summary": "Reiseaufzeichnung, GPS, Tagebuch, Karten, Navigation",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Reise",
   "plugin.traveler.widget.trip.description": "Wo du bist, wie weit du heute gekommen bist und wie schnell, mit deinem letzten Tagebucheintrag",

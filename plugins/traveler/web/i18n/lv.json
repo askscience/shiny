@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Ceļojumu izsekošana, GPS, dienasgrāmata, karte un navigācija MI asistentam",
+  "plugin.traveler.meta.summary": "Ceļojumu izsekošana, GPS, dienasgrāmata, kartes, navigācija",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Ceļojums",
   "plugin.traveler.widget.trip.description": "Kur jūs esat, cik tālu šodien nokļuvāt un cik ātri, ar pēdējo dienasgrāmatas ierakstu",

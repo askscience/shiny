@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Учёт поездок, GPS, дневник, карта и навигация для ИИ-ассистента",
+  "plugin.traveler.meta.summary": "Учёт поездок, GPS, дневник, карты, навигация",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Поездка",
   "plugin.traveler.widget.trip.description": "Где вы, сколько проехали сегодня и с какой скоростью, с последней записью в дневнике",

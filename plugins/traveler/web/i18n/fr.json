@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Suivi de voyages, GPS, journal, carte et navigation pour l'assistant IA",
+  "plugin.traveler.meta.summary": "Suivi de voyages, GPS, journal, cartes, navigation",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Voyage",
   "plugin.traveler.widget.trip.description": "Où vous êtes, la distance parcourue aujourd'hui et à quelle vitesse, avec votre dernière entrée de journal",

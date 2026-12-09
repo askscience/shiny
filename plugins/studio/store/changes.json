@@ -1,0 +1,83 @@
+{
+  "version": "0.1.9",
+  "changes": {
+    "en": [
+      "Latest projects and the last render in a widget"
+    ],
+    "bg": [
+      "Последните проекти и последният рендер в джаджа"
+    ],
+    "cs": [
+      "Nejnovější projekty a poslední render ve widgetu"
+    ],
+    "da": [
+      "Seneste projekter og den sidste rendering i en widget"
+    ],
+    "de": [
+      "Neueste Projekte und das letzte Rendering im Widget"
+    ],
+    "el": [
+      "Τα πιο πρόσφατα έργα και η τελευταία απόδοση σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Los últimos proyectos y el último render en un widget"
+    ],
+    "et": [
+      "Viimased projektid ja viimane renderdus vidinas"
+    ],
+    "fi": [
+      "Uusimmat projektit ja viimeisin renderöinti pienoisohjelmassa"
+    ],
+    "fr": [
+      "Les derniers projets et le dernier rendu dans un widget"
+    ],
+    "ga": [
+      "Na tionscadail is déanaí agus an rindreáil dheireanach i ngiuirléid"
+    ],
+    "hr": [
+      "Najnoviji projekti i zadnji render u widgetu"
+    ],
+    "hu": [
+      "A legújabb projektek és az utolsó renderelés egy widgetben"
+    ],
+    "it": [
+      "Gli ultimi progetti e l'ultimo render in un widget"
+    ],
+    "lt": [
+      "Naujausi projektai ir paskutinis atvaizdavimas valdiklyje"
+    ],
+    "lv": [
+      "Jaunākie projekti un pēdējā renderēšana logrīkā"
+    ],
+    "mt": [
+      "L-aħħar proġetti u l-aħħar render f'widget"
+    ],
+    "nl": [
+      "De nieuwste projecten en de laatste render in een widget"
+    ],
+    "pl": [
+      "Najnowsze projekty i ostatni render w widżecie"
+    ],
+    "pt": [
+      "Os projetos mais recentes e a última renderização em um widget"
+    ],
+    "ro": [
+      "Cele mai noi proiecte și ultima randare într-un widget"
+    ],
+    "ru": [
+      "Последние проекты и последний рендер в виджете"
+    ],
+    "sk": [
+      "Najnovšie projekty a posledný render vo widgete"
+    ],
+    "sl": [
+      "Najnovejši projekti in zadnji izris v gradniku"
+    ],
+    "sv": [
+      "De senaste projekten och den senaste renderingen i en widget"
+    ],
+    "uk": [
+      "Останні проєкти й останній рендер у віджеті"
+    ]
+  }
+}

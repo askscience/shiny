@@ -1,4 +1,6 @@
 {
+  "plugin.oorbit.meta.description": "Oorbit: un planeta diminuto cuya sociedad crece de la Edad de Piedra al espacio, en tiempo real, junto a los planetas de tus amigos",
+  "plugin.oorbit.meta.summary": "Oorbit: un juego pausado de planetas",
   "plugin.oorbit.widget.play.name": "Jugar",
   "plugin.oorbit.widget.title": "Oorbit",
   "plugin.oorbit.widget.play": "Jugar",

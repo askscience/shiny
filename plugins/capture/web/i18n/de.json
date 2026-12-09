@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Bildschirmaufnahme, Livestreaming und ein Videoeditor mit KI",
+  "plugin.capture.meta.summary": "Capture: Bildschirm oder Fenster mit Webcam-Blase aufnehmen, live gehen, mit KI schneiden",
   "plugin.capture.widget.rec.name": "Aufnahme",
   "plugin.capture.widget.rec.description": "Eine Bildschirmaufnahme starten und stoppen, live verfolgen und das letzte Video abspielen",
   "plugin.capture.widget.title": "Capture",

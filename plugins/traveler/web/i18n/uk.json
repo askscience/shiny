@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Відстеження подорожей, GPS, щоденник, карта й навігація для ШІ-асистента",
+  "plugin.traveler.meta.summary": "Відстеження подорожей, GPS, щоденник, карти, навігація",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Подорож",
   "plugin.traveler.widget.trip.description": "Де ви, скільки подолали сьогодні й з якою швидкістю, з останнім записом у щоденнику",

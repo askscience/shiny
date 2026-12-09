@@ -13,6 +13,15 @@ grows one plugin at a time instead of being rewritten by a release:
   plugin-catalog.py merge <published-index.json> <built-index.json> <out.json>
       The published catalogue plus what was just built.
 
+  plugin-catalog.py store <index.json> <out-dir> <base-url> [--check]
+      Give each published plugin its store page: localized description and
+      summary (web/i18n), the changes of this version (store/changes.json)
+      and screenshots (store/screenshots/). Writes the bundles and pictures
+      into <out-dir>, content-addressed, points the index entries at them
+      (`store` in the entry) and rewrites <index.json>. Prints the names
+      whose store page changed; --check only prints them. A store page is
+      published without raising the plugin's version.
+
 A catalogue may hold several versions of one plugin: a version can need a
 newer server (`min_host`), and servers that were not updated keep the last
 version made for them. `merge` keeps, per plugin and architecture, each
@@ -23,8 +32,10 @@ plugin.toml, copied into its index entry): servers that understand it stop
 offering the replaced plugin and move its users over; older servers ignore
 the field. The replaced plugin's entries stay in the catalogue for them.
 """
+import hashlib
 import json
 import pathlib
+import struct
 import re
 import sys
 import tomllib
@@ -138,6 +149,159 @@ def merge(published, built):
     }
 
 
+LANG = re.compile(r"[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?")
+SHOT_TYPES = {".png": "png", ".jpg": "jpg", ".jpeg": "jpg", ".webp": "webp"}
+MAX_SHOT_BYTES = 4 * 1024 * 1024
+MAX_BUNDLE_BYTES = 1024 * 1024
+
+
+def image_size(data):
+    """(width, height) of a PNG, JPEG or WebP, (0, 0) when unknown."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return struct.unpack(">II", data[16:24])
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        chunk = data[12:16]
+        if chunk == b"VP8X" and len(data) >= 30:
+            w = int.from_bytes(data[24:27], "little") + 1
+            h = int.from_bytes(data[27:30], "little") + 1
+            return w, h
+        if chunk == b"VP8 " and len(data) >= 30:
+            w, h = struct.unpack("<HH", data[26:30])
+            return w & 0x3FFF, h & 0x3FFF
+        if chunk == b"VP8L" and len(data) >= 25:
+            bits = int.from_bytes(data[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+        return 0, 0
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            length = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker in (0xC0, 0xC1, 0xC2):
+                h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                return w, h
+            i += 2 + length
+    return 0, 0
+
+
+def plugin_texts(name, manifest, repo=REPO):
+    """language -> {description, summary} from the plugin's web catalogue."""
+    texts = {}
+    folder = repo / "plugins" / name / "web" / "i18n"
+    for file in sorted(folder.glob("*.json")) if folder.is_dir() else []:
+        code = file.stem
+        if not LANG.fullmatch(code):
+            continue
+        try:
+            table = json.loads(file.read_text())
+        except (OSError, ValueError):
+            continue
+        entry = {}
+        for field in ("description", "summary"):
+            value = table.get(f"plugin.{name}.meta.{field}")
+            if isinstance(value, str) and value.strip():
+                entry[field] = value.strip()
+        if entry:
+            texts[code] = entry
+    english = texts.setdefault("en", {})
+    for field in ("description", "summary"):
+        if not english.get(field) and str(manifest.get(field) or "").strip():
+            english[field] = str(manifest[field]).strip()
+    return texts
+
+
+def plugin_changes(name, repo=REPO):
+    """(version, language -> [line]) from store/changes.json, if any."""
+    file = repo / "plugins" / name / "store" / "changes.json"
+    if not file.is_file():
+        return None, {}
+    data = json.loads(file.read_text())
+    version = str(data.get("version") or "")
+    version_key(version)
+    changes = {}
+    for code, lines in (data.get("changes") or {}).items():
+        if not LANG.fullmatch(code) or not isinstance(lines, list):
+            raise ValueError(f"{name}: changes.json: bad entry for {code!r}")
+        lines = [str(line).strip() for line in lines if str(line).strip()]
+        if lines:
+            changes[code] = lines
+    if changes and "en" not in changes:
+        raise ValueError(f"{name}: changes.json needs English changes")
+    return version, changes
+
+
+def plugin_screenshots(name, repo=REPO):
+    """[(file name, bytes)] of the plugin's screenshots, in name order."""
+    folder = repo / "plugins" / name / "store" / "screenshots"
+    shots = []
+    for file in sorted(folder.iterdir()) if folder.is_dir() else []:
+        if file.suffix.lower() not in SHOT_TYPES:
+            continue
+        data = file.read_bytes()
+        if len(data) > MAX_SHOT_BYTES:
+            raise ValueError(f"{file}: larger than {MAX_SHOT_BYTES} bytes")
+        shots.append((file, data))
+    return shots
+
+
+def store_bundle(name, manifest, base_url, repo=REPO):
+    """(bundle bytes, {asset name: bytes}) for one plugin."""
+    base = base_url.rstrip("/")
+    version, changes = plugin_changes(name, repo)
+    assets = {}
+    screenshots = []
+    for file, data in plugin_screenshots(name, repo):
+        sha = hashlib.sha256(data).hexdigest()
+        asset = f"{name}-shot-{sha[:16]}.{SHOT_TYPES[file.suffix.lower()]}"
+        assets[asset] = data
+        width, height = image_size(data)
+        screenshots.append({
+            "url": f"{base}/{asset}", "sha256": sha, "size": len(data),
+            "width": width, "height": height,
+        })
+    bundle = {
+        "name": name,
+        "version": version or str(manifest.get("version") or ""),
+        "i18n": plugin_texts(name, manifest, repo),
+        "changes": changes,
+        "screenshots": screenshots,
+    }
+    body = (json.dumps(bundle, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode()
+    if len(body) > MAX_BUNDLE_BYTES:
+        raise ValueError(f"{name}: store page larger than {MAX_BUNDLE_BYTES} bytes")
+    return body, assets
+
+
+def attach_store(index, plugins, base_url, repo=REPO):
+    """Point each published plugin's entries at its store page.
+
+    Returns (names whose page changed, {asset name: bytes} to upload)."""
+    base = base_url.rstrip("/")
+    changed = []
+    assets = {}
+    published = {entry.get("name") for entry in index["plugins"]}
+    for name, manifest in plugins.items():
+        if name not in published:
+            continue
+        body, shots = store_bundle(name, manifest, base, repo)
+        sha = hashlib.sha256(body).hexdigest()
+        asset = f"{name}-store-{sha[:16]}.json"
+        ref = {"url": f"{base}/{asset}", "sha256": sha, "size": len(body)}
+        touched = False
+        for entry in index["plugins"]:
+            if entry.get("name") == name and entry.get("store") != ref:
+                entry["store"] = ref
+                touched = True
+        if touched:
+            changed.append(name)
+            assets[asset] = body
+            assets.update(shots)
+    return changed, assets
+
+
 def main(argv):
     if len(argv) >= 2 and argv[0] == "pending":
         arch = "amd64"
@@ -150,6 +314,20 @@ def main(argv):
         merged = merge(load_index(argv[1]), load_index(argv[2]))
         pathlib.Path(argv[3]).write_text(json.dumps(merged, indent=2) + "\n")
         print(f"catalogue: {argv[3]} ({len(merged['plugins'])} entries)", file=sys.stderr)
+        return 0
+    if len(argv) >= 4 and argv[0] == "store":
+        index = load_index(argv[1])
+        changed, assets = attach_store(index, repo_plugins(), argv[3])
+        for name in changed:
+            print(name)
+        if "--check" in argv:
+            return 0
+        out = pathlib.Path(argv[2])
+        out.mkdir(parents=True, exist_ok=True)
+        for asset, data in assets.items():
+            (out / asset).write_bytes(data)
+        pathlib.Path(argv[1]).write_text(json.dumps(index, indent=2) + "\n")
+        print(f"store: {len(changed)} pages, {len(assets)} files in {out}", file=sys.stderr)
         return 0
     print(__doc__, file=sys.stderr)
     return 2

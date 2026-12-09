@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Traċċar tal-vjaġġi, GPS, djarju, mappa u navigazzjoni għall-assistent tal-IA",
+  "plugin.traveler.meta.summary": "Traċċar tal-vjaġġi, GPS, djarju, mapep, navigazzjoni",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Vjaġġ",
   "plugin.traveler.widget.trip.description": "Fejn int, kemm mxejt illum u b'liema veloċità, flimkien mal-aħħar daħla tad-djarju",

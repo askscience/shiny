@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Reizen bijhouden, gps, dagboek, kaart en navigatie voor de AI-assistent",
+  "plugin.traveler.meta.summary": "Reizen bijhouden, gps, dagboek, kaarten, navigatie",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Reis",
   "plugin.traveler.widget.trip.description": "Waar je bent, hoe ver je vandaag kwam en hoe snel, met je laatste dagboekbericht",

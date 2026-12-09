@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Tracciamento dei viaggi, GPS, diario, mappa e navigazione per l'assistente AI",
+  "plugin.traveler.meta.summary": "Tracciamento dei viaggi, GPS, diario, mappe, navigazione",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Viaggio",
   "plugin.traveler.widget.trip.description": "Dove sei, quanta strada hai fatto oggi e a che velocità, con l'ultima pagina del diario",

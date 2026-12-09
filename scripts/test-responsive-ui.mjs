@@ -608,12 +608,16 @@ try{
   assert.ok(!(await page.locator('.browser-history').evaluate(e=>e.classList.contains('is-open'))),'Escape closes the history pane');
  }
  if(name==='plugins') {
-  // The window mode lives in the manifest of an installed plugin with a window.
+  // The window mode lives on the page of an installed plugin with a window.
   const tap=async(loc)=>{ if(size.touch===false) await loc.click(); else await loc.tap(); };
-  await tap(page.locator('.pw-rail-item[data-section="installed"]'));
-  await tap(page.locator('.pw-row').first());
+  // The mocked update job's toast would sit over the rows.
+  await page.addStyleTag({content:'.ui-notification-container{display:none!important}'});
+  await tap(page.locator('.pw-tabs [role="radio"]').nth(1));
+  await page.waitForTimeout(300);
+  await tap(page.locator('.pw-item[data-key$=":word"] .pw-nm').last());
   await page.waitForTimeout(400);
-  const select=page.locator('.pw-manifest .ui-select').first();
+  assert.ok(await page.locator('.pw-head').isVisible(),'a row opens the app page');
+  const select=page.locator('.pw-col .ui-select').first();
   if(size.touch===false) await select.click(); else await select.tap();
   await page.locator('.ui-select-menu').waitFor({state:'visible'});
   const box=await page.locator('.ui-select-menu').boundingBox();

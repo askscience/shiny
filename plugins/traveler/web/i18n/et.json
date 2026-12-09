@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Reiside jälgimine, GPS, päevik, kaart ja navigeerimine tehisaruga abilisele",
+  "plugin.traveler.meta.summary": "Reiside jälgimine, GPS, päevik, kaardid, navigeerimine",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Reis",
   "plugin.traveler.widget.trip.description": "Kus sa oled, kui palju täna läbisid ja kui kiiresti, koos viimase päevikusissekandega",

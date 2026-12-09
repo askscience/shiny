@@ -1,0 +1,83 @@
+{
+  "version": "0.1.8",
+  "changes": {
+    "en": [
+      "Recent spreadsheets in a desktop widget, with a preview"
+    ],
+    "bg": [
+      "Последните таблици в джаджа на работния плот, с преглед"
+    ],
+    "cs": [
+      "Nedávné tabulky ve widgetu na ploše, s náhledem"
+    ],
+    "da": [
+      "Seneste regneark i en widget på skrivebordet, med forhåndsvisning"
+    ],
+    "de": [
+      "Zuletzt geöffnete Tabellen als Desktop-Widget, mit Vorschau"
+    ],
+    "el": [
+      "Πρόσφατα υπολογιστικά φύλλα σε γραφικό στοιχείο, με προεπισκόπηση"
+    ],
+    "es": [
+      "Hojas de cálculo recientes en un widget de escritorio, con vista previa"
+    ],
+    "et": [
+      "Viimased arvutustabelid töölaua vidinas, koos eelvaatega"
+    ],
+    "fi": [
+      "Viimeisimmät laskentataulukot työpöydällä esikatselun kera"
+    ],
+    "fr": [
+      "Tableurs récents dans un widget du bureau, avec aperçu"
+    ],
+    "ga": [
+      "Scarbhileoga le déanaí i ngiuirléid deisce, le réamhamharc"
+    ],
+    "hr": [
+      "Nedavne tablice u widgetu na radnoj površini, s pregledom"
+    ],
+    "hu": [
+      "Legutóbbi táblázatok asztali widgetben, előnézettel"
+    ],
+    "it": [
+      "Fogli di calcolo recenti in un widget sul desktop, con anteprima"
+    ],
+    "lt": [
+      "Naujausios skaičiuoklės darbalaukio valdiklyje su peržiūra"
+    ],
+    "lv": [
+      "Nesenās izklājlapas darbvirsmas logrīkā ar priekšskatījumu"
+    ],
+    "mt": [
+      "Spreadsheets riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+    ],
+    "nl": [
+      "Recente spreadsheets in een bureaubladwidget, met voorbeeld"
+    ],
+    "pl": [
+      "Ostatnie arkusze w widżecie na pulpicie, z podglądem"
+    ],
+    "pt": [
+      "Planilhas recentes em um widget da área de trabalho, com prévia"
+    ],
+    "ro": [
+      "Foi de calcul recente într-un widget pe desktop, cu previzualizare"
+    ],
+    "ru": [
+      "Недавние таблицы в виджете на рабочем столе, с превью"
+    ],
+    "sk": [
+      "Nedávne tabuľky vo widgete na ploche, s náhľadom"
+    ],
+    "sl": [
+      "Nedavne preglednice v gradniku na namizju, s predogledom"
+    ],
+    "sv": [
+      "Senaste kalkylbladen i en widget på skrivbordet, med förhandsvisning"
+    ],
+    "uk": [
+      "Недавні таблиці у віджеті на робочому столі, з попереднім переглядом"
+    ]
+  }
+}

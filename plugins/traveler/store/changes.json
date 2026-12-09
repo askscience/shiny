@@ -1,0 +1,83 @@
+{
+  "version": "0.1.4",
+  "changes": {
+    "en": [
+      "Where you are and today's distance in a widget"
+    ],
+    "bg": [
+      "Къде сте и изминатото днес разстояние в джаджа"
+    ],
+    "cs": [
+      "Kde jste a dnes ušlá vzdálenost ve widgetu"
+    ],
+    "da": [
+      "Hvor du er, og hvor langt du er nået i dag, i en widget"
+    ],
+    "de": [
+      "Wo du bist und wie weit du heute kamst, im Widget"
+    ],
+    "el": [
+      "Πού βρίσκεστε και πόσο διανύσατε σήμερα σε γραφικό στοιχείο"
+    ],
+    "es": [
+      "Dónde estás y lo que has recorrido hoy, en un widget"
+    ],
+    "et": [
+      "Kus sa oled ja tänane läbitud vahemaa vidinas"
+    ],
+    "fi": [
+      "Sijaintisi ja päivän matka pienoisohjelmassa"
+    ],
+    "fr": [
+      "Où vous êtes et la distance du jour dans un widget"
+    ],
+    "ga": [
+      "Cá bhfuil tú agus an fad a chuaigh tú inniu, i ngiuirléid"
+    ],
+    "hr": [
+      "Gdje ste i današnja prijeđena udaljenost u widgetu"
+    ],
+    "hu": [
+      "Hol vagy, és mennyit mentél ma, egy widgetben"
+    ],
+    "it": [
+      "Dove sei e quanta strada hai fatto oggi, in un widget"
+    ],
+    "lt": [
+      "Kur esate ir šiandien nueitas atstumas valdiklyje"
+    ],
+    "lv": [
+      "Kur atrodaties un šodien veiktais attālums logrīkā"
+    ],
+    "mt": [
+      "Fejn int u kemm għamilt triq illum, f'widget"
+    ],
+    "nl": [
+      "Waar je bent en hoe ver je vandaag kwam, in een widget"
+    ],
+    "pl": [
+      "Gdzie jesteś i dzisiejszy dystans w widżecie"
+    ],
+    "pt": [
+      "Onde você está e quanto percorreu hoje, em um widget"
+    ],
+    "ro": [
+      "Unde ești și cât ai parcurs azi, într-un widget"
+    ],
+    "ru": [
+      "Где вы и сколько прошли сегодня, в виджете"
+    ],
+    "sk": [
+      "Kde ste a dnes prejdená vzdialenosť vo widgete"
+    ],
+    "sl": [
+      "Kje ste in koliko ste danes prepotovali, v gradniku"
+    ],
+    "sv": [
+      "Var du är och hur långt du färdats i dag, i en widget"
+    ],
+    "uk": [
+      "Де ви і скільки подолали сьогодні, у віджеті"
+    ]
+  }
+}

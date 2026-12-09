@@ -1,0 +1,83 @@
+{
+  "version": "0.1.4",
+  "changes": {
+    "en": [
+      "Tidier window: sections, search and actions in one bar"
+    ],
+    "bg": [
+      "По-подреден прозорец: раздели, търсене и действия в една лента"
+    ],
+    "cs": [
+      "Přehlednější okno: sekce, hledání a akce v jedné liště"
+    ],
+    "da": [
+      "Mere overskueligt vindue: sektioner, søgning og handlinger i én linje"
+    ],
+    "de": [
+      "Aufgeräumteres Fenster: Bereiche, Suche und Aktionen in einer Leiste"
+    ],
+    "el": [
+      "Πιο τακτοποιημένο παράθυρο: ενότητες, αναζήτηση και ενέργειες σε μία γραμμή"
+    ],
+    "es": [
+      "Ventana más ordenada: secciones, búsqueda y acciones en una barra"
+    ],
+    "et": [
+      "Korrastatum aken: jaotised, otsing ja toimingud ühel ribal"
+    ],
+    "fi": [
+      "Siistimpi ikkuna: osiot, haku ja toiminnot yhdessä palkissa"
+    ],
+    "fr": [
+      "Fenêtre plus nette, avec sections, recherche et actions dans une barre"
+    ],
+    "ga": [
+      "Fuinneog níos néata: rannáin, cuardach agus gníomhartha in aon bharra"
+    ],
+    "hr": [
+      "Uredniji prozor: odjeljci, pretraživanje i radnje u jednoj traci"
+    ],
+    "hu": [
+      "Rendezettebb ablak: szakaszok, keresés és műveletek egy sávban"
+    ],
+    "it": [
+      "Finestra più ordinata: sezioni, ricerca e azioni in un'unica barra"
+    ],
+    "lt": [
+      "Tvarkingesnis langas: skyriai, paieška ir veiksmai vienoje juostoje"
+    ],
+    "lv": [
+      "Kārtīgāks logs: sadaļas, meklēšana un darbības vienā joslā"
+    ],
+    "mt": [
+      "Tieqa iktar ordnata: taqsimiet, tfittxija u azzjonijiet f'bar wieħed"
+    ],
+    "nl": [
+      "Overzichtelijker venster: secties, zoeken en acties in één balk"
+    ],
+    "pl": [
+      "Bardziej uporządkowane okno: sekcje, wyszukiwanie i akcje na jednym pasku"
+    ],
+    "pt": [
+      "Janela mais organizada: seções, busca e ações em uma só barra"
+    ],
+    "ro": [
+      "Fereastră mai ordonată: secțiuni, căutare și acțiuni într-o singură bară"
+    ],
+    "ru": [
+      "Более аккуратное окно: разделы, поиск и действия на одной панели"
+    ],
+    "sk": [
+      "Prehľadnejšie okno: sekcie, vyhľadávanie a akcie v jednej lište"
+    ],
+    "sl": [
+      "Preglednejše okno: razdelki, iskanje in dejanja v eni vrstici"
+    ],
+    "sv": [
+      "Snyggare fönster: avsnitt, sökning och åtgärder i ett fält"
+    ],
+    "uk": [
+      "Охайніше вікно: розділи, пошук і дії на одній панелі"
+    ]
+  }
+}

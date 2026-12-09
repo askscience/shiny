@@ -1,4 +1,6 @@
 {
+  "plugin.oorbit.meta.description": "Oorbit : une minuscule planète dont la société passe de l'âge de pierre à l'espace, en temps réel, à côté des planètes de vos amis",
+  "plugin.oorbit.meta.summary": "Oorbit : un jeu de planète tout en lenteur",
   "plugin.oorbit.widget.play.name": "Jouer",
   "plugin.oorbit.widget.title": "Oorbit",
   "plugin.oorbit.widget.play": "Jouer",

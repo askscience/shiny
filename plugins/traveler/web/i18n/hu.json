@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Útkövetés, GPS, napló, térkép és navigáció az MI-asszisztenshez",
+  "plugin.traveler.meta.summary": "Útkövetés, GPS, napló, térképek, navigáció",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Utazás",
   "plugin.traveler.widget.trip.description": "Hol vagy, mennyit tettél meg ma és milyen gyorsan, a legutóbbi naplóbejegyzéseddel",

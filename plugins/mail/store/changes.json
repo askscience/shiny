@@ -1,0 +1,83 @@
+{
+  "version": "0.2.0",
+  "changes": {
+    "en": [
+      "Unread messages in a desktop widget, one tap to write"
+    ],
+    "bg": [
+      "Непрочетените писма в джаджа, ново писмо с едно докосване"
+    ],
+    "cs": [
+      "Nepřečtené zprávy ve widgetu na ploše, psaní jedním klepnutím"
+    ],
+    "da": [
+      "Ulæste beskeder i en widget, skriv med ét tryk"
+    ],
+    "de": [
+      "Ungelesene Nachrichten als Desktop-Widget, neue Mail mit einem Tipp"
+    ],
+    "el": [
+      "Αδιάβαστα μηνύματα σε γραφικό στοιχείο, νέο μήνυμα με ένα πάτημα"
+    ],
+    "es": [
+      "Mensajes sin leer en un widget, y escribir con un toque"
+    ],
+    "et": [
+      "Lugemata kirjad töölaua vidinas, kirjutamine ühe puudutusega"
+    ],
+    "fi": [
+      "Lukemattomat viestit pienoisohjelmassa, uusi viesti yhdellä napautuksella"
+    ],
+    "fr": [
+      "Messages non lus dans un widget, un nouveau message en une touche"
+    ],
+    "ga": [
+      "Teachtaireachtaí gan léamh i ngiuirléid, scríobh le tapáil amháin"
+    ],
+    "hr": [
+      "Nepročitane poruke u widgetu, nova poruka jednim dodirom"
+    ],
+    "hu": [
+      "Olvasatlan levelek asztali widgetben, új levél egy koppintással"
+    ],
+    "it": [
+      "Messaggi non letti in un widget, e un tocco per scriverne uno"
+    ],
+    "lt": [
+      "Neperskaityti laiškai valdiklyje, naujas laiškas vienu bakstelėjimu"
+    ],
+    "lv": [
+      "Nelasītās vēstules logrīkā, jauna vēstule ar vienu pieskārienu"
+    ],
+    "mt": [
+      "Messaġġi mhux moqrija f'widget, u ikteb b'tagħfisa waħda"
+    ],
+    "nl": [
+      "Ongelezen berichten in een widget, met één tik een nieuw bericht"
+    ],
+    "pl": [
+      "Nieprzeczytane wiadomości w widżecie, nowa jednym stuknięciem"
+    ],
+    "pt": [
+      "Mensagens não lidas em um widget, e escreva com um toque"
+    ],
+    "ro": [
+      "Mesaje necitite într-un widget, unul nou dintr-o atingere"
+    ],
+    "ru": [
+      "Непрочитанные письма в виджете, новое письмо одним касанием"
+    ],
+    "sk": [
+      "Neprečítané správy vo widgete, nová správa jedným ťuknutím"
+    ],
+    "sl": [
+      "Neprebrana sporočila v gradniku, novo z enim dotikom"
+    ],
+    "sv": [
+      "Olästa meddelanden i en widget, skriv nytt med ett tryck"
+    ],
+    "uk": [
+      "Непрочитані листи у віджеті, новий лист одним дотиком"
+    ]
+  }
+}

@@ -4,6 +4,20 @@
 
 ### Added
 
+- A new Plugins window, a software centre: Explore, Installed and Updates as
+  tabs in the window bar (with the number of updates), search and a menu.
+  Explore opens on featured apps over their screenshots, the categories as
+  tiles, cards picked from the catalogue and the Craft apps. Installed shows
+  the count, what is on and the space used, the updates waiting and every
+  app in a list with its switch and menu. An app's page has its screenshots,
+  a row of facts (signed, size, version, category, status), the description
+  and what is new in that version.
+- Every catalogue plugin has a store page: two or three real screenshots
+  and a short list of what changed in its version, in all 26 languages,
+  next to its localized description. Store pages are published on their own,
+  without a new plugin version, and the server checks each against the signed
+  catalogue before showing it.
+
 - Keyboard: word suggestions over the keys, in all 26 languages of the
   interface. Three words, the likeliest in the middle: tap one to put it in.
   It completes the word you are typing, fixes slips (grazei → grazie,

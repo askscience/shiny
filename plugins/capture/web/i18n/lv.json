@@ -1,4 +1,6 @@
 {
+  "plugin.capture.meta.description": "Ekrāna ierakstīšana, tiešraides un video redaktors ar MI",
+  "plugin.capture.meta.summary": "Capture: ierakstiet ekrānu vai logu ar tīmekļa kameras burbuli, raidiet tiešraidē, rediģējiet ar MI",
   "plugin.capture.widget.rec.name": "Ierakstīšana",
   "plugin.capture.widget.rec.description": "Sāciet un apturiet ekrāna ierakstu, sekojiet tam tiešraidē un atskaņojiet pēdējo video",
   "plugin.capture.widget.title": "Capture",

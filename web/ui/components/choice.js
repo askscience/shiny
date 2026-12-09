@@ -7,7 +7,8 @@ import { createResources } from '../../js/resources.js';
  * Small labeled choices with a moving indicator and roving keyboard focus.
  * An option with an `icon` shows it before its label; on a phone the label
  * steps back and the icon stands alone (ui/responsive.css), the text staying
- * its accessible name.
+ * its accessible name. An option's `badge` (a count) shows as a small pill after
+ * the label, also on a phone; `node.setBadge(value, text)` changes it later.
  */
 export function segmented({ label, options = [], value, onChange } = {}) {
   const node = document.createElement('div');
@@ -33,6 +34,12 @@ export function segmented({ label, options = [], value, onChange } = {}) {
     } else {
       button.textContent = option.label;
     }
+    const badge = document.createElement('b');
+    badge.className = 'ui-segmented-badge';
+    badge.hidden = !option.badge;
+    badge.textContent = option.badge ? String(option.badge) : '';
+    button.appendChild(badge);
+    button.badge = badge;
     button.setAttribute('role', 'radio');
     button.disabled = !!option.disabled;
     resources.on(button, 'click', () => { if (!button.disabled) node.setValue(option.value); });
@@ -64,6 +71,15 @@ export function segmented({ label, options = [], value, onChange } = {}) {
     if (changed && !silent) onChange?.(next);
   };
   Object.defineProperty(node, 'value', { get: () => selected });
+  node.setBadge = (value, text) => {
+    const button = buttons[options.findIndex(option => option.value === value)];
+    if (!button) return;
+    const next = text ? String(text) : '';
+    if (button.badge.textContent === next) return;
+    button.badge.textContent = next;
+    button.badge.hidden = !next;
+    paint();
+  };
   resources.on(node, 'keydown', event => {
     if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
     event.preventDefault();
@@ -124,6 +140,15 @@ export function swatches({ label, options = [], value, onChange } = {}) {
     if (changed && !silent) onChange?.(next);
   };
   Object.defineProperty(node, 'value', { get: () => selected });
+  node.setBadge = (value, text) => {
+    const button = buttons[options.findIndex(option => option.value === value)];
+    if (!button) return;
+    const next = text ? String(text) : '';
+    if (button.badge.textContent === next) return;
+    button.badge.textContent = next;
+    button.badge.hidden = !next;
+    paint();
+  };
   resources.on(node, 'keydown', event => {
     if (!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
     event.preventDefault();

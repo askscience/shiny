@@ -728,6 +728,7 @@ pub fn build_router(state: AppState) -> Router {
         // Craft store: the Craft App Suite's web builds as web-app plugins.
         .route("/api/plugins/catalog", get(crate::plugins::catalog::catalog_list))
         .route("/api/plugins/catalog/refresh", post(crate::plugins::catalog::catalog_refresh))
+        .route("/api/plugins/catalog/screenshot/:sha", get(crate::plugins::catalog::catalog_screenshot))
         .route("/api/plugins/store", get(crate::plugins::store::store_list))
         .route("/api/plugins/store/refresh", post(crate::plugins::store::store_refresh))
         .route("/api/plugins/store/icon", get(crate::plugins::store::store_icon))

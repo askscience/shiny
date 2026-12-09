@@ -1,0 +1,83 @@
+{
+  "version": "0.1.9",
+  "changes": {
+    "en": [
+      "Recent presentations in a desktop widget, with a preview"
+    ],
+    "bg": [
+      "Последните презентации в джаджа на работния плот, с преглед"
+    ],
+    "cs": [
+      "Nedávné prezentace ve widgetu na ploše, s náhledem"
+    ],
+    "da": [
+      "Seneste præsentationer i en widget på skrivebordet, med forhåndsvisning"
+    ],
+    "de": [
+      "Zuletzt geöffnete Präsentationen als Desktop-Widget, mit Vorschau"
+    ],
+    "el": [
+      "Πρόσφατες παρουσιάσεις σε γραφικό στοιχείο, με προεπισκόπηση"
+    ],
+    "es": [
+      "Presentaciones recientes en un widget de escritorio, con vista previa"
+    ],
+    "et": [
+      "Viimased esitlused töölaua vidinas, koos eelvaatega"
+    ],
+    "fi": [
+      "Viimeisimmät esitykset työpöydällä esikatselun kera"
+    ],
+    "fr": [
+      "Présentations récentes dans un widget du bureau, avec aperçu"
+    ],
+    "ga": [
+      "Láithreoireachtaí le déanaí i ngiuirléid deisce, le réamhamharc"
+    ],
+    "hr": [
+      "Nedavne prezentacije u widgetu na radnoj površini, s pregledom"
+    ],
+    "hu": [
+      "Legutóbbi bemutatók asztali widgetben, előnézettel"
+    ],
+    "it": [
+      "Presentazioni recenti in un widget sul desktop, con anteprima"
+    ],
+    "lt": [
+      "Naujausios pateiktys darbalaukio valdiklyje su peržiūra"
+    ],
+    "lv": [
+      "Nesenās prezentācijas darbvirsmas logrīkā ar priekšskatījumu"
+    ],
+    "mt": [
+      "Preżentazzjonijiet riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+    ],
+    "nl": [
+      "Recente presentaties in een bureaubladwidget, met voorbeeld"
+    ],
+    "pl": [
+      "Ostatnie prezentacje w widżecie na pulpicie, z podglądem"
+    ],
+    "pt": [
+      "Apresentações recentes em um widget da área de trabalho, com prévia"
+    ],
+    "ro": [
+      "Prezentări recente într-un widget pe desktop, cu previzualizare"
+    ],
+    "ru": [
+      "Недавние презентации в виджете на рабочем столе, с превью"
+    ],
+    "sk": [
+      "Nedávne prezentácie vo widgete na ploche, s náhľadom"
+    ],
+    "sl": [
+      "Nedavne predstavitve v gradniku na namizju, s predogledom"
+    ],
+    "sv": [
+      "Senaste presentationerna i en widget på skrivbordet, med förhandsvisning"
+    ],
+    "uk": [
+      "Недавні презентації у віджеті на робочому столі, з попереднім переглядом"
+    ]
+  }
+}

@@ -1,4 +1,6 @@
 {
+  "plugin.traveler.meta.description": "Sledování cest, GPS, deník, mapa a navigace pro asistenta s AI",
+  "plugin.traveler.meta.summary": "Sledování cest, GPS, deník, mapy, navigace",
   "plugin.traveler.widget.title": "Traveler",
   "plugin.traveler.widget.trip.name": "Cesta",
   "plugin.traveler.widget.trip.description": "Kde jste, kolik jste dnes ujeli a jak rychle, s posledním zápisem v deníku",
