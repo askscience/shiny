@@ -487,7 +487,7 @@ export function initHudWindowMenu() {
   time.after(group);
   window.addEventListener('resize', () => requestAnimationFrame(fitRow));
 
-  for (const name of ['desktop:changed', 'windows:changed', 'plugins:changed', 'desktop:immersive', 'locale:change']) {
+  for (const name of ['desktop:changed', 'windows:changed', 'window:active', 'plugins:changed', 'desktop:immersive', 'locale:change']) {
     window.addEventListener(name, schedule);
   }
   // Raising a floating window by clicking it moves the focus without a

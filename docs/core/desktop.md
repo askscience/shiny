@@ -367,6 +367,11 @@ splitter overlay, then branches:
   master on a full-width row and the stack in columns; `left`/`right` puts the
   master in a full-height column and the stack in rows. `master_ratio` sizes the
   seam; `stack_weights` sizes each stack track.
+  A click on a window does not move the focus here (it would swap the
+  windows): it marks the window **active** (`markActive()` in
+  `desktop/layout.js`), which takes `tile--focused` and the top bar's window
+  menu until the focus itself changes. A click inside a window's frame counts
+  too: the page's `blur` with an `<iframe>` focused names the window.
 - **Columns** (`mode === 'columns'`) — falls back to the CSS flex-wrap layout
   in `web/css/tiles.css`; `applyLayout` just marks focus.
 - **Fullscreen / single** — when a window is fullscreen, or only one is visible,
@@ -808,8 +813,9 @@ phone `effectiveImmersive()` forces `top`, so the split never reaches it.
 The free start of a split bar's top half shows the **focused window's menu**
 (`web/js/hudWindowMenu.js`, `.hud-group--window` right after the time group,
 an isle of its own in `isles`, left out in `capsule`). The trigger is the
-window's icon and name; it follows `desktop:changed`, `windows:changed` and a
-click that raises a floating window. The menu is read from the window when it
+window's icon and name; it follows `desktop:changed`, `windows:changed`,
+`window:active` (a click on a tiled window) and a click that raises a
+floating window. The menu is read from the window when it
 opens, never declared by the plugin: the sections (a `.ui-segmented` or the
 tabs of a `.ui-tabstrip` in its `[data-window-bar]`, the current one checked),
 a Search row that focuses the bar's search, every labelled button of the bar

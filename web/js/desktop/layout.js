@@ -1,7 +1,7 @@
 import { createWindowInteractions } from './interactions.js';
 /** Mutable geometry is owned by the workspace session; rendering owns no user identity. */
 export function createLayoutController(state, { getDesktopLayout, setWindowsGeom, syncActiveFocus, persist, setLayout }) {
-  const wireWindowInteractions = createWindowInteractions({getDesktopLayout, raiseWindow, geomFor, clampNum, flushGeom, saveGeomSoon});
+  const { wireWindowInteractions, wireFocus } = createWindowInteractions({getDesktopLayout, raiseWindow, markActive, geomFor, clampNum, flushGeom, saveGeomSoon});
   const WIN_MIN_W = 280;
   const WIN_MIN_H = 200;
   const WIN_TITLE_H = 36; // keep in sync with --tile-header-height in tiles.css
@@ -137,9 +137,34 @@ export function createLayoutController(state, { getDesktopLayout, setWindowsGeom
    * Exported so the tiles layer can take this path on a focus-only change.
    */
   function repaintFocus() {
+    const shown = shownFocus();
     document.querySelectorAll('#tile-grid .tile').forEach((el) => {
-      el.classList.toggle('tile--focused', el.dataset.plugin === state.focus);
+      el.classList.toggle('tile--focused', el.dataset.plugin === shown);
     });
+  }
+
+  /*
+   * The window last clicked in a tiled layout. There the focused window is
+   * also the master, so a click must not move the focus (the windows would
+   * swap places): it marks the clicked window active instead, which is what
+   * the accent and the top bar's window menu show. A real focus change (the
+   * dock, a shortcut, a new master) takes over again.
+   */
+  let active = null;
+  let activeOver = null;
+
+  function shownFocus() {
+    if (!active || activeOver !== state.focus) return state.focus;
+    const open = [...document.querySelectorAll('#tile-grid .tile')].some((el) => el.dataset.plugin === active);
+    return open ? active : state.focus;
+  }
+
+  function markActive(name) {
+    if (!name || name === shownFocus()) return;
+    active = name;
+    activeOver = state.focus;
+    repaintFocus();
+    window.dispatchEvent(new CustomEvent('window:active', { detail: { name } }));
   }
 
   /** Focus (raise) a floating window without a full re-render, so an in-flight
@@ -462,6 +487,7 @@ export function createLayoutController(state, { getDesktopLayout, setWindowsGeom
     // window opens next come up fullscreen. (It is repaired by `reconcile()`
     // before the next workspace switch or activation.)
     const fs = state.fullscreen && items.some((i) => i.name === state.fullscreen) ? state.fullscreen : null;
+    for (const it of items) wireFocus(it.el, it.name);
 
     if (layout.mode === 'windows') {
       applyWindowsLayout(grid, items, fs);
@@ -553,8 +579,9 @@ export function createLayoutController(state, { getDesktopLayout, setWindowsGeom
   }
 
   function markFocus(items) {
+    const shown = shownFocus();
     for (const it of items) {
-      it.el.classList.toggle('tile--focused', it.name === state.focus);
+      it.el.classList.toggle('tile--focused', it.name === shown);
     }
   }
 

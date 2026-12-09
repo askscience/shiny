@@ -43,6 +43,10 @@
 
 ### Fixed
 
+- With the bar split in two, the window menu at the top follows the window
+  you click, also beside another tiled window and inside a web page or game;
+  before, it stayed on the window opened last or disappeared. The windows
+  keep their places.
 - Oorbit from the plugin catalogue came without its game, so its window
   stayed empty: the publish workflow now exports the Godot project
   (Godot 4.7.2 and its web templates) before packing it.

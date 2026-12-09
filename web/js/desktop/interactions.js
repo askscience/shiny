@@ -1,5 +1,5 @@
 /** Floating window drag and resize; geometry persistence is supplied by the layout controller. */
-export function createWindowInteractions({ getDesktopLayout, raiseWindow, geomFor, clampNum, flushGeom, saveGeomSoon }) {
+export function createWindowInteractions({ getDesktopLayout, raiseWindow, markActive, geomFor, clampNum, flushGeom, saveGeomSoon }) {
   const WIN_MIN_W = 280;
   const WIN_MIN_H = 200;
   const WIN_TITLE_H = 36; // keep in sync with --tile-header-height in tiles.css
@@ -9,6 +9,34 @@ export function createWindowInteractions({ getDesktopLayout, raiseWindow, geomFo
   const DRAG_IGNORE = 'button, a, input, textarea, select, label, '
     + '[contenteditable], [role="button"], [role="textbox"], [role="slider"], '
     + '[role="tab"], [role="menu"], .ui-btn';
+
+  function activate(name, el) {
+    if (getDesktopLayout().mode === 'windows') raiseWindow(name, el);
+    else markActive(name);
+  }
+
+  // A click inside a window's frame (a web app, the browser) never reaches
+  // this page: the page loses focus to the frame instead. Make that window
+  // the active one too.
+  if (typeof window !== 'undefined') {
+    window.addEventListener('blur', () => {
+      setTimeout(() => {
+        const frame = document.activeElement;
+        if (frame?.tagName !== 'IFRAME') return;
+        const tile = frame.closest('#tile-grid .tile');
+        if (tile?.dataset.plugin) activate(tile.dataset.plugin, tile);
+      }, 0);
+    });
+  }
+
+  /** Clicking anywhere on a window makes it the active one, in every layout:
+   *  floating, it also comes to the front; tiled side by side, it only takes
+   *  the accent and the top bar's window menu (layout.js markActive). */
+  function wireFocus(el, name) {
+    if (el.__focusWired) return;
+    el.__focusWired = true;
+    el.addEventListener('pointerdown', () => activate(name, el), { capture: true });
+  }
 
   function wireWindowInteractions(el, name) {
     if (el.__windowWired) return;
@@ -22,10 +50,7 @@ export function createWindowInteractions({ getDesktopLayout, raiseWindow, geomFo
     // floating windows stay draggable on a normal one.
     const locked = () => document.body.classList.contains('fs-active');
 
-    // Clicking anywhere on the window raises it to the front (windows mode only).
-    el.addEventListener('pointerdown', () => {
-      if (windowsMode()) raiseWindow(name, el);
-    }, { capture: true });
+    wireFocus(el, name);
 
     const header = el.querySelector(':scope > .tile-header');
     const resize = el.querySelector(':scope > .tile-resize');
@@ -163,5 +188,5 @@ export function createWindowInteractions({ getDesktopLayout, raiseWindow, geomFo
   }
 
 
-  return wireWindowInteractions;
+  return { wireWindowInteractions, wireFocus };
 }
