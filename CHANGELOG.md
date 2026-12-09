@@ -20,8 +20,8 @@
 
 ### Fixed
 
-- Tooltips follow the theme instead of Qt's yellow: the app sends the
-  theme's colours to the shell on start and on every theme change.
+- Tooltips follow the theme instead of Qt's yellow box: the theme's
+  colours, rounded corners and a hairline border, with a short fade.
 - Choosing from a drop-down list on a web page in the Browser (a sign-up
   form's country) restarted the whole of LiteAura: the native list crashed
   the shell (a Qt 6.8 bug). Every page's lists now open inside the page.

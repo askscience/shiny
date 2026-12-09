@@ -95,6 +95,15 @@ roles are also set on the scene window's own `palette` (a `QQuickPalette`,
 reached as `quickWindow()->property("palette")`), which the tooltip popup
 inherits. Only the app view may send it.
 
+The tooltip's shape is LiteAura's own too: WebEngine looks each delegate up
+by file name in every `QtWebEngine/ControlsDelegates` folder on the scene
+engine's import path, first match wins, so the shell writes one
+`ToolTip.qml` (`kToolTipQml`: radius 8, 1 px border in the palette's `Dark`
+role, 5/10 px padding, 13 px text, a short fade, 0.7 s delay, 4 s timeout)
+to `$XDG_RUNTIME_DIR/liteaura-qml/QtWebEngine/ControlsDelegates/` and puts
+that root first on the import path before the scene loads. Every other
+delegate still comes from Qt.
+
 The QtWebEngine profile (cookies, local storage, cache) lives under
 `data/liteaura/qtwebengine/` (`--data-dir` moves it; storage in `storage/`, HTTP
 cache in `cache/`). It is configured **before** the first load: the storage name

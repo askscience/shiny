@@ -548,6 +548,60 @@ QStringList mime_filters(const QStringList &mime_types) {
 /// navigated from `Shell.setProfiles` — i.e. only after the request interceptor
 /// and the download handler are installed — and not from a binding evaluated
 /// while the scene is still being built.
+/// The page tooltip (a `title`), replacing QtWebEngine's stock delegate: a
+/// rounded panel with a hairline border instead of Qt's square box. WebEngine
+/// looks each delegate up by file name in every `QtWebEngine/ControlsDelegates`
+/// folder on the engine's import path, first match wins, so this one file
+/// shadows only the tooltip (see `install_tooltip_delegate`). Its colours are
+/// the window palette's tooltip roles, set from the app theme by
+/// `liteaura_qt_set_tooltip_colors`.
+const char *kToolTipQml = R"QML(
+import QtQuick
+import QtQuick.Controls
+
+ToolTip {
+    id: tip
+    objectName: "toolTip"
+    delay: 700
+    timeout: 4000
+    topPadding: 5
+    bottomPadding: 5
+    leftPadding: 10
+    rightPadding: 10
+    margins: 6
+    font.pixelSize: 13
+    contentItem: Text {
+        text: tip.text
+        font: tip.font
+        color: tip.palette.toolTipText
+        wrapMode: Text.Wrap
+    }
+    background: Rectangle {
+        radius: 8
+        color: tip.palette.toolTipBase
+        border.width: 1
+        border.color: tip.palette.dark
+    }
+    enter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 120 } }
+    exit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: 90 } }
+}
+)QML";
+
+/// Write `kToolTipQml` under the user's runtime folder and put that folder
+/// first on the scene's import path, before any page asks for a tooltip.
+static void install_tooltip_delegate(QQmlEngine *engine) {
+    QString base = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (base.isEmpty()) base = QDir::tempPath();
+    const QString root = base + QStringLiteral("/liteaura-qml");
+    const QString dir = root + QStringLiteral("/QtWebEngine/ControlsDelegates");
+    if (!QDir().mkpath(dir)) return;
+    QFile file(dir + QStringLiteral("/ToolTip.qml"));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+    file.write(kToolTipQml);
+    file.close();
+    engine->addImportPath(root);
+}
+
 const char *kSceneQml = R"QML(
 pragma ComponentBehavior: Bound
 import QtQuick
@@ -1862,6 +1916,7 @@ int liteaura_qt_run(const char *url, const char *data_dir, int probe, liteaura_i
     // app's base canvas, never the default white.
     scene->setClearColor(QColor(0x07, 0x08, 0x0a));
     scene->engine()->addImageProvider(QStringLiteral("liteauramask"), g_masks);
+    install_tooltip_delegate(scene->engine());
     scene->rootContext()->setContextProperty(QStringLiteral("shell"), &g_shell);
     scene->engine()->setObjectOwnership(&g_shell, QQmlEngine::CppOwnership);
 
