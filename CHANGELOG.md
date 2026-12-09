@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Videos and Music home: in a large window the thumbnails no longer vanish
+  and the page stays usable. The labels on shelf cards each blurred what was
+  behind them, which made hundreds of compositor layers and ran the page out
+  of tile memory; they are now a plain dark pill.
+- A hidden bar or dock (autohide, intellihide) comes back only when the
+  pointer rests on the very edge of the screen (4 px, was 28): it no longer
+  slides over the buttons at the top of a window while you reach for them.
+- Settings: the voice bar's animated preview stops while it is out of view.
+  It ran sixty times a second for as long as Settings stayed open, on any
+  page.
+- Capture: the screen preview and the level meters pause while the window
+  is not shown (another workspace, minimised). They kept grabbing the screen
+  twice a second and reading the audio levels eight times a second.
+- Plugins window: the app's 3D icon moves once when it appears and then
+  rests. Its endless idle animation kept the CPU warm for as long as the
+  window was open.
+
 ## [0.4.8] - 2026-12-08
 
 ### Published plugins

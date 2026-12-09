@@ -1268,9 +1268,9 @@ html[data-motion='depth'] .ui-panes.is-stacked .ui-pane:not(.is-floor) { transit
   font-size: 10.5px;
   font-weight: 650;
   color: #fff;
-  background: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  /* No backdrop blur: one per label on every card of every shelf made
+     hundreds of compositor layers and ran the page out of tile memory. */
+  background: rgba(0, 0, 0, 0.72);
 }
 .ui-shelf-card-badge { left: 7px; top: 7px; }
 .ui-shelf-card-dur { right: 7px; bottom: 7px; font-variant-numeric: tabular-nums; }

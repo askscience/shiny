@@ -939,7 +939,7 @@ Constants:
 | Constant | Value | Meaning |
 |---|---|---|
 | `EDGE_ZONE` | 120 px | keep a shown bar up |
-| `REVEAL_ZONE` | 28 px | only this close summons it |
+| `REVEAL_ZONE` | 4 px | only the very edge of the screen summons it, so a window's own top buttons stay clickable |
 | `BAR_DWELL_MS` | 700 ms | pointer must *stay* in the reveal strip |
 | `ORB_ZONE` | 200 px | band along the voice bar's edge that reveals it |
 | `ORB_HALF` | 340 px | …within this many px of its corner |

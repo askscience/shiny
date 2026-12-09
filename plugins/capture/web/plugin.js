@@ -356,11 +356,18 @@ function lookUrl() {
   return `/api/capture/look.jpg?x=${r.x}&y=${r.y}&w=${r.w}&h=${r.h}&t=${Date.now()}`;
 }
 
+/** A window that is not painted (another workspace, minimised, a hidden
+ *  page) needs neither the screen preview nor the level meters: each look is
+ *  a screen grab and a JPEG on the server, each meter read opens the source. */
+function onScreen() {
+  return !!tileEl?.isConnected && !document.hidden && tileEl.getClientRects().length > 0;
+}
+
 function lookTick() {
   lookTimer = 0;
   if (!previewImg || isActive()) return;
   lookTimer = setTimeout(lookTick, 500);
-  if (lookBusy || document.hidden || currentView !== 'record') return;
+  if (lookBusy || !onScreen() || currentView !== 'record') return;
   const url = lookUrl();
   if (!url) { previewImg.hidden = true; return; }
   lookBusy = true;
@@ -596,7 +603,7 @@ function audioPanel() {
 function startMeters() {
   stopMeters();
   const tick = async () => {
-    if (!tileEl?.isConnected || currentView !== 'record' || document.hidden) {
+    if (!onScreen() || currentView !== 'record') {
       meterTimer = setTimeout(tick, 600);
       return;
     }

@@ -49,7 +49,7 @@ import { effectiveImmersive as getImmersive, applyImmersive, effectiveOrbPositio
 import { isPluginActive } from './activePlugins.js';
 
 const EDGE_ZONE = 120;     // px from the edge that keeps the bar up once shown
-const REVEAL_ZONE = 28;    // …but only this close to the very edge summons it
+const REVEAL_ZONE = 4;     // …but only the very edge summons it (nativeOccluders EDGE_STRIP)
 const BAR_DWELL_MS = 700;  // the pointer must *stay* in the reveal zone this long
 const ORB_ZONE = 200;      // px from the bottom edge that reveals the voice bar…
 const ORB_HALF = 340;      // …within this many px either side of centre

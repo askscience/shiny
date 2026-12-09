@@ -439,31 +439,35 @@ html[data-motion='depth'] .pw-row:hover .pw-icon { transform: perspective(300px)
   filter: blur(6px);
 }
 
-/* The slab's idle life, per motion language. */
-html[data-motion='kinetic'] .pw-object-float { animation: pwTurn 9s var(--pw-ease) infinite alternate; }
-html[data-motion='fluid'] .pw-object-float { animation: pwBob 3.4s ease-in-out infinite alternate; }
-html[data-motion='fluid'] .pw-object-shadow { animation: pwShadow 3.4s ease-in-out infinite alternate; }
+/* The slab's greeting, per motion language: it moves once when it appears
+   and then rests. An endless animation kept the compositor drawing frames
+   (and the CPU warm) for as long as the window stayed open. */
+html[data-motion='kinetic'] .pw-object-float { animation: pwTurn 6s var(--pw-ease) 1 both; }
+html[data-motion='fluid'] .pw-object-float { animation: pwBob 3.4s ease-in-out 2 both; }
+html[data-motion='fluid'] .pw-object-shadow { animation: pwShadow 3.4s ease-in-out 2 both; }
 html[data-motion='fluid'] .pw-object-body { transition-timing-function: var(--spring-bouncy, ease-out); transition-duration: var(--spring-bouncy-d, 0.7s); }
 html[data-motion='depth'] .pw-object { --depth: 4px; perspective: 600px; }
-html[data-motion='depth'] .pw-object-float { animation: pwOrbit 8s ease-in-out infinite alternate; }
-html[data-motion='depth'] .pw-object-shadow { animation: pwShadow 8s ease-in-out infinite alternate; }
+html[data-motion='depth'] .pw-object-float { animation: pwOrbit 6s ease-in-out 1 both; }
+html[data-motion='depth'] .pw-object-shadow { animation: pwShadow 6s ease-in-out 1 both; }
 html[data-motion='depth'] .pw-object-body { transition-timing-function: var(--spring-soft, ease-out); transition-duration: var(--spring-soft-d, 0.9s); }
 
 @keyframes pwTurn {
-  from { transform: rotateY(-7deg); }
-  to { transform: rotateY(7deg); }
+  0%, 100% { transform: rotateY(0deg); }
+  30% { transform: rotateY(-7deg); }
+  70% { transform: rotateY(7deg); }
 }
 @keyframes pwBob {
-  from { transform: translateY(0) rotateZ(-1.5deg); }
-  to { transform: translateY(-10px) rotateZ(1.5deg); }
+  0%, 100% { transform: translateY(0) rotateZ(0deg); }
+  50% { transform: translateY(-10px) rotateZ(1.5deg); }
 }
 @keyframes pwOrbit {
-  from { transform: translateZ(-20px) rotateY(-12deg) rotateX(4deg); }
-  to { transform: translateZ(26px) rotateY(12deg) rotateX(-4deg); }
+  0%, 100% { transform: translateZ(0) rotateY(0deg) rotateX(0deg); }
+  30% { transform: translateZ(-20px) rotateY(-12deg) rotateX(4deg); }
+  70% { transform: translateZ(26px) rotateY(12deg) rotateX(-4deg); }
 }
 @keyframes pwShadow {
-  from { transform: scale(1); opacity: 1; }
-  to { transform: scale(0.82); opacity: 0.7; }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82); opacity: 0.7; }
 }
 
 /* ── Activity ───────────────────────────────────────────────── */

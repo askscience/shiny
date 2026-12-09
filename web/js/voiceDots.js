@@ -530,9 +530,22 @@ export function mountVoiceDots(host, { demo: isDemo = false, options = null, fac
   layout();
   raf = requestAnimationFrame(frame);
 
+  // The demo never settles (it plays the states in turn), so it would run
+  // sixty callbacks a second for as long as Settings stays open, whatever
+  // page is showing. Out of view (another section, scrolled away) it stops.
+  const io = isDemo && typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver((entries) => {
+      const inView = entries[entries.length - 1]?.isIntersecting;
+      cancelAnimationFrame(raf);
+      raf = inView ? requestAnimationFrame(frame) : 0;
+    })
+    : null;
+  io?.observe(host);
+
   return {
     refresh: onPrefs,
     destroy() {
+      io?.disconnect();
       cancelAnimationFrame(raf);
       clearInterval(nap);
       for (const type of wakers) window.removeEventListener(type, wake);
