@@ -419,6 +419,11 @@ cargo build --release -p shiny-oorbit-plugin
 scripts/install-plugin-dev.sh oorbit
 ```
 
+Publishing does the export itself: `.github/workflows/publish-plugins.yml`
+fetches the Godot named by its `GODOT_VERSION` with the web templates and
+runs `export-web.sh` before packing. Raise `GODOT_VERSION` together with the
+Godot you develop with.
+
 The export needs Godot 4.7.x and its **web export templates**, in the
 single-threaded variant: the core sends no COOP/COEP headers, so a threaded
 build (SharedArrayBuffer) cannot start. `export_presets.cfg` sets

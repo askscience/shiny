@@ -43,6 +43,9 @@
 
 ### Fixed
 
+- Oorbit from the plugin catalogue came without its game, so its window
+  stayed empty: the publish workflow now exports the Godot project
+  (Godot 4.7.2 and its web templates) before packing it.
 - Capture's timeline thumbnails failed on ordinary recordings (limited-range
   video, or a short clip with a single keyframe): they now come out of both.
 - Keyboard suggestions: while the letters typed still start real words, they
@@ -51,9 +54,10 @@
 - Desktop widgets reload when the shell comes back to the front, so a note
   or an alarm renamed elsewhere shows its new name at once instead of after
   the next periodic reload.
-- Oorbit: the planet's dark rim no longer dents over mountains (it follows
-  the same ground it outlines), and a city's name hides near the edge of the
-  planet instead of showing only its last letters.
+- Oorbit: a city's name hides near the edge of the planet instead of
+  showing only its last letters, and the planet's dark rim follows the very
+  ground it outlines (it was a coarser copy, which the bumps of the mountains
+  could cross).
 - The notification counter next to the bell was cut off by the round
   button, so its number could not be read; it now shows whole. On a phone,
   where the bell is a tile of the control centre, it sits inside the tile's

@@ -33,6 +33,8 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CATALOG_RELEASE: plugins
+  # The engine Godot games (Oorbit) are exported with.
+  GODOT_VERSION: "4.7.2"
 
 jobs:
   plan:
@@ -138,6 +140,55 @@ jobs:
             want=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' "plugins/$name/game/Cargo.toml")
             cargo install wasm-bindgen-cli --version "$want" --locked
             "$script"
+          done
+
+      # A Godot game (plugins/<name>/scripts/export-web.sh, the output is not
+      # in the repository either) exports with the engine and its web
+      # templates of GODOT_VERSION, cached between runs (the templates come
+      # in a 1.3 GB bundle).
+      - name: Find the Godot games
+        id: godot
+        shell: bash
+        env:
+          NAMES: ${{ needs.plan.outputs.names }}
+        run: |
+          set -euo pipefail
+          games=""
+          for name in $NAMES; do
+            [ -x "plugins/$name/scripts/export-web.sh" ] && games="$games $name"
+          done
+          echo "games=${games# }" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        if: steps.godot.outputs.games != ''
+        with:
+          path: /opt/godot
+          key: godot-${{ env.GODOT_VERSION }}-web
+
+      - name: Export the Godot games
+        if: steps.godot.outputs.games != ''
+        shell: bash
+        env:
+          GAMES: ${{ steps.godot.outputs.games }}
+        run: |
+          set -euo pipefail
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libfontconfig1
+          if [ ! -x /opt/godot/godot ]; then
+            base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+            mkdir -p /opt/godot/templates
+            curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -q -o /tmp/godot.zip -d /tmp/godot
+            install -m755 "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /opt/godot/godot
+            curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q -j -o /tmp/templates.tpz 'templates/web_*' 'templates/version.txt' -d /opt/godot/templates
+            rm -rf /tmp/godot.zip /tmp/godot /tmp/templates.tpz
+          fi
+          templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$(dirname "$templates")"
+          ln -sfn /opt/godot/templates "$templates"
+          for name in $GAMES; do
+            GODOT=/opt/godot/godot "plugins/$name/scripts/export-web.sh"
+            test -s "plugins/$name/web/game/build.json"
           done
 
       - uses: actions/download-artifact@v4

@@ -1,109 +1,83 @@
 {
-  "version": "0.2.2",
+  "version": "0.2.3",
   "changes": {
     "en": [
-      "Tap the notification to watch your recording",
-      "Start, stop and watch recordings from a widget"
+      "Timeline thumbnails for every recording"
     ],
     "bg": [
-      "Докоснете известието, за да гледате записа си",
-      "Пускайте, спирайте и гледайте записи от джаджа"
+      "Миниатюри в времевата линия за всеки запис"
     ],
     "cs": [
-      "Klepnutím na oznámení si přehrajete svůj záznam",
-      "Spouštějte, zastavujte a sledujte záznamy z widgetu"
+      "Náhledy na časové ose u každého záznamu"
     ],
     "da": [
-      "Tryk på notifikationen for at se din optagelse",
-      "Start, stop og se optagelser fra en widget"
+      "Miniaturer på tidslinjen for hver optagelse"
     ],
     "de": [
-      "Ein Tipp auf die Mitteilung spielt deine Aufnahme ab",
-      "Aufnahmen per Widget starten, stoppen und ansehen"
+      "Vorschaubilder in der Zeitleiste für jede Aufnahme"
     ],
     "el": [
-      "Πατήστε την ειδοποίηση για να δείτε την εγγραφή σας",
-      "Ξεκινήστε, σταματήστε και δείτε εγγραφές από γραφικό στοιχείο"
+      "Μικρογραφίες στη γραμμή χρόνου για κάθε εγγραφή"
     ],
     "es": [
-      "Toca la notificación para ver tu grabación",
-      "Inicia, detén y mira grabaciones desde un widget"
+      "Miniaturas en la línea de tiempo para cada grabación"
     ],
     "et": [
-      "Puuduta teadet, et oma salvestist vaadata",
-      "Alusta, peata ja vaata salvestisi vidinast"
+      "Ajaskaala pisipildid iga salvestuse jaoks"
     ],
     "fi": [
-      "Napauta ilmoitusta, niin näet tallenteesi",
-      "Aloita, lopeta ja katso tallenteita pienoisohjelmasta"
+      "Aikajanan pikkukuvat jokaiselle tallenteelle"
     ],
     "fr": [
-      "Touchez la notification pour regarder votre enregistrement",
-      "Lancez, arrêtez et regardez vos enregistrements depuis un widget"
+      "Des miniatures dans la timeline pour chaque enregistrement"
     ],
     "ga": [
-      "Tapáil an fógra chun féachaint ar do thaifeadadh",
-      "Tosaigh, stop agus féach ar thaifeadtaí ó ghiuirléid"
+      "Mionsamhlacha ar an amlíne do gach taifeadadh"
     ],
     "hr": [
-      "Dodirnite obavijest da pogledate svoju snimku",
-      "Pokrenite, zaustavite i gledajte snimke iz widgeta"
+      "Sličice na vremenskoj crti za svaku snimku"
     ],
     "hu": [
-      "Koppints az értesítésre, és megnézheted a felvételt",
-      "Felvétel indítása, leállítása és visszanézése widgetből"
+      "Idővonal-bélyegképek minden felvételhez"
     ],
     "it": [
-      "Tocca la notifica per guardare la registrazione",
-      "Avvia, ferma e guarda le registrazioni da un widget"
+      "Miniature nella timeline per ogni registrazione"
     ],
     "lt": [
-      "Bakstelėkite pranešimą ir peržiūrėkite savo įrašą",
-      "Pradėkite, sustabdykite ir žiūrėkite įrašus iš valdiklio"
+      "Laiko juostos miniatiūros kiekvienam įrašui"
     ],
     "lv": [
-      "Pieskarieties paziņojumam, lai skatītos savu ierakstu",
-      "Sāciet, apturiet un skatieties ierakstus no logrīka"
+      "Laika joslas sīktēli katram ierakstam"
     ],
     "mt": [
-      "Agħfas in-notifika biex tara r-reġistrazzjoni tiegħek",
-      "Ibda, waqqaf u ara r-reġistrazzjonijiet minn widget"
+      "Stampi żgħar fil-linja tal-ħin għal kull reġistrazzjoni"
     ],
     "nl": [
-      "Tik op de melding om je opname te bekijken",
-      "Opnames starten, stoppen en bekijken vanuit een widget"
+      "Miniaturen op de tijdlijn voor elke opname"
     ],
     "pl": [
-      "Stuknij powiadomienie, aby obejrzeć nagranie",
-      "Uruchamiaj, zatrzymuj i oglądaj nagrania z widżetu"
+      "Miniatury na osi czasu dla każdego nagrania"
     ],
     "pt": [
-      "Toque na notificação para assistir à sua gravação",
-      "Inicie, pare e assista a gravações por um widget"
+      "Miniaturas na linha do tempo para cada gravação"
     ],
     "ro": [
-      "Atinge notificarea pentru a-ți viziona înregistrarea",
-      "Pornește, oprește și vizionează înregistrări dintr-un widget"
+      "Miniaturi în cronologie pentru fiecare înregistrare"
     ],
     "ru": [
-      "Нажмите на уведомление, чтобы посмотреть запись",
-      "Запускайте, останавливайте и смотрите записи из виджета"
+      "Миниатюры на шкале времени для каждой записи"
     ],
     "sk": [
-      "Ťuknutím na upozornenie si pozriete svoj záznam",
-      "Spúšťajte, zastavujte a pozerajte záznamy z widgetu"
+      "Náhľady na časovej osi pre každý záznam"
     ],
     "sl": [
-      "Tapnite obvestilo, da si ogledate svoj posnetek",
-      "Začnite, ustavite in glejte posnetke iz gradnika"
+      "Sličice na časovnici za vsak posnetek"
     ],
     "sv": [
-      "Tryck på aviseringen för att se din inspelning",
-      "Starta, stoppa och titta på inspelningar från en widget"
+      "Miniatyrer på tidslinjen för varje inspelning"
     ],
     "uk": [
-      "Торкніться сповіщення, щоб переглянути запис",
-      "Запускайте, зупиняйте й переглядайте записи з віджета"
+      "Мініатюри на шкалі часу для кожного запису"
     ]
   }
 }

@@ -1,83 +1,83 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "changes": {
     "en": [
-      "Back to your planet in one tap from a desktop widget"
+      "City names no longer cut off at the planet's edge"
     ],
     "bg": [
-      "Обратно към планетата ви с едно докосване от джаджа"
+      "Имената на градовете вече не се отрязват по ръба на планетата"
     ],
     "cs": [
-      "Zpět na vaši planetu jedním klepnutím z widgetu na ploše"
+      "Názvy měst se už na okraji planety neořezávají"
     ],
     "da": [
-      "Tilbage til din planet med ét tryk fra en widget"
+      "Bynavne bliver ikke længere skåret af ved planetens kant"
     ],
     "de": [
-      "Mit einem Tipp vom Desktop-Widget zurück auf deinen Planeten"
+      "Städtenamen werden am Planetenrand nicht mehr abgeschnitten"
     ],
     "el": [
-      "Πίσω στον πλανήτη σας με ένα πάτημα από γραφικό στοιχείο"
+      "Τα ονόματα των πόλεων δεν κόβονται πια στην άκρη του πλανήτη"
     ],
     "es": [
-      "Vuelve a tu planeta con un toque desde un widget"
+      "Los nombres de las ciudades ya no se cortan en el borde del planeta"
     ],
     "et": [
-      "Ühe puudutusega vidinast tagasi oma planeedile"
+      "Linnade nimed ei lõigu enam planeedi serval ära"
     ],
     "fi": [
-      "Takaisin planeetallesi yhdellä napautuksella pienoisohjelmasta"
+      "Kaupunkien nimet eivät enää katkea planeetan reunalla"
     ],
     "fr": [
-      "Retour sur votre planète en une touche depuis un widget"
+      "Les noms des villes ne sont plus coupés au bord de la planète"
     ],
     "ga": [
-      "Ar ais chuig do phláinéad le tapáil amháin ó ghiuirléid"
+      "Ní ghearrtar ainmneacha na gcathracha a thuilleadh ag imeall an phláinéid"
     ],
     "hr": [
-      "Natrag na svoj planet jednim dodirom iz widgeta"
+      "Imena gradova više se ne odrezuju na rubu planeta"
     ],
     "hu": [
-      "Egy koppintással vissza a bolygódra egy asztali widgetből"
+      "A városnevek már nem vágódnak le a bolygó szélén"
     ],
     "it": [
-      "Torna al tuo pianeta con un tocco da un widget sul desktop"
+      "I nomi delle città non appaiono più tagliati sul bordo del pianeta"
     ],
     "lt": [
-      "Vienu bakstelėjimu iš valdiklio atgal į savo planetą"
+      "Miestų pavadinimai nebenukerpami planetos krašte"
     ],
     "lv": [
-      "Atpakaļ uz savu planētu ar vienu pieskārienu no logrīka"
+      "Pilsētu nosaukumi vairs netiek apgriezti planētas malā"
     ],
     "mt": [
-      "Lura lejn il-pjaneta tiegħek b'tagħfisa waħda minn widget"
+      "L-ismijiet tal-bliet ma jinqatgħux aktar fit-tarf tal-pjaneta"
     ],
     "nl": [
-      "Met één tik vanuit een widget terug naar je planeet"
+      "Stadsnamen worden niet meer afgekapt aan de rand van de planeet"
     ],
     "pl": [
-      "Powrót na swoją planetę jednym stuknięciem z widżetu"
+      "Nazwy miast nie są już ucinane na krawędzi planety"
     ],
     "pt": [
-      "Volte ao seu planeta com um toque em um widget"
+      "Os nomes das cidades já não são cortados na borda do planeta"
     ],
     "ro": [
-      "Înapoi pe planeta ta dintr-o atingere, dintr-un widget"
+      "Numele orașelor nu mai sunt tăiate la marginea planetei"
     ],
     "ru": [
-      "Обратно на свою планету одним касанием из виджета"
+      "Названия городов больше не обрезаются на краю планеты"
     ],
     "sk": [
-      "Späť na vašu planétu jedným ťuknutím z widgetu"
+      "Názvy miest sa už na okraji planéty neorezávajú"
     ],
     "sl": [
-      "Nazaj na svoj planet z enim dotikom iz gradnika"
+      "Imena mest se na robu planeta ne odrežejo več"
     ],
     "sv": [
-      "Tillbaka till din planet med ett tryck från en widget"
+      "Stadsnamn klipps inte längre av vid planetens kant"
     ],
     "uk": [
-      "Назад на свою планету одним дотиком із віджета"
+      "Назви міст більше не обрізаються на краю планети"
     ]
   }
 }

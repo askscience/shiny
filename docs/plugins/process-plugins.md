@@ -247,7 +247,10 @@ publishing, so:
   out of the repository and brings `plugins/<name>/scripts/build-web.sh`:
   the publish workflow runs it before packing (it needs the
   `wasm32-unknown-unknown` target and the `wasm-bindgen` CLI the game
-  pins).
+  pins). A Godot game brings `plugins/<name>/scripts/export-web.sh`
+  instead: the workflow fetches Godot `GODOT_VERSION` (set at the top of the
+  workflow) and its web export templates, caches them, runs the script and
+  refuses to pack the plugin without `web/game/build.json`.
 
 On such a push `.github/workflows/publish-plugins.yml`:
 
