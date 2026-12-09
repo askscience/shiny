@@ -113,6 +113,10 @@ export default {
       // (focus, page shown; at most every 5 s): reload then, so changes
       // made elsewhere (the API, another device) show at once.
       // config(next) is called after every ctx.setConfig (e.g. from the cog).
+      // To drive the plugin without its window (Music's play and next), load
+      // the window's module: (await import('../../js/tiles.js'))
+      // .loadPluginModule(name) imports it without mounting, the same module
+      // the window uses later.
       return { resize(size) {}, config(next) {}, unmount() {} };
     },
     // Optional: entries for the cog and the right-click menu.

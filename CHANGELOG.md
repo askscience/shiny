@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- The Music widget plays without the Music window: play, pause, previous and
+  next drive Music's own player, picking up the last queue or station.
+  Opening Music then finds the same song playing.
+
 ### Fixed
 
 - A card saved by the assistant (a trip from Traveler) no longer shows as a

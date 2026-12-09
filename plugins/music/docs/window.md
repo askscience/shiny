@@ -201,11 +201,19 @@ How it talks to the window:
   (`GET /api/music/state`; after six hours without a report, the newest
   track of `GET /api/music/recent`), with the favourite and the next tracks
   of the saved queue read through `GET /api/music/tracks?ids=`. The star
-  works through `POST /api/music/favorites`; previous and next wait for the
-  window. Play opens the window with `{ resume: 'track' | 'station', track }`
-  (`openPluginWith`, taken on mount or through `plugin:focus`, once): the
-  window waits for its saved queue and plays that track from where it
-  stopped (or the saved station).
+  works through `POST /api/music/favorites`. Play, previous and next drive
+  the plugin's own player without the window: the widget loads the window's
+  module through the shell (`loadPluginModule('music')` in web/js/tiles.js,
+  which imports it without mounting) and calls its `widgetControl(command,
+  { kind, track })`. The first press brings back the saved station or the
+  saved queue at the track shown, then plays; the snapshot then reads
+  `live: true` (the window open, or this player playing without it), so
+  later presses go through `music:command` as with the window open. Opening
+  Music finds the same player playing; closing the window stops it, as
+  before. On a shell without `loadPluginModule` play opens the window with
+  `{ resume: 'track' | 'station', track }` instead (`openPluginWith`, taken on
+  mount or through `plugin:focus`, once): the window waits for its saved
+  queue and plays that track from where it stopped (or the saved station).
 - **Nothing played yet**: an empty state whose button opens Music.
 
 ## Opened from Files

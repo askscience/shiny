@@ -20,7 +20,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, 'widget.js'), 'utf8')
   .replace(/^import\s+[\s\S]*?;[ \t]*\n?/gm, '')
   .replace(/import\.meta\.url/g, "'http://x/plugins/music/widget.js?v=1'")
-  .replace(/^export default /m, '__exports.default = ');
+  .replace(/^export default /m, '__exports.default = ')
+  .replace("import('../../js/tiles.js')", '__importTiles()');
 
 /* ── DOM shim ─────────────────────────────────────────────────── */
 
@@ -120,10 +121,15 @@ const apiFetch = async (url, opts = {}) => {
 const t = (key, params, fallback) => fallback ?? key;
 
 const __exports = {};
+/* The shell's tiles.js as the widget loads it: `null` is a shell without
+ * loadPluginModule (older), else the Music module's widgetControl calls. */
+let pluginModule = null;
+const controlled = [];
+const __importTiles = async () => (pluginModule ? { loadPluginModule: async (name) => (name === 'music' ? pluginModule : null) } : {});
 const context = vm.createContext({
   document, window, localStorage, CustomEvent, URL, JSON, Date, Math, Map, Number, String, Array, Boolean, Promise, encodeURIComponent,
   queueMicrotask, console,
-  icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow, apiFetch, t, __exports,
+  icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow, apiFetch, t, __exports, __importTiles,
 });
 vm.runInContext(`${sharedUi}\n${source}`, context);
 const widget = __exports.default['now-playing'];
@@ -176,9 +182,18 @@ await settle();
 assert.match(w.el.text, /Last played/);
 assert.match(w.el.text, /So What/);
 assert.equal(Math.round(w.el.find('ui-widget-meter').value * 100), 18, 'progress from the saved position');
-assert.ok(w.el.all('ui-btn').find((b) => b.title === 'Next').disabled, 'next waits for the window');
+assert.ok(!w.el.all('ui-btn').find((b) => b.title === 'Next').disabled, 'next works with the window closed');
 w.el.all('ui-btn').find((b) => b.title === 'Play').click();
-assert.deepEqual(plain(w.opened), [{ resume: 'track', track: 'a' }], 'play opens the window and resumes the track');
+await settle();
+assert.deepEqual(plain(w.opened), [{ resume: 'track', track: 'a' }], 'an older shell: play opens the window and resumes the track');
+pluginModule = { widgetControl: async (command, hint) => { controlled.push({ command, ...hint }); } };
+for (const [label, command] of [['Play', 'toggle'], ['Next', 'next'], ['Previous', 'previous']]) {
+  w.el.all('ui-btn').find((b) => b.title === label).click();
+  await settle();
+  assert.deepEqual(plain(controlled.at(-1)), { command, kind: 'track', track: 'a' }, `${label} drives the plugin's player without the window`);
+}
+assert.equal(w.opened.length, 1, 'the closed-window buttons do not open the window');
+pluginModule = null;
 w.el.find('music-w-fav').click();
 await settle();
 assert.deepEqual(plain(posts.pop()), { url: '/api/music/favorites', body: { track_ids: ['a'], on: true } }, 'the star works with the window closed');

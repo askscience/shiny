@@ -14,9 +14,12 @@
  * `live: true`) and takes the widget's buttons as `music:command` events
  * (`{ command: 'toggle' | 'next' | 'previous' | 'favorite' }`). With the
  * window closed the widget shows what the window reported last
- * (GET /api/music/state, else the newest of GET /api/music/recent), and play
- * opens the window with `{ resume: 'track' | 'station', track }`, which the
- * window takes as a hand-off and plays.
+ * (GET /api/music/state, else the newest of GET /api/music/recent), and its
+ * play, previous and next drive the plugin's own player without the window:
+ * the widget loads the window's module (tiles.js `loadPluginModule`) and
+ * calls its `widgetControl`, so the window opened later finds the same
+ * player. A shell without `loadPluginModule` opens the window with
+ * `{ resume: 'track' | 'station', track }` instead, as before.
  */
 import { icon, iconButton, widgetHead, widgetMeter, widgetEmpty, widgetRow, widgetStylesheet } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
@@ -141,13 +144,22 @@ const nowPlaying = {
       return b;
     }
 
-    function command(name) {
+    async function command(name) {
       const s = current();
       if (!s) { ctx.open({}); return; }
       if (s.live) {
         window.dispatchEvent(new CustomEvent('music:command', { detail: { command: name } }));
         return;
       }
+      // The window is closed: drive the plugin's own player without it.
+      const mod = await import('../../js/tiles.js')
+        .then((tiles) => tiles.loadPluginModule?.('music'))
+        .catch(() => null);
+      if (mod?.widgetControl) {
+        await mod.widgetControl(name, { kind: s.kind, track: s.track_id || '' });
+        return;
+      }
+      // A shell that cannot load it: play opens the window, which plays.
       if (name === 'toggle') ctx.open({ resume: s.kind === 'station' ? 'station' : 'track', track: s.track_id || '' });
     }
 
@@ -179,11 +191,11 @@ const nowPlaying = {
       const row = div('music-w-controls');
       const track = s.kind === 'track';
       if (track) {
-        row.append(btn('ui/skip-previous', m('action.previous', null, 'Previous'), 'is-soft', () => command('previous'), !s.live));
+        row.append(btn('ui/skip-previous', m('action.previous', null, 'Previous'), 'is-soft', () => command('previous')));
       }
       row.append(playBtn(s, 'is-main'));
       if (track) {
-        row.append(btn('ui/skip-next', m('action.next', null, 'Next'), 'is-soft', () => command('next'), !s.live));
+        row.append(btn('ui/skip-next', m('action.next', null, 'Next'), 'is-soft', () => command('next')));
       }
       // A station's star needs the window (it saves the station itself).
       if (fav && (s.live || track)) {

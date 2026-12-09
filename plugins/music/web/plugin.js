@@ -29,7 +29,8 @@ import {
  * `music:nowplaying` window event, and to the OS through mediaSession. The
  * desktop widget (widget.js) gets a snapshot as `music:player` (latest on
  * `window.__musicPlayer`), sends its buttons as `music:command`, and with the
- * window closed reopens it with a `{ resume, track }` hand-off.
+ * window closed drives this same player without it (`widgetControl`, the
+ * default export's): play, pause, previous and next.
  *
  * AI wiring: the plugin's tools return what to play and the window acts on
  * the `agent:actions` event (`music_play`, `music_queue`, `music_control`,
@@ -870,7 +871,9 @@ function playerSnapshot() {
   const state = nowPlayingState();
   return {
     ...state,
-    live: !!tileEl,
+    // Open, or playing for the widget with the window closed: either way the
+    // widget's buttons go to this player.
+    live: !!tileEl || playingHeadless(),
     favorite: tr ? !!tr.favorite : st ? !!st.favorite : false,
     position_s: tr && audio && audio.dataset.trackId === tr.id ? (audio.currentTime || 0) : (tr ? player.resumeAt || 0 : null),
     duration_s: tr ? trackDuration() : null,
@@ -893,9 +896,48 @@ function publishPlayer() {
   }, 50);
 }
 
+/** True while this module plays without its window (the widget started it). */
+function playingHeadless() {
+  return !tileEl && !!audio?.getAttribute('src');
+}
+
+/**
+ * The widget's buttons with the window closed: the same player, only without
+ * the window. The first press brings back what played last (`kind` and
+ * `track` from the widget's snapshot: the station, or the saved queue at the
+ * track it shows); opening Music afterwards finds it playing. Closing the
+ * window still stops the sound, as before.
+ */
+async function widgetControl(command, { kind = '', track = '' } = {}) {
+  if (!tileEl && !audio?.getAttribute('src')) {
+    if (kind === 'station') {
+      const station = load(STORE.station, null);
+      if (station?.streamUrl && player.kind !== 'station') {
+        player.kind = 'station';
+        player.station = stationFrom(station);
+      }
+    } else if (!player.queue.length) {
+      restoring = restoreQueue();
+      await restoring.catch(() => {});
+      if (!player.queue.length && track) {
+        const tracks = await fetchTracks([track]).catch(() => []);
+        if (tracks.length) { player.queue = tracks; player.index = 0; player.kind = 'track'; }
+      }
+    }
+    if (kind !== 'station' && player.queue.length) {
+      player.kind = 'track';
+      player.station = null;
+      const at = track ? player.queue.findIndex((tr) => tr.id === track) : -1;
+      if (at >= 0 && at !== player.index) { player.index = at; player.resumeAt = 0; }
+    }
+  }
+  if (command === 'favorite') { onWidgetCommand({ detail: { command }, force: true }); return; }
+  if (['toggle', 'next', 'previous'].includes(command)) control(command);
+}
+
 /** The widget's buttons (`music:command` with `{ command }`). */
 function onWidgetCommand(e) {
-  if (!tileEl) return;
+  if (!tileEl && !playingHeadless() && !e?.force) return;
   const command = e?.detail?.command;
   if (command === 'favorite') {
     const tr = currentTrack();
@@ -3890,4 +3932,5 @@ export default {
   getElement: getMusicTileElement,
   wireEvents: wireMusicEvents,
   contextMenu: musicContextMenu,
+  widgetControl,
 };

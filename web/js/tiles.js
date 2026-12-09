@@ -182,6 +182,15 @@ async function ensureSurface(name) {
   }
 }
 
+/**
+ * A plugin's window module without opening its window: a widget driving the
+ * plugin's own player (Music's play and next with the window closed). The
+ * module is the one the window mounts later, so the state carries over.
+ */
+export async function loadPluginModule(name) {
+  return (await ensureSurface(name)) ? surfaceModules.get(name) || null : null;
+}
+
 /** Load (once) the module backing a built-in window. */
 function ensureCoreSurface(name) {
   if (surfaceModules.has(name)) return Promise.resolve();
