@@ -215,6 +215,15 @@ extern "C" fn on_ipc(_userdata: *mut c_void, body: *const c_char) {
         }
         return;
     }
+    // The app's theme colours for Qt's own tooltips (a `title` on any page):
+    // without them Qt draws its stock yellow ones.
+    if let Some(raw) = body.strip_prefix("liteaura:theme:") {
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(raw) {
+            let get = |k: &str| value.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+            shim::set_tooltip_colors(&get("tooltipBg"), &get("tooltipFg"), &get("tooltipBorder"));
+        }
+        return;
+    }
     // The app drives the Touch Bar's hardware side: its backlight, the
     // function keys its Fn layer types, and a reload of the bar page.
     if let Some(raw) = body.strip_prefix("liteaura:touchbar:") {

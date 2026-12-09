@@ -82,6 +82,15 @@ and `change` on a pick. The shell's own controls are armed by web/ui
 (`useSelectMenu()`, `data-select-menu-armed`) and left to it. Drop the script
 once the shell runs on Qt 6.9.2 or newer.
 
+Tooltips (a `title` on any page, the app's or a site's) are WebEngine's Qt
+Quick `ToolTip` delegate, which paints the application palette's
+`ToolTipBase`/`ToolTipText` with a `Dark` border: Qt's stock yellow on a
+light palette. The app sends its theme's colours with
+`liteaura:theme:{"tooltipBg","tooltipFg","tooltipBorder"}` (web/js/nativeTooltips.js,
+on start and on every theme change); `liteaura_qt_set_tooltip_colors` sets
+those three roles and keeps them across the Browser's light/dark palette
+swap (`liteaura_qt_set_color_scheme`). Only the app view may send it.
+
 The QtWebEngine profile (cookies, local storage, cache) lives under
 `data/liteaura/qtwebengine/` (`--data-dir` moves it; storage in `storage/`, HTTP
 cache in `cache/`). It is configured **before** the first load: the storage name

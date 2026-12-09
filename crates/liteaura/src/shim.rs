@@ -48,6 +48,7 @@ extern "C" {
     pub fn liteaura_qt_print_html(id: *const c_char, html: *const c_char, options_json: *const c_char);
     pub fn liteaura_qt_pump_rate(interval_ms: i32, wake: i32);
     pub fn liteaura_qt_set_color_scheme(scheme: *const c_char);
+    pub fn liteaura_qt_set_tooltip_colors(bg: *const c_char, fg: *const c_char, border: *const c_char);
     pub fn liteaura_qt_screen_dpi() -> f64;
     pub fn liteaura_qt_screen_size(width: *mut i32, height: *mut i32);
     pub fn liteaura_qt_view_create(
@@ -222,6 +223,12 @@ pub fn view_mask(id: &str, holes: &[crate::browse::CssRect]) {
 /// so `prefers-color-scheme` matches the Ink/Dusk theme.
 pub fn set_color_scheme(scheme: &str) {
     unsafe { liteaura_qt_set_color_scheme(cs(scheme).as_ptr()) }
+}
+
+/// The app theme's colours for Qt's tooltips (`#rrggbb` each; an empty or
+/// malformed one leaves the tooltips as they are).
+pub fn set_tooltip_colors(bg: &str, fg: &str, border: &str) {
+    unsafe { liteaura_qt_set_tooltip_colors(cs(bg).as_ptr(), cs(fg).as_ptr(), cs(border).as_ptr()) }
 }
 
 pub fn view_back(id: &str) {

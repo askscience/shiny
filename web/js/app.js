@@ -61,6 +61,7 @@ import { reloadUserSession } from './session.js';
 import { loadUserPreferences, getRemember, getWakeWord, isAiEnabled, isUpdateReload, finishUpdateReload } from './preferences.js';
 import { initI18n, t } from './i18n.js';
 import { initBackground } from './background.js';
+import { initNativeTooltips } from './nativeTooltips.js';
 import { initSpokenReply } from './spokenReply.js';
 import { initLockScreen } from './lockScreen.js';
 import { initShellMotion } from './shellMotion.js';
@@ -106,6 +107,7 @@ async function boot() {
   initIconLoader(); // resolve the stored icon set against the theme's mode
   initAppearance({ getScope: () => getTraveler()?.id });
   initBackground({ getScope: () => getTraveler()?.id });
+  initNativeTooltips();
   initSpokenReply();
   initShellMotion();
   wireToastEvents();

@@ -2147,6 +2147,36 @@ void liteaura_qt_view_mask(const char *id, const char *holes_json) {
 // palette are ignored on X11, `settings.forceDarkMode` only inverts colours --
 // so it goes in as a Chromium switch before the engine starts. The scheme is
 // therefore saved here and applied on the next start of the shell.
+// The app theme's tooltip colours (`liteaura_qt_set_tooltip_colors`), kept so a
+// later palette swap (`liteaura_qt_set_color_scheme`) does not undo them.
+static QColor g_tip_bg, g_tip_fg, g_tip_border;
+
+static void apply_tooltip_colors() {
+    if (!g_tip_bg.isValid() || !g_tip_fg.isValid()) return;
+    // Page tooltips are WebEngine's QML delegate, a Controls `ToolTip` whose
+    // Basic style paints `palette.toolTipBase`/`toolTipText` with a
+    // `palette.dark` border; QML palettes inherit the application's. Only the
+    // palette changes: no style sheet, which would repolish every widget.
+    QPalette palette = QApplication::palette();
+    palette.setColor(QPalette::ToolTipBase, g_tip_bg);
+    palette.setColor(QPalette::ToolTipText, g_tip_fg);
+    if (g_tip_border.isValid()) palette.setColor(QPalette::Dark, g_tip_border);
+    QApplication::setPalette(palette);
+}
+
+/// Tooltips in the app's theme instead of Qt's stock yellow: every `title` on
+/// any page (the app's buttons, a site in the Browser) is a Qt Quick tooltip.
+void liteaura_qt_set_tooltip_colors(const char *bg, const char *fg, const char *border) {
+    if (!bg || !fg) return;
+    const QColor b(QString::fromUtf8(bg));
+    const QColor f(QString::fromUtf8(fg));
+    if (!b.isValid() || !f.isValid()) return;
+    g_tip_bg = b;
+    g_tip_fg = f;
+    g_tip_border = border ? QColor(QString::fromUtf8(border)) : QColor();
+    apply_tooltip_colors();
+}
+
 void liteaura_qt_set_color_scheme(const char *scheme) {
     if (!scheme) return;
     const bool dark =
@@ -2176,6 +2206,7 @@ void liteaura_qt_set_color_scheme(const char *scheme) {
         palette = QApplication::style()->standardPalette();
     }
     QApplication::setPalette(palette);
+    apply_tooltip_colors();
 }
 
 void liteaura_qt_view_back(const char *id) {

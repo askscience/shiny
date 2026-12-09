@@ -91,6 +91,9 @@ void liteaura_qt_pump_rate(int interval_ms, int wake);
 /// into Qt's style hint so `prefers-color-scheme` follows the app theme.
 void liteaura_qt_set_color_scheme(const char *scheme);
 
+/// The app theme's tooltip colours (`#rrggbb`), replacing Qt's stock yellow.
+void liteaura_qt_set_tooltip_colors(const char *bg, const char *fg, const char *border);
+
 /// Physical DPI of the primary screen (0 when unknown), and its size in px.
 double liteaura_qt_screen_dpi(void);
 void liteaura_qt_screen_size(int *width, int *height);
