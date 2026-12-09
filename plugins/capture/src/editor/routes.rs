@@ -310,8 +310,16 @@ pub fn job() -> RouteHandler {
     bridged_route(move |req: Request| async move {
         user_id(&req)?;
         let id = param(&req, "id")?;
+        let h = home(&req);
         let j = export::job(&id).ok_or_else(|| AppError::NotFound("job not found".into()))?;
         let mut v = json!(j);
+        // Home-relative, so the "Video exported" notification opens the file
+        // in Files.
+        v["output_path"] = json!(j
+            .output
+            .as_ref()
+            .and_then(|p| p.strip_prefix(&h).ok())
+            .map(|p| p.to_string_lossy().to_string()));
         v["output_name"] = json!(j
             .output
             .as_ref()

@@ -23,7 +23,8 @@ is kept current by a long-lived IMAP session.
   ([window.md](window.md)).
 - Links inside HTML messages open in the browser plugin (the sandboxed reader
   frame carries a click bridge — see [window.md](window.md)).
-- A **"New mail"** notification (sender and subject) when mail arrives.
+- A **"New mail"** notification (sender and subject) when mail arrives; a
+  click opens that message (with several new ones, the inbox they landed in).
 - Threads, reply all, drafts, star/unread, move/archive, rich-text compose
   with signatures, full-text search.
 - Recipient suggestions in To/Cc/Bcc from the Contacts plugin (when it is

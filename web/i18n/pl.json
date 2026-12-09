@@ -720,6 +720,7 @@
   "ui.nothingHere": "Jeszcze nic tu nie ma",
   "ui.notifications": "Powiadomienia",
   "ui.dismissNotification": "Odrzuć powiadomienie",
+  "ui.resize": "Zmień rozmiar",
   "ui.iconset.infinity.label": "Infinity (kolorowy)",
   "ui.iconset.infinity.hint": "Motyw ikon Infinity: kolorowe foldery i ikony aplikacji, automatycznie jasny i ciemny.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochromatyczny)",

@@ -705,6 +705,7 @@
   "ui.nothingHere": "Aún no hay nada aquí",
   "ui.notifications": "Notificaciones",
   "ui.dismissNotification": "Descartar la notificación",
+  "ui.resize": "Cambiar tamaño",
   "ui.iconset.infinity.label": "Infinity (en color)",
   "ui.iconset.infinity.hint": "El tema de iconos Infinity: carpetas e iconos de aplicaciones en color, con modo claro/oscuro automático.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monocromo)",

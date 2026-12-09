@@ -693,6 +693,7 @@
   "ui.nothingHere": "Nothing here yet",
   "ui.notifications": "Notifications",
   "ui.dismissNotification": "Dismiss notification",
+  "ui.resize": "Resize",
   "ui.iconset.infinity.label": "Infinity (coloured)",
   "ui.iconset.infinity.hint": "The Infinity icon theme: coloured folders and app icons, auto light/dark.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochrome)",

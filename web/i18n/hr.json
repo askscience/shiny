@@ -706,6 +706,7 @@
   "ui.nothingHere": "Ovdje još nema ničega",
   "ui.notifications": "Obavijesti",
   "ui.dismissNotification": "Odbaci obavijest",
+  "ui.resize": "Promijeni veličinu",
   "ui.iconset.infinity.label": "Infinity (u boji)",
   "ui.iconset.infinity.hint": "Tema ikona Infinity: mape i ikone aplikacija u boji, automatski svijetla ili tamna.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (jednobojno)",

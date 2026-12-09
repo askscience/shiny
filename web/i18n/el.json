@@ -692,6 +692,7 @@
   "ui.nothingHere": "Δεν υπάρχει τίποτε εδώ ακόμη",
   "ui.notifications": "Ειδοποιήσεις",
   "ui.dismissNotification": "Απόρριψη ειδοποίησης",
+  "ui.resize": "Αλλαγή μεγέθους",
   "ui.iconset.infinity.label": "Infinity (έγχρωμο)",
   "ui.iconset.infinity.hint": "Το θέμα εικονιδίων Infinity: έγχρωμοι φάκελοι και εικονίδια εφαρμογών, αυτόματο φωτεινό/σκούρο.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (μονόχρωμο)",

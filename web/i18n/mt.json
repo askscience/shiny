@@ -734,6 +734,7 @@
   "ui.nothingHere": "Għad m'hemmx xejn hawn",
   "ui.notifications": "Notifikazzjonijiet",
   "ui.dismissNotification": "Warrab in-notifika",
+  "ui.resize": "Ibdel id-daqs",
   "ui.iconset.infinity.label": "Infinity (bil-kulur)",
   "ui.iconset.infinity.hint": "It-tema tal-ikoni Infinity: kartelli u ikoni tal-apps bil-kulur, dawl/skuri awtomatiku.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monokromu)",

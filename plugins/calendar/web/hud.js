@@ -92,8 +92,9 @@ async function poll({ now = false } = {}) {
         urgency: 'normal',
         timeout: 0,
         actions: [{ label: t('plugin.calendar.notify.open', null, 'Open'), action: 'calendar:open' }],
-        calendarDate: r.date,
-        action: 'calendar:open',
+        // A click opens this event on its day (Calendar's `event_id` hand-off).
+        plugin: 'calendar',
+        open: { event_id: r.event_id, date: r.date },
       });
     }
   } catch (_) {
@@ -110,13 +111,14 @@ async function poll({ now = false } = {}) {
 }
 
 async function onAction(e) {
-  const { action } = e.detail || {};
+  const { action, notification } = e.detail || {};
   if (action !== 'calendar:open') return;
+  const open = notification?.open && typeof notification.open === 'object' ? notification.open : {};
   try {
-    const { openPlugin } = await import('../../js/hudPlugins.js');
-    await openPlugin('calendar');
+    const { openPluginWith } = await import('../../js/pluginNotify.js');
+    await openPluginWith('calendar', open);
   } catch (_) {
-    window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { name: 'calendar' } }));
+    window.dispatchEvent(new CustomEvent('plugin:focus', { detail: { ...open, name: 'calendar' } }));
   }
 }
 

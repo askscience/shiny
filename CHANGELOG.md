@@ -9,6 +9,9 @@
   Opening Music then finds the same song playing.
 - Closing the Music window while a song plays no longer stops it: it keeps
   playing under the widget.
+- Mail's folder rail and message list can be dragged wider or narrower; the
+  widths are remembered. Any window can do the same with the new
+  `resizeHandle` from the shared UI library.
 - The + for music and video folders, with the field empty, opens the small
   Files window to choose a folder (a folder mode of the shell's file picker).
 
@@ -20,6 +23,10 @@
 
 ### Fixed
 
+- A notification about one thing opens that thing: new mail opens the
+  message (several open the inbox), a calendar reminder the event, a task
+  reminder the task, a birthday the contact, Capture's "Video exported" the
+  file in Files. Files can now be asked to show a file selected in its folder.
 - Tooltips follow the theme instead of Qt's yellow box: the theme's
   colours, rounded corners and a hairline border, with a short fade.
 - Choosing from a drop-down list on a web page in the Browser (a sign-up

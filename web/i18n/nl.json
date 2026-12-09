@@ -692,6 +692,7 @@
   "ui.nothingHere": "Nog niets hier",
   "ui.notifications": "Meldingen",
   "ui.dismissNotification": "Melding sluiten",
+  "ui.resize": "Formaat wijzigen",
   "ui.iconset.infinity.label": "Infinity (gekleurd)",
   "ui.iconset.infinity.hint": "Het pictogramthema Infinity: gekleurde mappen en app-pictogrammen, automatisch licht/donker.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochroom)",

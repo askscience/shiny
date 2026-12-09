@@ -720,6 +720,7 @@
   "ui.nothingHere": "Тут поки що нічого немає",
   "ui.notifications": "Сповіщення",
   "ui.dismissNotification": "Відхилити сповіщення",
+  "ui.resize": "Змінити розмір",
   "ui.iconset.infinity.label": "Infinity (кольоровий)",
   "ui.iconset.infinity.hint": "Тема значків Infinity: кольорові теки та значки застосунків, автоматичне світле й темне оформлення.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (монохромний)",

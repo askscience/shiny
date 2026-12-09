@@ -73,6 +73,7 @@ async function poll() {
         ],
         tasksTaskId: task.task_id,
         plugin: 'tasks',
+        open: { task_id: task.task_id },
       });
     }
     await apiFetch('/api/tasks/reminders/ack', {

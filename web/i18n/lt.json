@@ -720,6 +720,7 @@
   "ui.nothingHere": "Kol kas čia nieko nėra",
   "ui.notifications": "Pranešimai",
   "ui.dismissNotification": "Atmesti pranešimą",
+  "ui.resize": "Keisti dydį",
   "ui.iconset.infinity.label": "Infinity (spalvota)",
   "ui.iconset.infinity.hint": "Infinity piktogramų tema: spalvoti aplankai ir programų piktogramos, automatinis šviesus/tamsus režimas.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (vienspalvė)",

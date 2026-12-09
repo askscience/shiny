@@ -720,6 +720,7 @@
   "ui.nothingHere": "Zatiaľ tu nič nie je",
   "ui.notifications": "Oznámenia",
   "ui.dismissNotification": "Skryť oznámenie",
+  "ui.resize": "Zmeniť veľkosť",
   "ui.iconset.infinity.label": "Infinity (farebná)",
   "ui.iconset.infinity.hint": "Sada ikon Infinity: farebné priečinky a ikony aplikácií, automaticky svetlá/tmavá.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochromatická)",

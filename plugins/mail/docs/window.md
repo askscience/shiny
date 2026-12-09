@@ -85,6 +85,11 @@ capitals for labels and metadata, grey pill buttons with a trailing arrow.
 - **Add-account form**: the provider list and each provider's servers come
   from `GET /api/mail/status` (`presets`, the plugin's `mail.rs` PRESETS —
   the list account setup checks against); the window keeps no copy.
+- **Column widths**: the rail's and the list's end edges drag
+  (`resizeHandle` from web/ui; `--mail-rail` and `--mail-list` on the shell,
+  kept in localStorage as `mail.width.rail` / `mail.width.list`). The list
+  always leaves the reader 320 px; double-click an edge for the default
+  width. The handles hide while the panes are stacked.
 
 ### Narrow windows and phones
 
@@ -120,7 +125,10 @@ editor) live in the plugin's own `web/plugin.css`, loaded by
 never IMAP). When the version moves it reloads the folder list and, quietly,
 the open folder; mail the plugin reports as new raises a **"New mail"**
 notification (sender and subject for one message), and the home badge is the
-unread INBOX total of every account. `unmount()` stops the poll. Use the core `notify()` helper —
+unread INBOX total of every account. A click on the notification opens the
+message (`open: { account, folder, message }`, taken on `plugin:focus` or at
+mount); with several, the inbox they landed in (`{ account, folder }`).
+`unmount()` stops the poll. Use the core `notify()` helper —
 see [notifications](../../../PLUGINS.md).
 
 ## Links in messages

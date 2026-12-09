@@ -720,6 +720,7 @@
   "ui.nothingHere": "Tukaj še ni ničesar",
   "ui.notifications": "Obvestila",
   "ui.dismissNotification": "Opusti obvestilo",
+  "ui.resize": "Spremeni velikost",
   "ui.iconset.infinity.label": "Infinity (barvni)",
   "ui.iconset.infinity.hint": "Tematski sklop ikon Infinity: barvne mape in ikone aplikacij, samodejno svetlo/temno.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (enobarvni)",

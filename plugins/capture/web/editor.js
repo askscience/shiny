@@ -774,7 +774,11 @@ async function runExport(preset) {
       if (!j) return;
       if (exportBtn) exportBtn.dataset.progress = j.state === 'done' ? '' : `${Math.round(j.progress * 100)}%`;
       if (j.state === 'done') {
-        notify({ app: 'Capture', title: t('plugin.capture.export.done', null, 'Video exported'), body: j.output_name, icon: 'ui/video', plugin: 'capture', urgency: 'low' });
+        // A click shows the exported file in Files (Exports is not in the library).
+        notify({
+          app: 'Capture', title: t('plugin.capture.export.done', null, 'Video exported'), body: j.output_name, icon: 'ui/video', urgency: 'low',
+          ...(j.output_path ? { plugin: 'files', open: { reveal: j.output_path } } : { plugin: 'capture' }),
+        });
         if (j.warnings?.length) toast(j.warnings.join(' · '), { type: 'warning', duration: 9000 });
         return;
       }

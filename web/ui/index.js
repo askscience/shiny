@@ -32,6 +32,7 @@ export { eyebrow, metaLine, largeTitle, hairlineList, hairlineRow } from './comp
 export { controlGrid, controlCard, controlGroup, toolbar } from './components/layout.js';
 export { segmented, swatches } from './components/choice.js';
 export { paneStack } from './components/panes.js';
+export { resizeHandle } from './components/resize.js';
 export { pushBack, removeBack, popBack, backDepth } from './backStack.js';
 export { pullRefresh } from './pullRefresh.js';
 

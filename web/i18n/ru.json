@@ -720,6 +720,7 @@
   "ui.nothingHere": "Здесь пока ничего нет",
   "ui.notifications": "Уведомления",
   "ui.dismissNotification": "Скрыть уведомление",
+  "ui.resize": "Изменить размер",
   "ui.iconset.infinity.label": "Infinity (цветной)",
   "ui.iconset.infinity.hint": "Тема значков Infinity: цветные папки и значки приложений, автоматический светлый и тёмный режим.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (монохромный)",

@@ -692,6 +692,7 @@
   "ui.nothingHere": "Itt még nincs semmi",
   "ui.notifications": "Értesítések",
   "ui.dismissNotification": "Értesítés elvetése",
+  "ui.resize": "Átméretezés",
   "ui.iconset.infinity.label": "Infinity (színes)",
   "ui.iconset.infinity.hint": "Az Infinity ikontéma: színes mappák és alkalmazásikonok, automatikus világos/sötét.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monokróm)",

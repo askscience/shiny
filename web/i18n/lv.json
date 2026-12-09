@@ -706,6 +706,7 @@
   "ui.nothingHere": "Šeit vēl nekā nav",
   "ui.notifications": "Paziņojumi",
   "ui.dismissNotification": "Noraidīt paziņojumu",
+  "ui.resize": "Mainīt izmēru",
   "ui.iconset.infinity.label": "Infinity (krāsaina)",
   "ui.iconset.infinity.hint": "Infinity ikonu tēma: krāsainas mapes un lietotņu ikonas, automātiski gaišs/tumšs.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (vienkrāsaina)",

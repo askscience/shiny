@@ -705,6 +705,7 @@
   "ui.nothingHere": "Rien ici pour l'instant",
   "ui.notifications": "Notifications",
   "ui.dismissNotification": "Ignorer la notification",
+  "ui.resize": "Redimensionner",
   "ui.iconset.infinity.label": "Infinity (en couleur)",
   "ui.iconset.infinity.hint": "Le jeu d'icônes Infinity : dossiers et icônes d'applications en couleur, clair/sombre automatique.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochrome)",

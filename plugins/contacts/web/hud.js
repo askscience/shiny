@@ -55,6 +55,7 @@ async function check() {
           ? tp('plugin.contacts.notify.birthdayAge', b.age, { name: b.name }, `${b.name} turns ${b.age}`)
           : t('plugin.contacts.notify.birthdayBody', { name: b.name }, `It is ${b.name}'s birthday`),
         plugin: 'contacts',
+        open: b.contact_id ? { contact_id: b.contact_id } : undefined,
         urgency: 'normal',
       });
     }

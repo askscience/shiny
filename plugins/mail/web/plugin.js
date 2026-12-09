@@ -1,7 +1,7 @@
 import {
   searchBar, menuSurface, menuItem, confirmDialog, menuButton, element as h,
   toolButton, placePopover, button, emptyState, field, icon, iconButton, input,
-  listReveal, modal, notify, select, toast, paneStack, promptDialog, autocomplete,
+  listReveal, modal, notify, select, toast, paneStack, resizeHandle, promptDialog, autocomplete,
 } from '../../ui/index.js';
 
 /**
@@ -124,6 +124,8 @@ let readerBarEl = null;
 let readerActionBtns = null;
 /** The pane stack over the shell — the list (floor) and the reader. */
 let paneNav = null;
+/** The draggable edges after the rail and the list (resizeHandle). */
+let resizers = [];
 let paneStacked = false;
 
 let accounts = [];
@@ -1039,6 +1041,8 @@ function render() {
   bodyEl.textContent = '';
   paneNav?.destroy();
   paneNav = null;
+  for (const r of resizers) r.destroy();
+  resizers = [];
   paneStacked = false;
   footerEl = h('footer', 'mail-footer');
   shellEl = null;
@@ -1092,6 +1096,16 @@ function render() {
     onChange: onPaneChange,
   });
   paneStacked = paneNav.isStacked();
+
+  // Drag the rail's and the list's edges to resize them (kept per browser).
+  // The list always leaves the reader room.
+  resizers = [
+    resizeHandle({ root: shell, pane: rail, prop: '--mail-rail', min: 160, max: 420, key: 'mail.width.rail' }),
+    resizeHandle({
+      root: shell, pane: stage, prop: '--mail-list', min: 260, key: 'mail.width.list',
+      max: (width) => width - rail.offsetWidth - 320,
+    }),
+  ];
 
   if (currentMessage) renderMessage(currentMessage);
   else renderReaderEmpty();
@@ -2371,6 +2385,10 @@ function notifyNewMail(list) {
       : tp('plugin.mail.notify.newMail', list.length, { where: pickAccount()?.email || '' }),
     icon: 'ui/mail',
     plugin: MAIL_PLUGIN,
+    // A click opens that message, or with several the inbox they landed in.
+    open: one
+      ? { account: one.account_id, folder: one.folder || 'INBOX', message: one.id }
+      : { account: list[0].account_id, folder: list[0].folder || 'INBOX' },
     urgency: 'normal',
   });
 }
@@ -2490,6 +2508,8 @@ export function unmountMailTile() {
   window.removeEventListener('message', onReaderFrameMessage);
   paneNav?.destroy();
   paneNav = null;
+  for (const r of resizers) r.destroy();
+  resizers = [];
   paneStacked = false;
   tileEl?.remove();
   tileEl = null;
@@ -2572,7 +2592,7 @@ function onAgentActions(e) {
  *  window mounted, taken once and only while fresh. */
 function takeHandOff() {
   const pending = window.__pendingPluginFocus;
-  if (pending?.name !== MAIL_PLUGIN || (pending.message == null && !pending.compose)) return null;
+  if (pending?.name !== MAIL_PLUGIN || (pending.message == null && !pending.compose && !pending.folder)) return null;
   window.__pendingPluginFocus = null;
   return Date.now() - (pending.ts || 0) < 60000 ? pending : null;
 }
@@ -2598,6 +2618,8 @@ async function showMessage({ account, folder, message }) {
     renderFolders();
     await loadMessages();
   }
+  // Folder alone (a notification for several new messages): just the list.
+  if (message == null) return;
   await openMessage(keyOf(currentFolder, String(message)));
 }
 
@@ -2610,7 +2632,7 @@ export function wireMailEvents() {
   // widget asks for a new one, while the window is open.
   window.addEventListener('plugin:focus', (e) => {
     const d = e.detail;
-    if (d?.name !== MAIL_PLUGIN || (d.message == null && !d.compose) || !tileEl) return;
+    if (d?.name !== MAIL_PLUGIN || (d.message == null && !d.compose && !d.folder) || !tileEl) return;
     // The window is still loading its accounts: its mount takes the hand-off.
     if (!accounts.length) return;
     if (window.__pendingPluginFocus?.name === MAIL_PLUGIN) window.__pendingPluginFocus = null;

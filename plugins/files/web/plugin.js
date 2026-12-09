@@ -2220,12 +2220,14 @@ export function mountFilesTile() {
   void loadBookmarks();
   // A hand-off that arrived before the window mounted (a notification's
   // folder, core's openPluginWith): open on that folder.
+  // `reveal` names a file: its folder opens with the file selected.
   const handOff = window.__pendingPluginFocus;
-  if (!pendingReveal && handOff?.name === FILES_PLUGIN && typeof handOff.path === 'string' && handOff.path
+  const handOffPath = typeof handOff?.reveal === 'string' && handOff.reveal ? handOff.reveal : handOff?.path;
+  if (!pendingReveal && handOff?.name === FILES_PLUGIN && typeof handOffPath === 'string' && handOffPath
     && Date.now() - (handOff.ts || 0) < 60000) {
     window.__pendingPluginFocus = null;
-    pendingReveal = handOff.path;
-    pendingRevealDir = true;
+    pendingReveal = handOffPath;
+    pendingRevealDir = handOffPath === handOff.path;
   }
   if (pendingReveal) {
     const path = pendingReveal;
@@ -2431,9 +2433,16 @@ export function wireFilesEvents() {
   // Other apps "reveal" saved files here (web/js/files.js).
   window.addEventListener('plugin:focus', (e) => {
     if (e.detail?.name !== FILES_PLUGIN) return;
-    if (typeof e.detail.path !== 'string' || e.detail.path === '') return;
+    const { path, reveal } = e.detail;
+    if (typeof reveal === 'string' && reveal) {
+      if (!mounted) return; // the mount takes it from __pendingPluginFocus
+      if (window.__pendingPluginFocus?.name === FILES_PLUGIN) window.__pendingPluginFocus = null;
+      void revealFile({ path: reveal, dir: false });
+      return;
+    }
+    if (typeof path !== 'string' || path === '') return;
     if (window.__pendingPluginFocus?.name === FILES_PLUGIN) window.__pendingPluginFocus = null;
-    void navigate(e.detail.path, { push: true });
+    void navigate(path, { push: true });
   });
   // A peer plugin saved a file — refresh if it landed in the open folder.
   window.addEventListener('files:changed', (e) => {

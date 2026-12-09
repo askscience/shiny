@@ -692,6 +692,7 @@
   "ui.nothingHere": "Täällä ei ole vielä mitään",
   "ui.notifications": "Ilmoitukset",
   "ui.dismissNotification": "Hylkää ilmoitus",
+  "ui.resize": "Muuta kokoa",
   "ui.iconset.infinity.label": "Infinity (värillinen)",
   "ui.iconset.infinity.hint": "Infinity-kuvaketeema: värilliset kansiot ja sovelluskuvakkeet, automaattinen vaalea/tumma.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (yksivärinen)",

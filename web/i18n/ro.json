@@ -706,6 +706,7 @@
   "ui.nothingHere": "Încă nimic aici",
   "ui.notifications": "Notificări",
   "ui.dismissNotification": "Ignoră notificarea",
+  "ui.resize": "Redimensionează",
   "ui.iconset.infinity.label": "Infinity (color)",
   "ui.iconset.infinity.hint": "Tema de pictograme Infinity: dosare și pictograme de aplicații colorate, mod luminos/întunecat automat.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monocrom)",

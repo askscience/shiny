@@ -692,6 +692,7 @@
   "ui.nothingHere": "Siin pole veel midagi",
   "ui.notifications": "Teavitused",
   "ui.dismissNotification": "Peida teavitus",
+  "ui.resize": "Muuda suurust",
   "ui.iconset.infinity.label": "Infinity (värviline)",
   "ui.iconset.infinity.hint": "Infinity ikooniteema: värvilised kaustad ja rakenduste ikoonid, automaatselt hele või tume.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monokroomne)",

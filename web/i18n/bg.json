@@ -692,6 +692,7 @@
   "ui.nothingHere": "Тук още няма нищо",
   "ui.notifications": "Известия",
   "ui.dismissNotification": "Отхвърли известието",
+  "ui.resize": "Преоразмеряване",
   "ui.iconset.infinity.label": "Infinity (цветен)",
   "ui.iconset.infinity.hint": "Темата с икони Infinity: цветни папки и икони на приложения, автоматично светло/тъмно.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (монохромен)",

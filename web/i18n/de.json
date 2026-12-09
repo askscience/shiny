@@ -692,6 +692,7 @@
   "ui.nothingHere": "Hier ist noch nichts",
   "ui.notifications": "Benachrichtigungen",
   "ui.dismissNotification": "Benachrichtigung ausblenden",
+  "ui.resize": "Größe ändern",
   "ui.iconset.infinity.label": "Infinity (farbig)",
   "ui.iconset.infinity.hint": "Das Infinity-Symbolthema: farbige Ordner- und App-Symbole, automatisch hell/dunkel.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monochrom)",

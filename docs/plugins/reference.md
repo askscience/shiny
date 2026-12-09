@@ -309,6 +309,24 @@ it is about, from the banner and from the notification center: `plugin` (+
 handles for its buttons). `history: false` keeps it out of the center. See
 [desktop.md](../core/desktop.md#notification-center).
 
+A notice about one precise thing opens that thing, never just the window:
+the new message, the event, the task, the contact, the exported file. Put
+the item's id in `open` (and `.open_with(json!({...}))` on a pushed
+`Notice`) and have the window take it on `plugin:focus`, and from
+`window.__pendingPluginFocus` when it mounts later. The hand-offs the bundled
+plugins read:
+
+| Plugin | `open` | Shows |
+|---|---|---|
+| mail | `{ account, folder, message }`, or `{ account, folder }` | that message in the reader; the folder's list (several new messages) |
+| calendar | `{ event_id, date }` | the event open on its day |
+| tasks | `{ task_id }` | the task |
+| contacts | `{ contact_id }` | the contact |
+| clock | `{ view }`, `{ ring }` | the alarms or timers page; the ringing alarm |
+| capture | `{ play }`, `{ record: true }` | a recording playing; a new recording |
+| files | `{ path }`, `{ reveal }` | a folder; a file selected in its folder with its preview |
+| feeds | `feeds:open` action with the item | the article |
+
 ---
 
 ## `Artifact`

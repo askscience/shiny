@@ -692,6 +692,7 @@
   "ui.nothingHere": "Inget här än",
   "ui.notifications": "Aviseringar",
   "ui.dismissNotification": "Avfärda aviseringen",
+  "ui.resize": "Ändra storlek",
   "ui.iconset.infinity.label": "Infinity (färgad)",
   "ui.iconset.infinity.hint": "Ikontemat Infinity: färgade mappar och appikoner, automatiskt ljust/mörkt.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monokrom)",

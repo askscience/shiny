@@ -692,6 +692,7 @@
   "ui.nothingHere": "Intet her endnu",
   "ui.notifications": "Notifikationer",
   "ui.dismissNotification": "Afvis notifikation",
+  "ui.resize": "Tilpas størrelse",
   "ui.iconset.infinity.label": "Infinity (farvet)",
   "ui.iconset.infinity.hint": "Infinity-ikontemaet: farvede mapper og appikoner, automatisk lyst/mørkt.",
   "ui.iconset.slotBeauty.label": "Slot-Beauty (monokrom)",
