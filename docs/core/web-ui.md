@@ -156,7 +156,8 @@ opens — which is what made choosing a theme or an icon set in Settings → App
 restart the kiosk. The component keeps the styled `<select>` as the closed field
 and draws the open list itself (`.ui-select-menu`, an in-page popover). `selectControl()` returns the same shared control without a wrapper for
 compact toolbars. Legacy raw selects can be armed with `useSelectMenu(el)`, but
-new plugin controls should use the shared factories. The upstream fix is in Qt 6.9.2 (QTBUG-135036).
+new plugin controls should use the shared factories. The upstream fix is in Qt 6.9.2 (QTBUG-135036). Web pages in the Browser get the same treatment from the shell itself
+(`crates/liteaura/js/select-menu.js`, see docs/deployment/kiosk-shell.md).
 
 ---
 

@@ -10,6 +10,9 @@
 
 ### Fixed
 
+- Choosing from a drop-down list on a web page in the Browser (a sign-up
+  form's country) restarted the whole of LiteAura: the native list crashed
+  the shell (a Qt 6.8 bug). Every page's lists now open inside the page.
 - A card saved by the assistant (a trip from Traveler) no longer shows as a
   button above the dock during other tasks: saved cards live only in the
   Traveler window.

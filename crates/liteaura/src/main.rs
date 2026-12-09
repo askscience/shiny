@@ -27,6 +27,7 @@ mod gestures;
 mod host;
 mod i18n;
 mod keys;
+mod select_menu;
 mod shim;
 mod touchbar;
 mod widevine;
@@ -789,6 +790,9 @@ fn run(mut cfg: LiteAuraConfig) -> Result<i32, String> {
         .ok();
 
     shim::inject_script("liteaura:exit", EXIT_SHORTCUT_JS);
+    // A native <select> popup crashes the shell on Qt 6.8 / X11: every page's
+    // selects open an in-page list instead (see `select_menu.rs`).
+    shim::inject_script(select_menu::SCRIPT_NAME, select_menu::SELECT_MENU_JS);
     // YouTube's video ads are scriptlet territory (see `youtube.rs`); the
     // script is registered like any other, and the shield decides whether a
     // view's collection actually carries it.

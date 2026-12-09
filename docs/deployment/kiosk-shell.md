@@ -71,6 +71,17 @@ document-start script the shell injects into every frame
 (`crates/liteaura/js/youtube-ads.js`); it follows the same shield toggle and is
 Linux-shell only.
 
+A second document-start script, `crates/liteaura/js/select-menu.js`, keeps
+every page's `<select>` popup closed and draws the options in the page
+instead: QtWebEngine 6.8 on X11 crashes the whole shell when a native
+`<select>` dropdown opens (QTBUG-135036, fixed in Qt 6.9.2), so one click on
+a sign-up form's country list restarted LiteAura. It takes the gestures that
+open the popup (a primary mousedown; Space, Enter, F4, Alt+Up/Down), shows a
+list in a closed shadow root with keyboard and type-ahead, and fires `input`
+and `change` on a pick. The shell's own controls are armed by web/ui
+(`useSelectMenu()`, `data-select-menu-armed`) and left to it. Drop the script
+once the shell runs on Qt 6.9.2 or newer.
+
 The QtWebEngine profile (cookies, local storage, cache) lives under
 `data/liteaura/qtwebengine/` (`--data-dir` moves it; storage in `storage/`, HTTP
 cache in `cache/`). It is configured **before** the first load: the storage name
