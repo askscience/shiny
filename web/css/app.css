@@ -640,6 +640,9 @@ html[data-window-menu='menubar'] .hud-window-menubar {
   pointer-events: none;
 }
 .hud-notif-badge[hidden] { display: none; }
+/* On a phone the bell is a tile of the control centre: the count sits inside
+   its corner rather than half over the tile's edge. */
+.control-center .hud-notif-badge { top: 8px; right: 8px; }
 /* `.ui-hud-menu-popup` (later in this file) scrolls the whole popup; here
    only the list scrolls, under a header that stays. */
 .ui-hud-menu-popup.notif-center { overflow: hidden; }

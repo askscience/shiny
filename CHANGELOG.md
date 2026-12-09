@@ -30,7 +30,9 @@
 ### Fixed
 
 - The notification counter next to the bell was cut off by the round
-  button, so its number could not be read; it now shows whole.
+  button, so its number could not be read; it now shows whole. On a phone,
+  where the bell is a tile of the control centre, it sits inside the tile's
+  corner.
 - Browser opened from another device (over Tailscale or any ordinary web
   browser): pages did nothing, because only the LiteAura session can draw
   them. They now open in a new tab of that browser; if it blocks the popup,
