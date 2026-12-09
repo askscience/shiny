@@ -352,6 +352,11 @@ remember the strings (`plugin.<name>.widget.*`, all 26 languages) and a
       `plugins/browser/web/plugin.smoke.mjs`).
 - [ ] A link-handler plugin declares `capabilities = ["open-urls"]` and
       registers with `onOpenUrl()` from `web/js/linkRouter.js`.
+- [ ] A desktop widget (`web/widgets.json` + `web/widget.js`) for a plugin with a window.
+- [ ] A store page: `store/screenshots/` (2 or 3 real screenshots) and
+      `store/changes.json` for the current version in all 26 languages,
+      retaken and rewritten whenever the UI changes or the version goes up
+      ([checklist](process-plugins.md#checklist-a-plugins-ui-changes-or-its-version-goes-up)).
 - [ ] `cargo check` passes; install via `/api/plugins/install` and `GET /api/plugins` returns it.
 
 ---

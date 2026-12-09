@@ -15,7 +15,10 @@ root `PLUGINS.md` while preserving its hard-won operational detail.
 
 > Most plugins run as **their own process** and are published as archives the
 > Plugin manager installs from a signed catalogue: see
-> [process-plugins.md](process-plugins.md). The library form below is what
+> [process-plugins.md](process-plugins.md). When a plugin's UI changes or its
+> version goes up, follow the
+> [checklist](process-plugins.md#checklist-a-plugins-ui-changes-or-its-version-goes-up):
+> widget, screenshots, short changes in every language. The library form below is what
 > terminal, updates and installer use.
 
 A plugin is a Rust `cdylib` that implements the

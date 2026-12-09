@@ -322,6 +322,29 @@ it). Data the old plugin kept in the browser, not in its tables, is the new
 window's to migrate. A plugin installed by hand from an archive does not
 retire anything; only the catalogue path does.
 
+### Checklist: a plugin's UI changes or its version goes up
+
+Every published plugin keeps three things current, so the Plugins window
+and the desktop never show something stale:
+
+1. **A widget.** Each plugin with a window has a desktop widget
+   (`web/widget.js`, `web/widgets.json`, see
+   [widgets](../core/widgets.md)). A new feature worth seeing at a glance
+   goes into the widget too.
+2. **Screenshots.** When the window's look changes, retake
+   `store/screenshots/` (2 or 3, the first is the hero picture). Take them
+   headless on a demo server with realistic, non-personal content: English
+   UI, light theme, 1440×900, JPEG around 250 KB.
+3. **What changed, in every language.** With each version bump, rewrite
+   `store/changes.json` for the new `version`: one to three short lines,
+   in all 26 interface languages, English required. The window shows them
+   only for the version they name, so a bump without this file updated
+   shows no changes.
+
+A push with new screenshots, changes or meta texts republishes the store
+page on its own; the plugin's archive is rebuilt only when its version goes
+up.
+
 ### Store pages
 
 Each plugin has a store page in the catalogue, published **without** raising
