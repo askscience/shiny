@@ -89,7 +89,11 @@ light palette. The app sends its theme's colours with
 `liteaura:theme:{"tooltipBg","tooltipFg","tooltipBorder"}` (web/js/nativeTooltips.js,
 on start and on every theme change); `liteaura_qt_set_tooltip_colors` sets
 those three roles and keeps them across the Browser's light/dark palette
-swap (`liteaura_qt_set_color_scheme`). Only the app view may send it.
+swap (`liteaura_qt_set_color_scheme`). The application palette alone is not
+enough: the Controls style hands its items the style theme's palette, so the
+roles are also set on the scene window's own `palette` (a `QQuickPalette`,
+reached as `quickWindow()->property("palette")`), which the tooltip popup
+inherits. Only the app view may send it.
 
 The QtWebEngine profile (cookies, local storage, cache) lives under
 `data/liteaura/qtwebengine/` (`--data-dir` moves it; storage in `storage/`, HTTP

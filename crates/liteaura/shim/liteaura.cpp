@@ -2162,6 +2162,16 @@ static void apply_tooltip_colors() {
     palette.setColor(QPalette::ToolTipText, g_tip_fg);
     if (g_tip_border.isValid()) palette.setColor(QPalette::Dark, g_tip_border);
     QApplication::setPalette(palette);
+    // The Controls styles give their items the style theme's palette, not the
+    // application's, so the scene's window palette is set too: popups (the
+    // tooltip) inherit it from there. `palette` is QQuickWindow's QML
+    // property, a QQuickPalette whose colour roles are plain properties.
+    if (!g_ctx || !g_ctx->scene || !g_ctx->scene->quickWindow()) return;
+    QObject *quick = g_ctx->scene->quickWindow()->property("palette").value<QObject *>();
+    if (!quick) return;
+    quick->setProperty("toolTipBase", g_tip_bg);
+    quick->setProperty("toolTipText", g_tip_fg);
+    if (g_tip_border.isValid()) quick->setProperty("dark", g_tip_border);
 }
 
 /// Tooltips in the app's theme instead of Qt's stock yellow: every `title` on

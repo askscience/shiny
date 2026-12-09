@@ -159,6 +159,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/power.svg) | `ui/power` | `actions/symbolic/system-shutdown-symbolic.svg` |
 | ![](ui/present.svg) | `ui/present` | `— in-house` |
 | ![](ui/properties.svg) | `ui/properties` | `— in-house` |
+| ![](ui/plugins.svg) | `ui/plugins` | drawn for LiteAura (the Plugins button: tiles with a plus) |
 | ![](ui/puzzle.svg) | `ui/puzzle` | `actions/symbolic/extension-symbolic.svg` |
 | ![](ui/record.svg) | `ui/record` | `— in-house` |
 | ![](ui/redo.svg) | `ui/redo` | `— in-house` |
