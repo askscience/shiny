@@ -565,6 +565,13 @@ that is fullscreen and swallows the key.
   document closes what is left at boot (`closeOrphanNativeViews`) — for a
   shell without the first guard. Without them a page stayed on screen,
   neither following its window nor closing with it.
+- **Without the shell** (the desktop opened in an ordinary browser, e.g. over
+  Tailscale) there is no web view to draw into and most sites refuse an
+  iframe, so `navigateTo` opens the page in a new tab of that browser
+  (`openPendingTab` opens it inside the click, before the navigate round trip,
+  so the popup is not blocked; `openOnDevice` points it at the URL and drops
+  the opener). A blocked popup leaves a link in the status strip. The window
+  stays on its home surface.
 - **The page is not an iframe.** `frameEl` is parked on `about:blank` and hidden
   whenever a tab is native; all real rendering is the page item in the shell's
   scene. A test must

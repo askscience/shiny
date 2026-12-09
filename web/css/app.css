@@ -615,21 +615,27 @@ html[data-window-menu='menubar'] .hud-window-menubar {
 }
 
 /* ── Notification center (HUD popover behind the bell) ─────── */
-.hud-notif { position: relative; }
+.hud-notif {
+  position: relative;
+  /* `.icon-btn` contains paint, which clipped the badge to the round button
+     (a cut-off sliver with no readable number); layout containment stays. */
+  contain: layout style;
+}
 .hud-notif-badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 15px;
-  height: 15px;
+  top: 0;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
   box-sizing: border-box;
   padding: 0 4px;
   border-radius: 999px;
   background: var(--accent);
   color: var(--accent-contrast, #fff);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
   text-align: center;
   pointer-events: none;
 }

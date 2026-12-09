@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Zoeken op het web",
   "plugin.browser.widget.unavailable": "Bladwijzers niet beschikbaar",
   "plugin.browser.widget.empty": "Nog geen bladwijzers",
-  "plugin.browser.widget.openBrowser": "Browser openen"
+  "plugin.browser.widget.openBrowser": "Browser openen",
+  "plugin.browser.status.openHere": "Pagina openen"
 }

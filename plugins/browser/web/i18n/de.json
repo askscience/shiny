@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Im Web suchen",
   "plugin.browser.widget.unavailable": "Lesezeichen nicht verfügbar",
   "plugin.browser.widget.empty": "Noch keine Lesezeichen",
-  "plugin.browser.widget.openBrowser": "Browser öffnen"
+  "plugin.browser.widget.openBrowser": "Browser öffnen",
+  "plugin.browser.status.openHere": "Seite öffnen"
 }

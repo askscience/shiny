@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Søg på nettet",
   "plugin.browser.widget.unavailable": "Bogmærker er ikke tilgængelige",
   "plugin.browser.widget.empty": "Ingen bogmærker endnu",
-  "plugin.browser.widget.openBrowser": "Åbn Browser"
+  "plugin.browser.widget.openBrowser": "Åbn Browser",
+  "plugin.browser.status.openHere": "Åbn siden"
 }

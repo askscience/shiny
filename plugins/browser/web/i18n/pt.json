@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Pesquisar na web",
   "plugin.browser.widget.unavailable": "Marcadores indisponíveis",
   "plugin.browser.widget.empty": "Ainda sem marcadores",
-  "plugin.browser.widget.openBrowser": "Abrir Navegador"
+  "plugin.browser.widget.openBrowser": "Abrir Navegador",
+  "plugin.browser.status.openHere": "Abrir a página"
 }

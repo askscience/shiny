@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Cerca sul web",
   "plugin.browser.widget.unavailable": "Segnalibri non disponibili",
   "plugin.browser.widget.empty": "Ancora nessun segnalibro",
-  "plugin.browser.widget.openBrowser": "Apri Browser"
+  "plugin.browser.widget.openBrowser": "Apri Browser",
+  "plugin.browser.status.openHere": "Apri la pagina"
 }

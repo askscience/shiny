@@ -145,6 +145,14 @@
   display: none;
 }
 
+/* Without the shell a page opens in a new tab; when the popup was blocked
+   the strip carries the link to it. */
+.browser-status a {
+  pointer-events: auto;
+  color: inherit;
+  font-weight: 600;
+}
+
 /* ── Right-cluster controls: shield, downloads, incognito ─────── */
 
 .browser-downloads-btn {

@@ -175,5 +175,6 @@
   "plugin.browser.widget.search": "Ieškoti žiniatinklyje",
   "plugin.browser.widget.unavailable": "Žymės nepasiekiamos",
   "plugin.browser.widget.empty": "Žymių dar nėra",
-  "plugin.browser.widget.openBrowser": "Atidaryti Naršyklę"
+  "plugin.browser.widget.openBrowser": "Atidaryti Naršyklę",
+  "plugin.browser.status.openHere": "Atidaryti puslapį"
 }

@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Caută pe web",
   "plugin.browser.widget.unavailable": "Marcajele nu sunt disponibile",
   "plugin.browser.widget.empty": "Încă nu există marcaje",
-  "plugin.browser.widget.openBrowser": "Deschide Browser"
+  "plugin.browser.widget.openBrowser": "Deschide Browser",
+  "plugin.browser.status.openHere": "Deschide pagina"
 }

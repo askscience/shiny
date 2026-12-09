@@ -175,5 +175,6 @@
   "plugin.browser.widget.search": "Hledat na webu",
   "plugin.browser.widget.unavailable": "Záložky nejsou dostupné",
   "plugin.browser.widget.empty": "Zatím žádné záložky",
-  "plugin.browser.widget.openBrowser": "Otevřít Prohlížeč"
+  "plugin.browser.widget.openBrowser": "Otevřít Prohlížeč",
+  "plugin.browser.status.openHere": "Otevřít stránku"
 }

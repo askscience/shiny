@@ -29,6 +29,12 @@
 
 ### Fixed
 
+- The notification counter next to the bell was cut off by the round
+  button, so its number could not be read; it now shows whole.
+- Browser opened from another device (over Tailscale or any ordinary web
+  browser): pages did nothing, because only the LiteAura session can draw
+  them. They now open in a new tab of that browser; if it blocks the popup,
+  a link to the page appears instead.
 - Keyboard: Shift typed lower-case letters on the Latin layouts; it types
   the capital now. On a touch screen, typing into an empty editor (Notes,
   Mail) works from the first letter.

@@ -175,5 +175,6 @@
   "plugin.browser.widget.search": "Szukaj w sieci",
   "plugin.browser.widget.unavailable": "Zakładki niedostępne",
   "plugin.browser.widget.empty": "Jeszcze brak zakładek",
-  "plugin.browser.widget.openBrowser": "Otwórz Przeglądarkę"
+  "plugin.browser.widget.openBrowser": "Otwórz Przeglądarkę",
+  "plugin.browser.status.openHere": "Otwórz stronę"
 }

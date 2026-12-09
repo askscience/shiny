@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Αναζήτηση στον ιστό",
   "plugin.browser.widget.unavailable": "Οι σελιδοδείκτες δεν είναι διαθέσιμοι",
   "plugin.browser.widget.empty": "Δεν υπάρχουν ακόμη σελιδοδείκτες",
-  "plugin.browser.widget.openBrowser": "Άνοιγμα Περιηγητή"
+  "plugin.browser.widget.openBrowser": "Άνοιγμα Περιηγητή",
+  "plugin.browser.status.openHere": "Άνοιγμα σελίδας"
 }

@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Rechercher sur le web",
   "plugin.browser.widget.unavailable": "Favoris indisponibles",
   "plugin.browser.widget.empty": "Aucun favori pour l’instant",
-  "plugin.browser.widget.openBrowser": "Ouvrir Navigateur"
+  "plugin.browser.widget.openBrowser": "Ouvrir Navigateur",
+  "plugin.browser.status.openHere": "Ouvrir la page"
 }

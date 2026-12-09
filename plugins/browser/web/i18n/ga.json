@@ -177,5 +177,6 @@
   "plugin.browser.widget.search": "Cuardaigh an gréasán",
   "plugin.browser.widget.unavailable": "Níl leabharmharcanna ar fáil",
   "plugin.browser.widget.empty": "Gan leabharmharcanna fós",
-  "plugin.browser.widget.openBrowser": "Oscail Brabhsálaí"
+  "plugin.browser.widget.openBrowser": "Oscail Brabhsálaí",
+  "plugin.browser.status.openHere": "Oscail an leathanach"
 }

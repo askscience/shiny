@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Meklēt tīmeklī",
   "plugin.browser.widget.unavailable": "Grāmatzīmes nav pieejamas",
   "plugin.browser.widget.empty": "Vēl nav grāmatzīmju",
-  "plugin.browser.widget.openBrowser": "Atvērt Pārlūku"
+  "plugin.browser.widget.openBrowser": "Atvērt Pārlūku",
+  "plugin.browser.status.openHere": "Atvērt lapu"
 }

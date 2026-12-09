@@ -796,9 +796,49 @@ function hideNative(tab) {
   }
 }
 
+/**
+ * Without the shell (the desktop opened in an ordinary browser, e.g. over
+ * Tailscale) there is no web view to draw a page in, and most sites refuse an
+ * iframe. The page opens in a new tab of that browser instead. The tab is
+ * opened right away, inside the click, because a popup opened after the
+ * navigate round trip is blocked; it is pointed at the page once the server
+ * has turned the input into a URL.
+ */
+function openPendingTab() {
+  try {
+    return window.open('', '_blank') || null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function openOnDevice(url, pending) {
+  if (pending && !pending.closed) {
+    try {
+      pending.opener = null;
+      pending.location.href = url;
+      setStatus('');
+      return;
+    } catch (_) { /* fall back to the link */ }
+  }
+  // The popup was blocked (or the call came without a click): a link the
+  // user can follow.
+  if (!statusEl) return;
+  statusEl.textContent = '';
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.textContent = t('plugin.browser.status.openHere', null, 'Open the page');
+  a.addEventListener('click', () => setStatus(''));
+  statusEl.append(a);
+  statusEl.classList.remove('hidden');
+}
+
 async function navigateTo(input, { tab = activeTab() } = {}) {
   const value = String(input || '').trim();
   if (!value || !tab) return;
+  const pending = nativeAvailable ? null : openPendingTab();
 
   if (tab.id === activeTabId) setStatus(t('plugin.browser.status.loading', null, 'Loading…'));
   let data;
@@ -813,12 +853,14 @@ async function navigateTo(input, { tab = activeTab() } = {}) {
     });
     data = res?.data;
   } catch (_) {
+    pending?.close();
     if (tab.id === activeTabId) {
       setStatus(t('plugin.browser.status.openFailed', null, 'Could not open that page'));
     }
     return;
   }
   if (!data?.url) {
+    pending?.close();
     if (tab.id === activeTabId) {
       setStatus(t('plugin.browser.status.openFailed', null, 'Could not open that page'));
     }
@@ -826,6 +868,12 @@ async function navigateTo(input, { tab = activeTab() } = {}) {
   }
 
   tab.sessionId = data.session?.id || tab.sessionId;
+  if (!nativeAvailable) {
+    // The window stays on its home surface; the page lives in its own tab.
+    if (addressEl && tab.id === activeTabId) addressEl.input.value = '';
+    openOnDevice(data.url || value, pending);
+    return;
+  }
   tab.home = false;
   recordLocation(tab, data.url || value);
   // The server already recorded this navigation (with the search phrase); mark

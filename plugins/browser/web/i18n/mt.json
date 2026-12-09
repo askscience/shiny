@@ -177,5 +177,6 @@
   "plugin.browser.widget.search": "Fittex fuq il-web",
   "plugin.browser.widget.unavailable": "Il-bookmarks mhumiex disponibbli",
   "plugin.browser.widget.empty": "Għad m’hemmx bookmarks",
-  "plugin.browser.widget.openBrowser": "Iftaħ il-Browser"
+  "plugin.browser.widget.openBrowser": "Iftaħ il-Browser",
+  "plugin.browser.status.openHere": "Iftaħ il-paġna"
 }

@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Sök på webben",
   "plugin.browser.widget.unavailable": "Bokmärken är inte tillgängliga",
   "plugin.browser.widget.empty": "Inga bokmärken än",
-  "plugin.browser.widget.openBrowser": "Öppna Webbläsare"
+  "plugin.browser.widget.openBrowser": "Öppna Webbläsare",
+  "plugin.browser.status.openHere": "Öppna sidan"
 }

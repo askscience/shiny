@@ -173,5 +173,6 @@
   "plugin.browser.widget.search": "Pretraži web",
   "plugin.browser.widget.unavailable": "Oznake nisu dostupne",
   "plugin.browser.widget.empty": "Još nema oznaka",
-  "plugin.browser.widget.openBrowser": "Otvori Preglednik"
+  "plugin.browser.widget.openBrowser": "Otvori Preglednik",
+  "plugin.browser.status.openHere": "Otvori stranicu"
 }

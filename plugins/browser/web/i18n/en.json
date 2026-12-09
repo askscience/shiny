@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Search the web",
   "plugin.browser.widget.unavailable": "Bookmarks not available",
   "plugin.browser.widget.empty": "No bookmarks yet",
-  "plugin.browser.widget.openBrowser": "Open Browser"
+  "plugin.browser.widget.openBrowser": "Open Browser",
+  "plugin.browser.status.openHere": "Open the page"
 }

@@ -171,5 +171,6 @@
   "plugin.browser.widget.search": "Otsi veebist",
   "plugin.browser.widget.unavailable": "Järjehoidjad pole saadaval",
   "plugin.browser.widget.empty": "Järjehoidjaid veel pole",
-  "plugin.browser.widget.openBrowser": "Ava Brauser"
+  "plugin.browser.widget.openBrowser": "Ava Brauser",
+  "plugin.browser.status.openHere": "Ava leht"
 }

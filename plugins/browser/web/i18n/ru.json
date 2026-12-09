@@ -175,5 +175,6 @@
   "plugin.browser.widget.search": "Искать в интернете",
   "plugin.browser.widget.unavailable": "Закладки недоступны",
   "plugin.browser.widget.empty": "Пока нет закладок",
-  "plugin.browser.widget.openBrowser": "Открыть Браузер"
+  "plugin.browser.widget.openBrowser": "Открыть Браузер",
+  "plugin.browser.status.openHere": "Открыть страницу"
 }
