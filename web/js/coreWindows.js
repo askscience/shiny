@@ -16,7 +16,7 @@ export const CORE_WINDOWS = {
     load: () => import('./settingsWindow.js'),
   },
   plugins: {
-    title: 'Plugins', titleKey: 'hud.plugins', icon: 'ui/puzzle',
+    title: 'Plugins', titleKey: 'hud.plugins', icon: 'apps/plugins',
     load: () => import('./pluginsWindow.js'),
   },
 };

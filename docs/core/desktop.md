@@ -242,7 +242,7 @@ Built-in windows live in `web/js/coreWindows.js`:
 ```js
 export const CORE_WINDOWS = {
   settings: { title: 'Settings', icon: 'ui/settings', load: () => import('./settingsWindow.js') },
-  plugins:  { title: 'Plugins',  icon: 'ui/puzzle',   load: () => import('./pluginsWindow.js') },
+  plugins:  { title: 'Plugins',  icon: 'apps/plugins', load: () => import('./pluginsWindow.js') },
 };
 ```
 

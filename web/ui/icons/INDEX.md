@@ -231,12 +231,14 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/hello.svg) | `apps/hello` | `actions/symbolic/lucide-smile-plus-symbolic.svg` |
 | ![](apps/image.svg) | `apps/image` | `apps/symbolic/shotwell-symbolic.svg` |
 | ![](apps/impress.svg) | `apps/impress` | `apps/symbolic/libreoffice-impress-symbolic.svg` |
+| ![](apps/installer.svg) | `apps/installer` | drawn for LiteAura (drive with a down arrow) |
 | ![](apps/keyboard.svg) | `apps/keyboard` | `apps/symbolic/preferences-desktop-keyboard-symbolic.svg` |
 | ![](apps/mail.svg) | `apps/mail` | `apps/symbolic/kmail-symbolic.svg` |
 | ![](apps/monitor.svg) | `apps/monitor` | `apps/symbolic/utilities-system-monitor-symbolic.svg` |
 | ![](apps/music.svg) | `apps/music` | `apps/symbolic/cantata-symbolic.svg` |
 | ![](apps/notes.svg) | `apps/notes` | `apps/symbolic/knotes-symbolic.svg` |
 | ![](apps/pdf.svg) | `apps/pdf` | `mimetypes/symbolic/x-office-document-symbolic.svg` |
+| ![](apps/plugins.svg) | `apps/plugins` | drawn for LiteAura (four tiles with a plus) |
 | ![](apps/photos.svg) | `apps/photos` | `apps/symbolic/multimedia-photo-viewer-symbolic.svg` |
 | ![](apps/radio.svg) | `apps/radio` | `apps/symbolic/de.haeckerfelix.gradio-symbolic.svg` |
 | ![](apps/reader.svg) | `apps/reader` | `apps/symbolic/accessories-dictionary-symbolic.svg` |

@@ -180,7 +180,9 @@ A plugin's identity icon is resolved by
    store carries its vendor's app icon this way; the coloured sets show it as
    published, while the monochrome set converts it to grayscale so it matches
    the line glyphs,
-4. the core-window icon (Settings → `ui/settings`, Plugins → `ui/puzzle`),
+4. the core-window icon (Settings → `ui/settings`, Plugins → `apps/plugins`,
+   four tiles with a plus; the live Installer has `apps/installer`, a drive
+   with a down arrow),
 5. the fallback `ui/puzzle`.
 
 Bundled plugins all have a curated `apps/<name>` icon. A third-party plugin can

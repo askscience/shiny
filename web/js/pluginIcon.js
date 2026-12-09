@@ -37,6 +37,7 @@ export const PLUGIN_ICONS = {
   hello: 'apps/hello',
   image: 'apps/image',
   impress: 'apps/impress',
+  installer: 'apps/installer',
   keyboard: 'apps/keyboard',
   mail: 'apps/mail',
   monitor: 'apps/monitor',

@@ -1579,7 +1579,7 @@ export function pluginsContextMenu() {
 
 export default {
   name: PLUGINS_WINDOW,
-  icon: 'ui/puzzle',
+  icon: 'apps/plugins',
   mount: mountPlugins,
   unmount: unmountPlugins,
   getElement: getPluginsElement,

@@ -12,6 +12,12 @@
 - The + for music and video folders, with the field empty, opens the small
   Files window to choose a folder (a folder mode of the shell's file picker).
 
+### Changed
+
+- The Plugins window has its own icon (four tiles with a plus) instead of the
+  puzzle piece, and the Installer has one too (a drive with a down arrow), in
+  the plain and the Infinity icon sets.
+
 ### Fixed
 
 - Tooltips follow the theme instead of Qt's yellow: the app sends the
