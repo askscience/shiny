@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Fjern arbejdsområde (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Mellemrum",
+  "kb.suggestions": "Forslag",
   "kb.toggle": "Tastatur",
   "kb.virtualKeyboard": "Virtuelt tastatur",
   "files.appSavedTo": "{app} gemt i {path}",

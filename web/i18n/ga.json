@@ -1255,6 +1255,7 @@
   "kb.removeWorkspace": "Bain spás oibre (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Spás",
+  "kb.suggestions": "Moltaí",
   "kb.toggle": "Méarchlár",
   "kb.virtualKeyboard": "Méarchlár fíorúil",
   "files.appSavedTo": "Shábháil {app} go {path}",

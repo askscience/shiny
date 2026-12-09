@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Poista työtila (Alt+Shift+N)",
   "kb.shift": "Vaihto",
   "kb.space": "Välilyönti",
+  "kb.suggestions": "Ehdotukset",
   "kb.toggle": "Näppäimistö",
   "kb.virtualKeyboard": "Virtuaalinäppäimistö",
   "files.appSavedTo": "{app} tallensi kohteeseen {path}",

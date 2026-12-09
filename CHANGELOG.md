@@ -2,8 +2,22 @@
 
 ## [Unreleased]
 
+### Added
+
+- Keyboard: word suggestions over the keys, in Italian for now. Three
+  words, the likeliest in the middle: tap one to put it in. It completes
+  the word you are typing, fixes slips (grazei → grazie, prechè → perché,
+  perche → perché) and learns the words you use, names included. When the
+  word typed is clearly a slip, space corrects it; Backspace right after
+  puts back what you typed, and the keyboard leaves that word alone from
+  then on. Nothing leaves the computer, and password fields get no
+  suggestions.
+
 ### Fixed
 
+- Keyboard: Shift typed lower-case letters on the Latin layouts; it types
+  the capital now. On a touch screen, typing into an empty editor (Notes,
+  Mail) works from the first letter.
 - Videos and Music home: in a large window the thumbnails no longer vanish
   and the page stays usable. The labels on shelf cards each blurred what was
   behind them, which made hundreds of compositor layers and ran the page out

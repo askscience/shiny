@@ -1218,6 +1218,7 @@
   "kb.removeWorkspace": "Supprimer l'espace de travail (Alt+Shift+N)",
   "kb.shift": "Maj",
   "kb.space": "Espace",
+  "kb.suggestions": "Suggestions",
   "kb.toggle": "Clavier",
   "kb.virtualKeyboard": "Clavier virtuel",
   "files.appSavedTo": "{app} enregistré dans {path}",

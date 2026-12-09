@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Werkruimte verwijderen (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Spatie",
+  "kb.suggestions": "Suggesties",
   "kb.toggle": "Toetsenbord",
   "kb.virtualKeyboard": "Virtueel toetsenbord",
   "files.appSavedTo": "{app} opgeslagen in {path}",

@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Премахни работното пространство (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Интервал",
+  "kb.suggestions": "Предложения",
   "kb.toggle": "Клавиатура",
   "kb.virtualKeyboard": "Виртуална клавиатура",
   "files.appSavedTo": "{app} е запазен в {path}",

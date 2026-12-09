@@ -8,6 +8,7 @@
 
 :root {
   --keyboard-height: 210px;
+  --keyboard-suggest-h: 34px;
 }
 
 #keyboard-bar {
@@ -134,23 +135,77 @@
 
 .keyboard-row[dir='rtl'] .keyboard-key { font-size: 19px; }
 
+/* ── Suggestion strip ───────────────────────────────────────── */
+
+/* Three words over the keys, the best in the middle. Plain text, no pills:
+   hairlines between the slots, like a phone keyboard. */
+.keyboard-suggest {
+  display: flex;
+  height: var(--keyboard-suggest-h);
+  margin: -2px 0 0;
+}
+.keyboard-suggest.hidden { display: none; }
+
+.keyboard-suggestion {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm, 10px);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+.keyboard-suggestion + .keyboard-suggestion::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  border-left: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+.keyboard-suggestion:nth-child(2) { font-weight: 600; }
+.keyboard-suggestion:disabled { cursor: default; }
+.keyboard-suggestion:not(:disabled):hover { background: var(--ed-pill, var(--glass)); }
+.keyboard-suggestion:not(:disabled):active {
+  background: var(--ed-pill-dark, var(--text));
+  color: var(--ed-pill-dark-ink, var(--bg));
+}
+/* What space will put in instead of the typed word. */
+.keyboard-suggestion.is-fix {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
 /* ── Clearance while the keyboard is open ───────────────────── */
+
+body.keyboard-suggesting { --keyboard-height-extra: calc(var(--keyboard-suggest-h) + 4px); }
 
 /* Plugin windows stop above the keyboard — never covered. */
 body.keyboard-open #tile-grid {
-  bottom: calc(var(--keyboard-height) + env(safe-area-inset-bottom) + 12px);
+  bottom: calc(var(--keyboard-height) + var(--keyboard-height-extra, 0px) + env(safe-area-inset-bottom) + 12px);
 }
 
 /* The voice bar and the dock pill ride directly above the keyboard —
    the keyboard owns the bottom edge while it is open. Only a bottom-docked bar
    has to move: the top-left pill is nowhere near the keyboard. */
 html[data-orb-pos^='bottom'] body.keyboard-open #sphere-container {
-  bottom: calc(var(--keyboard-height) + env(safe-area-inset-bottom) + 10px);
+  bottom: calc(var(--keyboard-height) + var(--keyboard-height-extra, 0px) + env(safe-area-inset-bottom) + 10px);
 }
 
 /* The dock keeps its own gap above the bar, which it no longer contains. */
 html[data-orb-pos^='bottom'] body.keyboard-open #artifact-dock {
-  bottom: calc(var(--keyboard-height) + env(safe-area-inset-bottom) + 10px + var(--voice-bar-height) + 12px);
+  bottom: calc(var(--keyboard-height) + var(--keyboard-height-extra, 0px) + env(safe-area-inset-bottom) + 10px + var(--voice-bar-height) + 12px);
 }
 
 body.keyboard-open #artifact-dock-step {
@@ -164,7 +219,7 @@ body.keyboard-open #artifact-dock-step {
 
   /* Extra room on phones so the dock pill never overlaps the windows. */
   body.keyboard-open #tile-grid {
-    bottom: calc(var(--keyboard-height) + env(safe-area-inset-bottom) + 64px);
+    bottom: calc(var(--keyboard-height) + var(--keyboard-height-extra, 0px) + env(safe-area-inset-bottom) + 64px);
   }
 }
 
@@ -196,5 +251,5 @@ body.keyboard-open #artifact-dock-step {
   #keyboard-bar { gap: 3px; padding-top: 4px; padding-bottom: max(4px,env(safe-area-inset-bottom)); }
   .keyboard-rows,.keyboard-row { gap: 3px; }
   .keyboard-key { height: 30px; font-size: 14px; }
-  body.keyboard-open #tile-grid { bottom: calc(var(--keyboard-height) + env(safe-area-inset-bottom) + 8px); }
+  body.keyboard-open #tile-grid { bottom: calc(var(--keyboard-height) + var(--keyboard-height-extra, 0px) + env(safe-area-inset-bottom) + 8px); }
 }

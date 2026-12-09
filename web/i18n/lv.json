@@ -1219,6 +1219,7 @@
   "kb.removeWorkspace": "Noņemt darbvietu (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Atstarpe",
+  "kb.suggestions": "Ieteikumi",
   "kb.toggle": "Klaviatūra",
   "kb.virtualKeyboard": "Virtuālā klaviatūra",
   "files.appSavedTo": "{app} saglabāts {path}",

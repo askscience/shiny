@@ -15,11 +15,11 @@ currently has focus. The Rust half is intentionally empty; the UI is shipped as
 | **Author** | `shiny` |
 | **Rust crate** | `shiny-keyboard-plugin` → `libshiny_keyboard_plugin.so` |
 | **Agent tools** | **none** — the AI never sees this plugin |
-| **REST routes** | none |
+| **REST routes** | word suggestions for the keyboard's strip: `GET /api/keyboard/suggest`, `POST /api/keyboard/learn`, `DELETE /api/keyboard/words` ([suggestions.md](suggestions.md)) |
 | **Window surface** | none (`web/` ships only `icon.svg`; `plugin.js` is absent → `surface: false`) |
 | **Frontend** | core chrome: `web/js/keyboard.js` + `web/css/keyboard.css` |
-| **Database tables** | none |
-| **Runtime deps** | `shiny-plugin-sdk`, `async-trait`, `semver` |
+| **Database tables** | `keyboard_words` (words learned per user and language) |
+| **Runtime deps** | `shiny-plugin-sdk`, `async-trait`, `axum`, `serde`, `fst` |
 
 ## Manifest
 
@@ -120,4 +120,4 @@ None.
 
 ## Routes summary
 
-None.
+See [suggestions.md](suggestions.md).

@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Ta bort arbetsyta (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Blanksteg",
+  "kb.suggestions": "Förslag",
   "kb.toggle": "Tangentbord",
   "kb.virtualKeyboard": "Virtuellt tangentbord",
   "files.appSavedTo": "{app} sparades i {path}",

@@ -1237,6 +1237,7 @@
   "kb.removeWorkspace": "Odebrat pracovní plochu (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Mezerník",
+  "kb.suggestions": "Návrhy",
   "kb.toggle": "Klávesnice",
   "kb.virtualKeyboard": "Virtuální klávesnice",
   "files.appSavedTo": "{app} uloženo do {path}",

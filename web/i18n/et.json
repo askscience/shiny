@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Eemalda tööala (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Tühik",
+  "kb.suggestions": "Soovitused",
   "kb.toggle": "Klaviatuur",
   "kb.virtualKeyboard": "Virtuaalne klaviatuur",
   "files.appSavedTo": "{app} salvestas kausta {path}",

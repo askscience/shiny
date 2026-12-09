@@ -1237,6 +1237,7 @@
   "kb.removeWorkspace": "Šalinti darbo sritį (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Tarpas",
+  "kb.suggestions": "Pasiūlymai",
   "kb.toggle": "Klaviatūra",
   "kb.virtualKeyboard": "Virtualioji klaviatūra",
   "files.appSavedTo": "{app} išsaugota {path}",

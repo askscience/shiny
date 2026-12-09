@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Αφαίρεση χώρου εργασίας (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Διάστημα",
+  "kb.suggestions": "Προτάσεις",
   "kb.toggle": "Πληκτρολόγιο",
   "kb.virtualKeyboard": "Εικονικό πληκτρολόγιο",
   "files.appSavedTo": "Το {app} αποθηκεύτηκε στο {path}",

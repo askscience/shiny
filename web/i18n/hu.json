@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Munkaterület eltávolítása (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Szóköz",
+  "kb.suggestions": "Javaslatok",
   "kb.toggle": "Billentyűzet",
   "kb.virtualKeyboard": "Virtuális billentyűzet",
   "files.appSavedTo": "{app} elmentve ide: {path}",

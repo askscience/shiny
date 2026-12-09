@@ -1219,6 +1219,7 @@
   "kb.removeWorkspace": "Elimină spațiul de lucru (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Spațiu",
+  "kb.suggestions": "Sugestii",
   "kb.toggle": "Tastatură",
   "kb.virtualKeyboard": "Tastatură virtuală",
   "files.appSavedTo": "{app} a salvat în {path}",

@@ -1237,6 +1237,7 @@
   "kb.removeWorkspace": "Odstrani delovni prostor (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Preslednica",
+  "kb.suggestions": "Predlogi",
   "kb.toggle": "Tipkovnica",
   "kb.virtualKeyboard": "Navidezna tipkovnica",
   "files.appSavedTo": "{app}: shranjeno v {path}",

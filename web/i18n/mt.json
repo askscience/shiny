@@ -1255,6 +1255,7 @@
   "kb.removeWorkspace": "Neħħi spazju tax-xogħol (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Spazju",
+  "kb.suggestions": "Suġġerimenti",
   "kb.toggle": "Tastiera",
   "kb.virtualKeyboard": "Tastiera virtwali",
   "files.appSavedTo": "{app} ġie salvat fi {path}",

@@ -1,13 +1,17 @@
 # Keyboard — architecture
 
-The virtual keyboard is a **pure surface** plugin: it contributes no agent tools
-and no REST routes. Its clickable bar is **chrome-integrated** — the UI lives in
+The virtual keyboard contributes no agent tools; its only REST routes serve
+the word suggestions over the keys ([suggestions.md](suggestions.md)). Its clickable bar is **chrome-integrated** — the UI lives in
 core, not in the plugin folder.
 
 ```
 plugins/keyboard/
 ├── plugin.toml         name, api_level, description
-├── src/{lib,plugin}.rs  registers nothing (register() is empty)
+├── src/plugin.rs       registers the suggestion routes, nothing for the AI
+├── src/suggest.rs      the suggestion engine (fst word list, typo ranking)
+├── src/routes.rs       /api/keyboard/suggest, /learn, /words
+├── migrations/         keyboard_words (learned words)
+├── words/              it.txt word list + build_it.py
 └── web/icon.svg         identity icon
 ```
 

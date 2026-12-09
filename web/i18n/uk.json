@@ -1237,6 +1237,7 @@
   "kb.removeWorkspace": "Видалити робочу область (Alt+Shift+N)",
   "kb.shift": "Shift",
   "kb.space": "Пробіл",
+  "kb.suggestions": "Підказки",
   "kb.toggle": "Клавіатура",
   "kb.virtualKeyboard": "Віртуальна клавіатура",
   "files.appSavedTo": "{app} збережено до {path}",

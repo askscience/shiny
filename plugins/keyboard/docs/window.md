@@ -55,6 +55,8 @@ the HUD button, and clears state.
 ```
 body
 ├─ #keyboard-bar                 (+ .visible when open)
+│   ├─ .keyboard-suggest          (+ .hidden without a word list or in a password field)
+│   │   └─ .keyboard-suggestion ×3 (best in the middle; .is-fix = what space puts in)
 │   └─ .keyboard-rows
 │       ├─ .keyboard-row.keyboard-row--desktop   (function row)
 │       │   └─ .keyboard-key.keyboard-key--fn.keyboard-key--desktop
@@ -67,7 +69,9 @@ body
     └─ #hud-keyboard-btn.icon-btn                (inserted before #settings-btn)
 ```
 
-`body` also gains the `.keyboard-open` class while the bar is visible.
+`body` also gains the `.keyboard-open` class while the bar is visible, and
+`.keyboard-suggesting` while the suggestion strip shows (the clearance above
+the keyboard grows by `--keyboard-suggest-h`).
 
 ### Key classes (prefix `keyboard-`)
 
@@ -162,9 +166,28 @@ open()`. While pinned, blur/outside-tap/iframe handlers will not auto-close it.
 
 ## API calls
 
-None. The keyboard is entirely client-side — it causes no `/api/*` traffic
-beyond the core's `GET /api/plugins/active` refresh performed by
-`refreshActivePlugins()`.
+| Call | When |
+|---|---|
+| `GET /api/keyboard/suggest?lang=it&word=cas` | After every key, for the word before the caret (`{ items, autocorrect, known }`; an answer for an older keystroke is dropped) |
+| `POST /api/keyboard/learn { lang, word }` | A word is committed: space, Enter, punctuation, a picked suggestion, or an autocorrect taken back |
+| `DELETE /api/keyboard/words?lang=it` | Forget the learned words (no UI yet) |
+
+Fields that are not prose get no strip and teach nothing: passwords, e-mail,
+URL, number and phone inputs, and anything with `spellcheck="false"` or
+`autocorrect="off"` (code editors, the terminal). See
+[suggestions.md](suggestions.md) for the engine.
+
+## Suggestion strip
+
+- The word being typed is the run of letters before the caret
+  (`keyboardSuggest.js wordBefore`; an apostrophe ends a word).
+- Tapping a suggestion replaces that word and adds a space.
+- Space puts in the `autocorrect` when the server offered one for exactly this
+  word (underlined in the middle slot). Backspace right after takes it back,
+  restores the typed word, learns it, and that word is never corrected again in
+  this session (`keptWords`).
+- Only layouts with a word list show the strip (`SUGGEST_LANGS`: Italian for
+  now).
 
 ## State & persistence
 
@@ -177,6 +200,9 @@ beyond the core's `GET /api/plugins/active` refresh performed by
 | `layoutIdx`, `shift`, `symbols` | Render state |
 | `markedInputs` | Inputs given `inputmode="none"`/`readOnly` |
 | `repeatTimer` | Backspace auto-repeat (400 ms delay, 60 ms interval) |
+| `stripEl`, `suggestion`, `suggestSeq` | Suggestion strip, the last answer and its request counter |
+| `undoFix`, `keptWords` | The autocorrect Backspace can take back; words taken back |
 
 Persisted: the active layout code only (`keyboard.lang.<travelerId|default>` in
-`localStorage`). Nothing is sent to the server.
+`localStorage`). The words the user commits are counted on the server, per
+user and language (`keyboard_words`), to rank the suggestions.

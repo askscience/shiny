@@ -1201,6 +1201,7 @@
   "kb.removeWorkspace": "Arbeitsfläche entfernen (Alt+Shift+N)",
   "kb.shift": "Umschalt",
   "kb.space": "Leertaste",
+  "kb.suggestions": "Vorschläge",
   "kb.toggle": "Tastatur",
   "kb.virtualKeyboard": "Virtuelle Tastatur",
   "files.appSavedTo": "{app} gespeichert unter {path}",
