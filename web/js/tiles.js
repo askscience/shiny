@@ -592,8 +592,12 @@ function finishClosePluginWindow(name) {
       // Native surfaces tear their tile down; the module itself stays cached
       // (ES modules are singletons) unless the manifest changed while the
       // window was open — then the reopen must import the new code.
-      surfaceModules.get(name)?.unmount?.();
-      if (surfaceVersions.get(name) !== pluginCatalog.get(name)?.digest) {
+      // `reason: 'close'` tells a surface this is only its window closing (the
+      // plugin stays on and its module stays loaded): Music keeps playing for
+      // its widget. A module about to be replaced gets a plain unmount.
+      const stale = surfaceVersions.get(name) !== pluginCatalog.get(name)?.digest;
+      surfaceModules.get(name)?.unmount?.(stale ? undefined : { reason: 'close' });
+      if (stale) {
         surfaceModules.delete(name);
         surfaceVersions.delete(name);
       }

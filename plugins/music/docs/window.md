@@ -122,7 +122,10 @@ the artist's own page the name is plain text and the menu leaves the entry
 out.
 
 The settings page (the gear in Discover, the folder button in the library)
-holds the music folders, the online lookup switch and the Jamendo client ID:
+holds the music folders, the online lookup switch and the Jamendo client ID.
+The + next to the folder field adds what is typed there; with the field empty
+it opens the shell's folder picker (`pickFolder` in web/js/filePicker.js),
+the small Files window listing only folders, and adds the chosen one:
 a password field with a short hint, icon buttons to save, test (one Jamendo
 request), get a key (the Jamendo developer site) and remove; once saved only
 the masked key shows as the placeholder.
@@ -151,7 +154,10 @@ keeps the current track and shuffles the rest (the order comes back when it
 is turned off). A play counts after 30 seconds or half the track. Volume,
 mute, shuffle, repeat, the queue (ids, position in it, time in the track) and
 the last station are kept in `localStorage` (`music.*`). Closing the window
-stops the sound and keeps all of that for the next time.
+while something plays keeps it playing: the shell unmounts the window with
+`{ reason: 'close' }` and the player, which lives in the module, carries on
+under the widget. Closing it while paused, or unloading it for an update,
+stops the sound; all of the above is kept for the next time.
 
 Media keys and the OS controls go through `navigator.mediaSession` (metadata,
 position, play, pause, stop, previous, next, seek).
@@ -209,8 +215,8 @@ How it talks to the window:
   saved queue at the track shown, then plays; the snapshot then reads
   `live: true` (the window open, or this player playing without it), so
   later presses go through `music:command` as with the window open. Opening
-  Music finds the same player playing; closing the window stops it, as
-  before. On a shell without `loadPluginModule` play opens the window with
+  Music finds the same player playing, and closing the window leaves it
+  playing for the widget. On a shell without `loadPluginModule` play opens the window with
   `{ resume: 'track' | 'station', track }` instead (`openPluginWith`, taken on
   mount or through `plugin:focus`, once): the window waits for its saved
   queue and plays that track from where it stopped (or the saved station).

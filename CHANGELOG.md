@@ -7,9 +7,15 @@
 - The Music widget plays without the Music window: play, pause, previous and
   next drive Music's own player, picking up the last queue or station.
   Opening Music then finds the same song playing.
+- Closing the Music window while a song plays no longer stops it: it keeps
+  playing under the widget.
+- The + for music and video folders, with the field empty, opens the small
+  Files window to choose a folder (a folder mode of the shell's file picker).
 
 ### Fixed
 
+- Tooltips follow the theme instead of Qt's yellow: the app sends the
+  theme's colours to the shell on start and on every theme change.
 - Choosing from a drop-down list on a web page in the Browser (a sign-up
   form's country) restarted the whole of LiteAura: the native list crashed
   the shell (a Qt 6.8 bug). Every page's lists now open inside the page.

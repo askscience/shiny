@@ -13,7 +13,10 @@ Controls come from `web/ui` (`segmented`, `searchBar`, `toolButton`,
 - **Window bar** (`data-window-bar`): the Home | Library | Discover | Lists
   switch (icons alone on a phone, kept there with `data-keep`), the search
   field (YouTube from Home, the library, or free videos in Discover), and in
-  the library the rescan button and the folders page.
+  the library the rescan button and the folders page. On the folders page
+  the + adds the typed path, or with the field empty opens the shell's
+  folder picker (`pickFolder` in web/js/filePicker.js) and adds the folder
+  chosen there.
 - **Home** (the window always opens here): a showcase with no head. A chip
   row (For you, Your videos, Films, Podcasts, TED, then your YouTube
   topics), a hero banner that rotates the first five YouTube picks (Watch,

@@ -2304,9 +2304,18 @@ async function renderSettings(stale) {
   const add = document.createElement('div');
   add.className = 'videos-folder-add';
   const field = input({ placeholder: m('settings.addPlaceholder', null, 'A folder in your home, e.g. Movies') });
-  const addBtn = toolButton('ui/plus', m('settings.add', null, 'Add folder'), () => {
-    const p = field.value.trim();
-    if (p) void saveFolders([...folders, p]);
+  const addBtn = toolButton('ui/plus', m('settings.add', null, 'Add folder'), async () => {
+    let p = field.value.trim();
+    if (!p) {
+      // Nothing typed: choose the folder in the shell's folder picker (a
+      // shell without it keeps the typed path as the only way).
+      const picker = await import('../../js/filePicker.js').catch(() => null);
+      const picked = await picker?.pickFolder?.();
+      if (picked == null) { field.focus(); return; }
+      p = picked ? `~/${picked}` : '~';
+    }
+    field.value = '';
+    if (!folders.includes(p)) void saveFolders([...folders, p]);
   });
   field.addEventListener('keydown', (e) => { if (e.key === 'Enter') addBtn.click(); });
   add.append(field, addBtn);

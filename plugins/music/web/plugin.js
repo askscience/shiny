@@ -2275,14 +2275,21 @@ async function renderSettings(stale) {
   const add = document.createElement('div');
   add.className = 'music-folder-add';
   const field = input({ placeholder: m('settings.addPlaceholder', null, '~/Music or /media/disk/Music'), label: m('settings.add', null, 'Add folder') });
-  const addIt = () => {
-    const value = field.value.trim();
-    if (!value) return;
+  const addIt = async () => {
+    let value = field.value.trim();
+    if (!value) {
+      // Nothing typed: choose the folder in the shell's folder picker (a
+      // shell without it keeps the typed path as the only way).
+      const picker = await import('../../js/filePicker.js').catch(() => null);
+      const path = await picker?.pickFolder?.();
+      if (path == null) { field.focus(); return; }
+      value = path ? `~/${path}` : '~';
+    }
     field.value = '';
-    void saveFolders([...paths, value]);
+    if (!paths.includes(value)) void saveFolders([...paths, value]);
   };
-  field.addEventListener('keydown', (e) => { if (e.key === 'Enter') addIt(); });
-  add.append(field, toolButton('ui/plus', m('settings.add', null, 'Add folder'), addIt));
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter') void addIt(); });
+  add.append(field, toolButton('ui/plus', m('settings.add', null, 'Add folder'), () => void addIt()));
   const online = toggleRow({
     label: m('settings.online', null, 'Fill in missing details online'),
     hint: m('settings.onlineHint', null, 'Titles, albums and covers from MusicBrainz. Your files stay untouched.'),
@@ -3736,13 +3743,21 @@ function catchUpAgentActions() {
   if (Array.isArray(last) && last.length) onAgentActions({ detail: last });
 }
 
-/** Window closed or plugin turned off: stop the sound, drop the window. */
-export function unmountMusicTile() {
-  halt();
+/**
+ * Drop the window. Closing it while something plays keeps the sound on
+ * (`reason: 'close'`, from the shell's close button): the player carries on
+ * without the window and the desktop widget drives it. Turning the plugin
+ * off, or a new version replacing this module, stops it.
+ */
+export function unmountMusicTile({ reason } = {}) {
+  const keepPlaying = reason === 'close' && player.playing;
+  if (!keepPlaying) {
+    halt();
+    window.clearInterval(reportTimer);
+    reportTimer = null;
+  }
   window.clearTimeout(scanTimer);
   window.clearTimeout(searchTimer);
-  window.clearInterval(reportTimer);
-  reportTimer = null;
   cancelAnimationFrame(titleFrame);
   titleFrame = 0;
   lastTitle = null;

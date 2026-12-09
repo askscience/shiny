@@ -220,8 +220,13 @@ function byKindThenName(a, b) {
  * Desktop: a floating window. Phone: a bottom sheet (css/plugins.css). The
  * wearable face: a full-screen round panel whose content stays inside the
  * inscribed circle.
+ *
+ * `folder: true` picks a folder instead: only folders are listed, a click
+ * opens one, and the main button takes the folder on view (resolving
+ * `[{ name, path, kind: 'dir' }]`, `path` relative to the home, `''` for the
+ * home itself).
  */
-export async function pickPaths({ accept = '', multiple = false } = {}) {
+export async function pickPaths({ accept = '', multiple = false, folder = false } = {}) {
   if (!(await pickerAvailable())) return null;
   const matches = acceptMatcher(accept);
 
@@ -262,19 +267,20 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
     });
     cancelBtn.classList.add('file-picker-cancel');
     const openBtn = button({
-      label: t('files.pickerOpen', null, 'Open'),
+      label: folder ? t('files.pickerUseFolder', null, 'Use this folder') : t('files.pickerOpen', null, 'Open'),
       icon: 'ui/check',
       variant: 'primary',
       size: 'sm',
-      disabled: true,
+      disabled: !folder,
     });
     openBtn.classList.add('file-picker-open');
     footer.append(summary, cancelBtn, openBtn);
 
+    const title = folder ? t('files.pickerFolderTitle', null, 'Choose a folder') : t('files.pickerTitle', null, 'Open a file');
     const dialog = floating({
       key: 'file-picker',
-      title: t('files.pickerTitle', null, 'Open a file'),
-      label: t('files.pickerTitle', null, 'Open a file'),
+      title,
+      label: title,
       wide: true,
       body: [pathBar, gridHost, footer],
       removeOnClose: true,
@@ -294,7 +300,14 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
     }
 
     cancelBtn.addEventListener('click', () => close([]));
-    openBtn.addEventListener('click', () => close([...chosen.values()]));
+    openBtn.addEventListener('click', () => {
+      if (folder) {
+        const name = current ? current.split('/').pop() : (String(home || '~').split('/').filter(Boolean).pop() || '~');
+        close([{ name, path: current, kind: 'dir' }]);
+        return;
+      }
+      close([...chosen.values()]);
+    });
     upBtn.addEventListener('click', () => {
       if (!current) return;
       void load(current.includes('/') ? current.replace(/\/[^/]+$/, '') : '');
@@ -332,6 +345,12 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
     }
 
     function refresh() {
+      if (folder) {
+        summary.textContent = current ? current.split('/').pop() : (String(home || '~').split('/').filter(Boolean).pop() || '~');
+        summary.classList.remove('is-empty');
+        openBtn.disabled = false;
+        return;
+      }
       const picked = [...chosen.values()];
       summary.textContent = picked.length === 1
         ? picked[0].name
@@ -391,7 +410,7 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
       if (!entries.length) {
         gridHost.appendChild(emptyState({
           icon: 'ui/folder',
-          title: t('files.pickerEmpty', null, 'No files here'),
+          title: folder ? t('files.pickerNoFolders', null, 'No folders here') : t('files.pickerEmpty', null, 'No files here'),
         }));
       }
       refresh();
@@ -406,7 +425,7 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
         current = data.path ?? '';
         if (data.home) home = data.home;
         entries = (data.entries ?? [])
-          .filter((entry) => entry && entry.name && !entry.hidden && (entry.kind === 'dir' || matches(entry)))
+          .filter((entry) => entry && entry.name && !entry.hidden && (entry.kind === 'dir' || (!folder && matches(entry))))
           .sort(byKindThenName);
         upBtn.disabled = !current;
         chosen.clear();
@@ -431,6 +450,16 @@ export async function pickPaths({ accept = '', multiple = false } = {}) {
  * upload, wallpaper). `null` means the picker is unavailable — the caller keeps
  * its old `<input type=file>` path.
  */
+/**
+ * Pick a folder in the home. Resolves its home-relative path (`''` for the
+ * home), `undefined` on Cancel, and `null` when the picker is unavailable.
+ */
+export async function pickFolder() {
+  const picked = await pickPaths({ folder: true });
+  if (picked === null) return null;
+  return picked[0] ? picked[0].path : undefined;
+}
+
 export async function pickFilesFromShell({ accept = '', multiple = false } = {}) {
   const picked = await pickPaths({ accept, multiple });
   if (picked === null) return null;
