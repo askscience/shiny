@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.4.9] - 2026-12-09
+
+### Published plugins
+
+Keyboard 0.1.4 needs LiteAura 0.4.9 (`min_host`), whose shell draws the word
+suggestions over the keys and has Settings → Keyboard. Capture 0.2.3 and
+Oorbit 0.8.1 were published before this release and work with 0.4.8 too.
+
 ### Added
 
 - A new Plugins window, a software centre: Explore, Installed and Updates as

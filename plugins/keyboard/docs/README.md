@@ -10,7 +10,7 @@ currently has focus. The Rust half is intentionally empty; the UI is shipped as
 | | |
 |---|---|
 | **Category** | `System` |
-| **Version** | `0.1.0` |
+| **Version** | `0.1.4` |
 | **API level** | `1` |
 | **Author** | `shiny` |
 | **Rust crate** | `shiny-keyboard-plugin` → `libshiny_keyboard_plugin.so` |
