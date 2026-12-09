@@ -334,12 +334,27 @@ function queueRender() {
   requestAnimationFrame(render);
 }
 
-function syncVisibility() {
+/**
+ * Tells the widgets whether they show. `refresh` also tells visible widgets
+ * again when nothing changed: a widget takes "visible" as "reload now", so a
+ * shell that comes back to the front (focus, page shown again) reads what
+ * changed elsewhere (the API, another device) instead of waiting for its
+ * next periodic reload.
+ */
+// Focus comes back each time a click leaves a window's iframe: reload at
+// most this often.
+const REFRESH_GAP_MS = 5000;
+let lastRefresh = 0;
+
+function syncVisibility(refresh = false) {
   const hide = covered();
   layer?.classList.toggle('is-covered', hide && !isPhone());
   const visible = isVisible();
-  if (visible === lastVisible) return;
+  const now = Date.now();
+  const again = refresh === true && visible && now - lastRefresh > REFRESH_GAP_MS;
+  if (visible === lastVisible && !again) return;
   lastVisible = visible;
+  if (visible) lastRefresh = now;
   for (const entry of mounted.values()) {
     for (const cb of entry.listeners) {
       try { cb(visible); } catch (_) { /* one widget must not stop the rest */ }
@@ -811,7 +826,9 @@ export function initWidgets() {
   window.addEventListener('plugins:changed', () => void loadDefs(true).then(() => { renderPanel(); queueRender(); }));
   window.addEventListener('desktop:changed', queueRender);
   window.addEventListener('resize', queueRender);
-  document.addEventListener('visibilitychange', syncVisibility);
+  document.addEventListener('visibilitychange', () => syncVisibility(true));
+  window.addEventListener('focus', () => syncVisibility(true));
+  window.addEventListener('pageshow', (e) => { if (e.persisted) syncVisibility(true); });
   new MutationObserver(queueRender).observe(document.documentElement, {
     attributes: true, attributeFilter: ['data-phone', 'data-phone-home'],
   });

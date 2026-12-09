@@ -109,6 +109,9 @@ export default {
       // ctx.size {w,h}; ctx.config / ctx.setConfig(patch); ctx.open(args)
       // opens the window (args go through openPluginWith / plugin:focus);
       // ctx.visible() and ctx.onVisible(cb) → off: poll only while visible.
+      // cb(true) also comes again when the shell returns to the front
+      // (focus, page shown; at most every 5 s): reload then, so changes
+      // made elsewhere (the API, another device) show at once.
       // config(next) is called after every ctx.setConfig (e.g. from the cog).
       return { resize(size) {}, config(next) {}, unmount() {} };
     },

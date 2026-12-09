@@ -43,6 +43,17 @@
 
 ### Fixed
 
+- Capture's timeline thumbnails failed on ordinary recordings (limited-range
+  video, or a short clip with a single keyframe): they now come out of both.
+- Keyboard suggestions: while the letters typed still start real words, they
+  are completed before they are corrected ("fre" gives free and fresh, not
+  "are"; "bre" gives break and bread).
+- Desktop widgets reload when the shell comes back to the front, so a note
+  or an alarm renamed elsewhere shows its new name at once instead of after
+  the next periodic reload.
+- Oorbit: the planet's dark rim no longer dents over mountains (it follows
+  the same ground it outlines), and a city's name hides near the edge of the
+  planet instead of showing only its last letters.
 - The notification counter next to the bell was cut off by the round
   button, so its number could not be read; it now shows whole. On a phone,
   where the bell is a tile of the control centre, it sits inside the tile's

@@ -247,31 +247,44 @@ pub fn strip(p: &Path, n: u32) -> Result<Vec<u8>> {
     let tmp = cache_dir().join(format!(".strip-{}.jpg", uuid::Uuid::new_v4()));
     let _ = std::fs::create_dir_all(cache_dir());
     let dur = info.duration.max(0.1);
+    // Full range at the end: ffmpeg's JPEG encoder refuses the limited-range
+    // YUV ordinary videos carry.
     let tile = "scale=160:90:force_original_aspect_ratio=decrease,pad=160:90:(ow-iw)/2:(oh-ih)/2:color=black";
     let vf = if info.kind == "image" {
-        format!("{tile},tile={n}x1")
+        format!("{tile},tile={n}x1,format=yuvj420p")
     } else {
-        format!("fps={}/{:.3},{tile},tile={n}x1", n, dur)
+        format!("fps={}/{:.3},{tile},tile={n}x1,format=yuvj420p", n, dur)
     };
-    let mut cmd = Command::new("ffmpeg");
-    cmd.args(["-hide_banner", "-loglevel", "error", "-y"]);
-    if info.kind != "image" {
-        cmd.args(["-skip_frame", "nokey"]);
-    } else {
-        cmd.args(["-loop", "1", "-t", &format!("{n}"), "-framerate", "1"]);
-    }
-    let out = cmd
-        .arg("-i")
-        .arg(p)
-        .args(["-an", "-vf", &vf, "-frames:v", "1", "-q:v", "5"])
-        .arg(&tmp)
-        .stdin(Stdio::null())
-        .output()?;
-    if !out.status.success() {
-        return Err(String::from_utf8_lossy(&out.stderr)
-            .trim()
-            .to_string()
-            .into());
+    let run = |keyframes_only: bool| -> Result<()> {
+        let _ = std::fs::remove_file(&tmp);
+        let mut cmd = Command::new("ffmpeg");
+        cmd.args(["-hide_banner", "-loglevel", "error", "-y"]);
+        if info.kind != "image" {
+            if keyframes_only {
+                cmd.args(["-skip_frame", "nokey"]);
+            }
+        } else {
+            cmd.args(["-loop", "1", "-t", &format!("{n}"), "-framerate", "1"]);
+        }
+        let out = cmd
+            .arg("-i")
+            .arg(p)
+            .args(["-an", "-vf", &vf, "-frames:v", "1", "-q:v", "5"])
+            .arg(&tmp)
+            .stdin(Stdio::null())
+            .output()?;
+        if !out.status.success() {
+            return Err(String::from_utf8_lossy(&out.stderr).trim().to_string().into());
+        }
+        if std::fs::metadata(&tmp).map(|m| m.len() == 0).unwrap_or(true) {
+            return Err("ffmpeg made no picture".into());
+        }
+        Ok(())
+    };
+    // Keyframes only is fast; a short clip with a single keyframe gives the
+    // strip too few frames to fill, so decode every frame then.
+    if run(info.kind != "image").is_err() {
+        run(false)?;
     }
     let b = std::fs::read(&tmp)?;
     match key {
@@ -302,7 +315,7 @@ pub fn frame_at(p: &Path, t: f64, max_w: u32) -> Result<Vec<u8>> {
             "-frames:v",
             "1",
             "-vf",
-            &format!("scale='min({max_w},iw)':-2"),
+            &format!("scale='min({max_w},iw)':-2,format=yuvj420p"),
             "-q:v",
             "4",
             "-f",
@@ -355,6 +368,30 @@ mod tests {
         assert_eq!(kind_of(Path::new("a.flac")), Some("audio"));
         assert_eq!(kind_of(Path::new("a.png")), Some("image"));
         assert_eq!(kind_of(Path::new("a.txt")), None);
+    }
+
+    /// A short clip with one keyframe, in the limited range ordinary videos
+    /// use: the strip must still come out (it fell back to nothing before).
+    #[test]
+    fn a_strip_comes_out_of_a_clip_with_one_keyframe() {
+        let dir = std::env::temp_dir().join(format!("capture-strip-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let clip = dir.join("one.mp4");
+        let made = Command::new("ffmpeg")
+            .args(["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                "testsrc=size=320x180:rate=30", "-t", "2", "-pix_fmt", "yuv420p",
+                "-color_range", "tv", "-g", "300"])
+            .arg(&clip)
+            .status();
+        if !made.map(|s| s.success()).unwrap_or(false) {
+            eprintln!("ffmpeg not available: skipped");
+            return;
+        }
+        let jpeg = strip(&clip, 8).expect("a strip");
+        assert_eq!(&jpeg[..2], &[0xFF, 0xD8]);
+        let frame = frame_at(&clip, 1.0, 320).expect("a frame");
+        assert_eq!(&frame[..2], &[0xFF, 0xD8]);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

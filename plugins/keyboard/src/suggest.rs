@@ -42,6 +42,10 @@ const USER_WEIGHT: f32 = 1.6;
 const SLIP_COST: f32 = 1.0;
 /// Frequency one use of a word only the user knows is worth.
 const USER_ONLY_FREQ: u64 = 2000;
+/// While the letters typed start real words, they are probably right: a
+/// different whole word (fre → are, bre → be) has to beat the completions by
+/// this much more.
+const LIVE_PREFIX_COST: f32 = 2.5;
 /// Autocorrect needs this much score over the runner-up.
 const AUTOCORRECT_MARGIN: f32 = 1.0;
 
@@ -233,7 +237,11 @@ impl Lexicon {
 
         // Completions, the typed word itself included (accents aside:
         // perch → perché costs only the accent).
+        let mut live_prefix = false;
         self.each(Str::new(&plain).starts_with(), |w, f, slip| {
+            if w.chars().count() > n {
+                live_prefix = true;
+            }
             if w == lower {
                 offer(w, f, 0.0, if slip { -SLIP_COST } else { EXACT_BONUS });
             } else {
@@ -250,13 +258,14 @@ impl Lexicon {
             3..=4 => 1,
             _ => 2,
         };
+        let doubt = if live_prefix { -LIVE_PREFIX_COST } else { 0.0 };
         let mut correction = |w: &str, f: u64, _slip: bool| {
             if w == lower {
                 return;
             }
             let cost = typo_cost(&lower, w);
             if cost <= reach as f32 {
-                offer(w, f, cost, 0.0);
+                offer(w, f, cost, doubt);
             }
         };
         if reach > 0 {
@@ -539,6 +548,32 @@ mod sample {
 #[cfg(test)]
 mod slips {
     use super::*;
+
+    /// "fre" starts free, fresh, French: those come first, not "are", a far
+    /// more frequent word one letter away. Same for "bre" and "be".
+    #[test]
+    fn a_prefix_that_starts_words_is_completed_not_corrected() {
+        let lx = Lexicon::from_words(vec![
+            ("are".into(), 2_000_000),
+            ("be".into(), 3_000_000),
+            ("free".into(), 150_000),
+            ("french".into(), 60_000),
+            ("fresh".into(), 40_000),
+            ("break".into(), 80_000),
+            ("bread".into(), 20_000),
+            ("brew".into(), 2_000),
+        ]);
+        let none = HashMap::new();
+        let s = lx.suggest("fre", &none);
+        assert_eq!(s.items.first().map(String::as_str), Some("free"), "{s:?}");
+        assert!(!s.items.iter().any(|w| w == "are"), "{s:?}");
+        let s = lx.suggest("bre", &none);
+        assert_eq!(&s.items[..2], ["break", "bread"], "{s:?}");
+        assert!(!s.items.iter().any(|w| w == "are"), "{s:?}");
+        // A typed word with no completions is still corrected.
+        let s = lx.suggest("frre", &none);
+        assert_eq!(s.items.first().map(String::as_str), Some("free"), "{s:?}");
+    }
 
     #[test]
     fn the_accented_twin_comes_first_but_the_bare_word_stays_a_word() {

@@ -591,8 +591,9 @@ func show_planet(planet: Dictionary, rates := {}) -> void:
 		_heights = heights
 		_land.mesh = builder.build(biomes, heights, Palette.BIOMES)
 		_wildlife_dirty = true
-		# The rim only needs the shape: the coarse surface is enough.
-		_outline.mesh = builder.build(biomes, heights, Palette.BIOMES, 1)
+		# The rim is the ground itself, a little larger: a coarser copy
+		# falls inside the bumps of the mountains and dents the rim there.
+		_outline.mesh = _land.mesh
 		_ts = _tile_size()
 	if biomes_changed:
 		_place_wonders(biomes)
@@ -728,6 +729,11 @@ func _cull() -> void:
 			near = DETAIL_SIZE * focal / gap >= DETAIL_PIXELS
 		(chunk["near"] as MeshInstance3D).visible = seen and near
 		(chunk["far"] as MeshInstance3D).visible = seen and not near
+	# A city's name only well inside the horizon: by the rim the ground
+	# hides part of it and leaves odd letters ("UM" of a longer name).
+	for label in _labels:
+		var n: Vector3 = label.get_meta("dir")
+		label.visible = toward.angle_to(n) <= horizon - LABEL_RIM
 
 
 ## Rotate by a drag of `relative` pixels (in the low-resolution view).
@@ -1721,6 +1727,9 @@ func _move_vehicles() -> void:
 		boats += 1
 
 
+## How far inside the horizon a city's name has to be to show (radians).
+const LABEL_RIM := 0.3
+
 ## City names over their centres.
 func _place_labels() -> void:
 	for label in _labels:
@@ -1743,6 +1752,7 @@ func _place_labels() -> void:
 		label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		var n: Vector3 = builder.centers[cell]
 		label.position = builder.ground(n, cell) + n.normalized() * 0.2 * _ts
+		label.set_meta("dir", n.normalized())
 		pivot.add_child(label)
 		_labels.append(label)
 
