@@ -130,6 +130,9 @@ let stripEl = null;      // the suggestion strip above the keys
 /** The last answer for the word being typed: { word, items, autocorrect }. */
 let suggestion = null;
 let suggestSeq = 0;
+/** False once the server answered that it has no suggestion routes (an
+ *  older keyboard plugin): the strip stays hidden instead of empty. */
+let serverSuggests = true;
 /** An autocorrect Backspace can still take back: { original, replaced }. */
 let undoFix = null;
 /** A word the user took back from autocorrect: left alone from then on. */
@@ -335,7 +338,7 @@ function typedWord() {
 }
 
 function suggesting() {
-  return active && !!target && SUGGEST_LANGS.has(layout().code) && suggestsFor(target);
+  return active && serverSuggests && !!target && SUGGEST_LANGS.has(layout().code) && suggestsFor(target);
 }
 
 /** Swap the `count` characters before the caret for `text`. */
@@ -385,7 +388,10 @@ function updateSuggestions() {
       suggestion = { word, items: Array.isArray(d.items) ? d.items : [], autocorrect: d.autocorrect || null };
       renderStrip();
     })
-    .catch(() => { if (seq === suggestSeq) { suggestion = null; renderStrip(); } });
+    .catch((e) => {
+      if (e?.status === 404) serverSuggests = false;
+      if (seq === suggestSeq) { suggestion = null; renderStrip(); }
+    });
 }
 
 /** A tap on the strip: the word being typed becomes the suggestion. */
