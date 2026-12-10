@@ -33,6 +33,17 @@ impl Plugin for ScanPrintPlugin {
         builder.route(RouteSpec::post("/api/scanprint/printers/:name/resume", "resume").admin());
         builder.route(RouteSpec::post("/api/scanprint/printers/:name/details", "details").admin());
         builder.route(RouteSpec::post("/api/scanprint/printers/:name/test", "test"));
+        builder.route(RouteSpec::get("/api/scanprint/scanners", "scanners"));
+        builder.route(RouteSpec::get("/api/scanprint/scan/options", "scan_options"));
+        builder.route(RouteSpec::get("/api/scanprint/scan", "scan_state"));
+        builder.route(RouteSpec::post("/api/scanprint/scan/preview", "scan_preview"));
+        builder.route(RouteSpec::post("/api/scanprint/scan/page", "scan_page"));
+        builder.route(RouteSpec::post("/api/scanprint/scan/cancel", "scan_cancel"));
+        builder.route(RouteSpec::get("/api/scanprint/scan/image/:name", "scan_image"));
+        builder.route(RouteSpec::delete("/api/scanprint/scan/pages/:name", "scan_remove"));
+        builder.route(RouteSpec::post("/api/scanprint/scan/pages/:name/move", "scan_move"));
+        builder.route(RouteSpec::delete("/api/scanprint/scan/pages", "scan_clear"));
+        builder.route(RouteSpec::post("/api/scanprint/scan/save", "scan_save"));
     }
 
     fn route_handler(&self, tag: &str) -> Option<RouteHandler> {

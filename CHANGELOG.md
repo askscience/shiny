@@ -24,6 +24,13 @@
   paper, an open door, no ink or an offline printer, and the notification
   opens that job. The live image and the `liteaura` package add
   `libnss-mdns` so printers named `name.local` can be added.
+- Scan & Print scans: pick a scanner (network ones through sane-airscan,
+  cameras never), the glass or the feeder, colour, grey or black and white
+  and a resolution; preview the glass and drag a frame around the part to
+  scan; scan several pages, reorder or delete them, and save them into
+  Documents/Scans as one PDF or as JPEG or PNG images. A scan runs in the
+  background and can be cancelled; unsaved pages wait until you come
+  back. Devices lists the scanners too.
 
 ### Published plugins
 

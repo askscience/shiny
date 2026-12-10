@@ -27,7 +27,7 @@ pub fn handle(_ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
         "resume" => Some(simple(|q| Box::pin(async move { admin::resume(&q).await }))),
         "details" => Some(details_route()),
         "test" => Some(test_route()),
-        _ => None,
+        other => crate::scan_routes::handle(other),
     }
 }
 

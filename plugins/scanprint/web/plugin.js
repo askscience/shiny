@@ -1,6 +1,6 @@
 /**
- * Scan & Print window: the printers (and later the scanners) of this
- * computer, and the print queue.
+ * Scan & Print window: the printers and scanners of this computer, the
+ * print queue, and scanning.
  *
  * Laid out like Music (docs/core/ui-components.md): the sections in the
  * window bar, no page title, panes stacked on a phone.
@@ -14,6 +14,8 @@
  * - **Queue**: the user's jobs (core `GET /api/print/jobs?done=1`), with
  *   pause, resume, cancel and print again.
  *
+ * - **Scan**: `scan.js` (preview, crop, pages, save into Documents/Scans).
+ *
  * Notifications about a job (core `services/print_watch.rs`) open the queue
  * on that job: `plugin:focus` with `{ section: 'queue', job }`.
  */
@@ -26,9 +28,11 @@ import { apiFetch } from '../../js/api.js';
 import { t, getLocale } from '../../js/i18n.js';
 import { printerStatus } from '../../js/printDialog.js';
 import { openUrl } from '../../js/linkRouter.js';
+import { openPluginWith } from '../../js/pluginNotify.js';
+import { createScanSection } from './scan.js';
 
 export const SCANPRINT_PLUGIN = 'scanprint';
-const SECTIONS = ['devices', 'queue'];
+const SECTIONS = ['devices', 'queue', 'scan'];
 const m = (key, params, fallback) => t(`plugin.scanprint.${key}`, params, fallback);
 
 let tileEl = null;
@@ -42,6 +46,7 @@ let detailEl = null;
 let queueEl = null;
 let panes = null;
 let pollTimer = 0;
+let scan = null;
 
 const ui = {
   section: 'devices',
@@ -55,6 +60,7 @@ const ui = {
   jobs: [],
   jobsLoaded: false,
   focusJob: null,
+  scanners: null,
 };
 
 /* ── Helpers ────────────────────────────────────────────────── */
@@ -204,6 +210,30 @@ function foundRow(f) {
   return row;
 }
 
+function scannerRow(sc) {
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'sp-device';
+  const glyph = document.createElement('span');
+  glyph.className = 'sp-device-icon';
+  glyph.appendChild(icon('ui/scanner', { size: 20 }));
+  const main = document.createElement('span');
+  main.className = 'sp-device-main';
+  const title = document.createElement('span');
+  title.className = 'sp-device-title';
+  title.textContent = sc.label;
+  const sub = document.createElement('span');
+  sub.className = 'sp-device-sub';
+  sub.textContent = m('devices.scanHint', null, 'Scan with this scanner');
+  main.append(title, sub);
+  row.append(glyph, main, icon('ui/chevron-right', { size: 16 }));
+  row.addEventListener('click', () => {
+    scan?.focus({ scanner: sc.device });
+    setSection('scan');
+  });
+  return row;
+}
+
 function renderList() {
   if (!listEl) return;
   listEl.textContent = '';
@@ -224,7 +254,14 @@ function renderList() {
     listEl.appendChild(head);
     for (const f of ui.found) listEl.appendChild(foundRow(f));
   }
-  if (!ui.printers.length && !ui.found.length && !ui.searching) {
+  if (ui.scanners?.length) {
+    const head = document.createElement('div');
+    head.className = 'sp-group';
+    head.appendChild(eyebrow(m('devices.scanners', null, 'Scanners')));
+    listEl.appendChild(head);
+    for (const sc of ui.scanners) listEl.appendChild(scannerRow(sc));
+  }
+  if (!ui.printers.length && !ui.found.length && !ui.searching && !ui.scanners?.length) {
     listEl.appendChild(emptyState({
       icon: 'ui/printer',
       title: m('devices.empty', null, 'No printers'),
@@ -561,21 +598,29 @@ function setSection(section) {
   tileEl?.setAttribute('data-section', ui.section);
   devicesEl.hidden = ui.section !== 'devices';
   queueEl.hidden = ui.section !== 'queue';
-  refreshBtn.setAttribute('aria-label', ui.section === 'devices' ? m('action.lookAgain', null, 'Look for printers') : m('action.refresh', null, 'Refresh'));
+  if (ui.section === 'scan') scan?.show(); else scan?.hide();
+  const refreshLabel = {
+    devices: m('action.lookAgain', null, 'Look for printers'),
+    scan: m('scan.lookAgain', null, 'Look for scanners'),
+  }[ui.section] || m('action.refresh', null, 'Refresh');
+  refreshBtn.setAttribute('aria-label', refreshLabel);
   refreshBtn.title = refreshBtn.getAttribute('aria-label');
   if (ui.section === 'queue') {
     renderQueue();
     void loadJobs().then(() => { renderQueue(); schedule(); });
-  } else {
+  } else if (ui.section === 'devices') {
     renderDevices();
   }
 }
 
 async function refresh() {
-  if (ui.section === 'devices') {
+  if (ui.section === 'scan') {
+    scan?.refresh();
+  } else if (ui.section === 'devices') {
     await loadPrinters();
     renderDevices();
     void discover();
+    scan?.refresh();
   } else {
     await loadJobs();
     renderQueue();
@@ -587,7 +632,11 @@ function focus(detail) {
   if (!detail || detail.name !== SCANPRINT_PLUGIN || !tileEl) return;
   if (window.__pendingPluginFocus?.name === SCANPRINT_PLUGIN) window.__pendingPluginFocus = null;
   if (detail.job != null) ui.focusJob = Number(detail.job);
-  if (detail.section) setSection(detail.section === 'queue' ? 'queue' : 'devices');
+  if (detail.section) setSection(SECTIONS.includes(detail.section) ? detail.section : 'devices');
+  if (detail.scanner) {
+    scan?.focus(detail);
+    setSection('scan');
+  }
   if (detail.printer) {
     ui.selected = String(detail.printer);
     setSection('devices');
@@ -636,6 +685,7 @@ export function mountScanPrintTile() {
     options: [
       { value: 'devices', label: m('section.devices', null, 'Devices'), icon: 'ui/printer' },
       { value: 'queue', label: m('section.queue', null, 'Queue'), icon: 'ui/list' },
+      { value: 'scan', label: m('section.scan', null, 'Scan'), icon: 'ui/scanner' },
     ],
     value: ui.section,
     onChange: (v) => setSection(v),
@@ -645,7 +695,11 @@ export function mountScanPrintTile() {
   const spacer = document.createElement('span');
   spacer.className = 'sp-bar-spacer';
   refreshBtn = toolButton('ui/refresh', m('action.lookAgain', null, 'Look for printers'), () => void refresh());
-  barEl.append(sectionSwitch, spacer, refreshBtn);
+  scan = createScanSection({
+    openFiles: (path) => void openPluginWith('files', { reveal: path }),
+    onScanners: (list) => { ui.scanners = list; if (ui.section === 'devices') renderList(); },
+  });
+  barEl.append(sectionSwitch, spacer, ...scan.actions, refreshBtn);
 
   bodyEl = document.createElement('div');
   bodyEl.className = 'sp-body';
@@ -659,7 +713,7 @@ export function mountScanPrintTile() {
   queueEl = document.createElement('div');
   queueEl.className = 'sp-queue';
   queueEl.hidden = true;
-  bodyEl.append(devicesEl, queueEl);
+  bodyEl.append(devicesEl, queueEl, scan.el);
   tileEl.append(barEl, bodyEl);
 
   panes = paneStack(devicesEl, {
@@ -676,6 +730,7 @@ export function mountScanPrintTile() {
     schedule();
   });
   if (!ui.searched) void discover();
+  scan.ensureScanners();
   if (window.__pendingPluginFocus?.name === SCANPRINT_PLUGIN) {
     const pending = window.__pendingPluginFocus;
     queueMicrotask(() => focus(pending));
@@ -688,6 +743,8 @@ export function unmountScanPrintTile() {
   pollTimer = 0;
   panes?.destroy?.();
   panes = null;
+  scan?.destroy();
+  scan = null;
   tileEl?.remove();
   tileEl = null;
   barEl = null;
@@ -700,6 +757,7 @@ export function unmountScanPrintTile() {
   queueEl = null;
   ui.focusJob = null;
   ui.searched = false;
+  ui.scanners = null;
 }
 
 export function getScanPrintTileElement() {

@@ -44,3 +44,30 @@ A refused admin action answers `{success: false, error, data: {reason}}`:
 | `400` | `unreachable` | The printer did not answer. |
 | `400` | `invalid` | A bad URI, name or queue. |
 | `400` | `failed` | Anything else CUPS reported. |
+
+## Scanning
+
+All for any signed-in user; pages belong to the caller (their LiteAura
+user id) and are written into their home (the OS identity's, else the
+server's `$HOME`). See [scan.md](scan.md).
+
+| Method | Path | Body / query | Purpose |
+|---|---|---|---|
+| `GET` | `/api/scanprint/scanners` | none | `{available, scanners: [{device, label, kind}]}`. Cameras are left out. Network scanners take a few seconds. `available` is false without `scanimage`. |
+| `GET` | `/api/scanprint/scan/options` | `device` | `{options: {modes, sources, resolutions, resolution, width_mm, height_mm}}`; a mode or source is `{value, kind}` (`color`/`gray`/`lineart`, `flatbed`/`feeder`/`duplex`). |
+| `GET` | `/api/scanprint/scan` | none | The state: `{busy, error, added, preview, pages, folder}`. |
+| `POST` | `/api/scanprint/scan/preview` | `{device}` | Start a preview: the whole glass at about 75 dpi, in colour. |
+| `POST` | `/api/scanprint/scan/page` | `{device, mode?, source?, resolution?, area?}` | Start a scan: one page from the glass (`area` = `[x, y, w, h]`, fractions of the glass), or every page from a feeder. |
+| `POST` | `/api/scanprint/scan/cancel` | none | Stop the running preview or scan. |
+| `GET` | `/api/scanprint/scan/image/:name` | none | `preview` (PNG), a page's thumbnail `p-N` (JPEG) or the page `p-N-full` (PNG). |
+| `POST` | `/api/scanprint/scan/pages/:name/move` | `{to}` | Move a page to position `to`. |
+| `DELETE` | `/api/scanprint/scan/pages/:name` | none | Delete one page. |
+| `DELETE` | `/api/scanprint/scan/pages` | none | Delete every page. |
+| `POST` | `/api/scanprint/scan/save` | `{format: pdf\|jpeg\|png, name?, stamp?}` | Write the pages into `Documents/Scans` and forget them: `{files, folder}`, paths relative to home. |
+
+Starting answers the state with `busy` set (`preview` or `scan`); the
+window reads `GET /api/scanprint/scan` until `busy` is null, then `error`
+says why it failed, if it did. A second start while one runs answers
+`409`. Refused scans answer `{success: false, error, data: {reason}}` with
+`reason` one of `missing`, `invalid`, `busy`, `no_paper`, `jammed`,
+`cover_open`, `unreachable`, `cancelled`, `timed_out`, `failed`.

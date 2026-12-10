@@ -3099,13 +3099,68 @@
       },
       {
         "auth": "auth",
+        "method": "Delete",
+        "path": "/api/scanprint/scan/pages"
+      },
+      {
+        "auth": "auth",
+        "method": "Delete",
+        "path": "/api/scanprint/scan/pages/:name"
+      },
+      {
+        "auth": "auth",
         "method": "Get",
         "path": "/api/scanprint/discover"
       },
       {
         "auth": "auth",
+        "method": "Get",
+        "path": "/api/scanprint/scan"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/scanprint/scan/image/:name"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/scanprint/scan/options"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/scanprint/scanners"
+      },
+      {
+        "auth": "auth",
         "method": "Post",
         "path": "/api/scanprint/printers/:name/test"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/scan/cancel"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/scan/page"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/scan/pages/:name/move"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/scan/preview"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/scan/save"
       }
     ],
     "tools": []

@@ -180,6 +180,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/roundabout.svg) | `ui/roundabout` | `— in-house` |
 | ![](ui/route.svg) | `ui/route` | `— in-house` |
 | ![](ui/save.svg) | `ui/save` | `— in-house` |
+| ![](ui/scanner.svg) | `ui/scanner` | `— in-house` |
 | ![](ui/scientific.svg) | `ui/scientific` | `— in-house` |
 | ![](ui/scissors.svg) | `ui/scissors` | `— in-house` |
 | ![](ui/search.svg) | `ui/search` | `actions/symbolic/search-symbolic.svg` |

@@ -1,6 +1,6 @@
 # Scan & Print: one plugin for printers and scanners
 
-Status: phases 1 to 3 done (2026-12-10); phase 4 (Scan) next.
+Status: phases 1 to 4 done (2026-12-10); phase 5 (widget, agent tools, store, publish) next. OCR later.
 
 ## Decision
 
