@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Published plugins
+
+Traveler 0.2.1 (the steady position and the gliding arrow) installs on
+LiteAura 0.5.0; the server's filter (`POST /api/gps/smooth`) comes with the
+next release, and until then the window draws the GPS reports as before.
+
 ### Changed
 
 - Traveler's position no longer trembles or jumps: the server steadies every

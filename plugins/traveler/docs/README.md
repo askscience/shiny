@@ -24,7 +24,7 @@ Cross-links: [plugin index](../../../docs/plugins/README.md) ·
 | Field | Value |
 |---|---|
 | Name | `traveler` |
-| Version | `0.2.0` |
+| Version | `0.2.1` |
 | API level | `1` |
 | Entry symbol | `shiny_plugin_entry` |
 | Category | `Travel` |
