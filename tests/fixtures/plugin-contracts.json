@@ -3677,6 +3677,26 @@
       {
         "auth": "auth",
         "method": "Get",
+        "path": "/api/videos/podcasts/featured"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/podcasts/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/podcasts/show"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/podcasts/subscriptions"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
         "path": "/api/videos/prepare/:id"
       },
       {
@@ -3726,6 +3746,26 @@
       },
       {
         "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/youtube/home"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/youtube/search"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/youtube/suggest"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/videos/youtube/topic"
+      },
+      {
+        "auth": "auth",
         "method": "Post",
         "path": "/api/videos/discover/resolve"
       },
@@ -3772,6 +3812,16 @@
       {
         "auth": "auth",
         "method": "Post",
+        "path": "/api/videos/podcasts/subscribe"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/podcasts/unsubscribe"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
         "path": "/api/videos/prepare/:id"
       },
       {
@@ -3788,6 +3838,16 @@
         "auth": "auth",
         "method": "Post",
         "path": "/api/videos/watched"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/youtube/forget"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/videos/youtube/watched"
       },
       {
         "auth": "auth",
