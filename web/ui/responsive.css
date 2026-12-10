@@ -145,6 +145,8 @@
 }
 .ui-dialog-form { gap: 16px; }
 .ui-dialog-actions { gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.ui-dialog-note { margin: 0; color: var(--text-secondary, inherit); }
+.ui-dialog-error { margin: 0; color: var(--error, #e5484d); }
 .pdf-annot-bar { flex-wrap: wrap; max-width: calc(100dvw - 16px); }
 
 /* ── Compact toolbars (ui/compact.js) ─────────────────────────

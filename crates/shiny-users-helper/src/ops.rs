@@ -231,6 +231,17 @@ pub fn handle(uid: u32, req: &Request, env: &Env) -> Response {
             }
             Response::ok(Some(json!({ "users": db.list(&env.admin_group) })))
         }
+        // The padlock in Settings > Users: an administrator's password,
+        // checked once when they unlock (each change checks it again).
+        "check" => {
+            if !caller.admin {
+                return Response::error("forbidden", "only an administrator can do this");
+            }
+            match confirm(&caller, req, env) {
+                Ok(()) => Response::ok(None),
+                Err(r) => r,
+            }
+        }
         "create" | "set-password" | "set-admin" | "set-name" | "delete" => {
             let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
             // Read again under the lock: another change may just have landed.
@@ -704,6 +715,15 @@ luca:x:1001:
         })), &env);
         assert_eq!(r.code, "invalid_name");
         assert_eq!(rec.lines(), ["/usr/sbin/usermod --comment 'Luca Verdi' luca"]);
+    }
+
+    #[test]
+    fn the_padlock_checks_an_admin_password() {
+        let (env, rec, _d) = system(PASSWD, GROUP, None);
+        assert!(handle(ANNA, &req(json!({"op": "check", "auth": "secret-anna"})), &env).ok);
+        assert_eq!(handle(ANNA, &req(json!({"op": "check", "auth": "nope"})), &env).code, "denied");
+        assert_eq!(handle(LUCA, &req(json!({"op": "check", "auth": "secret-luca"})), &env).code, "forbidden");
+        assert!(rec.lines().is_empty());
     }
 
     #[test]

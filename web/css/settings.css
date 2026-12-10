@@ -977,3 +977,21 @@ html:is([data-orb-style='dark'], [data-orb-style='light']) .orb-preview {
 .ui-control-card.hidden, .settings-field.hidden { display: none; }
 .settings-field.is-disabled, .ui-toggle-row.is-disabled { opacity: 0.45; }
 @media (max-width: 560px) { .settings-search-plugins .ui-select-wrap { width: 150px; } }
+
+/* ── Users (js/settings/users.js) ─────────────────────────────── */
+.settings-users { display: flex; flex-direction: column; gap: 10px; }
+.settings-users-bar { display: flex; justify-content: flex-end; gap: 6px; }
+.settings-users-bar.is-unlocked > :first-child { color: var(--accent); }
+.settings-users-status { margin: 0; }
+.settings-users-list .ui-hairline-row { gap: 12px; }
+.settings-users-trail { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; }
+.settings-users-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.settings-users-actions { display: flex; gap: 2px; flex: none; }
+.settings-account-password { margin-top: 4px; }
+/* Narrow (a phone, a small window): badges and actions on a second line
+   under the name, so the name is never cut. */
+@container settings-content (max-width: 560px) {
+  .settings-users-list .ui-hairline-row { flex-wrap: wrap; row-gap: 4px; }
+  .settings-users-trail { flex-basis: 100%; margin-left: 48px; justify-content: space-between; }
+  .settings-users-badges { justify-content: flex-start; flex-wrap: nowrap; }
+}

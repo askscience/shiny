@@ -95,6 +95,25 @@ pub async fn list(State(state): State<AppState>, Extension(traveler): Extension<
 }
 
 #[derive(Deserialize)]
+pub struct UnlockBody {
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `POST /api/users/unlock`: check an administrator's password when they
+/// open the padlock. Nothing is kept here; every change sends it again.
+pub async fn unlock(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Json(body): Json<UnlockBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "check", "auth": body.auth })).await)
+}
+
+#[derive(Deserialize)]
 pub struct CreateBody {
     pub username: String,
     #[serde(default)]

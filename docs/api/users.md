@@ -21,6 +21,7 @@ it with PAM (ten tries a minute). A wrong password is `403 denied`, never
 |---|---|---|---|
 | `GET` | `/api/users/me` | | `{available, name, admin}`. Never fails: `available` is false without Linux accounts, without the helper or from someone else's session. Settings shows the Users section only when `admin`. |
 | `GET` | `/api/users` | | Administrators: `{me, users: [{name, uid, full_name, admin}]}`, people's accounts only. |
+| `POST` | `/api/users/unlock` | `{auth}` | Administrators: checks the password when the padlock opens (`denied` when wrong). Nothing is kept on the server. |
 | `POST` | `/api/users` | `{username, full_name, password, admin, auth}` | New account with the person groups (and `sudo` when `admin`). It shows on the login screen at once. |
 | `PUT` | `/api/users/:name/password` | `{password, auth}` | `me` for your own (`auth` = current password); administrators for anyone. |
 | `PUT` | `/api/users/:name/admin` | `{admin, auth}` | Administrators. Never the last one. |

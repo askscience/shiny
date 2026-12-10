@@ -1,6 +1,6 @@
 import { modal } from './overlay.js';
 import { button } from './button.js';
-import { input } from './field.js';
+import { input, field, toggleRow } from './field.js';
 import { t } from '../../js/i18n.js';
 
 /** Theme-aware, asynchronous replacements for blocking native browser dialogs. */
@@ -38,3 +38,106 @@ function ask(message, { text = false, value = '' } = {}) {
 
 export function confirmDialog(message) { return ask(message); }
 export function promptDialog(message, value = '') { return ask(message, { text: true, value }); }
+
+/**
+ * A small form in a dialog: text, password and on/off fields, an optional
+ * note, Cancel and a submit action.
+ *
+ *   const values = await formDialog({
+ *     title: 'New account',
+ *     fields: [
+ *       { name: 'full', label: 'Name' },
+ *       { name: 'pass', label: 'Password', type: 'password', autocomplete: 'new-password' },
+ *       { name: 'admin', label: 'Administrator', type: 'toggle' },
+ *     ],
+ *     submit: { label: 'Create', icon: 'ui/check' },
+ *     onSubmit: async (values) => null,   // or an error text: the dialog stays
+ *   });                                   // resolves to the values, or null
+ *
+ * `onSubmit` may be async; while it runs the actions are disabled. Return a
+ * string to show it under the fields and keep the dialog open (a wrong
+ * password), anything else to close. A field may carry `onInput(value,
+ * values, controls)` to update another (e.g. suggest a user name).
+ * `danger: true` gives the submit action the destructive look.
+ */
+export function formDialog({ title, note = '', fields = [], submit = {}, danger = false, onSubmit = null } = {}) {
+  return new Promise(resolve => {
+    let settled = false;
+    const controls = {};
+    const form = document.createElement('form');
+    form.className = 'ui-stack ui-dialog-form';
+    form.noValidate = true;
+    if (note) {
+      const p = document.createElement('p');
+      p.className = 'ui-hint ui-dialog-note';
+      p.textContent = note;
+      form.appendChild(p);
+    }
+    const values = () => Object.fromEntries(Object.entries(controls).map(([name, c]) =>
+      [name, c.isChecked ? c.isChecked() : c.value]));
+    for (const f of fields) {
+      if (f.type === 'toggle') {
+        const row = toggleRow({ label: f.label, hint: f.hint, checked: !!f.value });
+        controls[f.name] = row.toggle;
+        form.appendChild(row);
+        continue;
+      }
+      const control = input({
+        type: f.type || 'text', value: f.value ?? '', autocomplete: f.autocomplete || 'off',
+        maxlength: f.maxlength, autocapitalize: f.autocapitalize, placeholder: f.placeholder,
+      });
+      control.name = f.name;
+      if (f.onInput) control.addEventListener('input', () => f.onInput(control.value, values(), controls));
+      controls[f.name] = control;
+      form.appendChild(field({ label: f.label, hint: f.hint, control }));
+    }
+    const error = document.createElement('p');
+    error.className = 'ui-hint ui-dialog-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+    form.appendChild(error);
+
+    const actions = document.createElement('div');
+    actions.className = 'ui-row ui-dialog-actions';
+    const cancel = button({ label: t('common.cancel'), icon: 'ui/close', variant: 'ghost', onClick: () => finish(null) });
+    const ok = button({
+      label: submit.label || t('common.ok'), icon: submit.icon || 'ui/check', type: 'submit',
+      variant: danger ? 'danger' : undefined,
+    });
+    actions.append(cancel, ok);
+    form.appendChild(actions);
+
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      dialog.close();
+      resolve(result);
+    };
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (ok.disabled) return;
+      const v = values();
+      if (!onSubmit) return finish(v);
+      ok.disabled = cancel.disabled = true;
+      let problem = null;
+      try {
+        problem = await onSubmit(v);
+      } catch (e) {
+        problem = e?.message || String(e);
+      }
+      ok.disabled = cancel.disabled = false;
+      if (typeof problem === 'string' && problem) {
+        error.textContent = problem;
+        error.hidden = false;
+        return;
+      }
+      finish(v);
+    });
+    const dialog = modal({ title, body: form, removeOnClose: true,
+      onClose: () => { if (!settled) { settled = true; resolve(null); } },
+    });
+    dialog.open();
+    const first = form.querySelector('input');
+    first?.focus({ preventScroll: true });
+  });
+}

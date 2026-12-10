@@ -45,7 +45,7 @@ not always identical.
 | Back registry | `pushBack(handler)`, `popBack()`, `backDepth()` | One "go back" for the phone: panes, modals, sheets and floating panels register while open; `phoneShell.js` pops the newest before going home. |
 | Layout | `toolbar`, `row`, `stack`, `controlGrid`, `controlCard`, `controlGroup` | Shared arrangement; callers supply content and translated labels. `toolbar(children, { className, label, compact, fold })` supports domain layout hooks; `compact: true` folds the row like a window bar. |
 | Selection | `chip`, `segmented`, `swatches` | Chip state has `aria-pressed`; segmented choices support roving keyboard focus and a selection indicator. An option given an `icon` shows it alone on a phone. `swatches` is the same for colours: round swatches (`{ value, color, label }`), an option without a `color` being the "none" choice. |
-| Surfaces | `card`, `panel`, `section`, `divider`, `modal`, `sheet`, `tooltip`, `confirmDialog`, `promptDialog`, `menuSurface`, `menuItem` | Reuse shared surfaces and dialog focus/lifecycle handling. |
+| Surfaces | `card`, `panel`, `section`, `divider`, `modal`, `sheet`, `tooltip`, `confirmDialog`, `promptDialog`, `formDialog`, `menuSurface`, `menuItem` | Reuse shared surfaces and dialog focus/lifecycle handling. |
 | Tabs | `tabStrip`, `tab` | A window's tab strip (Terminal, Browser): `tabStrip({ label, className })` is the window's top bar (`data-window-bar`, `data-compact="off"`); `tab({ label, title, active, onSelect, onClose, closeLabel, leading, className })` is one tab — flat mono capitals, the active one a pill, its close shown on hover, on the active tab and on focus (always on touch). The owner re-renders the strip from its tab list; domain classes go in `className` as layout hooks. |
 | Media lists | `mediaCard` | Shared keyboard-activatable artwork card used by Radio and YouTube; accepts title, subtitle, source, position, duration and action. Optional `prefix` retains domain layout hooks. |
 | Media home (showcase) | `heroBanner`, `shelf`, `shelfCard` | The "Vetrina" home of Music and Videos. `heroBanner({ items })` is the big banner on top: a picture (or, with `cover`, square artwork on a blurred copy of it) under a scrim, kicker, title, meta and pill actions; several items rotate with dots and an 8 s timer that pauses on hover, focus and reduced motion. `shelf({ title, items, size })` is a titled horizontal row with previous/next buttons (hidden on a phone, where the row scrolls by touch); `size` is `wide` (16:9), `poster`, `square` or `round`. `shelfCard({ title, subtitle, src, badge, duration, progress, live, onClick, onMenu })` is its card, with a source badge, duration, watch progress and a more button. |
@@ -89,6 +89,15 @@ initialValue)` returns a string or `null` when cancelled. Both use the shared
 modal, preserve focus and fit the viewport. Use them instead of blocking native
 `window.confirm`/`window.prompt`. Capture any editor selection before awaiting a
 dialog; focus moves into the dialog while it is open.
+
+`await formDialog({ title, note, fields, submit, danger, onSubmit })` is the
+same modal with several fields (`type: 'text' | 'password' | 'toggle'`, with
+`label`, `value`, `hint`, `autocomplete`, `maxlength` and an `onInput(value,
+values, controls)` hook). It resolves to the values or `null`. An async
+`onSubmit(values)` that returns a string keeps the dialog open and shows that
+string as the error under the fields (a wrong password, a taken name), so the
+person can correct it without starting over. Settings › Users and the Account
+password row use it.
 
 ## Window layout
 

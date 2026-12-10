@@ -4,6 +4,16 @@
 
 ### Added
 
+- Settings › Users, shown only to administrators: the list of people's
+  accounts with Administrator and You badges; add an account (name,
+  suggested user name, password, administrator), change a password, rename,
+  grant or remove administrator rights and remove an account, keeping or
+  deleting its home folder. A padlock unlocks the page with the
+  administrator's password for 5 minutes (`POST /api/users/unlock`); a
+  wrong password shows inline and never signs out. Settings › Account gains
+  Change password for everyone. On phones the actions wrap under each name.
+  New shared `formDialog` in `web/ui` for dialogs with several fields and
+  inline errors. Translated into the 26 languages.
 - Account management, first part: `shiny-users-helper`, a small root
   helper for the coming Settings › Users page. It creates people's
   accounts (with the printing, scanning, sound and LiteAura groups),

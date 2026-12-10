@@ -1,5 +1,6 @@
 import { apiFetch, getTraveler } from '../api.js';
-import { toast, input, toggleRow, select, revealRegion, disposeMotion, controlCard } from '../../ui/index.js';
+import { toast, input, toggleRow, select, revealRegion, disposeMotion, controlCard, formDialog, hairlineList, hairlineRow, icon } from '../../ui/index.js';
+import { reasonText } from './users.js';
 import { t } from '../i18n.js';
 import { saveKnownUser, renderAvatarEl, readAvatarFile } from '../userProfiles.js';
 import { getLockScreen, setLockScreen, LOCK_IDLE_MIN, LOCK_IDLE_MAX } from '../preferences.js';
@@ -65,8 +66,51 @@ export function createAccountSection({ on, cleanups, resources }) {
     return [
       upload,
       field(t('settings.account.displayName', null, 'Display name'), nameInput),
+      buildPassword(),
       ...buildLock(),
     ];
+  }
+
+  /* ── Password (Linux accounts, through /api/users/me/password) ── */
+
+  function buildPassword() {
+    const list = hairlineList('settings-account-password');
+    list.hidden = true;
+    const repeatCheck = (v) => (v.password !== v.repeat
+      ? t('settings.users.err.mismatch', null, 'The two passwords are different.')
+      : null);
+    list.appendChild(hairlineRow({
+      lead: icon('ui/key', { size: 18 }),
+      title: t('settings.account.changePassword', null, 'Change password'),
+      trail: icon('ui/chevron-right', { size: 14 }),
+      onClick: async () => {
+        const done = await formDialog({
+          title: t('settings.account.changePassword', null, 'Change password'),
+          fields: [
+            { name: 'current', label: t('settings.account.currentPassword', null, 'Current password'), type: 'password', autocomplete: 'current-password' },
+            { name: 'password', label: t('settings.users.newPassword', null, 'New password'), type: 'password', autocomplete: 'new-password' },
+            { name: 'repeat', label: t('settings.users.repeat', null, 'Repeat the password'), type: 'password', autocomplete: 'new-password' },
+          ],
+          submit: { label: t('settings.users.save', null, 'Save'), icon: 'ui/check' },
+          onSubmit: async (v) => {
+            const mismatch = repeatCheck(v);
+            if (mismatch) return mismatch;
+            try {
+              await apiFetch('/api/users/me/password', { method: 'PUT', body: JSON.stringify({ password: v.password, auth: v.current }) });
+              return null;
+            } catch (e) {
+              return reasonText(e);
+            }
+          },
+        });
+        if (done) toast(t('settings.users.passwordChanged', null, 'Password changed'), { type: 'success' });
+      },
+    }));
+    // Only with Linux accounts and the account helper installed.
+    apiFetch('/api/users/me')
+      .then((res) => { if (res?.data?.available) list.hidden = false; })
+      .catch(() => {});
+    return list;
   }
 
   /* ── Lock screen (js/lockScreen.js) ─────────────────────────── */

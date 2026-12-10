@@ -1,6 +1,6 @@
 # Users: account management in Settings
 
-Status: phases 1 and 2 done (2026-12-10: helper, server routes `docs/api/users.md`); phase 3 (Settings page) next. Decisions: admins only see the page; padlock unlock kept 5 minutes; account kinds `standard`, `admin`, later `child`.
+Status: phases 1 to 3 done (2026-12-10: helper, server routes `docs/api/users.md`, Settings › Users page); phase 4 (live image, package, release) next. Decisions: admins only see the page; padlock unlock kept 5 minutes; account kinds `standard`, `admin`, later `child`.
 
 ## Decision
 

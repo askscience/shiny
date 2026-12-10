@@ -216,7 +216,8 @@ from `shiny-auth`, which stays verify-only.
 
 - Listens on `/run/shiny/users.sock` (root:shiny 0660); the caller is the
   uid from `SO_PEERCRED`, looked up in `/etc/passwd`.
-- Ops: `whoami` (name, admin), `list` (administrators only), `create`,
+- Ops: `whoami` (name, admin), `list` (administrators only), `check`
+  (an administrator's password, for the Settings padlock), `create`,
   `set-password`, `set-admin`, `set-name`, `delete`, `ping`.
 - **Administrator = member of `sudo`** (`SHINY_USERS_ADMIN_GROUP`). Account
   changes need an administrator; anyone may change their own password and

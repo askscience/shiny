@@ -10,7 +10,7 @@ use serde_json::Value;
 /// A request from a LiteAura server.
 #[derive(Default, Deserialize)]
 pub struct Request {
-    /// `whoami`, `list`, `create`, `set-password`, `set-admin`, `set-name`,
+    /// `whoami`, `list`, `check` (the caller's password), `create`, `set-password`, `set-admin`, `set-name`,
     /// `delete` or `ping`.
     #[serde(default)]
     pub op: String,

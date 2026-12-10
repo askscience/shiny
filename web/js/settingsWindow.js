@@ -31,7 +31,7 @@ import {
   getThemeManifest, icon, iconButton, listReveal, paneStack,
 } from '../ui/index.js';
 import { t, getAvailableLocales, getLocale } from './i18n.js';
-import { getTraveler, getVoiceLang } from './api.js';
+import { apiFetch, getTraveler, getVoiceLang } from './api.js';
 import {
   getAiName, getAiProvider, getDesktopLayout, getImageModel, getImageQuality,
   getOllamaModel, getOpenAiModel, getRemember, getSongQuality, getSttEngine,
@@ -40,6 +40,7 @@ import {
 import { el, panel } from './settings/controls.js';
 import { createResources } from './resources.js';
 import { createAccountSection } from './settings/account.js';
+import { createUsersSection } from './settings/users.js';
 import { createAssistantSection } from './settings/assistant.js';
 import { createVoiceSection } from './settings/voice.js';
 import { createImageSection } from './settings/image.js';
@@ -148,6 +149,16 @@ const SECTION_DEFS = [
     build: createSystemSection,
   },
 ];
+
+/** Settings > Users: only for administrators, added once `/api/users/me`
+ *  says so (see mountSettings). */
+const USERS_SECTION = {
+  id: 'users',
+  labelKey: 'settings.section.users',
+  descKey: 'settings.section.users.desc',
+  icon: 'ui/users',
+  build: createUsersSection,
+};
 
 let tileEl = null;
 let windowResources = null;
@@ -388,6 +399,9 @@ function mountSettings() {
   const sections = SECTION_DEFS.filter((section) => section.id !== 'touchbar'
     || document.documentElement.dataset.touchbarHost === '1');
 
+  // Users is for administrators only: it joins after Account once the server
+  // confirms, and a request for it made before then is kept until it does.
+  const wantsUsers = pendingSection === 'users';
   const requested = pendingSection && sections.some((section) => section.id === pendingSection);
   let activePanel = requested ? pendingSection : 'account';
   pendingSection = null;
@@ -615,6 +629,13 @@ function mountSettings() {
   windowResources.add(() => panes.destroy());
   windowResources.add(() => disposeMotion(tileEl));
   render();
+  const mountedTile = tileEl;
+  apiFetch('/api/users/me').then((res) => {
+    if (tileEl !== mountedTile || !res?.data?.admin) return;
+    sections.splice(sections.findIndex((section) => section.id === 'account') + 1, 0, USERS_SECTION);
+    render();
+    if (wantsUsers) show('users', { open: true });
+  }).catch(() => {});
   // A section asked for before the window opened (the battery menu's "Power
   // settings") is what the window shows, over the list on a phone.
   if (requested) panes.show('main');

@@ -59,7 +59,7 @@ export { dial } from './components/dial.js';
 export { mediaCard, heroBanner, shelf, shelfCard } from './components/media.js';
 export { widgetHead, widgetMeter, widgetEmpty, widgetRow, widgetStat, widgetTiles, widgetAction, fitRows } from './components/widget.js';
 export { widgetRecent, widgetTime, editedLabel, widgetStylesheet } from './components/widgetRecent.js';
-export { confirmDialog, promptDialog } from './components/dialog.js';
+export { confirmDialog, promptDialog, formDialog } from './components/dialog.js';
 export { menuSurface, menuItem } from './components/menu.js';
 export { autocomplete } from './components/autocomplete.js';
 export { tabStrip, tab } from './components/tabs.js';
