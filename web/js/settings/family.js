@@ -38,8 +38,8 @@ function toggle({ label = '', disabled = false, ...o } = {}) {
 /** Countries offered for a child's account (the laws table's and LiteAura's languages'). */
 export const COUNTRIES = [
   'AT', 'AU', 'BE', 'BG', 'BR', 'CA', 'CH', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GB',
-  'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'NZ', 'PL', 'PT',
-  'RO', 'RU', 'SE', 'SI', 'SK', 'UA', 'US',
+  'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LI', 'LT', 'LU', 'LV', 'MT', 'MY', 'NL', 'NO', 'NZ', 'PL',
+  'PT', 'RO', 'RU', 'SE', 'SI', 'SK', 'TR', 'UA', 'US',
 ];
 
 export function countryName(code) {

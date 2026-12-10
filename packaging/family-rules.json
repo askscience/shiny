@@ -3,6 +3,17 @@
   "updated": "2026-12-10",
   "note": "Social media age laws by country for LiteAura's family settings. Only entries with status in_force apply, from their date. Recheck against the official texts before each publication; laws are often delayed, amended or struck down.",
   "countries": {
+    "AT": [
+      {
+        "rule": "social",
+        "age": 14,
+        "consent_from": null,
+        "from": "",
+        "status": "proposed",
+        "source": "https://www.derstandard.at/story/3000000346532/eu-legt-oesterreichs-social-media-verbot-auf-eis",
+        "note": "Draft law on hold for 12 months by the EU notification procedure"
+      }
+    ],
     "AU": [
       {
         "rule": "social",
@@ -10,41 +21,8 @@
         "consent_from": null,
         "from": "2025-12-10",
         "status": "in_force",
-        "source": "https://en.wikipedia.org/wiki/Social_media_age_verification_laws_by_country",
+        "source": "https://www.legislation.gov.au/C2024A00127/latest/text",
         "note": "Online Safety Amendment (Social Media Minimum Age) Act 2024"
-      }
-    ],
-    "GB": [
-      {
-        "rule": "social",
-        "age": 16,
-        "consent_from": null,
-        "from": "2027-05-26",
-        "status": "in_force",
-        "source": "https://www.rte.ie/news/world/2026/0916/1591804-social-media-children-map/",
-        "note": "Confirmed in June 2026; applies from 26 May 2027"
-      }
-    ],
-    "GR": [
-      {
-        "rule": "social",
-        "age": 15,
-        "consent_from": null,
-        "from": "2027-01-01",
-        "status": "in_force",
-        "source": "https://internetforkids.org/en/eu-social-media-bans-comparison/",
-        "note": "Law 5350/2026, no parental consent exception (to verify on the official gazette)"
-      }
-    ],
-    "PT": [
-      {
-        "rule": "social",
-        "age": 16,
-        "consent_from": 13,
-        "from": "2026-12-10",
-        "status": "planned",
-        "source": "https://euronews.com/2026/02/13/portugal-green-lights-restrictions-for-social-media-access-for-children-under-16",
-        "note": "Approved by parliament in February 2026: under 13 no access, 13 to 16 with parental consent; final enactment to verify"
       }
     ],
     "BR": [
@@ -52,32 +30,21 @@
         "rule": "social",
         "age": 16,
         "consent_from": 0,
+        "from": "2026-03-17",
+        "status": "in_force",
+        "source": "https://www12.senado.leg.br/noticias/materias/2026/03/17/eca-digital-para-protecao-on-line-de-criancas-e-adolescentes-entra-em-vigor",
+        "note": "ECA Digital (Law 15.211/2025, art. 24): under 16 the account must be linked to a legal guardian, so a parent's consent lifts it"
+      }
+    ],
+    "CA": [
+      {
+        "rule": "social",
+        "age": 16,
+        "consent_from": null,
         "from": "",
-        "status": "planned",
-        "source": "https://en.wikipedia.org/wiki/Social_media_age_verification_laws_by_country",
-        "note": "ECA Digital: under 16 the account is linked to a legal guardian; in force per the sources, date to verify before applying"
-      }
-    ],
-    "DK": [
-      {
-        "rule": "social",
-        "age": 15,
-        "consent_from": null,
-        "from": "2027-07-01",
-        "status": "planned",
-        "source": "https://www.globalpolicywatch.com/2026/09/horizon-scan-childrens-online-safety-and-privacy-eu-and-beyond/",
-        "note": "Draft bill in consultation (September 2026)"
-      }
-    ],
-    "FR": [
-      {
-        "rule": "social",
-        "age": 15,
-        "consent_from": null,
-        "from": "2027-04-01",
         "status": "proposed",
-        "source": "https://www.loc.gov/item/global-legal-monitor/2026-09-16/france-constitutional-council-rules-against-the-ban-on-social-media-for-children-under-15",
-        "note": "The 2026 ban was struck down by the Constitutional Council on 14 August 2026; a new bill is expected"
+        "source": "https://www.canada.ca/en/canadian-heritage/services/safe-social-media-act.html",
+        "note": "Bill C-34, Safe Social Media Act (June 2026)"
       }
     ],
     "DE": [
@@ -87,30 +54,19 @@
         "consent_from": null,
         "from": "",
         "status": "proposed",
-        "source": "https://www.globalpolicywatch.com/2026/09/horizon-scan-childrens-online-safety-and-privacy-eu-and-beyond/",
-        "note": "Cabinet key points (October 2026), pending the EU rule"
+        "source": "https://www.aerzteblatt.de/news/expertenkommission-empfiehlt-zugang-zu-sozialen-medien-ab-13-jahren-3485d13a-2204-481d-926b-0fb402de413d",
+        "note": "Expert commission recommendation (June 2026); no government bill yet"
       }
     ],
-    "NL": [
+    "DK": [
       {
         "rule": "social",
         "age": 15,
         "consent_from": null,
-        "from": "",
-        "status": "proposed",
-        "source": "https://www.globalpolicywatch.com/2026/09/horizon-scan-childrens-online-safety-and-privacy-eu-and-beyond/",
-        "note": "Coalition proposal"
-      }
-    ],
-    "PL": [
-      {
-        "rule": "social",
-        "age": 15,
-        "consent_from": null,
-        "from": "",
-        "status": "proposed",
-        "source": "https://www.yahoo.com/news/articles/factbox-australia-europe-countries-move-132415211.html",
-        "note": "Government plans (February 2026)"
+        "from": "2027-07-01",
+        "status": "planned",
+        "source": "https://ufm.dk/aktuelt/pressemeddelelser/2026/september/nu-kommer-aldersgraense-regering-og-aftalepartier-saetter-haardt-ind-mod-sociale-medier/",
+        "note": "Political agreement and draft bill (September 2026), to be tabled in early 2027"
       }
     ],
     "ES": [
@@ -121,7 +77,73 @@
         "from": "",
         "status": "proposed",
         "source": "https://www.mappr.co/countries-social-media-ban-minors/",
-        "note": "Bill to raise the digital consent age from 14 to 16"
+        "note": "Organic bill on minors in digital environments, still in Congress"
+      }
+    ],
+    "FR": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": null,
+        "from": "",
+        "status": "proposed",
+        "source": "https://www.conseil-constitutionnel.fr/actualites/communique/decision-n-2026-911-dc-du-14-aout-2026-communique-de-presse",
+        "note": "The 2026 ban was struck down (decision 2026-911 DC); a new bill is announced"
+      }
+    ],
+    "GB": [
+      {
+        "rule": "social",
+        "age": 16,
+        "consent_from": null,
+        "from": "2027-05-26",
+        "status": "planned",
+        "source": "https://www.legislation.gov.uk/ukdsi/2027/9780348289893/contents",
+        "note": "Draft regulations under the Online Safety Act s.214A, laid 8 December 2026; both Houses must still approve them"
+      }
+    ],
+    "GR": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": null,
+        "from": "2027-01-01",
+        "status": "in_force",
+        "source": "https://www.e-nomothesia.gr/kat-anilikoi/nomos-5350-2026.html",
+        "note": "Law 5350/2026 (ΦΕΚ Α' 177/26.10.2026), no parental consent exception; lapses if an EU regulation on the same subject is adopted"
+      }
+    ],
+    "IT": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": 13,
+        "from": "",
+        "status": "proposed",
+        "source": "https://www.ansa.it/sito/notizie/politica/2026/11/17/emendamento-al-dl-sicurezza-divieto-di-social-agli-under-13-_f50ee740-ac1a-426d-bb89-b77139abfd54.html",
+        "note": "Amendment to the security decree (December 2026): no accounts under 13, parental control from 13 to 15; not law yet"
+      }
+    ],
+    "MY": [
+      {
+        "rule": "social",
+        "age": 16,
+        "consent_from": null,
+        "from": "2026-06-01",
+        "status": "in_force",
+        "source": "https://ny1.com/nyc/all-boroughs/ap-top-news/2026/06/01/malaysia-enforces-ban-on-social-media-accounts-for-children-younger-than-16",
+        "note": "Online Safety Act 2025, Child Protection Code (platforms with at least 8 million users)"
+      }
+    ],
+    "NL": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": null,
+        "from": "",
+        "status": "proposed",
+        "source": "https://www.dutchnews.nl/2026/09/cabinet-backs-eu-wide-minimum-age-for-social-media/",
+        "note": "Official guidance only; the government backs an EU-wide age"
       }
     ],
     "NO": [
@@ -131,19 +153,8 @@
         "consent_from": null,
         "from": "",
         "status": "proposed",
-        "source": "https://www.mappr.co/countries-social-media-ban-minors/",
-        "note": "Government bill announced"
-      }
-    ],
-    "CA": [
-      {
-        "rule": "social",
-        "age": 16,
-        "consent_from": null,
-        "from": "",
-        "status": "proposed",
-        "source": "https://www.rte.ie/news/world/2026/0916/1591804-social-media-children-map/",
-        "note": "Safe Social Media Act proposed (June 2026)"
+        "source": "https://www.regjeringen.no/no/aktuelt/na-sendes-loven-pa-eos-horing/id3159112/",
+        "note": "Draft act in consultation: from 1 January of the year one turns 16"
       }
     ],
     "NZ": [
@@ -153,8 +164,41 @@
         "consent_from": null,
         "from": "",
         "status": "proposed",
-        "source": "https://www.rte.ie/news/world/2026/0916/1591804-social-media-children-map/",
-        "note": "Bill introduced August 2026"
+        "source": "https://reclaimthenet.org/bill/nz-online-safety-minimum-age",
+        "note": "Government bill (August 2026), lapsed at the November election unless reinstated"
+      }
+    ],
+    "PL": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": null,
+        "from": "",
+        "status": "proposed",
+        "source": "https://reclaimthenet.org/poland-mandatory-social-media-age-verification",
+        "note": "Government draft UD492 in consultation since November 2026"
+      }
+    ],
+    "PT": [
+      {
+        "rule": "social",
+        "age": 16,
+        "consent_from": 13,
+        "from": "",
+        "status": "proposed",
+        "source": "https://www.twobirds.com/en/trending-topics/social-media-ban-tracker/portugal",
+        "note": "Bill 398/XVII approved in general (February 2026), still in committee; under 13 no access, from 13 with parental consent"
+      }
+    ],
+    "TR": [
+      {
+        "rule": "social",
+        "age": 15,
+        "consent_from": null,
+        "from": "2026-11-01",
+        "status": "in_force",
+        "source": "https://www.hurriyet.com.tr/bilgi/galeri/15-yas-alti-sosyal-medya-duzenlemesi-resmi-gazete-karari-son-dakika-15-yas-alti-sosyal-medya-yasagi-yururluge-girdi-mi-ne-zaman-43336118",
+        "note": "Law 7578 amending Internet Law 5651 (Official Gazette 33240, 1 May 2026), regulation of October 2026"
       }
     ]
   }

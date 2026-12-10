@@ -36,6 +36,7 @@ small number of areas; each area has its own index and cross-links.
 | [Interface language](core/i18n.md) | JSON catalogs, `t()`/`tp()`, the language model (voice follows the interface), adding a language. |
 | [Themes & icons](core/themes-icons.md) | Tokens, accent/gradient, selectable icon sets and KDE curation. |
 | [Data & auth](core/data-and-auth.md) | SQLite schema, migrations, users, tokens, Linux-user binding. |
+| [Family](core/family.md) | Child accounts: what parents control, where each rule is enforced, plugin age ratings. |
 | [Travel](core/travel.md) | Trips, GPS, maps, navigation and diaries in the core. |
 
 ### Host integration

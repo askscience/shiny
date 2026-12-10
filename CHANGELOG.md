@@ -4,6 +4,13 @@
 
 ### Added
 
+- Family, sixth part: the social media laws were rechecked against the
+  official texts. In force: Australia (16), Brazil (16, the account linked
+  to a parent), Malaysia (16), Turkey (15) and Greece (15, from 1 January
+  2027). The United Kingdom moves to planned (its regulations still need
+  Parliament's approval) and Portugal to proposed; Italy and Austria are
+  listed as proposals. A guide for parents, children and plugin authors is
+  in `docs/core/family.md`.
 - Family, fifth part: the interface. Settings › Users › Add offers three
   types, Standard, Administrator and Child; a child is created from the
   month and year of birth and the country. Each child has a Family pane:
@@ -36,8 +43,8 @@
   age rating, unsuitable for the child's age or hidden by the parent are
   gone (with their assistant tools and files); social apps follow the
   social media age law of the child's country (`packaging/family-rules.json`,
-  shipped in the package: Australia today, the United Kingdom and Greece
-  from their dates, others listed as planned or proposed), unless the
+  shipped in the package: the countries whose law is in force
+  from its date, others listed as planned or proposed), unless the
   parent consents where the law allows it. System changes (network,
   Bluetooth, display, remote access, plugin installs, model downloads)
   are refused. The assistant gets fixed instructions for the child's age,
