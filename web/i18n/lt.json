@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} papildiniai",
   "plugins.countPlugins.many": "{count} papildinio",
   "plugins.countPlugins.other": "{count} papildinių",
-  "plugins.seeAllCount": "Rodyti visus ({count})"
+  "plugins.seeAllCount": "Rodyti visus ({count})",
+  "traveler.noDestination": "Šioje kortelėje nenurodyta vieta, į kurią vykti",
+  "artifacts.unavailable": "Kortelė nepasiekiama."
 }

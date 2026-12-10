@@ -1657,5 +1657,7 @@
   "plugins.countApps.other": "{count} app",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} plugin",
-  "plugins.seeAllCount": "Vedi tutti ({count})"
+  "plugins.seeAllCount": "Vedi tutti ({count})",
+  "traveler.noDestination": "Questa scheda non indica un luogo da raggiungere",
+  "artifacts.unavailable": "Scheda non disponibile."
 }

@@ -1664,5 +1664,7 @@
   "plugins.countApps.other": "{count} aip",
   "plugins.countPlugins.one": "{count} breiseán",
   "plugins.countPlugins.other": "{count} breiseán",
-  "plugins.seeAllCount": "Féach gach ceann ({count})"
+  "plugins.seeAllCount": "Féach gach ceann ({count})",
+  "traveler.noDestination": "Níl áit le dul chuici sa chárta seo",
+  "artifacts.unavailable": "Níl an cárta ar fáil."
 }

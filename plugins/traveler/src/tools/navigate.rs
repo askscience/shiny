@@ -40,7 +40,15 @@ impl Tool for NavigateTo {
             .or(req.ctx.lon)
             .ok_or_else(|| AppError::BadRequest("from_lon required — enable GPS".into()))?;
 
-        let session = build_navigation_session(&OsmClient::new(), from_lat, from_lon, req.params).await?;
+        // Instructions follow the user's interface language unless the
+        // model asked for one explicitly.
+        let mut params = req.params.clone();
+        if params.get("lang").and_then(|v| v.as_str()).is_none() && !req.ctx.lang.is_empty() {
+            if let Some(obj) = params.as_object_mut() {
+                obj.insert("lang".into(), json!(req.ctx.lang));
+            }
+        }
+        let session = build_navigation_session(&OsmClient::new(), from_lat, from_lon, &params).await?;
 
         // Core's agent runner re-parses `data.navigator` for navigate_to —
         // keep the mirror in `data` alongside the typed navigation field.

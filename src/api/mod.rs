@@ -10,6 +10,9 @@ pub mod preferences;
 pub mod travelers;
 pub mod trips;
 pub mod map_tiles;
+pub mod map_vector;
+pub mod gps;
+pub mod guidance;
 pub mod locations;
 pub mod diary;
 pub mod chat;
@@ -119,7 +122,7 @@ const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; \
 script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' 'sha256-yOpwBkINKkE4q1liWuaOlZHIdUCiktnJo0YiJUzvW6g='; \
 style-src 'self' 'unsafe-inline'; \
 img-src 'self' data: blob: http: https:; \
-connect-src 'self' https://router.project-osrm.org https://api.open-meteo.com https://*.api.radio-browser.info https://musicbrainz.org https://coverartarchive.org https://archive.org https://*.archive.org; \
+connect-src 'self' https://api.open-meteo.com https://*.api.radio-browser.info https://musicbrainz.org https://coverartarchive.org https://archive.org https://*.archive.org; \
 font-src 'self' data:; \
 media-src 'self' blob: https: http:; \
 worker-src 'self' blob:; \
@@ -665,8 +668,8 @@ async fn shell_cache_policy(
     let is_api = path.starts_with("/api/");
     // Model archives are static files, not per-user API data.
     let is_static_api = path.starts_with("/api/voice/models/");
-    // Map tiles set their own long-lived Cache-Control.
-    let keeps_own_cache = path.starts_with("/api/map/tiles/");
+    // Map tiles (raster and vector assets) set their own Cache-Control.
+    let keeps_own_cache = path.starts_with("/api/map/tiles/") || path.starts_with("/api/map/vector/");
     let is_event = path.ends_with("/events");
 
     let mut response = next.run(req).await;
@@ -776,7 +779,15 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/map/route", get(trips::map_route))
         .route("/api/map/poi", get(trips::map_poi))
         .route("/api/map/tiles/:z/:x/:y", get(map_tiles::tile))
+        // OpenFreeMap vector styles/tiles/glyphs/sprites, allow-listed and cached.
+        .route("/api/map/vector/*path", get(map_vector::asset))
+        .route("/api/map/directions", get(trips::map_directions))
+        // Latest host GPS fix from gpsd (or the opt-in mock).
+        .route("/api/gps", get(gps::current))
         .route("/api/navigate/start", get(trips::navigate_start))
+        .route("/api/navigate/guide", post(guidance::start).get(guidance::current))
+        .route("/api/navigate/progress", post(guidance::progress))
+        .route("/api/navigate/stop", post(guidance::stop))
         .route("/api/diary", get(diary::list))
         .route("/api/diary/:date", get(diary::get_by_date))
         .route("/api/diary/search", get(diary::search))

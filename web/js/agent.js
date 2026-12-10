@@ -10,19 +10,12 @@ import { loadContextInsights } from './insights/insightCards.js';
 import { speak, stopSpeaking, startBargeInMonitor, stopBargeInMonitor } from './voice.js';
 import { setSphereState } from './sphere.js';
 import { refreshActiveTrip } from './gps.js';
-import { loadActiveRoute } from './map.js';
-import { startNavigator, isNavigatorActive } from './navigator.js';
+import { navigateInTraveler, isTravelerNavigating, tripChanged } from './travelerLink.js';
 import { getAiName, getOllamaModel, getThink } from './preferences.js';
 import { getDesktopSnapshot } from './desktop.js';
 import { pluginIconEl } from './pluginIcon.js';
 import { setDockStep, clearDockStep } from './dockStep.js';
 import { showImagePlaceholder, clearImagePlaceholder, showSongPlaceholder, clearSongPlaceholder, renderAgentMedia, appendToolCard } from './textInput.js';
-import {
-  fetchNavigationSession,
-  looksLikeNavigationRequest,
-  extractDestinationFromMessage,
-  agentFailedNavigation,
-} from './navigationApi.js';
 import { t, tp } from './i18n.js';
 
 const TRIP_ACTIONS = new Set(['create_trip', 'start_trip', 'end_trip']);
@@ -31,7 +24,7 @@ async function syncTripsAfterAgent(res) {
   if (!res?.actions_taken?.some((a) => TRIP_ACTIONS.has(a.action))) return;
 
   const trip = await refreshActiveTrip();
-  if (trip?.id) await loadActiveRoute(trip.id);
+  tripChanged(trip);
   window.dispatchEvent(new CustomEvent('trips:changed'));
 
   const tripAction = res.actions_taken.find((a) => TRIP_ACTIONS.has(a.action));
@@ -73,12 +66,12 @@ function pickPrimaryArtifact(artifacts) {
 function handleAgentArtifact(artifact) {
   if (!artifact || typeof artifact !== 'object') return;
   const saved = adoptArtifact(artifact);
-  if (isNavigatorActive()) return;
+  if (isTravelerNavigating()) return;
   renderArtifact(saved);
 }
 
 async function ingestAgentArtifacts(artifacts) {
-  if (isNavigatorActive()) return;
+  if (isTravelerNavigating()) return;
   if (!artifacts?.length) return;
   const ids = [];
   for (const art of artifacts) {
@@ -123,51 +116,20 @@ async function streamText(text, onStream, delayMs = 14, isCancelled = null) {
   }
 }
 
-async function handleNavigation(res, userMessage, context) {
-  if (res?.navigation) {
-    const started = await startNavigator(res.navigation);
-    if (started) {
-      window.dispatchEvent(new CustomEvent('app:toast', {
-        detail: {
-          message: t('agent.navigatingTo', { destination: res.navigation.destination },
-            `Navigating to ${res.navigation.destination}`),
-          type: 'info',
-        },
-      }));
-    }
-    return started;
+/** The assistant's `navigate_to` answered with a route: Traveler drives it. */
+async function handleNavigation(res) {
+  if (!res?.navigation) return false;
+  const started = await navigateInTraveler(res.navigation);
+  if (started) {
+    window.dispatchEvent(new CustomEvent('app:toast', {
+      detail: {
+        message: t('agent.navigatingTo', { destination: res.navigation.destination },
+          `Navigating to ${res.navigation.destination}`),
+        type: 'info',
+      },
+    }));
   }
-
-  if (!looksLikeNavigationRequest(userMessage) && !agentFailedNavigation(res)) {
-    return false;
-  }
-
-  const destination = extractDestinationFromMessage(userMessage);
-  if (!destination || context?.lat == null || context?.lon == null) {
-    return false;
-  }
-
-  try {
-    const session = await fetchNavigationSession({
-      destination,
-      from_lat: context.lat,
-      from_lon: context.lon,
-    });
-    const started = await startNavigator(session);
-    if (started) {
-      window.dispatchEvent(new CustomEvent('app:toast', {
-        detail: {
-          message: t('agent.navigatingTo', { destination: session.destination },
-            `Navigating to ${session.destination}`),
-          type: 'info',
-        },
-      }));
-    }
-    return started;
-  } catch (e) {
-    console.warn('Navigation fallback failed:', e);
-    return false;
-  }
+  return started;
 }
 
 function buildAgentBody(message, mode, context, voice = false, turnId = null, correction = false) {
@@ -545,7 +507,7 @@ export async function sendToAgent(message, mode, context, correction = false) {
 
     await ingestAgentArtifacts(res.artifacts);
 
-    await handleNavigation(res, message, context);
+    await handleNavigation(res);
 
     handleFocusPlugin(res);
     openFileFromAgent(res);
@@ -693,7 +655,7 @@ export async function sendToAgentCompose(message, context, { onStream, onDone, o
 
     await ingestAgentArtifacts(res.artifacts);
 
-    await handleNavigation(res, message, context);
+    await handleNavigation(res);
 
     handleFocusPlugin(res);
     openFileFromAgent(res);

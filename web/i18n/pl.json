@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} wtyczki",
   "plugins.countPlugins.many": "{count} wtyczek",
   "plugins.countPlugins.other": "{count} wtyczki",
-  "plugins.seeAllCount": "Pokaż wszystkie ({count})"
+  "plugins.seeAllCount": "Pokaż wszystkie ({count})",
+  "traveler.noDestination": "Ta karta nie wskazuje miejsca docelowego",
+  "artifacts.unavailable": "Karta niedostępna."
 }

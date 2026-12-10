@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} sovellusta",
   "plugins.countPlugins.one": "{count} laajennus",
   "plugins.countPlugins.other": "{count} laajennusta",
-  "plugins.seeAllCount": "Näytä kaikki ({count})"
+  "plugins.seeAllCount": "Näytä kaikki ({count})",
+  "traveler.noDestination": "Tässä kortissa ei ole määränpäätä",
+  "artifacts.unavailable": "Kortti ei ole käytettävissä."
 }

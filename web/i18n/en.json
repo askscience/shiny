@@ -1637,5 +1637,7 @@
   "plugins.countApps.other": "{count} apps",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} plugins",
-  "plugins.seeAllCount": "See all {count}"
+  "plugins.seeAllCount": "See all {count}",
+  "traveler.noDestination": "This card has no place to go to",
+  "artifacts.unavailable": "Card unavailable."
 }

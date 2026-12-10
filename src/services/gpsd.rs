@@ -1,42 +1,74 @@
+//! Host GPS through gpsd: keeps the latest TPV fix in memory for
+//! `GET /api/gps` (the Traveler window's "host" position source).
+//!
+//! The connection is retried with a growing pause (5 s up to 60 s), so a
+//! receiver plugged in later is picked up. There is no invented position:
+//! without gpsd, or without a 2D/3D fix, the snapshot has no fix. A moving
+//! test position is available only on request (`SHINY_GPS_MOCK=1`).
+
 use std::sync::Arc;
-use tokio::sync::Mutex;
-use tokio::net::TcpStream;
+use std::time::{Duration, Instant};
+
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::net::TcpStream;
+use tokio::sync::Mutex;
+
+/// A fix this old is no longer reported.
+const FIX_MAX_AGE: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone)]
 pub struct GpsPosition {
     pub latitude: f64,
     pub longitude: f64,
     pub altitude: Option<f64>,
+    /// Metres per second.
+    pub speed: Option<f64>,
+    /// Degrees from true north.
+    pub heading: Option<f64>,
+    /// Horizontal error estimate in metres, when gpsd gives one.
+    pub accuracy: Option<f64>,
+    pub timestamp: String,
+}
+
+#[derive(Default)]
+struct State {
+    fix: Option<(GpsPosition, Instant)>,
+    connected: bool,
+    mock: bool,
+}
+
+/// What `GET /api/gps` reports.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct GpsSnapshot {
+    /// A real (or requested mock) fix younger than 30 s.
+    pub available: bool,
+    pub connected: bool,
+    pub mock: bool,
+    pub fix: Option<FixJson>,
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct FixJson {
+    pub lat: f64,
+    pub lon: f64,
+    pub alt: Option<f64>,
     pub speed: Option<f64>,
     pub heading: Option<f64>,
-    pub timestamp: String,
+    pub accuracy: Option<f64>,
+    pub time: String,
+    pub age_ms: u64,
 }
 
 #[derive(Clone)]
 pub struct GpsdService {
     host: String,
     port: u16,
-    current: Arc<Mutex<GpsPosition>>,
-    connected: Arc<Mutex<bool>>,
+    state: Arc<Mutex<State>>,
 }
 
 impl GpsdService {
     pub fn new(host: String, port: u16) -> Self {
-        let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
-        Self {
-            host,
-            port,
-            current: Arc::new(Mutex::new(GpsPosition {
-                latitude: 0.0,
-                longitude: 0.0,
-                altitude: None,
-                speed: None,
-                heading: None,
-                timestamp: now,
-            })),
-            connected: Arc::new(Mutex::new(false)),
-        }
+        Self { host, port, state: Arc::new(Mutex::new(State::default())) }
     }
 
     pub async fn start(&self) {
@@ -44,119 +76,171 @@ impl GpsdService {
     }
 
     pub async fn start_tracked(&self) -> Option<tokio::task::JoinHandle<()>> {
-        let host = self.host.clone();
-        let port = self.port;
-        let current = self.current.clone();
-        let connected = self.connected.clone();
-
+        let state = self.state.clone();
+        if std::env::var("SHINY_GPS_MOCK").map(|v| v == "1").unwrap_or(false) {
+            tracing::info!("GPS: SHINY_GPS_MOCK=1, reporting a moving test position");
+            return Some(tokio::spawn(mock_loop(state)));
+        }
+        let addr = format!("{}:{}", self.host, self.port);
         Some(tokio::spawn(async move {
-            let addr = format!("{}:{}", host, port);
-
-            match TcpStream::connect(&addr).await {
-                Ok(stream) => {
-                    tracing::info!("Connected to GPSD at {}", addr);
-                    *connected.lock().await = true;
-
-                    let (reader, mut writer) = stream.into_split();
-
-                    let watch_cmd = "?WATCH={\"enable\":true,\"json\":true}\n";
-                    if let Err(e) = writer.write_all(watch_cmd.as_bytes()).await {
-                        tracing::warn!("Failed to send GPSD watch command: {}", e);
-                        *connected.lock().await = false;
-                        return;
+            let mut pause = Duration::from_secs(5);
+            let mut warned = false;
+            loop {
+                match TcpStream::connect(&addr).await {
+                    Ok(stream) => {
+                        tracing::info!("Connected to gpsd at {}", addr);
+                        warned = false;
+                        pause = Duration::from_secs(5);
+                        state.lock().await.connected = true;
+                        read_stream(stream, &state).await;
+                        let mut s = state.lock().await;
+                        s.connected = false;
+                        s.fix = None;
                     }
-
-                    let mut buf_reader = BufReader::new(reader);
-                    let mut line = String::new();
-
-                    loop {
-                        line.clear();
-                        match buf_reader.read_line(&mut line).await {
-                            Ok(0) => {
-                                tracing::warn!("GPSD connection closed");
-                                *connected.lock().await = false;
-                                break;
-                            }
-                            Ok(_) => {
-                                if let Some(pos) = parse_tpv(&line) {
-                                    *current.lock().await = pos;
-                                }
-                            }
-                            Err(e) => {
-                                tracing::warn!("GPSD read error: {}", e);
-                                *connected.lock().await = false;
-                                break;
-                            }
+                    Err(e) => {
+                        if !warned {
+                            tracing::info!("gpsd not reachable at {} ({}); host GPS off, retrying", addr, e);
+                            warned = true;
                         }
                     }
                 }
-                Err(e) => {
-                    tracing::warn!(
-                        "Cannot connect to GPSD at {} ({}). Using mock data.",
-                        addr, e
-                    );
-                    *connected.lock().await = false;
-                }
+                tokio::time::sleep(pause).await;
+                pause = (pause * 2).min(Duration::from_secs(60));
             }
-
-            Self::mock_gps_loop(current, connected).await;
         }))
     }
 
-    async fn mock_gps_loop(
-        current: Arc<Mutex<GpsPosition>>,
-        _connected: Arc<Mutex<bool>>,
-    ) {
-        let mut lat = 48.8566;
-        let mut lon = 2.3522;
-
-        loop {
-            tokio::time::sleep(tokio::time::Duration::from_secs(10)).await;
-
-            lat += (rand::random::<f64>() - 0.5) * 0.001;
-            lon += (rand::random::<f64>() - 0.5) * 0.001;
-
-            let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
-            let pos = GpsPosition {
-                latitude: lat,
-                longitude: lon,
-                altitude: Some(35.0 + rand::random::<f64>() * 5.0),
-                speed: Some(rand::random::<f64>() * 30.0),
-                heading: Some(rand::random::<f64>() * 360.0),
-                timestamp: now,
-            };
-
-            *current.lock().await = pos;
-        }
+    pub async fn is_connected(&self) -> bool {
+        self.state.lock().await.connected
     }
 
-    pub async fn is_connected(&self) -> bool {
-        *self.connected.lock().await
+    pub async fn snapshot(&self) -> GpsSnapshot {
+        let s = self.state.lock().await;
+        let fix = s.fix.as_ref().and_then(|(p, at)| {
+            let age = at.elapsed();
+            (age <= FIX_MAX_AGE).then(|| FixJson {
+                lat: p.latitude,
+                lon: p.longitude,
+                alt: p.altitude,
+                speed: p.speed,
+                heading: p.heading,
+                accuracy: p.accuracy,
+                time: p.timestamp.clone(),
+                age_ms: age.as_millis() as u64,
+            })
+        });
+        GpsSnapshot { available: fix.is_some(), connected: s.connected, mock: s.mock, fix }
     }
 }
 
-fn parse_tpv(line: &str) -> Option<GpsPosition> {
-    if !line.contains("\"class\":\"TPV\"") {
+async fn read_stream(stream: TcpStream, state: &Arc<Mutex<State>>) {
+    let (reader, mut writer) = stream.into_split();
+    if let Err(e) = writer.write_all(b"?WATCH={\"enable\":true,\"json\":true}\n").await {
+        tracing::warn!("gpsd watch command failed: {}", e);
+        return;
+    }
+    let mut lines = BufReader::new(reader).lines();
+    loop {
+        match lines.next_line().await {
+            Ok(Some(line)) => {
+                if let Some(update) = parse_tpv(&line) {
+                    state.lock().await.fix = update.map(|p| (p, Instant::now()));
+                }
+            }
+            Ok(None) => {
+                tracing::info!("gpsd connection closed");
+                return;
+            }
+            Err(e) => {
+                tracing::warn!("gpsd read error: {}", e);
+                return;
+            }
+        }
+    }
+}
+
+async fn mock_loop(state: Arc<Mutex<State>>) {
+    let (mut lat, mut lon) = (45.4642_f64, 9.19_f64);
+    {
+        let mut s = state.lock().await;
+        s.mock = true;
+        s.connected = true;
+    }
+    loop {
+        lat += 0.00008;
+        lon += 0.00005;
+        let pos = GpsPosition {
+            latitude: lat,
+            longitude: lon,
+            altitude: Some(120.0),
+            speed: Some(9.0),
+            heading: Some(32.0),
+            accuracy: Some(8.0),
+            timestamp: chrono::Utc::now().to_rfc3339(),
+        };
+        state.lock().await.fix = Some((pos, Instant::now()));
+        tokio::time::sleep(Duration::from_secs(1)).await;
+    }
+}
+
+/// `None` for lines that are not TPV reports; `Some(None)` for a TPV
+/// without a usable fix (mode below 2), which clears the last one.
+fn parse_tpv(line: &str) -> Option<Option<GpsPosition>> {
+    if !line.contains("\"TPV\"") {
         return None;
     }
-
     let v: serde_json::Value = serde_json::from_str(line).ok()?;
-
-    let lat = v.get("lat")?.as_f64()?;
-    let lon = v.get("lon")?.as_f64()?;
-
-    let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
-
-    Some(GpsPosition {
+    if v.get("class").and_then(|c| c.as_str()) != Some("TPV") {
+        return None;
+    }
+    let mode = v.get("mode").and_then(|m| m.as_i64()).unwrap_or(0);
+    let (Some(lat), Some(lon)) = (
+        v.get("lat").and_then(|x| x.as_f64()),
+        v.get("lon").and_then(|x| x.as_f64()),
+    ) else {
+        return Some(None);
+    };
+    if mode < 2 {
+        return Some(None);
+    }
+    let num = |k: &str| v.get(k).and_then(|x| x.as_f64());
+    let accuracy = match (num("eph"), num("epx"), num("epy")) {
+        (Some(h), _, _) => Some(h),
+        (None, Some(x), Some(y)) => Some(x.max(y)),
+        _ => None,
+    };
+    Some(Some(GpsPosition {
         latitude: lat,
         longitude: lon,
-        altitude: v.get("alt").and_then(|v| v.as_f64()),
-        speed: v.get("speed").and_then(|v| v.as_f64()),
-        heading: v.get("track").and_then(|v| v.as_f64()),
+        altitude: num("altMSL").or_else(|| num("alt")),
+        speed: num("speed"),
+        heading: num("track"),
+        accuracy,
         timestamp: v
             .get("time")
-            .and_then(|v| v.as_str())
-            .unwrap_or(&now)
-            .to_string(),
-    })
+            .and_then(|t| t.as_str())
+            .map(str::to_string)
+            .unwrap_or_else(|| chrono::Utc::now().to_rfc3339()),
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tpv_with_fix() {
+        let p = parse_tpv(r#"{"class":"TPV","mode":3,"lat":45.1,"lon":9.2,"track":90.5,"speed":3.0,"eph":6.0,"time":"2026-12-10T10:00:00Z"}"#)
+            .unwrap()
+            .unwrap();
+        assert_eq!(p.latitude, 45.1);
+        assert_eq!(p.heading, Some(90.5));
+        assert_eq!(p.accuracy, Some(6.0));
+    }
+
+    #[test]
+    fn tpv_without_fix_clears() {
+        assert!(parse_tpv(r#"{"class":"TPV","mode":1}"#).unwrap().is_none());
+        assert!(parse_tpv(r#"{"class":"SKY","satellites":[]}"#).is_none());
+    }
 }

@@ -990,6 +990,7 @@ html[data-motion='depth'] .ui-panes.is-stacked .ui-pane:not(.is-floor) { transit
 @media (prefers-reduced-motion: reduce) {
   .ui-panes.is-stacked .ui-pane:not(.is-floor) { transition: none !important; }
 }
+.ui-panes--instant.is-stacked .ui-pane:not(.is-floor) { transition: none !important; }
 
 /* resizeHandle: a thin grab strip over a column edge; a hairline shows on hover and drag. */
 .ui-resize-handle { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -5px; z-index: 6; cursor: col-resize; touch-action: none; outline: none; }

@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} appar",
   "plugins.countPlugins.one": "{count} tillägg",
   "plugins.countPlugins.other": "{count} tillägg",
-  "plugins.seeAllCount": "Visa alla ({count})"
+  "plugins.seeAllCount": "Visa alla ({count})",
+  "traveler.noDestination": "Det här kortet anger ingen plats att åka till",
+  "artifacts.unavailable": "Kortet är inte tillgängligt."
 }

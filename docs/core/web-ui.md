@@ -118,7 +118,7 @@ The shell is split by concern. Grouped:
 | `fonts.js` | Installed-font picker. |
 | `insights/` | Destination insight cards. |
 | `touchbar.js`, `touchbarShared.js` | Touch Bar action vocabulary. |
-| `gps.js`, `map.js`, `navigator.js`, `navigationApi.js` | Travel surfaces. |
+| `gps.js`, `travelerLink.js` | The position service (device, computer GPS, hand-set) and the hand-offs to the Traveler window. |
 | `keyboard.js` | Virtual keyboard (chrome). |
 | `background.js` | Desktop background. |
 | `bootScreen.js` | Boot splash. |
@@ -221,7 +221,7 @@ frame carries a click bridge of its own (see `plugins/mail/web/plugin.js`).
 ## CSS
 
 Global shell styles live in `web/css/` (`app.css`, `tiles.css`, `sphere.css`,
-`fullscreen.css`, `overview.css`, `keyboard.css`, `navigator.css`,
+`fullscreen.css`, `overview.css`, `keyboard.css`,
 `settings.css`, `plugins.css`, `text-input.css`, `background.css`,
 `boot.css`). Tokens come from the active theme (see
 [themes & icons](themes-icons.md)). Vendored third-party assets sit in

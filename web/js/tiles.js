@@ -34,13 +34,13 @@ import {
   setFullscreenSurfaceProvider, fullscreenWindow,
 } from './fullscreen.js';
 import { apiFetch } from './api.js';
-import { navigateToDestination } from './map.js';
 import {
-  artifactPanel, icon, installGlow, refreshGlow, createRim, setGlow, glowFromDrawable,
+  artifactPanel, icon, installGlow, refreshGlow,
   windowEnter, windowExit, layoutShift,
 } from '../ui/index.js';
 import { getDockSummaries } from './artifactStore.js';
-import { loadPluginCatalog } from './i18n.js';
+import { loadPluginCatalog, t } from './i18n.js';
+import { artifactDestination, directionsInTraveler } from './travelerLink.js';
 import { webAppSurface, forgetWebAppSurface } from './webAppSurface.js';
 
 import { PHONE_QUERY, MOBILE_PORTRAIT_QUERY } from './viewport.js';
@@ -49,7 +49,6 @@ import { createWorkspaceSlide } from './desktop/workspaceSlide.js';
 import { createTransition } from './gestureTransition.js';
 import { pluginName } from './pluginName.js';
 
-const MAP_TILE_PLUGIN = 'traveler';
 
 /* Built-in windows (settings, plugins) live in the shared registry so the
  * tray, workspace bar and context menu can recognise them too. */
@@ -81,9 +80,6 @@ const surfaceLoads = new Map(); // name -> in-flight surface import
 window.addEventListener('locale:change', () => {
   for (const url of surfaceUrls.values()) void loadPluginCatalog(url);
 });
-let mapTileEl = null;          // the tile hosting the map DOM
-let mapRimEl = null;           // the map's on-top ambient rim glow
-let mapGlowTimer = null;       // debounce for the map glow sample
 let activePhonePlugin = null;  // the window shown on a phone (one at a time)
 let phoneHome = false;         // phone: the home screen is up, every window behind it
 let phoneOrder = [];           // phone: the windows of the active workspace, in order
@@ -99,14 +95,11 @@ function pluginLabel(name) {
  *  window is not on the desktop. */
 function surfacePlugins() {
   const out = [];
-  if (openWindows.has(MAP_TILE_PLUGIN) && isPluginActive(MAP_TILE_PLUGIN)) {
-    out.push(MAP_TILE_PLUGIN);
-  }
   // Built-in windows are listed even while their module is still importing, so
   // a restored window is not pruned from its saved workspace before it mounts.
   for (const name of coreOpen) out.push(name);
   for (const name of openWindows) {
-    if (name === MAP_TILE_PLUGIN || isCoreWindow(name)) continue;
+    if (isCoreWindow(name)) continue;
     if (isPluginActive(name) && surfaceModules.has(name)) out.push(name);
   }
   return out;
@@ -129,7 +122,6 @@ function ensureWebAppSurface(name) {
  * fifteen modules at boot.
  */
 async function ensureSurface(name) {
-  if (name === MAP_TILE_PLUGIN) return true;
   const meta = pluginCatalog.get(name);
   if (!meta || (!meta.surface && !meta.web_app)) {
     // The plugin went away while its surface was loaded: drop the stale module.
@@ -348,9 +340,7 @@ async function refreshCatalog(force = false) {
   // A window only lives while its plugin is active and has a surface. A
   // deactivation (or an uninstalled plugin) takes its saved window with it.
   for (const name of [...openWindows]) {
-    if (name === MAP_TILE_PLUGIN) {
-      if (!isPluginActive(name)) openWindows.delete(name);
-    } else if (!isCoreWindow(name)
+    if (!isCoreWindow(name)
       && !surfaceModules.has(name)
       && !surfaceLoads.has(name)) {
       openWindows.delete(name);
@@ -361,128 +351,10 @@ async function refreshCatalog(force = false) {
   catalogReady = true;
 }
 
-/* ── Map tile (traveler plugin window) ─────────────────────── */
-
-/** Detach the map DOM into its tile, keeping a placeholder to restore it. */
-function mountMapTile() {
-  if (mapTileEl) return;
-
-  const stage = document.createElement('div');
-  stage.id = 'map-stage';
-  const mapDiv = document.createElement('div');
-  mapDiv.id = 'map';
-  stage.appendChild(mapDiv);
-
-  mapTileEl = document.createElement('section');
-  mapTileEl.className = 'tile tile--map';
-  mapTileEl.dataset.plugin = MAP_TILE_PLUGIN;
-  mapTileEl.appendChild(stage);
-
-  // The map is opaque and full-bleed, so a behind-content glow would never
-  // show. The map window uses the on-top rim variant instead; it inherits the
-  // Tier 0 colours from the tile and is upgraded with a sampled map tile.
-  mapRimEl = createRim(mapTileEl);
-
-  // Saved-cards dock lives INSIDE the traveler window (top-right, over the
-  // map) instead of above the voice bar. artifacts.js renders the buttons
-  // into #map-tile-dock-icons and hides the old chrome-bottom dock.
-  const tileDock = document.createElement('div');
-  tileDock.id = 'map-tile-dock';
-  tileDock.className = 'map-tile-dock hidden';
-  tileDock.setAttribute('aria-label', 'Saved cards');
-  const tileDockIcons = document.createElement('div');
-  tileDockIcons.id = 'map-tile-dock-icons';
-  tileDock.appendChild(tileDockIcons);
-  mapTileEl.appendChild(tileDock);
-}
-
-/* Map → ambient rim: sample the centre OpenStreetMap tile and mirror it,
-   falling back to the Tier 0 colour rim whenever the fetch/decode fails
-   (offline, tainted canvas, blocked host). */
-function lonLatToTile(lon, lat, z) {
-  const n = 2 ** z;
-  const latRad = (lat * Math.PI) / 180;
-  return {
-    x: Math.floor(((lon + 180) / 360) * n),
-    y: Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n),
-  };
-}
-
-/** Invert a tile's lightness while keeping its hues, like the dark map's
- *  CSS filter, so the dark rim matches the dark map. */
-function darkTileCanvas(img) {
-  const w = img.naturalWidth;
-  const h = img.naturalHeight;
-  if (!w || !h) return null;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  try {
-    ctx.drawImage(img, 0, 0);
-    const data = ctx.getImageData(0, 0, w, h);
-    const px = data.data;
-    for (let i = 0; i < px.length; i += 4) {
-      const r = px[i], g = px[i + 1], b = px[i + 2];
-      const shift = 255 - Math.max(r, g, b) - Math.min(r, g, b);
-      px[i] = r + shift;
-      px[i + 1] = g + shift;
-      px[i + 2] = b + shift;
-    }
-    ctx.putImageData(data, 0, 0);
-    return c;
-  } catch (_) {
-    return null; // tainted canvas
-  }
-}
-
-async function sampleMapGlow(view) {
-  if (!mapRimEl || !view) return;
-  const z = Math.max(3, Math.min(10, Math.round(view.zoom || 8)));
-  const { x, y } = lonLatToTile(view.lon, view.lat, z);
-  const url = `/api/map/tiles/${z}/${x}/${y}.png`;
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  await new Promise((resolve) => {
-    img.onload = resolve;
-    img.onerror = resolve;
-    img.src = url;
-  });
-  const source = view.mode === 'light' ? img : darkTileCanvas(img);
-  const css = glowFromDrawable(source, 96);
-  if (css) setGlow(mapRimEl, css);
-}
-
-function scheduleMapGlow(view) {
-  window.clearTimeout(mapGlowTimer);
-  mapGlowTimer = window.setTimeout(() => void sampleMapGlow(view), 250);
-}
-
-/** Remove the map tile from the grid (traveler deactivated or uninstalled). */
-function unmountMapTile() {
-  openWindows.delete(MAP_TILE_PLUGIN);
-  mapTileEl?.remove();
-  mapTileEl = null;
-  mapRimEl = null;
-}
-
-function resizeMapSoon() {
-  window.dispatchEvent(new Event('map:resize'));
-  requestAnimationFrame(() => window.dispatchEvent(new Event('map:resize')));
-  setTimeout(() => window.dispatchEvent(new Event('map:resize')), 200);
-}
-
 /* ── Layout ─────────────────────────────────────────────────── */
 
 /** Get (lazily mounting) the tile element for a plugin's window. */
 function elementForTile(name) {
-  if (name === MAP_TILE_PLUGIN) {
-    // Mount the map tile the first time the traveler window appears (it must
-    // exist in the DOM before initMap() looks for #map).
-    if (!mapTileEl) mountMapTile();
-    return mapTileEl;
-  }
   return surfaceModules.get(name)?.mount?.() || null;
 }
 
@@ -543,17 +415,13 @@ export async function openPluginWindow(name, { focus = false } = {}) {
     await refreshCatalog(true);
   }
 
-  if (name !== MAP_TILE_PLUGIN) {
-    if (!pluginCatalog.has(name)) await refreshCatalog();
-    const meta = pluginCatalog.get(name);
-    if (!meta || (!meta.surface && !meta.web_app)) return false;
-    openWindows.add(name);
-    if (!await ensureSurface(name)) {
-      openWindows.delete(name);
-      return false;
-    }
-  } else {
-    openWindows.add(name);
+  if (!pluginCatalog.has(name)) await refreshCatalog();
+  const meta = pluginCatalog.get(name);
+  if (!meta || (!meta.surface && !meta.web_app)) return false;
+  openWindows.add(name);
+  if (!await ensureSurface(name)) {
+    openWindows.delete(name);
+    return false;
   }
 
   renderTiles();
@@ -581,7 +449,7 @@ function finishClosePluginWindow(name) {
   if (!openWindows.has(name)) return;
   openWindows.delete(name);
   if (fullscreenWindow() === name) exitWindowFullscreen();
-  if (name !== MAP_TILE_PLUGIN) {
+  {
     if (webApps.has(name)) {
       // Drop the frame entirely: a closed app must not keep running off
       // screen. Reopening builds a fresh surface.
@@ -717,7 +585,6 @@ export function getPluginTile(name) {
   } else if (!openWindows.has(name)) {
     return null;
   }
-  if (name === MAP_TILE_PLUGIN) return mapTileEl;
   return surfaceModules.get(name)?.getElement?.() || null;
 }
 
@@ -933,11 +800,6 @@ function renderTiles() {
 
   const items = [];
   if (phone) {
-    // Navigation always lives on the map — surface it if a route is live.
-    if (document.body.classList.contains('navigator-active')) {
-      activePhonePlugin = MAP_TILE_PLUGIN;
-      phoneHome = false;
-    }
     if (!visible.includes(activePhonePlugin)) activePhonePlugin = visible[0] || null;
     phoneOrder = visible.slice();
 
@@ -983,7 +845,6 @@ function renderTiles() {
   // The dock moved into the traveler window — re-render it whenever tiles
   // change so it follows the tile (activation toggles, layout switches).
   window.dispatchEvent(new CustomEvent('artifact:dock', { detail: getDockSummaries() }));
-  resizeMapSoon();
 
   // A window being opened is raised (above, before the layout) but deliberately
   // NOT focused. Focus mode is the user's explicit choice — the eye button, the
@@ -1105,7 +966,6 @@ export function stepPhoneWindow(dir) {
 /* ── Full-screen focus ─────────────────────────────────────── */
 
 function focusPlugin(name) {
-  if (document.body.classList.contains('navigator-active')) return;
   if (!surfacePlugins().includes(name)) return;
 
   // Phone: one window at a time — switching is the whole gesture.
@@ -1156,21 +1016,16 @@ function unfocus() {
 /* Kept for plugins whose window content is artifact-like detail. The map tile
  * uses grid focus instead. */
 
+/** A card's "Directions" opens Traveler's route planner to its place. */
 async function onTileNavigate(artifact) {
-  const result = await navigateToDestination(artifact);
-  if (result?.ok) {
-    const msg = result.mode === 'direct'
-      ? 'Straight line from your location — full driving route could not be loaded'
-      : 'Driving route from your location — pinch or drag the map to explore';
-    window.dispatchEvent(new CustomEvent('app:toast', { detail: { message: msg, type: 'info' } }));
-  } else if (artifact.coordinates || artifact.actions?.some((a) => a.tool === 'map_route')) {
-    const msg = artifact._routeError || 'Could not load driving route — try again in a moment';
-    window.dispatchEvent(new CustomEvent('app:toast', { detail: { message: msg, type: 'error' } }));
-  } else {
-    window.dispatchEvent(new CustomEvent('app:toast', {
-      detail: { message: 'No destination coordinates for this plan', type: 'error' },
-    }));
+  const dest = artifactDestination(artifact);
+  if (dest) {
+    await directionsInTraveler(dest);
+    return;
   }
+  window.dispatchEvent(new CustomEvent('app:toast', {
+    detail: { message: t('traveler.noDestination', null, 'This card has no place to go to'), type: 'error' },
+  }));
 }
 
 function onTileAction(action, artifact) {
@@ -1199,7 +1054,7 @@ export async function openArtifactOverlay(pluginName, artifactId) {
   } catch (_) {
     const empty = document.createElement('p');
     empty.className = 'tile-empty';
-    empty.textContent = 'Card unavailable.';
+    empty.textContent = t('artifacts.unavailable', null, 'Card unavailable.');
     overlayBody.appendChild(empty);
   }
   overlay.classList.remove('hidden');
@@ -1215,7 +1070,6 @@ function closeOverlay() {
 /* ── In-tile artifact sheet (plugin output stays inside its window) ── */
 
 function tileForPlugin(name) {
-  if (name === MAP_TILE_PLUGIN) return mapTileEl;
   return surfaceModules.get(name)?.getElement?.()
     || grid?.querySelector(`[data-plugin="${CSS.escape(name)}"]`)
     || null;
@@ -1341,9 +1195,6 @@ export function initTileManager() {
   // So does turning the screen (which switches the workspace system off/on).
   MOBILE_PORTRAIT_QUERY.addEventListener('change', () => renderTiles());
 
-  // The map broadcasts its view so the traveler window's rim can mirror it.
-  window.addEventListener('map:view', (e) => scheduleMapGlow(e.detail));
-
   // Tier 0 glow colours are seeded from the accent + a per-window partner hue;
   // repaint them when the theme or accent changes.
   for (const evt of ['theme:change', 'appearance:change']) {
@@ -1354,17 +1205,6 @@ export function initTileManager() {
     });
   }
 
-  // Starting a route on a phone must surface the map window.
-  const bodyObserver = new MutationObserver(() => {
-    if (PHONE_QUERY.matches
-      && document.body.classList.contains('navigator-active')
-      && activePhonePlugin !== MAP_TILE_PLUGIN) {
-      activePhonePlugin = MAP_TILE_PLUGIN;
-      renderTiles();
-    }
-  });
-  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
   window.addEventListener('plugin:focus', (e) => {
     const name = e.detail?.name;
     // Updates has no window: its place is the Plugins window's Updates section.
@@ -1373,7 +1213,6 @@ export function initTileManager() {
   });
   window.addEventListener('plugins:changed', async (e) => {
     await refreshCatalog(true);
-    if (!isPluginActive(MAP_TILE_PLUGIN)) unmountMapTile();
     if (!surfacePlugins().includes(activePhonePlugin)) activePhonePlugin = null;
     renderTiles();
     // A plugin just opened from the tray, launcher, Plugins page or the AI —
@@ -1391,5 +1230,4 @@ export function refreshTiles() {
   renderTiles();
 }
 
-export { mountMapTile, unmountMapTile };
 export { isCoreWindow } from './coreWindows.js';

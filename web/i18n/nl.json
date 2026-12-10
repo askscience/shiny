@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} apps",
   "plugins.countPlugins.one": "{count} plug-in",
   "plugins.countPlugins.other": "{count} plug-ins",
-  "plugins.seeAllCount": "Alles tonen ({count})"
+  "plugins.seeAllCount": "Alles tonen ({count})",
+  "traveler.noDestination": "Deze kaart noemt geen plek om naartoe te gaan",
+  "artifacts.unavailable": "Kaart niet beschikbaar."
 }

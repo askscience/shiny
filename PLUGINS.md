@@ -1192,7 +1192,7 @@ How plugin content reaches the eye:
   reuse a name from the shared catalog (`web/ui/icons/INDEX.md`); never draw new
   SVG.
 - **Accent & gradient** are chosen per user in *Settings → Appearance* and
-  apply everywhere, including the Leaflet map colors and the voice bar glow
+  apply everywhere, including the map's route colours and the voice bar glow
   (via the `appearance:change` window event).
 - **When plugin web assets land** (roadmap item), plugin pages must load
   `/ui/ui.css` + `/ui/index.js` and build with those components instead of
@@ -1383,9 +1383,9 @@ Rules:
   copy in the top-bar Clipboard history, `readClipboardText()` reads the OS
   clipboard (mirror fallback when the webview refuses the async read). See
   `docs/core/clipboard.md`.
-- The **traveler** window is core-hosted (it is the Leaflet map and ships no
-  `web/plugin.js`), so core supplies its app entry — *Center on my position*
-  (`refreshGpsPosition()`).
+- The **traveler** window is the plugin's own `web/plugin.js` (the map,
+  directions and navigation); its right-click entries (*Directions to here*,
+  *Centre on my position*, the map style) come from its `contextMenu()`.
 
 ### Plugin icon
 

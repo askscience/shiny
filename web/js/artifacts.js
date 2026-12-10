@@ -8,12 +8,10 @@ import {
   destinationKeyForArtifact,
   setActiveDestination,
 } from './artifactStore.js';
-import { previewDestination } from './map.js';
+import { artifactDestination } from './travelerLink.js';
 import { isPluginActive } from './activePlugins.js';
 import { openArtifactInTile } from './tiles.js';
-import { dockButton, iconForArtifact, labelForArtifact, listReveal, cardEnter } from '../ui/index.js';
-import { artifactBelongsTo as belongsTo } from './artifactStore.js';
-import { t, tp } from './i18n.js';
+import { t } from './i18n.js';
 
 const panel = document.getElementById('travel-panel');
 const backdrop = document.getElementById('travel-panel-backdrop');
@@ -21,12 +19,6 @@ const dock = document.getElementById('artifact-dock');
 const dockIcons = document.getElementById('artifact-dock-icons');
 let currentArtifact = null;
 let activeArtifactId = null;
-
-/** One dock icon per topic slot (overview + 3 themes). */
-const MAX_VISIBLE = 4;
-
-/** The tile dock's cards at its last render: only newcomers are revealed. */
-let tileDockSeen = new Set();
 
 function closePanel() {
   panel?.classList.remove('visible');
@@ -40,8 +32,10 @@ function closePanel() {
   }, 400);
 }
 
+/** An open Traveler window marks the card's place (it never opens itself). */
 function applyMapForArtifact(artifact) {
-  previewDestination(artifact);
+  const place = artifactDestination(artifact);
+  if (place) window.dispatchEvent(new CustomEvent('traveler:preview', { detail: { place, artifact } }));
 }
 
 /**
@@ -166,90 +160,16 @@ function dockStepLive() {
   return !!stepEl && !stepEl.classList.contains('hidden') && !!stepEl.textContent.trim();
 }
 
-export function renderArtifactDock(artifacts) {
-  // The cards' dock lives INSIDE the traveler window, and only there — even on
-  // phones where another window is currently shown.
-  const tileDock = document.getElementById('map-tile-dock');
-  const tileDockIcons = document.getElementById('map-tile-dock-icons');
-  const inTile = !!tileDock && isPluginActive('traveler');
-
-  // A dock inside a window shows that window's own cards and nothing else. The
-  // docklist comes from the store, which holds every plugin's artifacts, so an
-  // unfiltered render put a browser page (labelled with its raw URL, since that
-  // is a browser card's title) inside the traveler window. Whoever draws a dock
-  // states whose it is; `null` means the unscoped chrome dock.
-  const dockPlugin = inTile ? 'traveler' : null;
-  const list = (dockPlugin
-    ? (artifacts || []).filter((a) => belongsTo(a, dockPlugin))
-    : artifacts) || [];
-  document.body.classList.toggle('tile-dock-active', inTile);
-  const tileDockWasHidden = !tileDock || tileDock.classList.contains('hidden');
-  if (tileDock) tileDock.classList.toggle('hidden', !inTile || !list.length);
-  if (tileDock) labelTileDock(tileDock, tileDockIcons, list.length);
-
-  // Saved cards live only in the traveler window's own dock. The chrome dock
-  // above the bottom bar is the agent's status bubble and the composer, never
-  // a list of cards: it used to take the cards whenever the traveler window
-  // was not showing its dock, and a travel plan made in one chat then sat
-  // above the dock through every other task.
+export function renderArtifactDock() {
+  // Saved cards live in Traveler's own window (its Saved section) and in the
+  // windows that own them. The chrome dock above the bottom bar carries the
+  // agent's step bubble and the composer, never a list of cards: a travel plan
+  // made in one chat would otherwise sit above the dock through every task.
   const composeOpen = document.body.classList.contains('compose-active');
   if (dock) {
     for (const stale of dockIcons ? [...dockIcons.children] : []) stale.remove();
-    if (!composeOpen && !dockStepLive()) dock.classList.add('hidden');
-    else dock.classList.remove('hidden');
+    dock.classList.toggle('hidden', !composeOpen && !dockStepLive());
   }
-  if (!inTile || !tileDock || !tileDockIcons) return;
-  const iconsEl = tileDockIcons;
-  iconsEl.innerHTML = '';
-
-  const visible = list.slice(0, MAX_VISIBLE);
-  const overflow = list.length - visible.length;
-
-  const fresh = [];
-  visible.forEach((item) => {
-    const btn = dockButton({
-      icon: iconForArtifact(item),
-      label: labelForArtifact(item),
-      active: item.id === activeArtifactId,
-      onClick: () => openSavedArtifact(item.id),
-    });
-    iconsEl.appendChild(btn);
-    if (!tileDockSeen.has(item.id)) fresh.push(btn);
-  });
-
-  if (overflow > 0) {
-    iconsEl.appendChild(dockButton({
-      text: `+${overflow}`,
-      label: tp('artifacts.moreSaved', overflow, null, `${overflow} more saved cards`),
-      onClick: () => openSavedArtifact(list[MAX_VISIBLE].id),
-    }));
-  }
-
-  // The dock arriving is a card entering; a card saved into a dock already
-  // showing is a list reveal of just the newcomer (not every re-render).
-  if (tileDockWasHidden && list.length) {
-    void cardEnter(tileDock);
-    void listReveal(iconsEl.children);
-  } else if (fresh.length) {
-    void listReveal(fresh);
-  }
-  tileDockSeen = new Set(visible.map((item) => item.id));
-}
-
-/**
- * The tile dock's accessible name and its mono eyebrow ("SAVED · 3"). The dock
- * element is built by tiles.js; the eyebrow is added here, once.
- */
-function labelTileDock(tileDock, iconsEl, count) {
-  tileDock.setAttribute('aria-label', t('hud.savedCards', null, 'Saved cards'));
-  let eyebrow = tileDock.querySelector(':scope > .map-tile-dock-eyebrow');
-  if (!eyebrow) {
-    eyebrow = document.createElement('span');
-    eyebrow.className = 'map-tile-dock-eyebrow';
-    eyebrow.setAttribute('aria-hidden', 'true');
-    tileDock.insertBefore(eyebrow, iconsEl || tileDock.firstChild);
-  }
-  eyebrow.textContent = `${t('artifacts.dockEyebrow', null, 'Saved')} · ${count}`;
 }
 
 export function initArtifactDock() {

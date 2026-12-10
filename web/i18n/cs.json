@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} pluginy",
   "plugins.countPlugins.many": "{count} pluginu",
   "plugins.countPlugins.other": "{count} pluginů",
-  "plugins.seeAllCount": "Zobrazit vše ({count})"
+  "plugins.seeAllCount": "Zobrazit vše ({count})",
+  "traveler.noDestination": "Tato karta neuvádí žádné místo, kam jet",
+  "artifacts.unavailable": "Karta není k dispozici."
 }

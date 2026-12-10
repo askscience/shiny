@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.two": "{count} vtičnika",
   "plugins.countPlugins.few": "{count} vtičniki",
   "plugins.countPlugins.other": "{count} vtičnikov",
-  "plugins.seeAllCount": "Prikaži vse ({count})"
+  "plugins.seeAllCount": "Prikaži vse ({count})",
+  "traveler.noDestination": "Ta kartica ne navaja kraja, kamor bi šli",
+  "artifacts.unavailable": "Kartica ni na voljo."
 }

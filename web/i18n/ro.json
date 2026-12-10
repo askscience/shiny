@@ -1624,5 +1624,7 @@
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.few": "{count} pluginuri",
   "plugins.countPlugins.other": "{count} de pluginuri",
-  "plugins.seeAllCount": "Vezi toate ({count})"
+  "plugins.seeAllCount": "Vezi toate ({count})",
+  "traveler.noDestination": "Acest card nu indică niciun loc spre care să mergi",
+  "artifacts.unavailable": "Card indisponibil."
 }

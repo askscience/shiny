@@ -60,6 +60,7 @@ export function paneStack(root, { panes = [], compactWhen = null, onChange = nul
   /** Ids on the stack above the floor, in order. */
   const open = [];
   let stacked = false;
+  let measured = false;
   let releaseBack = null;
   /** The element focused before the first pane was pushed. */
   let trigger = null;
@@ -118,10 +119,21 @@ export function paneStack(root, { panes = [], compactWhen = null, onChange = nul
     const width = tile?.clientWidth || root.clientWidth;
     const phone = isPhone();
     const want = compactWhen ? !!compactWhen({ width, phone }) : (phone || (width > 0 && width <= COMPACT_MAX));
-    if (want === stacked) return;
+    // Not laid out yet (built before it was attached): nothing has been shown.
+    const laidOut = phone || width > 0;
+    if (want === stacked) { if (laidOut) measured = true; return; }
     stacked = want;
     for (const p of list) ensureBack(p);
+    // The first layout is not a move: closed panes start off-screen instead
+    // of sliding out (and showing, mid-slide) when the window first opens.
+    const instant = !measured;
+    if (laidOut) measured = true;
+    if (instant) root.classList.add('ui-panes--instant');
     paint();
+    if (instant) {
+      const raf = globalThis.requestAnimationFrame || ((fn) => setTimeout(fn, 16));
+      raf(() => raf(() => root.classList.remove('ui-panes--instant')));
+    }
     emit();
   }
 

@@ -17,7 +17,6 @@
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/sphere.css">
   <link rel="stylesheet" href="/css/text-input.css">
-  <link rel="stylesheet" href="/css/navigator.css">
   <link rel="stylesheet" href="/css/tiles.css">
   <link rel="stylesheet" href="/css/widgets.css">
   <link rel="stylesheet" href="/css/fullscreen.css">
@@ -125,11 +124,8 @@
     <!-- Window overview (three-finger swipe up): dims the desktop while
          overview.js lays every open window out as a live grid. -->
     <div id="overview-backdrop" class="overview-backdrop hidden" aria-hidden="true"></div>
-    <!-- Plugin window grid: every plugin with an interface lives in a tile
-         (traveler's map = the "traveler" tile). -->
+    <!-- Plugin window grid: every plugin with an interface lives in a tile. -->
     <div id="tile-grid"></div>
-
-    <div id="map-vignette" aria-hidden="true"></div>
 
     <div id="insight-cards" class="hidden" aria-live="polite" aria-label="Destination insights" data-i18n-aria-label="hud.insights"></div>
 
@@ -161,7 +157,6 @@
         </div>
         <div class="hud-group hud-group--apps">
           <div id="hud-plugins" class="hud-plugins" role="toolbar" aria-label="Plugins" data-i18n-aria-label="hud.plugins"></div>
-          <div id="hud-saved-trips" class="empty" aria-label="Saved places" data-i18n-aria-label="hud.savedPlaces"></div>
         </div>
         <div id="hud-top">
           <button type="button" id="hud-audio" class="hud-audio hidden" title="Sound" data-i18n-title="hud.sound" aria-label="Sound" data-i18n-aria-label="hud.sound">
@@ -213,26 +208,6 @@
     <nav id="hud-dock" aria-label="Apps and assistant" data-i18n-aria-label="hud.dock">
       <div class="hud-header-main hud-dock-main"></div>
     </nav>
-
-    <div id="nav-puck" class="hidden" aria-hidden="true">
-      <svg class="nav-puck-chevron" viewBox="0 0 24 28" aria-hidden="true">
-        <path d="M12 2 L20 24 L12 19 L4 24 Z" fill="currentColor" stroke="#fff" stroke-width="1.75" stroke-linejoin="round"/>
-      </svg>
-    </div>
-
-    <div id="nav-hud" class="hidden" aria-live="polite" aria-label="Navigation" data-i18n-aria-label="hud.navigation">
-      <div id="nav-strip" class="nav-strip">
-        <div class="nav-strip-body">
-          <p id="nav-instruction" class="nav-strip-instruction" data-i18n="nav.continue">Continue on route</p>
-          <p id="nav-meta" class="nav-strip-meta">—</p>
-        </div>
-        <button type="button" id="nav-exit" class="nav-exit-btn" aria-label="End navigation" data-i18n-aria-label="nav.end">&times;</button>
-      </div>
-      <div id="nav-speed-chip" class="nav-speed-chip" aria-label="Current speed" data-i18n-aria-label="nav.speed">
-        <span id="nav-speed-value" class="nav-speed-value">0</span>
-        <span class="nav-speed-unit">km/h</span>
-      </div>
-    </div>
 
     <div id="travel-panel-backdrop" class="hidden" aria-hidden="true"></div>
     <div id="travel-panel" class="hidden" aria-label="Travel details" data-i18n-aria-label="hud.travelDetails"></div>

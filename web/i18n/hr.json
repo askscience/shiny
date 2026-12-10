@@ -1624,5 +1624,7 @@
   "plugins.countPlugins.one": "{count} dodatak",
   "plugins.countPlugins.few": "{count} dodatka",
   "plugins.countPlugins.other": "{count} dodataka",
-  "plugins.seeAllCount": "Prikaži sve ({count})"
+  "plugins.seeAllCount": "Prikaži sve ({count})",
+  "traveler.noDestination": "Ova kartica ne navodi mjesto do kojeg treba ići",
+  "artifacts.unavailable": "Kartica nije dostupna."
 }

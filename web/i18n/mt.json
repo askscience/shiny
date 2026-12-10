@@ -1664,5 +1664,7 @@
   "plugins.countApps.other": "{count} apps",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} plugins",
-  "plugins.seeAllCount": "Ara kollha ({count})"
+  "plugins.seeAllCount": "Ara kollha ({count})",
+  "traveler.noDestination": "Din il-karta m'għandha l-ebda post fejn tmur",
+  "artifacts.unavailable": "Il-karta mhix disponibbli."
 }

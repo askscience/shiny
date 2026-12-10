@@ -129,8 +129,7 @@ const server=http.createServer(async(req,res)=>{
   // Image's editor imports from three levels up; its API imports from two.
   path=path.replace('/plugins/image/web/web/','/plugins/image/web/');
   try{let bytes=await readFile(resolve(root,'.'+path)); if(path==='/web/js/tiles.js') bytes=Buffer.from(bytes.toString().replace('function ensureWindowChrome(', 'export function ensureWindowChrome(')
-   // The fixture never "opens" the map window, so the tile lookup hands the mounted map tile back regardless.
-   .replace('export function getPluginTile(name) {', 'export function getPluginTile(name) {\n  if (name === MAP_TILE_PLUGIN && mapTileEl) return mapTileEl;'));res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(path)]||'application/octet-stream');res.end(bytes);}catch{res.statusCode=404;res.end('missing '+path);}
+);res.setHeader('Content-Type',({'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[extname(path)]||'application/octet-stream');res.end(bytes);}catch{res.statusCode=404;res.end('missing '+path);}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -153,12 +152,6 @@ try{
  try{
  if(size.tileWidth) await page.locator('#fixture').evaluate((e,w)=>{e.style.width=`${w}px`;},size.tileWidth);
  await page.evaluate(async name=>{
-   if(name==='traveler') {
-     const mod=await import('/js/tiles.js'); mod.mountMapTile();
-     const tile=mod.getPluginTile('traveler'); document.querySelector('#fixture').append(tile);
-     mod.ensureWindowChrome(tile,name);
-     window.testModule={default:{unmount:mod.unmountMapTile}};return;
-   }
    if(name==='keyboard') {
      const {initI18n}=await import('/js/i18n.js'); await initI18n();
      const {element,input}=await import('/ui/index.js');

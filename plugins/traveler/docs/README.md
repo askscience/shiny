@@ -65,7 +65,7 @@ trip/GPS/map/diary/navigation behavior belongs to this plugin
 | Navigation builder | `src/navigation.rs` | `src/services/navigation.rs` |
 | Trip/location/diary **REST** | — | `src/api/{trips,locations,diary}.rs` |
 | GPS daemon | — | `src/services/gpsd.rs` |
-| Map / dock / HUD window | — | `web/js/{map,navigator,gps,navigationApi}.js`, `web/js/tiles.js`, `web/js/artifacts.js` |
+| Map window | `web/plugin.js`, `web/mapview.js` | `web/js/gps.js` (positions), `src/services/guidance.rs` (turn-by-turn) |
 | Tables | Owns via migration | Same tables also defined in core `migrations/001_init.sql` |
 | Prose pipeline | `src/story.rs` | — (ported from core `agent_tools` helpers) |
 
@@ -73,13 +73,13 @@ trip/GPS/map/diary/navigation behavior belongs to this plugin
 
 There are **two parallel paths over one shared schema**:
 
-1. **REST path (core-served).** The browser map (`web/js/map.js`,
-   `navigator.js`, `gps.js`, `navigationApi.js`) talks to core axum handlers under
-   `/api/trips`, `/api/locations`, `/api/diary`, `/api/map/*` and
-   `/api/navigate/start` (`src/api/mod.rs` lines 377–393). These handlers use
+1. **REST path (core-served).** The plugin's window (`web/plugin.js`, with
+   `web/js/gps.js` for positions) talks to core axum handlers under
+   `/api/trips`, `/api/locations`, `/api/diary`, `/api/map/*`, `/api/gps` and
+   `/api/navigate/*`. These handlers use
    core's `OsmService` (a re-export of the shared `shiny-osm` client),
    `DiaryGenerator` and `gpsd`. This path exists whether or not the plugin is
-   installed — it is the map/dock chrome's backend.
+   installed.
 2. **Agent path (plugin-served).** The LLM emits action blocks; core's
    `execute_action` dispatches registered action keys to the plugin's `Tool`
    implementations (`src/services/agent_tools.rs`). Those tools query the same
@@ -90,7 +90,7 @@ There are **two parallel paths over one shared schema**:
 that the REST handlers call, and keeps the traveler-verb refusal list. The plugin
 is the *tool provider*; core is the *HTTP + chrome provider*. This is called out
 in `PLUGINS.md` §20 item 6 ("Traveler extraction (partial)") and item 7 ("Chrome
-surface contract"): the map, dock and saved-trips HUD remain core chrome.
+surface contract"). The map window itself is the plugin's.
 
 Because both sides write the same `trips`, `locations`, `diary_entries` and
 `saved_artifacts` tables, a trip started from the map is visible to `get_active_trip`
@@ -100,7 +100,7 @@ and vice-versa.
 
 A **desktop widget**, "Trip": where you are (the place name), the distance
 covered today, the speed while moving, and the last diary entry at 4x4; a
-tap opens the map ([window.md](window.md#widget)).
+tap opens the window ([window.md](window.md#widget)).
 
 ## Desktop search
 
@@ -122,9 +122,9 @@ tables and call `local_search::invalidate`, so the next search asks Traveler
 for its full list again.
 
 Items carry `{ "trip": id }` or `{ "diary": id, "date": date }` as their open
-args. Traveler has no window of its own (see [window.md](window.md)); the core
-map (`web/js/map.js` `showTrip`) draws a picked trip's route and fits the map
-to it. A diary item opens the map only, since there is no diary view yet.
+args. A trip opens in the window's Trips section with its route drawn on the
+map (see [window.md](window.md)); a diary item opens the window only, since
+there is no diary view yet.
 
 ## Source layout
 

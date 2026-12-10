@@ -12,6 +12,27 @@ from this release's shell.
 
 ### Added
 
+- Traveler is now a full map window, laid out like the other apps: Explore,
+  Directions, Trips and Saved in the bar, a search with suggestions, a side
+  panel beside the map (a pane over the map on a phone).
+  - The map has a Light, a Dark and a Colour style (OpenFreeMap vector maps,
+    served through the server and cached); Automatic follows the theme.
+  - Directions by car, bike or on foot, up to three routes fastest first,
+    roads to avoid, and every step written in the interface language
+    (Valhalla).
+  - Turn-by-turn navigation: the next turn and its distance in a banner,
+    time and distance left with the arrival time, a camera that follows and
+    turns with you, spoken directions, and a new route by itself when you
+    leave the planned one. The guidance runs on the server.
+  - Nearby places by category, saved places, trips with their recorded
+    route, and the assistant's plans and guides.
+  - The position comes from the phone's own GPS on a phone and from the
+    computer's GPS (gpsd) on a computer, or from a place set by hand.
+- `GET /api/gps` gives the computer's GPS fix; `/api/map/directions`,
+  `/api/map/vector/*` and `/api/navigate/guide`, `/progress` and `/stop`
+  are new server routes.
+- New icons in the shared catalogue for turns, roundabouts, ramps, arrival,
+  position and routes.
 - The Music widget plays without the Music window: play, pause, previous and
   next drive Music's own player, picking up the last queue or station.
   Opening Music then finds the same song playing.
@@ -25,6 +46,13 @@ from this release's shell.
 
 ### Changed
 
+- Without gpsd the server no longer invents a position (the walk round
+  Paris is gone): the window says that no GPS is available.
+- Nearby places only ask Overpass for an allowed place kind, nearest first.
+- The old core map, its navigator overlay and the saved-places menu in the
+  top bar are gone; everything lives in the Traveler window.
+- A window with panes no longer slides its closed panes out when it first
+  opens in a narrow size.
 - The Plugins window has its own icon (four tiles with a plus) instead of the
   puzzle piece, and the Installer has one too (a drive with a down arrow), in
   the plain and the Infinity icon sets.

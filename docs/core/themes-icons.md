@@ -65,7 +65,7 @@ View Transitions API, or with reduced motion, it is a plain `setTheme()`.
 
 [`web/ui/appearance.js`](../../web/ui/appearance.js) owns the per-user accent
 colour and gradient. It writes the CSS custom properties and dispatches
-**`appearance:change`**, which repaints everything including the Leaflet map
+**`appearance:change`**, which repaints everything including the map's route
 colours and the voice bar glow. Settings → Appearance exposes them.
 
 It also derives the **focus-mode palette** — `--focus-ring` (a conic wheel, the

@@ -361,7 +361,14 @@ pub async fn map_route(
 ) -> Result<Json<MapRouteResponse>, AppError> {
     let route = state
         .osm
-        .route(params.from_lat, params.from_lon, params.to_lat, params.to_lon, params.profile.as_deref().unwrap_or("car"))
+        .route_in(
+            params.from_lat,
+            params.from_lon,
+            params.to_lat,
+            params.to_lon,
+            params.profile.as_deref().unwrap_or("car"),
+            params.lang.as_deref().unwrap_or("en"),
+        )
         .await?;
 
     Ok(Json(MapRouteResponse {
@@ -387,6 +394,75 @@ pub async fn map_poi(
 }
 
 #[derive(Deserialize)]
+pub struct DirectionsParams {
+    pub from_lat: f64,
+    pub from_lon: f64,
+    pub to_lat: f64,
+    pub to_lon: f64,
+    /// `lat,lon;lat,lon` stops between origin and destination.
+    pub via: Option<String>,
+    pub profile: Option<String>,
+    pub lang: Option<String>,
+    pub alternatives: Option<u8>,
+    /// Comma list of `tolls`, `highways`, `ferries`.
+    pub avoid: Option<String>,
+    pub units: Option<String>,
+}
+
+#[derive(Serialize)]
+pub struct DirectionsResponse {
+    pub success: bool,
+    pub data: crate::services::osm::Directions,
+}
+
+fn valid_point(lat: f64, lon: f64) -> bool {
+    lat.is_finite() && lon.is_finite() && (-90.0..=90.0).contains(&lat) && (-180.0..=180.0).contains(&lon)
+}
+
+/// Parse `via=lat,lon;lat,lon` (at most 8 stops). Empty input is no stop.
+pub fn parse_via(raw: &str) -> Result<Vec<(f64, f64)>, AppError> {
+    let mut stops = Vec::new();
+    for part in raw.split(';').map(str::trim).filter(|p| !p.is_empty()) {
+        let (lat, lon) = part
+            .split_once(',')
+            .and_then(|(a, b)| Some((a.trim().parse::<f64>().ok()?, b.trim().parse::<f64>().ok()?)))
+            .filter(|&(lat, lon)| valid_point(lat, lon))
+            .ok_or_else(|| AppError::BadRequest(format!("invalid via point: {part}")))?;
+        stops.push((lat, lon));
+    }
+    if stops.len() > 8 {
+        return Err(AppError::BadRequest("at most 8 via points".into()));
+    }
+    Ok(stops)
+}
+
+/// `GET /api/map/directions`: car/bike/foot directions with translated
+/// turn-by-turn steps (Valhalla, OSRM fallback for cars).
+pub async fn map_directions(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Query(params): Query<DirectionsParams>,
+) -> Result<Json<DirectionsResponse>, AppError> {
+    if !valid_point(params.from_lat, params.from_lon) || !valid_point(params.to_lat, params.to_lon) {
+        return Err(AppError::BadRequest("invalid coordinates".into()));
+    }
+    let mut req = crate::services::osm::DirectionsRequest::new(
+        (params.from_lat, params.from_lon),
+        (params.to_lat, params.to_lon),
+        params.profile.as_deref().unwrap_or("car"),
+    );
+    req.via = parse_via(params.via.as_deref().unwrap_or(""))?;
+    req.lang = params.lang.unwrap_or_else(|| "en".into());
+    req.alternatives = params.alternatives.unwrap_or(0).min(2);
+    req.avoid = crate::services::osm::Avoid::parse(params.avoid.as_deref().unwrap_or(""));
+    req.units = crate::services::osm::Units::parse(params.units.as_deref());
+
+    let data = state.osm.directions(&req).await?;
+    crate::services::guidance::remember_plan(&traveler.id, &req, &data);
+    Ok(Json(DirectionsResponse { success: true, data }))
+}
+
+#[derive(Deserialize)]
 pub struct NavigateStartParams {
     pub destination: Option<String>,
     pub to_lat: Option<f64>,
@@ -395,6 +471,7 @@ pub struct NavigateStartParams {
     pub from_lat: Option<f64>,
     pub from_lon: Option<f64>,
     pub profile: Option<String>,
+    pub lang: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -417,6 +494,7 @@ pub async fn navigate_start(
         "to_lon": params.to_lon,
         "name": params.name,
         "profile": params.profile,
+        "lang": params.lang,
     });
 
     let session = build_navigation_session(&state.osm, from_lat, from_lon, &query).await?;
@@ -468,6 +546,7 @@ pub struct MapRouteParams {
     pub to_lat: f64,
     pub to_lon: f64,
     pub profile: Option<String>,
+    pub lang: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -488,4 +567,19 @@ pub struct MapPoiParams {
 pub struct MapPoiResponse {
     pub success: bool,
     pub data: Vec<crate::services::osm::GeoPlace>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_via;
+
+    #[test]
+    fn parses_via_points() {
+        assert_eq!(parse_via("").unwrap(), vec![]);
+        assert_eq!(parse_via("45.1,9.2; 45.3 , 9.4;").unwrap(), vec![(45.1, 9.2), (45.3, 9.4)]);
+        assert!(parse_via("45.1").is_err());
+        assert!(parse_via("95,9").is_err());
+        assert!(parse_via("a,b").is_err());
+        assert!(parse_via(&"1,1;".repeat(9)).is_err());
+    }
 }

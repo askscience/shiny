@@ -36,10 +36,7 @@ export const NATIVE_OCCLUDER_SELECTOR = [
   '#workspace-bar:not(.hidden)',
   '#fullscreen-bubble:not(.hidden)',
   '#keyboard-bar.visible',
-  // Navigation and travel.
-  '#nav-hud:not(.hidden) #nav-strip',
-  '#nav-hud:not(.hidden) #nav-speed-chip',
-  '#nav-puck:not(.hidden)',
+  // Travel cards.
   '#travel-panel:not(.hidden)',
   '#travel-panel-backdrop.visible',
   // Full-window artifact overlay.
@@ -50,8 +47,6 @@ export const NATIVE_OCCLUDER_SELECTOR = [
 const WATCH_ROOTS = [
   '#compose-mode',
   '#keyboard-bar',
-  '#nav-hud',
-  '#nav-puck',
   '#travel-panel',
   '#travel-panel-backdrop',
   '#tile-overlay',

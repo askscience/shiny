@@ -42,79 +42,97 @@ duration from the trip's locations; `trip_route` returns the ordered points.
 
 ## Locations & GPS
 
-[`GpsdService`](../../src/services/gpsd.rs) connects to **GPSD** on
-`GPSD_HOST:GPSD_PORT` (default `127.0.0.1:2947`), caches a live position and
-publishes changes. When GPSD is absent it falls back to **mock GPS** (a fixed
-point plus drift), so the UI and tools still work. Points are submitted to the
-active trip with `source` marking their origin (`gpsd`, `manual`, `mock`).
+Positions come from three sources, chosen in Traveler's settings
+(`web/js/gps.js`, preference `gps.source`):
+
+- **This device**: the browser's geolocation, which on a phone is the
+  phone's own GPS.
+- **Computer GPS**: [`GpsdService`](../../src/services/gpsd.rs) reads **gpsd**
+  on `GPSD_HOST:GPSD_PORT` (default `127.0.0.1:2947`) and keeps the latest
+  2D/3D fix; `GET /api/gps` returns it (`available` only for a fix younger than
+  30 s, with accuracy from gpsd's `eph`). It reconnects every 5 to 60 s, so a
+  receiver plugged in later is found. There is no invented position: without
+  gpsd the route answers `available: false`. `SHINY_GPS_MOCK=1` reports a
+  moving test position, for development only.
+- **Set by hand**: a place the user picked ("I am here"), used when no live
+  source answers.
+
+`Automatic` (the default) prefers the device on a phone and the computer's
+GPS elsewhere, and falls back to the other. While a trip is active the
+window posts a point every 30 s.
 
 | Method | Path | Purpose |
 |---|---|---|
+| `GET` | `/api/gps` | Latest gpsd fix (`{ available, connected, mock, fix }`). |
 | `POST` / `GET` | `/api/locations` | Submit / query GPS points (`trip_id`, `limit`). |
 | `GET` | `/api/trips/:id/route` | Trip route. |
 
 ## Maps (OpenStreetMap)
 
-[`OsmService`](../../src/services/osm.rs) — the shared `shiny-osm` client — fronts
-the public OSM services:
+[`OsmService`](../../src/services/osm.rs), the shared `shiny-osm` client,
+fronts the public OSM services:
 
-- **Nominatim** — geocoding (`/api/map/search?q=…`) and reverse geocoding
+- **Nominatim**: geocoding (`/api/map/search?q=`) and reverse geocoding
   (`/api/map/reverse?lat=&lon=`).
-- **OSRM** — routing (`/api/map/route?from/…&to_lat=&to_lon=&profile=`), with
-  `car`/`bike`/`foot` profiles.
-- **Overpass** — POI search (`/api/map/poi?amenity=&radius=&lat=&lon=`).
+- **Valhalla** (FOSSGIS, `valhalla1.openstreetmap.de`): directions for
+  `car`, `bike` and `foot`, up to two alternatives, roads to avoid (tolls,
+  motorways, ferries) and turn-by-turn instructions written by Valhalla in
+  the interface language (`/api/map/directions`). Routes come fastest first.
+  For cars, OSRM answers when Valhalla is down (its steps carry no text).
+- **Overpass**: named places near a point, nearest first
+  (`/api/map/poi?amenity=&radius=&lat=&lon=`). `amenity` is an OSM amenity
+  value or a `key=value` tag among amenity, tourism, shop, leisure and
+  historic; anything else is refused, so it can never change the query.
+- **OpenFreeMap**: the vector map (styles, tiles, fonts, sprites), served
+  through `/api/map/vector/*` ([`map_vector.rs`](../../src/api/map_vector.rs)):
+  the page may only talk to its own origin. Only known path shapes are
+  forwarded; tiles and styles are cached in `~/.cache/shiny/map-vector`, and
+  a stale copy is served when OpenFreeMap cannot be reached.
 
-These are public, rate-limited services: if Nominatim/OSRM/Overpass are
-unreachable the endpoints error rather than silently returning junk.
+These are public, rate-limited services: if one is unreachable its endpoints
+error rather than returning junk.
 
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/map/search` | Geocode a place name. |
 | `GET` | `/api/map/reverse` | Reverse-geocode coordinates. |
-| `GET` | `/api/map/route` | Route between two points. |
-| `GET` | `/api/map/poi` | Nearby points of interest. |
-| `GET` | `/api/map/tiles/:z/:x/:y` | Map tile (OSM, cached in `~/.cache/shiny/map-tiles`). |
-| `GET` | `/api/navigate/start` | Begin a navigation session (see below). |
+| `GET` | `/api/map/directions` | Directions with steps (`from_lat`, `from_lon`, `to_lat`, `to_lon`, `profile`, `lang`, `alternatives`, `avoid`, `via`, `units`). |
+| `GET` | `/api/map/route` | One route in the older shape (the agent's tools). |
+| `GET` | `/api/map/poi` | Nearby places. |
+| `GET` | `/api/map/vector/*` | OpenFreeMap assets, cached. |
+| `GET` | `/api/map/tiles/:z/:x/:y` | Raster OSM tile (the map without WebGL), cached in `~/.cache/shiny/map-tiles`. |
 
 ## The map window
 
-The traveler window is the Leaflet map (`web/js/map.js`) in a stage that
-`web/js/tiles.js` builds (`#map-stage` > `#map`). Leaflet's own controls are
-hidden (`web/css/app.css`); `map.js` adds the window's own inside the stage
-(`ensureMapControls()`), styled in `web/css/tiles.css` (map section):
-
-- **Meta line** (`.map-meta`, bottom-left): a mono pill with the view's centre
-  and zoom (`48.8566° N · 2.3522° E · Z16`), prefixed with `Navigating` /
-  `Route` while a route is live. Updated on `move`/`zoom` (one per frame).
-- **Controls** (`.map-controls`, bottom-right): grey-pill icon buttons — zoom
-  in (`ui/plus`), zoom out (`ui/minus`), show my position (`ui/pin`, centres
-  on the last fix, then asks for a fresh one). Hidden while the navigator's
-  follow camera owns the view.
-- **Colours** are tokens, resolved through a probe element for Leaflet's SVG
-  (`mapColors()`): markers and the live route `--accent`, marker rings
-  `--accent-contrast`, the dashed preview route `--accent-2`, the route's
-  halo `--bg`, the driven part `--text` at 40 %. `appearance:change` and
-  `theme:change` re-colour them (`applyMapColors()`).
-- **Saved-cards dock** (`#map-tile-dock`, top-right, built by `tiles.js` and
-  filled by `renderArtifactDock()` in `web/js/artifacts.js`): a flat row of
-  grey dock pills after a mono eyebrow (`.map-tile-dock-eyebrow`,
-  `SAVED · 3`) — no plate, blur or shadow. The dock arriving plays
-  `cardEnter` and reveals its icons; a card saved into a dock already showing
-  reveals just the newcomer (`listReveal`). Its accessible name is set from
-  `hud.savedCards`.
-  It is the only place saved cards show: the status dock above the bottom bar
-  (`#artifact-dock`) carries the agent's step bubble and the composer, never
-  cards, so a trip planned in one chat does not stay above the dock.
+The map is the Traveler plugin's own window (`plugins/traveler/web/plugin.js`,
+see [its docs](../../plugins/traveler/docs/window.md)): Explore, Directions,
+Trips and Saved, drawn with MapLibre (`web/vendor/maplibre`) in a Light,
+Dark or Colour style. Core keeps no map code; the rest of the desktop hands
+places to it through [`web/js/travelerLink.js`](../../web/js/travelerLink.js)
+(`showPlaceInTraveler`, `directionsInTraveler`, `navigateInTraveler`), and a
+card shown in the chat marks its place in an open Traveler window
+(`traveler:preview`).
 
 ## Navigation
 
-[`navigation.rs`](../../src/services/navigation.rs) builds a
-`NavigationSession` from a start position and an OSRM route: the polyline,
-turn instructions, remaining distance/time and the current step. The frontend
-navigator ([`web/js/navigator.js`](../../web/js/navigator.js),
-[`navigationApi.js`](../../web/js/navigationApi.js)) renders the turn-by-turn
-HUD. The `traveler` plugin's `navigate_to` tool starts navigation by destination
-name. See [the plugin's navigate tool](../../plugins/traveler/docs/tools.md).
+Turn-by-turn guidance runs on the server.
+[`shiny_osm::guidance`](../../crates/shiny-osm/src/guidance.rs) snaps each
+reported position onto the route, finds the next maneuver and the distance
+to it, the distance and time left, notices a detour (two reports in a row
+off the line, beyond 45 m plus the fix's error) and picks the line to say:
+the first instruction, then for each maneuver one early cue, one close cue
+and one at the turn, each once, at distances that grow with the speed.
+[`services::guidance`](../../src/services/guidance.rs) keeps one session per
+traveller and asks for a new route from where they are after a detour (at
+most every 8 s). The window only draws and speaks what comes back.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/navigate/guide` | Start: `{ route_index }` (a route of the last `/api/map/directions` answer) or `{ from, to, profile }`; with `lang`, `avoid`. |
+| `POST` | `/api/navigate/progress` | One position `{ lat, lon, speed, accuracy }`; answers the progress, `speak`, and `route` after a detour. |
+| `GET` | `/api/navigate/guide` | The session in progress (a reloaded window resumes it). |
+| `POST` | `/api/navigate/stop` | End it. |
+| `GET` | `/api/navigate/start` | The assistant's `navigate_to`: a `NavigationSession` the window turns into guidance. |
 
 ## Diaries
 
@@ -143,9 +161,8 @@ cards** (`travel_plan`, `site_info`, `poi_list`, `route_preview`,
 
 ## Plugin relationship
 
-Core deliberately keeps the **REST API, third-party clients, GPS bridge and
-frontend surfaces** so the map/dock/HUD work even before the plugin is
-activated. The `traveler` plugin adds the 22 agent tools, the trip planner
+Core keeps the **REST API, third-party clients, the GPS bridge and the
+guidance**; the window is the plugin's. The `traveler` plugin adds the 22 agent tools, the trip planner
 (`plan_trip`) and the diary/story pipeline that the model calls. The plugin
 registers **no routes of its own** — core serves the domain REST. See
 [traveller plugin docs](../../plugins/traveler/docs/README.md) and
@@ -155,7 +172,7 @@ registers **no routes of its own** — core serves the domain REST. See
 
 | Missing | Effect |
 |---|---|
-| GPSD | Mock GPS (fixed point + drift). |
-| Nominatim / OSRM / Overpass | Map/geo endpoints error. |
+| GPSD | No computer position; the device or a hand-set place is used. |
+| Nominatim / Valhalla / Overpass / OpenFreeMap | Their endpoints error; cached map tiles still draw. |
 | Ollama | Diary generation fails; tracking still works. |
 | `traveler` plugin | No AI travel tools; the map/dock/REST still work. |

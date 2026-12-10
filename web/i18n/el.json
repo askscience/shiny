@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} εφαρμογές",
   "plugins.countPlugins.one": "{count} πρόσθετο",
   "plugins.countPlugins.other": "{count} πρόσθετα",
-  "plugins.seeAllCount": "Προβολή όλων ({count})"
+  "plugins.seeAllCount": "Προβολή όλων ({count})",
+  "traveler.noDestination": "Αυτή η κάρτα δεν δείχνει κάποιο μέρος για να πάτε",
+  "artifacts.unavailable": "Η κάρτα δεν είναι διαθέσιμη."
 }

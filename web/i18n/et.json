@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} rakendust",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} pluginat",
-  "plugins.seeAllCount": "Näita kõiki ({count})"
+  "plugins.seeAllCount": "Näita kõiki ({count})",
+  "traveler.noDestination": "Sellel kaardil pole sihtkohta",
+  "artifacts.unavailable": "Kaart pole saadaval."
 }

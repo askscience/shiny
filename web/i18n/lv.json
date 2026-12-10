@@ -1624,5 +1624,7 @@
   "plugins.countPlugins.zero": "{count} spraudņu",
   "plugins.countPlugins.one": "{count} spraudnis",
   "plugins.countPlugins.other": "{count} spraudņi",
-  "plugins.seeAllCount": "Rādīt visus ({count})"
+  "plugins.seeAllCount": "Rādīt visus ({count})",
+  "traveler.noDestination": "Šajā kartītē nav norādīta vieta, uz kurieni doties",
+  "artifacts.unavailable": "Kartīte nav pieejama."
 }

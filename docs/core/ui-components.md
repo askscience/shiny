@@ -352,8 +352,8 @@ core chrome, and checks phone portrait/landscape, desktop and narrow desktop til
 It checks overflow, clipped controls, every settings section, touch/mouse select
 menus, email typography and external font requests; on the phone viewports it
 loads `css/mobile.css`, marks the document `data-phone`, and fails on a
-library button showing text (`textButtons`) or a title bar (`titleBar`). The map and virtual keyboard
-use their core frontends; Hello has no window.
+library button showing text (`textButtons`) or a title bar (`titleBar`). The virtual keyboard
+uses its core frontend; Hello has no window.
 
 The browser suite is optional tooling, not an application build dependency. With
 Playwright and its Chromium browser installed in a tooling directory:

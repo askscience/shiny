@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} плагіни",
   "plugins.countPlugins.many": "{count} плагінів",
   "plugins.countPlugins.other": "{count} плагіна",
-  "plugins.seeAllCount": "Показати всі ({count})"
+  "plugins.seeAllCount": "Показати всі ({count})",
+  "traveler.noDestination": "У цій картці не вказано місце призначення",
+  "artifacts.unavailable": "Картка недоступна."
 }

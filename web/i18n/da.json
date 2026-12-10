@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} apps",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} plugins",
-  "plugins.seeAllCount": "Se alle ({count})"
+  "plugins.seeAllCount": "Se alle ({count})",
+  "traveler.noDestination": "Dette kort angiver intet sted at tage hen",
+  "artifacts.unavailable": "Kortet er ikke tilgængeligt."
 }

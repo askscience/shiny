@@ -1,6 +1,5 @@
 import { getTraveler } from './api.js';
 import { requireAuth } from './auth.js';
-import { initMap, getCurrentPosition } from './map.js';
 import {
   initSphere, setSphereState, onShortTap, onLongPressStart, onLongPressEnd,
   onDoubleTap, setConversationMode, resetMicLevel,
@@ -8,7 +7,7 @@ import {
 } from './sphere.js';
 import { prepareVoice, startListening, cancelListening, isListening, releaseWakeHold, isWakeAwaitingCommand, markCorrectionPending, leaveConversation, isConversationOpen } from './voice.js';
 import { sendToAgent, sendToAgentCompose, stopActiveTurn, isTurnActive } from './agent.js';
-import { startGpsTracking, stopGpsTracking } from './gps.js';
+import { getCurrentPosition } from './gps.js';
 import {
   initThemeLoader, initIconLoader, initAppearance, refreshAppearance,
   wireToastEvents, wireNotificationEvents, toast, hydrateIcons, reveal,
@@ -18,7 +17,7 @@ import { initLiveUpdate } from './liveUpdate.js';
 import { initPluginConsole } from './pluginConsole.js';
 import { initArtifactDock } from './artifacts.js';
 import { initInsightCards } from './insights/insightCards.js';
-import { initHudClock, initHudTrips } from './hudLeft.js';
+import { initHudClock } from './hudLeft.js';
 import { initClockMenu } from './clockMenu.js';
 import { initWeatherMenu } from './weatherMenu.js';
 import { initHudNetwork } from './hudNetwork.js';
@@ -39,7 +38,6 @@ import { installClipboard } from './clipboard.js';
 import { installFileInputShim } from './filePicker.js';
 import { initHudClipboard } from './clipboardMenu.js';
 import { initNotificationCenter } from './notificationCenter.js';
-import { initNavigator } from './navigator.js';
 import { initTileManager, openCoreWindow, getPluginTile } from './tiles.js';
 import { initFullscreen } from './fullscreen.js';
 import { initVoiceDots } from './voiceDots.js';
@@ -287,54 +285,22 @@ async function applyTravelerActivation() {
   const active = await refreshActivePlugins({ force: true });
   const wasActive = travelerActive;
   travelerActive = active.has('traveler');
-
-  // The HUD modules below wire global listeners; run them once per activation
-  // transition. Whether the map itself is on screen is a separate state.
-  if (travelerActive && !wasActive) {
-    initHudTrips();
-    initNavigator();
-    initInsightCards();
-  }
+  // The insight cards wire global listeners once per activation.
+  if (travelerActive && !wasActive) initInsightCards();
   syncTravelerWindow();
 }
 
-/// The OSM map chrome, navigator, saved-trips HUD and GPS follow the traveler
-/// *window* being open, not the plugin being enabled: closing the window is a
-/// real close, so the map UI and the GPS watch go with it.
+/// Traveler is an ordinary plugin window now (its map, routes, navigation and
+/// GPS live in plugins/traveler/web/plugin.js). The destination insight cards
+/// are still desktop chrome: they only show while that window is open.
 function syncTravelerWindow() {
   const visible = !!travelerActive && !!getPluginTile('traveler')?.isConnected;
   if (visible === travelerWindowVisible) return;
   travelerWindowVisible = visible;
-
-  const mapVignette = document.getElementById('map-vignette');
-  const navPuck = document.getElementById('nav-puck');
-  const hudSavedTrips = document.getElementById('hud-saved-trips');
-  const travelPanel = document.getElementById('travel-panel');
-  const travelPanelBackdrop = document.getElementById('travel-panel-backdrop');
-  const insightCards = document.getElementById('insight-cards');
-
-  const hide = (el) => el?.classList.add('hidden');
-  const show = (el) => el?.classList.remove('hidden');
-
-  if (visible) {
-    if (!document.getElementById('map')?.childElementCount) {
-      void initMap();
-    }
-    show(mapVignette);
-    startGpsTracking();
-  } else {
-    hide(mapVignette);
-    hide(navPuck);
-    hide(hudSavedTrips);
-    hudSavedTrips?.classList.add('empty');
-    hide(travelPanel);
-    hide(travelPanelBackdrop);
-    hide(insightCards);
+  if (!visible) {
+    document.getElementById('insight-cards')?.classList.add('hidden');
     // Chat-only mode: no artifact chrome.
-    hide(document.getElementById('artifact-dock'));
-    // The GPS watch belongs to the map window — leaving it running drains
-    // battery and keeps pinging the location API with no map on screen.
-    stopGpsTracking();
+    document.getElementById('artifact-dock')?.classList.add('hidden');
   }
 }
 

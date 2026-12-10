@@ -28,7 +28,7 @@ plugin) so the map/dock/REST work even before the plugin is activated. See
 | `POST` | `/api/locations` | `{ latitude, longitude, altitude?, speed?, heading?, accuracy?, trip_id? }` | Submit a GPS point (attaches to the active trip when omitted). |
 | `GET` | `/api/locations` | `?trip_id=&limit=` | Query points. |
 
-When GPSD is absent, points come from the mock GPS source (fixed point + drift).
+`GET /api/gps` returns the computer's gpsd fix (`{ available, connected, mock, fix: { lat, lon, alt, speed, heading, accuracy, time, age_ms } }`); without gpsd `available` is false. There is no invented position (`SHINY_GPS_MOCK=1` is for development).
 
 ## Maps (OpenStreetMap)
 
@@ -36,8 +36,10 @@ When GPSD is absent, points come from the mock GPS source (fixed point + drift).
 |---|---|---|---|
 | `GET` | `/api/map/search` | `?q=&limit=` | Geocode (Nominatim). |
 | `GET` | `/api/map/reverse` | `?lat=&lon=` | Reverse geocode. |
-| `GET` | `/api/map/route` | `?from_lat=&from_lon=&to_lat=&to_lon=&profile=` | Route (OSRM); profile `car`/`bike`/`foot`. |
-| `GET` | `/api/map/poi` | `?lat=&lon=&amenity=&radius=` | Nearby POIs (Overpass). |
+| `GET` | `/api/map/directions` | `?from_lat=&from_lon=&to_lat=&to_lon=&profile=&lang=&alternatives=&avoid=&via=&units=` | Directions (Valhalla, OSRM fallback for cars): `{ provider, profile, instructions_lang, routes: [{ distance_m, duration_s, summary, geometry, bbox, steps }] }`, fastest first. |
+| `GET` | `/api/map/route` | `?from_lat=&from_lon=&to_lat=&to_lon=&profile=&lang=` | One route in the older shape (agent tools). |
+| `GET` | `/api/map/poi` | `?lat=&lon=&amenity=&radius=` | Named places nearby, nearest first (Overpass); `amenity` is a value or an allowed `key=value` tag. |
+| `GET` | `/api/map/vector/*` | — | OpenFreeMap styles, tiles, fonts and sprites, cached on disk. |
 | `GET` | `/api/map/tiles/:z/:x/:y` | — | OpenStreetMap tile (PNG), fetched by the server and cached on disk. |
 
 ## Navigation

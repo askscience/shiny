@@ -1,22 +1,120 @@
-# Traveler — window surface
+# Traveler: the window
 
-The traveler plugin ships **no `web/plugin.js`**. Its visual surfaces are
-**core-hosted**, because the map, dock and HUD predate/extend the plugin and are
-shared with the core travel services:
+`web/plugin.js` (with `web/plugin.css` and `web/mapview.js`) is the Traveler
+window, a map to search, plan routes on and drive with. Its default export is
+the usual surface `{ name: 'traveler', icon, mount, unmount, getElement,
+wireEvents, contextMenu }`. Controls come from `web/ui` (`segmented`,
+`searchBar`, `autocomplete`, `toolButton`, `iconButton`, `button`, `chip`,
+`listItem`, `toggleRow`, `input`, `emptyState`, `paneStack`, `resizeHandle`,
+dialogs); the maneuver icons (`ui/turn-left`, `ui/turn-slight-right`,
+`ui/roundabout`, `ui/u-turn`, `ui/merge`, `ui/ramp-left`, `ui/flag`,
+`ui/locate`, `ui/route`, `ui/compass`, `ui/swap-vertical`,
+`ui/location-arrow`, `ui/ferry`) were added to the catalogue for it. Every
+string is in `web/i18n` (26 languages).
 
-| Surface | Owner | Notes |
-|---|---|---|
-| Leaflet map window | core | `web/js/map.js`; core supplies a context-menu entry *Center on my position*. |
-| Navigator HUD | core | `web/js/navigator.js` + `navigationApi.js`; consumes `NavigationSession` from either side. |
-| Saved-places HUD menu | core | Top HUD. |
-| Destination insight cards | core | `web/js/insights/*` + `src/services/insights`. |
-| **Artifact cards** | plugin | The `show_artifact`/`update_artifact` tools emit cards rendered by the artifact panel/dock. |
+The window is a thin client: places, routes, the turn-by-turn guidance and
+trips are computed by the server in Rust (see
+[the travel domain](../../../docs/core/travel.md)). The window draws what
+comes back and sends positions.
 
-The plugin does emit `web/icon.svg` for its identity icon (tray/launcher),
-and a desktop widget (see [Widget](#widget)). The
-map window is the "core-hosted window" case described in
-[plugin UI conventions](../../../PLUGINS.md) — a plugin can be chrome/window-
-integrated rather than owning a tile.
+## Layout
+
+- **Window bar** (`data-window-bar`): the Explore | Directions | Trips |
+  Saved switch (`data-keep`, icons alone in a narrow window or on a phone),
+  the place search (Nominatim suggestions as you type; Enter lists every
+  match on the map), then Map style and Settings. Below 520 px the search
+  shrinks to its magnifier and opens over the sections while used (as
+  Reader's). While navigating the bar holds Voice, Route overview and End
+  instead.
+- **Panel** (left, 360 px, its edge drags from 280 to 560 px, remembered as
+  `traveler.panel`) and the **map**. On a phone or in a window up to 700 px
+  wide they are a pane stack: the map is the floor and the panel slides over
+  it (a section, a search or a place opens it; Back returns to the map).
+  With the panel closed, a chosen place shows as a small card over the
+  bottom of the map with Directions.
+- **Map controls** (right, over the map): point north (while rotated), my
+  position, zoom in and out; while navigating, Re-centre after the map was
+  moved by hand. MapLibre's attribution is the (i) at the bottom right.
+
+## Sections
+
+- **Explore**: category chips (restaurants, cafés, bars, hotels, museums,
+  sights, fuel, parking, pharmacies, supermarkets) list the named places
+  within 1.5 km of the map centre, as rows and dots on the map; "You are
+  here" (the place name of the position, its source and accuracy); recent
+  places. A place (from the search, a dot, a long press or right-click,
+  another app) opens its card: name, address, distance and coordinates,
+  Directions, Start, save (star) and copy coordinates, then Nearby.
+- **Directions**: car, bike or on foot; from (empty = your position) and to,
+  both with suggestions, and swap; avoid tolls, motorways (car) and ferries.
+  Up to three routes, fastest first, each with its time, distance and the
+  roads it takes (a tap or a click on the grey line picks it); Start; the
+  steps with their maneuver icon and distance. A tap on the map with no
+  destination yet sets it.
+- **Trips**: New trip (asks the name, starts recording), the list (recording,
+  finished, planned). A trip opens with its distance, duration and points,
+  End trip or Start recording, and its recorded track on the map.
+- **Saved**: places saved with the star (`traveler.places`), and the plans
+  and guides the assistant made (the traveler's saved cards, opened in the
+  card panel).
+- **Settings** (gear): position from Automatic, This device, Computer GPS or
+  Set by hand, with the current state; use the map centre as the hand-set
+  position, or forget it; map style; distances (auto, kilometres, miles);
+  voice guidance.
+
+## Map
+
+`mapview.js` draws OpenFreeMap's vector styles with MapLibre GL
+(`web/vendor/maplibre`): **Light** (`positron`), **Dark** (`dark`) and
+**Colour** (`liberty`); **Automatic** follows the theme's canvas and changes
+with it. Every request goes through `/api/map/vector/` (`transformRequest`
+rewrites the style's URLs). Without WebGL it falls back to Leaflet with the
+server's raster OSM tiles, dimmed or inverted for Light and Dark. Routes are
+drawn in the accent colour (a grey or black accent, as Dusk's, gets route
+blue), alternatives in grey, a trip's track in the second accent; the
+position is a dot with a cone for the heading and a halo for the accuracy.
+The last view is kept in `traveler.view` for the next opening when no
+position is known.
+
+## Navigation
+
+Start (from a route, a place card or the assistant) posts
+`/api/navigate/guide`; the server keeps the session. Every position goes to
+`/api/navigate/progress` (once a second from the computer's GPS, as fast as
+the phone gives them), and the answer drives:
+
+- the **banner** over the map: the next maneuver's icon, the distance to it
+  and its instruction, "Then" with the following one when it comes soon;
+  "Finding a new route" after a detour; "You have arrived" at the end (the
+  session ends by itself 15 s later);
+- the **summary card** at the bottom left: time left, distance left and the
+  arrival time;
+- the **camera**: following the position, turned to the heading (or the
+  route's direction when standing still), tilted, zoomed out at speed; a
+  drag stops following until Re-centre;
+- the **voice**: the server's `speak` line through `/api/tts` in the
+  instructions' language (the browser's speech when that fails), unless
+  voice guidance is off;
+- the **panel**: the destination and the steps from the current one.
+
+`document.body.dataset.travelerNavigating` is `1` while it runs (the
+assistant checks it). A reload of the page resumes the session
+(`GET /api/navigate/guide`); closing the window ends it.
+
+## Hand-offs and events
+
+`openPluginWith('traveler', args)` (`web/js/travelerLink.js`), on mount or
+`plugin:focus`: `{ place }`, `{ directions: { to, from, profile } }`,
+`{ navigate }` (the assistant's `navigate_to` session: guidance to its
+destination starts at once) and `{ trip }` (from the launcher's search).
+Window events: `traveler:preview` (a card shown in the chat marks its
+place), `traveler:trip-changed`, `traveler:session-reset`, `gps:update`,
+`gps:state`, `theme:change`, `appearance:change`.
+
+Right-click on the map: Directions to here, Directions from here, What's
+here?, I am here (the hand-set position); everywhere: Centre on my position
+and Map style (End while navigating). A long press on a touch screen shows
+the place under the finger.
 
 ## Widget
 
@@ -42,34 +140,20 @@ Data, all core routes (the plugin has no HTTP routes of its own):
   in `localStorage["traveler.widget.places"]` (40 places), so Nominatim is
   asked only after a real move.
 - `GET /api/diary?limit=1`: the last entry, only at 4x4.
-- The `gps:update` window events of `web/js/gps.js` (the map window's
-  browser geolocation): the position and the speed between reloads.
+- The `gps:update` window events of `web/js/gps.js` (the position the
+  window follows, from the device or the computer's GPS): the position and
+  the speed between reloads.
 
-Where the positions come from: `web/js/gps.js` watches the browser's
-geolocation while the map window is open and stores a point every 30 s
-while a trip is active. The server's gpsd reader (`src/services/gpsd.rs`,
-with a mock walk round Paris when no gpsd answers) is not exposed over
-HTTP, so its positions do not reach the widget. The speed shows when the
+Where the positions come from: `web/js/gps.js` follows the chosen source
+(the phone's GPS on a phone, the computer's gpsd through `GET /api/gps`
+elsewhere) while the window is open or a trip is recording, and stores a
+point every 30 s while a trip is active. The speed shows when the
 newest fix is under three minutes old and faster than about 3 km/h.
 Units are formatted by `Intl.NumberFormat` in the user's language.
 
 It reloads every minute while the desktop is visible. A tap anywhere opens
-Traveler (the map window). Empty: "No position yet", with a button that
+the Traveler window. Empty: "No position yet", with a button that
 opens it. No settings.
-
-## Map tiles
-
-The map draws OpenStreetMap's own tiles (`tile.openstreetmap.org`), which need
-no API key. The page loads them from the server, `GET /api/map/tiles/:z/:x/:y`
-(`src/api/map_tiles.rs`): pages send no `Referer`, and OSM's tile usage
-policy blocks anonymous browser requests. The server identifies itself with
-a `Shiny/<version>` User-Agent, uses at most two downloads at a time and
-caches tiles for 14 days in `$MAP_TILES_CACHE_DIR` (default
-`~/.cache/shiny/map-tiles`), serving an old tile when OSM can't be reached. OSM has a single light style: the dark theme inverts its lightness
-in CSS (`.map-tiles-dark` in `web/css/app.css`), and the window's ambient rim
-samples the centre tile and inverts it the same way (`sampleMapGlow` in
-`web/js/tiles.js`). CARTO basemaps were used before, but they now answer
-every tile with an "API KEY REQUIRED" image.
 
 ## Artifact cards
 

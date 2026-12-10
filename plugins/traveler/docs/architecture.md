@@ -36,7 +36,7 @@ plugins/traveler/
 |---|---|
 | `/api/trips`, `/api/locations`, `/api/map/*`, `/api/navigate/start`, `/api/diary` | The 22 agent tools |
 | `GpsdService`, `DiaryGenerator`, core `navigation.rs` | Shared `shiny-osm` client, plugin `navigation.rs`, `diary.rs`, `story.rs` |
-| The Leaflet map window, dock, saved-places HUD, insight cards | The trip planner (`plan_trip`) and artifact cards |
+| Insight cards, the GPS bridge, turn-by-turn guidance | The trip planner (`plan_trip`) and artifact cards |
 
 Both sides read/write the **same SQLite tables** (`trips`, `locations`,
 `diary_entries`, plus saved artifacts), so the user sees one coherent domain.

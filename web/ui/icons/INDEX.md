@@ -75,6 +75,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/clipboard.svg) | `ui/clipboard` | `— in-house` |
 | ![](ui/clone-stamp.svg) | `ui/clone-stamp` | `— in-house` |
 | ![](ui/close.svg) | `ui/close` | `actions/symbolic/window-close-symbolic.svg` |
+| ![](ui/compass.svg) | `ui/compass` | `— in-house` |
 | ![](ui/compress.svg) | `ui/compress` | `— in-house` |
 | ![](ui/contrast.svg) | `ui/contrast` | `— in-house` |
 | ![](ui/copy.svg) | `ui/copy` | `— in-house` |
@@ -93,9 +94,11 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/expand.svg) | `ui/expand` | `— in-house` |
 | ![](ui/eye.svg) | `ui/eye` | `— in-house` |
 | ![](ui/eyedropper.svg) | `ui/eyedropper` | `— in-house` |
+| ![](ui/ferry.svg) | `ui/ferry` | `— in-house` |
 | ![](ui/file.svg) | `ui/file` | `mimetypes/symbolic/text-x-generic-symbolic.svg` |
 | ![](ui/fill.svg) | `ui/fill` | `— in-house` |
 | ![](ui/filter.svg) | `ui/filter` | `— in-house` |
+| ![](ui/flag.svg) | `ui/flag` | `— in-house` |
 | ![](ui/flip-h.svg) | `ui/flip-h` | `— in-house` |
 | ![](ui/flip-v.svg) | `ui/flip-v` | `— in-house` |
 | ![](ui/folder.svg) | `ui/folder` | `places/scalable/folder.svg` *(coloured)* |
@@ -126,6 +129,8 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/link.svg) | `ui/link` | `— in-house` |
 | ![](ui/list.svg) | `ui/list` | `actions/symbolic/view-list-symbolic.svg` |
 | ![](ui/list-ordered.svg) | `ui/list-ordered` | `— in-house` |
+| ![](ui/locate.svg) | `ui/locate` | `— in-house` |
+| ![](ui/location-arrow.svg) | `ui/location-arrow` | `— in-house` |
 | ![](ui/lock.svg) | `ui/lock` | `— in-house` |
 | ![](ui/loop.svg) | `ui/loop` | `— in-house` |
 | ![](ui/magic-wand.svg) | `ui/magic-wand` | `— in-house` |
@@ -133,6 +138,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/marquee-ellipse.svg) | `ui/marquee-ellipse` | `— in-house` |
 | ![](ui/marquee-rect.svg) | `ui/marquee-rect` | `— in-house` |
 | ![](ui/mask.svg) | `ui/mask` | `— in-house` |
+| ![](ui/merge.svg) | `ui/merge` | `— in-house` |
 | ![](ui/message-circle.svg) | `ui/message-circle` | `— in-house` |
 | ![](ui/metronome.svg) | `ui/metronome` | `— in-house` |
 | ![](ui/mic.svg) | `ui/mic` | `— in-house` |
@@ -155,12 +161,14 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/pencil.svg) | `ui/pencil` | `— in-house` |
 | ![](ui/pin.svg) | `ui/pin` | `— in-house` |
 | ![](ui/play.svg) | `ui/play` | `— in-house` |
+| ![](ui/plugins.svg) | `ui/plugins` | drawn for LiteAura (the Plugins button: tiles with a plus) |
 | ![](ui/plus.svg) | `ui/plus` | `— in-house` |
 | ![](ui/power.svg) | `ui/power` | `actions/symbolic/system-shutdown-symbolic.svg` |
 | ![](ui/present.svg) | `ui/present` | `— in-house` |
 | ![](ui/properties.svg) | `ui/properties` | `— in-house` |
-| ![](ui/plugins.svg) | `ui/plugins` | drawn for LiteAura (the Plugins button: tiles with a plus) |
 | ![](ui/puzzle.svg) | `ui/puzzle` | `actions/symbolic/extension-symbolic.svg` |
+| ![](ui/ramp-left.svg) | `ui/ramp-left` | `— in-house` |
+| ![](ui/ramp-right.svg) | `ui/ramp-right` | `— in-house` |
 | ![](ui/record.svg) | `ui/record` | `— in-house` |
 | ![](ui/redo.svg) | `ui/redo` | `— in-house` |
 | ![](ui/refresh.svg) | `ui/refresh` | `— in-house` |
@@ -168,6 +176,8 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/reply.svg) | `ui/reply` | `— in-house` |
 | ![](ui/rotate-left.svg) | `ui/rotate-left` | `— in-house` |
 | ![](ui/rotate-right.svg) | `ui/rotate-right` | `— in-house` |
+| ![](ui/roundabout.svg) | `ui/roundabout` | `— in-house` |
+| ![](ui/route.svg) | `ui/route` | `— in-house` |
 | ![](ui/save.svg) | `ui/save` | `— in-house` |
 | ![](ui/scientific.svg) | `ui/scientific` | `— in-house` |
 | ![](ui/scissors.svg) | `ui/scissors` | `— in-house` |
@@ -191,13 +201,21 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/stroke.svg) | `ui/stroke` | `— in-house` |
 | ![](ui/subtitles.svg) | `ui/subtitles` | `— in-house` |
 | ![](ui/suspend.svg) | `ui/suspend` | `— in-house` |
+| ![](ui/swap-vertical.svg) | `ui/swap-vertical` | `— in-house` |
 | ![](ui/swatches.svg) | `ui/swatches` | `— in-house` |
 | ![](ui/synthme.svg) | `ui/synthme` | `— in-house` |
 | ![](ui/text-color.svg) | `ui/text-color` | `— in-house` |
 | ![](ui/threshold.svg) | `ui/threshold` | `— in-house` |
 | ![](ui/touchpad.svg) | `ui/touchpad` | `devices/symbolic/input-touchpad-symbolic.svg` |
 | ![](ui/trash.svg) | `ui/trash` | `places/symbolic/user-trash-symbolic.svg` |
+| ![](ui/turn-left.svg) | `ui/turn-left` | `— in-house` |
+| ![](ui/turn-right.svg) | `ui/turn-right` | `— in-house` |
+| ![](ui/turn-sharp-left.svg) | `ui/turn-sharp-left` | `— in-house` |
+| ![](ui/turn-sharp-right.svg) | `ui/turn-sharp-right` | `— in-house` |
+| ![](ui/turn-slight-left.svg) | `ui/turn-slight-left` | `— in-house` |
+| ![](ui/turn-slight-right.svg) | `ui/turn-slight-right` | `— in-house` |
 | ![](ui/type.svg) | `ui/type` | `— in-house` |
+| ![](ui/u-turn.svg) | `ui/u-turn` | `— in-house` |
 | ![](ui/underline.svg) | `ui/underline` | `— in-house` |
 | ![](ui/undo.svg) | `ui/undo` | `— in-house` |
 | ![](ui/upload.svg) | `ui/upload` | `— in-house` |
@@ -239,8 +257,8 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/music.svg) | `apps/music` | `apps/symbolic/cantata-symbolic.svg` |
 | ![](apps/notes.svg) | `apps/notes` | `apps/symbolic/knotes-symbolic.svg` |
 | ![](apps/pdf.svg) | `apps/pdf` | `mimetypes/symbolic/x-office-document-symbolic.svg` |
-| ![](apps/plugins.svg) | `apps/plugins` | drawn for LiteAura (four tiles with a plus) |
 | ![](apps/photos.svg) | `apps/photos` | `apps/symbolic/multimedia-photo-viewer-symbolic.svg` |
+| ![](apps/plugins.svg) | `apps/plugins` | drawn for LiteAura (four tiles with a plus) |
 | ![](apps/radio.svg) | `apps/radio` | `apps/symbolic/de.haeckerfelix.gradio-symbolic.svg` |
 | ![](apps/reader.svg) | `apps/reader` | `apps/symbolic/accessories-dictionary-symbolic.svg` |
 | ![](apps/recorder.svg) | `apps/recorder` | `devices/symbolic/audio-input-microphone-symbolic.svg` |

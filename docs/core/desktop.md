@@ -21,7 +21,7 @@ arrangement, never a rewrite of it.
 | Module | Role |
 |---|---|
 | `web/js/desktop.js` | Workspaces, focus, fullscreen, layout engine, keybindings, workspace bar |
-| `web/js/tiles.js` | Plugin-window DOM, core windows, map tile, window chrome, catalogs |
+| `web/js/tiles.js` | Plugin-window DOM, core windows, window chrome, catalogs |
 | `web/js/fullscreen.js` | Real (browser) fullscreen, dedicated workspace, chrome reveal |
 | `web/js/fullscreenBubble.js` | Top-bar bubble for a fullscreen window (close / exit) |
 | `web/js/coreWindows.js` | Registry of built-in windows (`settings`, `plugins`) |
@@ -317,8 +317,7 @@ restart). Classes on the grid select the layout:
 
 `renderTiles()` also detects newly-opened names (`opening`) and calls `bumpZ`
 *before* layout so a reopened window lands on top; toggles `tiles-active` on
-`<body>`; renders the workspace bar; re-emits `artifact:dock`; and nudges Leaflet
-with `map:resize`. It does **not** focus the window it just opened — an open
+`<body>`; renders the workspace bar; and re-emits `artifact:dock`. It does **not** focus the window it just opened — an open
 raises a window, it never chooses it (see [Focus mode](#focus-mode)). Workspace
 switches slide (see [Workspace slide](#workspace-slide)). While the overview or a
 slide owns the tiles, `renderTiles()` waits: both pin tiles with their own

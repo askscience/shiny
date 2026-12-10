@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} alkalmazás",
   "plugins.countPlugins.one": "{count} bővítmény",
   "plugins.countPlugins.other": "{count} bővítmény",
-  "plugins.seeAllCount": "Összes ({count})"
+  "plugins.seeAllCount": "Összes ({count})",
+  "traveler.noDestination": "Ez a kártya nem jelöl meg úti célt",
+  "artifacts.unavailable": "A kártya nem érhető el."
 }

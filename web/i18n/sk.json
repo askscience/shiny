@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} doplnky",
   "plugins.countPlugins.many": "{count} doplnku",
   "plugins.countPlugins.other": "{count} doplnkov",
-  "plugins.seeAllCount": "Zobraziť všetko ({count})"
+  "plugins.seeAllCount": "Zobraziť všetko ({count})",
+  "traveler.noDestination": "Táto karta neuvádza žiadne miesto, kam ísť",
+  "artifacts.unavailable": "Karta nie je k dispozícii."
 }

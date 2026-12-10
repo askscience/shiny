@@ -1601,5 +1601,7 @@
   "plugins.countApps.other": "{count} Apps",
   "plugins.countPlugins.one": "{count} Plugin",
   "plugins.countPlugins.other": "{count} Plugins",
-  "plugins.seeAllCount": "Alle anzeigen ({count})"
+  "plugins.seeAllCount": "Alle anzeigen ({count})",
+  "traveler.noDestination": "Diese Karte nennt keinen Ort als Ziel",
+  "artifacts.unavailable": "Karte nicht verfügbar."
 }

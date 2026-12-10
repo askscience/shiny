@@ -1,8 +1,17 @@
-//! OpenStreetMap client — Nominatim geocoding, OSRM routing, Overpass POI.
-//! Shared by the core services and the traveler plugin so the two cannot drift.
+//! OpenStreetMap client — Nominatim geocoding, Valhalla/OSRM routing,
+//! Overpass POI. Shared by the core services and the traveler plugin so the
+//! two cannot drift.
 
 use serde::{Deserialize, Serialize};
 use shiny_plugin_sdk::errors::AppError;
+
+mod directions;
+pub mod guidance;
+pub use directions::{
+    decode_polyline6, osrm_maneuver, parse_osrm_route, parse_valhalla, parse_valhalla_trip,
+    valhalla_body, valhalla_costing, valhalla_language, valhalla_maneuver, Avoid, Directions,
+    DirectionsRequest, DirectionsRoute, DirectionsStep, Units,
+};
 
 #[derive(Clone)]
 pub struct OsmClient {
@@ -20,19 +29,83 @@ pub struct GeoPlace {
     pub name: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+/// One turn-by-turn step in the legacy route shape. The optional fields
+/// mirror [`DirectionsStep`]; `begin`/`end` index the route `geometry`.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct RouteStep {
     pub distance: f64,
     pub duration: f64,
     pub instruction: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modifier: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verbal: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub verbal_alert: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub post: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub street: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub begin: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exit: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bearing_after: Option<f64>,
 }
 
+impl From<&DirectionsStep> for RouteStep {
+    fn from(s: &DirectionsStep) -> Self {
+        RouteStep {
+            distance: s.distance_m,
+            duration: s.duration_s,
+            instruction: s.instruction.clone(),
+            kind: Some(s.kind.clone()),
+            modifier: s.modifier.clone(),
+            verbal: s.verbal.clone(),
+            verbal_alert: s.verbal_alert.clone(),
+            post: s.post.clone(),
+            street: s.street.clone(),
+            begin: Some(s.begin),
+            end: Some(s.end),
+            exit: s.exit,
+            bearing_after: s.bearing_after,
+        }
+    }
+}
+
+/// Legacy route shape (`GET /api/map/route`, navigation sessions).
+/// `geometry` is `[lat, lon]`; `route_geometry` is the same points as
+/// `[lon, lat]` (MapLibre/GeoJSON order).
 #[derive(Debug, Clone, Serialize)]
 pub struct RouteResult {
     pub total_distance_meters: f64,
     pub total_duration_seconds: f64,
     pub steps: Vec<RouteStep>,
     pub geometry: Vec<[f64; 2]>,
+    pub route_geometry: Vec<[f64; 2]>,
+    pub provider: String,
+    pub instructions_lang: String,
+}
+
+impl RouteResult {
+    /// The first route of a directions answer in the legacy shape.
+    pub fn from_directions(d: &Directions) -> Option<Self> {
+        let r = d.routes.first()?;
+        Some(RouteResult {
+            total_distance_meters: r.distance_m,
+            total_duration_seconds: r.duration_s,
+            steps: r.steps.iter().map(RouteStep::from).collect(),
+            geometry: r.geometry.iter().map(|p| [p[1], p[0]]).collect(),
+            route_geometry: r.geometry.clone(),
+            provider: d.provider.clone(),
+            instructions_lang: d.instructions_lang.clone(),
+        })
+    }
 }
 
 impl Default for OsmClient {
@@ -158,6 +231,8 @@ impl OsmClient {
         Ok(place)
     }
 
+    /// Route in the legacy shape with English instructions (Valhalla, OSRM
+    /// fallback for cars). See [`OsmClient::route_in`] for other languages.
     pub async fn route(
         &self,
         from_lat: f64,
@@ -166,94 +241,32 @@ impl OsmClient {
         to_lon: f64,
         profile: &str,
     ) -> Result<RouteResult, AppError> {
-        // Never interpolate caller input: only a canonical profile name
-        // (`car` / `bike` / `foot`) ever reaches the URL path.
-        let profile = route_profile(Some(profile));
-        let url = format!(
-            "https://router.project-osrm.org/route/v1/{}/{},{};{},{}?steps=true&geometries=geojson&overview=full",
-            profile, from_lon, from_lat, to_lon, to_lat
-        );
-
-        let resp = self.client.get(&url).send().await.map_err(|e| {
-            if e.is_connect() {
-                AppError::BadRequest(
-                    "Driving directions service unreachable. Check your internet connection.".into(),
-                )
-            } else if e.is_timeout() {
-                AppError::BadRequest("Route planning timed out. Try again.".into())
-            } else {
-                AppError::Http(e)
-            }
-        })?;
-        if !resp.status().is_success() {
-            return Err(AppError::BadRequest(format!(
-                "Routing service returned HTTP {}",
-                resp.status()
-            )));
-        }
-        let data: serde_json::Value = resp.json().await.map_err(|e| {
-            AppError::Internal(format!("Failed to parse route response: {}", e))
-        })?;
-
-        let code = data["code"].as_str().unwrap_or("Unknown");
-        if code != "Ok" {
-            let msg = data["message"]
-                .as_str()
-                .unwrap_or("no route found between these points");
-            return Err(AppError::BadRequest(format!("Routing failed: {}", msg)));
-        }
-
-        let route = data["routes"]
-            .as_array()
-            .and_then(|arr| arr.first())
-            .ok_or_else(|| AppError::BadRequest("No route found".into()))?
-            .clone();
-        let legs = route["legs"][0].clone();
-
-        let total_distance = route["distance"].as_f64().unwrap_or(0.0);
-        let total_duration = route["duration"].as_f64().unwrap_or(0.0);
-
-        let steps: Vec<RouteStep> = legs["steps"]
-            .as_array()
-            .map(|arr| {
-                arr.iter()
-                    .map(|s| RouteStep {
-                        distance: s["distance"].as_f64().unwrap_or(0.0),
-                        duration: s["duration"].as_f64().unwrap_or(0.0),
-                        instruction: s["maneuver"]["instruction"]
-                            .as_str()
-                            .unwrap_or("")
-                            .to_string(),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        let geometry: Vec<[f64; 2]> = route["geometry"]["coordinates"]
-            .as_array()
-            .map(|arr| {
-                arr.iter()
-                    .filter_map(|c| {
-                        let lon = c[0].as_f64()?;
-                        let lat = c[1].as_f64()?;
-                        Some([lat, lon])
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-
-        if geometry.len() < 2 {
-            return Err(AppError::BadRequest("Routing returned empty geometry".into()));
-        }
-
-        Ok(RouteResult {
-            total_distance_meters: total_distance,
-            total_duration_seconds: total_duration,
-            steps,
-            geometry,
-        })
+        self.route_in(from_lat, from_lon, to_lat, to_lon, profile, "en").await
     }
 
+    /// Route in the legacy shape, instructions in the UI language `lang`.
+    pub async fn route_in(
+        &self,
+        from_lat: f64,
+        from_lon: f64,
+        to_lat: f64,
+        to_lon: f64,
+        profile: &str,
+        lang: &str,
+    ) -> Result<RouteResult, AppError> {
+        let mut req = DirectionsRequest::new((from_lat, from_lon), (to_lat, to_lon), profile);
+        req.lang = lang.to_string();
+        let directions = self.directions(&req).await?;
+        RouteResult::from_directions(&directions)
+            .ok_or_else(|| AppError::BadRequest("No route found".into()))
+    }
+
+    /// Named places near a point from Overpass, nearest first (at most 40).
+    ///
+    /// `amenity` is either an OSM `amenity` value (`cafe`, `fuel`) or a
+    /// `key=value` tag among `amenity`, `tourism`, `shop`, `leisure` and
+    /// `historic` (`tourism=museum`, `shop=supermarket`). Anything else is
+    /// refused, so the value can never change the Overpass query.
     pub async fn nearby_poi(
         &self,
         lat: f64,
@@ -261,14 +274,13 @@ impl OsmClient {
         radius: f64,
         amenity: Option<&str>,
     ) -> Result<Vec<GeoPlace>, AppError> {
-        let amenity_filter = match amenity {
-            Some(a) => format!("[amenity={}]", a),
+        let filter = match amenity.map(str::trim).filter(|a| !a.is_empty()) {
+            Some(a) => poi_filter(a).ok_or_else(|| AppError::BadRequest(format!("unknown place kind: {a}")))?,
             None => String::new(),
         };
-
+        let radius = radius.clamp(50.0, 5000.0) as u64;
         let overpass_query = format!(
-            "[out:json];node{}(around:{},{},{});out {};",
-            amenity_filter, radius as u64, lat, lon, 10
+            "[out:json][timeout:15];nwr{filter}[name](around:{radius},{lat},{lon});out center 60;"
         );
 
         let url = "https://overpass-api.de/api/interpreter";
@@ -283,31 +295,40 @@ impl OsmClient {
             AppError::Internal(format!("Failed to parse Overpass response: {}", e))
         })?;
 
-        let places: Vec<GeoPlace> = data["elements"]
+        let mut places: Vec<(f64, GeoPlace)> = data["elements"]
             .as_array()
             .map(|arr| {
                 arr.iter()
                     .filter_map(|el| {
-                        Some(GeoPlace {
-                            display_name: el["tags"]["name"]
-                                .as_str()
-                                .unwrap_or("Unnamed POI")
-                                .to_string(),
-                            lat: el["lat"].as_f64()?,
-                            lon: el["lon"].as_f64()?,
-                            category: el["tags"]["amenity"]
-                                .as_str()
-                                .map(String::from)
-                                .or_else(|| el["tags"]["tourism"].as_str().map(String::from)),
+                        let plat = el["lat"].as_f64().or_else(|| el["center"]["lat"].as_f64())?;
+                        let plon = el["lon"].as_f64().or_else(|| el["center"]["lon"].as_f64())?;
+                        let tags = &el["tags"];
+                        let name = tags["name"].as_str()?.to_string();
+                        let category = ["amenity", "tourism", "shop", "leisure", "historic"]
+                            .iter()
+                            .find_map(|k| tags[*k].as_str().map(String::from));
+                        let street = [tags["addr:street"].as_str(), tags["addr:housenumber"].as_str()]
+                            .into_iter()
+                            .flatten()
+                            .collect::<Vec<_>>()
+                            .join(" ");
+                        let display_name = if street.is_empty() { name.clone() } else { format!("{name}, {street}") };
+                        let d = haversine_km(lat, lon, plat, plon);
+                        Some((d, GeoPlace {
+                            display_name,
+                            lat: plat,
+                            lon: plon,
+                            category,
                             place_type: Some("poi".into()),
-                            name: el["tags"]["name"].as_str().map(String::from),
-                        })
+                            name: Some(name),
+                        }))
                     })
                     .collect()
             })
             .unwrap_or_default();
-
-        Ok(places)
+        places.sort_by(|a, b| a.0.total_cmp(&b.0));
+        places.truncate(40);
+        Ok(places.into_iter().map(|(_, p)| p).collect())
     }
 }
 
@@ -430,5 +451,33 @@ mod tests {
         assert_eq!(route_profile(Some("foot")), "foot");
         assert_eq!(route_profile(Some("car/../../x?y=1")), "car");
         assert_eq!(route_profile(Some("helicopter")), "car");
+    }
+}
+
+/// The Overpass tag filter for a place kind, or `None` when it is not one
+/// of the allowed shapes (see [`OsmService::nearby_poi`]).
+fn poi_filter(kind: &str) -> Option<String> {
+    let ok = |v: &str| !v.is_empty() && v.len() <= 32 && v.bytes().all(|b| b.is_ascii_lowercase() || b == b'_');
+    match kind.split_once('=') {
+        Some((k, v)) if ["amenity", "tourism", "shop", "leisure", "historic"].contains(&k) && ok(v) => {
+            Some(format!("[{k}={v}]"))
+        }
+        None if ok(kind) => Some(format!("[amenity={kind}]")),
+        _ => None,
+    }
+}
+
+
+#[cfg(test)]
+mod poi_tests {
+    use super::poi_filter;
+
+    #[test]
+    fn poi_filter_accepts_known_shapes_only() {
+        assert_eq!(poi_filter("cafe").as_deref(), Some("[amenity=cafe]"));
+        assert_eq!(poi_filter("tourism=museum").as_deref(), Some("[tourism=museum]"));
+        assert!(poi_filter("cafe];node(1);out;").is_none());
+        assert!(poi_filter("name=x").is_none());
+        assert!(poi_filter("Cafe").is_none());
     }
 }

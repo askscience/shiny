@@ -54,7 +54,6 @@ import {
   openCoreWindowSection,
 } from './tiles.js';
 import { openLauncher } from './launcher.js';
-import { refreshGpsPosition } from './map.js';
 import { setIcon, toast } from '../ui/index.js';
 import { newChat, stopActiveTurn, isTurnActive } from './agent.js';
 import { openChatHistory } from './chatHistory.js';
@@ -475,22 +474,9 @@ function moveToWorkspaceItems(name) {
   return items;
 }
 
-/** The traveler window is core-hosted (the map), not a plugin surface, so its
- *  app entries are supplied here rather than by `contextMenu()`. */
-function travelerMenuItems() {
-  return [
-    {
-      type: 'item',
-      label: t('ctx.centerOnPosition'),
-      icon: 'ui/pin',
-      onClick: () => void refreshGpsPosition(),
-    },
-  ];
-}
-
 /** Window menu: window management + whatever the app contributes. */
 function windowMenu(name, ctx = {}) {
-  const app = name === 'traveler' ? travelerMenuItems() : pluginMenuItems(name, ctx);
+  const app = pluginMenuItems(name, ctx);
   // A fullscreen app is pinned to its workspace for as long as it is
   // fullscreen, so the move submenu is off rather than misleading.
   const isFull = getFullscreen() === name;

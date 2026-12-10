@@ -1647,5 +1647,7 @@
   "plugins.countPlugins.few": "{count} плагина",
   "plugins.countPlugins.many": "{count} плагинов",
   "plugins.countPlugins.other": "{count} плагина",
-  "plugins.seeAllCount": "Показать все ({count})"
+  "plugins.seeAllCount": "Показать все ({count})",
+  "traveler.noDestination": "В этой карточке не указано место назначения",
+  "artifacts.unavailable": "Карточка недоступна."
 }

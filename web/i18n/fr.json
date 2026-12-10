@@ -1621,5 +1621,7 @@
   "plugins.countApps.other": "{count} apps",
   "plugins.countPlugins.one": "{count} plugin",
   "plugins.countPlugins.other": "{count} plugins",
-  "plugins.seeAllCount": "Tout voir ({count})"
+  "plugins.seeAllCount": "Tout voir ({count})",
+  "traveler.noDestination": "Cette carte n'indique aucun lieu où aller",
+  "artifacts.unavailable": "Carte indisponible."
 }

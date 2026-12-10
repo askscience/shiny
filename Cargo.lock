@@ -7429,6 +7429,7 @@ dependencies = [
  "serde_json",
  "shiny-plugin-sdk",
  "tokio",
+ "tracing",
 ]
 
 [[package]]
