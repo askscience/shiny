@@ -613,7 +613,9 @@ pub fn rating_min_age(rating: &ContentRating) -> u8 {
 /// Whether a rating describes a social app (talks with or shares with others).
 pub fn rating_is_social(rating: &ContentRating) -> bool {
     rating.iter().any(|(k, v)| {
-        matches!(k.as_str(), "social-chat" | "social-contacts" | "social-audio" | "social-info") && v != "none"
+        // Talking with other people; sharing a little profile info is not
+        // "social media" in the sense of the laws.
+        matches!(k.as_str(), "social-chat" | "social-contacts" | "social-audio") && v != "none"
     })
 }
 
@@ -626,6 +628,22 @@ pub struct LawTable {
     pub version: u32,
     pub updated: String,
     pub countries: BTreeMap<String, Vec<Law>>,
+}
+
+/// Where the law table is found, relative to the root: the copy
+/// `shiny-users-helper --refresh-lists` took from the signed catalogue, then
+/// the one shipped in the package. The newer `updated` wins.
+pub const LAW_FILES: &[&str] = &["var/lib/liteaura/family-rules.json", "usr/share/shiny/family-rules.json"];
+
+/// The newest readable law table among `paths` (by `updated`), empty if none.
+pub fn read_laws(paths: &[PathBuf]) -> LawTable {
+    paths
+        .iter()
+        .filter_map(|p| std::fs::read_to_string(p).ok())
+        .filter_map(|text| serde_json::from_str::<LawTable>(&text).ok())
+        .filter(|t| t.version == 1)
+        .max_by(|a, b| a.updated.cmp(&b.updated))
+        .unwrap_or_default()
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]

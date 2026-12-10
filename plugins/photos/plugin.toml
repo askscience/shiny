@@ -19,3 +19,8 @@ search = "titles"
 # The Image plugin's editor moved into Photos: an install of Image is
 # replaced by Photos (activation carried over, Image uninstalled).
 replaces = ["image"]
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+[content_rating]
+type = "oars-1.1"

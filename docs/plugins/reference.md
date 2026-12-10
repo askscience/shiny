@@ -180,6 +180,7 @@ req.params.require_f64("lat")?
 | `skills_dir` | string | no | Default `skills`. |
 | `web_dir` | string | no | Default `web`. |
 | `signature` | hex string | no | Reserved ed25519 signature. |
+| `[content_rating]` | table | for children | Age rating (OARS 1.1): `type = "oars-1.1"` and a key per content kind that is not `none` (`violence-realistic = "mild"`, `social-chat = "moderate"`, …). A child's account shows a plugin only when it is rated for the child's age; a plugin without the table is hidden for children. `social-chat`, `social-contacts` and `social-audio` mark it as social media for the country laws. Read by the host, not the SDK. See [family settings](../core/data-and-auth.md#family-child-accounts). |
 
 `CORE_API_LEVEL = 1` (`crates/shiny-plugin-sdk/src/lib.rs`).
 
@@ -412,6 +413,12 @@ fresh lazy cells (the loader uses this per plugin).
 `ollama_model`, `supertonic_url`, `supertonic_voice`, `web_dir`,
 `vosk_models_dir`, `auto_start_supertonic`, `log_level`, `plugins_dir`,
 `admin_token`.
+
+**A child's account.** `services::is_family_child()` is true when the host
+runs on a child's account (family settings; the host says so at the
+handshake, hosts before 0.5.2 never do). Hide explicit content then: the
+SDK's web searches already ask for strict safe search, Videos and Feeds drop
+episodes marked `<itunes:explicit>`, Music hides radio stations tagged adult.
 
 Canonical clients re-exported from the crate root: `OllamaClient`
 (`chat`, `generate`, `list_models`, `is_available`), `SearchService`

@@ -121,6 +121,10 @@ pub struct Hello {
     pub host_version: String,
     /// The SDK's `ConfigSnapshot` as JSON.
     pub config: Value,
+    /// This server runs on a child's account (family settings): hide
+    /// explicit content, strict safe search. Hosts before 0.5.2 leave it out.
+    #[serde(default)]
+    pub child: bool,
 }
 
 /// Plugin → host, reply to [`Hello`]: the chosen version and everything the

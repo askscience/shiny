@@ -10,6 +10,11 @@
 //!   * **The Block List Project** (Unlicense),
 //!     `https://blocklistproject.github.io/Lists/alt-version/<name>-nl.txt`.
 //!
+//! The same run refreshes the social media age laws by country: they ride
+//! in the signed plugin catalogue (`family_rules` in `index.json`), checked
+//! with `gpgv` against the archive keyring before anything is used, and land
+//! in `/var/lib/liteaura/family-rules.json` when newer than the packaged copy.
+//!
 //! Runs only when a child account exists (the weekly timer and a new child's
 //! creation start it). Downloads use `curl` and `tar` with fixed paths; a
 //! category whose downloads all fail keeps its previous set.
@@ -26,6 +31,11 @@ pub const LISTS_DIR: &str = "var/lib/liteaura/family-lists";
 
 const CURL: &str = "/usr/bin/curl";
 const TAR: &str = "/usr/bin/tar";
+const GPGV: &str = "/usr/bin/gpgv";
+/// The signed plugin catalogue (`src/plugins/catalog.rs`, DEFAULT_INDEX_URL).
+const CATALOG: &str = "https://github.com/askscience/shiny/releases/download/plugins/index.json";
+const KEYRING: &str = "usr/share/keyrings/liteaura-archive.gpg";
+pub const LAWS_FILE: &str = "var/lib/liteaura/family-rules.json";
 const UT1: &str = "https://dsi.ut-capitole.fr/blacklists/download";
 const BLP: &str = "https://blocklistproject.github.io/Lists/alt-version";
 
@@ -70,6 +80,66 @@ fn fetch(url: &str, to: &Path) -> Result<(), String> {
         .status()
         .map_err(|e| format!("curl: {e}"))?;
     if status.success() { Ok(()) } else { Err(format!("curl {url}: {status}")) }
+}
+
+/// Check a detached signature with `gpgv` against the archive keyring.
+fn verify(keyring: &Path, data: &Path, sig: &Path) -> Result<(), String> {
+    let out = Command::new(GPGV)
+        .arg("--keyring")
+        .arg(keyring)
+        .arg(sig)
+        .arg(data)
+        .env_clear()
+        .env("PATH", "/usr/bin:/bin")
+        .output()
+        .map_err(|e| format!("gpgv: {e}"))?;
+    if out.status.success() {
+        Ok(())
+    } else {
+        Err(format!("the catalogue signature does not verify: {}", String::from_utf8_lossy(&out.stderr).trim()))
+    }
+}
+
+/// Take the law table out of a verified catalogue and keep it when it is
+/// newer than every table already on the system. Returns whether it wrote.
+pub fn keep_laws(root: &Path, catalogue: &str) -> Result<bool, String> {
+    let index: serde_json::Value = serde_json::from_str(catalogue).map_err(|e| format!("catalogue: {e}"))?;
+    let Some(value) = index.get("family_rules") else { return Ok(false) };
+    let table: family::LawTable = serde_json::from_value(value.clone()).map_err(|e| format!("family_rules: {e}"))?;
+    if table.version != 1 || table.updated.len() != 10 {
+        return Err("family_rules: unknown version".into());
+    }
+    let paths: Vec<PathBuf> = family::LAW_FILES.iter().map(|f| root.join(f)).collect();
+    let current = family::read_laws(&paths);
+    if !current.updated.is_empty() && table.updated <= current.updated {
+        return Ok(false);
+    }
+    let path = root.join(LAWS_FILE);
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    }
+    let tmp = path.with_extension("json.tmp");
+    let text = serde_json::to_string_pretty(&table).map_err(|e| e.to_string())?;
+    std::fs::write(&tmp, text).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    let _ = std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644));
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+fn refresh_laws(root: &Path, tmp: &Path) {
+    let index = tmp.join("index.json");
+    let sig = tmp.join("index.json.sig");
+    let url = std::env::var("SHINY_CATALOG_INDEX_URL").unwrap_or_else(|_| CATALOG.to_string());
+    let result = fetch(&url, &index)
+        .and_then(|()| fetch(&format!("{url}.sig"), &sig))
+        .and_then(|()| verify(&root.join(KEYRING), &index, &sig))
+        .and_then(|()| std::fs::read_to_string(&index).map_err(|e| e.to_string()))
+        .and_then(|text| keep_laws(root, &text));
+    match result {
+        Ok(true) => log("country laws updated from the signed catalogue"),
+        Ok(false) => log("country laws: nothing newer in the catalogue"),
+        Err(e) => log(format!("country laws: {e} (the current table stays)")),
+    }
 }
 
 fn ut1_domains(name: &str, tmp: &Path) -> Result<Vec<String>, String> {
@@ -143,6 +213,7 @@ pub fn refresh(root: &Path, force: bool) -> usize {
     let _ = std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755));
     let tmp = std::env::temp_dir().join(format!("shiny-family-lists-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&tmp);
+    refresh_laws(root, &tmp);
     let mut written = 0;
     for (category, ut1, blp) in SOURCES {
         let mut set = BTreeSet::new();
@@ -193,6 +264,26 @@ mod tests {
         assert_eq!(domain_of("192.168.1.1"), None);
         assert_eq!(domain_of("localhost"), None);
         assert_eq!(domain_of(""), None);
+    }
+
+    #[test]
+    fn newer_laws_from_the_catalogue_are_kept() {
+        let root = tempfile::tempdir().unwrap();
+        let packaged = root.path().join("usr/share/shiny/family-rules.json");
+        std::fs::create_dir_all(packaged.parent().unwrap()).unwrap();
+        std::fs::write(&packaged, r#"{"version":1,"updated":"2026-12-10","countries":{}}"#).unwrap();
+        let catalogue = |updated: &str| {
+            format!(r#"{{"plugins":[],"family_rules":{{"version":1,"updated":"{updated}","countries":{{"AU":[{{"rule":"social","age":16,"from":"2025-12-10","status":"in_force"}}]}}}}}}"#)
+        };
+        assert_eq!(keep_laws(root.path(), &catalogue("2026-11-01")), Ok(false), "older than the package");
+        assert_eq!(keep_laws(root.path(), r#"{"plugins":[]}"#), Ok(false), "a catalogue without laws");
+        assert_eq!(keep_laws(root.path(), &catalogue("2027-01-05")), Ok(true));
+        assert_eq!(keep_laws(root.path(), &catalogue("2027-01-05")), Ok(false), "already kept");
+        let paths: Vec<PathBuf> = family::LAW_FILES.iter().map(|f| root.path().join(f)).collect();
+        let laws = family::read_laws(&paths);
+        assert_eq!(laws.updated, "2027-01-05");
+        assert_eq!(laws.countries["AU"][0].age, 16);
+        assert!(keep_laws(root.path(), r#"{"family_rules":{"version":2,"updated":"2030-01-01"}}"#).is_err());
     }
 
     #[test]

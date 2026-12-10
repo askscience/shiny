@@ -1,109 +1,109 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "changes": {
-    "en": [
-      "Tap a news notification to read the article",
-      "Latest headlines in a desktop widget"
-    ],
     "bg": [
-      "Докоснете известие за новина, за да прочетете статията",
-      "Последните заглавия в джаджа на работния плот"
+      "В акаунта на дете подкастите, маркирани като неподходящи, са скрити",
+      "Възрастова класификация за семейни акаунти"
     ],
     "cs": [
-      "Klepnutím na oznámení o novince si přečtete článek",
-      "Nejnovější titulky ve widgetu na ploše"
+      "Na účtu dítěte jsou podcasty označené jako explicitní skryté",
+      "Věkové hodnocení pro rodinné účty"
     ],
     "da": [
-      "Tryk på en nyhedsnotifikation for at læse artiklen",
-      "De seneste overskrifter i en widget på skrivebordet"
+      "På et barns konto er podcasts markeret som eksplicitte skjult",
+      "Aldersmærkning til familiekonti"
     ],
     "de": [
-      "Ein Tipp auf eine Nachrichten-Mitteilung öffnet den Artikel",
-      "Die neuesten Schlagzeilen als Desktop-Widget"
+      "Auf dem Konto eines Kindes sind als explizit markierte Podcasts ausgeblendet",
+      "Altersfreigabe für Familienkonten"
     ],
     "el": [
-      "Πατήστε μια ειδοποίηση ειδήσεων για να διαβάσετε το άρθρο",
-      "Οι τελευταίοι τίτλοι σε γραφικό στοιχείο"
+      "Στον λογαριασμό παιδιού, τα podcast με σήμανση ακατάλληλου περιεχομένου κρύβονται",
+      "Κατάταξη ηλικίας για οικογενειακούς λογαριασμούς"
+    ],
+    "en": [
+      "On a child's account, podcasts marked explicit are hidden",
+      "Age rating for family accounts"
     ],
     "es": [
-      "Toca una notificación de noticias para leer el artículo",
-      "Los últimos titulares en un widget de escritorio"
+      "En la cuenta de un niño, los pódcasts marcados como explícitos se ocultan",
+      "Clasificación por edad para cuentas familiares"
     ],
     "et": [
-      "Puuduta uudisteadet, et artiklit lugeda",
-      "Värskeimad pealkirjad töölaua vidinas"
+      "Lapse kontol on täiskasvanutele märgitud taskuhäälingud peidetud",
+      "Vanusepiirang perekontodele"
     ],
     "fi": [
-      "Napauta uutisilmoitusta lukeaksesi artikkelin",
-      "Tuoreimmat otsikot työpöydän pienoisohjelmassa"
+      "Lapsen tilillä aikuisille merkityt podcastit piilotetaan",
+      "Ikäluokitus perhetileille"
     ],
     "fr": [
-      "Touchez une notification d'actualité pour lire l'article",
-      "Les derniers titres dans un widget du bureau"
+      "Sur le compte d'un enfant, les podcasts marqués explicites sont masqués",
+      "Classification par âge pour les comptes familiaux"
     ],
     "ga": [
-      "Tapáil fógra nuachta chun an t-alt a léamh",
-      "Na ceannlínte is déanaí i ngiuirléid deisce"
+      "Ar chuntas linbh, tá podchraoltaí marcáilte mar ghléineach i bhfolach",
+      "Rátáil aoise do chuntais teaghlaigh"
     ],
     "hr": [
-      "Dodirnite obavijest o vijesti da pročitate članak",
-      "Najnoviji naslovi u widgetu na radnoj površini"
+      "Na djetetovu računu skriveni su podcasti označeni kao eksplicitni",
+      "Dobna oznaka za obiteljske račune"
     ],
     "hu": [
-      "Koppints egy hírértesítésre, és elolvashatod a cikket",
-      "A legfrissebb címek egy asztali widgetben"
+      "Gyermekfiókban a felnőtt tartalmúnak jelölt podcastok rejtve vannak",
+      "Korhatár-besorolás családi fiókokhoz"
     ],
     "it": [
-      "Tocca la notifica di una notizia per leggere l'articolo",
-      "Gli ultimi titoli in un widget sul desktop"
+      "Sull'account di un bambino i podcast segnati come espliciti sono nascosti",
+      "Classificazione d'età per gli account familiari"
     ],
     "lt": [
-      "Bakstelėkite naujienos pranešimą ir skaitykite straipsnį",
-      "Naujausios antraštės darbalaukio valdiklyje"
+      "Vaiko paskyroje tinklalaidės, pažymėtos kaip suaugusiesiems, paslėptos",
+      "Amžiaus klasifikacija šeimos paskyroms"
     ],
     "lv": [
-      "Pieskarieties ziņu paziņojumam, lai lasītu rakstu",
-      "Jaunākie virsraksti darbvirsmas logrīkā"
+      "Bērna kontā aplādes ar atzīmi pieaugušajiem ir paslēptas",
+      "Vecuma klasifikācija ģimenes kontiem"
     ],
     "mt": [
-      "Agħfas notifika tal-aħbarijiet biex taqra l-artiklu",
-      "L-aħħar titli f'widget fuq id-desktop"
+      "Fuq il-kont ta' tifel jew tifla, il-podcasts immarkati espliċiti huma moħbija",
+      "Klassifikazzjoni tal-età għall-kontijiet tal-familja"
     ],
     "nl": [
-      "Tik op een nieuwsmelding om het artikel te lezen",
-      "De nieuwste koppen in een bureaubladwidget"
+      "Op het account van een kind zijn podcasts met de markering expliciet verborgen",
+      "Leeftijdsclassificatie voor gezinsaccounts"
     ],
     "pl": [
-      "Stuknij powiadomienie o wiadomości, aby przeczytać artykuł",
-      "Najnowsze nagłówki w widżecie na pulpicie"
+      "Na koncie dziecka podcasty oznaczone jako dla dorosłych są ukryte",
+      "Klasyfikacja wiekowa dla kont rodzinnych"
     ],
     "pt": [
-      "Toque em uma notificação de notícia para ler o artigo",
-      "As últimas manchetes em um widget da área de trabalho"
+      "Na conta de uma criança, os podcasts marcados como explícitos ficam ocultos",
+      "Classificação etária para contas familiares"
     ],
     "ro": [
-      "Atinge o notificare de știri pentru a citi articolul",
-      "Cele mai noi titluri într-un widget pe desktop"
+      "Pe contul unui copil, podcasturile marcate explicite sunt ascunse",
+      "Clasificare pe vârste pentru conturile de familie"
     ],
     "ru": [
-      "Нажмите на уведомление о новости, чтобы прочитать статью",
-      "Свежие заголовки в виджете на рабочем столе"
+      "В учётной записи ребёнка подкасты с пометкой 18+ скрыты",
+      "Возрастной рейтинг для семейных учётных записей"
     ],
     "sk": [
-      "Ťuknutím na upozornenie o novinke si prečítate článok",
-      "Najnovšie titulky vo widgete na ploche"
+      "Na účte dieťaťa sú podcasty označené ako explicitné skryté",
+      "Vekové hodnotenie pre rodinné účty"
     ],
     "sl": [
-      "Tapnite obvestilo o novici, da preberete članek",
-      "Najnovejši naslovi v gradniku na namizju"
+      "V otrokovem računu so podkasti, označeni kot eksplicitni, skriti",
+      "Starostna oznaka za družinske račune"
     ],
     "sv": [
-      "Tryck på en nyhetsavisering för att läsa artikeln",
-      "De senaste rubrikerna i en widget på skrivbordet"
+      "På ett barns konto döljs poddar som är märkta explicita",
+      "Åldersklassning för familjekonton"
     ],
     "uk": [
-      "Торкніться сповіщення про новину, щоб прочитати статтю",
-      "Найсвіжіші заголовки у віджеті на робочому столі"
+      "В обліковому записі дитини подкасти з позначкою 18+ приховано",
+      "Вікова класифікація для сімейних облікових записів"
     ]
   }
 }

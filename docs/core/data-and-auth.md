@@ -329,6 +329,33 @@ around 25 MB.
 | `phishing` | phishing | phishing, scam |
 | `bypass` | proxy, vpn, residential-proxies | |
 
+#### Apps and country laws
+
+Each plugin declares an OARS 1.1 age rating in its `plugin.toml`
+(`[content_rating]`, see the [manifest reference](../plugins/reference.md)).
+The server turns it into a minimum age with the table GNOME's parental
+controls use and hides, for a child, a plugin rated above the child's age,
+a plugin without a rating, and Terminal, Installer and Updates always. A
+copy of LiteAura's own plugins installed before they carried a rating takes
+it from the server's built-in table (`FIRST_PARTY_RATINGS` in
+`src/services/family.rs`, kept equal to the repository by a test). The
+parent's app exceptions and `apps.allow` / `apps.block` come first.
+
+Process plugins learn at the handshake that the account is a child's
+(`Hello.child`, `services::is_family_child()` in the SDK): Videos and Feeds
+then drop podcast episodes and shows marked explicit, Videos offers no
+YouTube, Music hides radio stations tagged adult, and every web search the
+SDK makes asks for strict safe search.
+
+The social media age laws (`packaging/family-rules.json`) ship in the
+package and ride in the signed plugin catalogue (`family_rules` in
+`index.json`, `scripts/plugin-catalog.py family`). The weekly list refresh
+checks the catalogue's signature with `gpgv` and keeps the table in
+`/var/lib/liteaura/family-rules.json` when it is newer than the packaged
+one; the server and the shell read the newest of the two. Only laws with
+status `in_force` apply, from their date; a parent's consent lifts a rule
+only where the law allows it (`consent_from`).
+
 ## Per-user state
 
 | Table | Scope |

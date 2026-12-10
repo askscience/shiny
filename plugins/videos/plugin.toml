@@ -1,5 +1,5 @@
 name = "videos"
-version = "0.1.3"
+version = "0.1.4"
 min_host = "0.5.0"
 api_level = 1
 runtime = "process"
@@ -17,3 +17,9 @@ search = "titles"
 # Takes over from the YouTube plugin: YouTube search, home and playback are
 # here now. Its tables stay, so the history is read once on first start.
 replaces = ["youtube"]
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+# online videos: explicit results hidden for children, YouTube only if a parent allows it.
+[content_rating]
+type = "oars-1.1"

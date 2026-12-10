@@ -1,83 +1,135 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "changes": {
     "bg": [
-      "Бутонът + за видео папки отваря малък прозорец на Files за избор"
+      "В акаунта на дете подкастите, маркирани като неподходящи, са скрити",
+      "В акаунта на дете Videos не предлага YouTube",
+      "Възрастова класификация за семейни акаунти"
     ],
     "cs": [
-      "Tlačítko + u složek s videi otevře malé okno Files pro výběr"
+      "Na účtu dítěte jsou podcasty označené jako explicitní skryté",
+      "Na účtu dítěte Videos nenabízí YouTube",
+      "Věkové hodnocení pro rodinné účty"
     ],
     "da": [
-      "+ ved videomapper åbner et lille Files-vindue til at vælge en"
+      "På et barns konto er podcasts markeret som eksplicitte skjult",
+      "På et barns konto tilbyder Videos ikke YouTube",
+      "Aldersmærkning til familiekonti"
     ],
     "de": [
-      "Das + bei den Videoordnern öffnet ein kleines Files-Fenster zur Auswahl"
+      "Auf dem Konto eines Kindes sind als explizit markierte Podcasts ausgeblendet",
+      "Auf dem Konto eines Kindes bietet Videos kein YouTube an",
+      "Altersfreigabe für Familienkonten"
     ],
     "el": [
-      "Το + των φακέλων βίντεο ανοίγει ένα μικρό παράθυρο Files για επιλογή"
+      "Στον λογαριασμό παιδιού, τα podcast με σήμανση ακατάλληλου περιεχομένου κρύβονται",
+      "Στον λογαριασμό παιδιού, το Videos δεν προσφέρει YouTube",
+      "Κατάταξη ηλικίας για οικογενειακούς λογαριασμούς"
     ],
     "en": [
-      "The + for video folders opens a small Files window to pick one"
+      "On a child's account, podcasts marked explicit are hidden",
+      "On a child's account, YouTube is not offered in Videos",
+      "Age rating for family accounts"
     ],
     "es": [
-      "El + de las carpetas de vídeo abre una pequeña ventana de Files para elegir una"
+      "En la cuenta de un niño, los pódcasts marcados como explícitos se ocultan",
+      "En la cuenta de un niño, Videos no ofrece YouTube",
+      "Clasificación por edad para cuentas familiares"
     ],
     "et": [
-      "Videokaustade + avab kausta valimiseks väikese Filesi akna"
+      "Lapse kontol on täiskasvanutele märgitud taskuhäälingud peidetud",
+      "Lapse kontol ei paku Videos YouTube'i",
+      "Vanusepiirang perekontodele"
     ],
     "fi": [
-      "Videokansioiden + avaa pienen Files-ikkunan kansion valintaan"
+      "Lapsen tilillä aikuisille merkityt podcastit piilotetaan",
+      "Lapsen tilillä Videos ei tarjoa YouTubea",
+      "Ikäluokitus perhetileille"
     ],
     "fr": [
-      "Le + des dossiers vidéo ouvre une petite fenêtre Files pour en choisir un"
+      "Sur le compte d'un enfant, les podcasts marqués explicites sont masqués",
+      "Sur le compte d'un enfant, Videos ne propose pas YouTube",
+      "Classification par âge pour les comptes familiaux"
     ],
     "ga": [
-      "Osclaíonn an + d’fhillteáin físeán fuinneog bheag Files chun ceann a roghnú"
+      "Ar chuntas linbh, tá podchraoltaí marcáilte mar ghléineach i bhfolach",
+      "Ar chuntas linbh, ní thairgeann Videos YouTube",
+      "Rátáil aoise do chuntais teaghlaigh"
     ],
     "hr": [
-      "+ uz mape s videozapisima otvara mali prozor Files za odabir"
+      "Na djetetovu računu skriveni su podcasti označeni kao eksplicitni",
+      "Na djetetovu računu Videos ne nudi YouTube",
+      "Dobna oznaka za obiteljske račune"
     ],
     "hu": [
-      "A videómappák + gombja kis Files ablakot nyit a választáshoz"
+      "Gyermekfiókban a felnőtt tartalmúnak jelölt podcastok rejtve vannak",
+      "Gyermekfiókban a Videos nem kínálja a YouTube-ot",
+      "Korhatár-besorolás családi fiókokhoz"
     ],
     "it": [
-      "Il + delle cartelle video apre una piccola finestra di Files per sceglierne una"
+      "Sull'account di un bambino i podcast segnati come espliciti sono nascosti",
+      "Sull'account di un bambino Videos non offre YouTube",
+      "Classificazione d'età per gli account familiari"
     ],
     "lt": [
-      "Vaizdo aplankų + atveria mažą Files langą aplankui pasirinkti"
+      "Vaiko paskyroje tinklalaidės, pažymėtos kaip suaugusiesiems, paslėptos",
+      "Vaiko paskyroje Videos nesiūlo YouTube",
+      "Amžiaus klasifikacija šeimos paskyroms"
     ],
     "lv": [
-      "Video mapju + atver nelielu Files logu mapes izvēlei"
+      "Bērna kontā aplādes ar atzīmi pieaugušajiem ir paslēptas",
+      "Bērna kontā Videos nepiedāvā YouTube",
+      "Vecuma klasifikācija ģimenes kontiem"
     ],
     "mt": [
-      "Il-+ tal-folders tal-vidjo jiftaħ tieqa żgħira ta’ Files biex tagħżel waħda"
+      "Fuq il-kont ta' tifel jew tifla, il-podcasts immarkati espliċiti huma moħbija",
+      "Fuq il-kont ta' tifel jew tifla, Videos ma joffrix YouTube",
+      "Klassifikazzjoni tal-età għall-kontijiet tal-familja"
     ],
     "nl": [
-      "De + bij videomappen opent een klein Files-venster om er een te kiezen"
+      "Op het account van een kind zijn podcasts met de markering expliciet verborgen",
+      "Op het account van een kind biedt Videos geen YouTube aan",
+      "Leeftijdsclassificatie voor gezinsaccounts"
     ],
     "pl": [
-      "Przycisk + przy folderach wideo otwiera małe okno Files do wyboru"
+      "Na koncie dziecka podcasty oznaczone jako dla dorosłych są ukryte",
+      "Na koncie dziecka Videos nie oferuje YouTube",
+      "Klasyfikacja wiekowa dla kont rodzinnych"
     ],
     "pt": [
-      "O + das pastas de vídeo abre uma pequena janela do Files para escolher uma"
+      "Na conta de uma criança, os podcasts marcados como explícitos ficam ocultos",
+      "Na conta de uma criança, o Videos não oferece o YouTube",
+      "Classificação etária para contas familiares"
     ],
     "ro": [
-      "Butonul + al dosarelor video deschide o mică fereastră Files pentru alegere"
+      "Pe contul unui copil, podcasturile marcate explicite sunt ascunse",
+      "Pe contul unui copil, Videos nu oferă YouTube",
+      "Clasificare pe vârste pentru conturile de familie"
     ],
     "ru": [
-      "Кнопка + для папок с видео открывает небольшое окно Files для выбора"
+      "В учётной записи ребёнка подкасты с пометкой 18+ скрыты",
+      "В учётной записи ребёнка Videos не предлагает YouTube",
+      "Возрастной рейтинг для семейных учётных записей"
     ],
     "sk": [
-      "Tlačidlo + pri priečinkoch s videami otvorí malé okno Files na výber"
+      "Na účte dieťaťa sú podcasty označené ako explicitné skryté",
+      "Na účte dieťaťa Videos neponúka YouTube",
+      "Vekové hodnotenie pre rodinné účty"
     ],
     "sl": [
-      "Gumb + pri mapah z videi odpre majhno okno Files za izbiro"
+      "V otrokovem računu so podkasti, označeni kot eksplicitni, skriti",
+      "V otrokovem računu Videos ne ponuja YouTuba",
+      "Starostna oznaka za družinske račune"
     ],
     "sv": [
-      "+ för videomappar öppnar ett litet Files-fönster för att välja en"
+      "På ett barns konto döljs poddar som är märkta explicita",
+      "På ett barns konto erbjuder Videos inte YouTube",
+      "Åldersklassning för familjekonton"
     ],
     "uk": [
-      "Кнопка + для тек із відео відкриває невелике вікно Files для вибору"
+      "В обліковому записі дитини подкасти з позначкою 18+ приховано",
+      "В обліковому записі дитини Videos не пропонує YouTube",
+      "Вікова класифікація для сімейних облікових записів"
     ]
   }
 }

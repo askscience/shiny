@@ -31,6 +31,8 @@ pub struct ParsedItem {
     pub image: String,
     pub enclosure: Option<Enclosure>,
     pub duration: i64,
+    /// `<itunes:explicit>` says yes (hidden on a child's account).
+    pub explicit: bool,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -40,7 +42,27 @@ pub struct ParsedFeed {
     pub description: String,
     pub icon: String,
     pub language: String,
+    /// The channel's `<itunes:explicit>` says yes.
+    pub explicit: bool,
     pub items: Vec<ParsedItem>,
+}
+
+/// `<itunes:explicit>`: `yes`, `true` or `explicit`.
+fn says_explicit(text: &str) -> bool {
+    matches!(text.trim().to_ascii_lowercase().as_str(), "yes" | "true" | "explicit")
+}
+
+/// A child's account (family settings) gets no explicit episodes, and no
+/// items at all from a feed marked explicit.
+pub fn drop_explicit(feed: &mut ParsedFeed, child: bool) {
+    if !child {
+        return;
+    }
+    if feed.explicit {
+        feed.items.clear();
+    } else {
+        feed.items.retain(|i| !i.explicit);
+    }
 }
 
 impl ParsedFeed {
@@ -104,6 +126,7 @@ pub fn parse(text: &str, base: &str) -> Result<ParsedFeed, String> {
     } else {
         parse_xml(trimmed)?
     };
+    drop_explicit(&mut feed, shiny_plugin_sdk::services::is_family_child());
     let base_url = url::Url::parse(base).ok();
     let site_base = html::absolute_url(&feed.site_url, base_url.as_ref()).unwrap_or_default();
     feed.site_url = site_base.clone();
@@ -222,6 +245,8 @@ fn parse_rss_channel(channel: roxmltree::Node, items: Vec<roxmltree::Node>) -> P
             }
         } else if name == "summary" && feed.description.is_empty() {
             feed.description = text_of(c);
+        } else if name == "explicit" {
+            feed.explicit = says_explicit(&text_of(c));
         }
     }
     if feed.site_url.is_empty() {
@@ -241,6 +266,7 @@ fn parse_rss_item(item: roxmltree::Node) -> ParsedItem {
         let name = c.tag_name().name();
         match name {
             "title" if it.title.is_empty() => it.title = text_of(c),
+            "explicit" => it.explicit = says_explicit(&text_of(c)),
             "link" => {
                 if let Some(href) = c.attribute("href") {
                     if it.url.is_empty() && matches!(c.attribute("rel"), None | Some("alternate")) {
@@ -469,6 +495,7 @@ fn parse_json(text: &str) -> Result<ParsedFeed, String> {
         description: s(&v, "description"),
         icon: { let i = s(&v, "icon"); if i.is_empty() { s(&v, "favicon") } else { i } },
         language: s(&v, "language"),
+        explicit: false,
         items: vec![],
     };
     for i in v.get("items").and_then(|x| x.as_array()).cloned().unwrap_or_default() {
@@ -589,6 +616,23 @@ pub fn parse_duration(raw: &str) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_child_gets_no_explicit_episodes() {
+        let rss = |channel: &str| {
+            format!(r#"<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Show</title>{channel}
+              <item><title>Clean</title><guid>1</guid></item>
+              <item><title>Rude</title><guid>2</guid><itunes:explicit>explicit</itunes:explicit></item>
+            </channel></rss>"#)
+        };
+        let mut feed = parse(&rss(""), "https://s.example/feed").unwrap();
+        assert_eq!(feed.items.len(), 2);
+        drop_explicit(&mut feed, true);
+        assert_eq!(feed.items.iter().map(|i| i.title.as_str()).collect::<Vec<_>>(), ["Clean"]);
+        let mut feed = parse(&rss("<itunes:explicit>yes</itunes:explicit>"), "https://s.example/feed").unwrap();
+        drop_explicit(&mut feed, true);
+        assert!(feed.items.is_empty());
+    }
 
     const RSS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/"

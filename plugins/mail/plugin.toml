@@ -13,3 +13,9 @@ web_dir = "web"
 category = "Office"
 # Private: out of the desktop search until the user turns it on.
 search = "off"
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+# email from anyone: off by default for children under 13.
+[content_rating]
+type = "oars-1.1"

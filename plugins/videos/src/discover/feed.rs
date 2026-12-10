@@ -13,6 +13,8 @@ use super::{clip, strip_html};
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Episode {
+    /// `<itunes:explicit>` says yes (hidden on a child's account).
+    pub explicit: bool,
     pub guid: String,
     pub title: String,
     pub author: String,
@@ -47,7 +49,27 @@ pub struct Feed {
     pub license: String,
     /// `podcast:medium` (`video`, `film`, `audio`, ...), lowercased.
     pub medium: String,
+    /// The channel's `<itunes:explicit>` says yes.
+    pub explicit: bool,
     pub episodes: Vec<Episode>,
+}
+
+/// `<itunes:explicit>`: `yes`, `true` or `explicit` (Apple's three spellings).
+fn says_explicit(text: &str) -> bool {
+    matches!(text.trim().to_ascii_lowercase().as_str(), "yes" | "true" | "explicit")
+}
+
+/// A child's account (family settings) sees no explicit episodes, and none
+/// at all of a show marked explicit.
+pub fn drop_explicit(feed: &mut Feed, child: bool) {
+    if !child {
+        return;
+    }
+    if feed.explicit {
+        feed.episodes.clear();
+    } else {
+        feed.episodes.retain(|e| !e.explicit);
+    }
 }
 
 impl Feed {
@@ -227,6 +249,7 @@ pub fn parse(text: &str) -> Result<Feed, String> {
     for c in channel.children().filter(|c| c.is_element()) {
         let name = c.tag_name().name();
         match name {
+            "explicit" => feed.explicit = says_explicit(&text_of(c)),
             "title" if feed.title.is_empty() => feed.title = text_of(c),
             "link" if feed.link.is_empty() && !ns_has(&c, "atom") => feed.link = text_of(c),
             "description" if feed.description.is_empty() => feed.description = text_of(c),
@@ -248,6 +271,7 @@ pub fn parse(text: &str) -> Result<Feed, String> {
             _ => {}
         }
     }
+    drop_explicit(&mut feed, shiny_plugin_sdk::services::is_family_child());
     feed.title = clip(&strip_html(&feed.title), 300);
     feed.author = clip(&strip_html(&feed.author), 200);
     feed.description = clip(&strip_html(&feed.description), 2000);
@@ -262,6 +286,7 @@ fn parse_item(item: roxmltree::Node) -> Episode {
     let mut itunes_title = String::new();
     for c in item.children().filter(|c| c.is_element()) {
         match c.tag_name().name() {
+            "explicit" => e.explicit = says_explicit(&text_of(c)),
             "title" if ns_has(&c, "itunes") => itunes_title = text_of(c),
             "title" if e.title.is_empty() => e.title = text_of(c),
             "link" if e.link.is_empty() && !ns_has(&c, "atom") => e.link = text_of(c),
@@ -410,6 +435,24 @@ pub fn public_host(host: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_child_sees_no_explicit_episodes() {
+        let rss = |channel: &str| {
+            format!(r#"<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>S</title>{channel}
+              <item><title>Clean</title><enclosure url="https://e.x/1.mp4" type="video/mp4"/></item>
+              <item><title>Rude</title><itunes:explicit>yes</itunes:explicit><enclosure url="https://e.x/2.mp4" type="video/mp4"/></item>
+            </channel></rss>"#)
+        };
+        let mut feed = parse(&rss("")).unwrap();
+        assert_eq!(feed.episodes.len(), 2, "an adult sees everything");
+        drop_explicit(&mut feed, true);
+        assert_eq!(feed.episodes.iter().map(|e| e.title.as_str()).collect::<Vec<_>>(), ["Clean"]);
+        let mut feed = parse(&rss("<itunes:explicit>true</itunes:explicit>")).unwrap();
+        assert!(feed.explicit);
+        drop_explicit(&mut feed, true);
+        assert!(feed.episodes.is_empty(), "a show marked explicit: nothing");
+    }
 
     pub const TWIT: &str = r#"<?xml version="1.0" encoding="utf-8" ?>
 <rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/"

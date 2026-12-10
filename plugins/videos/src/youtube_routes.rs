@@ -34,6 +34,16 @@ pub fn route_specs() -> Vec<RouteSpec> {
 }
 
 pub fn handle(ctx: &Arc<PluginCtx>, tag: &str) -> Option<RouteHandler> {
+    // A child's account: YouTube's results carry no reliable age rating, so
+    // the window offers the other sources only. (The YouTube plugin itself
+    // is rated and follows the family rules and the country's law.)
+    if shiny_plugin_sdk::services::is_family_child() && tag.starts_with("youtube_") {
+        return Some(bridged_route(|_req: Request| async {
+            Err::<axum::response::Response, _>(AppError::BadRequest(
+                "family: YouTube is off on a child's account".into(),
+            ))
+        }));
+    }
     let ctx = ctx.clone();
     Some(match tag {
         "youtube_search" => search(ctx),

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Tests for scripts/plugin-catalog.py. Run: python3 scripts/test-plugin-catalog.py"""
+import json
 import importlib.util
 import pathlib
 import tempfile
@@ -188,6 +189,32 @@ class Store(unittest.TestCase):
             changes.write_text('{"changes": {"en": ["x"]}}')
             with self.assertRaises(ValueError):
                 catalog.store_bundle("word", self.manifest, "https://h", repo)
+
+
+class FamilyRules(unittest.TestCase):
+    TABLE = {"version": 1, "updated": "2026-12-10", "countries": {
+        "AU": [{"rule": "social", "age": 16, "from": "2025-12-10", "status": "in_force"}]}}
+
+    def test_the_laws_ride_in_the_catalogue_and_survive_a_merge(self):
+        published = index(entry("image", "0.1.1"))
+        self.assertTrue(catalog.attach_family_rules(published, self.TABLE))
+        self.assertFalse(catalog.attach_family_rules(published, self.TABLE), "unchanged")
+        merged = catalog.merge(published, index(entry("image", "0.1.2")))
+        self.assertEqual(merged["family_rules"], self.TABLE)
+
+    def test_a_table_servers_cannot_read_is_refused(self):
+        for bad in (
+            {**self.TABLE, "version": 2},
+            {**self.TABLE, "updated": "soon"},
+            {**self.TABLE, "countries": {"au": []}},
+            {**self.TABLE, "countries": {"AU": [{"age": 16, "status": "in_force"}]}},
+            {**self.TABLE, "countries": {"AU": [{"age": 40, "from": "2025-01-01", "status": "in_force"}]}},
+        ):
+            with self.assertRaises(SystemExit):
+                catalog.attach_family_rules(index(), bad)
+
+    def test_the_repository_table_is_valid(self):
+        catalog.check_family_rules(json.loads((catalog.REPO / "packaging/family-rules.json").read_text()))
 
 
 if __name__ == "__main__":

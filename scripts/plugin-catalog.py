@@ -22,6 +22,13 @@ grows one plugin at a time instead of being rewritten by a release:
       whose store page changed; --check only prints them. A store page is
       published without raising the plugin's version.
 
+  plugin-catalog.py family <index.json> <family-rules.json> [--check]
+      Put the social media age laws (packaging/family-rules.json) into the
+      catalogue as `family_rules`, so they are signed with it and reach
+      systems without a release (shiny-users-helper --refresh-lists checks
+      the signature). Prints "family-rules" when they changed; --check only
+      prints it.
+
 A catalogue may hold several versions of one plugin: a version can need a
 newer server (`min_host`), and servers that were not updated keep the last
 version made for them. `merge` keeps, per plugin and architecture, each
@@ -142,11 +149,41 @@ def merge(published, built):
                 kept.append(entry)
                 lowest = need
     kept.sort(key=lambda e: (e["name"], e["arch"], version_key(e["version"])))
-    return {
+    merged = {
         "format": FORMAT,
         "release": built.get("release") or published.get("release", ""),
         "plugins": kept,
     }
+    if "family_rules" in published:
+        merged["family_rules"] = published["family_rules"]
+    return merged
+
+
+def check_family_rules(table):
+    """Refuse a law table a server could not read."""
+    if not isinstance(table, dict) or table.get("version") != 1:
+        raise SystemExit("family-rules: version must be 1")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(table.get("updated", ""))):
+        raise SystemExit("family-rules: updated must be YYYY-MM-DD")
+    for country, laws in table.get("countries", {}).items():
+        if not re.fullmatch(r"[A-Z]{2}", country):
+            raise SystemExit(f"family-rules: bad country {country!r}")
+        for law in laws:
+            if law.get("status") not in ("in_force", "planned", "proposed"):
+                raise SystemExit(f"family-rules: {country}: bad status {law.get('status')!r}")
+            if not isinstance(law.get("age"), int) or not 0 < law["age"] < 19:
+                raise SystemExit(f"family-rules: {country}: bad age")
+            if law.get("status") == "in_force" and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(law.get("from", ""))):
+                raise SystemExit(f"family-rules: {country}: a law in force needs its date")
+
+
+def attach_family_rules(index, table):
+    """Set `family_rules`; True when it changed."""
+    check_family_rules(table)
+    if index.get("family_rules") == table:
+        return False
+    index["family_rules"] = table
+    return True
 
 
 LANG = re.compile(r"[a-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?")
@@ -328,6 +365,14 @@ def main(argv):
             (out / asset).write_bytes(data)
         pathlib.Path(argv[1]).write_text(json.dumps(index, indent=2) + "\n")
         print(f"store: {len(changed)} pages, {len(assets)} files in {out}", file=sys.stderr)
+        return 0
+    if len(argv) >= 3 and argv[0] == "family":
+        index = load_index(argv[1])
+        table = json.loads(pathlib.Path(argv[2]).read_text())
+        if attach_family_rules(index, table):
+            print("family-rules")
+            if "--check" not in argv:
+                pathlib.Path(argv[1]).write_text(json.dumps(index, indent=2) + "\n")
         return 0
     print(__doc__, file=sys.stderr)
     return 2

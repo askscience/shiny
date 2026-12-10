@@ -12,3 +12,10 @@ migrations_dir = "migrations"
 skills_dir = "skills"
 web_dir = "web"
 category = "Games"
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+# friends see each other's planets; no chat.
+[content_rating]
+type = "oars-1.1"
+social-info = "mild"

@@ -932,6 +932,21 @@ pub fn set_safe_search(on: bool) {
     SAFE_SEARCH.store(on, std::sync::atomic::Ordering::Relaxed);
 }
 
+static FAMILY_CHILD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The host runs on a child's account (family settings). Turns on strict
+/// safe search too. Set by the host at the handshake.
+pub fn set_family_child(on: bool) {
+    FAMILY_CHILD.store(on, std::sync::atomic::Ordering::Relaxed);
+    set_safe_search(on);
+}
+
+/// Is this a child's account? Plugins hide explicit content (videos,
+/// podcasts, radio stations, songs marked explicit) when it is.
+pub fn is_family_child() -> bool {
+    FAMILY_CHILD.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 fn safe_search_param() -> &'static str {
     if SAFE_SEARCH.load(std::sync::atomic::Ordering::Relaxed) { "&kp=1" } else { "" }
 }

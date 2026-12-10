@@ -4,6 +4,14 @@
 
 ### Added
 
+- Family, fourth part: every plugin declares an OARS age rating
+  (`[content_rating]` in `plugin.toml`); copies installed before that use
+  the server's built-in table. Process plugins learn at the handshake that
+  the account is a child's: Videos and Feeds hide podcasts marked explicit
+  and Videos offers no YouTube, Music hides radio stations tagged adult. The
+  social media age laws ride in the signed plugin catalogue and the weekly
+  refresh keeps the newest checked copy, so a law change needs no release.
+  Published: Videos 0.1.4, Feeds 0.1.4, Music 0.1.8.
 - Family, third part: a child's web filter in the LiteAura shell. Sites in
   the blocked categories (open lists from UT1 and the Block List Project,
   refreshed weekly by `liteaura-family-lists.timer`), the parent's blocked

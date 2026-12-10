@@ -137,10 +137,12 @@ impl Family {
             st.rules = rules::read_rules(&self.root, &self.user);
             st.mtime = t;
         }
-        let laws_path = std::env::var("LITEAURA_FAMILY_LAWS")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("/usr/share/shiny/family-rules.json"));
-        if let Some(laws) = std::fs::read_to_string(&laws_path).ok().and_then(|t| serde_json::from_str(&t).ok()) {
+        let law_paths: Vec<PathBuf> = match std::env::var("LITEAURA_FAMILY_LAWS") {
+            Ok(p) => vec![PathBuf::from(p)],
+            Err(_) => rules::LAW_FILES.iter().map(|f| Path::new("/").join(f)).collect(),
+        };
+        let laws = rules::read_laws(&law_paths);
+        if laws.version == 1 {
             st.laws = laws;
         }
         // Every list that exists, loaded once and again when it changes.

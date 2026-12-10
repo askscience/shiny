@@ -1,135 +1,109 @@
 {
-  "version": "0.1.7",
+  "version": "0.1.8",
   "changes": {
     "bg": [
-      "Музиката продължава и след затваряне на прозореца, в уиджета",
-      "Уиджетът пуска и сменя песни, без да отваря Music",
-      "Бутонът + за музикални папки отваря малък прозорец на Files за избор"
+      "В акаунта на дете радиостанциите с етикет за възрастни са скрити",
+      "Възрастова класификация за семейни акаунти"
     ],
     "cs": [
-      "Hudba hraje dál i po zavření okna, ve widgetu",
-      "Widget přehrává a přepíná skladby bez otevření Music",
-      "Tlačítko + u hudebních složek otevře malé okno Files pro výběr"
+      "Na účtu dítěte jsou rádia označená pro dospělé skrytá",
+      "Věkové hodnocení pro rodinné účty"
     ],
     "da": [
-      "Musikken fortsætter, når vinduet lukkes, i widgetten",
-      "Widgetten afspiller og skifter sang uden at åbne Music",
-      "+ ved musikmapper åbner et lille Files-vindue til at vælge en"
+      "På et barns konto er radiostationer mærket for voksne skjult",
+      "Aldersmærkning til familiekonti"
     ],
     "de": [
-      "Die Musik spielt nach dem Schließen des Fensters im Widget weiter",
-      "Das Widget spielt und wechselt Titel, ohne Music zu öffnen",
-      "Das + bei den Musikordnern öffnet ein kleines Files-Fenster zur Auswahl"
+      "Auf dem Konto eines Kindes sind Radiosender mit Erwachsenen-Tags ausgeblendet",
+      "Altersfreigabe für Familienkonten"
     ],
     "el": [
-      "Η μουσική συνεχίζει μετά το κλείσιμο του παραθύρου, στο widget",
-      "Το widget παίζει και αλλάζει τραγούδια χωρίς να ανοίξει το Music",
-      "Το + των φακέλων μουσικής ανοίγει ένα μικρό παράθυρο Files για επιλογή"
+      "Στον λογαριασμό παιδιού, οι σταθμοί με ετικέτα για ενήλικες κρύβονται",
+      "Κατάταξη ηλικίας για οικογενειακούς λογαριασμούς"
     ],
     "en": [
-      "Music keeps playing after you close the window, under the widget",
-      "The widget plays and skips songs without opening Music",
-      "The + for music folders opens a small Files window to pick one"
+      "On a child's account, radio stations tagged adult are hidden",
+      "Age rating for family accounts"
     ],
     "es": [
-      "La música sigue sonando al cerrar la ventana, desde el widget",
-      "El widget reproduce y cambia de canción sin abrir Music",
-      "El + de las carpetas de música abre una pequeña ventana de Files para elegir una"
+      "En la cuenta de un niño, las radios etiquetadas para adultos se ocultan",
+      "Clasificación por edad para cuentas familiares"
     ],
     "et": [
-      "Muusika mängib pärast akna sulgemist vidinas edasi",
-      "Vidin mängib ja vahetab lugu ilma Musicut avamata",
-      "Muusikakaustade + avab kausta valimiseks väikese Filesi akna"
+      "Lapse kontol on täiskasvanutele märgitud raadiojaamad peidetud",
+      "Vanusepiirang perekontodele"
     ],
     "fi": [
-      "Musiikki jatkuu ikkunan sulkemisen jälkeen pienoisohjelmassa",
-      "Pienoisohjelma soittaa ja vaihtaa kappaletta avaamatta Musicia",
-      "Musiikkikansioiden + avaa pienen Files-ikkunan kansion valintaan"
+      "Lapsen tilillä aikuisille merkityt radioasemat piilotetaan",
+      "Ikäluokitus perhetileille"
     ],
     "fr": [
-      "La musique continue après la fermeture de la fenêtre, dans le widget",
-      "Le widget lit et change de morceau sans ouvrir Music",
-      "Le + des dossiers de musique ouvre une petite fenêtre Files pour en choisir un"
+      "Sur le compte d'un enfant, les radios étiquetées pour adultes sont masquées",
+      "Classification par âge pour les comptes familiaux"
     ],
     "ga": [
-      "Leanann an ceol ar aghaidh tar éis an fhuinneog a dhúnadh, sa ghiuirléid",
-      "Seinneann an ghiuirléid amhráin agus athraíonn sí iad gan Music a oscailt",
-      "Osclaíonn an + d’fhillteáin cheoil fuinneog bheag Files chun ceann a roghnú"
+      "Ar chuntas linbh, tá stáisiúin raidió clibeáilte do dhaoine fásta i bhfolach",
+      "Rátáil aoise do chuntais teaghlaigh"
     ],
     "hr": [
-      "Glazba svira i nakon zatvaranja prozora, u widgetu",
-      "Widget svira i mijenja pjesme bez otvaranja Musica",
-      "+ uz glazbene mape otvara mali prozor Files za odabir"
+      "Na djetetovu računu skrivene su radiostanice označene za odrasle",
+      "Dobna oznaka za obiteljske račune"
     ],
     "hu": [
-      "A zene az ablak bezárása után is szól a widgetben",
-      "A widget a Music megnyitása nélkül játszik és vált dalt",
-      "A zenei mappák + gombja kis Files ablakot nyit a választáshoz"
+      "Gyermekfiókban a felnőtt címkés rádióállomások rejtve vannak",
+      "Korhatár-besorolás családi fiókokhoz"
     ],
     "it": [
-      "La musica continua dopo la chiusura della finestra, nel widget",
-      "Il widget riproduce e cambia brano senza aprire Music",
-      "Il + delle cartelle musicali apre una piccola finestra di Files per sceglierne una"
+      "Sull'account di un bambino le radio con tag per adulti sono nascoste",
+      "Classificazione d'età per gli account familiari"
     ],
     "lt": [
-      "Muzika groja ir uždarius langą, valdiklyje",
-      "Valdiklis groja ir perjungia dainas neatidarant Music",
-      "Muzikos aplankų + atveria mažą Files langą aplankui pasirinkti"
+      "Vaiko paskyroje radijo stotys su žyma suaugusiesiems paslėptos",
+      "Amžiaus klasifikacija šeimos paskyroms"
     ],
     "lv": [
-      "Mūzika turpina skanēt logrīkā arī pēc loga aizvēršanas",
-      "Logrīks atskaņo un pārslēdz dziesmas, neatverot Music",
-      "Mūzikas mapju + atver nelielu Files logu mapes izvēlei"
+      "Bērna kontā radiostacijas ar atzīmi pieaugušajiem ir paslēptas",
+      "Vecuma klasifikācija ģimenes kontiem"
     ],
     "mt": [
-      "Il-mużika tibqa’ għaddejja wara li tagħlaq it-tieqa, fil-widget",
-      "Il-widget idoqq u jaqleb il-kanzunetti mingħajr ma tiftaħ Music",
-      "Il-+ tal-folders tal-mużika jiftaħ tieqa żgħira ta’ Files biex tagħżel waħda"
+      "Fuq il-kont ta' tifel jew tifla, l-istazzjonijiet tar-radju mmarkati għall-adulti huma moħbija",
+      "Klassifikazzjoni tal-età għall-kontijiet tal-familja"
     ],
     "nl": [
-      "De muziek speelt door na het sluiten van het venster, in de widget",
-      "De widget speelt en wisselt nummers zonder Music te openen",
-      "De + bij muziekmappen opent een klein Files-venster om er een te kiezen"
+      "Op het account van een kind zijn radiozenders met een volwassenenlabel verborgen",
+      "Leeftijdsclassificatie voor gezinsaccounts"
     ],
     "pl": [
-      "Muzyka gra dalej po zamknięciu okna, w widżecie",
-      "Widżet odtwarza i zmienia utwory bez otwierania Music",
-      "Przycisk + przy folderach muzyki otwiera małe okno Files do wyboru"
+      "Na koncie dziecka stacje radiowe oznaczone jako dla dorosłych są ukryte",
+      "Klasyfikacja wiekowa dla kont rodzinnych"
     ],
     "pt": [
-      "A música continua depois de fechar a janela, no widget",
-      "O widget toca e muda de faixa sem abrir o Music",
-      "O + das pastas de música abre uma pequena janela do Files para escolher uma"
+      "Na conta de uma criança, as rádios marcadas para adultos ficam ocultas",
+      "Classificação etária para contas familiares"
     ],
     "ro": [
-      "Muzica continuă după închiderea ferestrei, în widget",
-      "Widgetul redă și schimbă piesele fără a deschide Music",
-      "Butonul + al dosarelor de muzică deschide o mică fereastră Files pentru alegere"
+      "Pe contul unui copil, posturile de radio etichetate pentru adulți sunt ascunse",
+      "Clasificare pe vârste pentru conturile de familie"
     ],
     "ru": [
-      "Музыка продолжает играть после закрытия окна, в виджете",
-      "Виджет играет и переключает треки, не открывая Music",
-      "Кнопка + для папок с музыкой открывает небольшое окно Files для выбора"
+      "В учётной записи ребёнка радиостанции с меткой для взрослых скрыты",
+      "Возрастной рейтинг для семейных учётных записей"
     ],
     "sk": [
-      "Hudba hrá ďalej aj po zatvorení okna, vo widgete",
-      "Widget prehráva a prepína skladby bez otvorenia Music",
-      "Tlačidlo + pri hudobných priečinkoch otvorí malé okno Files na výber"
+      "Na účte dieťaťa sú rádiá označené pre dospelých skryté",
+      "Vekové hodnotenie pre rodinné účty"
     ],
     "sl": [
-      "Glasba se po zaprtju okna predvaja naprej v gradniku",
-      "Gradnik predvaja in menja skladbe brez odpiranja Music",
-      "Gumb + pri glasbenih mapah odpre majhno okno Files za izbiro"
+      "V otrokovem računu so radijske postaje z oznako za odrasle skrite",
+      "Starostna oznaka za družinske račune"
     ],
     "sv": [
-      "Musiken fortsätter efter att fönstret stängts, i widgeten",
-      "Widgeten spelar och byter låt utan att öppna Music",
-      "+ för musikmappar öppnar ett litet Files-fönster för att välja en"
+      "På ett barns konto döljs radiostationer märkta för vuxna",
+      "Åldersklassning för familjekonton"
     ],
     "uk": [
-      "Музика грає й після закриття вікна, у віджеті",
-      "Віджет грає й перемикає треки, не відкриваючи Music",
-      "Кнопка + для тек із музикою відкриває невелике вікно Files для вибору"
+      "В обліковому записі дитини радіостанції з позначкою для дорослих приховано",
+      "Вікова класифікація для сімейних облікових записів"
     ]
   }
 }

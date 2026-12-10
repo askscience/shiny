@@ -20,3 +20,9 @@ category = "Web"
 
 capabilities = ["open-urls"]
 search = "titles"
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+# open web: a child's shell filters it (family web filter).
+[content_rating]
+type = "oars-1.1"

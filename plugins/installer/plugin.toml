@@ -7,3 +7,8 @@ summary = "Live installer: choose a disk and profile, watch the install"
 author = "shiny"
 web_dir = "web"
 category = "System"
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+[content_rating]
+type = "oars-1.1"

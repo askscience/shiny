@@ -210,6 +210,9 @@ async fn hello(
             proto::PROTOCOL_MAX
         ));
     };
+    if hello.child {
+        crate::services::set_family_child(true);
+    }
     let config: ConfigSnapshot = match serde_json::from_value(hello.config) {
         Ok(config) => config,
         Err(error) => return refuse(format!("unreadable host config: {error}")),

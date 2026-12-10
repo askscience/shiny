@@ -9,3 +9,8 @@ summary = "Virtual keyboard: types into any text input (27 language layouts)"
 author = "shiny"
 
 category = "System"
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+[content_rating]
+type = "oars-1.1"

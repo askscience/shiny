@@ -360,6 +360,7 @@ impl Supervisor {
             protocol: proto::VersionRange::current(),
             host_version: env!("CARGO_PKG_VERSION").into(),
             config: self.config.clone(),
+            child: crate::services::family::global().is_child(),
         };
         let welcome: proto::Welcome = self
             .call_at(&running.socket, proto::paths::HELLO, &hello, HELLO_TIMEOUT)

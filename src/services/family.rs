@@ -44,7 +44,7 @@ struct Cache {
     checked: Option<Instant>,
     mtime: Option<SystemTime>,
     rules: Option<Rules>,
-    laws: Option<(Option<SystemTime>, LawTable)>,
+    laws: Option<(Vec<Option<SystemTime>>, LawTable)>,
     ratings: HashMap<PathBuf, (Option<SystemTime>, Option<ContentRating>)>,
 }
 
@@ -76,24 +76,76 @@ pub fn init(linux_users: bool, web_dir: &str) {
             }
         }
     };
-    let mut law_paths = Vec::new();
-    if let Ok(p) = std::env::var("SHINY_FAMILY_LAWS") {
-        law_paths.push(PathBuf::from(p));
-    }
-    law_paths.push(PathBuf::from("/usr/share/shiny/family-rules.json"));
-    law_paths.push(Path::new(web_dir).join("../packaging/family-rules.json"));
+    // The newest table wins: the one taken from the signed catalogue by the
+    // helper, the packaged one, the repository's (a development tree). A
+    // demo names its own file alone.
+    let law_paths = match std::env::var("SHINY_FAMILY_LAWS") {
+        Ok(p) => vec![PathBuf::from(p)],
+        Err(_) => {
+            let mut v: Vec<PathBuf> = rules::LAW_FILES.iter().map(|f| Path::new("/").join(f)).collect();
+            v.push(Path::new(web_dir).join("../packaging/family-rules.json"));
+            v
+        }
+    };
     let service = FamilyService { who, law_paths, cache: Mutex::default() };
     if GLOBAL.set(service).is_err() {
         tracing::warn!("family: init called twice");
     }
     if global().is_child() {
         tracing::info!("family: this account is a child's; family rules apply");
-        shiny_plugin_sdk::services::set_safe_search(true);
+        shiny_plugin_sdk::services::set_family_child(true);
     }
 }
 
 fn mtime(path: &Path) -> Option<SystemTime> {
     std::fs::metadata(path).and_then(|m| m.modified()).ok()
+}
+
+/// The age ratings of LiteAura's own plugins, for an installed copy older
+/// than its `[content_rating]` (published before family settings). Kept
+/// equal to `plugins/*/plugin.toml` by `every_repository_plugin_is_rated`.
+const FIRST_PARTY_RATINGS: &[(&str, &[(&str, &str)])] = &[
+    ("browser", &[]),
+    ("calc", &[]),
+    ("calculator", &[]),
+    ("calendar", &[]),
+    ("capture", &[]),
+    ("clock", &[]),
+    ("contacts", &[]),
+    ("editor", &[]),
+    ("feeds", &[]),
+    ("files", &[]),
+    ("happywalk", &[]),
+    ("hello", &[]),
+    ("impress", &[]),
+    ("installer", &[]),
+    ("keyboard", &[]),
+    ("mail", &[]),
+    ("monitor", &[]),
+    ("music", &[]),
+    ("notes", &[]),
+    ("oorbit", &[("social-info", "mild")]),
+    ("pdf", &[]),
+    ("photos", &[]),
+    ("reader", &[]),
+    ("recorder", &[]),
+    ("scanprint", &[]),
+    ("screenshot", &[]),
+    ("studio", &[]),
+    ("tasks", &[]),
+    ("terminal", &[]),
+    ("traveler", &[]),
+    ("updates", &[]),
+    ("videos", &[]),
+    ("word", &[]),
+    ("youtube", &[("violence-realistic", "moderate"), ("language-profanity", "moderate"), ("social-chat", "moderate"), ("money-advertising", "intense")]),
+];
+
+fn first_party_rating(name: &str) -> Option<ContentRating> {
+    FIRST_PARTY_RATINGS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, r)| r.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect())
 }
 
 impl FamilyService {
@@ -123,25 +175,18 @@ impl FamilyService {
         self.who.as_ref().map(|(u, _)| u.as_str())
     }
 
-    /// The country law table (first readable of the configured paths).
+    /// The country law table: the newest of the configured files.
     pub fn laws(&self) -> LawTable {
         let mut cache = self.cache.lock();
-        for path in &self.law_paths {
-            let Some(t) = mtime(path) else { continue };
-            if let Some((seen, table)) = &cache.laws {
-                if *seen == Some(t) {
-                    return table.clone();
-                }
-            }
-            if let Ok(table) = std::fs::read_to_string(path)
-                .map_err(|e| e.to_string())
-                .and_then(|text| serde_json::from_str::<LawTable>(&text).map_err(|e| e.to_string()))
-            {
-                cache.laws = Some((Some(t), table.clone()));
-                return table;
+        let seen: Vec<Option<SystemTime>> = self.law_paths.iter().map(|p| mtime(p)).collect();
+        if let Some((stamp, table)) = &cache.laws {
+            if *stamp == seen {
+                return table.clone();
             }
         }
-        LawTable::default()
+        let table = rules::read_laws(&self.law_paths);
+        cache.laws = Some((seen, table.clone()));
+        table
     }
 
     /// Why social apps and sites are blocked now by the country's law.
@@ -172,7 +217,7 @@ impl FamilyService {
         let now = rules::now();
         let l = rules::local(now);
         let social = rules::social_blocked(&rules, &self.laws(), &l, now);
-        let rating = dir.and_then(|d| self.rating(d));
+        let rating = dir.and_then(|d| self.rating(d)).or_else(|| first_party_rating(name));
         rules::plugin_allowed(&rules, name, rating.as_ref(), social.as_ref(), &l, now).err()
     }
 
@@ -250,11 +295,47 @@ mod tests {
         };
         assert!(s.is_child());
         assert_eq!(s.plugin_block("terminal", None), Some("system"));
-        assert_eq!(s.plugin_block("music", None), Some("unrated"));
+        assert_eq!(s.plugin_block("music", None), None, "a first-party plugin installed before ratings");
+        assert_eq!(s.plugin_block("someone-elses", None), Some("unrated"));
         let pdir = dir.path().join("music");
         std::fs::create_dir_all(&pdir).unwrap();
         std::fs::write(pdir.join("plugin.toml"), "name = \"music\"\n[content_rating]\ntype = \"oars-1.1\"\n").unwrap();
         assert_eq!(s.plugin_block("music", Some(&pdir)), None);
         assert!(s.assistant_block().unwrap().contains("child of"));
+    }
+
+    /// Every plugin in the repository declares an age rating, and a
+    /// 10-year-old gets the everyday apps (a plugin without one would vanish
+    /// from every child's account).
+    #[test]
+    fn every_repository_plugin_is_rated() {
+        let plugins = Path::new(env!("CARGO_MANIFEST_DIR")).join("plugins");
+        let mut ages = std::collections::BTreeMap::new();
+        for entry in std::fs::read_dir(&plugins).unwrap() {
+            let dir = entry.unwrap().path();
+            let Ok(text) = std::fs::read_to_string(dir.join("plugin.toml")) else { continue };
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            let rating = rules::content_rating_from_toml_lines(&text)
+                .unwrap_or_else(|| panic!("{name} has no [content_rating]"));
+            ages.insert(name, (rules::rating_min_age(&rating), rules::rating_is_social(&rating)));
+        }
+        assert!(ages.len() >= 30);
+        for app in ["files", "word", "photos", "music", "calendar", "browser", "notes", "happywalk"] {
+            assert_eq!(ages[app], (0, false), "{app}");
+        }
+        assert_eq!(ages["youtube"], (11, true), "YouTube: 11 and social");
+        assert_eq!(ages["oorbit"].1, false, "seeing friends' planets is not social media");
+        // The built-in table matches the repository.
+        for entry in std::fs::read_dir(&plugins).unwrap() {
+            let dir = entry.unwrap().path();
+            let Ok(text) = std::fs::read_to_string(dir.join("plugin.toml")) else { continue };
+            let name = dir.file_name().unwrap().to_string_lossy().into_owned();
+            assert_eq!(
+                first_party_rating(&name),
+                rules::content_rating_from_toml_lines(&text),
+                "{name}: update FIRST_PARTY_RATINGS"
+            );
+        }
+        assert_eq!(FIRST_PARTY_RATINGS.len(), ages.len());
     }
 }

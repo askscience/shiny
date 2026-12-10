@@ -1,5 +1,5 @@
 name = "music"
-version = "0.1.7"
+version = "0.1.8"
 min_host = "0.5.0"
 api_level = 1
 runtime = "process"
@@ -17,3 +17,9 @@ search = "titles"
 # Takes over from the published radio plugin: a server that understands this
 # installs music, carries each user's activation over and removes radio.
 replaces = ["radio"]
+
+# Age rating (OARS 1.1, https://hughsie.github.io/oars/). A child's account
+# shows only plugins rated for its age; none listed = suitable for all ages.
+# online radio and music: explicit content hidden for children.
+[content_rating]
+type = "oars-1.1"

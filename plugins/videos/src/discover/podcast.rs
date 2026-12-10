@@ -267,8 +267,13 @@ pub fn itunes_url(term: &str, limit: usize) -> String {
     )
 }
 
-/// The shows in an iTunes Search answer (those with a feed URL).
+/// The shows in an iTunes Search answer (those with a feed URL; on a
+/// child's account not the ones Apple marks explicit).
 pub fn parse_itunes(v: &Json) -> Vec<Show> {
+    parse_itunes_for(v, shiny_plugin_sdk::services::is_family_child())
+}
+
+pub fn parse_itunes_for(v: &Json, child: bool) -> Vec<Show> {
     v.get("results")
         .and_then(|r| r.as_array())
         .into_iter()
@@ -277,6 +282,9 @@ pub fn parse_itunes(v: &Json) -> Vec<Show> {
             let s = |k: &str| r.get(k).and_then(|x| x.as_str()).unwrap_or("").trim().to_string();
             let url = s("feedUrl");
             if !(url.starts_with("https://") || url.starts_with("http://")) {
+                return None;
+            }
+            if child && (s("collectionExplicitness") == "explicit" || s("contentAdvisoryRating").eq_ignore_ascii_case("explicit")) {
                 return None;
             }
             let art = [s("artworkUrl600"), s("artworkUrl100")].into_iter().find(|a| !a.is_empty()).unwrap_or_default();
@@ -476,6 +484,17 @@ pub fn is_subscribed(db: &Db, uid: &str, key: &str) -> bool {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_child_gets_no_explicit_shows() {
+        let v = json!({"results": [
+            {"collectionName": "Calm", "feedUrl": "https://a.x/feed", "collectionExplicitness": "notExplicit"},
+            {"collectionName": "Rude", "feedUrl": "https://b.x/feed", "collectionExplicitness": "explicit"},
+        ]});
+        assert_eq!(parse_itunes_for(&v, false).len(), 2);
+        let kept = parse_itunes_for(&v, true);
+        assert_eq!(kept.iter().map(|s| s.title.as_str()).collect::<Vec<_>>(), ["Calm"]);
+    }
 
     const TWIT: &str = r#"<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
       xmlns:creativeCommons="http://backend.userland.com/creativeCommonsRssModule"><channel>

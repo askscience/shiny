@@ -21,7 +21,7 @@ pub struct RadioBrowserClient {
     client: reqwest::Client,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Station {
     pub stationuuid: String,
     pub name: String,
@@ -132,15 +132,20 @@ impl RadioBrowserClient {
         if let Some(language) = q.language.filter(|s| !s.trim().is_empty()) {
             path.push_str(&format!("&language={}", shiny_plugin_sdk::services::percent_encode(language.trim())));
         }
-        self.get(&path).await
+        let mut stations: Vec<Station> = self.get(&path).await?;
+        if shiny_plugin_sdk::services::is_family_child() {
+            stations.retain(|s| !is_adult(s));
+        }
+        Ok(stations)
     }
 
-    /// Fetch a single station by its UUID.
+    /// Fetch a single station by its UUID (none for a child when it is adult).
     pub async fn by_uuid(&self, uuid: &str) -> Result<Option<Station>, AppError> {
         let stations: Vec<Station> = self
             .get(&format!("stations/byuuid/{}", shiny_plugin_sdk::services::percent_encode(uuid)))
             .await?;
-        Ok(stations.into_iter().next())
+        let child = shiny_plugin_sdk::services::is_family_child();
+        Ok(stations.into_iter().next().filter(|s| !(child && is_adult(s))))
     }
 
     /// Register a click for the station and get the playable stream URL.
@@ -153,3 +158,29 @@ impl RadioBrowserClient {
     }
 }
 
+/// Tags (whole, as Radio Browser's users write them) and name words that
+/// mark a station adult; such stations are hidden on a child's account
+/// (family settings). Radio Browser has no rating, only these tags.
+/// "adult contemporary" is a music genre, so only the bare tag counts.
+const ADULT_TAGS: &[&str] = &["adult", "adults only", "erotic", "erotica", "sex", "sexy", "xxx", "porn", "nsfw", "18+", "explicit"];
+const ADULT_NAME_WORDS: &[&str] = &["erotic", "erotica", "sex", "sexy", "xxx", "porn", "nsfw", "18+"];
+
+pub fn is_adult(s: &Station) -> bool {
+    s.tags.split(',').any(|t| ADULT_TAGS.contains(&t.trim().to_ascii_lowercase().as_str()))
+        || s.name.to_ascii_lowercase().split(|c: char| !c.is_alphanumeric() && c != '+').any(|w| ADULT_NAME_WORDS.contains(&w))
+}
+
+#[cfg(test)]
+mod family_tests {
+    use super::*;
+
+    #[test]
+    fn adult_stations_are_found_by_their_tags() {
+        let st = |name: &str, tags: &str| Station { name: name.into(), tags: tags.into(), ..Default::default() };
+        assert!(is_adult(&st("Night", "pop,Adult,talk")));
+        assert!(is_adult(&st("XXX Radio", "")));
+        assert!(!is_adult(&st("Hits", "adult contemporary,pop")), "a music genre");
+        assert!(!is_adult(&st("Classic FM", "classical,news")));
+        assert!(!is_adult(&st("Sussex Radio", "local")), "whole words only");
+    }
+}
