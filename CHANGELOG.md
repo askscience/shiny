@@ -8,7 +8,8 @@
   the live image installs CUPS (driverless printers), ipp-usb, avahi and
   SANE with sane-airscan, the `liteaura` package recommends them, and the
   live account, the installed account and `install-linux-session.sh`'s user
-  join the `lpadmin` and `scanner` groups.
+  join the `lpadmin` and `scanner` groups, as does any account made later
+  with `adduser` on the live image and installed systems.
 
 ### Published plugins
 

@@ -170,7 +170,10 @@ Adding or removing a printer needs CUPS' `lpadmin` group, and USB scanners
 need `scanner`. The live account is in both (`add_group_member` in the image
 build), the installer adds the account it creates
 (`crates/shiny-installer-helper`), and `scripts/install-linux-session.sh` adds
-`SHINY_USER` when the groups exist. A new group reaches the session (and the
+`SHINY_USER` when the groups exist. Accounts made later with `adduser` get
+them as well: the image sets `ADD_EXTRA_GROUPS=1` and
+`EXTRA_GROUPS="users audio video bluetooth shiny lpadmin scanner"` in
+`/etc/adduser.conf` (never `sudo`: an administrator is a choice). A new group reaches the session (and the
 server it starts) at the next login. An account made before these groups
 existed lacks them until `usermod -aG lpadmin,scanner <user>` and a new login;
 printing and scanning themselves work without them.

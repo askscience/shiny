@@ -613,6 +613,15 @@ stage_overlay() {
     # Add and remove printers (CUPS' lpadmin policy), use USB scanners (SANE).
     add_group_member lpadmin "$live_user"
     add_group_member scanner "$live_user"
+    # Accounts made later with adduser get the same groups (not sudo: making
+    # an administrator is a choice). The installer's useradd adds its own.
+    local adduser_conf="$ROOTFS/etc/adduser.conf"
+    if [ -f "$adduser_conf" ]; then
+        sed -i -E \
+            -e 's/^#?[[:space:]]*ADD_EXTRA_GROUPS=.*/ADD_EXTRA_GROUPS=1/' \
+            -e 's/^#?[[:space:]]*EXTRA_GROUPS=.*/EXTRA_GROUPS="users audio video bluetooth shiny lpadmin scanner"/' \
+            "$adduser_conf"
+    fi
     log "live account: $live_user"
 }
 
