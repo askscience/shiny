@@ -154,7 +154,7 @@ repository and the Debian mirror. The build needs about 22 GB free.
 ## Printing and scanning
 
 The system pieces for printers and scanners (used by the Scan & Print
-plugin, `plans/print-and-scan.md`) come from Debian:
+plugin) come from Debian:
 
 | Package | Role |
 |---|---|

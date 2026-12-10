@@ -751,7 +751,7 @@ Music 0.1.2, Notes 0.1.2, PDF 0.3.6, Photos 0.2.1, Reader 0.1.2, Recorder
   - **Files**: compress to .zip, .tar.gz or .tar, extract archives safely
     (zip slip, size and bomb guards), browse an archive read only, and pin
     favourite folders to the sidebar.
-- **New plugins in the catalogue** (see `plans/plugins-roadmap-2026-12.md`).
+- **New plugins in the catalogue**.
   New accounts get Music instead of Radio.
   - **Music replaces Radio**: one player for your own music library and
     internet radio. It scans `~/Music` and folders you choose and reads tags

@@ -72,3 +72,6 @@ backpack/
 
 # Project website (kept out of the repository)
 /website/
+
+# Working plans stay local, never pushed.
+/plans/
