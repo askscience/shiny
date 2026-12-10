@@ -13,6 +13,10 @@
   the last administrator or the caller's own account.
   `scripts/install-linux-auth.sh` installs it; `scripts/test-users-helper.sh`
   tries the real commands in a throwaway Debian.
+- Server routes for it under `/api/users` (`docs/api/users.md`): who may
+  manage accounts, the list, and create, password, administrator, name and
+  remove. A wrong password answers 403, so it never signs you out; the web
+  client's `ApiError` now carries the server's `code`.
 
 ## [0.5.1] - 2026-12-10
 

@@ -1,6 +1,6 @@
 # Users: account management in Settings
 
-Status: phase 1 done (2026-12-10, helper, units, install script, tests); phase 2 next. Decisions: admins only see the page; padlock unlock kept 5 minutes; account kinds `standard`, `admin`, later `child`.
+Status: phases 1 and 2 done (2026-12-10: helper, server routes `docs/api/users.md`); phase 3 (Settings page) next. Decisions: admins only see the page; padlock unlock kept 5 minutes; account kinds `standard`, `admin`, later `child`.
 
 ## Decision
 
@@ -68,9 +68,9 @@ part), in the live image and in the `liteaura` package.
 - `DELETE /api/users/:name?keep_home=1` `{auth}`.
 
 `auth` is the admin's password for that one call (the helper checks it).
-After `create` the server also makes the account known to the login screen
-(the same `travelers` row a first PAM sign-in creates), so the new person
-appears there with a placeholder avatar.
+The login screen lists the system's accounts itself (`/api/auth/unix-users`),
+so a new person appears there at once; their LiteAura profile is made on
+their first sign-in, as for any Linux account.
 
 ## Window (JS, draw only)
 

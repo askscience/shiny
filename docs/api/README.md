@@ -12,6 +12,7 @@ here disagrees with the code, the code wins. Area-specific references:
 - [Host](host.md)
 - [Travel](travel.md)
 - [Printing](print.md)
+- [Users](users.md)
 - Desktop search (`/api/search/local`, `/api/search/local/status`,
   `/api/search/local/rebuild`, `/api/search/items` for plugins): see
   [desktop-search.md](../core/desktop-search.md).

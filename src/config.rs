@@ -74,6 +74,8 @@ pub struct Config {
     pub auth_enabled: bool,
     /// Unix socket the `shiny-auth` helper listens on.
     pub auth_sock: String,
+    /// Unix socket of `shiny-users-helper` (Settings > Users).
+    pub users_sock: String,
     /// Greeter mode: this server *is* the login screen. `POST /api/auth/login`
     /// verifies through the helper and starts that user's own kiosk session —
     /// no Shiny account is created and no cookie is issued here.
@@ -223,6 +225,8 @@ impl Config {
                 .unwrap_or(false),
             auth_sock: env::var("SHINY_AUTH_SOCK")
                 .unwrap_or_else(|_| "/run/shiny/auth.sock".into()),
+            users_sock: env::var("SHINY_USERS_SOCK")
+                .unwrap_or_else(|_| "/run/shiny/users.sock".into()),
             greeter_mode: env::var("SHINY_GREETER")
                 .map(|v| v.trim() == "1" || v.trim().eq_ignore_ascii_case("true"))
                 .unwrap_or(false),

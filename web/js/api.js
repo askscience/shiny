@@ -47,10 +47,13 @@ export function getTraveler() {
 }
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  /** `code`: the server's machine-readable reason, when it sends one
+   *  (e.g. `denied`, `last_admin` from the Users routes). */
+  constructor(message, status, code = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -152,7 +155,7 @@ export async function apiFetch(path, options = {}) {
     throw new ApiError(data?.error || 'Unauthorized', 401);
   }
   if (!res.ok) {
-    throw new ApiError(data?.error || text || res.statusText, res.status);
+    throw new ApiError(data?.error || text || res.statusText, res.status, data?.code || null);
   }
   if (text && data === null && text.trim() !== 'null') {
     throw new ApiError(t('api.invalidResponse', null, 'The server returned an invalid response. Try again.'), 502);

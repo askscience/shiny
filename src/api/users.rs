@@ -1,0 +1,265 @@
+//! Settings > Users: people's accounts on this computer.
+//!
+//! The work is done by the root helper `shiny-users-helper`
+//! (`services::users_helper`); these routes only check that the signed-in
+//! person is the account this server runs as (the helper knows the caller
+//! by this process's uid, so anyone else must not borrow it) and translate
+//! the helper's answers into HTTP. Administrators are the `sudo` group and
+//! every change carries the person's own password (`auth`), which the helper
+//! checks. Never 401 for a wrong password: that would sign the person out.
+
+use axum::extract::{Path, State};
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
+use axum::{Extension, Json};
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+use crate::api::AppState;
+use crate::models::Traveler;
+use crate::services::users_helper::{self, Answer};
+
+fn reply(status: StatusCode, body: Value) -> Response {
+    (status, Json(body)).into_response()
+}
+
+fn refuse(status: StatusCode, code: &str, message: &str) -> Response {
+    reply(status, json!({ "success": false, "data": null, "error": message, "code": code }))
+}
+
+fn answer(a: Answer) -> Response {
+    if a.ok {
+        return reply(StatusCode::OK, json!({ "success": true, "data": a.data }));
+    }
+    let status = match a.code.as_str() {
+        "forbidden" | "denied" | "self" => StatusCode::FORBIDDEN,
+        "last_admin" | "exists" => StatusCode::CONFLICT,
+        "not_found" => StatusCode::NOT_FOUND,
+        "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
+        "unavailable" | "busy" => StatusCode::SERVICE_UNAVAILABLE,
+        "failed" => StatusCode::INTERNAL_SERVER_ERROR,
+        _ => StatusCode::BAD_REQUEST,
+    };
+    refuse(status, &a.code, &a.message)
+}
+
+/// The account this server runs as, when the signed-in person is that
+/// account; `Err` with the response to send otherwise.
+async fn session_account(state: &AppState, traveler: &Traveler) -> Result<(String, bool), Box<Response>> {
+    if !state.config.linux_users {
+        return Err(Box::new(refuse(StatusCode::NOT_FOUND, "unavailable", "accounts are not Linux accounts here")));
+    }
+    let me = users_helper::call(&state.config.users_sock, &json!({ "op": "whoami" })).await;
+    if !me.ok {
+        return Err(Box::new(answer(me)));
+    }
+    let name = me.data.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+    let admin = me.data.get("admin").and_then(Value::as_bool).unwrap_or(false);
+    let signed_in = state.os_identity_for(traveler).map(|u| u.name);
+    if signed_in.as_deref() != Some(name.as_str()) {
+        return Err(Box::new(refuse(StatusCode::FORBIDDEN, "forbidden", "only from your own session")));
+    }
+    Ok((name, admin))
+}
+
+/// `GET /api/users/me`: may this person manage accounts? Never fails, so
+/// Settings can decide whether to show the Users section.
+pub async fn me(State(state): State<AppState>, Extension(traveler): Extension<Traveler>) -> Response {
+    match session_account(&state, &traveler).await {
+        Ok((name, admin)) => reply(StatusCode::OK, json!({
+            "success": true,
+            "data": { "available": true, "name": name, "admin": admin },
+        })),
+        Err(_) => reply(StatusCode::OK, json!({
+            "success": true,
+            "data": { "available": false, "admin": false },
+        })),
+    }
+}
+
+/// `GET /api/users`: every person's account (administrators only).
+pub async fn list(State(state): State<AppState>, Extension(traveler): Extension<Traveler>) -> Response {
+    let (me, admin) = match session_account(&state, &traveler).await {
+        Ok(v) => v,
+        Err(r) => return *r,
+    };
+    if !admin {
+        return refuse(StatusCode::FORBIDDEN, "forbidden", "only administrators can see the accounts");
+    }
+    let a = users_helper::call(&state.config.users_sock, &json!({ "op": "list" })).await;
+    if !a.ok {
+        return answer(a);
+    }
+    let users = a.data.get("users").cloned().unwrap_or_else(|| json!([]));
+    reply(StatusCode::OK, json!({ "success": true, "data": { "me": me, "users": users } }))
+}
+
+#[derive(Deserialize)]
+pub struct CreateBody {
+    pub username: String,
+    #[serde(default)]
+    pub full_name: String,
+    pub password: String,
+    #[serde(default)]
+    pub admin: bool,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `POST /api/users`: a new account. It appears on the login screen at once
+/// (the greeter lists the system's accounts).
+pub async fn create(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Json(body): Json<CreateBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "create",
+        "user": body.username.trim(),
+        "full_name": body.full_name.trim(),
+        "password": body.password,
+        "admin": body.admin,
+        "auth": body.auth,
+    })).await)
+}
+
+/// `me` stands for the signed-in person's own account.
+fn target(name: &str, me: &str) -> String {
+    if name == "me" { me.to_string() } else { name.to_string() }
+}
+
+#[derive(Deserialize)]
+pub struct PasswordBody {
+    pub password: String,
+    /// The caller's current password.
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `PUT /api/users/:name/password`: anyone for themselves (`me`), an
+/// administrator for anyone.
+pub async fn set_password(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<PasswordBody>,
+) -> Response {
+    let (me, _) = match session_account(&state, &traveler).await {
+        Ok(v) => v,
+        Err(r) => return *r,
+    };
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "set-password",
+        "user": target(&name, &me),
+        "password": body.password,
+        "auth": body.auth,
+    })).await)
+}
+
+#[derive(Deserialize)]
+pub struct AdminBody {
+    pub admin: bool,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `PUT /api/users/:name/admin`.
+pub async fn set_admin(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<AdminBody>,
+) -> Response {
+    let (me, _) = match session_account(&state, &traveler).await {
+        Ok(v) => v,
+        Err(r) => return *r,
+    };
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "set-admin",
+        "user": target(&name, &me),
+        "admin": body.admin,
+        "auth": body.auth,
+    })).await)
+}
+
+#[derive(Deserialize)]
+pub struct NameBody {
+    #[serde(default)]
+    pub full_name: String,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `PUT /api/users/:name/name`: the full name on the login screen.
+pub async fn set_name(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<NameBody>,
+) -> Response {
+    let (me, _) = match session_account(&state, &traveler).await {
+        Ok(v) => v,
+        Err(r) => return *r,
+    };
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "set-name",
+        "user": target(&name, &me),
+        "full_name": body.full_name.trim(),
+        "auth": body.auth,
+    })).await)
+}
+
+#[derive(Deserialize)]
+pub struct DeleteBody {
+    #[serde(default)]
+    pub remove_home: bool,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `DELETE /api/users/:name` (JSON body): the account goes; its home folder
+/// too when `remove_home`.
+pub async fn remove(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<DeleteBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "delete",
+        "user": name,
+        "remove_home": body.remove_home,
+        "auth": body.auth,
+    })).await)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn a(ok: bool, code: &str) -> Answer {
+        Answer { ok, code: code.into(), message: "m".into(), data: json!({"x": 1}) }
+    }
+
+    #[test]
+    fn a_wrong_password_never_signs_out() {
+        for code in ["denied", "forbidden", "self", "last_admin", "rate_limited", "unavailable", "failed", "invalid_user"] {
+            assert_ne!(answer(a(false, code)).status(), StatusCode::UNAUTHORIZED, "{code}");
+        }
+        assert_eq!(answer(a(false, "denied")).status(), StatusCode::FORBIDDEN);
+        assert_eq!(answer(a(false, "exists")).status(), StatusCode::CONFLICT);
+        assert_eq!(answer(a(true, "success")).status(), StatusCode::OK);
+    }
+
+    #[test]
+    fn me_means_the_session_account() {
+        assert_eq!(target("me", "anna"), "anna");
+        assert_eq!(target("luca", "anna"), "luca");
+    }
+}

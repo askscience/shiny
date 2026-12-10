@@ -13,6 +13,7 @@ pub mod map_tiles;
 pub mod map_vector;
 pub mod gps;
 pub mod print;
+pub mod users;
 pub mod guidance;
 pub mod locations;
 pub mod diary;
@@ -794,6 +795,13 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/print/spool/:name", get(print::spool_file))
         .route("/api/print/jobs", get(print::jobs))
         .route("/api/print/jobs/:id/:action", post(print::job_action))
+        // Settings > Users, through the root helper shiny-users-helper.
+        .route("/api/users", get(users::list).post(users::create))
+        .route("/api/users/me", get(users::me))
+        .route("/api/users/:name", delete(users::remove))
+        .route("/api/users/:name/password", put(users::set_password))
+        .route("/api/users/:name/admin", put(users::set_admin))
+        .route("/api/users/:name/name", put(users::set_name))
         .route("/api/navigate/start", get(trips::navigate_start))
         .route("/api/navigate/guide", post(guidance::start).get(guidance::current))
         .route("/api/navigate/progress", post(guidance::progress))
