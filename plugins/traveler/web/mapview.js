@@ -242,7 +242,7 @@ async function vectorView(container, opts) {
       map.getSource('tv-accuracy')?.setData(accuracyData());
       if (!fix) { positionMarker?.remove(); positionMarker = null; return; }
       if (!positionMarker) {
-        positionMarker = new maplibre.Marker({ element: puckElement(), rotationAlignment: 'map', pitchAlignment: 'map' });
+        positionMarker = new maplibre.Marker({ element: puckElement(), rotationAlignment: 'map', pitchAlignment: 'viewport' });
       }
       positionMarker.getElement().classList.toggle('has-heading', Number.isFinite(fix.heading));
       positionMarker.setRotation(Number.isFinite(fix.heading) ? fix.heading : 0);

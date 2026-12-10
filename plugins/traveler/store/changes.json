@@ -1,83 +1,135 @@
 {
-  "version": "0.1.4",
+  "version": "0.2.0",
   "changes": {
     "en": [
-      "Where you are and today's distance in a widget"
+      "A full map window with Light, Dark and Colour map styles",
+      "Routes by car, bike or on foot, and turn-by-turn navigation with voice",
+      "Your position from the phone's GPS or the computer's"
     ],
     "bg": [
-      "Къде сте и изминатото днес разстояние в джаджа"
+      "Цял прозорец с карта в светъл, тъмен и цветен стил",
+      "Маршрути с кола, велосипед или пеша и гласова навигация завой по завой",
+      "Местоположението от GPS на телефона или на компютъра"
     ],
     "cs": [
-      "Kde jste a dnes ušlá vzdálenost ve widgetu"
+      "Celé okno s mapou ve světlém, tmavém a barevném stylu",
+      "Trasy autem, na kole i pěšky a hlasová navigace krok za krokem",
+      "Poloha z GPS telefonu nebo počítače"
     ],
     "da": [
-      "Hvor du er, og hvor langt du er nået i dag, i en widget"
+      "Et helt kortvindue med lys, mørk og farvet kortstil",
+      "Ruter i bil, på cykel eller til fods og sving-for-sving-navigation med stemme",
+      "Din position fra telefonens eller computerens GPS"
     ],
     "de": [
-      "Wo du bist und wie weit du heute kamst, im Widget"
+      "Ein ganzes Kartenfenster im hellen, dunklen und farbigen Stil",
+      "Routen mit Auto, Rad oder zu Fuß und Navigation Abbiegung für Abbiegung mit Sprache",
+      "Deine Position vom GPS des Handys oder des Computers"
     ],
     "el": [
-      "Πού βρίσκεστε και πόσο διανύσατε σήμερα σε γραφικό στοιχείο"
+      "Πλήρες παράθυρο χάρτη με φωτεινό, σκούρο και έγχρωμο στυλ",
+      "Διαδρομές με αυτοκίνητο, ποδήλατο ή με τα πόδια και φωνητική πλοήγηση βήμα προς βήμα",
+      "Η θέση σας από το GPS του τηλεφώνου ή του υπολογιστή"
     ],
     "es": [
-      "Dónde estás y lo que has recorrido hoy, en un widget"
+      "Una ventana de mapa completa con estilos claro, oscuro y en color",
+      "Rutas en coche, en bici o a pie, y navegación giro a giro con voz",
+      "Tu posición desde el GPS del teléfono o del ordenador"
     ],
     "et": [
-      "Kus sa oled ja tänane läbitud vahemaa vidinas"
+      "Terve kaardiaken heleda, tumeda ja värvilise stiiliga",
+      "Teekonnad autoga, rattaga või jalgsi ning häälega navigeerimine pööre-pöördelt",
+      "Sinu asukoht telefoni või arvuti GPS-ist"
     ],
     "fi": [
-      "Sijaintisi ja päivän matka pienoisohjelmassa"
+      "Kokonainen karttaikkuna vaalealla, tummalla ja värillisellä tyylillä",
+      "Reitit autolla, pyörällä tai kävellen sekä puhuva käännös käännökseltä -navigointi",
+      "Sijaintisi puhelimen tai tietokoneen GPS:stä"
     ],
     "fr": [
-      "Où vous êtes et la distance du jour dans un widget"
+      "Une vraie fenêtre de carte avec les styles clair, sombre et couleur",
+      "Itinéraires en voiture, à vélo ou à pied, et navigation guidée avec la voix",
+      "Votre position depuis le GPS du téléphone ou de l'ordinateur"
     ],
     "ga": [
-      "Cá bhfuil tú agus an fad a chuaigh tú inniu, i ngiuirléid"
+      "Fuinneog iomlán léarscáile le stíleanna geal, dorcha agus daite",
+      "Bealaí i gcarr, ar rothar nó de shiúl na gcos, agus treoracha casadh ar chasadh le guth",
+      "Do shuíomh ó GPS an fhóin nó an ríomhaire"
     ],
     "hr": [
-      "Gdje ste i današnja prijeđena udaljenost u widgetu"
+      "Cijeli prozor karte sa svijetlim, tamnim i šarenim stilom",
+      "Rute autom, biciklom ili pješice i glasovna navigacija skretanje po skretanje",
+      "Vaš položaj s GPS-a telefona ili računala"
     ],
     "hu": [
-      "Hol vagy, és mennyit mentél ma, egy widgetben"
+      "Teljes térképablak világos, sötét és színes stílussal",
+      "Útvonalak autóval, kerékpárral vagy gyalog, és hangos navigáció kanyarról kanyarra",
+      "A helyzeted a telefon vagy a számítógép GPS-éből"
     ],
     "it": [
-      "Dove sei e quanta strada hai fatto oggi, in un widget"
+      "Una vera finestra mappa con stili Chiaro, Scuro e Colorato",
+      "Percorsi in auto, in bici o a piedi e navigatore svolta per svolta con la voce",
+      "La tua posizione dal GPS del telefono o del computer"
     ],
     "lt": [
-      "Kur esate ir šiandien nueitas atstumas valdiklyje"
+      "Visas žemėlapio langas šviesiu, tamsiu ir spalvotu stiliumi",
+      "Maršrutai automobiliu, dviračiu ar pėsčiomis ir balsinė navigacija posūkis po posūkio",
+      "Jūsų vieta iš telefono ar kompiuterio GPS"
     ],
     "lv": [
-      "Kur atrodaties un šodien veiktais attālums logrīkā"
+      "Pilns kartes logs ar gaišu, tumšu un krāsainu stilu",
+      "Maršruti ar auto, velosipēdu vai kājām un balss navigācija pagrieziens pa pagriezienam",
+      "Jūsu atrašanās vieta no tālruņa vai datora GPS"
     ],
     "mt": [
-      "Fejn int u kemm għamilt triq illum, f'widget"
+      "Tieqa sħiħa tal-mappa bi stili ċar, skur u bil-kulur",
+      "Rotot bil-karozza, bir-rota jew bil-mixi, u navigazzjoni dawra b'dawra bil-vuċi",
+      "Il-pożizzjoni tiegħek mill-GPS tat-telefon jew tal-kompjuter"
     ],
     "nl": [
-      "Waar je bent en hoe ver je vandaag kwam, in een widget"
+      "Een volledig kaartvenster met lichte, donkere en gekleurde stijl",
+      "Routes met auto, fiets of te voet en navigatie per afslag met stem",
+      "Je positie van de gps van je telefoon of computer"
     ],
     "pl": [
-      "Gdzie jesteś i dzisiejszy dystans w widżecie"
+      "Pełne okno mapy w stylu jasnym, ciemnym i kolorowym",
+      "Trasy samochodem, rowerem lub pieszo i nawigacja zakręt po zakręcie z głosem",
+      "Twoja pozycja z GPS telefonu lub komputera"
     ],
     "pt": [
-      "Onde você está e quanto percorreu hoje, em um widget"
+      "Uma janela de mapa completa com estilos claro, escuro e colorido",
+      "Rotas de carro, de bicicleta ou a pé, e navegação curva a curva com voz",
+      "A tua posição pelo GPS do telemóvel ou do computador"
     ],
     "ro": [
-      "Unde ești și cât ai parcurs azi, într-un widget"
+      "O fereastră de hartă completă cu stil luminos, întunecat și color",
+      "Trasee cu mașina, bicicleta sau pe jos și navigație viraj cu viraj cu voce",
+      "Poziția ta din GPS-ul telefonului sau al computerului"
     ],
     "ru": [
-      "Где вы и сколько прошли сегодня, в виджете"
+      "Полноценное окно карты в светлом, тёмном и цветном стиле",
+      "Маршруты на машине, велосипеде или пешком и голосовая навигация по поворотам",
+      "Ваше местоположение с GPS телефона или компьютера"
     ],
     "sk": [
-      "Kde ste a dnes prejdená vzdialenosť vo widgete"
+      "Celé okno s mapou vo svetlom, tmavom a farebnom štýle",
+      "Trasy autom, na bicykli aj pešo a hlasová navigácia krok za krokom",
+      "Poloha z GPS telefónu alebo počítača"
     ],
     "sl": [
-      "Kje ste in koliko ste danes prepotovali, v gradniku"
+      "Celotno okno zemljevida v svetlem, temnem in barvnem slogu",
+      "Poti z avtom, kolesom ali peš ter glasovna navigacija zavoj za zavojem",
+      "Vaš položaj iz GPS telefona ali računalnika"
     ],
     "sv": [
-      "Var du är och hur långt du färdats i dag, i en widget"
+      "Ett helt kartfönster med ljus, mörk och färgad kartstil",
+      "Rutter med bil, cykel eller till fots och sväng-för-sväng-navigering med röst",
+      "Din position från telefonens eller datorns GPS"
     ],
     "uk": [
-      "Де ви і скільки подолали сьогодні, у віджеті"
+      "Повноцінне вікно карти у світлому, темному й кольоровому стилі",
+      "Маршрути авто, велосипедом або пішки та голосова навігація поворот за поворотом",
+      "Ваше місцезнаходження з GPS телефона чи комп'ютера"
     ]
   }
 }

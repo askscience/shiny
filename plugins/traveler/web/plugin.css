@@ -331,7 +331,7 @@
   height: 18px;
   margin: -9px 0 0 -9px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--traveler-ink, var(--accent));
   border: 3px solid #fff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
@@ -345,12 +345,25 @@
   margin-left: -11px;
   border-left: 11px solid transparent;
   border-right: 11px solid transparent;
-  border-bottom: 20px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-bottom: 20px solid color-mix(in srgb, var(--traveler-ink, var(--accent)) 55%, transparent);
   display: none;
 }
 
 .traveler-puck.has-heading .traveler-puck-cone { display: block; }
-.traveler-tile--nav .traveler-puck-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+/* Navigating: an arrow pointing where you go, white-edged, upright in the tilted map. */
+.traveler-tile--nav .traveler-puck { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); }
+.traveler-tile--nav .traveler-puck-cone,
+.traveler-tile--nav .traveler-puck-dot {
+  display: block;
+  left: 50%;
+  top: 50%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+.traveler-tile--nav .traveler-puck-cone { width: 38px; height: 40px; margin: -21px 0 0 -19px; background: #fff; }
+.traveler-tile--nav .traveler-puck-dot { width: 28px; height: 30px; margin: -15px 0 0 -14px; background: var(--traveler-ink, var(--accent)); }
 
 .traveler-pin { width: 28px; height: 36px; display: flex; justify-content: center; }
 

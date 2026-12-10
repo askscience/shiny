@@ -313,8 +313,10 @@ function mapColors() {
     const [r, g, b] = (c.match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number);
     return Math.max(r, g, b) - Math.min(r, g, b) < 40 ? (dark ? '#4c8dff' : '#1a73e8') : c;
   };
+  const accent = routeInk(token('--accent', '#3b82f6'));
+  tileEl?.style.setProperty('--traveler-ink', accent);
   return {
-    accent: routeInk(token('--accent', '#3b82f6')),
+    accent,
     accent2: routeInk(token('--accent-2', '#a855f7')),
     casing: dark ? 'rgba(10, 12, 16, 0.85)' : '#ffffff',
     alt: dark ? '#6b7483' : '#9aa3b2',
@@ -683,6 +685,7 @@ async function report(fix) {
       accuracy: Number.isFinite(fix.accuracy) ? fix.accuracy : undefined,
     });
     if (!nav.active || !p) return;
+    const stepChanged = p.step_index !== nav.progress?.step_index;
     if (p.route) nav.route = p.route;
     nav.rerouting = !!p.rerouting || (p.off_route && !p.route);
     nav.progress = p;
@@ -692,7 +695,8 @@ async function report(fix) {
       setTimeout(() => { if (nav.active && nav.arrivedAt) void endNavigation({ silent: true }); }, 15000);
     }
     renderNav();
-    if (p.route) { redrawMap(); renderPanel(); }
+    if (p.route) redrawMap();
+    if (p.route || stepChanged) renderPanel();
     view?.setPosition(puckFix(fix));
     if (nav.follow && view) {
       const target = puckFix(fix);
@@ -1261,6 +1265,7 @@ function renderNavSteps() {
     el('div', 'traveler-nav-meta', [formatDuration(route.duration_s), formatDistance(route.distance_m)].join(' · ')),
   );
   scrollEl.append(head, group(m('dir.steps', null, 'Steps'), ...route.steps.slice(Math.max(0, at - 1)).map((s, i) => stepRow(s, { current: i + Math.max(0, at - 1) === at }))));
+  scrollEl.scrollTop = 0;
 }
 
 function renderTrips() {
@@ -1439,8 +1444,13 @@ function renderNav() {
     }
   }
   infoEl.replaceChildren();
-  const left = p ? p.remaining_s : route.duration_s;
-  const dist = p ? p.remaining_m : route.distance_m;
+  if (nav.arrivedAt || p?.arrived) {
+    infoEl.append(infoStat(formatClock(new Date(nav.arrivedAt || Date.now())), m('nav.arrival', null, 'arrival')));
+    return;
+  }
+  const arrived = !!(nav.arrivedAt || p?.arrived);
+  const left = arrived ? 0 : p ? p.remaining_s : route.duration_s;
+  const dist = arrived ? 0 : p ? p.remaining_m : route.distance_m;
   const eta = new Date(Date.now() + left * 1000);
   infoEl.append(
     infoStat(formatDuration(left), m('nav.left', null, 'left')),

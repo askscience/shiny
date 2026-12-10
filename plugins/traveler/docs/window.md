@@ -88,14 +88,17 @@ the phone gives them), and the answer drives:
   "Finding a new route" after a detour; "You have arrived" at the end (the
   session ends by itself 15 s later);
 - the **summary card** at the bottom left: time left, distance left and the
-  arrival time;
+  arrival time (only the time you arrived once there);
+- the **position**: an arrow in the route colour pointing where you go,
+  snapped onto the route and kept upright in the tilted map;
 - the **camera**: following the position, turned to the heading (or the
   route's direction when standing still), tilted, zoomed out at speed; a
   drag stops following until Re-centre;
 - the **voice**: the server's `speak` line through `/api/tts` in the
   instructions' language (the browser's speech when that fails), unless
   voice guidance is off;
-- the **panel**: the destination and the steps from the current one.
+- the **panel**: the destination and the steps from the current one,
+  redrawn each time the next maneuver changes.
 
 `document.body.dataset.travelerNavigating` is `1` while it runs (the
 assistant checks it). A reload of the page resumes the session
