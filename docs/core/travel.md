@@ -58,12 +58,36 @@ Positions come from three sources, chosen in Traveler's settings
   source answers.
 
 `Automatic` (the default) prefers the device on a phone and the computer's
-GPS elsewhere, and falls back to the other. While a trip is active the
+GPS elsewhere, and falls back to the other.
+
+Raw positions wander by a few metres from report to report, even standing
+still. The Traveler window never draws them as they come: every report goes
+to the server, which keeps one
+[`shiny_osm::smooth::Smoother`](../../crates/shiny-osm/src/smooth.rs) per
+traveller ([`services::position`](../../src/services/position.rs)):
+
+- a constant-velocity Kalman filter in local metres, each report weighted by
+  the error it declares; its motion noise is low slow (a steady puck) and
+  grows with speed (a car's turn is not lagged);
+- outliers dropped: a report over 100 m of error, one three times worse
+  than the recent ones, or one that would need over 75 m/s; three in a row
+  are believed (a tunnel exit) and the filter starts again there, as after
+  a minute without reports;
+- standing still (under 0.6 m/s over the last 8 s, until 1 m/s) holds the
+  position while new reports stay inside its error circle, and holds the
+  heading, which otherwise comes from the receiver's course at speed or the
+  way made over the last seconds.
+
+Outside navigation the window posts each report to `POST /api/gps/smooth`;
+during it `POST /api/navigate/progress` does the same and the guide follows
+the steady position. The puck then glides to each answer over the camera's
+follow time instead of jumping. While a trip is active the
 window posts a point every 30 s.
 
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/api/gps` | Latest gpsd fix (`{ available, connected, mock, fix }`). |
+| `POST` | `/api/gps/smooth` | One raw report `{ lat, lon, accuracy?, speed?, heading? }`; the steady position `{ lat, lon, accuracy, speed, heading, still, rejected }`. |
 | `POST` / `GET` | `/api/locations` | Submit / query GPS points (`trip_id`, `limit`). |
 | `GET` | `/api/trips/:id/route` | Trip route. |
 
@@ -129,7 +153,7 @@ most every 8 s). The window only draws and speaks what comes back.
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/api/navigate/guide` | Start: `{ route_index }` (a route of the last `/api/map/directions` answer) or `{ from, to, profile }`; with `lang`, `avoid`. |
-| `POST` | `/api/navigate/progress` | One position `{ lat, lon, speed, accuracy }`; answers the progress, `speak`, and `route` after a detour. |
+| `POST` | `/api/navigate/progress` | One raw position `{ lat, lon, speed?, accuracy?, heading? }`, steadied first; answers the progress, `position` (where to draw the traveller: on the route, turned with it, until a detour), `speak`, and `route` after a detour. |
 | `GET` | `/api/navigate/guide` | The session in progress (a reloaded window resumes it). |
 | `POST` | `/api/navigate/stop` | End it. |
 | `GET` | `/api/navigate/start` | The assistant's `navigate_to`: a `NavigationSession` the window turns into guidance. |

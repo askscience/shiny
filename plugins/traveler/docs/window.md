@@ -90,7 +90,9 @@ the phone gives them), and the answer drives:
 - the **summary card** at the bottom left: time left, distance left and the
   arrival time (only the time you arrived once there);
 - the **position**: an arrow in the route colour pointing where you go,
-  snapped onto the route and kept upright in the tilted map;
+  where the server's `position` says (on the route, turned with the road,
+  until a detour), kept upright in the tilted map and gliding to each new
+  position over 0.9 s instead of jumping;
 - the **camera**: following the position, turned to the heading (or the
   route's direction when standing still), tilted, zoomed out at speed; a
   drag stops following until Re-centre;
@@ -146,6 +148,10 @@ Data, all core routes (the plugin has no HTTP routes of its own):
 - The `gps:update` window events of `web/js/gps.js` (the position the
   window follows, from the device or the computer's GPS): the position and
   the speed between reloads.
+
+Outside navigation each report goes to `POST /api/gps/smooth` first and
+the map draws the steady position it answers (no trembling standing still,
+no jump on a bad report; see `docs/core/travel.md`).
 
 Where the positions come from: `web/js/gps.js` follows the chosen source
 (the phone's GPS on a phone, the computer's gpsd through `GET /api/gps`

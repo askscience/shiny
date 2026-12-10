@@ -65,6 +65,12 @@ function el(tag, className) {
   return n;
 }
 
+/** The puck glides to each new position over the camera's follow time... */
+const GLIDE_MS = 900;
+/** ...unless it is this far (a new fix after a gap): then it jumps. */
+const GLIDE_MAX_M = 150;
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 function puckElement() {
   const n = el('div', 'traveler-puck');
   n.append(el('span', 'traveler-puck-cone'), el('span', 'traveler-puck-dot'));
@@ -108,6 +114,7 @@ async function vectorView(container, opts) {
   let colors = opts.colors || {};
   const data = { routes: [], selected: 0, track: [], fix: null, travelled: null };
   let positionMarker = null;
+  let glide = 0;
   let placeMarker = null;
   let poiMarkers = [];
 
@@ -239,14 +246,41 @@ async function vectorView(container, opts) {
     },
     setPosition(fix) {
       data.fix = fix;
-      map.getSource('tv-accuracy')?.setData(accuracyData());
-      if (!fix) { positionMarker?.remove(); positionMarker = null; return; }
-      if (!positionMarker) {
+      cancelAnimationFrame(glide);
+      glide = 0;
+      if (!fix) {
+        map.getSource('tv-accuracy')?.setData(accuracyData());
+        positionMarker?.remove();
+        positionMarker = null;
+        return;
+      }
+      const heading = Number.isFinite(fix.heading) ? fix.heading : null;
+      const fresh = !positionMarker;
+      if (fresh) {
         positionMarker = new maplibre.Marker({ element: puckElement(), rotationAlignment: 'map', pitchAlignment: 'viewport' });
       }
-      positionMarker.getElement().classList.toggle('has-heading', Number.isFinite(fix.heading));
-      positionMarker.setRotation(Number.isFinite(fix.heading) ? fix.heading : 0);
-      positionMarker.setLngLat([fix.lon, fix.lat]).addTo(map);
+      positionMarker.getElement().classList.toggle('has-heading', heading != null);
+      const to = [fix.lon, fix.lat];
+      const from = fresh ? null : positionMarker.getLngLat();
+      const turnFrom = fresh ? null : positionMarker.getRotation();
+      const far = !from || Math.hypot((to[0] - from.lng) * Math.cos((fix.lat * Math.PI) / 180), to[1] - from.lat) * 111320 > GLIDE_MAX_M;
+      if (far || reducedMotion()) {
+        positionMarker.setRotation(heading ?? 0).setLngLat(to).addTo(map);
+        map.getSource('tv-accuracy')?.setData(accuracyData());
+        return;
+      }
+      // Glide over the time the camera takes, instead of a jump per report.
+      const turn = heading == null ? 0 : ((heading - turnFrom + 540) % 360) - 180;
+      const start = performance.now();
+      const step = (now) => {
+        const k = Math.min(1, (now - start) / GLIDE_MS);
+        positionMarker?.setLngLat([from.lng + (to[0] - from.lng) * k, from.lat + (to[1] - from.lat) * k]);
+        if (heading != null) positionMarker?.setRotation(turnFrom + turn * k);
+        if (k < 1 && positionMarker) { glide = requestAnimationFrame(step); return; }
+        glide = 0;
+        map.getSource('tv-accuracy')?.setData(accuracyData());
+      };
+      glide = requestAnimationFrame(step);
     },
     fit(bounds, { padding = 60, maxZoom = 16, duration = 600 } = {}) {
       if (!bounds) return;
@@ -264,7 +298,7 @@ async function vectorView(container, opts) {
     zoom() { return map.getZoom(); },
     bearing() { return map.getBearing(); },
     resize() { map.resize(); },
-    destroy() { map.remove(); },
+    destroy() { cancelAnimationFrame(glide); map.remove(); },
   };
 }
 

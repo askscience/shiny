@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Traveler's position no longer trembles or jumps: the server steadies every
+  GPS report (a Kalman filter weighted by each report's error, bad reports
+  and impossible jumps dropped, the position and heading held while
+  standing still), during navigation the arrow stays on the road until a
+  real detour, and it glides between positions. New `POST /api/gps/smooth`.
+
 ### Fixed
 
 - Zooming with two fingers on a touch screen (Traveler's map, games,

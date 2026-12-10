@@ -7,6 +7,7 @@ use shiny_plugin_sdk::errors::AppError;
 
 mod directions;
 pub mod guidance;
+pub mod smooth;
 pub use directions::{
     decode_polyline6, osrm_maneuver, parse_osrm_route, parse_valhalla, parse_valhalla_trip,
     valhalla_body, valhalla_costing, valhalla_language, valhalla_maneuver, Avoid, Directions,

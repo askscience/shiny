@@ -17,6 +17,7 @@ use shiny_osm::guidance::{Fix, Guide, Progress};
 
 use crate::errors::AppError;
 use crate::services::osm::{Avoid, Directions, DirectionsRequest, OsmService};
+use crate::services::position::{self, Report};
 use shiny_osm::DirectionsRoute;
 
 const REROUTE_EVERY: Duration = Duration::from_secs(8);
@@ -124,17 +125,44 @@ pub async fn start(osm: &OsmService, traveler: &str, req: StartRequest) -> Resul
     Ok(view)
 }
 
+/// Where to draw the traveller: on the route while on it (turned with the
+/// road), else the steady position.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct Puck {
+    pub lat: f64,
+    pub lon: f64,
+    pub heading: Option<f64>,
+    pub speed: f64,
+    pub still: bool,
+}
+
+/// Snapped onto the route until the guide says the traveller left it (two
+/// reports far off), so one stray report never pulls the puck off the road.
+fn puck(p: &Progress, steady: &shiny_osm::smooth::Steady) -> Puck {
+    if p.off_route {
+        return Puck { lat: steady.lat, lon: steady.lon, heading: steady.heading, speed: steady.speed, still: steady.still };
+    }
+    let heading = if steady.still { steady.heading.or(Some(p.route_bearing)) } else { Some(p.route_bearing) };
+    Puck { lat: p.snapped[1], lon: p.snapped[0], heading, speed: steady.speed, still: steady.still }
+}
+
 /// The answer to a position report.
 #[derive(Debug, Clone, Serialize)]
 pub struct ProgressView {
     #[serde(flatten)]
     pub progress: Progress,
+    /// Where to draw the traveller.
+    pub position: Puck,
     /// A new route after a detour (draw it instead of the old one).
     pub route: Option<DirectionsRoute>,
     pub rerouting: bool,
 }
 
-pub async fn progress(osm: &OsmService, traveler: &str, fix: Fix) -> Result<ProgressView, AppError> {
+pub async fn progress(osm: &OsmService, traveler: &str, report: Report) -> Result<ProgressView, AppError> {
+    // The guide follows the steady position, not the raw report; the
+    // report's own error still says how far off the route is too far.
+    let steady = position::steady(traveler, report);
+    let fix = Fix { lat: steady.lat, lon: steady.lon, speed: Some(steady.speed), accuracy: report.accuracy };
     // Decide under the lock, ask for a new route without it.
     let detour = {
         let mut s = store().lock().map_err(|_| AppError::Internal("guidance lock".into()))?;
@@ -143,7 +171,7 @@ pub async fn progress(osm: &OsmService, traveler: &str, fix: Fix) -> Result<Prog
         active.last = Some(p.clone());
         let due = p.off_route && !p.arrived && active.last_reroute.is_none_or(|t| t.elapsed() >= REROUTE_EVERY);
         if !due {
-            return Ok(ProgressView { progress: p, route: None, rerouting: false });
+            return Ok(ProgressView { position: puck(&p, &steady), progress: p, route: None, rerouting: false });
         }
         active.last_reroute = Some(Instant::now());
         let mut request = DirectionsRequest::new((fix.lat, fix.lon), (active.destination.lat, active.destination.lon), &active.profile);
@@ -160,14 +188,14 @@ pub async fn progress(osm: &OsmService, traveler: &str, fix: Fix) -> Result<Prog
         }
     };
     let Some(route) = route else {
-        return Ok(ProgressView { progress: old, route: None, rerouting: true });
+        return Ok(ProgressView { position: puck(&old, &steady), progress: old, route: None, rerouting: true });
     };
     let mut s = store().lock().map_err(|_| AppError::Internal("guidance lock".into()))?;
     let active = s.active.get_mut(traveler).ok_or_else(|| AppError::NotFound("no guidance".into()))?;
     active.guide = Guide::new(route.clone());
     let p = active.guide.update(fix);
     active.last = Some(p.clone());
-    Ok(ProgressView { progress: p, route: Some(route), rerouting: false })
+    Ok(ProgressView { position: puck(&p, &steady), progress: p, route: Some(route), rerouting: false })
 }
 
 pub fn current(traveler: &str) -> Option<GuideView> {

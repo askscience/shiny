@@ -30,6 +30,8 @@ plugin) so the map/dock/REST work even before the plugin is activated. See
 
 `GET /api/gps` returns the computer's gpsd fix (`{ available, connected, mock, fix: { lat, lon, alt, speed, heading, accuracy, time, age_ms } }`); without gpsd `available` is false. There is no invented position (`SHINY_GPS_MOCK=1` is for development).
 
+`POST /api/gps/smooth` takes one raw report `{ lat, lon, accuracy?, speed?, heading? }` (any source) and answers the steady position to draw, `{ lat, lon, accuracy, speed, heading, still, rejected }`: Kalman-filtered, outliers dropped, held while standing still. One filter per traveller, shared with `POST /api/navigate/progress` (which also takes `heading` and answers `position`, the puck on the route). See [core/travel.md](../core/travel.md).
+
 ## Maps (OpenStreetMap)
 
 | Method | Path | Query | Purpose |

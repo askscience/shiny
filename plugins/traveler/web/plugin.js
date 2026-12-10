@@ -281,6 +281,10 @@ let view = null;
 let viewPending = null;
 let resizeObs = null;
 let lastFix = null;
+/** The steady position drawn on the map (null before the first answer). */
+let puck = null;
+let smoothing = false;
+let pendingFix = null;
 let lastContext = null;
 let lastContextAt = 0;
 let audio = null;
@@ -370,20 +374,40 @@ function redrawMap() {
   view.setTrack(ui.section === 'trips' ? trips.track || [] : []);
   view.setPlace(nav.active ? nav.destination : (ui.place || (ui.section === 'directions' ? dir.to : null)));
   view.setPois(!nav.active && ui.section === 'explore' && ui.results?.pois ? ui.results.items : [], (p) => showPlace(p, { fly: false }));
-  view.setPosition(lastFix ? puckFix(lastFix) : null);
+  view.setPosition(puck || (lastFix ? rawPuck(lastFix) : null));
 }
 
-function puckFix(fix) {
-  const p = nav.active ? nav.progress : null;
-  if (p && !p.off_route && Number.isFinite(p.offset_m) && p.offset_m < 30) {
-    return { ...fix, lon: p.snapped[0], lat: p.snapped[1], heading: headingFor(fix) };
-  }
+/* ── Position: the server steadies every raw report (shiny_osm::smooth);
+   the map draws what it answers ── */
+
+function rawReport(fix) {
+  const n = (v) => (Number.isFinite(v) ? v : undefined);
+  return { lat: fix.lat, lon: fix.lon, accuracy: n(fix.accuracy), speed: n(fix.speed), heading: n(fix.heading) };
+}
+
+/** The raw fix as drawn when the server cannot steady it. */
+function rawPuck(fix) {
   return { ...fix, heading: Number.isFinite(fix.heading) ? fix.heading : null };
 }
 
-function headingFor(fix) {
-  if (Number.isFinite(fix.heading) && (fix.speed ?? 0) > 1) return fix.heading;
-  return nav.progress?.route_bearing ?? fix.heading ?? 0;
+async function steadyFix(fix) {
+  if (smoothing) { pendingFix = fix; return; }
+  smoothing = true;
+  try {
+    const s = await send('/api/gps/smooth', rawReport(fix));
+    if (s && !nav.active) puck = { ...fix, lat: s.lat, lon: s.lon, heading: s.heading ?? null, speed: s.speed, accuracy: s.accuracy, still: s.still };
+  } catch (_) {
+    if (!nav.active) puck = rawPuck(fix);
+  } finally {
+    smoothing = false;
+  }
+  if (!nav.active) view?.setPosition(puck);
+  if (pendingFix) {
+    const next = pendingFix;
+    pendingFix = null;
+    if (nav.active) void report(next);
+    else void steadyFix(next);
+  }
 }
 
 function fitRoute(route) {
@@ -676,14 +700,13 @@ async function endNavigation({ silent = false } = {}) {
 }
 
 async function report(fix) {
-  if (!nav.active || nav.inFlight) return;
+  if (!nav.active) return;
+  // One report at a time; the newest waiting one goes next (none is lost to
+  // the server's filter for long).
+  if (nav.inFlight) { nav.pending = fix; return; }
   nav.inFlight = true;
   try {
-    const p = await send('/api/navigate/progress', {
-      lat: fix.lat, lon: fix.lon,
-      speed: Number.isFinite(fix.speed) ? fix.speed : undefined,
-      accuracy: Number.isFinite(fix.accuracy) ? fix.accuracy : undefined,
-    });
+    const p = await send('/api/navigate/progress', rawReport(fix));
     if (!nav.active || !p) return;
     const stepChanged = p.step_index !== nav.progress?.step_index;
     if (p.route) nav.route = p.route;
@@ -697,12 +720,13 @@ async function report(fix) {
     renderNav();
     if (p.route) redrawMap();
     if (p.route || stepChanged) renderPanel();
-    view?.setPosition(puckFix(fix));
+    const at = p.position || rawPuck(fix);
+    puck = { ...fix, ...at, accuracy: fix.accuracy };
+    view?.setPosition(puck);
     if (nav.follow && view) {
-      const target = puckFix(fix);
-      view.follow(target, {
-        bearing: headingFor(fix),
-        zoom: (fix.speed ?? 0) > 20 ? 15.5 : 17,
+      view.follow(puck, {
+        bearing: puck.heading ?? view.bearing?.() ?? 0,
+        zoom: (puck.speed ?? 0) > 20 ? 15.5 : 17,
         offsetY: Math.round((stageEl?.clientHeight || 600) * 0.22),
       });
     }
@@ -715,6 +739,11 @@ async function report(fix) {
     }
   } finally {
     nav.inFlight = false;
+  }
+  if (nav.pending) {
+    const next = nav.pending;
+    nav.pending = null;
+    void report(next);
   }
 }
 
@@ -1496,7 +1525,7 @@ function onGpsUpdate(e) {
   lastFix = fix;
   if (!view) return;
   if (nav.active) { void report(fix); return; }
-  view.setPosition(puckFix(fix));
+  void steadyFix(fix);
   if (first && !ui.place && !dir.routes.length && !ui.results) view.flyTo({ center: [fix.lon, fix.lat], zoom: 15, duration: 0 });
   if (ui.section === 'explore' && !ui.place && !ui.results && !ui.page) renderPanel();
   if (ui.section === 'directions' && dir.to && !dir.from && !dir.routes.length && !dir.loading) void computeRoutes();

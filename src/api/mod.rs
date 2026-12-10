@@ -784,6 +784,7 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/map/directions", get(trips::map_directions))
         // Latest host GPS fix from gpsd (or the opt-in mock).
         .route("/api/gps", get(gps::current))
+        .route("/api/gps/smooth", post(gps::smooth))
         .route("/api/navigate/start", get(trips::navigate_start))
         .route("/api/navigate/guide", post(guidance::start).get(guidance::current))
         .route("/api/navigate/progress", post(guidance::progress))

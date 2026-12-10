@@ -7,12 +7,12 @@ use axum::extract::State;
 use axum::{Extension, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use shiny_osm::guidance::Fix;
 
 use crate::api::AppState;
 use crate::errors::AppError;
 use crate::models::Traveler;
 use crate::services::guidance::{self, Destination, StartRequest};
+use crate::services::position::Report;
 use crate::services::osm::Avoid;
 
 #[derive(Deserialize)]
@@ -66,6 +66,15 @@ pub struct ProgressBody {
     pub lon: f64,
     pub speed: Option<f64>,
     pub accuracy: Option<f64>,
+    /// Course over ground from the receiver, degrees.
+    pub heading: Option<f64>,
+}
+
+impl ProgressBody {
+    pub fn report(&self) -> Report {
+        let finite = |v: Option<f64>| v.filter(|x| x.is_finite());
+        Report { lat: self.lat, lon: self.lon, accuracy: finite(self.accuracy), speed: finite(self.speed), heading: finite(self.heading) }
+    }
 }
 
 /// POST /api/navigate/progress
@@ -77,8 +86,7 @@ pub async fn progress(
     if !valid(body.lat, body.lon) {
         return Err(AppError::BadRequest("invalid coordinates".into()));
     }
-    let fix = Fix { lat: body.lat, lon: body.lon, speed: body.speed, accuracy: body.accuracy };
-    let view = guidance::progress(&state.osm, &traveler.id, fix).await?;
+    let view = guidance::progress(&state.osm, &traveler.id, body.report()).await?;
     Ok(Json(json!({ "success": true, "data": view })))
 }
 
