@@ -1686,5 +1686,14 @@
   "print.reason.door": "Pokrywa jest otwarta",
   "print.reason.noInk": "Brak tuszu",
   "print.reason.lowInk": "Mało tuszu",
-  "print.reason.lowPaper": "Mało papieru"
+  "print.reason.lowPaper": "Mało papieru",
+  "print.notify.done": "Wydrukowano",
+  "print.notify.failed": "Nie udało się wydrukować",
+  "print.notify.jobOn": "{title} na {printer}",
+  "print.notify.waiting": "{title} czeka",
+  "print.notify.jam": "Zacięcie papieru w {printer}",
+  "print.notify.noPaper": "Brak papieru w {printer}",
+  "print.notify.door": "Otwarta pokrywa w {printer}",
+  "print.notify.noInk": "Brak tuszu w {printer}",
+  "print.notify.offline": "{printer} jest offline"
 }

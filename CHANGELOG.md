@@ -16,6 +16,14 @@
   low), copies, pages, colour, paper and two-sided printing. The Browser's
   Print now opens it (Save as PDF keeps the old copy in Downloads) and PDF
   has a Print button. See `docs/api/print.md`.
+- Scan & Print, a new plugin (`plugins/scanprint`): finds driverless
+  printers on the network and USB, adds them with one click (admins),
+  makes one the default, pauses, renames, removes and prints a test page;
+  the Queue holds, releases, cancels and prints jobs again. Printing now
+  notifies when a job is printed, fails, or waits on a paper jam, no
+  paper, an open door, no ink or an offline printer, and the notification
+  opens that job. The live image and the `liteaura` package add
+  `libnss-mdns` so printers named `name.local` can be added.
 
 ### Published plugins
 

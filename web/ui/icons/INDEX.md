@@ -161,11 +161,11 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/pencil.svg) | `ui/pencil` | `— in-house` |
 | ![](ui/pin.svg) | `ui/pin` | `— in-house` |
 | ![](ui/play.svg) | `ui/play` | `— in-house` |
-| ![](ui/plugins.svg) | `ui/plugins` | drawn for LiteAura (the Plugins button: tiles with a plus) |
+| ![](ui/plugins.svg) | `ui/plugins` | `— in-house` |
 | ![](ui/plus.svg) | `ui/plus` | `— in-house` |
 | ![](ui/power.svg) | `ui/power` | `actions/symbolic/system-shutdown-symbolic.svg` |
 | ![](ui/present.svg) | `ui/present` | `— in-house` |
-| ![](ui/printer.svg) | `ui/printer` | drawn for LiteAura (the shared print dialog) |
+| ![](ui/printer.svg) | `ui/printer` | `— in-house` |
 | ![](ui/properties.svg) | `ui/properties` | `— in-house` |
 | ![](ui/puzzle.svg) | `ui/puzzle` | `actions/symbolic/extension-symbolic.svg` |
 | ![](ui/ramp-left.svg) | `ui/ramp-left` | `— in-house` |
@@ -263,6 +263,7 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/radio.svg) | `apps/radio` | `apps/symbolic/de.haeckerfelix.gradio-symbolic.svg` |
 | ![](apps/reader.svg) | `apps/reader` | `apps/symbolic/accessories-dictionary-symbolic.svg` |
 | ![](apps/recorder.svg) | `apps/recorder` | `devices/symbolic/audio-input-microphone-symbolic.svg` |
+| ![](apps/scanprint.svg) | `apps/scanprint` | `— in-house` |
 | ![](apps/screenshot.svg) | `apps/screenshot` | `apps/symbolic/accessories-screenshot-symbolic.svg` |
 | ![](apps/studio.svg) | `apps/studio` | `apps/symbolic/multimedia-audio-player-symbolic.svg` |
 | ![](apps/tasks.svg) | `apps/tasks` | `apps/symbolic/task-list-symbolic.svg` |

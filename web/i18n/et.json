@@ -1640,5 +1640,14 @@
   "print.reason.door": "Kaas on lahti",
   "print.reason.noInk": "Tint on otsas",
   "print.reason.lowInk": "Tinti on vähe",
-  "print.reason.lowPaper": "Paberit on vähe"
+  "print.reason.lowPaper": "Paberit on vähe",
+  "print.notify.done": "Prinditud",
+  "print.notify.failed": "Printimine ebaõnnestus",
+  "print.notify.jobOn": "{title} – {printer}",
+  "print.notify.waiting": "{title} ootab",
+  "print.notify.jam": "Paberiummistus: {printer}",
+  "print.notify.noPaper": "Paber on otsas: {printer}",
+  "print.notify.door": "Kaas on lahti: {printer}",
+  "print.notify.noInk": "Tint on otsas: {printer}",
+  "print.notify.offline": "{printer} pole võrgus"
 }

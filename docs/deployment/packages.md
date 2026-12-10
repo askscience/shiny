@@ -159,6 +159,7 @@ plugin, `plans/print-and-scan.md`) come from Debian:
 | `cups`, `cups-client`, `cups-filters` | print queues and jobs; driverless (IPP Everywhere) printers |
 | `ipp-usb` | USB multifunction devices exposed as driverless IPP/eSCL |
 | `avahi-daemon` | finds printers and scanners on the network (mDNS) |
+| `libnss-mdns` | resolves their `.local` names; without it `lpadmin -m everywhere` cannot reach a printer it found |
 | `libsane1`, `sane-utils`, `sane-airscan` | scanners; driverless eSCL/WSD ones through sane-airscan |
 
 The live image installs them (`EXTRA_PACKAGES` in

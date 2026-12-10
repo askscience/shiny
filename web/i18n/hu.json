@@ -1640,5 +1640,14 @@
   "print.reason.door": "Egy fedél nyitva van",
   "print.reason.noInk": "Kifogyott a tinta",
   "print.reason.lowInk": "Kevés a tinta",
-  "print.reason.lowPaper": "Kevés a papír"
+  "print.reason.lowPaper": "Kevés a papír",
+  "print.notify.done": "Kinyomtatva",
+  "print.notify.failed": "Nem sikerült nyomtatni",
+  "print.notify.jobOn": "{title} – {printer}",
+  "print.notify.waiting": "{title} várakozik",
+  "print.notify.jam": "Papírelakadás: {printer}",
+  "print.notify.noPaper": "Kifogyott a papír: {printer}",
+  "print.notify.door": "Nyitva van egy fedél: {printer}",
+  "print.notify.noInk": "Kifogyott a tinta: {printer}",
+  "print.notify.offline": "{printer} offline"
 }

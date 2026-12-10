@@ -458,6 +458,12 @@ impl Cups {
         self.job_op(ipp::RELEASE_JOB, id)
     }
 
+    /// Print a finished job again (CUPS keeps its document for a while,
+    /// `PreserveJobFiles`); `NotFound` or `Invalid` once it is gone.
+    pub fn restart(&self, id: i32) -> Result<(), Error> {
+        self.job_op(ipp::RESTART_JOB, id)
+    }
+
     fn job_op(&self, op: u16, id: i32) -> Result<(), Error> {
         let mut req = Request::new(op, next_id());
         req.uri("job-uri", &job_uri(id)).name("requesting-user-name", &self.user);

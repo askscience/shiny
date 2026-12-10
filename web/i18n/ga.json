@@ -1703,5 +1703,14 @@
   "print.reason.door": "Tá clúdach oscailte",
   "print.reason.noInk": "Gan dúch",
   "print.reason.lowInk": "Dúch íseal",
-  "print.reason.lowPaper": "Páipéar íseal"
+  "print.reason.lowPaper": "Páipéar íseal",
+  "print.notify.done": "Priontáilte",
+  "print.notify.failed": "Níorbh fhéidir priontáil",
+  "print.notify.jobOn": "{title} ar {printer}",
+  "print.notify.waiting": "Tá {title} ag fanacht",
+  "print.notify.jam": "Páipéar greamaithe in {printer}",
+  "print.notify.noPaper": "Níl páipéar in {printer}",
+  "print.notify.door": "Tá clúdach oscailte ar {printer}",
+  "print.notify.noInk": "Níl dúch in {printer}",
+  "print.notify.offline": "Tá {printer} as líne"
 }

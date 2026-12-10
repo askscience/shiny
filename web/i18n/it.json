@@ -1696,5 +1696,14 @@
   "print.reason.door": "Uno sportello è aperto",
   "print.reason.noInk": "Inchiostro esaurito",
   "print.reason.lowInk": "Inchiostro in esaurimento",
-  "print.reason.lowPaper": "Carta in esaurimento"
+  "print.reason.lowPaper": "Carta in esaurimento",
+  "print.notify.done": "Stampato",
+  "print.notify.failed": "Impossibile stampare",
+  "print.notify.jobOn": "{title} su {printer}",
+  "print.notify.waiting": "{title} è in attesa",
+  "print.notify.jam": "Carta inceppata su {printer}",
+  "print.notify.noPaper": "Carta esaurita su {printer}",
+  "print.notify.door": "Uno sportello è aperto su {printer}",
+  "print.notify.noInk": "Inchiostro esaurito su {printer}",
+  "print.notify.offline": "{printer} non è in linea"
 }

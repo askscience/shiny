@@ -1,0 +1,21 @@
+[package]
+name = "shiny-scanprint-plugin"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "shiny_scanprint_plugin"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "shiny-plugin-scanprint"
+path = "src/main.rs"
+
+[dependencies]
+shiny-plugin-sdk = { path = "../../crates/shiny-plugin-sdk" }
+shiny-print = { path = "../../crates/shiny-print" }
+async-trait = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+axum = { version = "0.7", features = ["json", "query"] }
+tokio = { version = "1", features = ["full"] }

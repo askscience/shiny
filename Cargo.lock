@@ -7562,6 +7562,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "shiny-scanprint-plugin"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "serde",
+ "serde_json",
+ "shiny-plugin-sdk",
+ "shiny-print",
+ "tokio",
+]
+
+[[package]]
 name = "shiny-screenshot-plugin"
 version = "0.1.0"
 dependencies = [

@@ -17,6 +17,7 @@ pub const GET_JOBS: u16 = 0x000A;
 pub const GET_PRINTER_ATTRIBUTES: u16 = 0x000B;
 pub const HOLD_JOB: u16 = 0x000C;
 pub const RELEASE_JOB: u16 = 0x000D;
+pub const RESTART_JOB: u16 = 0x000E;
 pub const CUPS_GET_DEFAULT: u16 = 0x4001;
 pub const CUPS_GET_PRINTERS: u16 = 0x4002;
 

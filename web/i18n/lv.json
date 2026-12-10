@@ -1663,5 +1663,14 @@
   "print.reason.door": "Atvērts vāks",
   "print.reason.noInk": "Beigusies tinte",
   "print.reason.lowInk": "Maz tintes",
-  "print.reason.lowPaper": "Maz papīra"
+  "print.reason.lowPaper": "Maz papīra",
+  "print.notify.done": "Izdrukāts",
+  "print.notify.failed": "Neizdevās izdrukāt",
+  "print.notify.jobOn": "{title} – {printer}",
+  "print.notify.waiting": "{title} gaida",
+  "print.notify.jam": "Iestrēdzis papīrs: {printer}",
+  "print.notify.noPaper": "Beidzies papīrs: {printer}",
+  "print.notify.door": "Atvērts vāks: {printer}",
+  "print.notify.noInk": "Beigusies tinte: {printer}",
+  "print.notify.offline": "{printer} ir bezsaistē"
 }

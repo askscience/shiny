@@ -1640,5 +1640,14 @@
   "print.reason.door": "Et låg er åbent",
   "print.reason.noInk": "Løbet tør for blæk",
   "print.reason.lowInk": "Lidt blæk tilbage",
-  "print.reason.lowPaper": "Lidt papir tilbage"
+  "print.reason.lowPaper": "Lidt papir tilbage",
+  "print.notify.done": "Udskrevet",
+  "print.notify.failed": "Kunne ikke udskrive",
+  "print.notify.jobOn": "{title} på {printer}",
+  "print.notify.waiting": "{title} venter",
+  "print.notify.jam": "Papirstop i {printer}",
+  "print.notify.noPaper": "{printer} mangler papir",
+  "print.notify.door": "Et låg er åbent på {printer}",
+  "print.notify.noInk": "{printer} mangler blæk",
+  "print.notify.offline": "{printer} er offline"
 }

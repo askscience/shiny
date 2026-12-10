@@ -1,0 +1,217 @@
+/* Scan & Print window (plugins/scanprint/web/plugin.js).
+   Bar with the sections; Devices is a list and a printer's pane (stacked on
+   a phone by paneStack); Queue is one list. */
+
+.sp-tile {
+  --sp-line: color-mix(in srgb, var(--text) 9%, transparent);
+  --sp-tint: color-mix(in srgb, var(--text) 5%, transparent);
+  --sp-tint-hover: color-mix(in srgb, var(--text) 9%, transparent);
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.sp-bar,
+.sp-body { position: relative; z-index: 1; }
+
+/* ── Window bar ─────────────────────────────────────────────── */
+
+.sp-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--sp-line);
+}
+.sp-sections { flex: none; }
+.sp-bar-spacer { flex: 1 1 auto; }
+
+/* ── Body ───────────────────────────────────────────────────── */
+
+.sp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-devices {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+}
+.sp-devices[hidden],
+.sp-queue[hidden] { display: none; }
+
+.sp-list {
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--sp-line);
+}
+.sp-list .ui-empty { margin: auto 0; padding: 24px 12px; }
+
+.sp-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px 6px;
+}
+
+.sp-device {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+button.sp-device { cursor: pointer; }
+button.sp-device:hover { background: var(--sp-tint-hover); }
+.sp-device.is-selected { background: var(--sp-tint); }
+.sp-device:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sp-device-icon {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--sp-tint);
+  color: var(--text);
+}
+.sp-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--surface-strong, var(--glass-strong));
+  background: var(--success, #2ea44f);
+}
+.sp-dot.is-busy { background: var(--accent); }
+.sp-dot.is-problem { background: var(--danger, #d64545); }
+.sp-device-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sp-device-title,
+.sp-device-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-device-title { font-weight: 600; font-size: 14px; }
+.sp-device-sub { font-size: 12.5px; color: var(--muted); }
+.sp-device .ui-badge,
+.sp-add { flex: none; }
+
+/* A printer's pane. */
+.sp-detail {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sp-detail > .ui-empty { margin: auto; }
+.sp-detail-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 22px 4px;
+}
+.sp-detail-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.sp-detail-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 22px 22px;
+}
+.sp-status { margin: 0; color: var(--muted); font-size: 13.5px; }
+.sp-status.is-problem { color: var(--danger, #d64545); font-weight: 600; }
+.sp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sp-actions--quiet { padding-top: 6px; border-top: 1px solid var(--sp-line); }
+.sp-danger { color: var(--danger, #d64545); }
+
+.sp-supplies { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.sp-supply { display: grid; grid-template-columns: minmax(80px, 160px) minmax(0, 1fr) 64px; align-items: center; gap: 10px; font-size: 13px; }
+.sp-supply-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-supply-bar { height: 8px; border-radius: 999px; background: var(--sp-tint-hover); overflow: hidden; }
+.sp-supply-fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.sp-supply-value { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-supply.is-low .sp-supply-value { color: var(--danger, #d64545); font-weight: 600; }
+.sp-facts { max-width: 620px; }
+.sp-facts .ui-kv-val { overflow-wrap: anywhere; }
+
+/* ── Queue ──────────────────────────────────────────────────── */
+
+.sp-queue {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 14px 18px;
+}
+.sp-queue > .ui-empty { margin: auto; }
+.sp-queue > .ui-spinner { margin: 40px auto; }
+.sp-job {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  transition: background-color 0.3s ease;
+}
+.sp-job:hover { background: var(--sp-tint); }
+.sp-job.is-focused { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.sp-job-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--sp-tint);
+}
+.sp-job--aborted .sp-job-icon { color: var(--danger, #d64545); }
+.sp-job--completed .sp-job-icon { color: var(--success, #2ea44f); }
+.sp-job-main { flex: 1 1 auto; min-width: 0; }
+.sp-job-title,
+.sp-job-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-job-title { font-weight: 600; font-size: 14px; }
+.sp-job-sub { font-size: 12.5px; color: var(--muted); }
+.sp-job--canceled .sp-job-title,
+.sp-job--completed .sp-job-title { font-weight: 500; }
+.sp-job-tools { flex: none; display: flex; gap: 2px; }
+
+/* ── Phone ──────────────────────────────────────────────────── */
+
+html[data-phone='1'] .sp-list { border-right: 0; padding: 6px 8px; }
+html[data-phone='1'] .sp-detail-head { padding: 10px 14px 2px; }
+html[data-phone='1'] .sp-detail-scroll { padding: 4px 14px 18px; }
+html[data-phone='1'] .sp-queue { padding: 4px 8px 16px; }
+html[data-phone='1'] .sp-supply { grid-template-columns: minmax(70px, 120px) minmax(0, 1fr) 52px; }

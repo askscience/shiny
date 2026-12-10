@@ -1686,5 +1686,14 @@
   "print.reason.door": "Открыта крышка",
   "print.reason.noInk": "Нет чернил",
   "print.reason.lowInk": "Мало чернил",
-  "print.reason.lowPaper": "Мало бумаги"
+  "print.reason.lowPaper": "Мало бумаги",
+  "print.notify.done": "Напечатано",
+  "print.notify.failed": "Не удалось напечатать",
+  "print.notify.jobOn": "{title} на {printer}",
+  "print.notify.waiting": "{title} ждёт",
+  "print.notify.jam": "Замятие бумаги в {printer}",
+  "print.notify.noPaper": "В {printer} нет бумаги",
+  "print.notify.door": "У {printer} открыта крышка",
+  "print.notify.noInk": "В {printer} нет чернил",
+  "print.notify.offline": "{printer} не в сети"
 }

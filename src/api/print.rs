@@ -12,7 +12,7 @@
 //!   into (the browser's "print this page"), then print with `/api/print`.
 //! - `GET  /api/print/spool/:name` — that PDF, for the dialog's preview.
 //! - `GET  /api/print/jobs?done=1` — the user's jobs (`done` adds old ones).
-//! - `POST /api/print/jobs/:id/{cancel,hold,release}`.
+//! - `POST /api/print/jobs/:id/{cancel,hold,release,restart}`.
 
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime};
@@ -189,6 +189,7 @@ pub async fn print_file(
     let printer = body.params.printer()?;
     let opts = body.params.options()?;
     let spool = home.join(SPOOL_DIR).canonicalize().ok();
+    let title = job_title(&opts, path.file_name().map(|n| n.to_string_lossy().into_owned()));
     let cups = Cups::new(&user);
     let (job, printer) = blocking(move || {
         let job = cups.print_file(&printer, &path, &opts);
@@ -198,7 +199,19 @@ pub async fn print_file(
         job.map(|id| (id, printer))
     })
     .await?;
+    follow(&state, &traveler, user, job, &printer, title);
     Ok(ok(json!({ "job": job, "printer": printer })))
+}
+
+/// The name a job shows: the caller's title, else the file's.
+fn job_title(opts: &PrintOptions, file: Option<String>) -> String {
+    let t = opts.title.trim();
+    if !t.is_empty() { t.to_string() } else { file.unwrap_or_else(|| "Document".into()) }
+}
+
+/// Watch a new job and tell the user how it goes ([`crate::services::print_watch`]).
+fn follow(state: &AppState, traveler: &Traveler, cups_user: String, job: i32, printer: &str, title: String) {
+    crate::services::print_watch::watch(state.plugins.clone(), traveler.id.clone(), cups_user, job, printer.to_string(), title);
 }
 
 /// POST /api/print/document?printer=…&copies=…&pages=…&sides=…&color=…&media=…&title=…
@@ -218,9 +231,12 @@ pub async fn print_document(
         .and_then(|v| v.to_str().ok())
         .map(|v| v.split(';').next().unwrap_or("").trim().to_ascii_lowercase())
         .unwrap_or_default();
+    let title = job_title(&opts, None);
     let cups = Cups::new(&user);
-    let job = blocking(move || cups.print_bytes(&printer, &body, &format, &opts)).await?;
-    Ok(ok(json!({ "job": job, "printer": params.printer.trim() })))
+    let queue = printer.clone();
+    let job = blocking(move || cups.print_bytes(&queue, &body, &format, &opts)).await?;
+    follow(&state, &traveler, user, job, &printer, title);
+    Ok(ok(json!({ "job": job, "printer": printer })))
 }
 
 /// A spool name we hand out: `<uuid>.pdf`.
@@ -304,7 +320,8 @@ pub async fn jobs(
     Ok(ok(json!({ "available": true, "jobs": list })))
 }
 
-/// POST /api/print/jobs/{id}/{action} — `cancel`, `hold` or `release`.
+/// POST /api/print/jobs/:id/:action — `cancel`, `hold`, `release` or
+/// `restart` (print a finished job again while CUPS still has it).
 pub async fn job_action(
     State(state): State<AppState>,
     Extension(traveler): Extension<Traveler>,
@@ -320,6 +337,7 @@ pub async fn job_action(
             "cancel" => cups.cancel(id)?,
             "hold" => cups.hold(id)?,
             "release" => cups.release(id)?,
+            "restart" => cups.restart(id)?,
             _ => return Err(PrintError::Invalid("unknown action".into())),
         }
         cups.job(id)

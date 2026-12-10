@@ -1703,5 +1703,14 @@
   "print.reason.door": "Għatu miftuħ",
   "print.reason.noInk": "Spiċċa l-linka",
   "print.reason.lowInk": "Ftit linka",
-  "print.reason.lowPaper": "Ftit karta"
+  "print.reason.lowPaper": "Ftit karta",
+  "print.notify.done": "Ipprintjat",
+  "print.notify.failed": "Ma setax jipprintja",
+  "print.notify.jobOn": "{title} fuq {printer}",
+  "print.notify.waiting": "{title} qed jistenna",
+  "print.notify.jam": "Karta mwaħħla f'{printer}",
+  "print.notify.noPaper": "Spiċċat il-karta f'{printer}",
+  "print.notify.door": "Hemm għatu miftuħ fuq {printer}",
+  "print.notify.noInk": "Spiċċat il-linka f'{printer}",
+  "print.notify.offline": "{printer} mhux konness"
 }

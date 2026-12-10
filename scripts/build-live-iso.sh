@@ -36,13 +36,14 @@ DEBIAN_MIRROR=${LITEAURA_DEBIAN_MIRROR:-http://deb.debian.org/debian}
 # its own venvs (faster-whisper, Supertonic) on the first online start, and the
 # kiosk uses the serial-port and quick WebEngine/WebChannel modules.
 # Printing and scanning (Scan & Print): CUPS with driverless printers, ipp-usb
-# for USB multifunction devices, avahi to find devices on the network, SANE
+# for USB multifunction devices, avahi to find devices on the network and
+# libnss-mdns to reach them by their .local names, SANE
 # with sane-airscan for driverless (eSCL/WSD) scanners. No cups-browsed:
 # printers are added when the user picks them.
 EXTRA_PACKAGES="libqt6serialport6 libqt6webenginequick6 libqt6webchannelquick6
     libqt6positioning6-plugins fonts-roboto-unhinted
     python3-pip-whl python3-setuptools-whl python3.13-venv python3-venv
-    cups cups-client cups-filters ipp-usb avahi-daemon
+    cups cups-client cups-filters ipp-usb avahi-daemon libnss-mdns
     libsane1 sane-utils sane-airscan"
 
 TOOLS="$BUILD/tools"

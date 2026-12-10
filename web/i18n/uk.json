@@ -1686,5 +1686,14 @@
   "print.reason.door": "Відкрита кришка",
   "print.reason.noInk": "Немає чорнила",
   "print.reason.lowInk": "Мало чорнила",
-  "print.reason.lowPaper": "Мало паперу"
+  "print.reason.lowPaper": "Мало паперу",
+  "print.notify.done": "Надруковано",
+  "print.notify.failed": "Не вдалося надрукувати",
+  "print.notify.jobOn": "{title} на {printer}",
+  "print.notify.waiting": "{title} чекає",
+  "print.notify.jam": "Застрягання паперу в {printer}",
+  "print.notify.noPaper": "У {printer} немає паперу",
+  "print.notify.door": "У {printer} відкрита кришка",
+  "print.notify.noInk": "У {printer} немає чорнила",
+  "print.notify.offline": "{printer} не в мережі"
 }

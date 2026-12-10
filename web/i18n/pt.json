@@ -1660,5 +1660,14 @@
   "print.reason.door": "Há uma tampa aberta",
   "print.reason.noInk": "Sem tinta",
   "print.reason.lowInk": "Pouca tinta",
-  "print.reason.lowPaper": "Pouco papel"
+  "print.reason.lowPaper": "Pouco papel",
+  "print.notify.done": "Impresso",
+  "print.notify.failed": "Não foi possível imprimir",
+  "print.notify.jobOn": "{title} em {printer}",
+  "print.notify.waiting": "{title} está à espera",
+  "print.notify.jam": "Papel encravado em {printer}",
+  "print.notify.noPaper": "{printer} está sem papel",
+  "print.notify.door": "Há uma tampa aberta em {printer}",
+  "print.notify.noInk": "{printer} está sem tinta",
+  "print.notify.offline": "{printer} está offline"
 }

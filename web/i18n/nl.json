@@ -1640,5 +1640,14 @@
   "print.reason.door": "Er staat een klep open",
   "print.reason.noInk": "Inkt op",
   "print.reason.lowInk": "Inkt bijna op",
-  "print.reason.lowPaper": "Papier bijna op"
+  "print.reason.lowPaper": "Papier bijna op",
+  "print.notify.done": "Afgedrukt",
+  "print.notify.failed": "Afdrukken mislukt",
+  "print.notify.jobOn": "{title} op {printer}",
+  "print.notify.waiting": "{title} wacht",
+  "print.notify.jam": "Papierstoring in {printer}",
+  "print.notify.noPaper": "{printer} heeft geen papier",
+  "print.notify.door": "Er staat een klep open op {printer}",
+  "print.notify.noInk": "{printer} heeft geen inkt",
+  "print.notify.offline": "{printer} is offline"
 }

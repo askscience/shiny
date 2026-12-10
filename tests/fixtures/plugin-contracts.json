@@ -3064,6 +3064,52 @@
       "voice_memos"
     ]
   },
+  "scanprint": {
+    "api_level": 1,
+    "routes": [
+      {
+        "auth": "admin",
+        "method": "Delete",
+        "path": "/api/scanprint/printers/:name"
+      },
+      {
+        "auth": "admin",
+        "method": "Post",
+        "path": "/api/scanprint/printers"
+      },
+      {
+        "auth": "admin",
+        "method": "Post",
+        "path": "/api/scanprint/printers/:name/default"
+      },
+      {
+        "auth": "admin",
+        "method": "Post",
+        "path": "/api/scanprint/printers/:name/details"
+      },
+      {
+        "auth": "admin",
+        "method": "Post",
+        "path": "/api/scanprint/printers/:name/pause"
+      },
+      {
+        "auth": "admin",
+        "method": "Post",
+        "path": "/api/scanprint/printers/:name/resume"
+      },
+      {
+        "auth": "auth",
+        "method": "Get",
+        "path": "/api/scanprint/discover"
+      },
+      {
+        "auth": "auth",
+        "method": "Post",
+        "path": "/api/scanprint/printers/:name/test"
+      }
+    ],
+    "tools": []
+  },
   "screenshot": {
     "api_level": 1,
     "routes": [

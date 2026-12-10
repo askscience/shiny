@@ -1686,5 +1686,14 @@
   "print.reason.door": "Kryt je otevřený",
   "print.reason.noInk": "Došel inkoust",
   "print.reason.lowInk": "Málo inkoustu",
-  "print.reason.lowPaper": "Málo papíru"
+  "print.reason.lowPaper": "Málo papíru",
+  "print.notify.done": "Vytištěno",
+  "print.notify.failed": "Tisk se nezdařil",
+  "print.notify.jobOn": "{title} na {printer}",
+  "print.notify.waiting": "{title} čeká",
+  "print.notify.jam": "Uvíznutý papír v {printer}",
+  "print.notify.noPaper": "V {printer} došel papír",
+  "print.notify.door": "Na {printer} je otevřený kryt",
+  "print.notify.noInk": "V {printer} došel inkoust",
+  "print.notify.offline": "{printer} je offline"
 }

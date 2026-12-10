@@ -25,7 +25,7 @@ job (it needs the `lpadmin` group, see
 | `POST` | `/api/print/spool` | A fresh spool path to render a PDF into. |
 | `GET` | `/api/print/spool/:name` | A spooled PDF, for the dialog's preview. |
 | `GET` | `/api/print/jobs` | The user's active jobs; `?done=1` adds finished ones. |
-| `POST` | `/api/print/jobs/:id/:action` | `cancel`, `hold` or `release`; answers the job as it is now. |
+| `POST` | `/api/print/jobs/:id/:action` | `cancel`, `hold`, `release` or `restart` (print a finished job again while CUPS keeps it); answers the job as it is now. |
 
 ### Printer
 
@@ -94,6 +94,14 @@ are swept when a new path is handed out.
 
 `state`: `pending`, `held`, `printing`, `stopped`, `canceled`, `aborted` or
 `completed`. Times are Unix seconds.
+
+### Notifications
+
+A job sent through `POST /api/print` is followed until it ends
+(`src/services/print_watch.rs`): Printed, Could not print, and once each
+paper jam, out of paper, door open, out of ink and offline. They are sent
+only while the Scan & Print plugin is installed, and open its Queue on the
+job. See `plugins/scanprint/docs/architecture.md`.
 
 ### Errors
 

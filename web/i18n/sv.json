@@ -1640,5 +1640,14 @@
   "print.reason.door": "En lucka är öppen",
   "print.reason.noInk": "Slut på bläck",
   "print.reason.lowInk": "Lite bläck kvar",
-  "print.reason.lowPaper": "Lite papper kvar"
+  "print.reason.lowPaper": "Lite papper kvar",
+  "print.notify.done": "Utskrivet",
+  "print.notify.failed": "Kunde inte skriva ut",
+  "print.notify.jobOn": "{title} på {printer}",
+  "print.notify.waiting": "{title} väntar",
+  "print.notify.jam": "Pappersstopp i {printer}",
+  "print.notify.noPaper": "Slut på papper i {printer}",
+  "print.notify.door": "En lucka är öppen på {printer}",
+  "print.notify.noInk": "Slut på bläck i {printer}",
+  "print.notify.offline": "{printer} är offline"
 }

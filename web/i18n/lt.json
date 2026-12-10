@@ -1686,5 +1686,14 @@
   "print.reason.door": "Atidarytas dangtis",
   "print.reason.noInk": "Baigėsi rašalas",
   "print.reason.lowInk": "Mažai rašalo",
-  "print.reason.lowPaper": "Mažai popieriaus"
+  "print.reason.lowPaper": "Mažai popieriaus",
+  "print.notify.done": "Išspausdinta",
+  "print.notify.failed": "Nepavyko išspausdinti",
+  "print.notify.jobOn": "{title} – {printer}",
+  "print.notify.waiting": "{title} laukia",
+  "print.notify.jam": "Užstrigo popierius: {printer}",
+  "print.notify.noPaper": "Baigėsi popierius: {printer}",
+  "print.notify.door": "Atidarytas dangtis: {printer}",
+  "print.notify.noInk": "Baigėsi rašalas: {printer}",
+  "print.notify.offline": "{printer} neprisijungęs"
 }

@@ -1640,5 +1640,14 @@
   "print.reason.door": "Luukku on auki",
   "print.reason.noInk": "Muste loppu",
   "print.reason.lowInk": "Muste vähissä",
-  "print.reason.lowPaper": "Paperi vähissä"
+  "print.reason.lowPaper": "Paperi vähissä",
+  "print.notify.done": "Tulostettu",
+  "print.notify.failed": "Tulostus epäonnistui",
+  "print.notify.jobOn": "{title} – {printer}",
+  "print.notify.waiting": "{title} odottaa",
+  "print.notify.jam": "Paperitukos: {printer}",
+  "print.notify.noPaper": "Paperi loppu: {printer}",
+  "print.notify.door": "Luukku auki: {printer}",
+  "print.notify.noInk": "Muste loppu: {printer}",
+  "print.notify.offline": "{printer} ei ole yhteydessä"
 }

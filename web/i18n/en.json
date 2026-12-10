@@ -1676,5 +1676,14 @@
   "print.reason.door": "A door is open",
   "print.reason.noInk": "Out of ink",
   "print.reason.lowInk": "Ink is low",
-  "print.reason.lowPaper": "Paper is low"
+  "print.reason.lowPaper": "Paper is low",
+  "print.notify.done": "Printed",
+  "print.notify.failed": "Could not print",
+  "print.notify.jobOn": "{title} on {printer}",
+  "print.notify.waiting": "{title} is waiting",
+  "print.notify.jam": "Paper jam on {printer}",
+  "print.notify.noPaper": "Out of paper on {printer}",
+  "print.notify.door": "A door is open on {printer}",
+  "print.notify.noInk": "Out of ink on {printer}",
+  "print.notify.offline": "{printer} is offline"
 }

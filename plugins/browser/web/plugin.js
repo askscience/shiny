@@ -1722,7 +1722,7 @@ function buildBrowserMenu() {
       openFind();
     }),
     buildZoomRow(),
-    menuItem('ui/doc', t('plugin.browser.print.menu', null, 'Print to PDF'), () => {
+    menuItem('ui/printer', t('plugin.browser.print.menu', null, 'Print…'), () => {
       closeBrowserMenu();
       void printPage();
     }),

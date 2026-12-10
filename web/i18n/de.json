@@ -1640,5 +1640,14 @@
   "print.reason.door": "Eine Klappe ist offen",
   "print.reason.noInk": "Keine Tinte",
   "print.reason.lowInk": "Tinte fast leer",
-  "print.reason.lowPaper": "Papier fast leer"
+  "print.reason.lowPaper": "Papier fast leer",
+  "print.notify.done": "Gedruckt",
+  "print.notify.failed": "Drucken fehlgeschlagen",
+  "print.notify.jobOn": "{title} auf {printer}",
+  "print.notify.waiting": "{title} wartet",
+  "print.notify.jam": "Papierstau auf {printer}",
+  "print.notify.noPaper": "Kein Papier in {printer}",
+  "print.notify.door": "An {printer} ist eine Klappe offen",
+  "print.notify.noInk": "Keine Tinte in {printer}",
+  "print.notify.offline": "{printer} ist offline"
 }

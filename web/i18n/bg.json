@@ -1640,5 +1640,14 @@
   "print.reason.door": "Капак е отворен",
   "print.reason.noInk": "Няма мастило",
   "print.reason.lowInk": "Малко мастило",
-  "print.reason.lowPaper": "Малко хартия"
+  "print.reason.lowPaper": "Малко хартия",
+  "print.notify.done": "Отпечатано",
+  "print.notify.failed": "Неуспешен печат",
+  "print.notify.jobOn": "{title} на {printer}",
+  "print.notify.waiting": "{title} чака",
+  "print.notify.jam": "Заседнала хартия в {printer}",
+  "print.notify.noPaper": "{printer} няма хартия",
+  "print.notify.door": "Отворен капак на {printer}",
+  "print.notify.noInk": "{printer} няма мастило",
+  "print.notify.offline": "{printer} е офлайн"
 }

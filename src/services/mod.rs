@@ -9,6 +9,7 @@ pub mod web_search;
 pub mod gpsd;
 pub mod guidance;
 pub mod position;
+pub mod print_watch;
 pub mod gpu;
 pub mod network;
 pub mod hw_keyboard;

@@ -1640,5 +1640,14 @@
   "print.reason.door": "Ένα καπάκι είναι ανοιχτό",
   "print.reason.noInk": "Τέλος μελανιού",
   "print.reason.lowInk": "Λίγο μελάνι",
-  "print.reason.lowPaper": "Λίγο χαρτί"
+  "print.reason.lowPaper": "Λίγο χαρτί",
+  "print.notify.done": "Εκτυπώθηκε",
+  "print.notify.failed": "Η εκτύπωση απέτυχε",
+  "print.notify.jobOn": "{title} στο {printer}",
+  "print.notify.waiting": "Το {title} περιμένει",
+  "print.notify.jam": "Εμπλοκή χαρτιού στο {printer}",
+  "print.notify.noPaper": "Τέλος χαρτιού στο {printer}",
+  "print.notify.door": "Ανοιχτό καπάκι στο {printer}",
+  "print.notify.noInk": "Τέλος μελανιού στο {printer}",
+  "print.notify.offline": "Το {printer} είναι εκτός σύνδεσης"
 }

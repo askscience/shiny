@@ -1,6 +1,6 @@
 # Scan & Print: one plugin for printers and scanners
 
-Status: plan, not started (2026-12-10).
+Status: phases 1 to 3 done (2026-12-10); phase 4 (Scan) next.
 
 ## Decision
 

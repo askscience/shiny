@@ -1686,5 +1686,14 @@
   "print.reason.door": "Kryt je otvorený",
   "print.reason.noInk": "Došiel atrament",
   "print.reason.lowInk": "Málo atramentu",
-  "print.reason.lowPaper": "Málo papiera"
+  "print.reason.lowPaper": "Málo papiera",
+  "print.notify.done": "Vytlačené",
+  "print.notify.failed": "Tlač zlyhala",
+  "print.notify.jobOn": "{title} na {printer}",
+  "print.notify.waiting": "{title} čaká",
+  "print.notify.jam": "Zaseknutý papier v {printer}",
+  "print.notify.noPaper": "V {printer} došiel papier",
+  "print.notify.door": "Na {printer} je otvorený kryt",
+  "print.notify.noInk": "V {printer} došiel atrament",
+  "print.notify.offline": "{printer} je offline"
 }

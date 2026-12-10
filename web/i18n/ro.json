@@ -1663,5 +1663,14 @@
   "print.reason.door": "Un capac este deschis",
   "print.reason.noInk": "Fără cerneală",
   "print.reason.lowInk": "Cerneală puțină",
-  "print.reason.lowPaper": "Hârtie puțină"
+  "print.reason.lowPaper": "Hârtie puțină",
+  "print.notify.done": "Imprimat",
+  "print.notify.failed": "Nu s-a putut imprima",
+  "print.notify.jobOn": "{title} pe {printer}",
+  "print.notify.waiting": "{title} așteaptă",
+  "print.notify.jam": "Hârtie blocată în {printer}",
+  "print.notify.noPaper": "{printer} nu are hârtie",
+  "print.notify.door": "Un capac este deschis la {printer}",
+  "print.notify.noInk": "{printer} nu are cerneală",
+  "print.notify.offline": "{printer} este offline"
 }

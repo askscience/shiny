@@ -1,0 +1,11 @@
+name = "scanprint"
+version = "0.1.0"
+min_host = "0.5.1"
+api_level = 1
+runtime = "process"
+entry_symbol = "shiny_plugin_entry"
+description = "Scan & Print: printers, print queue and scanning"
+summary = "Scan & Print: printers, print queue and scanning"
+author = "shiny"
+web_dir = "web"
+category = "System"

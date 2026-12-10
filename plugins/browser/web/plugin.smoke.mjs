@@ -975,8 +975,10 @@ check(
   windowStub.__liteauraCaps = { viewPrint: true };
   windowStub.__liteauraViewEvent({ id: pageId, type: 'title', title: 'Big: News?' });
   windowStub.__liteauraViewEvent({ id: pageId, type: 'shortcut', action: 'print' });
+  // Without the print service (no spool path here) Print falls back to a PDF.
+  for (let i = 0; i < 50 && !lastView('print'); i += 1) await new Promise((r) => setTimeout(r, 10));
   const printCmd = lastView('print');
-  check('print asks the shell for a PDF in Downloads',
+  check('without the print service, print asks the shell for a PDF in Downloads',
     printCmd?.id === pageId && printCmd.path === '/home/u/Downloads/Big News.pdf', JSON.stringify(printCmd));
   windowStub.__liteauraViewEvent({ id: pageId, type: 'printed', ok: true, path: '/home/u/Downloads/Big News.pdf' });
   check('a finished print is announced', toasts.at(-1)?.includes('Big News.pdf'), toasts.at(-1));
@@ -1030,7 +1032,7 @@ check(
   check('browser_zoom steps the active site', zoomPosts.at(-1)?.host === 'remembered.example' && zoomPosts.at(-1)?.zoom === 125,
     JSON.stringify(zoomPosts.at(-1)));
   const menuLabels = findAll(tile, (el) => String(el.className).includes('browser-menu-item')).map((el) => el.children?.[1]?.textContent);
-  check('the menu offers find and print', menuLabels.includes('Find in page') && menuLabels.includes('Print to PDF'),
+  check('the menu offers find and print', menuLabels.includes('Find in page') && menuLabels.includes('Print…'),
     JSON.stringify(menuLabels));
   windowStub.__liteauraCaps = undefined;
   findBarEl && field.dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} });

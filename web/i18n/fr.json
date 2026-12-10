@@ -1660,5 +1660,14 @@
   "print.reason.door": "Un capot est ouvert",
   "print.reason.noInk": "Plus d'encre",
   "print.reason.lowInk": "Encre faible",
-  "print.reason.lowPaper": "Papier presque épuisé"
+  "print.reason.lowPaper": "Papier presque épuisé",
+  "print.notify.done": "Imprimé",
+  "print.notify.failed": "Impossible d'imprimer",
+  "print.notify.jobOn": "{title} sur {printer}",
+  "print.notify.waiting": "{title} est en attente",
+  "print.notify.jam": "Bourrage papier sur {printer}",
+  "print.notify.noPaper": "Plus de papier dans {printer}",
+  "print.notify.door": "Un capot est ouvert sur {printer}",
+  "print.notify.noInk": "Plus d'encre dans {printer}",
+  "print.notify.offline": "{printer} est hors ligne"
 }

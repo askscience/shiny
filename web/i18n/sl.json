@@ -1686,5 +1686,14 @@
   "print.reason.door": "Pokrov je odprt",
   "print.reason.noInk": "Ni črnila",
   "print.reason.lowInk": "Malo črnila",
-  "print.reason.lowPaper": "Malo papirja"
+  "print.reason.lowPaper": "Malo papirja",
+  "print.notify.done": "Natisnjeno",
+  "print.notify.failed": "Tiskanje ni uspelo",
+  "print.notify.jobOn": "{title} na {printer}",
+  "print.notify.waiting": "{title} čaka",
+  "print.notify.jam": "Zagozden papir v {printer}",
+  "print.notify.noPaper": "{printer} nima papirja",
+  "print.notify.door": "Na {printer} je odprt pokrov",
+  "print.notify.noInk": "{printer} nima črnila",
+  "print.notify.offline": "{printer} ni povezan"
 }

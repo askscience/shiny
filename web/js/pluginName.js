@@ -6,7 +6,7 @@
  * with a capital letter, or its usual spelling when that differs (PDF).
  */
 
-const SPELLING = { pdf: 'PDF' };
+const SPELLING = { pdf: 'PDF', scanprint: 'Scan & Print' };
 
 export function pluginName(name) {
   if (!name) return name;

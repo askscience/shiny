@@ -1663,5 +1663,14 @@
   "print.reason.door": "Poklopac je otvoren",
   "print.reason.noInk": "Nema tinte",
   "print.reason.lowInk": "Malo tinte",
-  "print.reason.lowPaper": "Malo papira"
+  "print.reason.lowPaper": "Malo papira",
+  "print.notify.done": "Ispisano",
+  "print.notify.failed": "Ispis nije uspio",
+  "print.notify.jobOn": "{title} na {printer}",
+  "print.notify.waiting": "{title} čeka",
+  "print.notify.jam": "Zaglavljen papir u {printer}",
+  "print.notify.noPaper": "{printer} nema papira",
+  "print.notify.door": "Na {printer} je otvoren poklopac",
+  "print.notify.noInk": "{printer} nema tinte",
+  "print.notify.offline": "{printer} je izvan mreže"
 }
