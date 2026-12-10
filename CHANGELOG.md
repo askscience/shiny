@@ -2,6 +2,20 @@
 
 ## [Unreleased]
 
+### Added
+
+- Family, seventh part: trophies, only on a child's account (Settings ›
+  Account › Trophies). 41 trophies in ten groups reward things done, never
+  time on the computer: the age steps and birthdays, signing out before
+  the time is up, stopping before bedtime, letting a blocked page be, free
+  days and quiet weekends, rested eyes, printing a drawing, a strong
+  password, saying thank you, seasons, and six hidden surprises. No
+  streaks, no reminders to come back, no rankings. A garden grows a
+  flower for each day stopped early. The parent gives trophies of their
+  own from the Family pane (24 pictures, a name, a message, suggestions,
+  Undo, give again with one tap) and sees the child's only if the child
+  shares them. Every 20 minutes of use a notice suggests resting the eyes.
+
 ## [0.5.2] - 2026-12-10
 
 ### Published plugins

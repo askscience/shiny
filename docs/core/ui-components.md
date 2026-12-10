@@ -95,7 +95,7 @@ same modal with several fields (`type: 'text' | 'password' | 'toggle' |
 'segmented' | 'select'`, the last two with `options`; each with `label`,
 `value`, `hint`, `autocomplete`, `maxlength` and an `onInput(value, values,
 controls)` hook). A field with `when(values)` is shown only while it returns
-true, re-checked on every change (the child's birth date in Users › Add). It resolves to the values or `null`. An async
+true, re-checked on every change (the child's birth date in Users › Add). `before` puts nodes above the fields (Trophies' suggestions and picture grid), `className` styles the dialog and `onOpen(controls)` runs once it is shown. It resolves to the values or `null`. An async
 `onSubmit(values)` that returns a string keeps the dialog open and shows that
 string as the error under the fields (a wrong password, a taken name), so the
 person can correct it without starting over. Settings › Users and the Account

@@ -12,7 +12,9 @@ use serde_json::Value;
 pub struct Request {
     /// `whoami`, `list`, `check` (the caller's password), `create`, `set-password`, `set-admin`, `set-name`,
     /// `delete`, `ping`, or the family ops `family-get`, `family-set`,
-    /// `family-allow`, `family-revoke`, `family-tick`, `family-usage`.
+    /// `family-allow`, `family-revoke`, `family-tick`, `family-usage`, and the
+    /// trophy ops `family-trophies`, `family-event`, `family-share`,
+    /// `family-seen`, `family-give`, `family-give-again`, `family-take-back`.
     #[serde(default)]
     pub op: String,
     /// The caller's own password: every change is confirmed with it.
@@ -56,6 +58,20 @@ pub struct Request {
     /// `family-allow`: `hour`, `today` or `always`.
     #[serde(default)]
     pub duration: Option<String>,
+    /// `family-event`: the event (`value` carries its value).
+    #[serde(default)]
+    pub event: Option<String>,
+    /// `family-give`: the picture and the message (`value` is the name).
+    #[serde(default)]
+    pub icon: Option<String>,
+    #[serde(default)]
+    pub message: Option<String>,
+    /// `family-give-again` / `family-take-back`: the parent's trophy.
+    #[serde(default)]
+    pub id: Option<u32>,
+    /// `family-share`: the child lets the parent see its trophies.
+    #[serde(default)]
+    pub share: Option<bool>,
 }
 
 // Hand-written so a request can never be printed with its passwords.
@@ -74,6 +90,10 @@ impl std::fmt::Debug for Request {
             .field("what", &self.what)
             .field("value", &self.value)
             .field("duration", &self.duration)
+            .field("event", &self.event)
+            .field("icon", &self.icon)
+            .field("id", &self.id)
+            .field("share", &self.share)
             .finish_non_exhaustive()
     }
 }

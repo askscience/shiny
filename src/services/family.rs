@@ -302,9 +302,182 @@ pub const CHILD_BLOCKED_TOOLS: &[&str] = &[
     "store_purchase",
 ];
 
+// ── Trophies: events the server sees itself ───────────────────────────
+
+static USERS_SOCK: OnceLock<String> = OnceLock::new();
+
+/// Where `shiny-users-helper` listens (set once at start).
+pub fn set_users_sock(sock: &str) {
+    let _ = USERS_SOCK.set(sock.to_string());
+}
+
+/// Tell the helper about something a child did, for the trophies. Nothing
+/// for an adult; never waits and never fails the caller.
+pub fn report(event: &'static str, value: String) {
+    if !global().is_child() {
+        return;
+    }
+    let Some(sock) = USERS_SOCK.get().cloned() else { return };
+    let Ok(handle) = tokio::runtime::Handle::try_current() else { return };
+    handle.spawn(async move {
+        let _ = crate::services::users_helper::call(
+            &sock,
+            &serde_json::json!({ "op": "family-event", "event": event, "value": value }),
+        )
+        .await;
+    });
+}
+
+/// Events a page may report (`POST /api/family/event`). The others come
+/// from the server itself: what the child asks the assistant, what it prints.
+pub const PAGE_EVENTS: &[&str] = &[
+    "signout", "blocked", "eye_break", "theme", "wallpaper", "avatar", "about_secret", "scan", "route", "place",
+    "earth_view", "continent", "words", "song", "radio_country", "book", "tasks_done", "tidy",
+];
+
+/// "Why" in the interface languages (lowercase, whole words).
+const WHY_WORDS: &[&str] = &[
+    "why", "perché", "perche", "pourquoi", "warum", "wieso", "weshalb", "porqué", "porque", "porquê", "waarom",
+    "dlaczego", "czemu", "proč", "proc", "prečo", "preco", "zakaj", "zašto", "zasto", "miért", "miert", "de ce",
+    "защо", "γιατί", "γιατι", "hvorfor", "varför", "varfor", "miksi", "miks", "kāpēc", "kapec", "kodėl", "kodel",
+    "cén fáth", "cad chuige", "għaliex", "ghaliex", "почему", "зачем", "чому", "навіщо", "por qué", "por que",
+];
+
+/// "Thank you" in the interface languages.
+const THANKS_WORDS: &[&str] = &[
+    "thank you", "thanks", "thx", "grazie", "merci", "danke", "gracias", "obrigado", "obrigada", "bedankt",
+    "dank je", "dank u", "dziękuję", "dziekuje", "dzięki", "dzieki", "děkuji", "dekuji", "díky", "diky",
+    "ďakujem", "dakujem", "vďaka", "vdaka", "hvala", "köszönöm", "koszonom", "köszi", "mulțumesc", "multumesc",
+    "mersi", "благодаря", "ευχαριστώ", "ευχαριστω", "mange tak", "tusind tak", "tack", "kiitos", "aitäh", "aitah",
+    "tänan", "paldies", "ačiū", "aciu", "go raibh maith agat", "grazzi", "спасибо", "дякую",
+];
+
+/// A few frequent words per interface language, for a rough guess.
+const LANGUAGE_WORDS: &[(&str, &[&str])] = &[
+    ("en", &["the", "and", "is", "what", "you", "how", "are", "this"]),
+    ("it", &["il", "che", "è", "di", "non", "come", "sono", "della", "perché"]),
+    ("fr", &["le", "les", "est", "et", "vous", "pas", "une", "que", "pourquoi"]),
+    ("de", &["der", "die", "und", "ist", "nicht", "ich", "wie", "das", "warum"]),
+    ("es", &["el", "los", "es", "que", "por", "una", "cómo", "qué", "las"]),
+    ("pt", &["o", "os", "não", "uma", "você", "como", "são", "do", "porquê"]),
+    ("nl", &["de", "het", "en", "is", "niet", "een", "hoe", "wat", "waarom"]),
+    ("pl", &["jest", "nie", "jak", "się", "co", "to", "dlaczego", "czy"]),
+    ("cs", &["je", "není", "jak", "proč", "se", "co", "to", "ale"]),
+    ("sk", &["je", "nie", "ako", "prečo", "sa", "čo", "to", "ale"]),
+    ("sl", &["je", "ni", "kako", "zakaj", "se", "kaj", "to", "in"]),
+    ("hr", &["je", "nije", "kako", "zašto", "se", "što", "to", "i"]),
+    ("hu", &["a", "az", "és", "nem", "hogy", "miért", "mi", "egy"]),
+    ("ro", &["și", "este", "nu", "de", "ce", "cum", "o", "sunt"]),
+    ("sv", &["och", "är", "inte", "det", "hur", "vad", "varför", "jag"]),
+    ("da", &["og", "er", "ikke", "det", "hvordan", "hvad", "hvorfor", "jeg"]),
+    ("fi", &["ja", "on", "ei", "mitä", "miksi", "miten", "se", "minä"]),
+    ("et", &["ja", "on", "ei", "mis", "miks", "kuidas", "see", "ma"]),
+    ("lv", &["un", "ir", "nav", "kas", "kāpēc", "kā", "tas", "es"]),
+    ("lt", &["ir", "yra", "ne", "kas", "kodėl", "kaip", "tai", "aš"]),
+    ("ga", &["agus", "an", "tá", "níl", "cad", "conas", "is", "mé"]),
+    ("mt", &["u", "il-", "hu", "mhux", "x'", "kif", "għaliex", "jien"]),
+    ("el", &["και", "το", "είναι", "δεν", "τι", "πώς", "γιατί", "η"]),
+    ("bg", &["и", "е", "не", "какво", "как", "защо", "това", "аз"]),
+    ("ru", &["и", "не", "что", "как", "почему", "это", "я", "в"]),
+    ("uk", &["і", "не", "що", "як", "чому", "це", "я", "в"]),
+];
+
+fn words(text: &str) -> Vec<String> {
+    text.to_lowercase()
+        .split(|c: char| !(c.is_alphanumeric() || c == '\'' || c == '-'))
+        .filter(|w| !w.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// `phrase` as whole words of `text` (both lowercase).
+fn has_phrase(text_words: &[String], phrase: &str) -> bool {
+    let p: Vec<&str> = phrase.split(' ').collect();
+    text_words.windows(p.len()).any(|w| w.iter().zip(&p).all(|(a, b)| a == b))
+}
+
+/// The language of a message, when it is clear enough (two frequent words,
+/// and more than any other language).
+pub fn guess_language(text: &str) -> Option<&'static str> {
+    let ws = words(text);
+    let mut best: Option<(&str, usize)> = None;
+    let mut second = 0;
+    for (lang, common) in LANGUAGE_WORDS {
+        let hits = ws.iter().filter(|w| common.contains(&w.as_str())).count();
+        match best {
+            Some((_, b)) if hits <= b => second = second.max(hits),
+            _ => {
+                second = best.map(|(_, b)| b).unwrap_or(0).max(second);
+                best = Some((lang, hits));
+            }
+        }
+    }
+    best.filter(|(_, hits)| *hits >= 2 && *hits > second).map(|(lang, _)| lang)
+}
+
+/// What a child's message to the assistant counts for: a "why" question,
+/// a thank-you, its language.
+pub fn chat_events(text: &str) -> Vec<(&'static str, String)> {
+    let ws = words(text);
+    let mut out = Vec::new();
+    if WHY_WORDS.iter().any(|w| has_phrase(&ws, w)) {
+        out.push(("why", String::new()));
+    }
+    if THANKS_WORDS.iter().any(|w| has_phrase(&ws, w)) {
+        out.push(("thanks", String::new()));
+    }
+    if let Some(lang) = guess_language(text) {
+        out.push(("language", lang.to_string()));
+    }
+    out
+}
+
+/// A printed file is a picture (for "Fridge gallery").
+pub fn is_picture(name_or_type: &str) -> bool {
+    let v = name_or_type.to_ascii_lowercase();
+    v.starts_with("image/")
+        || [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".heic", ".tif", ".tiff", ".svg"].iter().any(|e| v.ends_with(e))
+}
+
+/// A child printed something: a picture, and on a contact's birthday a card.
+pub async fn report_print(pool: &sqlx::SqlitePool, user_id: &str, picture: bool) {
+    if !global().is_child() {
+        return;
+    }
+    if picture {
+        report("print", "image".into());
+    }
+    // Contacts keeps birthdays as YYYY-MM-DD or --MM-DD.
+    let today = chrono::Local::now().format("-%m-%d").to_string();
+    let birthday: Option<(i64,)> = sqlx::query_as(
+        "SELECT 1 FROM contacts_contacts WHERE user_id = ?1 AND birthday LIKE ?2 LIMIT 1",
+    )
+    .bind(user_id)
+    .bind(format!("%{today}"))
+    .fetch_optional(pool)
+    .await
+    .unwrap_or(None);
+    if birthday.is_some() {
+        report("print_card", String::new());
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_a_message_counts_for() {
+        let ev = |t: &str| chat_events(t).into_iter().map(|(e, v)| format!("{e}{v}")).collect::<Vec<_>>();
+        assert_eq!(ev("Perché il cielo è blu?"), ["why", "languageit"]);
+        assert_eq!(ev("Why is the sky blue and what is light?"), ["why", "languageen"]);
+        assert_eq!(ev("grazie mille!"), ["thanks"]);
+        assert!(ev("Tak, to jest dobre").iter().all(|e| e != "thanks"), "Polish yes is not Danish thanks");
+        assert_eq!(guess_language("Warum ist der Himmel blau und nicht grün?"), Some("de"));
+        assert_eq!(guess_language("ok"), None);
+        assert!(is_picture("Drawing.JPG") && is_picture("image/png") && !is_picture("notes.pdf"));
+    }
+
 
     #[test]
     fn an_adult_server_has_no_rules() {

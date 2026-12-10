@@ -190,6 +190,7 @@ pub async fn print_file(
     let opts = body.params.options()?;
     let spool = home.join(SPOOL_DIR).canonicalize().ok();
     let title = job_title(&opts, path.file_name().map(|n| n.to_string_lossy().into_owned()));
+    let picture = crate::services::family::is_picture(&path.to_string_lossy());
     let cups = Cups::new(&user);
     let (job, printer) = blocking(move || {
         let job = cups.print_file(&printer, &path, &opts);
@@ -200,6 +201,7 @@ pub async fn print_file(
     })
     .await?;
     follow(&state, &traveler, user, job, &printer, title);
+    crate::services::family::report_print(&state.pool, &traveler.id, picture).await;
     Ok(ok(json!({ "job": job, "printer": printer })))
 }
 
@@ -234,8 +236,10 @@ pub async fn print_document(
     let title = job_title(&opts, None);
     let cups = Cups::new(&user);
     let queue = printer.clone();
+    let picture = crate::services::family::is_picture(&format);
     let job = blocking(move || cups.print_bytes(&queue, &body, &format, &opts)).await?;
     follow(&state, &traveler, user, job, &printer, title);
+    crate::services::family::report_print(&state.pool, &traveler.id, picture).await;
     Ok(ok(json!({ "job": job, "printer": printer })))
 }
 

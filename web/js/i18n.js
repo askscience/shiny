@@ -240,7 +240,7 @@ export function t(key, params = null, fallback = null) {
   const message = lookup(key);
   if (message === null) {
     if (fallback === null) warnMissing(key);
-    return fallback === null ? key : fallback;
+    return fallback === null ? key : interpolate(fallback, params);
   }
   return interpolate(message, params);
 }

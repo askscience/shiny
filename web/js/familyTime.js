@@ -13,11 +13,19 @@
  *     if activity keeps arriving anyway the helper ends the session.
  *
  * The screen checks every 30 seconds whether a parent gave more time.
+ *
+ * Trophies ride along: a tick may answer newly earned ones (celebrated
+ * here), and every 20 minutes of use a gentle "rest your eyes" notice
+ * offers a Done that counts for "Rested eyes" (`familyTrophies.js`).
  */
 
 import { apiFetch } from './api.js';
-import { toast } from '../ui/index.js';
+import { notify, toast } from '../ui/index.js';
 import { t } from './i18n.js';
+import { celebrate, familyEvent, openTrophies } from './familyTrophies.js';
+
+/** Minutes of use between two "rest your eyes" notices (the 20-20-20 rule). */
+const EYE_BREAK_MINUTES = 20;
 
 const TICK_MS = 60 * 1000;
 const RECHECK_MS = 30 * 1000;
@@ -28,6 +36,26 @@ let lastApp = '';
 let screen = null;
 let recheck = null;
 let warnedOn = '';
+let minutesSinceBreak = 0;
+
+function eyeBreak() {
+  const action = `family-eye-break-${Date.now()}`;
+  const onAction = (e) => {
+    if (e.detail?.action !== action) return;
+    window.removeEventListener('app:notification-action', onAction);
+    familyEvent('eye_break');
+  };
+  window.addEventListener('app:notification-action', onAction);
+  setTimeout(() => window.removeEventListener('app:notification-action', onAction), 120000);
+  notify({
+    title: t('trophies.eyesTitle', null, 'Rest your eyes'),
+    body: t('trophies.eyesText', null, 'Look at something far away for 20 seconds.'),
+    icon: 'ui/eye',
+    timeout: 60000,
+    history: false,
+    actions: [{ label: t('trophies.eyesDone', null, 'Done'), action }],
+  });
+}
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -102,6 +130,11 @@ async function tick() {
   try {
     const res = await apiFetch('/api/family/tick', { method: 'POST', body: JSON.stringify({ app: lastApp }) });
     apply(res?.data?.status);
+    celebrate(res?.data?.trophies);
+    if (res?.data?.counted && ++minutesSinceBreak >= EYE_BREAK_MINUTES && !screen) {
+      minutesSinceBreak = 0;
+      eyeBreak();
+    }
   } catch { /* the helper may be restarting: count the next minute */ }
 }
 
@@ -123,4 +156,17 @@ export async function initFamilyTime() {
   lastActive = Date.now();
   apply(me.status);
   setInterval(tick, TICK_MS);
+  // Trophies earned while away (a free day, a parent's trophy): one notice.
+  apiFetch('/api/family/trophies').then((r) => {
+    if (r?.data?.fresh?.length) {
+      notify({
+        title: t('trophies.newTitle', null, 'New trophy!'),
+        body: t('trophies.waiting', { n: r.data.fresh.length }, 'Something new is waiting in your trophies.'),
+        icon: 'ui/trophy',
+        timeout: 10000,
+        history: false,
+        onOpen: () => openTrophies(),
+      });
+    }
+  }).catch(() => {});
 }

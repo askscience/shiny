@@ -145,6 +145,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       renderBackgroundPresets(presetGrid, {
         onSelect: (preset) => {
           setBackground({ mode: 'image', preset: preset.id, url: null });
+          void import('../familyTrophies.js').then((m) => m.familyEvent('wallpaper')).catch(() => {});
           syncBackground();
         },
         onUpload: () => void pickBackgroundImage(),
@@ -636,6 +637,7 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
         // The change plays the motion language's view transition, opening
         // from the picker itself.
         await switchTheme(value, { origin: theme.select });
+        void import('../familyTrophies.js').then((m) => m.familyEvent('theme')).catch(() => {});
         buildAccentSwatches(accentSwatches);
         buildGradientSwatches(gradientSwatches);
       },

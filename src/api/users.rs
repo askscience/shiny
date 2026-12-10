@@ -387,6 +387,136 @@ pub async fn family_usage(
     answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-usage", "user": name })).await)
 }
 
+// ── Trophies ───────────────────────────────────────────────────────────
+
+fn not_child() -> Response {
+    reply(StatusCode::OK, json!({ "success": true, "data": { "child": false } }))
+}
+
+/// `GET /api/family/trophies`: a child's own trophies.
+pub async fn trophies_own(State(state): State<AppState>, Extension(_traveler): Extension<Traveler>) -> Response {
+    if !crate::services::family::global().is_child() {
+        return not_child();
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-trophies" })).await)
+}
+
+#[derive(Deserialize)]
+pub struct ShareBody {
+    pub share: bool,
+}
+
+/// `POST /api/family/trophies/share`: let the parent see the earned trophies.
+pub async fn trophies_share(
+    State(state): State<AppState>,
+    Extension(_traveler): Extension<Traveler>,
+    Json(body): Json<ShareBody>,
+) -> Response {
+    if !crate::services::family::global().is_child() {
+        return not_child();
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-share", "share": body.share })).await)
+}
+
+/// `POST /api/family/trophies/seen`: the new trophies were shown.
+pub async fn trophies_seen(State(state): State<AppState>, Extension(_traveler): Extension<Traveler>) -> Response {
+    if !crate::services::family::global().is_child() {
+        return not_child();
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-seen" })).await)
+}
+
+#[derive(Deserialize)]
+pub struct EventBody {
+    pub event: String,
+    #[serde(default)]
+    pub value: String,
+}
+
+/// `POST /api/family/event`: something a page saw the child do. Only the
+/// events in `PAGE_EVENTS`; an adult's report is ignored.
+pub async fn trophies_event(
+    State(state): State<AppState>,
+    Extension(_traveler): Extension<Traveler>,
+    Json(body): Json<EventBody>,
+) -> Response {
+    if !crate::services::family::global().is_child() {
+        return not_child();
+    }
+    if !crate::services::family::PAGE_EVENTS.contains(&body.event.as_str()) {
+        return refuse(StatusCode::BAD_REQUEST, "bad_request", "unknown event");
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "family-event", "event": body.event, "value": body.value,
+    })).await)
+}
+
+/// `GET /api/users/:name/family/trophies`: the parent's view.
+pub async fn trophies_child(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-trophies", "user": name })).await)
+}
+
+#[derive(Deserialize)]
+pub struct GiveBody {
+    #[serde(default)]
+    pub icon: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub message: String,
+    #[serde(default)]
+    pub id: Option<u32>,
+    #[serde(default)]
+    pub auth: String,
+}
+
+async fn give_op(state: &AppState, traveler: &Traveler, op: &str, user: &str, body: GiveBody) -> Response {
+    if let Err(r) = session_account(state, traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": op, "user": user, "icon": body.icon, "value": body.name, "message": body.message,
+        "id": body.id, "auth": body.auth,
+    })).await)
+}
+
+/// `POST /api/users/:name/family/give`: a trophy the parent made.
+pub async fn trophies_give(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<GiveBody>,
+) -> Response {
+    give_op(&state, &traveler, "family-give", &name, body).await
+}
+
+/// `POST /api/users/:name/family/give-again`: the same trophy once more.
+pub async fn trophies_give_again(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<GiveBody>,
+) -> Response {
+    give_op(&state, &traveler, "family-give-again", &name, body).await
+}
+
+/// `POST /api/users/:name/family/take-back`: undo the last giving.
+pub async fn trophies_take_back(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<GiveBody>,
+) -> Response {
+    give_op(&state, &traveler, "family-take-back", &name, body).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

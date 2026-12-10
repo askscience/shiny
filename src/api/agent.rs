@@ -510,6 +510,11 @@ async fn prepare_agent(
         return Err(AppError::BadRequest("The assistant is turned off by the family settings".into()));
     }
     let family_block = family.assistant_block().map(|b| format!("\n\n## Family rules\n{b}")).unwrap_or_default();
+    if family.is_child() {
+        for (event, value) in crate::services::family::chat_events(&body.message) {
+            crate::services::family::report(event, value);
+        }
+    }
     let mode = body.mode.unwrap_or_else(|| "single".into());
     let lang = body.lang.unwrap_or_else(|| "en".into());
     let voice = body.voice;

@@ -51,6 +51,7 @@ export function createAccountSection({ on, cleanups, resources }) {
         const avatar = await readAvatarFile(file);
         renderAvatarEl(avatarPreview, { name: nameInput.value || traveler?.name || '', avatar });
         await save({ avatar });
+        void import('../familyTrophies.js').then((m) => m.familyEvent('avatar')).catch(() => {});
       } catch (e) {
         toast(e.message, { type: 'error' });
       }
@@ -67,8 +68,47 @@ export function createAccountSection({ on, cleanups, resources }) {
       upload,
       field(t('settings.account.displayName', null, 'Display name'), nameInput),
       buildPassword(),
+      buildTrophies(),
       ...buildLock(),
+      buildSecret(),
     ];
+  }
+
+  /* ── Trophies (a child's account only, js/familyTrophies.js) ── */
+
+  function buildTrophies() {
+    const list = hairlineList('settings-account-trophies');
+    list.hidden = true;
+    list.appendChild(hairlineRow({
+      lead: icon('ui/trophy', { size: 18 }),
+      title: t('trophies.title', null, 'Trophies'),
+      trail: icon('ui/chevron-right', { size: 14 }),
+      onClick: () => { void import('../familyTrophies.js').then((m) => m.openTrophies()); },
+    }));
+    void import('../familyTrophies.js').then((m) => m.isChild()).then((child) => { list.hidden = !child; }).catch(() => {});
+    return list;
+  }
+
+  /** A child's little secret: the version line, tapped seven times ("Detective"). */
+  function buildSecret() {
+    const line = el('p', 'settings-hint settings-account-version');
+    line.hidden = true;
+    let taps = 0;
+    on(line, 'click', () => {
+      taps += 1;
+      if (taps !== 7) return;
+      line.textContent = t('trophies.secret', null, 'You found the secret owl. Hoo hoo!');
+      void import('../familyTrophies.js').then((m) => m.familyEvent('about_secret')).catch(() => {});
+    });
+    void import('../familyTrophies.js').then((m) => m.isChild()).then(async (child) => {
+      if (!child) return;
+      const v = (await apiFetch('/api/system/version', { authRedirect: false }))?.data?.version;
+      if (v) {
+        line.textContent = `LiteAura ${v}`;
+        line.hidden = false;
+      }
+    }).catch(() => {});
+    return line;
   }
 
   /* ── Password (Linux accounts, through /api/users/me/password) ── */

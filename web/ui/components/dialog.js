@@ -64,13 +64,17 @@ export function promptDialog(message, value = '') { return ask(message, { text: 
  * More field types: `segmented` and `select` take `options: [{value,
  * label}]` (the select opens the in-page menu, never a platform popup), and
  * a field with `when: (values) => bool` shows only while it says true.
+ * `before` puts nodes above the fields (a picture picker), `className` marks
+ * the form, `onOpen(controls)` hands the controls to code outside the form.
  */
-export function formDialog({ title, note = '', fields = [], submit = {}, danger = false, onSubmit = null } = {}) {
+export function formDialog({
+  title, note = '', fields = [], submit = {}, danger = false, onSubmit = null, before = [], className = '', onOpen = null,
+} = {}) {
   return new Promise(resolve => {
     let settled = false;
     const controls = {};
     const form = document.createElement('form');
-    form.className = 'ui-stack ui-dialog-form';
+    form.className = `ui-stack ui-dialog-form${className ? ` ${className}` : ''}`;
     form.noValidate = true;
     if (note) {
       const p = document.createElement('p');
@@ -78,6 +82,7 @@ export function formDialog({ title, note = '', fields = [], submit = {}, danger 
       p.textContent = note;
       form.appendChild(p);
     }
+    for (const node of before) form.appendChild(node);
     const values = () => Object.fromEntries(Object.entries(controls).map(([name, c]) =>
       [name, c.isChecked ? c.isChecked() : c.value]));
     const conditional = [];
@@ -166,6 +171,7 @@ export function formDialog({ title, note = '', fields = [], submit = {}, danger 
       onClose: () => { if (!settled) { settled = true; resolve(null); } },
     });
     dialog.open();
+    onOpen?.(controls);
     const first = form.querySelector('input');
     first?.focus({ preventScroll: true });
   });

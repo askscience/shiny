@@ -177,6 +177,10 @@ pub struct Local {
     pub minute_of_day: u32,
     /// Unix seconds of the next local midnight.
     pub midnight: i64,
+    /// Day of the month, 1 to 31.
+    pub day: u32,
+    /// 0 = Sunday … 6 = Saturday.
+    pub weekday: u32,
 }
 
 /// The system's local time (`localtime_r`, the machine's time zone).
@@ -192,6 +196,8 @@ pub fn local(now: i64) -> Local {
         date: format!("{:04}-{:02}-{:02}", tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday),
         minute_of_day,
         midnight: now - into_day + 86_400,
+        day: tm.tm_mday as u32,
+        weekday: tm.tm_wday as u32,
     }
 }
 
@@ -750,7 +756,7 @@ mod tests {
     fn day(date: &str, minute: u32) -> Local {
         let (y, rest) = date.split_once('-').unwrap();
         let m: u32 = rest[..2].parse().unwrap();
-        Local { year: y.parse().unwrap(), month: m, date: date.into(), minute_of_day: minute, midnight: 0 }
+        Local { year: y.parse().unwrap(), month: m, date: date.into(), minute_of_day: minute, midnight: 0, day: 1, weekday: 1 }
     }
 
     #[test]

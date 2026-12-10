@@ -68,6 +68,35 @@ The pane also offers:
   session ends.
 - A blocked site opens "Blocked by the family settings", without buttons.
 
+## Trophies
+
+Only a child's account has trophies (Settings › Account › Trophies). The
+rules behind them:
+
+- They reward things done, never time on the computer: no streaks that
+  blame a missed day, no "come back" notices, no rankings, and the rewards
+  are only for looks.
+- 41 trophies in ten groups: growing up (birthdays and the age steps),
+  keeping the rules (signing out early, stopping before bedtime, letting a
+  blocked page be), balance (free days, eye breaks, quiet weekends),
+  creating and learning, safe online, kindness, around the world,
+  organised, seasons, and six surprises that stay hidden until found.
+- The parent can give a trophy of their own from the child's Family pane:
+  a picture out of 24, a name and an optional message, with suggestions
+  (homework, a tidy room, the dentist). It is given at once, with an Undo,
+  and can be given again with one tap.
+- The parent sees the trophies the child earned only if the child turns on
+  "Let my parent see my trophies".
+- Every 20 minutes of use a notice suggests resting the eyes; answering it
+  counts for "Rested eyes".
+
+The state is root-owned (`/var/lib/liteaura/family/<user>.trophies.json`)
+and the logic is in the helper
+([`trophies.rs`](../../crates/shiny-users-helper/src/trophies.rs)). The
+child's server reports events; pages may report only the harmless ones
+(`PAGE_EVENTS` in `src/services/family.rs`), while chats and prints are
+counted by the server itself.
+
 ## For plugin authors
 
 - Declare an OARS 1.1 age rating in `plugin.toml` (`[content_rating]`, see
@@ -76,6 +105,10 @@ The pane also offers:
 - A process plugin can ask `services::is_family_child()` (SDK) and hide
   content marked explicit, as Videos, Feeds and Music do.
 - Never offer a child a way to ask for an exception or to change the rules.
+- To count something for a trophy, call `familyEvent(name, value)` from
+  `js/familyTrophies.js` (a dynamic import, with a `catch` for older
+  hosts). It does nothing on an adult's account. The names are listed in
+  [Users](../api/users.md#trophies).
 
 ## Testing
 

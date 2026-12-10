@@ -17,6 +17,7 @@ import {
 } from '../../ui/index.js';
 import { t, getLocale } from '../i18n.js';
 import { el } from './controls.js';
+import { parentTrophies } from '../familyTrophies.js';
 
 const f = (key, params, fallback) => t(`settings.family.${key}`, params, fallback);
 
@@ -132,12 +133,18 @@ export function openFamily({ user, change, unlock }) {
   const dialog = modal({ title: f('title', { name }, 'Family settings for {name}'), body, wide: true, removeOnClose: true });
   let data = null;
   let usage = null;
+  let trophies = null;
 
   async function load() {
     try {
-      const [res, use] = await Promise.all([apiFetch(base), apiFetch(`${base}/usage`).catch(() => null)]);
+      const [res, use, won] = await Promise.all([
+        apiFetch(base),
+        apiFetch(`${base}/usage`).catch(() => null),
+        apiFetch(`${base}/trophies`).catch(() => null),
+      ]);
       data = res?.data || null;
       usage = use?.data || null;
+      trophies = won?.data || null;
     } catch (e) {
       data = null;
       body.textContent = '';
@@ -469,6 +476,7 @@ export function openFamily({ user, change, unlock }) {
     body.append(
       header(),
       exceptionsSection(),
+      section(t('trophies.title', null, 'Trophies'), parentTrophies({ base, name, data: trophies, change, unlock, reload: load })),
       timeSection(),
       appsSection(),
       webSection(),

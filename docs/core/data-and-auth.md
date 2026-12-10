@@ -259,6 +259,9 @@ child's home, so the child cannot change them
 |---|---|---|
 | `/etc/liteaura/family/<user>.json` | 0644 root | rules: `born`, `country`, `band`, `consent`, `web` (`mode` filter/allowlist, `categories`, `family_dns`, `allow`, `block`), `apps` (`allow`, `block`), `time` (`daily_minutes`, `bedtime`), `assistant`, `exceptions` |
 | `/var/lib/liteaura/family/<user>.json` | 0600 root | minutes per day and per app (8 days), last tick |
+| `/var/lib/liteaura/family/<user>.trophies.json` | 0600 root | trophies earned and given, sharing, the counters and day facts behind them (62 days) |
+| `/var/lib/liteaura/family/<user>.tries.json` | 0600 root | sign-in attempts refused at bedtime (written by `shiny-auth`) |
+| `/var/lib/liteaura/family/logins.json` | 0600 root | days each account signed in (for "Team play"; written by `shiny-auth`) |
 
 - `list` reports `kind` (`admin`, `standard`, `child`); `whoami` reports
   `child`.
@@ -276,6 +279,13 @@ child's home, so the child cannot change them
   activity is still reported 5 minutes later the helper stops
   `shiny-kiosk@<user>`.
 - `family-usage` (administrator): the last 7 days, minutes and top apps.
+- Trophies ([`trophies.rs`](../../crates/shiny-users-helper/src/trophies.rs)):
+  `family-trophies` (the child, or its parent), `family-event` (the
+  child's server), `family-share` and `family-seen` (the child),
+  `family-give`, `family-give-again`, `family-take-back` (administrator +
+  password). `family-tick` also evaluates them and returns the new ones;
+  a password the child changes itself counts for "Password champion"
+  (only its length and kinds of characters are looked at, never stored).
 - At a birthday that changes the band, values still at the old band's
   starting value move to the new band's; the parent's own values stay.
 - A rules file that cannot be read keeps the account a child's with the

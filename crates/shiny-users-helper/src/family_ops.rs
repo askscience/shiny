@@ -6,7 +6,12 @@
 //!     their password, for a child's account only;
 //!   * `family-tick`: the child's own server (the caller is the child), one
 //!     active minute at a time;
-//!   * `family-usage`: an administrator.
+//!   * `family-usage`: an administrator;
+//!   * `family-trophies`: the child (its own), or an administrator (the
+//!     parent's trophies, and the earned ones when the child shares them);
+//!   * `family-event`, `family-share`, `family-seen`: the child itself;
+//!   * `family-give`, `family-give-again`, `family-take-back`: an
+//!     administrator, with their password.
 //!
 //! The files: see `family.rs`. Writes go under `env.root`, so the tests use a
 //! fake system; a dry run on the real root only reports them.
@@ -21,6 +26,7 @@ use crate::accounts::{Account, Db};
 use crate::family::{self, Exception, Rules, Usage};
 use crate::ops::{admin_only, confirm, log, run_all, shown, target, Caller, Cmd, Env, SYSTEMCTL};
 use crate::protocol::{Request, Response};
+use crate::trophies;
 
 /// A new child's rules from `create`'s `born` and `country`.
 pub fn first_rules(req: &Request, now: i64) -> Result<Rules, Response> {
@@ -66,13 +72,20 @@ fn write_usage(env: &Env, user: &str, usage: &Usage) -> Result<(), String> {
     write_file(env, &family::usage_path(&env.root, user), &body, 0o600, 0o700)
 }
 
-/// A removed account leaves no rules or counters behind.
+fn write_trophies(env: &Env, user: &str, st: &trophies::State) -> Result<(), String> {
+    let body = serde_json::to_vec(st).map_err(|e| e.to_string())?;
+    write_file(env, &trophies::path(&env.root, user), &body, 0o600, 0o700)
+}
+
+/// A removed account leaves no rules, counters or trophies behind.
 pub fn forget(env: &Env, user: &str) {
     if env.runner.dry() && env.root == Path::new("/") {
         return;
     }
     let _ = std::fs::remove_file(family::rules_path(&env.root, user));
     let _ = std::fs::remove_file(family::usage_path(&env.root, user));
+    let _ = std::fs::remove_file(trophies::path(&env.root, user));
+    let _ = std::fs::remove_file(trophies::tries_path(&env.root, user));
 }
 
 /// The child's account a request is about, with its rules.
@@ -287,12 +300,21 @@ pub fn tick(caller: &Caller, req: &Request, env: &Env) -> Response {
     } else {
         usage.over_since = None;
     }
+    let mut fresh = Vec::new();
     if counted {
         if let Err(e) = write_usage(env, &account.name, &usage) {
             log(format!("cannot save the screen time of {}: {e}", account.name));
         }
+        let mut st = trophies::read(&env.root, &account.name);
+        if status.state == "bedtime" {
+            trophies::note_bedtime_hit(&mut st, &l);
+        }
+        fresh = with_context(env, &account.name, &rules, &usage, now, |cx| trophies::evaluate(&mut st, cx));
+        if let Err(e) = write_trophies(env, &account.name, &st) {
+            log(format!("cannot save the trophies of {}: {e}", account.name));
+        }
     }
-    Response::ok(Some(json!({ "status": status, "counted": counted, "ended": ended })))
+    Response::ok(Some(json!({ "status": status, "counted": counted, "ended": ended, "trophies": fresh })))
 }
 
 /// The last seven days for the parent: minutes per day and the top apps.
@@ -328,4 +350,171 @@ fn last_week(usage: &Usage, now: i64) -> Vec<serde_json::Value> {
             json!({ "date": date, "minutes": minutes, "apps": apps })
         })
         .collect()
+}
+
+// ── Trophies ───────────────────────────────────────────────────────────
+
+/// Run `f` with what the trophies need besides their state.
+fn with_context<T>(
+    env: &Env,
+    user: &str,
+    rules: &Rules,
+    usage: &Usage,
+    now: i64,
+    f: impl FnOnce(&trophies::Context) -> T,
+) -> T {
+    let l = family::local(now);
+    let tries = trophies::read_tries(&env.root, user);
+    let logins = trophies::read_logins(&env.root);
+    let admins: Vec<String> = Db::read(&env.root)
+        .map(|db| db.admins(&env.admin_group).into_iter().map(|a| a.name.clone()).collect())
+        .unwrap_or_default();
+    // "Team" only when every administrator's sign-ins are known.
+    let admin_logins: Vec<&std::collections::BTreeSet<String>> =
+        admins.iter().filter_map(|a| logins.get(a)).collect();
+    let admin_logins = if !admins.is_empty() && admin_logins.len() == admins.len() { admin_logins } else { Vec::new() };
+    let cx = trophies::Context { rules, usage, l: &l, now, tries: &tries, admin_logins };
+    f(&cx)
+}
+
+/// The child itself, with its rules.
+fn own_child(caller: &Caller, env: &Env) -> Result<(String, Rules), Response> {
+    let Some(account) = caller.account.as_ref() else {
+        return Err(Response::error("not_child", "this is not a child's account"));
+    };
+    match family::read_rules(&env.root, &account.name) {
+        Some(rules) => Ok((account.name.clone(), rules)),
+        None => Err(Response::error("not_child", "this is not a child's account")),
+    }
+}
+
+pub fn trophies_get(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
+    if req.user.is_none() {
+        let (user, rules) = match own_child(caller, env) {
+            Ok(x) => x,
+            Err(r) => return r,
+        };
+        let mut st = trophies::read(&env.root, &user);
+        let now = (env.now)();
+        let usage = family::read_usage(&env.root, &user);
+        if !with_context(env, &user, &rules, &usage, now, |cx| trophies::evaluate(&mut st, cx)).is_empty() {
+            let _ = write_trophies(env, &user, &st);
+        }
+        return Response::ok(Some(trophies::view(&st, false)));
+    }
+    if let Err(r) = admin_only(caller) {
+        return r;
+    }
+    let (account, _) = match child(req, db, env) {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    Response::ok(Some(trophies::view(&trophies::read(&env.root, &account.name), true)))
+}
+
+pub fn trophies_event(caller: &Caller, req: &Request, env: &Env) -> Response {
+    let (user, rules) = match own_child(caller, env) {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let mut st = trophies::read(&env.root, &user);
+    let now = (env.now)();
+    let usage = family::read_usage(&env.root, &user);
+    let name = req.event.as_deref().unwrap_or("");
+    let value = req.value.as_deref().unwrap_or("");
+    let got = with_context(env, &user, &rules, &usage, now, |cx| trophies::event(&mut st, name, value, cx));
+    match got {
+        Ok(fresh) => match write_trophies(env, &user, &st) {
+            Ok(()) => Response::ok(Some(json!({ "trophies": fresh }))),
+            Err(e) => Response::error("failed", format!("could not save the trophies: {e}")),
+        },
+        Err(e) => Response::error("bad_request", e),
+    }
+}
+
+/// `family-share` and `family-seen`: the child's own choices.
+pub fn trophies_own(caller: &Caller, req: &Request, env: &Env) -> Response {
+    let (user, _) = match own_child(caller, env) {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let mut st = trophies::read(&env.root, &user);
+    if req.op == "family-share" {
+        let Some(share) = req.share else {
+            return Response::error("bad_request", "say whether to share");
+        };
+        st.share = share;
+    } else {
+        st.fresh.clear();
+    }
+    match write_trophies(env, &user, &st) {
+        Ok(()) => Response::ok(Some(trophies::view(&st, false))),
+        Err(e) => Response::error("failed", format!("could not save the trophies: {e}")),
+    }
+}
+
+/// `family-give`, `family-give-again`, `family-take-back`: the parent's own trophies.
+pub fn trophies_give(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
+    if let Err(r) = admin_only(caller) {
+        return r;
+    }
+    let (account, _) = match child(req, db, env) {
+        Ok(x) => x,
+        Err(r) => return r,
+    };
+    let mut st = trophies::read(&env.root, &account.name);
+    let now = (env.now)();
+    // Checked before the password, so a typo in the name costs no attempt.
+    let check = match req.op.as_str() {
+        "family-give" => {
+            let icon = req.icon.as_deref().unwrap_or("");
+            let name = req.value.as_deref().unwrap_or("");
+            let message = req.message.as_deref().unwrap_or("");
+            let mut probe = st.clone();
+            trophies::give(&mut probe, icon, name, message, now).map(|_| ())
+        }
+        _ => match req.id {
+            Some(id) if st.given.iter().any(|g| g.id == id) => Ok(()),
+            _ => Err("no such trophy".to_string()),
+        },
+    };
+    if let Err(e) = check {
+        return Response::error("invalid_trophy", e);
+    }
+    if let Err(r) = confirm(caller, req, env) {
+        return r;
+    }
+    let done = match req.op.as_str() {
+        "family-give" => trophies::give(
+            &mut st,
+            req.icon.as_deref().unwrap_or(""),
+            req.value.as_deref().unwrap_or(""),
+            req.message.as_deref().unwrap_or(""),
+            now,
+        )
+        .map(|_| ()),
+        "family-give-again" => trophies::give_again(&mut st, req.id.unwrap_or(0), now),
+        _ => trophies::take_back(&mut st, req.id.unwrap_or(0)),
+    };
+    if let Err(e) = done {
+        return Response::error("invalid_trophy", e);
+    }
+    match write_trophies(env, &account.name, &st) {
+        Ok(()) => {
+            log(format!("{} {} a trophy for {}", shown(caller.name()), if req.op == "family-take-back" { "took back" } else { "gave" }, account.name));
+            Response::ok(Some(trophies::view(&st, true)))
+        }
+        Err(e) => Response::error("failed", format!("could not save the trophies: {e}")),
+    }
+}
+
+/// A child changed its own password: a strong one earns a trophy.
+pub fn note_own_password(env: &Env, user: &str, password: &str) {
+    if family::read_rules(&env.root, user).is_none() {
+        return;
+    }
+    let mut st = trophies::read(&env.root, user);
+    if !trophies::note_password(&mut st, password, (env.now)()).is_empty() {
+        let _ = write_trophies(env, user, &st);
+    }
 }

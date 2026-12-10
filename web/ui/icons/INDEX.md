@@ -50,15 +50,19 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/arranger.svg) | `ui/arranger` | `— in-house` |
 | ![](ui/arrow-left.svg) | `ui/arrow-left` | `— in-house` |
 | ![](ui/arrow-up.svg) | `ui/arrow-up` | `— in-house` |
+| ![](ui/backpack.svg) | `ui/backpack` | `— in-house` |
+| ![](ui/ball.svg) | `ui/ball` | `— in-house` |
 | ![](ui/bell.svg) | `ui/bell` | `— in-house` |
 | ![](ui/bell-off.svg) | `ui/bell-off` | `— in-house` |
 | ![](ui/bike.svg) | `ui/bike` | `— in-house` |
 | ![](ui/blur.svg) | `ui/blur` | `— in-house` |
 | ![](ui/bold.svg) | `ui/bold` | `— in-house` |
+| ![](ui/book.svg) | `ui/book` | `— in-house` |
 | ![](ui/brain.svg) | `ui/brain` | `— in-house` |
 | ![](ui/brain-off.svg) | `ui/brain-off` | `— in-house` |
 | ![](ui/brightness.svg) | `ui/brightness` | `— in-house` |
 | ![](ui/broadcast.svg) | `ui/broadcast` | `— in-house` |
+| ![](ui/broom.svg) | `ui/broom` | `— in-house` |
 | ![](ui/brush.svg) | `ui/brush` | `— in-house` |
 | ![](ui/burn.svg) | `ui/burn` | `— in-house` |
 | ![](ui/calc.svg) | `ui/calc` | `— in-house` |
@@ -67,6 +71,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/car.svg) | `ui/car` | `— in-house` |
 | ![](ui/channels.svg) | `ui/channels` | `— in-house` |
 | ![](ui/check.svg) | `ui/check` | `— in-house` |
+| ![](ui/chef.svg) | `ui/chef` | `— in-house` |
 | ![](ui/chevron-down.svg) | `ui/chevron-down` | `— in-house` |
 | ![](ui/chevron-left.svg) | `ui/chevron-left` | `actions/symbolic/go-previous-symbolic.svg` |
 | ![](ui/chevron-right.svg) | `ui/chevron-right` | `actions/symbolic/go-next-symbolic.svg` |
@@ -80,6 +85,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/contrast.svg) | `ui/contrast` | `— in-house` |
 | ![](ui/copy.svg) | `ui/copy` | `— in-house` |
 | ![](ui/crop.svg) | `ui/crop` | `— in-house` |
+| ![](ui/crown.svg) | `ui/crown` | `— in-house` |
 | ![](ui/curves.svg) | `ui/curves` | `— in-house` |
 | ![](ui/deselect.svg) | `ui/deselect` | `— in-house` |
 | ![](ui/doc.svg) | `ui/doc` | `mimetypes/symbolic/x-office-document-symbolic.svg` |
@@ -101,17 +107,22 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/flag.svg) | `ui/flag` | `— in-house` |
 | ![](ui/flip-h.svg) | `ui/flip-h` | `— in-house` |
 | ![](ui/flip-v.svg) | `ui/flip-v` | `— in-house` |
+| ![](ui/flower.svg) | `ui/flower` | `— in-house` |
 | ![](ui/folder.svg) | `ui/folder` | `places/scalable/folder.svg` *(coloured)* |
 | ![](ui/folder-open.svg) | `ui/folder-open` | `status/symbolic/folder-open-symbolic.svg` |
 | ![](ui/folder-plus.svg) | `ui/folder-plus` | `actions/symbolic/folder-new-symbolic.svg` |
 | ![](ui/forward.svg) | `ui/forward` | `emblems/scalable/emblem-symbolic-link.svg` |
 | ![](ui/fx.svg) | `ui/fx` | `— in-house` |
+| ![](ui/ghost.svg) | `ui/ghost` | `— in-house` |
+| ![](ui/gift.svg) | `ui/gift` | `— in-house` |
+| ![](ui/globe.svg) | `ui/globe` | `— in-house` |
 | ![](ui/gradient.svg) | `ui/gradient` | `— in-house` |
 | ![](ui/grayscale.svg) | `ui/grayscale` | `— in-house` |
 | ![](ui/grid.svg) | `ui/grid` | `actions/symbolic/view-grid-symbolic.svg` |
 | ![](ui/grip.svg) | `ui/grip` | `— in-house` |
 | ![](ui/hand.svg) | `ui/hand` | `— in-house` |
 | ![](ui/heading.svg) | `ui/heading` | `— in-house` |
+| ![](ui/heart.svg) | `ui/heart` | `— in-house` |
 | ![](ui/highlight.svg) | `ui/highlight` | `— in-house` |
 | ![](ui/history.svg) | `ui/history` | `— in-house` |
 | ![](ui/home.svg) | `ui/home` | `places/symbolic/user-home-symbolic.svg` |
@@ -122,6 +133,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/inverse.svg) | `ui/inverse` | `— in-house` |
 | ![](ui/invert.svg) | `ui/invert` | `— in-house` |
 | ![](ui/italic.svg) | `ui/italic` | `— in-house` |
+| ![](ui/key.svg) | `ui/key` | `— in-house` |
 | ![](ui/keyboard.svg) | `ui/keyboard` | `— in-house` |
 | ![](ui/lasso.svg) | `ui/lasso` | `— in-house` |
 | ![](ui/launcher.svg) | `ui/launcher` | `— in-house` |
@@ -138,6 +150,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/marquee-ellipse.svg) | `ui/marquee-ellipse` | `— in-house` |
 | ![](ui/marquee-rect.svg) | `ui/marquee-rect` | `— in-house` |
 | ![](ui/mask.svg) | `ui/mask` | `— in-house` |
+| ![](ui/medal.svg) | `ui/medal` | `— in-house` |
 | ![](ui/merge.svg) | `ui/merge` | `— in-house` |
 | ![](ui/message-circle.svg) | `ui/message-circle` | `— in-house` |
 | ![](ui/metronome.svg) | `ui/metronome` | `— in-house` |
@@ -145,6 +158,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/mic-off.svg) | `ui/mic-off` | `— in-house` |
 | ![](ui/minus.svg) | `ui/minus` | `— in-house` |
 | ![](ui/monitor.svg) | `ui/monitor` | `devices/symbolic/video-display-symbolic.svg` |
+| ![](ui/moon.svg) | `ui/moon` | `— in-house` |
 | ![](ui/more.svg) | `ui/more` | `— in-house` |
 | ![](ui/mouse.svg) | `ui/mouse` | `devices/symbolic/input-mouse-symbolic.svg` |
 | ![](ui/move.svg) | `ui/move` | `— in-house` |
@@ -153,11 +167,13 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/network.svg) | `ui/network` | `— in-house` |
 | ![](ui/noise.svg) | `ui/noise` | `— in-house` |
 | ![](ui/outdent.svg) | `ui/outdent` | `— in-house` |
+| ![](ui/owl.svg) | `ui/owl` | `— in-house` |
 | ![](ui/page-break.svg) | `ui/page-break` | `— in-house` |
 | ![](ui/paint-bucket.svg) | `ui/paint-bucket` | `— in-house` |
 | ![](ui/palette.svg) | `ui/palette` | `— in-house` |
 | ![](ui/paths.svg) | `ui/paths` | `— in-house` |
 | ![](ui/pause.svg) | `ui/pause` | `— in-house` |
+| ![](ui/paw.svg) | `ui/paw` | `— in-house` |
 | ![](ui/pencil.svg) | `ui/pencil` | `— in-house` |
 | ![](ui/pin.svg) | `ui/pin` | `— in-house` |
 | ![](ui/play.svg) | `ui/play` | `— in-house` |
@@ -168,6 +184,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/printer.svg) | `ui/printer` | `— in-house` |
 | ![](ui/properties.svg) | `ui/properties` | `— in-house` |
 | ![](ui/puzzle.svg) | `ui/puzzle` | `actions/symbolic/extension-symbolic.svg` |
+| ![](ui/rainbow.svg) | `ui/rainbow` | `— in-house` |
 | ![](ui/ramp-left.svg) | `ui/ramp-left` | `— in-house` |
 | ![](ui/ramp-right.svg) | `ui/ramp-right` | `— in-house` |
 | ![](ui/record.svg) | `ui/record` | `— in-house` |
@@ -175,16 +192,13 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/refresh.svg) | `ui/refresh` | `— in-house` |
 | ![](ui/repeat-one.svg) | `ui/repeat-one` | `— in-house` |
 | ![](ui/reply.svg) | `ui/reply` | `— in-house` |
+| ![](ui/rocket.svg) | `ui/rocket` | `— in-house` |
 | ![](ui/rotate-left.svg) | `ui/rotate-left` | `— in-house` |
 | ![](ui/rotate-right.svg) | `ui/rotate-right` | `— in-house` |
 | ![](ui/roundabout.svg) | `ui/roundabout` | `— in-house` |
 | ![](ui/route.svg) | `ui/route` | `— in-house` |
 | ![](ui/save.svg) | `ui/save` | `— in-house` |
 | ![](ui/scanner.svg) | `ui/scanner` | `— in-house` |
-| ![](ui/unlock.svg) | `ui/unlock` | `— in-house` |
-| ![](ui/key.svg) | `ui/key` | `— in-house` |
-| ![](ui/user-plus.svg) | `ui/user-plus` | `— in-house` |
-| ![](ui/users.svg) | `ui/users` | `— in-house` |
 | ![](ui/scientific.svg) | `ui/scientific` | `— in-house` |
 | ![](ui/scissors.svg) | `ui/scissors` | `— in-house` |
 | ![](ui/search.svg) | `ui/search` | `actions/symbolic/search-symbolic.svg` |
@@ -198,6 +212,8 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/shuffle.svg) | `ui/shuffle` | `— in-house` |
 | ![](ui/skip-next.svg) | `ui/skip-next` | `— in-house` |
 | ![](ui/skip-previous.svg) | `ui/skip-previous` | `— in-house` |
+| ![](ui/smile.svg) | `ui/smile` | `— in-house` |
+| ![](ui/snowflake.svg) | `ui/snowflake` | `— in-house` |
 | ![](ui/solarize.svg) | `ui/solarize` | `— in-house` |
 | ![](ui/speed.svg) | `ui/speed` | `— in-house` |
 | ![](ui/sponge.svg) | `ui/sponge` | `— in-house` |
@@ -206,14 +222,18 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/strikethrough.svg) | `ui/strikethrough` | `— in-house` |
 | ![](ui/stroke.svg) | `ui/stroke` | `— in-house` |
 | ![](ui/subtitles.svg) | `ui/subtitles` | `— in-house` |
+| ![](ui/sun.svg) | `ui/sun` | `— in-house` |
 | ![](ui/suspend.svg) | `ui/suspend` | `— in-house` |
 | ![](ui/swap-vertical.svg) | `ui/swap-vertical` | `— in-house` |
 | ![](ui/swatches.svg) | `ui/swatches` | `— in-house` |
 | ![](ui/synthme.svg) | `ui/synthme` | `— in-house` |
 | ![](ui/text-color.svg) | `ui/text-color` | `— in-house` |
 | ![](ui/threshold.svg) | `ui/threshold` | `— in-house` |
+| ![](ui/tooth.svg) | `ui/tooth` | `— in-house` |
 | ![](ui/touchpad.svg) | `ui/touchpad` | `devices/symbolic/input-touchpad-symbolic.svg` |
 | ![](ui/trash.svg) | `ui/trash` | `places/symbolic/user-trash-symbolic.svg` |
+| ![](ui/tree.svg) | `ui/tree` | `— in-house` |
+| ![](ui/trophy.svg) | `ui/trophy` | `— in-house` |
 | ![](ui/turn-left.svg) | `ui/turn-left` | `— in-house` |
 | ![](ui/turn-right.svg) | `ui/turn-right` | `— in-house` |
 | ![](ui/turn-sharp-left.svg) | `ui/turn-sharp-left` | `— in-house` |
@@ -224,9 +244,12 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/u-turn.svg) | `ui/u-turn` | `— in-house` |
 | ![](ui/underline.svg) | `ui/underline` | `— in-house` |
 | ![](ui/undo.svg) | `ui/undo` | `— in-house` |
+| ![](ui/unlock.svg) | `ui/unlock` | `— in-house` |
 | ![](ui/upload.svg) | `ui/upload` | `— in-house` |
 | ![](ui/usb-drive.svg) | `ui/usb-drive` | `devices/symbolic/drive-removable-media-usb-pendrive-symbolic.svg` |
 | ![](ui/user.svg) | `ui/user` | `— in-house` |
+| ![](ui/user-plus.svg) | `ui/user-plus` | `— in-house` |
+| ![](ui/users.svg) | `ui/users` | `— in-house` |
 | ![](ui/video.svg) | `ui/video` | `mimetypes/symbolic/video-x-generic-symbolic.svg` |
 | ![](ui/volume.svg) | `ui/volume` | `— in-house` |
 | ![](ui/walk.svg) | `ui/walk` | `— in-house` |

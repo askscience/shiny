@@ -36,6 +36,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     shiny::services::ai_switch::init();
     shiny::services::family::init(config.linux_users, &config.web_dir);
+    shiny::services::family::set_users_sock(&config.users_sock);
 
     // "No slop": with the AI switched off no speech sidecar is started; the
     // watchdog starts them later if the user turns the AI back on. They start

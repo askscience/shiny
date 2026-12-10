@@ -260,6 +260,19 @@ pub fn handle(uid: u32, req: &Request, env: &Env) -> Response {
             let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
             family_ops::tick(&caller, req, env)
         }
+        "family-trophies" => family_ops::trophies_get(&caller, req, &db, env),
+        "family-event" | "family-share" | "family-seen" => {
+            let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
+            if req.op == "family-event" {
+                family_ops::trophies_event(&caller, req, env)
+            } else {
+                family_ops::trophies_own(&caller, req, env)
+            }
+        }
+        "family-give" | "family-give-again" | "family-take-back" => {
+            let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
+            family_ops::trophies_give(&caller, req, &db, env)
+        }
         "family-set" | "family-allow" | "family-revoke" => {
             let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
             match req.op.as_str() {
@@ -409,6 +422,9 @@ fn set_password(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response 
     match run_all(&cmds, env) {
         Ok(done) => {
             log(format!("{} changed the password of {}", shown(caller.name()), account.name));
+            if own {
+                family_ops::note_own_password(env, &account.name, password);
+            }
             finished(done, env, json!({ "user": account.name }))
         }
         Err((_, e)) => Response::error("failed", format!("could not change the password: {e}")),
@@ -538,6 +554,7 @@ fn delete(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::trophies;
     use std::os::unix::fs::PermissionsExt;
     use std::sync::Arc;
 
@@ -886,6 +903,44 @@ luca:x:1001:
         let own = handle(1002, &req(json!({"op": "family-get"})), &env);
         assert!(own.ok, "{own:?}");
         assert_eq!(handle(LUCA, &req(json!({"op": "family-get", "user": "sara"})), &env).code, "forbidden");
+    }
+
+    #[test]
+    fn trophies_events_sharing_and_a_parents_own() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, _, d) = system(&passwd, GROUP, None);
+        family_ops::write_rules(&env, "sara", &family::Rules::new_child("2016-05", "IT", "9-12")).unwrap();
+        let ev = |uid, event: &str, value: &str| handle(uid, &req(json!({"op": "family-event", "event": event, "value": value})), &env);
+        assert_eq!(ev(LUCA, "about_secret", "").code, "not_child");
+        assert_eq!(ev(1002, "minutes", "600").code, "bad_request");
+        let got = ev(1002, "about_secret", "");
+        assert!(got.ok, "{got:?}");
+        assert!(got.data.unwrap()["trophies"].as_array().unwrap().iter().any(|t| t == "detective"));
+        let mode = std::fs::metadata(trophies::path(d.path(), "sara")).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600, "root-only, the child cannot change it");
+
+        // The parent sees its own trophies, the earned ones only when shared.
+        let view = |uid| handle(uid, &req(json!({"op": "family-trophies", "user": "sara"})), &env);
+        assert_eq!(view(LUCA).code, "forbidden");
+        assert!(view(ANNA).data.unwrap()["trophies"].is_null());
+        assert!(handle(1002, &req(json!({"op": "family-share", "share": true})), &env).ok);
+        let shared = view(ANNA).data.unwrap();
+        assert!(shared["trophies"].as_array().unwrap().iter().any(|t| t["id"] == "detective"));
+
+        let give = |auth: &str, icon: &str| handle(ANNA, &req(json!({
+            "op": "family-give", "user": "sara", "icon": icon, "value": "Homework done",
+            "message": "Well done!", "auth": auth
+        })), &env);
+        assert_eq!(give("secret-anna", "skull").code, "invalid_trophy", "checked before the password");
+        assert_eq!(give("nope", "star").code, "denied");
+        assert!(give("secret-anna", "star").ok);
+        let own = handle(1002, &req(json!({"op": "family-trophies"})), &env).data.unwrap();
+        assert_eq!(own["given"][0]["name"], "Homework done");
+        assert!(own["fresh"].as_array().unwrap().iter().any(|f| f == "given:1"));
+        assert!(handle(1002, &req(json!({"op": "family-seen"})), &env).ok);
+        let undo = handle(ANNA, &req(json!({"op": "family-take-back", "user": "sara", "id": 1, "auth": "secret-anna"})), &env);
+        assert!(undo.ok, "{undo:?}");
+        assert!(trophies::read(d.path(), "sara").given.is_empty());
     }
 
     #[test]

@@ -27,6 +27,16 @@
 <script>
   const host = new URLSearchParams(location.search).get('host') || '';
   document.getElementById('host').textContent = host;
+  // For the trophies: a blocked page not tried again counts as taken calmly.
+  if (host) {
+    const token = (() => { try { return localStorage.getItem('token'); } catch (_) { return null; } })();
+    fetch('/api/family/event', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ event: 'blocked', value: host }),
+    }).catch(() => {});
+  }
   const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
   if (lang !== 'en') {
     fetch(`/i18n/${lang}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => {

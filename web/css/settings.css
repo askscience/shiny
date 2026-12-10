@@ -1023,3 +1023,93 @@ html:is([data-orb-style='dark'], [data-orb-style='light']) .orb-preview {
   .settings-family .ui-hairline-row { flex-wrap: wrap; row-gap: 6px; }
   .settings-family-pair { flex-wrap: wrap; }
 }
+
+/* ── Trophies (a child's account; js/familyTrophies.js) ───────────────── */
+.trophy-badge {
+  --trophy: #8b8f99;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--trophy) 70%, #fff), var(--trophy));
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--trophy) 35%, transparent);
+  font-weight: 700;
+}
+.trophy-badge--sm { width: 30px; height: 30px; }
+.trophy-badge--lg { width: 64px; height: 64px; }
+.trophy-badge.is-locked {
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  box-shadow: none;
+  opacity: .7;
+}
+.trophy-badge[data-group="growing"] { --trophy: #e8a317; }
+.trophy-badge[data-group="rules"] { --trophy: #23a26d; }
+.trophy-badge[data-group="balance"] { --trophy: #22a7b5; }
+.trophy-badge[data-group="create"] { --trophy: #8b5cf6; }
+.trophy-badge[data-group="safe"] { --trophy: #3b7be8; }
+.trophy-badge[data-group="kindness"] { --trophy: #e2558f; }
+.trophy-badge[data-group="world"] { --trophy: #1495d6; }
+.trophy-badge[data-group="organised"] { --trophy: #627089; }
+.trophy-badge[data-group="seasons"] { --trophy: #ee7a2b; }
+.trophy-badge[data-group="surprise"] { --trophy: #a44fe0; }
+.trophy-badge[data-group="given"] { --trophy: var(--accent); }
+.trophy-page { display: flex; flex-direction: column; gap: 14px; min-width: min(720px, 100%); }
+.trophy-head { display: flex; flex-direction: column; gap: 2px; }
+.trophy-count { margin: 0; font-size: 1.4rem; font-weight: 600; }
+.trophy-garden { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, #23a26d 12%, transparent); }
+.trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.trophy-grid--small { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+.trophy-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.trophy-card:hover, .trophy-card:focus-visible { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.trophy-card:not(.is-earned) .trophy-card-title { color: var(--text-muted); }
+.trophy-card-title { font-size: .8rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.trophy-card-count {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.trophy-detail { display: flex; gap: 14px; align-items: flex-start; }
+.trophy-detail:empty { display: none; }
+.trophy-detail-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.trophy-detail-text p { margin: 0; }
+.trophy-detail-message { font-style: italic; }
+.trophy-parent { display: flex; flex-direction: column; gap: 10px; }
+.trophy-give-button { align-self: flex-end; margin-top: -30px; }
+.trophy-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.trophy-icons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.trophy-icon-choice {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}
+.trophy-icon-choice.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.settings-account-version { cursor: default; user-select: none; margin: 16px 0 0; text-align: center; }
+@media (max-width: 600px) {
+  .trophy-page { min-width: 0; }
+  .trophy-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+}

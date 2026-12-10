@@ -31,6 +31,7 @@ mod accounts;
 mod family;
 mod family_ops;
 mod lists;
+mod trophies;
 mod ops;
 mod protocol;
 mod rules;

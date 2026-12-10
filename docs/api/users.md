@@ -52,6 +52,26 @@ The child's own session:
 | `GET` | `/api/family/me` | | `{child: false}` for adults; for a child its `status`, `age`, `band`, `assistant`, effective `web` (categories with the country's `social` rule), the `social` law in force and the `hidden` plugins with a reason (`system`, `parent`, `unrated`, `age`, `law`). |
 | `POST` | `/api/family/tick` | `{app}` | One active minute (sent while the screen is used and not locked): `{status, counted, ended}`. |
 
+### Trophies
+
+The child's own session:
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/api/family/trophies` | | `{trophies, given, earned_count, total, garden, share, fresh}`; hidden trophies not yet earned have `id: null`. |
+| `POST` | `/api/family/trophies/share` | `{share}` | Lets the parent see the earned trophies. |
+| `POST` | `/api/family/trophies/seen` | | Clears `fresh`. |
+| `POST` | `/api/family/event` | `{event, value}` | Something done, for the trophies: `{trophies}` newly earned. Pages may send `signout`, `blocked` (a host), `eye_break`, `theme`, `wallpaper`, `avatar`, `about_secret`, `scan`, `route`, `place`, `earth_view`, `continent`, `words` (a count), `song`, `radio_country`, `book`, `tasks_done`, `tidy`; anything else answers 400. A no-op on an adult's account. |
+
+The parent (an administrator; changes need `auth`):
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/api/users/:name/family/trophies` | | The parent's own trophies (`given`) always; the earned ones only when the child shares them. |
+| `POST` | `/api/users/:name/family/give` | `{icon, name, message, auth}` | One of the 24 pictures, a name (40 characters at most), a message (200). |
+| `POST` | `/api/users/:name/family/give-again` | `{id, auth}` | |
+| `POST` | `/api/users/:name/family/take-back` | `{id, auth}` | Undo: removes one giving, the trophy when it was the last. |
+
 What the server enforces for a child (`src/services/family.rs`, rules
 re-read within 2 seconds of a change):
 

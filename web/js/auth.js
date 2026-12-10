@@ -416,6 +416,13 @@ registerBtn?.addEventListener('click', async () => {
 });
 
 export async function logout() {
+  // A child stopping before the time is up counts for a trophy (never waits long).
+  if (document.documentElement.dataset.familyChild === '1') {
+    await Promise.race([
+      import('./familyTrophies.js').then((m) => m.familyEvent('signout')).catch(() => {}),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+  }
   // Invalidate the session server-side + clear the HttpOnly cookie first.
   await logoutSession();
   resetUserSession();

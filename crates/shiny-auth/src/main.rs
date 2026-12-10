@@ -38,6 +38,10 @@
 #[allow(dead_code)]
 #[path = "../../shiny-users-helper/src/family.rs"]
 mod family;
+// Trophies: a refused sign-in at bedtime and the days people sign in.
+#[allow(dead_code)]
+#[path = "../../shiny-users-helper/src/trophies.rs"]
+mod trophies;
 mod pam;
 mod protocol;
 
@@ -413,6 +417,49 @@ fn verify(req: &Request, cfg: &Config, who: &Caller) -> Response {
 /// `login-session` — verify the password, then start that account's kiosk
 /// session. This is the one place a session is *created*, and it is always the
 /// account PAM just verified: the caller cannot name a unit, only a user.
+/// Family trophies only: a child's refused sign-in at bedtime ("Wise owl").
+fn note_bedtime_try(root: &Path, user: &str) {
+    let path = trophies::tries_path(root, user);
+    let mut tries = trophies::read_tries(root, user);
+    trophies::note_bedtime_try(&mut tries, family::now());
+    write_private(&path, &serde_json::to_vec(&tries).unwrap_or_default());
+}
+
+/// Family trophies only ("Team"): the days each person signed in, kept
+/// while some account is a child's.
+fn note_login(root: &Path, user: &str) {
+    let has_child = std::fs::read_dir(root.join(family::RULES_DIR))
+        .map(|d| d.flatten().any(|e| e.path().extension().is_some_and(|x| x == "json")))
+        .unwrap_or(false);
+    if !has_child {
+        return;
+    }
+    let mut logins = trophies::read_logins(root);
+    trophies::note_login(&mut logins, user, &family::local(family::now()));
+    write_private(&trophies::logins_path(root), &serde_json::to_vec(&logins).unwrap_or_default());
+}
+
+/// Write a root-only file next to the family counters (best effort).
+fn write_private(path: &Path, body: &[u8]) {
+    use std::os::unix::fs::OpenOptionsExt;
+    let Some(dir) = path.parent() else { return };
+    if std::fs::create_dir_all(dir).is_err() {
+        return;
+    }
+    let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700));
+    let tmp = path.with_extension("json.tmp");
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o600)
+        .open(&tmp)
+        .and_then(|mut f| f.write_all(body));
+    if written.is_ok() {
+        let _ = std::fs::rename(&tmp, path);
+    }
+}
+
 fn login_session(req: &Request, cfg: &Config, who: &Caller) -> Response {
     let user = req.user.as_deref().unwrap_or("").trim().to_string();
     let password = req.password.as_deref().unwrap_or("");
@@ -456,6 +503,9 @@ fn login_session(req: &Request, cfg: &Config, who: &Caller) -> Response {
     };
     if let Some((code, why)) = family::login_block(std::path::Path::new("/"), &user, family::now()) {
         log(format!("refused session for {}: {why}", shown(&user)));
+        if code == "bedtime" && !cfg.dry_run {
+            note_bedtime_try(Path::new("/"), &user);
+        }
         return Response::error(code, why);
     }
 
@@ -476,7 +526,10 @@ fn login_session(req: &Request, cfg: &Config, who: &Caller) -> Response {
         .arg(&unit)
         .status()
     {
-        Ok(status) if status.success() => Response::ok_with(format!("starting {unit}")),
+        Ok(status) if status.success() => {
+            note_login(Path::new("/"), &user);
+            Response::ok_with(format!("starting {unit}"))
+        }
         Ok(status) => {
             log(format!("failed to start {unit}: systemctl {status}"));
             let _ = std::fs::remove_file(&cfg.handover_file);
