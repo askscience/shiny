@@ -12,6 +12,9 @@
   administrator's password for 5 minutes (`POST /api/users/unlock`); a
   wrong password shows inline and never signs out. Settings › Account gains
   Change password for everyone. On phones the actions wrap under each name.
+  The `liteaura` package ships the account helper and the units;
+  `liteaura-seat enable`, the installer and an upgrade of a system with
+  the login screen on enable `shiny-users.socket`.
   New shared `formDialog` in `web/ui` for dialogs with several fields and
   inline errors. Translated into the 26 languages.
 - Account management, first part: `shiny-users-helper`, a small root

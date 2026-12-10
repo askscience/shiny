@@ -26,7 +26,7 @@ mkdir -p "$PKG/DEBIAN" \
 install -m 0755 "$REPO/target/release/liteaura" "$PKG/usr/bin/liteaura"
 install -m 0755 "$REPO/target/release/shiny" "$PKG/usr/bin/shiny"
 install -m 0755 "$REPO/target/release/shiny-installer-helper" "$PKG/usr/libexec/shiny/shiny-installer-helper"
-for bin in shiny-auth shiny-server-mode; do
+for bin in shiny-auth shiny-server-mode shiny-users-helper; do
     [ -x "$REPO/target/release/$bin" ] && install -m 0755 "$REPO/target/release/$bin" "$PKG/usr/bin/$bin"
 done
 cp -a "$REPO/web/." "$PKG/usr/share/shiny/web/"
@@ -61,7 +61,7 @@ SEAT="$REPO/packaging/seat"
 UNITS="$PKG/usr/lib/systemd/system"
 install -d "$UNITS" "$PKG/usr/lib/systemd/user" "$PKG/usr/lib/tmpfiles.d" \
     "$PKG/usr/sbin" "$PKG/etc/pam.d" "$PKG/etc/geoclue/conf.d"
-for unit in shiny-auth.socket shiny-auth.service shiny-greeter.service \
+for unit in shiny-auth.socket shiny-auth.service shiny-users.socket shiny-users.service shiny-greeter.service \
     shiny-kiosk@.service shiny-greeter-fallback.service shiny-kiosk-fallback.service; do
     install -m 0644 "$SEAT/$unit" "$UNITS/$unit"
 done
@@ -72,6 +72,7 @@ install -m 0644 "$SEAT/geoclue-liteaura.conf" "$PKG/etc/geoclue/conf.d/50-liteau
 install -m 0755 "$SEAT/liteaura-seat" "$PKG/usr/sbin/liteaura-seat"
 [ -x "$PKG/usr/bin/shiny-auth" ] || die "target/release/shiny-auth missing (the login screen needs it)"
 [ -x "$PKG/usr/bin/shiny-server-mode" ] || die "target/release/shiny-server-mode missing"
+[ -x "$PKG/usr/bin/shiny-users-helper" ] || die "target/release/shiny-users-helper missing (Settings > Users needs it)"
 install -m 0755 "$REPO/scripts/shiny-wait-drm.sh" "$PKG/usr/libexec/shiny/shiny-wait-drm.sh"
 install -m 0755 "$REPO/scripts/shiny-seat-stop.sh" "$PKG/usr/libexec/shiny/shiny-seat-stop.sh"
 install -m 0755 "$REPO/scripts/shiny-greeter-start" "$PKG/usr/libexec/shiny/shiny-greeter-start"
@@ -240,6 +241,14 @@ if [ "$1" = configure ]; then
     if [ -d /run/systemd/system ]; then
         systemctl daemon-reload >/dev/null 2>&1 || true
     fi
+    # An upgrade of a system whose login screen is already on: Settings >
+    # Users needs the account helper's socket next to the password one.
+    if systemctl is-enabled shiny-auth.socket >/dev/null 2>&1; then
+        systemctl enable shiny-users.socket >/dev/null 2>&1 || true
+        if [ -d /run/systemd/system ]; then
+            systemctl start shiny-users.socket >/dev/null 2>&1 || true
+        fi
+    fi
 fi
 exit 0
 EOF
@@ -251,7 +260,8 @@ cat > "$PKG/DEBIAN/prerm" <<'EOF'
 # boots to a console (tty1) until another login is enabled.
 set -e
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
-    systemctl disable shiny-greeter.service shiny-auth.socket >/dev/null 2>&1 || true
+    systemctl disable shiny-greeter.service shiny-auth.socket shiny-users.socket >/dev/null 2>&1 || true
+    systemctl stop shiny-users.socket shiny-users.service >/dev/null 2>&1 || true
 fi
 exit 0
 EOF

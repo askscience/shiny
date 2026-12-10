@@ -11,7 +11,8 @@
 # `enable` does what the LiteAura installer does on a new system:
 #   - adds every account named with --user (or, without --user, every human
 #     account) to the `shiny` group, which may talk to the password helper;
-#   - enables shiny-auth.socket and shiny-greeter.service;
+#   - enables shiny-auth.socket, shiny-users.socket (Settings > Users) and
+#     shiny-greeter.service;
 #   - disables the display manager (LightDM, GDM, SDDM, …) and boots to
 #     multi-user.target, so nothing else claims tty1.
 # Without --now the change takes effect at the next boot: switching the seat
@@ -90,11 +91,11 @@ case "$action" in
         done
         rm -f "$ROOT/etc/systemd/system/display-manager.service"
         systemctl_ set-default multi-user.target >/dev/null
-        systemctl_ enable shiny-auth.socket shiny-greeter.service >/dev/null
+        systemctl_ enable shiny-auth.socket shiny-users.socket shiny-greeter.service >/dev/null
         echo "liteaura-seat: the login screen is enabled"
         if [ "$NOW" = 1 ] && [ -z "$ROOT" ]; then
             for dm in $(display_managers); do systemctl stop "$dm.service" 2>/dev/null || true; done
-            systemctl start shiny-auth.socket
+            systemctl start shiny-auth.socket shiny-users.socket
             systemctl reset-failed shiny-greeter.service 2>/dev/null || true
             systemctl start shiny-greeter.service
         else
@@ -117,6 +118,7 @@ case "$action" in
         state() { out=$(systemctl_ is-enabled "$1" 2>/dev/null || true); echo "${out:-not installed}"; }
         printf 'login screen : %s\n' "$(state shiny-greeter.service)"
         printf 'auth socket  : %s\n' "$(state shiny-auth.socket)"
+        printf 'users socket : %s\n' "$(state shiny-users.socket)"
         printf 'default      : %s\n' "$(systemctl_ get-default 2>/dev/null || echo unknown)"
         printf 'shiny group  : %s\n' "$(awk -F: '$1 == "shiny" { print $4 }' "${ROOT}/etc/group")"
         ;;

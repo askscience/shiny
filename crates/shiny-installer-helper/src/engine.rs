@@ -817,8 +817,8 @@ const DISPLAY_MANAGERS: &[&str] = &["lightdm", "gdm", "gdm3", "sddm", "lxdm", "x
 
 /// Put LiteAura's login screen on the target's seat, the same result as
 /// `liteaura-seat enable` but written as plain symlinks (the target is not
-/// booted, and its systemd must not run here): the password helper's socket
-/// and the login screen enabled, every display manager off, the machine
+/// booted, and its systemd must not run here): the password helper's socket,
+/// the account helper's socket (Settings › Users) and the login screen enabled, every display manager off, the machine
 /// booting to `multi-user.target`.
 fn enable_seat(target: &Path) -> Result<(), String> {
     let units = target.join("etc/systemd/system");
@@ -837,6 +837,7 @@ fn enable_seat(target: &Path) -> Result<(), String> {
             .map_err(|e| format!("enable {unit}: {e}"))
     };
     link("shiny-auth.socket", "sockets.target.wants")?;
+    link("shiny-users.socket", "sockets.target.wants")?;
     link("shiny-greeter.service", "multi-user.target.wants")?;
     let default = units.join("default.target");
     let _ = fs::remove_file(&default);
@@ -1022,6 +1023,10 @@ mod tests {
         assert_eq!(
             fs::read_link(units.join("sockets.target.wants/shiny-auth.socket")).unwrap(),
             Path::new("/usr/lib/systemd/system/shiny-auth.socket")
+        );
+        assert_eq!(
+            fs::read_link(units.join("sockets.target.wants/shiny-users.socket")).unwrap(),
+            Path::new("/usr/lib/systemd/system/shiny-users.socket")
         );
         assert_eq!(fs::read_link(units.join("default.target")).unwrap(), Path::new("/lib/systemd/system/multi-user.target"));
         // Running it twice is harmless.
