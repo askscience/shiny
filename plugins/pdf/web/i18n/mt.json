@@ -318,5 +318,7 @@
   "plugin.pdf.widget.recent.description": "L-aħħar PDFs tiegħek: agħfas wieħed biex taqrah",
   "plugin.pdf.widget.label": "PDFs",
   "plugin.pdf.widget.empty": "Għad m'hemmx PDFs",
-  "plugin.pdf.widget.unavailable": "Mhux disponibbli bħalissa"
+  "plugin.pdf.widget.unavailable": "Mhux disponibbli bħalissa",
+  "plugin.pdf.toolbar.print": "Ipprintja…",
+  "plugin.pdf.print.unavailable": "L-ipprintjar jeħtieġ LiteAura aktar ġdida"
 }

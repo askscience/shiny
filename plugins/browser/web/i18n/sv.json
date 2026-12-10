@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Zooma ut",
   "plugin.browser.zoom.reset": "Återställ zoom",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Skriv ut till PDF",
+  "plugin.browser.print.menu": "Skriv ut…",
   "plugin.browser.print.unsupported": "Utskrift kräver en nyare LiteAura",
   "plugin.browser.print.working": "Skriver ut…",
   "plugin.browser.print.saved": "{name} sparad i Hämtade filer",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Bokmärken är inte tillgängliga",
   "plugin.browser.widget.empty": "Inga bokmärken än",
   "plugin.browser.widget.openBrowser": "Öppna Webbläsare",
-  "plugin.browser.status.openHere": "Öppna sidan"
+  "plugin.browser.status.openHere": "Öppna sidan",
+  "plugin.browser.print.preparing": "Förbereder utskrift…"
 }

@@ -162,7 +162,7 @@
   "plugin.browser.zoom.out": "Alejar",
   "plugin.browser.zoom.reset": "Restablecer zoom",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Imprimir en PDF",
+  "plugin.browser.print.menu": "Imprimir…",
   "plugin.browser.print.unsupported": "Para imprimir hace falta un LiteAura más reciente",
   "plugin.browser.print.working": "Imprimiendo…",
   "plugin.browser.print.saved": "{name} guardado en Descargas",
@@ -174,5 +174,6 @@
   "plugin.browser.widget.unavailable": "Marcadores no disponibles",
   "plugin.browser.widget.empty": "Aún no hay marcadores",
   "plugin.browser.widget.openBrowser": "Abrir Navegador",
-  "plugin.browser.status.openHere": "Abrir la página"
+  "plugin.browser.status.openHere": "Abrir la página",
+  "plugin.browser.print.preparing": "Preparando la impresión…"
 }

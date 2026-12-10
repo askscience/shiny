@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Je nieuwste pdf's: tik erop om er een te lezen",
   "plugin.pdf.widget.label": "Pdf's",
   "plugin.pdf.widget.empty": "Nog geen pdf's",
-  "plugin.pdf.widget.unavailable": "Nu niet beschikbaar"
+  "plugin.pdf.widget.unavailable": "Nu niet beschikbaar",
+  "plugin.pdf.toolbar.print": "Afdrukken…",
+  "plugin.pdf.print.unavailable": "Voor afdrukken is een nieuwere LiteAura nodig"
 }

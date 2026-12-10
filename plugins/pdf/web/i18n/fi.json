@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Uusimmat PDF-tiedostosi: lue napauttamalla",
   "plugin.pdf.widget.label": "PDF:t",
   "plugin.pdf.widget.empty": "Ei vielä PDF-tiedostoja",
-  "plugin.pdf.widget.unavailable": "Ei juuri nyt saatavilla"
+  "plugin.pdf.widget.unavailable": "Ei juuri nyt saatavilla",
+  "plugin.pdf.toolbar.print": "Tulosta…",
+  "plugin.pdf.print.unavailable": "Tulostus vaatii uudemman LiteAuran"
 }

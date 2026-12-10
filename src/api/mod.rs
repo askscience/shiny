@@ -12,6 +12,7 @@ pub mod trips;
 pub mod map_tiles;
 pub mod map_vector;
 pub mod gps;
+pub mod print;
 pub mod guidance;
 pub mod locations;
 pub mod diary;
@@ -785,6 +786,14 @@ pub fn build_router(state: AppState) -> Router {
         // Latest host GPS fix from gpsd (or the opt-in mock).
         .route("/api/gps", get(gps::current))
         .route("/api/gps/smooth", post(gps::smooth))
+        // System printing over CUPS (the shared print dialog).
+        .route("/api/print", post(print::print_file))
+        .route("/api/print/printers", get(print::printers))
+        .route("/api/print/document", post(print::print_document))
+        .route("/api/print/spool", post(print::spool))
+        .route("/api/print/spool/:name", get(print::spool_file))
+        .route("/api/print/jobs", get(print::jobs))
+        .route("/api/print/jobs/:id/:action", post(print::job_action))
         .route("/api/navigate/start", get(trips::navigate_start))
         .route("/api/navigate/guide", post(guidance::start).get(guidance::current))
         .route("/api/navigate/progress", post(guidance::progress))

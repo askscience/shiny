@@ -204,7 +204,7 @@ returns it as data; the window hears the outcome through core's
 |---|---|---|---|
 | `browser_find` | `{ query: string, backwards?: bool }` | `{ query, backwards }` | Opens the find bar with the query and highlights the first (or previous) match; an empty query closes the bar |
 | `browser_zoom` | `{ level: "in" \| "out" \| "reset" \| number, host?: string }` | `{ level }`, plus `{ host, zoom }` when `host` was given | Without `host`: steps or sets the active tab's site and remembers it. With `host`: the level is stored server-side right away and applied to open tabs of that site |
-| `browser_print` | `{}` | `{}` | Prints the active page to a PDF in Files → Downloads (needs the shell's `print` op) |
+| `browser_print` | `{}` | `{}` | Opens the print dialog on the active page (printer or Save as PDF to Files → Downloads; needs the shell's `print` op) |
 
 A number for `level` is a percent (`150`), or a factor when it is 5 or less
 (`1.5`); it is clamped to 25 to 500.

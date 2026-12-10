@@ -305,8 +305,11 @@ are accepted from the hand-off.
 - **Zoom** (Ctrl + `=` / `-` / `0`, the menu's zoom row, or `browser_zoom`):
   the ladder 25% to 300% (any 25% to 500% through the tool), remembered per
   site in `browser_site_zoom` (`GET`/`POST /api/browser/zoom`).
-- **Print to PDF** (Ctrl+P, the menu, or `browser_print`): the page is printed
-  by Chromium into Files → Downloads.
+- **Print** (Ctrl+P, the menu, or `browser_print`): Chromium renders the page
+  into a spool PDF (`POST /api/print/spool`) and the shell's print dialog
+  (core `printDialog.js`, [api/print.md](../../../docs/api/print.md)) opens on
+  it: a printer, or *Save as PDF*, which keeps the old copy in Files →
+  Downloads. A host without the print service saves to Downloads directly.
 
 The page is a native view, so each feature has two paths (see
 [`window.md`](window.md#find-zoom-and-print)): native shell ops when the shell

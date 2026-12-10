@@ -983,3 +983,103 @@ html[data-wearable] .file-picker-actions .ui-btn > span:not(.ui-icon, .ui-spinne
   .file-picker-img,
   .file-picker-check { transition: none; }
 }
+
+/* ── Print dialog (web/js/printDialog.js) ───────────────────────────
+   Preview on the left, choices on the right; one column on phones. */
+.print-dialog {
+  width: min(720px, calc(100vw - 32px));
+  height: min(540px, calc(100vh - 48px));
+}
+.print-dialog .ui-floating-body { gap: 10px; padding: 8px 14px 14px; min-height: 0; }
+.print-dialog.is-busy { cursor: progress; }
+.print-layout {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+  overflow: auto;
+}
+.print-preview {
+  flex: 0 0 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.print-preview[hidden] { display: none; }
+.print-preview-page {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 4px 14px rgb(0 0 0 / 0.1);
+}
+.print-preview-page { max-height: calc(100% - 44px); width: auto; max-width: 100%; }
+.print-preview-nav { display: flex; align-items: center; gap: 6px; }
+.print-preview-nav[hidden] { display: none; }
+.print-preview-label { min-width: 64px; text-align: center; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.print-form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.print-form > [hidden] { display: none; }
+.print-status { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+.print-status.is-problem { color: var(--danger, #d64545); }
+.print-copies { width: 96px; }
+.print-pages { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.print-pages-input { flex: 1; min-width: 120px; }
+.print-pages-input[hidden] { display: none; }
+.print-empty .ui-empty { padding: 18px 0 4px; }
+.print-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--glass-border);
+}
+.print-summary { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.print-actions .ui-btn { flex: none; }
+
+/* Phone: a bottom sheet like the file picker; the preview goes on top. */
+html[data-phone='1'] .print-dialog.ui-floating {
+  left: 0 !important;
+  right: 0;
+  top: auto !important;
+  bottom: 0;
+  width: 100%;
+  height: min(88dvh, calc(100dvh - 24px));
+  border-width: 1px 0 0;
+  border-radius: 24px 24px 0 0;
+}
+html[data-phone='1'] .print-dialog .ui-floating-head { display: none; }
+html[data-phone='1'] .print-dialog::before {
+  content: '';
+  flex: none;
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin: 8px 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+html[data-phone='1'] .print-dialog .ui-floating-body {
+  padding: 6px max(14px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-right));
+}
+/* Narrow: a small page on top, the choices under it. */
+html[data-phone='1'] .print-layout { flex-direction: column; }
+html[data-phone='1'] .print-preview { flex: none; padding: 8px; }
+html[data-phone='1'] .print-preview-page { max-height: 26dvh; }
+@media (max-width: 560px) {
+  .print-layout { flex-direction: column; }
+  .print-preview { flex: none; padding: 8px; }
+  .print-preview-page { max-height: 26vh; }
+}

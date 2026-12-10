@@ -314,5 +314,7 @@
   "plugin.pdf.widget.recent.description": "Jūsų naujausi PDF: bakstelėkite vieną, kad perskaitytumėte",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Dar nėra PDF",
-  "plugin.pdf.widget.unavailable": "Šiuo metu nepasiekiama"
+  "plugin.pdf.widget.unavailable": "Šiuo metu nepasiekiama",
+  "plugin.pdf.toolbar.print": "Spausdinti…",
+  "plugin.pdf.print.unavailable": "Spausdinimui reikia naujesnės LiteAura"
 }

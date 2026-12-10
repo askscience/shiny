@@ -164,7 +164,7 @@
   "plugin.browser.zoom.out": "Oddálit",
   "plugin.browser.zoom.reset": "Obnovit velikost",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Tisk do PDF",
+  "plugin.browser.print.menu": "Tisk…",
   "plugin.browser.print.unsupported": "Tisk vyžaduje novější LiteAura",
   "plugin.browser.print.working": "Tisk…",
   "plugin.browser.print.saved": "{name} uloženo do Stažených",
@@ -176,5 +176,6 @@
   "plugin.browser.widget.unavailable": "Záložky nejsou dostupné",
   "plugin.browser.widget.empty": "Zatím žádné záložky",
   "plugin.browser.widget.openBrowser": "Otevřít Prohlížeč",
-  "plugin.browser.status.openHere": "Otevřít stránku"
+  "plugin.browser.status.openHere": "Otevřít stránku",
+  "plugin.browser.print.preparing": "Příprava tisku…"
 }

@@ -164,7 +164,7 @@
   "plugin.browser.zoom.out": "Oddialiť",
   "plugin.browser.zoom.reset": "Obnoviť veľkosť",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Tlač do PDF",
+  "plugin.browser.print.menu": "Tlač…",
   "plugin.browser.print.unsupported": "Tlač vyžaduje novšiu LiteAura",
   "plugin.browser.print.working": "Tlačí sa…",
   "plugin.browser.print.saved": "{name} uložené do Stiahnutých",
@@ -176,5 +176,6 @@
   "plugin.browser.widget.unavailable": "Záložky nie sú dostupné",
   "plugin.browser.widget.empty": "Zatiaľ žiadne záložky",
   "plugin.browser.widget.openBrowser": "Otvoriť Prehliadač",
-  "plugin.browser.status.openHere": "Otvoriť stránku"
+  "plugin.browser.status.openHere": "Otvoriť stránku",
+  "plugin.browser.print.preparing": "Príprava tlače…"
 }

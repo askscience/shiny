@@ -314,5 +314,7 @@
   "plugin.pdf.widget.recent.description": "Vaše najnovšie PDF: ťuknutím jedno prečítate",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Zatiaľ žiadne PDF",
-  "plugin.pdf.widget.unavailable": "Teraz nie je k dispozícii"
+  "plugin.pdf.widget.unavailable": "Teraz nie je k dispozícii",
+  "plugin.pdf.toolbar.print": "Tlač…",
+  "plugin.pdf.print.unavailable": "Tlač vyžaduje novšiu LiteAuru"
 }

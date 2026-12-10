@@ -310,5 +310,7 @@
   "plugin.pdf.widget.recent.description": "Vos derniers PDF : touchez-en un pour le lire",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Aucun PDF pour l'instant",
-  "plugin.pdf.widget.unavailable": "Indisponible pour le moment"
+  "plugin.pdf.widget.unavailable": "Indisponible pour le moment",
+  "plugin.pdf.toolbar.print": "Imprimer…",
+  "plugin.pdf.print.unavailable": "L'impression nécessite une version plus récente de LiteAura"
 }

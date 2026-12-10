@@ -314,5 +314,7 @@
   "plugin.pdf.widget.recent.description": "Ваши последние PDF: коснитесь, чтобы прочитать",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "PDF пока нет",
-  "plugin.pdf.widget.unavailable": "Сейчас недоступно"
+  "plugin.pdf.widget.unavailable": "Сейчас недоступно",
+  "plugin.pdf.toolbar.print": "Печать…",
+  "plugin.pdf.print.unavailable": "Для печати нужна более новая версия LiteAura"
 }

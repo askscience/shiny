@@ -310,5 +310,7 @@
   "plugin.pdf.widget.recent.description": "Your latest PDFs: tap one to read it",
   "plugin.pdf.widget.label": "PDFs",
   "plugin.pdf.widget.empty": "No PDFs yet",
-  "plugin.pdf.widget.unavailable": "Not available right now"
+  "plugin.pdf.widget.unavailable": "Not available right now",
+  "plugin.pdf.toolbar.print": "Print…",
+  "plugin.pdf.print.unavailable": "Printing needs a newer LiteAura"
 }

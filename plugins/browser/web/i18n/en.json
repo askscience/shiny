@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Zoom out",
   "plugin.browser.zoom.reset": "Reset zoom",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Print to PDF",
+  "plugin.browser.print.menu": "Print…",
   "plugin.browser.print.unsupported": "Printing needs a newer LiteAura",
   "plugin.browser.print.working": "Printing…",
   "plugin.browser.print.saved": "Saved {name} to Downloads",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Bookmarks not available",
   "plugin.browser.widget.empty": "No bookmarks yet",
   "plugin.browser.widget.openBrowser": "Open Browser",
-  "plugin.browser.status.openHere": "Open the page"
+  "plugin.browser.status.openHere": "Open the page",
+  "plugin.browser.print.preparing": "Preparing to print…"
 }

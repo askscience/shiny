@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Dine nyeste PDF'er: tryk på en for at læse den",
   "plugin.pdf.widget.label": "PDF'er",
   "plugin.pdf.widget.empty": "Ingen PDF'er endnu",
-  "plugin.pdf.widget.unavailable": "Ikke tilgængelig lige nu"
+  "plugin.pdf.widget.unavailable": "Ikke tilgængelig lige nu",
+  "plugin.pdf.toolbar.print": "Udskriv…",
+  "plugin.pdf.print.unavailable": "Udskrivning kræver en nyere LiteAura"
 }

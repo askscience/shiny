@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Dina senaste PDF:er: tryck på en för att läsa den",
   "plugin.pdf.widget.label": "PDF:er",
   "plugin.pdf.widget.empty": "Inga PDF:er än",
-  "plugin.pdf.widget.unavailable": "Inte tillgänglig just nu"
+  "plugin.pdf.widget.unavailable": "Inte tillgänglig just nu",
+  "plugin.pdf.toolbar.print": "Skriv ut…",
+  "plugin.pdf.print.unavailable": "Utskrift kräver en nyare LiteAura"
 }

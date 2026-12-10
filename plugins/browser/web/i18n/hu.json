@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Kicsinyítés",
   "plugin.browser.zoom.reset": "Nagyítás visszaállítása",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Nyomtatás PDF-be",
+  "plugin.browser.print.menu": "Nyomtatás…",
   "plugin.browser.print.unsupported": "A nyomtatáshoz újabb LiteAura kell",
   "plugin.browser.print.working": "Nyomtatás…",
   "plugin.browser.print.saved": "{name} mentve a Letöltésekbe",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "A könyvjelzők nem érhetők el",
   "plugin.browser.widget.empty": "Még nincsenek könyvjelzők",
   "plugin.browser.widget.openBrowser": "Böngésző megnyitása",
-  "plugin.browser.status.openHere": "Oldal megnyitása"
+  "plugin.browser.status.openHere": "Oldal megnyitása",
+  "plugin.browser.print.preparing": "Nyomtatás előkészítése…"
 }

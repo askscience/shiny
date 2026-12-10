@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Deine neuesten PDFs: tippe auf eins, um es zu lesen",
   "plugin.pdf.widget.label": "PDFs",
   "plugin.pdf.widget.empty": "Noch keine PDFs",
-  "plugin.pdf.widget.unavailable": "Gerade nicht verfügbar"
+  "plugin.pdf.widget.unavailable": "Gerade nicht verfügbar",
+  "plugin.pdf.toolbar.print": "Drucken…",
+  "plugin.pdf.print.unavailable": "Zum Drucken wird ein neueres LiteAura benötigt"
 }

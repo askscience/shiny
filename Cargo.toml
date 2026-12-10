@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/shiny-plugin-sdk", "crates/shiny-plugin-protocol", "crates/shiny-osm", "crates/liteaura-core", "crates/shiny-filter", "crates/shiny-filter-core", "crates/shiny-installer-protocol", "crates/shiny-installer-helper", "crates/liteaura", "crates/liteaura-mac", "crates/shiny-auth", "crates/shiny-iroh-client", "crates/shiny-iroh-proto", "crates/shiny-server-mode", "crates/shiny-dsp", "crates/shiny-vault", "crates/capture-render", "plugins/traveler", "plugins/hello", "plugins/word", "plugins/keyboard", "plugins/youtube", "plugins/calc", "plugins/impress", "plugins/mail", "plugins/calendar", "plugins/calculator", "plugins/studio", "plugins/pdf", "plugins/browser", "plugins/files", "plugins/terminal", "plugins/updates", "plugins/installer", "plugins/capture", "plugins/oorbit", "crates/oorbit-sim", "plugins/happywalk", "plugins/notes", "plugins/tasks", "plugins/contacts", "plugins/music", "plugins/videos", "plugins/photos", "plugins/reader", "plugins/feeds", "plugins/recorder", "plugins/screenshot", "plugins/monitor", "plugins/clock", "plugins/editor"]
+members = [".", "crates/shiny-plugin-sdk", "crates/shiny-plugin-protocol", "crates/shiny-osm", "crates/shiny-print", "crates/liteaura-core", "crates/shiny-filter", "crates/shiny-filter-core", "crates/shiny-installer-protocol", "crates/shiny-installer-helper", "crates/liteaura", "crates/liteaura-mac", "crates/shiny-auth", "crates/shiny-iroh-client", "crates/shiny-iroh-proto", "crates/shiny-server-mode", "crates/shiny-dsp", "crates/shiny-vault", "crates/capture-render", "plugins/traveler", "plugins/hello", "plugins/word", "plugins/keyboard", "plugins/youtube", "plugins/calc", "plugins/impress", "plugins/mail", "plugins/calendar", "plugins/calculator", "plugins/studio", "plugins/pdf", "plugins/browser", "plugins/files", "plugins/terminal", "plugins/updates", "plugins/installer", "plugins/capture", "plugins/oorbit", "crates/oorbit-sim", "plugins/happywalk", "plugins/notes", "plugins/tasks", "plugins/contacts", "plugins/music", "plugins/videos", "plugins/photos", "plugins/reader", "plugins/feeds", "plugins/recorder", "plugins/screenshot", "plugins/monitor", "plugins/clock", "plugins/editor"]
 resolver = "2"
 
 # Vendored libsqlite3-sys, patched to link the SYSTEM SQLite (one shared
@@ -87,6 +87,7 @@ hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
 http-body-util = "0.1"
 shiny-osm = { path = "crates/shiny-osm" }
+shiny-print = { path = "crates/shiny-print" }
 libloading = "0.8"
 toml = "0.8"
 arc-swap = "1.7"

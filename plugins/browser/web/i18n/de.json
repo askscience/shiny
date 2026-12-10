@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Verkleinern",
   "plugin.browser.zoom.reset": "Zoom zurücksetzen",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Als PDF drucken",
+  "plugin.browser.print.menu": "Drucken…",
   "plugin.browser.print.unsupported": "Zum Drucken wird ein neueres LiteAura benötigt",
   "plugin.browser.print.working": "Wird gedruckt…",
   "plugin.browser.print.saved": "{name} in Downloads gespeichert",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Lesezeichen nicht verfügbar",
   "plugin.browser.widget.empty": "Noch keine Lesezeichen",
   "plugin.browser.widget.openBrowser": "Browser öffnen",
-  "plugin.browser.status.openHere": "Seite öffnen"
+  "plugin.browser.status.openHere": "Seite öffnen",
+  "plugin.browser.print.preparing": "Druck wird vorbereitet…"
 }

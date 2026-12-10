@@ -312,5 +312,7 @@
   "plugin.pdf.widget.recent.description": "Jūsu jaunākie PDF: pieskarieties vienam, lai to izlasītu",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Vēl nav PDF",
-  "plugin.pdf.widget.unavailable": "Pašlaik nav pieejams"
+  "plugin.pdf.widget.unavailable": "Pašlaik nav pieejams",
+  "plugin.pdf.toolbar.print": "Drukāt…",
+  "plugin.pdf.print.unavailable": "Drukāšanai nepieciešama jaunāka LiteAura"
 }

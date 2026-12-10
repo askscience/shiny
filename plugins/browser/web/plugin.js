@@ -1724,7 +1724,7 @@ function buildBrowserMenu() {
     buildZoomRow(),
     menuItem('ui/doc', t('plugin.browser.print.menu', null, 'Print to PDF'), () => {
       closeBrowserMenu();
-      printPage();
+      void printPage();
     }),
     popoverSeparator(),
     menuItem('ui/history', t('plugin.browser.history.title', null, 'History'), () => {
@@ -3341,10 +3341,10 @@ export function browserContextMenu() {
     },
     {
       type: 'item',
-      label: t('plugin.browser.print.menu', null, 'Print to PDF'),
-      icon: 'ui/doc',
+      label: t('plugin.browser.print.menu', null, 'Print…'),
+      icon: 'ui/printer',
       disabled: !activeTab()?.native,
-      onClick: () => printPage(),
+      onClick: () => void printPage(),
     },
     {
       type: 'item',
@@ -3535,13 +3535,46 @@ function buildZoomRow() {
  * op (`__liteauraCaps.viewPrint`); without it the user is told why nothing
  * happens rather than left guessing.
  */
-function printPage() {
+/**
+ * The page the shell is turning into a PDF for the print dialog:
+ * `{ tabId, name, title }`, or null when a print just saves to Downloads.
+ */
+let pendingPrint = null;
+
+/**
+ * Print the page: the shell renders it to a spool PDF, then the shared print
+ * dialog (core `printDialog.js`) sends it to a printer, with "Save as PDF"
+ * keeping the old copy in Downloads. A host without the print service (or
+ * the dialog) saves to Downloads straight away, as before.
+ */
+async function printPage() {
   const tab = activeTab();
   if (!tab?.native || !/^https?:/i.test(tab.url || '')) return;
   if (!shellCaps().viewPrint) {
     toast(t('plugin.browser.print.unsupported', null, 'Printing needs a newer LiteAura'), { type: 'info' });
     return;
   }
+  if (pendingPrint) return;
+  let spool = null;
+  try {
+    const dialog = await import('../../js/printDialog.js');
+    spool = await dialog.spoolPath();
+  } catch {
+    spool = null;
+  }
+  if (!spool?.path) {
+    savePageAsPdf(tab);
+    return;
+  }
+  pendingPrint = { tabId: tab.id, name: spool.name, title: tab.title || '' };
+  // A shell that never answers must not block the next print.
+  setTimeout(() => { if (pendingPrint?.name === spool.name) { pendingPrint = null; setStatus(''); } }, 60000);
+  nativeSend({ op: 'print', id: tab.id, path: spool.path });
+  setStatus(t('plugin.browser.print.preparing', null, 'Preparing to print…'));
+}
+
+/** The old print: a PDF of the page in Downloads. */
+function savePageAsPdf(tab) {
   const dir = String(browserSettings.downloadsDir || '').replace(/\/+$/, '');
   const name = printFileName(tab.title, tab.url);
   nativeSend({ op: 'print', id: tab.id, path: dir ? `${dir}/${name}` : name });
@@ -3551,6 +3584,26 @@ function printPage() {
 /** The shell finished a `print`: `{ ok, path?, error? }`. */
 function onPrinted(event) {
   setStatus('');
+  const job = pendingPrint;
+  if (job) {
+    pendingPrint = null;
+    if (!event.ok) {
+      toast(t('plugin.browser.print.failed', null, 'Could not print the page'), { type: 'error' });
+      return;
+    }
+    const path = String(event.path || '');
+    const name = path.split('/').pop() || job.name;
+    void import('../../js/printDialog.js').then(({ openPrintDialog }) => openPrintDialog({
+      title: job.title,
+      source: { path },
+      preview: `/api/print/spool/${encodeURIComponent(name)}`,
+      onSavePdf: () => {
+        const tab = tabs.find((x) => x.id === job.tabId);
+        if (tab?.native) savePageAsPdf(tab);
+      },
+    }));
+    return;
+  }
   if (event.ok) {
     const name = String(event.path || '').split('/').pop() || '';
     toast(t('plugin.browser.print.saved', { name }, `Saved ${name} to Downloads`), { type: 'info', duration: 3000 });
@@ -3605,7 +3658,7 @@ function runShortcut(action) {
   else if (action === 'zoom-in') zoomBy(1);
   else if (action === 'zoom-out') zoomBy(-1);
   else if (action === 'zoom-reset') setZoom(ZOOM_DEFAULT);
-  else if (action === 'print') printPage();
+  else if (action === 'print') void printPage();
   else if (action === 'find-close') findBar?.hide();
 }
 
@@ -3633,7 +3686,7 @@ function onAgentActions(event) {
         if (tab?.native) setZoom(resolveZoomRequest(tabZoomLevel(tab), data.level));
       }
     } else if (action.action === 'browser_print') {
-      printPage();
+      void printPage();
     }
   }
 }

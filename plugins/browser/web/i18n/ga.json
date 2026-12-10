@@ -166,7 +166,7 @@
   "plugin.browser.zoom.out": "Súmáil amach",
   "plugin.browser.zoom.reset": "Athshocraigh an tsúmáil",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Priontáil go PDF",
+  "plugin.browser.print.menu": "Priontáil…",
   "plugin.browser.print.unsupported": "Teastaíonn leagan níos nuaí de LiteAura le priontáil",
   "plugin.browser.print.working": "Á phriontáil…",
   "plugin.browser.print.saved": "Sábháladh {name} in Íoslódálacha",
@@ -178,5 +178,6 @@
   "plugin.browser.widget.unavailable": "Níl leabharmharcanna ar fáil",
   "plugin.browser.widget.empty": "Gan leabharmharcanna fós",
   "plugin.browser.widget.openBrowser": "Oscail Brabhsálaí",
-  "plugin.browser.status.openHere": "Oscail an leathanach"
+  "plugin.browser.status.openHere": "Oscail an leathanach",
+  "plugin.browser.print.preparing": "Ag ullmhú le priontáil…"
 }

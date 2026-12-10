@@ -10,6 +10,12 @@
   live account, the installed account and `install-linux-session.sh`'s user
   join the `lpadmin` and `scanner` groups, as does any account made later
   with `adduser` on the live image and installed systems.
+- Printing from LiteAura: a print service in the server (CUPS over IPP,
+  new `crates/shiny-print`, routes under `/api/print`) and one shared print
+  dialog with a page preview, printer state (out of paper, offline, ink
+  low), copies, pages, colour, paper and two-sided printing. The Browser's
+  Print now opens it (Save as PDF keeps the old copy in Downloads) and PDF
+  has a Print button. See `docs/api/print.md`.
 
 ### Published plugins
 

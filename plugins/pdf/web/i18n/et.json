@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Sinu uusimad PDF-id: puuduta ühte, et seda lugeda",
   "plugin.pdf.widget.label": "PDF-id",
   "plugin.pdf.widget.empty": "PDF-e veel pole",
-  "plugin.pdf.widget.unavailable": "Praegu pole saadaval"
+  "plugin.pdf.widget.unavailable": "Praegu pole saadaval",
+  "plugin.pdf.toolbar.print": "Prindi…",
+  "plugin.pdf.print.unavailable": "Printimiseks on vaja uuemat LiteAurat"
 }

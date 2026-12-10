@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Vähenda",
   "plugin.browser.zoom.reset": "Lähtesta suum",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Prindi PDF-iks",
+  "plugin.browser.print.menu": "Prindi…",
   "plugin.browser.print.unsupported": "Printimiseks on vaja uuemat LiteAurat",
   "plugin.browser.print.working": "Prinditakse…",
   "plugin.browser.print.saved": "{name} salvestati allalaadimistesse",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Järjehoidjad pole saadaval",
   "plugin.browser.widget.empty": "Järjehoidjaid veel pole",
   "plugin.browser.widget.openBrowser": "Ava Brauser",
-  "plugin.browser.status.openHere": "Ava leht"
+  "plugin.browser.status.openHere": "Ava leht",
+  "plugin.browser.print.preparing": "Printimise ettevalmistamine…"
 }

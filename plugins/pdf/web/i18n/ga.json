@@ -318,5 +318,7 @@
   "plugin.pdf.widget.recent.description": "Na PDFanna is déanaí agat: tapáil ceann chun é a léamh",
   "plugin.pdf.widget.label": "PDFanna",
   "plugin.pdf.widget.empty": "Níl aon PDF ann fós",
-  "plugin.pdf.widget.unavailable": "Níl sé ar fáil faoi láthair"
+  "plugin.pdf.widget.unavailable": "Níl sé ar fáil faoi láthair",
+  "plugin.pdf.toolbar.print": "Priontáil…",
+  "plugin.pdf.print.unavailable": "Tá leagan níos nuaí de LiteAura ag teastáil le priontáil"
 }

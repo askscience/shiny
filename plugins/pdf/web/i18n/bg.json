@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Най-новите ви PDF файлове: докоснете някой, за да го прочетете",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Още няма PDF файлове",
-  "plugin.pdf.widget.unavailable": "В момента не е налично"
+  "plugin.pdf.widget.unavailable": "В момента не е налично",
+  "plugin.pdf.toolbar.print": "Печат…",
+  "plugin.pdf.print.unavailable": "За печат е нужна по-нова версия на LiteAura"
 }

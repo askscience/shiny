@@ -166,7 +166,7 @@
   "plugin.browser.zoom.out": "Ċekken",
   "plugin.browser.zoom.reset": "Irrisettja ż-żum",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Ipprintja f'PDF",
+  "plugin.browser.print.menu": "Ipprintja…",
   "plugin.browser.print.unsupported": "Biex tipprintja trid verżjoni aktar ġdida ta' LiteAura",
   "plugin.browser.print.working": "Qed jipprintja…",
   "plugin.browser.print.saved": "{name} ġie ssejvjat f'Downloads",
@@ -178,5 +178,6 @@
   "plugin.browser.widget.unavailable": "Il-bookmarks mhumiex disponibbli",
   "plugin.browser.widget.empty": "Għad m’hemmx bookmarks",
   "plugin.browser.widget.openBrowser": "Iftaħ il-Browser",
-  "plugin.browser.status.openHere": "Iftaħ il-paġna"
+  "plugin.browser.status.openHere": "Iftaħ il-paġna",
+  "plugin.browser.print.preparing": "Qed jipprepara biex jipprintja…"
 }

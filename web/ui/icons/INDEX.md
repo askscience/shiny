@@ -165,6 +165,7 @@ Core UI and the Files plugin: windows, folders, file types, navigation. Folder a
 | ![](ui/plus.svg) | `ui/plus` | `— in-house` |
 | ![](ui/power.svg) | `ui/power` | `actions/symbolic/system-shutdown-symbolic.svg` |
 | ![](ui/present.svg) | `ui/present` | `— in-house` |
+| ![](ui/printer.svg) | `ui/printer` | drawn for LiteAura (the shared print dialog) |
 | ![](ui/properties.svg) | `ui/properties` | `— in-house` |
 | ![](ui/puzzle.svg) | `ui/puzzle` | `actions/symbolic/extension-symbolic.svg` |
 | ![](ui/ramp-left.svg) | `ui/ramp-left` | `— in-house` |
@@ -250,7 +251,7 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/hello.svg) | `apps/hello` | `actions/symbolic/lucide-smile-plus-symbolic.svg` |
 | ![](apps/image.svg) | `apps/image` | `apps/symbolic/shotwell-symbolic.svg` |
 | ![](apps/impress.svg) | `apps/impress` | `apps/symbolic/libreoffice-impress-symbolic.svg` |
-| ![](apps/installer.svg) | `apps/installer` | drawn for LiteAura (drive with a down arrow) |
+| ![](apps/installer.svg) | `apps/installer` | `— in-house` |
 | ![](apps/keyboard.svg) | `apps/keyboard` | `apps/symbolic/preferences-desktop-keyboard-symbolic.svg` |
 | ![](apps/mail.svg) | `apps/mail` | `apps/symbolic/kmail-symbolic.svg` |
 | ![](apps/monitor.svg) | `apps/monitor` | `apps/symbolic/utilities-system-monitor-symbolic.svg` |
@@ -258,7 +259,7 @@ Default icon for each bundled plugin (`pluginIconEl`), shown in the top-bar tray
 | ![](apps/notes.svg) | `apps/notes` | `apps/symbolic/knotes-symbolic.svg` |
 | ![](apps/pdf.svg) | `apps/pdf` | `mimetypes/symbolic/x-office-document-symbolic.svg` |
 | ![](apps/photos.svg) | `apps/photos` | `apps/symbolic/multimedia-photo-viewer-symbolic.svg` |
-| ![](apps/plugins.svg) | `apps/plugins` | drawn for LiteAura (four tiles with a plus) |
+| ![](apps/plugins.svg) | `apps/plugins` | `— in-house` |
 | ![](apps/radio.svg) | `apps/radio` | `apps/symbolic/de.haeckerfelix.gradio-symbolic.svg` |
 | ![](apps/reader.svg) | `apps/reader` | `apps/symbolic/accessories-dictionary-symbolic.svg` |
 | ![](apps/recorder.svg) | `apps/recorder` | `devices/symbolic/audio-input-microphone-symbolic.svg` |

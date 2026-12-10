@@ -316,7 +316,7 @@ plugin's `screenshot-*` for Print Screen, is replayed as a `keydown` on the
 document from the event's `key` / `code` / modifier fields, so that plugin's own
 listener handles it. The shell's protocol is in
 [kiosk-shell.md](../../../docs/deployment/kiosk-shell.md). The menu has *Find in page*, a
-zoom row (minus, the level which resets to 100%, plus) and *Print to PDF*; the
+zoom row (minus, the level which resets to 100%, plus) and *Print…*; the
 right-click menu has Find and Print. The find bar is one of
 `browserPopovers()`, so the page is masked under it. Per-site levels load from
 `GET /api/browser/zoom` at mount and are saved with `POST /api/browser/zoom`.

@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "Τα πιο πρόσφατα PDF σας: πατήστε ένα για να το διαβάσετε",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Δεν υπάρχουν PDF ακόμη",
-  "plugin.pdf.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή"
+  "plugin.pdf.widget.unavailable": "Μη διαθέσιμο αυτή τη στιγμή",
+  "plugin.pdf.toolbar.print": "Εκτύπωση…",
+  "plugin.pdf.print.unavailable": "Η εκτύπωση χρειάζεται νεότερο LiteAura"
 }

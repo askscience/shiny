@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Zoom ud",
   "plugin.browser.zoom.reset": "Nulstil zoom",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Udskriv til PDF",
+  "plugin.browser.print.menu": "Udskriv…",
   "plugin.browser.print.unsupported": "Udskrivning kræver en nyere LiteAura",
   "plugin.browser.print.working": "Udskriver…",
   "plugin.browser.print.saved": "{name} gemt i Overførsler",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Bogmærker er ikke tilgængelige",
   "plugin.browser.widget.empty": "Ingen bogmærker endnu",
   "plugin.browser.widget.openBrowser": "Åbn Browser",
-  "plugin.browser.status.openHere": "Åbn siden"
+  "plugin.browser.status.openHere": "Åbn siden",
+  "plugin.browser.print.preparing": "Forbereder udskrivning…"
 }

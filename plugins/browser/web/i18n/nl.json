@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Uitzoomen",
   "plugin.browser.zoom.reset": "Zoom herstellen",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Afdrukken als PDF",
+  "plugin.browser.print.menu": "Afdrukken…",
   "plugin.browser.print.unsupported": "Voor afdrukken is een nieuwere LiteAura nodig",
   "plugin.browser.print.working": "Bezig met afdrukken…",
   "plugin.browser.print.saved": "{name} opgeslagen in Downloads",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Bladwijzers niet beschikbaar",
   "plugin.browser.widget.empty": "Nog geen bladwijzers",
   "plugin.browser.widget.openBrowser": "Browser openen",
-  "plugin.browser.status.openHere": "Pagina openen"
+  "plugin.browser.status.openHere": "Pagina openen",
+  "plugin.browser.print.preparing": "Afdrukken voorbereiden…"
 }

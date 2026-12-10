@@ -6965,6 +6965,7 @@ dependencies = [
  "shiny-osm",
  "shiny-plugin-protocol",
  "shiny-plugin-sdk",
+ "shiny-print",
  "sqlx",
  "tar",
  "tempfile",
@@ -7511,6 +7512,13 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "zip 0.6.6",
+]
+
+[[package]]
+name = "shiny-print"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

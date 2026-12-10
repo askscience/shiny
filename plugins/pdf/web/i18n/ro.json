@@ -312,5 +312,7 @@
   "plugin.pdf.widget.recent.description": "Cele mai noi PDF-uri: atinge unul ca să-l citești",
   "plugin.pdf.widget.label": "PDF-uri",
   "plugin.pdf.widget.empty": "Încă niciun PDF",
-  "plugin.pdf.widget.unavailable": "Indisponibil acum"
+  "plugin.pdf.widget.unavailable": "Indisponibil acum",
+  "plugin.pdf.toolbar.print": "Imprimă…",
+  "plugin.pdf.print.unavailable": "Imprimarea necesită o versiune mai nouă de LiteAura"
 }

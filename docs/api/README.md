@@ -11,6 +11,7 @@ here disagrees with the code, the code wins. Area-specific references:
 - [Voice](voice.md)
 - [Host](host.md)
 - [Travel](travel.md)
+- [Printing](print.md)
 - Desktop search (`/api/search/local`, `/api/search/local/status`,
   `/api/search/local/rebuild`, `/api/search/items` for plugins): see
   [desktop-search.md](../core/desktop-search.md).

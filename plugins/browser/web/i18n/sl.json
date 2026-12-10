@@ -164,7 +164,7 @@
   "plugin.browser.zoom.out": "Pomanjšaj",
   "plugin.browser.zoom.reset": "Ponastavi povečavo",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Natisni v PDF",
+  "plugin.browser.print.menu": "Natisni…",
   "plugin.browser.print.unsupported": "Za tiskanje je potreben novejši LiteAura",
   "plugin.browser.print.working": "Tiskanje…",
   "plugin.browser.print.saved": "{name} shranjeno v Prenose",
@@ -176,5 +176,6 @@
   "plugin.browser.widget.unavailable": "Zaznamki niso na voljo",
   "plugin.browser.widget.empty": "Še ni zaznamkov",
   "plugin.browser.widget.openBrowser": "Odpri Brskalnik",
-  "plugin.browser.status.openHere": "Odpri stran"
+  "plugin.browser.status.openHere": "Odpri stran",
+  "plugin.browser.print.preparing": "Pripravljanje tiskanja…"
 }

@@ -314,5 +314,7 @@
   "plugin.pdf.widget.recent.description": "Vaše nejnovější PDF: klepnutím jedno přečtete",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Zatím žádná PDF",
-  "plugin.pdf.widget.unavailable": "Teď není k dispozici"
+  "plugin.pdf.widget.unavailable": "Teď není k dispozici",
+  "plugin.pdf.toolbar.print": "Tisk…",
+  "plugin.pdf.print.unavailable": "Tisk vyžaduje novější LiteAuru"
 }

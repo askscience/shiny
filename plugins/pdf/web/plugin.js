@@ -83,6 +83,7 @@ let exportBtn = null;
 let wordBtn = null;
 let freshnessEl = null;
 let commentsBtn = null;
+let printBtn = null;
 let editorToolbarSlot = null;
 const modeBtns = {};
 
@@ -458,6 +459,25 @@ async function getPdfDoc() {
   if (currentPdf?.pdf_id !== id) { void doc.destroy(); throw new Error('stale'); }
   pdfDoc = doc;
   return doc;
+}
+
+/**
+ * Print the open PDF through the shell's print dialog (core
+ * `printDialog.js`); the server sends the bytes to CUPS.
+ */
+async function printCurrentPdf() {
+  if (!currentPdf) return;
+  const id = currentPdf.pdf_id;
+  const title = currentPdf.title || 'Document';
+  try {
+    const [{ openPrintDialog }, blob] = await Promise.all([
+      import('../../js/printDialog.js'),
+      apiFetch(`/api/pdfs/${enc(id)}/file`, { responseType: 'blob' }),
+    ]);
+    await openPrintDialog({ title, source: { blob, type: 'application/pdf' } });
+  } catch {
+    toast(t('plugin.pdf.print.unavailable', null, 'Printing needs a newer LiteAura'), { type: 'error' });
+  }
 }
 
 function setStatus(text) { if (statusEl) statusEl.textContent = text; }
@@ -1395,6 +1415,7 @@ async function openDoc(doc, { page = 0, view: wanted } = {}) {
     comments = [];
     marks = [];
     if (titleInput) titleInput.value = currentPdf.title;
+    if (printBtn) printBtn.disabled = false;
     applyHistory(meta?.history);
     dropPdfDoc();
     lastEntered = '';
@@ -1417,6 +1438,7 @@ async function refreshDocs() {
 function showEmptyWindow() {
   closeEditor();
   currentPdf = null;
+  if (printBtn) printBtn.disabled = true;
   currentPage = 0;
   applyHistory(null);
   setTileGlow(tileEl, null);
@@ -1505,6 +1527,7 @@ async function removeCurrent() {
     await apiFetch(`/api/pdfs/${enc(target.pdf_id)}`, { method: 'DELETE' });
     dropPdfDoc();
     currentPdf = null;
+    if (printBtn) printBtn.disabled = true;
     await openNewest();
   } catch (e) {
     toast(e.message || t('plugin.pdf.toast.deleteFailed', null, 'Could not delete'), { type: 'error' });
@@ -1808,8 +1831,11 @@ export function mountPdfTile() {
 
   const openBtn = toolbarButton('ui/folder-open', t('plugin.pdf.menu.importPdf', null, 'Open a PDF…'), () => void pickPdfFile());
   openBtn.classList.add('pdf-open');
+  printBtn = toolbarButton('ui/printer', t('plugin.pdf.toolbar.print', null, 'Print…'), () => void printCurrentPdf());
+  printBtn.classList.add('pdf-print');
+  printBtn.disabled = true;
 
-  bar.append(docMenuBtn, titleInput, viewSwitch, pdfTools, hist, writeTools, openBtn);
+  bar.append(docMenuBtn, titleInput, viewSwitch, pdfTools, hist, writeTools, printBtn, openBtn);
   tileEl.appendChild(bar);
 
   editorToolbarSlot = document.createElement('div');

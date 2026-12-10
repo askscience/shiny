@@ -160,7 +160,7 @@
   "plugin.browser.zoom.out": "Намаляване",
   "plugin.browser.zoom.reset": "Нулиране на мащаба",
   "plugin.browser.zoom.level": "{level}%",
-  "plugin.browser.print.menu": "Печат в PDF",
+  "plugin.browser.print.menu": "Печат…",
   "plugin.browser.print.unsupported": "За печат е нужна по-нова версия на LiteAura",
   "plugin.browser.print.working": "Печат…",
   "plugin.browser.print.saved": "{name} е запазен в Изтегляния",
@@ -172,5 +172,6 @@
   "plugin.browser.widget.unavailable": "Отметките не са достъпни",
   "plugin.browser.widget.empty": "Все още няма отметки",
   "plugin.browser.widget.openBrowser": "Отвори Браузър",
-  "plugin.browser.status.openHere": "Отваряне на страницата"
+  "plugin.browser.status.openHere": "Отваряне на страницата",
+  "plugin.browser.print.preparing": "Подготовка за печат…"
 }

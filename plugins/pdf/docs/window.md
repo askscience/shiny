@@ -19,11 +19,14 @@ export default {
   written in the old editor), in PDF view page navigation, zoom (click % = fit width), the markup
   tools — comment (C), text box (T), draw (D), shape (R), link (L) — and the
   Comments panel toggle; undo / redo; for documents, "PDF up to date / not
-  updated", **Update PDF** and **Open in Word** (`apps/word`); the
-  **Open a PDF** icon button. There is no New: documents are written in Word.
+  updated", **Update PDF** and **Open in Word** (`apps/word`); **Print**
+  (`ui/printer`, enabled while a document is open: fetches
+  `/api/pdfs/:id/file` and opens the shell's print dialog,
+  `openPrintDialog({ source: { blob } })`, imported lazily so an older host
+  only says printing needs a newer LiteAura); the **Open a PDF** icon button. There is no New: documents are written in Word.
   In a window up to 700px or on a phone it is a compact toolbar
   (`compactToolbar`): the Documents menu, the title and the Comments toggle
-  (`data-keep`) keep the front and Open, history, the markup tools, zoom and
+  (`data-keep`) keep the front and Open, Print, history, the markup tools, zoom and
   the page arrows fold — from the end — into the shared **More** menu (⋯). The
   clusters carry `data-fold` so the folding reaches inside them; the zoom
   readout is `data-foldable`; the page arrows fold whole with their readout,

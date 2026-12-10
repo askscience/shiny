@@ -314,5 +314,7 @@
   "plugin.pdf.widget.recent.description": "Twoje najnowsze pliki PDF: dotknij jednego, aby go przeczytać",
   "plugin.pdf.widget.label": "PDF",
   "plugin.pdf.widget.empty": "Brak plików PDF",
-  "plugin.pdf.widget.unavailable": "Teraz niedostępne"
+  "plugin.pdf.widget.unavailable": "Teraz niedostępne",
+  "plugin.pdf.toolbar.print": "Drukuj…",
+  "plugin.pdf.print.unavailable": "Drukowanie wymaga nowszej wersji LiteAura"
 }

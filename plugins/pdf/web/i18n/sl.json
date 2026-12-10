@@ -316,5 +316,7 @@
   "plugin.pdf.widget.recent.description": "Vaši najnovejši PDF-ji: tapnite enega, da ga preberete",
   "plugin.pdf.widget.label": "PDF-ji",
   "plugin.pdf.widget.empty": "Ni še PDF-jev",
-  "plugin.pdf.widget.unavailable": "Trenutno ni na voljo"
+  "plugin.pdf.widget.unavailable": "Trenutno ni na voljo",
+  "plugin.pdf.toolbar.print": "Natisni…",
+  "plugin.pdf.print.unavailable": "Za tiskanje potrebujete novejšo LiteAuro"
 }

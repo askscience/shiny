@@ -162,7 +162,7 @@
   "plugin.browser.zoom.out": "Smanji",
   "plugin.browser.zoom.reset": "Vrati zumiranje",
   "plugin.browser.zoom.level": "{level} %",
-  "plugin.browser.print.menu": "Ispis u PDF",
+  "plugin.browser.print.menu": "Ispis…",
   "plugin.browser.print.unsupported": "Za ispis je potreban noviji LiteAura",
   "plugin.browser.print.working": "Ispisivanje…",
   "plugin.browser.print.saved": "{name} spremljeno u Preuzimanja",
@@ -174,5 +174,6 @@
   "plugin.browser.widget.unavailable": "Oznake nisu dostupne",
   "plugin.browser.widget.empty": "Još nema oznaka",
   "plugin.browser.widget.openBrowser": "Otvori Preglednik",
-  "plugin.browser.status.openHere": "Otvori stranicu"
+  "plugin.browser.status.openHere": "Otvori stranicu",
+  "plugin.browser.print.preparing": "Priprema ispisa…"
 }

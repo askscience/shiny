@@ -308,5 +308,7 @@
   "plugin.pdf.widget.recent.description": "A legújabb PDF-jei: koppintson egyre az olvasáshoz",
   "plugin.pdf.widget.label": "PDF-ek",
   "plugin.pdf.widget.empty": "Még nincsenek PDF-ek",
-  "plugin.pdf.widget.unavailable": "Most nem érhető el"
+  "plugin.pdf.widget.unavailable": "Most nem érhető el",
+  "plugin.pdf.toolbar.print": "Nyomtatás…",
+  "plugin.pdf.print.unavailable": "A nyomtatáshoz újabb LiteAura szükséges"
 }

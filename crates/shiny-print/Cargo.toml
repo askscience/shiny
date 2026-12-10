@@ -1,0 +1,9 @@
+[package]
+name = "shiny-print"
+version = "0.1.0"
+edition = "2021"
+description = "A small IPP client for the local CUPS: printers, print jobs, the queue"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
