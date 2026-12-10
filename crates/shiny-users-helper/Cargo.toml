@@ -1,0 +1,18 @@
+[package]
+name = "shiny-users-helper"
+version.workspace = true
+edition.workspace = true
+description = "Privileged helper for LiteAura's Settings > Users: create, change and remove Linux accounts"
+license = "MIT"
+
+[[bin]]
+name = "shiny-users-helper"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"

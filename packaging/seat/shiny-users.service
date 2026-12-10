@@ -1,0 +1,28 @@
+[Unit]
+Description=LiteAura account management helper (Settings > Users)
+Documentation=file:/usr/share/doc/liteaura/README.md
+Requires=shiny-users.socket
+After=shiny-users.socket
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/shiny-users-helper
+Environment=SHINY_USERS_SOCK=/run/shiny/users.sock
+Environment=SHINY_USERS_PAM_SERVICE=shiny
+Environment=SHINY_USERS_ADMIN_GROUP=sudo
+Restart=on-failure
+RestartSec=2
+# It edits /etc and /home (adduser, deluser), so no ProtectSystem/ProtectHome.
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+LockPersonality=yes
+RestrictNamespaces=yes
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

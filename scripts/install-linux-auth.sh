@@ -12,6 +12,8 @@
 #   /etc/systemd/system/shiny-auth.service.d/50-greeter.conf
 #                                                 (socket allow-list incl. the
 #                                                 Shiny greeter, when installed)
+#   /usr/local/bin/shiny-users-helper             (Settings > Users, root)
+#   /etc/systemd/system/shiny-users.socket|.service
 #
 # The helper never stores or logs a password and exposes only verify/ping plus
 # `login-session` (the greeter's "start that user's session" request).
@@ -43,6 +45,9 @@ DROPIN=$DROPIN_DIR/20-linux-auth.conf
 AUTH_DROPIN_DIR=/etc/systemd/system/shiny-auth.service.d
 AUTH_DROPIN=$AUTH_DROPIN_DIR/50-greeter.conf
 BIN=/usr/local/bin/shiny-auth
+USERS_BIN=/usr/local/bin/shiny-users-helper
+USERS_SOCKET_UNIT=/etc/systemd/system/shiny-users.socket
+USERS_SERVICE_UNIT=/etc/systemd/system/shiny-users.service
 
 usage() {
     # Print the leading comment block (everything after the shebang until the
@@ -63,7 +68,10 @@ if [ "${1:-}" = "--uninstall" ]; then
     echo "Uninstalling Shiny PAM auth helper…"
     systemctl disable --now shiny-auth.socket 2>/dev/null || true
     systemctl stop shiny-auth.service 2>/dev/null || true
+    systemctl disable --now shiny-users.socket 2>/dev/null || true
+    systemctl stop shiny-users.service 2>/dev/null || true
     rm -f "$SOCKET_UNIT" "$SERVICE_UNIT" "$TMPFILES" "$DROPIN" "$AUTH_DROPIN" "$PAM_FILE" "$BIN"
+    rm -f "$USERS_SOCKET_UNIT" "$USERS_SERVICE_UNIT" "$USERS_BIN"
     rmdir "$DROPIN_DIR" 2>/dev/null || true
     rmdir "$AUTH_DROPIN_DIR" 2>/dev/null || true
     rm -rf /run/shiny
@@ -94,20 +102,21 @@ echo "  repo        : $REPO_DIR"
 # set is exactly the kind of surprise this installer exists to avoid.
 # SKIP_BUILD=1 installs the binary already in target/release.
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
-    echo "Building shiny-auth (release)…"
+    echo "Building shiny-auth and shiny-users-helper (release)…"
     # sudo resets PATH; cargo usually lives in the repo owner's ~/.cargo/bin.
     SERVER_HOME=$(getent passwd "$SERVER_USER" | cut -d: -f6)
     CARGO_PATH="${SERVER_HOME}/.cargo/bin:/usr/local/bin:/usr/bin:/bin"
     if [ "$(id -u)" -eq 0 ]; then
         # Build as the repo owner so cargo uses their toolchain/target dir.
-        env PATH="$CARGO_PATH" sudo -u "$SERVER_USER" -H sh -c "cd '$REPO_DIR' && cargo build --release -p shiny-auth" \
+        env PATH="$CARGO_PATH" sudo -u "$SERVER_USER" -H sh -c "cd '$REPO_DIR' && cargo build --release -p shiny-auth -p shiny-users-helper" \
             || { echo "error: build failed; build it yourself then re-run with SKIP_BUILD=1" >&2; exit 1; }
     else
-        ( cd "$REPO_DIR" && cargo build --release -p shiny-auth ) \
+        ( cd "$REPO_DIR" && cargo build --release -p shiny-auth -p shiny-users-helper ) \
             || { echo "error: build failed" >&2; exit 1; }
     fi
 fi
 install -m 0755 "$REPO_DIR/target/release/shiny-auth" "$BIN"
+install -m 0755 "$REPO_DIR/target/release/shiny-users-helper" "$USERS_BIN"
 
 # ── 2. Group so the server can reach the socket ─────────────────────────────
 getent group "$SHINY_GROUP" >/dev/null 2>&1 || groupadd --system "$SHINY_GROUP"
@@ -189,6 +198,55 @@ TasksMax=64
 WantedBy=multi-user.target
 EOF
 
+# ── 5b. Account management helper (Settings > Users) ───────────────────────
+# Separate from shiny-auth on purpose: shiny-auth stays verify-only. Every
+# change needs an administrator (the sudo group) and that person's password,
+# checked by the helper itself; see crates/shiny-users-helper.
+cat > "$USERS_SOCKET_UNIT" <<EOF
+[Unit]
+Description=LiteAura account management socket
+
+[Socket]
+ListenStream=/run/shiny/users.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=$SHINY_GROUP
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
+EOF
+
+cat > "$USERS_SERVICE_UNIT" <<EOF
+[Unit]
+Description=LiteAura account management helper (Settings > Users)
+Requires=shiny-users.socket
+After=shiny-users.socket
+
+[Service]
+Type=simple
+User=root
+ExecStart=$USERS_BIN
+Environment=SHINY_USERS_SOCK=/run/shiny/users.sock
+Environment=SHINY_USERS_PAM_SERVICE=$PAM_SERVICE
+Environment=SHINY_USERS_ADMIN_GROUP=sudo
+Restart=on-failure
+RestartSec=2
+# It edits /etc and /home (adduser, deluser), so no ProtectSystem/ProtectHome.
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+LockPersonality=yes
+RestrictNamespaces=yes
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
 # ── 6. Turn on Linux users + PAM for the server ─────────────────────────────
 mkdir -p "$DROPIN_DIR"
 cat > "$DROPIN" <<EOF
@@ -221,6 +279,8 @@ fi
 
 systemctl daemon-reload
 systemctl enable --now shiny-auth.socket
+systemctl enable --now shiny-users.socket
+systemctl restart shiny-users.service 2>/dev/null || true
 systemctl restart shiny-auth.service 2>/dev/null || true
 systemctl restart shiny.service 2>/dev/null || true
 
@@ -228,6 +288,7 @@ echo
 echo "Installed."
 echo "  socket   : /run/shiny/auth.sock (root:$SHINY_GROUP 0660)"
 echo "  helper   : systemctl status shiny-auth.service"
+echo "  accounts : /run/shiny/users.sock (systemctl status shiny-users.service)"
 echo "  allowed  : uid $SERVER_UID${GREETER_UID:+ and greeter uid $GREETER_UID}"
 echo "  server   : SHINY_LINUX_USERS=true, SHINY_HOME_MODE=real, SHINY_AUTH_ENABLED=true"
 echo

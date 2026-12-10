@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- Account management, first part: `shiny-users-helper`, a small root
+  helper for the coming Settings › Users page. It creates people's
+  accounts (with the printing, scanning, sound and LiteAura groups),
+  changes passwords, names and administrator rights, and removes accounts
+  with or without their home folder. Only administrators (the `sudo` group)
+  change accounts and each change needs their password; it never removes
+  the last administrator or the caller's own account.
+  `scripts/install-linux-auth.sh` installs it; `scripts/test-users-helper.sh`
+  tries the real commands in a throwaway Debian.
+
 ## [0.5.1] - 2026-12-10
 
 ### Published plugins

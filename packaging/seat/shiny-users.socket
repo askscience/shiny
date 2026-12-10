@@ -1,0 +1,13 @@
+[Unit]
+Description=LiteAura account management socket
+Documentation=file:/usr/share/doc/liteaura/README.md
+
+[Socket]
+ListenStream=/run/shiny/users.sock
+SocketMode=0660
+SocketUser=root
+SocketGroup=shiny
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

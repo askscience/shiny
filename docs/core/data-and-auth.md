@@ -207,6 +207,44 @@ A root-owned, socket-activated, **verify-only** process
 
 Install with `sudo scripts/install-linux-auth.sh` (`--uninstall` restores).
 
+## The `shiny-users-helper` (Settings › Users)
+
+A second root-owned, socket-activated process
+([`crates/shiny-users-helper`](../../crates/shiny-users-helper)) creates,
+changes and removes people's accounts for the Users page. It is separate
+from `shiny-auth`, which stays verify-only.
+
+- Listens on `/run/shiny/users.sock` (root:shiny 0660); the caller is the
+  uid from `SO_PEERCRED`, looked up in `/etc/passwd`.
+- Ops: `whoami` (name, admin), `list` (administrators only), `create`,
+  `set-password`, `set-admin`, `set-name`, `delete`, `ping`.
+- **Administrator = member of `sudo`** (`SHINY_USERS_ADMIN_GROUP`). Account
+  changes need an administrator; anyone may change their own password and
+  full name. Every change needs the caller's own password (`auth`), checked
+  by the helper with PAM, ten tries a minute per caller. Root needs none.
+- Only people's accounts (uid 1000..59999 with a login shell); never the
+  last administrator (demote or delete), never the caller's own account.
+  New names match `^[a-z][a-z0-9_-]{0,31}$` and are not reserved or taken
+  (as a user or a group).
+- Commands run with fixed paths, an empty environment and no shell:
+  `adduser --disabled-password --comment`, `chpasswd` (the password on
+  stdin only), `usermod --append --groups` with the person groups that
+  exist (`shiny`, `lpadmin`, `scanner`, `audio`, `video`, `bluetooth`,
+  `plugdev`, `netdev`) and `sudo` for an administrator, `gpasswd --delete`,
+  `usermod --comment`, and for removal `systemctl stop shiny-kiosk@<name>`,
+  `loginctl terminate-user`, `deluser`, then, if asked, `rm -rf
+  --one-file-system /home/<name>` (only that real folder; `deluser
+  --remove-home` would need the full `perl` package). A failed create is
+  undone.
+- `SHINY_USERS_DRY_RUN=1` reports commands instead of running them;
+  `SHINY_USERS_ROOT` (a fake system) is accepted only then.
+
+Tests: `cargo test -p shiny-users-helper` (rules and commands with fakes,
+the binary over its socket in dry run) and `scripts/test-users-helper.sh`,
+which runs the real commands in a throwaway Debian (mmdebstrap, an unshared
+user namespace) and never touches this system's accounts. Installed by
+`scripts/install-linux-auth.sh`; units in `packaging/seat/shiny-users.*`.
+
 ## Per-user state
 
 | Table | Scope |

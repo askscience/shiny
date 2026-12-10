@@ -1,0 +1,80 @@
+//! The wire protocol between a LiteAura server and `shiny-users-helper`.
+//!
+//! One request per connection: a single JSON line in, a single JSON line out,
+//! over a local Unix socket. Passwords travel only in requests and are never
+//! echoed, logged or put on a command line.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// A request from a LiteAura server.
+#[derive(Default, Deserialize)]
+pub struct Request {
+    /// `whoami`, `list`, `create`, `set-password`, `set-admin`, `set-name`,
+    /// `delete` or `ping`.
+    #[serde(default)]
+    pub op: String,
+    /// The caller's own password: every change is confirmed with it.
+    #[serde(default)]
+    pub auth: Option<String>,
+    /// The account the op is about.
+    #[serde(default)]
+    pub user: Option<String>,
+    #[serde(default)]
+    pub full_name: Option<String>,
+    /// The new password (`create`, `set-password`).
+    #[serde(default)]
+    pub password: Option<String>,
+    /// `create`: make an administrator; `set-admin`: the new state.
+    #[serde(default)]
+    pub admin: Option<bool>,
+    /// `delete`: also delete the home folder and everything in it.
+    #[serde(default)]
+    pub remove_home: Option<bool>,
+}
+
+// Hand-written so a request can never be printed with its passwords.
+impl std::fmt::Debug for Request {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Request")
+            .field("op", &self.op)
+            .field("user", &self.user)
+            .field("full_name", &self.full_name)
+            .field("admin", &self.admin)
+            .field("remove_home", &self.remove_home)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The answer. Never carries a password back.
+#[derive(Debug, Serialize, PartialEq)]
+pub struct Response {
+    pub ok: bool,
+    /// `success`, or why not: `forbidden`, `denied` (wrong password),
+    /// `rate_limited`, `invalid_user`, `invalid_name`, `invalid_password`,
+    /// `exists`, `not_found`, `last_admin`, `self`, `failed`, `unavailable`,
+    /// `bad_request`, `unknown_op`, `too_large`, `busy`.
+    pub code: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data: Option<Value>,
+}
+
+impl Response {
+    pub fn ok(data: Option<Value>) -> Self {
+        Self { ok: true, code: "success".into(), message: None, data }
+    }
+
+    pub fn error(code: &str, message: impl Into<String>) -> Self {
+        Self { ok: false, code: code.into(), message: Some(message.into()), data: None }
+    }
+
+    pub fn to_line(&self) -> String {
+        let mut line = serde_json::to_string(self).unwrap_or_else(|_| {
+            r#"{"ok":false,"code":"failed","message":"encode failed"}"#.to_string()
+        });
+        line.push('\n');
+        line
+    }
+}

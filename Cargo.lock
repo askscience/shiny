@@ -7684,6 +7684,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "shiny-users-helper"
+version = "0.5.1"
+dependencies = [
+ "libc",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "shiny-vault"
 version = "0.1.0"
 dependencies = [
