@@ -1985,5 +1985,12 @@
   "trophies.shooting_stars.title": "Zvijezde padalice",
   "trophies.shooting_stars.text": "Večeras je noć zvijezda padalica: pogledaj u nebo!",
   "trophies.school_day.title": "Natrag u školu",
-  "trophies.school_day.text": "Počinje nova školska godina. Sretno!"
+  "trophies.school_day.text": "Počinje nova školska godina. Sretno!",
+  "widgets.core.garden.name": "Vrt",
+  "widgets.core.garden.description": "Cvijet za svaki dan završen prije isteka vremena",
+  "widgets.core.garden.count": "Cvjetovi: {n}",
+  "widgets.core.garden.empty": "Završi prije isteka vremena i izrast će cvijet.",
+  "trophies.reward": "Iz tvojih trofeja: {name}",
+  "trophies.gardenReward": "Tvoj vrt",
+  "auth.family.parentTrophy": "Trofej od roditelja: {name}"
 }

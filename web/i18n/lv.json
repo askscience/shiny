@@ -1985,5 +1985,12 @@
   "trophies.shooting_stars.title": "Krītošās zvaigznes",
   "trophies.shooting_stars.text": "Šonakt ir krītošo zvaigžņu nakts: paskaties debesīs!",
   "trophies.school_day.title": "Atpakaļ uz skolu",
-  "trophies.school_day.text": "Sākas jauns mācību gads. Veiksmi!"
+  "trophies.school_day.text": "Sākas jauns mācību gads. Veiksmi!",
+  "widgets.core.garden.name": "Dārzs",
+  "widgets.core.garden.description": "Zieds par katru dienu, kad beidzi, pirms laiks bija beidzies",
+  "widgets.core.garden.count": "Ziedi: {n}",
+  "widgets.core.garden.empty": "Beidz, pirms laiks beidzas, un izaugs zieds.",
+  "trophies.reward": "No tavām trofejām: {name}",
+  "trophies.gardenReward": "Tavs dārzs",
+  "auth.family.parentTrophy": "Trofeja no vecāka: {name}"
 }

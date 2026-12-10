@@ -2008,5 +2008,12 @@
   "trophies.shooting_stars.title": "Krintančios žvaigždės",
   "trophies.shooting_stars.text": "Šiąnakt krintančių žvaigždžių naktis: pažvelk į dangų!",
   "trophies.school_day.title": "Atgal į mokyklą",
-  "trophies.school_day.text": "Prasideda nauji mokslo metai. Sėkmės!"
+  "trophies.school_day.text": "Prasideda nauji mokslo metai. Sėkmės!",
+  "widgets.core.garden.name": "Sodas",
+  "widgets.core.garden.description": "Gėlė už kiekvieną dieną, kai baigei anksčiau, nei baigėsi laikas",
+  "widgets.core.garden.count": "Gėlių: {n}",
+  "widgets.core.garden.empty": "Baik anksčiau, nei baigsis laikas, ir išaugs gėlė.",
+  "trophies.reward": "Iš tavo trofėjų: {name}",
+  "trophies.gardenReward": "Tavo sodas",
+  "auth.family.parentTrophy": "Trofėjus nuo tėvų: {name}"
 }

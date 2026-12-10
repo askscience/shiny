@@ -933,7 +933,12 @@ luca:x:1001:
         })), &env);
         assert_eq!(give("secret-anna", "skull").code, "invalid_trophy", "checked before the password");
         assert_eq!(give("nope", "star").code, "denied");
+        // A machine with a login screen gets the note for it.
+        std::fs::create_dir_all(d.path().join("var/lib/shiny/looks")).unwrap();
         assert!(give("secret-anna", "star").ok);
+        let note: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(trophies::note_path(d.path(), "sara")).unwrap()).unwrap();
+        assert_eq!(note["message"], "Well done!");
         let own = handle(1002, &req(json!({"op": "family-trophies"})), &env).data.unwrap();
         assert_eq!(own["given"][0]["name"], "Homework done");
         assert!(own["fresh"].as_array().unwrap().iter().any(|f| f == "given:1"));
@@ -941,6 +946,7 @@ luca:x:1001:
         let undo = handle(ANNA, &req(json!({"op": "family-take-back", "user": "sara", "id": 1, "auth": "secret-anna"})), &env);
         assert!(undo.ok, "{undo:?}");
         assert!(trophies::read(d.path(), "sara").given.is_empty());
+        assert!(!trophies::note_path(d.path(), "sara").exists(), "undone: no note left");
     }
 
     #[test]

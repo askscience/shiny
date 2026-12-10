@@ -420,3 +420,20 @@ html[data-gate-rest] .gate-hint-icon { animation: none; }
   line-height: 1.1;
 }
 .family-time-box p { margin: 0; font-size: 1.1rem; color: var(--text-muted, var(--text)); opacity: .85; }
+
+/* A trophy a parent gave, under a child's name (js/auth.js showParentNote). */
+.gate .login-parent-note {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  max-width: min(26rem, 100%);
+  margin: 4px auto 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #e8a317 16%, transparent);
+  color: inherit;
+  text-align: start;
+}
+.gate .login-parent-note svg { flex: none; color: #e8a317; margin-top: 2px; }
+.gate .login-parent-note strong { display: block; font-size: .95rem; }
+.gate .login-parent-note p { margin: 2px 0 0; font-size: .9rem; opacity: .85; overflow-wrap: anywhere; }

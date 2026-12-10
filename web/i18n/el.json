@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Πεφταστέρια",
   "trophies.shooting_stars.text": "Απόψε είναι η νύχτα με τα πεφταστέρια: κοίτα τον ουρανό!",
   "trophies.school_day.title": "Πίσω στο σχολείο",
-  "trophies.school_day.text": "Ξεκινά μια νέα σχολική χρονιά. Καλή επιτυχία!"
+  "trophies.school_day.text": "Ξεκινά μια νέα σχολική χρονιά. Καλή επιτυχία!",
+  "widgets.core.garden.name": "Κήπος",
+  "widgets.core.garden.description": "Ένα λουλούδι για κάθε μέρα που σταμάτησες πριν τελειώσει ο χρόνος σου",
+  "widgets.core.garden.count": "Λουλούδια: {n}",
+  "widgets.core.garden.empty": "Σταμάτα πριν τελειώσει ο χρόνος σου και θα φυτρώσει ένα λουλούδι.",
+  "trophies.reward": "Από τα τρόπαιά σου: {name}",
+  "trophies.gardenReward": "Ο κήπος σου",
+  "auth.family.parentTrophy": "Ένα τρόπαιο από τον γονιό σου: {name}"
 }

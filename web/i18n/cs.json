@@ -2008,5 +2008,12 @@
   "trophies.shooting_stars.title": "Padající hvězdy",
   "trophies.shooting_stars.text": "Dnes je noc padajících hvězd: podívej se na oblohu!",
   "trophies.school_day.title": "Zpátky do školy",
-  "trophies.school_day.text": "Začíná nový školní rok. Hodně štěstí!"
+  "trophies.school_day.text": "Začíná nový školní rok. Hodně štěstí!",
+  "widgets.core.garden.name": "Zahrada",
+  "widgets.core.garden.description": "Květina za každý den ukončený před koncem času",
+  "widgets.core.garden.count": "Květiny: {n}",
+  "widgets.core.garden.empty": "Skonči před koncem času a vyroste květina.",
+  "trophies.reward": "Z tvých trofejí: {name}",
+  "trophies.gardenReward": "Tvoje zahrada",
+  "auth.family.parentTrophy": "Trofej od rodiče: {name}"
 }

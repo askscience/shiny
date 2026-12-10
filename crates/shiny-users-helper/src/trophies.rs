@@ -76,6 +76,24 @@ pub const CATALOGUE: &[Trophy] = &[
     t("school_day", "surprise", true, true),
 ];
 
+/// The parent's newest trophy for the child's login screen, kept beside the
+/// looks the greeter reads (`/var/lib/shiny/looks/notes/<user>.json`, root's,
+/// so no account can write it).
+pub fn note_path(root: &Path, user: &str) -> PathBuf {
+    root.join("var/lib/shiny/looks/notes").join(format!("{user}.json"))
+}
+
+/// What the login screen shows: the newest given trophy, or nothing.
+pub fn note(st: &State) -> Option<serde_json::Value> {
+    let g = st.given.iter().max_by_key(|g| g.last_at.max(g.at))?;
+    Some(serde_json::json!({
+        "icon": g.icon,
+        "name": g.name,
+        "message": g.message,
+        "at": g.last_at.max(g.at),
+    }))
+}
+
 pub fn find(id: &str) -> Option<&'static Trophy> {
     CATALOGUE.iter().find(|t| t.id == id)
 }

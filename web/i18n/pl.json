@@ -2008,5 +2008,12 @@
   "trophies.shooting_stars.title": "Spadające gwiazdy",
   "trophies.shooting_stars.text": "Dziś jest noc spadających gwiazd: spójrz w niebo!",
   "trophies.school_day.title": "Powrót do szkoły",
-  "trophies.school_day.text": "Zaczyna się nowy rok szkolny. Powodzenia!"
+  "trophies.school_day.text": "Zaczyna się nowy rok szkolny. Powodzenia!",
+  "widgets.core.garden.name": "Ogród",
+  "widgets.core.garden.description": "Kwiat za każdy dzień zakończony przed czasem",
+  "widgets.core.garden.count": "Kwiaty: {n}",
+  "widgets.core.garden.empty": "Skończ przed czasem, a wyrośnie kwiat.",
+  "trophies.reward": "Z twoich trofeów: {name}",
+  "trophies.gardenReward": "Twój ogród",
+  "auth.family.parentTrophy": "Trofeum od rodzica: {name}"
 }

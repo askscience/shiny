@@ -199,6 +199,38 @@ function detail(node, item) {
   node.appendChild(text);
 }
 
+/**
+ * Gradients a child unlocks with trophies (looks only, never time). Each is
+ * offered in Appearance › Gradient once its trophy is earned.
+ */
+const REWARD_GRADIENTS = [
+  { id: 'trophy-meadow', garden: 5, angle: 160, stops: ['#d7f2c4', '#7cc576', '#2f8f5b'] },
+  { id: 'trophy-sunset', trophy: 'free_day', angle: 135, stops: ['#ffcf71', '#f78ca0', '#7a5ad8'] },
+  { id: 'trophy-space', trophy: 'astronaut', angle: 145, stops: ['#0b1d4f', '#3a2c8f', '#8e4bd6'] },
+  { id: 'trophy-ocean', trophy: 'globetrotter', angle: 120, stops: ['#a8edea', '#38a3d1', '#1b4f8f'] },
+  { id: 'trophy-rainbow', trophy: 'quick_change', angle: 90, stops: ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#9b5de5'] },
+  { id: 'trophy-snow', trophy: 'first_snow', angle: 180, stops: ['#ffffff', '#dbe9f9', '#9cc3ec'] },
+  { id: 'trophy-pumpkin', trophy: 'halloween', angle: 135, stops: ['#ffb347', '#e8590c', '#4b2a6b'] },
+];
+
+/** The reward gradients this child has unlocked (none for an adult). */
+export async function rewardGradients() {
+  if (!(await isChild())) return [];
+  let data = null;
+  try {
+    data = (await apiFetch('/api/family/trophies', { authRedirect: false }))?.data;
+  } catch (_) { return []; }
+  const earned = new Set((data?.trophies || []).filter((x) => x.earned && x.id).map((x) => x.id));
+  return REWARD_GRADIENTS
+    .filter((g) => (g.trophy ? earned.has(g.trophy) : (data?.garden || 0) >= g.garden))
+    .map((g) => ({
+      id: g.id,
+      angle: g.angle,
+      stops: g.stops,
+      label: tr('reward', { name: g.trophy ? trophyTitle(g.trophy) : tr('gardenReward', null, 'Your garden') }, 'From your trophies: {name}'),
+    }));
+}
+
 /** The child's Trophies page. */
 export async function openTrophies() {
   const body = el('div', 'trophy-page');

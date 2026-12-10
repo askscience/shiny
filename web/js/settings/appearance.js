@@ -75,6 +75,25 @@ export function createAppearancePanelSection({ on, cleanups, resources }) {
       container.appendChild(b);
     }
     markActive(container, (n) => n.dataset.gradientId === current.id);
+    // A child's trophies unlock a few gradients of their own.
+    void import('../familyTrophies.js').then((m) => m.rewardGradients()).then((rewards) => {
+      for (const preset of rewards) {
+        const b = el('button', 'swatch swatch--gradient swatch--reward');
+        b.type = 'button';
+        b.dataset.gradientId = preset.id;
+        b.style.background = gradientToCss(preset);
+        b.title = preset.label;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-label', preset.label);
+        on(b, 'click', () => {
+          setGradient({ id: preset.id, angle: preset.angle, stops: preset.stops });
+          applyAppearance();
+          markActive(container, (n) => n.dataset.gradientId === preset.id);
+        });
+        container.appendChild(b);
+      }
+      markActive(container, (n) => n.dataset.gradientId === getGradient().id);
+    }).catch(() => {});
   }
 
   function markActive(container, isActive) {

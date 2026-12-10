@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Stjärnfall",
   "trophies.shooting_stars.text": "I natt är det stjärnfallsnatt: titta upp mot himlen!",
   "trophies.school_day.title": "Tillbaka till skolan",
-  "trophies.school_day.text": "Ett nytt läsår börjar. Lycka till!"
+  "trophies.school_day.text": "Ett nytt läsår börjar. Lycka till!",
+  "widgets.core.garden.name": "Trädgård",
+  "widgets.core.garden.description": "En blomma för varje dag du slutade innan tiden var slut",
+  "widgets.core.garden.count": "Blommor: {n}",
+  "widgets.core.garden.empty": "Sluta innan din tid är slut så växer en blomma.",
+  "trophies.reward": "Från dina troféer: {name}",
+  "trophies.gardenReward": "Din trädgård",
+  "auth.family.parentTrophy": "En trofé från din förälder: {name}"
 }

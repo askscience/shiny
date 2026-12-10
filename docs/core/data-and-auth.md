@@ -261,6 +261,7 @@ child's home, so the child cannot change them
 | `/var/lib/liteaura/family/<user>.json` | 0600 root | minutes per day and per app (8 days), last tick |
 | `/var/lib/liteaura/family/<user>.trophies.json` | 0600 root | trophies earned and given, sharing, the counters and day facts behind them (62 days) |
 | `/var/lib/liteaura/family/<user>.tries.json` | 0600 root | sign-in attempts refused at bedtime (written by `shiny-auth`) |
+| `/var/lib/shiny/looks/notes/<user>.json` | 0644 root | the newest trophy a parent gave (picture, name, message, time), read by the login screen only when owned by root and at most a week old |
 | `/var/lib/liteaura/family/logins.json` | 0600 root | days each account signed in (for "Team play"; written by `shiny-auth`) |
 
 - `list` reports `kind` (`admin`, `standard`, `child`); `whoami` reports

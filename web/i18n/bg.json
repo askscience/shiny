@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Падащи звезди",
   "trophies.shooting_stars.text": "Тази нощ е нощта на падащите звезди: погледни небето!",
   "trophies.school_day.title": "Обратно на училище",
-  "trophies.school_day.text": "Започва нова учебна година. Успех!"
+  "trophies.school_day.text": "Започва нова учебна година. Успех!",
+  "widgets.core.garden.name": "Градина",
+  "widgets.core.garden.description": "Цвете за всеки ден, приключен преди времето да свърши",
+  "widgets.core.garden.count": "Цветя: {n}",
+  "widgets.core.garden.empty": "Спри преди времето да свърши и ще поникне цвете.",
+  "trophies.reward": "От твоите трофеи: {name}",
+  "trophies.gardenReward": "Твоята градина",
+  "auth.family.parentTrophy": "Трофей от родител: {name}"
 }

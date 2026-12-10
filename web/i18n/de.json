@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Sternschnuppen",
   "trophies.shooting_stars.text": "Heute Nacht ist die Nacht der Sternschnuppen: Schau in den Himmel!",
   "trophies.school_day.title": "Schulanfang",
-  "trophies.school_day.text": "Ein neues Schuljahr beginnt. Viel Glück!"
+  "trophies.school_day.text": "Ein neues Schuljahr beginnt. Viel Glück!",
+  "widgets.core.garden.name": "Garten",
+  "widgets.core.garden.description": "Eine Blume für jeden Tag, an dem du vor Ablauf der Zeit aufgehört hast",
+  "widgets.core.garden.count": "Blumen: {n}",
+  "widgets.core.garden.empty": "Hör auf, bevor deine Zeit um ist, und eine Blume wächst.",
+  "trophies.reward": "Aus deinen Trophäen: {name}",
+  "trophies.gardenReward": "Dein Garten",
+  "auth.family.parentTrophy": "Eine Trophäe von Mama oder Papa: {name}"
 }

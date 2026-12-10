@@ -1985,5 +1985,12 @@
   "trophies.shooting_stars.title": "Stele căzătoare",
   "trophies.shooting_stars.text": "În noaptea asta cad stele: uită-te la cer!",
   "trophies.school_day.title": "Înapoi la școală",
-  "trophies.school_day.text": "Începe un nou an școlar. Succes!"
+  "trophies.school_day.text": "Începe un nou an școlar. Succes!",
+  "widgets.core.garden.name": "Grădină",
+  "widgets.core.garden.description": "O floare pentru fiecare zi în care te-ai oprit înainte să se termine timpul",
+  "widgets.core.garden.count": "Flori: {n}",
+  "widgets.core.garden.empty": "Oprește-te înainte să se termine timpul și crește o floare.",
+  "trophies.reward": "Din trofeele tale: {name}",
+  "trophies.gardenReward": "Grădina ta",
+  "auth.family.parentTrophy": "Un trofeu de la părintele tău: {name}"
 }

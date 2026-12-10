@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Langevad tähed",
   "trophies.shooting_stars.text": "Täna on langevate tähtede öö: vaata taevasse!",
   "trophies.school_day.title": "Tagasi kooli",
-  "trophies.school_day.text": "Algab uus kooliaasta. Edu!"
+  "trophies.school_day.text": "Algab uus kooliaasta. Edu!",
+  "widgets.core.garden.name": "Aed",
+  "widgets.core.garden.description": "Üks lill iga päeva eest, mil lõpetasid enne aja täitumist",
+  "widgets.core.garden.count": "Lilli: {n}",
+  "widgets.core.garden.empty": "Lõpeta enne, kui aeg täis saab, ja kasvab lill.",
+  "trophies.reward": "Sinu auhindadest: {name}",
+  "trophies.gardenReward": "Sinu aed",
+  "auth.family.parentTrophy": "Auhind vanemalt: {name}"
 }

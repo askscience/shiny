@@ -2025,5 +2025,12 @@
   "trophies.shooting_stars.title": "Réaltaí reatha",
   "trophies.shooting_stars.text": "Is í anocht oíche na réaltaí reatha: féach suas ar an spéir!",
   "trophies.school_day.title": "Ar ais ar scoil",
-  "trophies.school_day.text": "Tá scoilbhliain nua ag tosú. Ádh mór!"
+  "trophies.school_day.text": "Tá scoilbhliain nua ag tosú. Ádh mór!",
+  "widgets.core.garden.name": "Gairdín",
+  "widgets.core.garden.description": "Bláth do gach lá ar stop tú sula raibh an t-am istigh",
+  "widgets.core.garden.count": "Bláthanna: {n}",
+  "widgets.core.garden.empty": "Stop sula mbíonn d'am istigh agus fásfaidh bláth.",
+  "trophies.reward": "Ó do chorn: {name}",
+  "trophies.gardenReward": "Do ghairdín",
+  "auth.family.parentTrophy": "Corn ó do thuismitheoir: {name}"
 }

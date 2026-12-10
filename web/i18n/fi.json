@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Tähdenlennot",
   "trophies.shooting_stars.text": "Tänä yönä on tähdenlentojen yö: katso taivaalle!",
   "trophies.school_day.title": "Takaisin kouluun",
-  "trophies.school_day.text": "Uusi kouluvuosi alkaa. Onnea matkaan!"
+  "trophies.school_day.text": "Uusi kouluvuosi alkaa. Onnea matkaan!",
+  "widgets.core.garden.name": "Puutarha",
+  "widgets.core.garden.description": "Kukka jokaisesta päivästä, jona lopetit ennen kuin aika loppui",
+  "widgets.core.garden.count": "Kukkia: {n}",
+  "widgets.core.garden.empty": "Lopeta ennen kuin aikasi loppuu, niin kukka kasvaa.",
+  "trophies.reward": "Palkinnoistasi: {name}",
+  "trophies.gardenReward": "Puutarhasi",
+  "auth.family.parentTrophy": "Palkinto vanhemmaltasi: {name}"
 }

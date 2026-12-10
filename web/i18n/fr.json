@@ -1982,5 +1982,12 @@
   "trophies.shooting_stars.title": "Étoiles filantes",
   "trophies.shooting_stars.text": "Cette nuit, c'est la nuit des étoiles filantes : regarde le ciel !",
   "trophies.school_day.title": "La rentrée",
-  "trophies.school_day.text": "Une nouvelle année scolaire commence. Bonne chance !"
+  "trophies.school_day.text": "Une nouvelle année scolaire commence. Bonne chance !",
+  "widgets.core.garden.name": "Jardin",
+  "widgets.core.garden.description": "Une fleur pour chaque jour où tu as arrêté avant la fin de ton temps",
+  "widgets.core.garden.count": "Fleurs : {n}",
+  "widgets.core.garden.empty": "Arrête avant la fin de ton temps et une fleur pousse.",
+  "trophies.reward": "Grâce à tes trophées : {name}",
+  "trophies.gardenReward": "Ton jardin",
+  "auth.family.parentTrophy": "Un trophée de ton parent : {name}"
 }

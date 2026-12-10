@@ -1,4 +1,5 @@
 import { controlButton } from '../ui/components/button.js';
+import { icon } from '../ui/icon.js';
 import { apiFetch, setAuth, getToken, clearAuth, logoutSession, validateSession, getTraveler } from './api.js';
 import {
   getKnownUsers,
@@ -73,6 +74,7 @@ function pickerUsers() {
       name: u.display_name || u.name,
       avatar: u.avatar || null,
       look: u.look || null,
+      note: u.note || null,
     }));
   }
   return getKnownUsers();
@@ -236,6 +238,7 @@ function selectUser(user) {
   selectedProfileEl?.classList.remove('hidden');
   renderAvatarEl(selectedAvatarEl, user);
   if (selectedNameEl) selectedNameEl.textContent = user.name || user.username;
+  showParentNote(user.note);
   // A picked profile already names the user: hide the free-text field so there
   // is exactly one source of truth for the username.
   usernameInput?.classList.add('hidden');
@@ -251,11 +254,37 @@ function selectUser(user) {
 }
 
 /**
+ * A trophy a parent gave a child, under the child's name on the login screen
+ * (the account helper writes it; shown for a week).
+ */
+function showParentNote(note) {
+  const host = selectedProfileEl;
+  host?.parentElement?.querySelector('.login-parent-note')?.remove();
+  if (!host || !note?.name) return;
+  const box = document.createElement('div');
+  box.className = 'login-parent-note';
+  box.setAttribute('data-gate-in', '');
+  box.append(icon(`ui/${note.icon}`, { size: 22 }));
+  const text = document.createElement('div');
+  const title = document.createElement('strong');
+  title.textContent = t('auth.family.parentTrophy', { name: note.name }, 'A trophy from your parent: {name}');
+  text.append(title);
+  if (note.message) {
+    const msg = document.createElement('p');
+    msg.textContent = note.message;
+    text.append(msg);
+  }
+  box.append(text);
+  host.after(box);
+}
+
+/**
  * Sign in by typing a username, for when no profile is saved on this device.
  * The picker step is skipped because it would be empty.
  */
 function showManualLoginStep() {
   selectedUser = null;
+  showParentNote(null);
   // A typed username has no avatar to show; an empty placeholder tile would
   // just add a meaningless "?" above the form.
   selectedProfileEl?.classList.add('hidden');

@@ -1982,5 +1982,12 @@
   "trophies.shooting_stars.title": "Estrellas fugaces",
   "trophies.shooting_stars.text": "Esta noche es la noche de las estrellas fugaces: ¡mira al cielo!",
   "trophies.school_day.title": "Vuelta al cole",
-  "trophies.school_day.text": "Empieza un nuevo curso. ¡Mucha suerte!"
+  "trophies.school_day.text": "Empieza un nuevo curso. ¡Mucha suerte!",
+  "widgets.core.garden.name": "Jardín",
+  "widgets.core.garden.description": "Una flor por cada día que paraste antes de que se acabara el tiempo",
+  "widgets.core.garden.count": "Flores: {n}",
+  "widgets.core.garden.empty": "Para antes de que se acabe tu tiempo y crecerá una flor.",
+  "trophies.reward": "De tus trofeos: {name}",
+  "trophies.gardenReward": "Tu jardín",
+  "auth.family.parentTrophy": "Un trofeo de tu madre o tu padre: {name}"
 }

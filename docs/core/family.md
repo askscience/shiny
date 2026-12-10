@@ -89,6 +89,12 @@ rules behind them:
   "Let my parent see my trophies".
 - Every 20 minutes of use a notice suggests resting the eyes; answering it
   counts for "Rested eyes".
+- Rewards are looks only: some trophies unlock gradients in Appearance ›
+  Gradient (marked with a gold dot), and the Garden widget (offered only on
+  a child's account) grows a flower for each day stopped early; it never
+  wilts, its colours follow the season.
+- The newest trophy a parent gave shows under the child's name on the login
+  screen for a week, with its message.
 
 The state is root-owned (`/var/lib/liteaura/family/<user>.trophies.json`)
 and the logic is in the helper

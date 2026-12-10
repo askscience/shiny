@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Hullócsillagok",
   "trophies.shooting_stars.text": "Ma éjjel hullanak a csillagok: nézz fel az égre!",
   "trophies.school_day.title": "Vissza az iskolába",
-  "trophies.school_day.text": "Kezdődik az új tanév. Sok sikert!"
+  "trophies.school_day.text": "Kezdődik az új tanév. Sok sikert!",
+  "widgets.core.garden.name": "Kert",
+  "widgets.core.garden.description": "Egy virág minden napért, amikor abbahagytad, mielőtt lejárt az időd",
+  "widgets.core.garden.count": "Virágok: {n}",
+  "widgets.core.garden.empty": "Hagyd abba, mielőtt lejár az időd, és kinő egy virág.",
+  "trophies.reward": "A trófeáidból: {name}",
+  "trophies.gardenReward": "A kerted",
+  "auth.family.parentTrophy": "Trófea a szülődtől: {name}"
 }

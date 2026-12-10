@@ -218,6 +218,44 @@ pub fn read(dir: &Path, user: &str, uid: u32) -> Option<Look> {
     Some(look)
 }
 
+/// A parent's trophy for a child's login screen: `<dir>/notes/<user>.json`,
+/// written by the account helper as root (`owner`, 0 on a real machine) and
+/// shown for a week.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Note {
+    pub icon: String,
+    pub name: String,
+    #[serde(default)]
+    pub message: String,
+    pub at: i64,
+}
+
+pub const NOTE_DAYS: i64 = 7;
+
+pub fn read_note(dir: &Path, user: &str, owner: u32, now: i64) -> Option<Note> {
+    let path = file_for(&dir.join("notes"), user)?;
+    let meta = std::fs::symlink_metadata(&path).ok()?;
+    if !meta.is_file() || meta.len() > 4096 {
+        return None;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        if meta.uid() != owner {
+            return None;
+        }
+    }
+    #[cfg(not(unix))]
+    let _ = owner;
+    let note: Note = serde_json::from_slice(&std::fs::read(&path).ok()?).ok()?;
+    let fresh = now - note.at <= NOTE_DAYS * 86_400 && note.at <= now + 300;
+    let sane = !note.name.trim().is_empty()
+        && note.name.chars().count() <= 40
+        && note.message.chars().count() <= 200
+        && is_token(&note.icon);
+    (fresh && sane).then_some(note)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -311,5 +349,26 @@ mod tests {
     #[test]
     fn no_directory_no_greeter() {
         assert!(!publish(Path::new("/nonexistent/looks"), "eev", &look()).unwrap());
+    }
+
+    #[test]
+    fn a_parents_note_for_a_week() {
+        let d = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(d.path().join("notes")).unwrap();
+        let write = |at: i64, name: &str| {
+            std::fs::write(
+                d.path().join("notes/sara.json"),
+                serde_json::json!({"icon": "star", "name": name, "message": "Brava!", "at": at}).to_string(),
+            )
+            .unwrap();
+        };
+        let now = 2_000_000_000;
+        write(now - 3600, "Homework done");
+        let note = read_note(d.path(), "sara", uid(), now).unwrap();
+        assert_eq!(note.message, "Brava!");
+        assert!(read_note(d.path(), "sara", uid() + 1, now).is_none(), "only root's file");
+        write(now - 8 * 86_400, "Old");
+        assert!(read_note(d.path(), "sara", uid(), now).is_none(), "a week at most");
+        assert!(read_note(d.path(), "../sara", uid(), now).is_none());
     }
 }

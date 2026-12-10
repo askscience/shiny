@@ -2008,5 +2008,12 @@
   "trophies.shooting_stars.title": "Звездопад",
   "trophies.shooting_stars.text": "Сегодня ночь звездопада: посмотри на небо!",
   "trophies.school_day.title": "Снова в школу",
-  "trophies.school_day.text": "Начинается новый учебный год. Удачи!"
+  "trophies.school_day.text": "Начинается новый учебный год. Удачи!",
+  "widgets.core.garden.name": "Сад",
+  "widgets.core.garden.description": "Цветок за каждый день, когда время не было израсходовано до конца",
+  "widgets.core.garden.count": "Цветов: {n}",
+  "widgets.core.garden.empty": "Закончи раньше, чем выйдет время, и вырастет цветок.",
+  "trophies.reward": "За твои награды: {name}",
+  "trophies.gardenReward": "Твой сад",
+  "auth.family.parentTrophy": "Награда от родителя: {name}"
 }

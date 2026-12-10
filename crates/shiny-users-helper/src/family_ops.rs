@@ -77,6 +77,41 @@ fn write_trophies(env: &Env, user: &str, st: &trophies::State) -> Result<(), Str
     write_file(env, &trophies::path(&env.root, user), &body, 0o600, 0o700)
 }
 
+/// The parent's newest trophy for the login screen. Only where the machine
+/// has a login screen (the looks folder exists); its mode is left alone.
+fn write_note(env: &Env, user: &str, st: &trophies::State) {
+    if env.runner.dry() && env.root == Path::new("/") {
+        return;
+    }
+    let path = trophies::note_path(&env.root, user);
+    let Some(notes) = path.parent() else { return };
+    let Some(looks) = notes.parent() else { return };
+    if !looks.is_dir() {
+        return;
+    }
+    let Some(note) = trophies::note(st) else {
+        let _ = std::fs::remove_file(&path);
+        return;
+    };
+    if !notes.is_dir() && std::fs::create_dir(notes).is_ok() {
+        let _ = std::fs::set_permissions(notes, std::fs::Permissions::from_mode(0o755));
+    }
+    let body = serde_json::to_vec(&note).unwrap_or_default();
+    let tmp = path.with_extension("json.tmp");
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(true)
+        .mode(0o644)
+        .open(&tmp)
+        .and_then(|mut f| f.write_all(&body))
+        .and_then(|_| std::fs::rename(&tmp, &path));
+    if let Err(e) = written {
+        log(format!("login note for {user} not written: {e}"));
+        let _ = std::fs::remove_file(&tmp);
+    }
+}
+
 /// A removed account leaves no rules, counters or trophies behind.
 pub fn forget(env: &Env, user: &str) {
     if env.runner.dry() && env.root == Path::new("/") {
@@ -86,6 +121,7 @@ pub fn forget(env: &Env, user: &str) {
     let _ = std::fs::remove_file(family::usage_path(&env.root, user));
     let _ = std::fs::remove_file(trophies::path(&env.root, user));
     let _ = std::fs::remove_file(trophies::tries_path(&env.root, user));
+    let _ = std::fs::remove_file(trophies::note_path(&env.root, user));
 }
 
 /// The child's account a request is about, with its rules.
@@ -501,6 +537,7 @@ pub fn trophies_give(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Resp
     }
     match write_trophies(env, &account.name, &st) {
         Ok(()) => {
+            write_note(env, &account.name, &st);
             log(format!("{} {} a trophy for {}", shown(caller.name()), if req.op == "family-take-back" { "took back" } else { "gave" }, account.name));
             Response::ok(Some(trophies::view(&st, true)))
         }

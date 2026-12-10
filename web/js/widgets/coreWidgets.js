@@ -9,6 +9,7 @@ import { getLocale, t } from '../i18n.js';
 import { getWeatherState } from '../hudLeft.js';
 import { formatLocationTime } from '../clockShared.js';
 import { forecastDayLabel, tempText, weatherIconStem, weatherLabel } from '../weatherShared.js';
+import { apiFetch } from '../api.js';
 
 function div(className, text) {
   const el = document.createElement('div');
@@ -95,4 +96,109 @@ const clock = {
   },
 };
 
-export const CORE_WIDGETS = [clock];
+/* ── The garden (a child's account only) ─────────────────────── */
+
+/** Flower colours by season: the garden never wilts, it only changes. */
+const SEASON_FLOWERS = {
+  winter: ['#f4f7fb', '#bcd6f5', '#d9cdf2'],
+  spring: ['#f6a5c0', '#ffd45c', '#b99cf2', '#ffffff'],
+  summer: ['#f2594b', '#ff9f43', '#ffd23f', '#e84393'],
+  autumn: ['#e67e22', '#c0392b', '#f1c40f', '#a0522d'],
+};
+
+function season(month) {
+  if (month === 11 || month <= 1) return 'winter';
+  if (month <= 4) return 'spring';
+  if (month <= 7) return 'summer';
+  return 'autumn';
+}
+
+/** A small seeded random, so the garden looks the same every time. */
+function seeded(n) {
+  let x = (n * 2654435761) % 4294967296;
+  return () => {
+    x = (x * 1664525 + 1013904223) % 4294967296;
+    return x / 4294967296;
+  };
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+function svgEl(name, attrs) {
+  const n = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  return n;
+}
+
+/** The garden picture: one flower for each day the child stopped early. */
+function drawGarden(count, wide) {
+  const w = wide ? 200 : 100;
+  const h = 100;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, class: 'core-garden-art', 'aria-hidden': 'true' });
+  svg.append(svgEl('rect', { x: 0, y: 78, width: w, height: 22, rx: 6, fill: '#7cb36b', opacity: 0.55 }));
+  const colours = SEASON_FLOWERS[season(new Date().getMonth())];
+  const shown = Math.min(count, wide ? 40 : 20);
+  const rnd = seeded(7);
+  for (let i = 0; i < shown; i += 1) {
+    const x = 6 + rnd() * (w - 12);
+    const stem = 18 + rnd() * 34;
+    const base = 82 + rnd() * 12;
+    const top = base - stem;
+    const colour = colours[i % colours.length];
+    svg.append(svgEl('path', { d: `M${x} ${base} Q${x + (rnd() - 0.5) * 8} ${(base + top) / 2} ${x} ${top}`, stroke: '#3f8f4f', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }));
+    svg.append(svgEl('ellipse', { cx: x + 3, cy: top + stem * 0.55, rx: 3.2, ry: 1.6, fill: '#4fa35e', transform: `rotate(-30 ${x + 3} ${top + stem * 0.55})` }));
+    const r = 3.2 + rnd() * 1.6;
+    for (let k = 0; k < 5; k += 1) {
+      const a = (k / 5) * Math.PI * 2;
+      svg.append(svgEl('circle', { cx: x + Math.cos(a) * r, cy: top + Math.sin(a) * r, r: r * 0.75, fill: colour }));
+    }
+    svg.append(svgEl('circle', { cx: x, cy: top, r: r * 0.55, fill: '#f6c445' }));
+  }
+  if (!shown) {
+    // A seed waiting in the soil.
+    svg.append(svgEl('ellipse', { cx: w / 2, cy: 82, rx: 4, ry: 3, fill: '#8a5a3b' }));
+    svg.append(svgEl('path', { d: `M${w / 2} 80 q2 -8 7 -9`, stroke: '#3f8f4f', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }));
+  }
+  return svg;
+}
+
+const garden = {
+  id: 'garden',
+  name: 'Garden',
+  description: 'A flower for each day you stopped before the time was up',
+  icon: 'ui/flower',
+  sizes: ['2x2', '4x2'],
+  default: '2x2',
+  child: true,
+  mount(el, ctx) {
+    el.classList.add('core-garden-widget');
+    let size = ctx.size;
+    let count = 0;
+
+    function draw() {
+      el.textContent = '';
+      el.append(widgetHead({ icon: 'ui/flower', label: t('widgets.core.garden.name', null, 'Garden') }));
+      el.append(drawGarden(count, size.w >= 4));
+      el.append(div('core-garden-line', count
+        ? t('widgets.core.garden.count', { n: count }, 'Flowers: {n}')
+        : t('widgets.core.garden.empty', null, 'Stop before your time is up and a flower grows.')));
+    }
+
+    async function load() {
+      try {
+        const r = await apiFetch('/api/family/trophies', { authRedirect: false });
+        count = Number(r?.data?.garden) || 0;
+      } catch (_) { /* keep the last one */ }
+      draw();
+    }
+
+    const off = ctx.onVisible((on) => { if (on) void load(); });
+    draw();
+    void load();
+    return {
+      resize(next) { size = next; draw(); },
+      unmount() { off(); },
+    };
+  },
+};
+
+export const CORE_WIDGETS = [clock, garden];

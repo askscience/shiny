@@ -2018,5 +2018,12 @@
   "trophies.shooting_stars.title": "Stelle cadenti",
   "trophies.shooting_stars.text": "Stanotte è la notte delle stelle cadenti: guarda il cielo!",
   "trophies.school_day.title": "Si torna a scuola",
-  "trophies.school_day.text": "Inizia un nuovo anno scolastico. In bocca al lupo!"
+  "trophies.school_day.text": "Inizia un nuovo anno scolastico. In bocca al lupo!",
+  "widgets.core.garden.name": "Giardino",
+  "widgets.core.garden.description": "Un fiore per ogni giorno in cui hai smesso prima che il tempo finisse",
+  "widgets.core.garden.count": "Fiori: {n}",
+  "widgets.core.garden.empty": "Smetti prima che il tempo finisca e spunta un fiore.",
+  "trophies.reward": "Dai tuoi trofei: {name}",
+  "trophies.gardenReward": "Il tuo giardino",
+  "auth.family.parentTrophy": "Un trofeo da un tuo genitore: {name}"
 }

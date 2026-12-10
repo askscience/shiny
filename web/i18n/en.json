@@ -1998,5 +1998,12 @@
   "trophies.shooting_stars.title": "Shooting stars",
   "trophies.shooting_stars.text": "Tonight is the night of shooting stars: look at the sky!",
   "trophies.school_day.title": "Back to school",
-  "trophies.school_day.text": "A new school year begins. Good luck!"
+  "trophies.school_day.text": "A new school year begins. Good luck!",
+  "widgets.core.garden.name": "Garden",
+  "widgets.core.garden.description": "A flower for each day you stopped before the time was up",
+  "widgets.core.garden.count": "Flowers: {n}",
+  "widgets.core.garden.empty": "Stop before your time is up and a flower grows.",
+  "trophies.reward": "From your trophies: {name}",
+  "trophies.gardenReward": "Your garden",
+  "auth.family.parentTrophy": "A trophy from your parent: {name}"
 }

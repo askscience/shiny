@@ -1982,5 +1982,12 @@
   "trophies.shooting_stars.title": "Estrelas cadentes",
   "trophies.shooting_stars.text": "Esta noite é a noite das estrelas cadentes: olha para o céu!",
   "trophies.school_day.title": "Regresso às aulas",
-  "trophies.school_day.text": "Começa um novo ano letivo. Boa sorte!"
+  "trophies.school_day.text": "Começa um novo ano letivo. Boa sorte!",
+  "widgets.core.garden.name": "Jardim",
+  "widgets.core.garden.description": "Uma flor por cada dia em que paraste antes de o tempo acabar",
+  "widgets.core.garden.count": "Flores: {n}",
+  "widgets.core.garden.empty": "Para antes de o teu tempo acabar e nasce uma flor.",
+  "trophies.reward": "Dos teus troféus: {name}",
+  "trophies.gardenReward": "O teu jardim",
+  "auth.family.parentTrophy": "Um troféu da tua mãe ou do teu pai: {name}"
 }

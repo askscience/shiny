@@ -2008,5 +2008,12 @@
   "trophies.shooting_stars.title": "Zvezdni utrinki",
   "trophies.shooting_stars.text": "Nocoj je noč zvezdnih utrinkov: poglej v nebo!",
   "trophies.school_day.title": "Nazaj v šolo",
-  "trophies.school_day.text": "Začenja se novo šolsko leto. Srečno!"
+  "trophies.school_day.text": "Začenja se novo šolsko leto. Srečno!",
+  "widgets.core.garden.name": "Vrt",
+  "widgets.core.garden.description": "Roža za vsak dan, končan pred iztekom časa",
+  "widgets.core.garden.count": "Rože: {n}",
+  "widgets.core.garden.empty": "Končaj pred iztekom časa in zraste roža.",
+  "trophies.reward": "Iz tvojih trofej: {name}",
+  "trophies.gardenReward": "Tvoj vrt",
+  "auth.family.parentTrophy": "Trofeja od starša: {name}"
 }

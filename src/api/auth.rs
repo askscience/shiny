@@ -264,12 +264,23 @@ pub async fn unix_users(
                     None
                 };
                 let avatar = look.as_mut().and_then(|l| l.avatar.take());
+                // A trophy a parent gave a child, shown under its name.
+                let note = if state.config.greeter_mode {
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_secs() as i64)
+                        .unwrap_or(0);
+                    crate::services::greeter_look::read_note(&crate::services::greeter_look::dir(), &u.name, 0, now)
+                } else {
+                    None
+                };
                 serde_json::json!({
                     "name": u.name,
                     "display_name": u.display_name(),
                     "uid": u.uid,
                     "look": look,
                     "avatar": avatar,
+                    "note": note,
                 })
             })
             .collect()

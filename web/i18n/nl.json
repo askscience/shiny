@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Vallende sterren",
   "trophies.shooting_stars.text": "Vannacht is de nacht van de vallende sterren: kijk naar de hemel!",
   "trophies.school_day.title": "Terug naar school",
-  "trophies.school_day.text": "Een nieuw schooljaar begint. Succes!"
+  "trophies.school_day.text": "Een nieuw schooljaar begint. Succes!",
+  "widgets.core.garden.name": "Tuin",
+  "widgets.core.garden.description": "Een bloem voor elke dag dat je stopte voordat je tijd op was",
+  "widgets.core.garden.count": "Bloemen: {n}",
+  "widgets.core.garden.empty": "Stop voordat je tijd op is en er groeit een bloem.",
+  "trophies.reward": "Van je trofeeën: {name}",
+  "trophies.gardenReward": "Je tuin",
+  "auth.family.parentTrophy": "Een trofee van je ouder: {name}"
 }

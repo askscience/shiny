@@ -27,6 +27,10 @@ the trophies. On a server without trophies they behave as before.
   five countries, a scan, a tidy-up, routes, places, continents, the whole
   Earth). The assistant marks a finished safe-online quiz and a plant or
   animal named from a photo (`family_milestone`, a child's account only).
+- Family, seventh part, rewards: trophies unlock gradients in Appearance,
+  a Garden widget (a child's account only) grows a flower for each day
+  stopped early, and the login screen shows a parent's newest trophy with
+  its message under the child's name for a week.
 
 ## [0.5.2] - 2026-12-10
 

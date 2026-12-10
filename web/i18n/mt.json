@@ -2025,5 +2025,12 @@
   "trophies.shooting_stars.title": "Stilel li jaqgħu",
   "trophies.shooting_stars.text": "Illejla hu l-lejl tal-istilel li jaqgħu: ħares lejn is-sema!",
   "trophies.school_day.title": "Lura l-iskola",
-  "trophies.school_day.text": "Qed tibda sena skolastika ġdida. Ix-xorti t-tajba!"
+  "trophies.school_day.text": "Qed tibda sena skolastika ġdida. Ix-xorti t-tajba!",
+  "widgets.core.garden.name": "Ġnien",
+  "widgets.core.garden.description": "Fjura għal kull jum li waqaft qabel ma spiċċa l-ħin",
+  "widgets.core.garden.count": "Fjuri: {n}",
+  "widgets.core.garden.empty": "Ieqaf qabel ma jispiċċa l-ħin u tikber fjura.",
+  "trophies.reward": "Mit-trofej tiegħek: {name}",
+  "trophies.gardenReward": "Il-ġnien tiegħek",
+  "auth.family.parentTrophy": "Trofew mill-ġenitur tiegħek: {name}"
 }

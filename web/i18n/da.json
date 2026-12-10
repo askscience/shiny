@@ -1962,5 +1962,12 @@
   "trophies.shooting_stars.title": "Stjerneskud",
   "trophies.shooting_stars.text": "I nat er det stjerneskudsnat: kig op på himlen!",
   "trophies.school_day.title": "Tilbage i skolen",
-  "trophies.school_day.text": "Et nyt skoleår begynder. Held og lykke!"
+  "trophies.school_day.text": "Et nyt skoleår begynder. Held og lykke!",
+  "widgets.core.garden.name": "Have",
+  "widgets.core.garden.description": "En blomst for hver dag, du stoppede, før tiden var gået",
+  "widgets.core.garden.count": "Blomster: {n}",
+  "widgets.core.garden.empty": "Stop, før din tid er gået, så vokser der en blomst.",
+  "trophies.reward": "Fra dine trofæer: {name}",
+  "trophies.gardenReward": "Din have",
+  "auth.family.parentTrophy": "Et trofæ fra din forælder: {name}"
 }
