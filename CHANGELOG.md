@@ -10,6 +10,9 @@ next release, and until then the window draws the GPS reports as before.
 
 ### Changed
 
+- The phone's home screen shows only your widgets: the fixed recent-files
+  list under them is gone (Files' Recent widget does the same, if you want
+  it). With no widget yet the page offers Add widgets, which opens the list.
 - Traveler's position no longer trembles or jumps: the server steadies every
   GPS report (a Kalman filter weighted by each report's error, bad reports
   and impossible jumps dropped, the position and heading held while

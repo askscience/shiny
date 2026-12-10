@@ -545,13 +545,17 @@ export function isEditingWidgets() {
   return editing;
 }
 
-export function editWidgets(on = true) {
-  if (on === editing) return;
+/** Enter or leave edit mode; `{ panel: true }` also opens the list of widgets to add. */
+export function editWidgets(on = true, { panel: openList = false } = {}) {
+  if (on === editing) {
+    if (on && openList) void loadDefs().then(() => renderPanel(true));
+    return;
+  }
   editing = on;
   document.body.classList.toggle('widgets-editing', on);
   if (on) {
     renderBar();
-    void loadDefs().then(() => { renderPanel(); queueRender(); });
+    void loadDefs().then(() => { renderPanel(openList); queueRender(); });
   } else {
     bar?.remove();
     bar = null;

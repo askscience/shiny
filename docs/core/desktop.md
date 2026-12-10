@@ -101,7 +101,9 @@ screen.
   stays up until a window takes the screen (`data-launcher-home`). It has
   the search on top, fixed, and two pages side by side that a swipe turns
   (`buildPhoneHome` in `launcher.js`, `.lp-*` in `css/mobile.css`): **Home**,
-  the widgets and the recent files, and **Apps**, every plugin's icon; two
+  only the user's widgets (recent files are Files' Recent widget, there if
+  added; with no widget the page offers *Add widgets*, which opens the list),
+  and **Apps**, every plugin's icon; two
   dots under them say which page shows (and turn it on a tap). Typing hides
   the pages: the apps whose name matches, then the search results as cards.
   While the widgets are being edited the pages hold still.

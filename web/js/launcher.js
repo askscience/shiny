@@ -33,7 +33,7 @@
  * all dismiss. Typing searches; arrows + Enter pick.
  */
 import { apiFetch } from './api.js';
-import { phoneWidgetsElement } from './widgets/widgetHost.js';
+import { phoneWidgetsElement, editWidgets } from './widgets/widgetHost.js';
 import { createTransition, clamp01 } from './gestureTransition.js';
 import { refreshActivePlugins, refreshPluginCatalog } from './activePlugins.js';
 import { pluginIconEl } from './pluginIcon.js';
@@ -41,7 +41,7 @@ import { effectiveLauncher as getLauncher, getSearchSettings } from './preferenc
 import { openPluginWith } from './pluginNotify.js';
 import { pluginForFile, openWithPlugin } from './files.js';
 import { openCoreWindow } from './tiles.js';
-import { setIcon } from '../ui/index.js';
+import { setIcon, emptyState, iconButton } from '../ui/index.js';
 import { t } from './i18n.js';
 import { pluginName } from './pluginName.js';
 
@@ -618,7 +618,8 @@ function categoryOf(p) {
 
 /* ── The phone's home screen ─────────────────────────────────────
    The search stays on top of every page; under it two pages side by side,
-   swiped like a phone's: Home (the widgets and the recent files) and Apps
+   swiped like a phone's: Home (the user's widgets; recent files are a widget
+   too, added only if wanted) and Apps
    (every plugin). Typing turns both into one list of answers: the apps
    whose name matches, then the search results as cards. */
 
@@ -634,12 +635,16 @@ function buildPhoneHome(ctx) {
   const pages = h('div', 'lp-pages');
   const home = h('section', 'lp-page lp-page--home');
   home.setAttribute('aria-label', t('launcher.pageHome', null, 'Home'));
-  home.append(phoneWidgetsElement());
-  if (ctx.recents.length) {
-    const strip = h('div', 'lp-recents');
-    ctx.recents.slice(0, 5).forEach((entry, i) => strip.append(rv(recentItem(entry, 'row'), 0.08 + i * 0.04)));
-    home.append(rv(sectionHead(t('launcher.recents', null, 'Recent files')), 0.06), strip);
-  }
+  // Without widgets the page offers to add some (CSS shows it only while
+  // the widget block is empty).
+  const addLabel = t('widgets.add', null, 'Add widgets');
+  const empty = emptyState({
+    icon: 'ui/grid',
+    title: addLabel,
+    action: iconButton({ icon: 'ui/plus', label: addLabel, onClick: () => editWidgets(true, { panel: true }) }),
+  });
+  empty.classList.add('lp-home-empty');
+  home.append(phoneWidgetsElement(), empty);
   const apps = h('section', 'lp-page lp-page--apps');
   apps.setAttribute('aria-label', t('launcher.pageApps', null, 'Apps'));
   const grid = h('div', 'lg-grid');

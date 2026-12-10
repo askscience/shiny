@@ -24,7 +24,9 @@ big, within the sizes each widget allows.
   fit flow into the first free spot (`arrange()`): a view, the stored layout
   is not rewritten.
 - **Phone.** `launcher.js` puts the block from `phoneWidgetsElement()` on
-  the first page of the home screen (Home, the recent files under it; the
+  the first page of the home screen (Home: nothing else, the recent files
+  being Files' own widget; with none, an *Add widgets* button that enters
+  edit mode with the list open, `editWidgets(true, { panel: true })`; the
   apps are on the next page): four columns as wide as the screen, as many
   rows as needed. The phone has its own layout.
 - Not in the wearable face or the window overview.

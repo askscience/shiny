@@ -360,16 +360,8 @@ html[data-phone='1'][data-launcher-home='1'] .lg-wrap {
 }
 .lp-page::-webkit-scrollbar { display: none; }
 .lp-page > .launcher-section { margin-top: 4px; }
-.lp-recents {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--ln-tile) 80%, transparent);
-  border: 1px solid var(--ln-line);
-}
-.lp-recents > .launcher-recent--row { min-width: 0; padding: 6px 8px; border-radius: 14px; }
+.lp-home-empty { margin: auto 0; }
+.desk-widgets--phone:not(.is-empty) ~ .lp-home-empty { display: none; }
 .lp-page--apps > .lg-grid { margin-top: 4px; width: 100%; }
 .lp-apps-head { display: none; }
 .lp-dots { flex: none; display: flex; justify-content: center; gap: 7px; padding: 6px 0 4px; }
