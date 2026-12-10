@@ -4,21 +4,19 @@
 :where(.ui-field,.ui-stack,.ui-row,.ui-search,.ui-select-wrap,.ui-control-grid,.ui-segmented) { min-width: 0; max-width: 100%; }
 :where(.ui-input,.ui-select,.ui-textarea) { min-width: 0; box-sizing: border-box; }
 .ui-btn { max-width: 100%; }
-/* Long translations wrap instead of overflowing. `break-word` (not `anywhere`)
-   keeps the longest word in the intrinsic size, so a shrinking flex row cannot
-   squeeze a label into one-letter lines; `text-wrap: balance` splits a word
-   that still has to break evenly instead of leaving a lone letter behind. */
-.ui-btn > span:not(.ui-icon,.ui-spinner) { min-width: 0; white-space: normal; overflow-wrap: break-word; text-wrap: balance; }
+/* A control's label stays on one line in every language: a label that wrapped
+   ("A piedi", "In lettura") made its button taller than the others in the row.
+   When there is really no room the label ends in an ellipsis; rows of
+   controls wrap whole controls, never the words inside one. */
+.ui-btn > span:not(.ui-icon,.ui-spinner) { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ui-tool.ui-btn { width: 32px; height: 32px; padding: 0; border-radius: var(--radius-sm); }
 .ui-tool--danger:hover:not(:disabled) { color: var(--error); border-color: var(--error); }
 .ui-segmented { flex-wrap: wrap; }
-/* A segment is never narrower than its longest word: when the row runs out
-   of room the segments wrap as a whole, never a word letter by letter. */
-.ui-segmented > button { min-width: min-content; overflow-wrap: normal; text-wrap: balance; }
-/* In a window bar the sections stay on one line: a two-line option made the
-   whole bar taller than the others (Reader's "In lettura"). */
+/* Segments wrap as a whole when the row runs out of room; a label inside one
+   never breaks. In a window bar the sections stay on one line. */
+.ui-segmented > button { min-width: min-content; white-space: nowrap; }
+.ui-segmented > button > span:not(.ui-icon) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 [data-window-bar] .ui-segmented { flex-wrap: nowrap; }
-[data-window-bar] .ui-segmented > button { white-space: nowrap; }
 .ui-select-option[aria-disabled="true"] { opacity: .5; cursor: default; }
 .ui-modal,.ui-sheet { box-sizing: border-box; padding: max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left)); }
 .ui-modal-card,.ui-sheet-card { min-width: 0; max-width: 100%; max-height: calc(100dvh - 24px); box-sizing: border-box; }

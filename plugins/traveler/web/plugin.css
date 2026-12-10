@@ -188,7 +188,6 @@
 /* Directions */
 
 .traveler-profiles { align-self: flex-start; }
-.traveler-profiles > button, .traveler-profiles > button > span { white-space: nowrap; }
 
 .traveler-ends {
   display: grid;

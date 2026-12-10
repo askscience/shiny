@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- A button or segment label no longer wraps onto two lines in any language
+  ("A piedi" made Traveler's travel modes taller): labels stay on one line,
+  rows of controls wrap whole controls, and a label with really no room
+  ends in an ellipsis. One rule in the shared UI library for every window.
+- On a phone the list of widgets to add scrolls under a finger again (the
+  rows blocked touch scrolling, which only dragging on a desktop needs).
+
 ## [0.5.0] - 2026-12-10
 
 ### Published plugins

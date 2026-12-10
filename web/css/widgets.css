@@ -241,6 +241,10 @@ body.widgets-editing .desk-widgets-grid {
 .desk-widgets--phone { width: 100%; }
 .desk-widgets--phone.is-empty { display: none; }
 .desk-widgets--phone .desk-widgets-grid { grid-template-columns: repeat(var(--wd-cols, 4), minmax(0, 1fr)); }
+/* On a phone a widget is added with a tap, never dragged: the rows must let
+   a finger scroll the list. */
+html[data-phone='1'] .desk-widgets-item { touch-action: pan-y; cursor: pointer; }
+html[data-phone='1'] .desk-widgets-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 html[data-phone='1'] .desk-widgets-panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: min(70vh, 560px); border-radius: 22px 22px 0 0; }
 html[data-phone='1'] .desk-widgets-bar { bottom: calc(env(safe-area-inset-bottom) + 36px); }
 html[data-phone='1'] .desk-widget-tool { width: 36px; height: 36px; }

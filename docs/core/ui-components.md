@@ -133,6 +133,14 @@ and an 8px gap while the window is wider than 700px, so a window's own bar
 rule cannot leave its search touching the edge. Sections never wrap onto
 two lines in a bar.
 
+No control label wraps, anywhere: `responsive.css` keeps every `.ui-btn`
+label and every `segmented` option on one line in every language. A row of
+segments that runs out of room wraps whole segments onto the next line; a
+label with really no room ends in an ellipsis. Do not add per-window
+`white-space: nowrap` fixes for a translation that wraps: the shared rule
+already covers it, and a label that needs more room needs a shorter
+translation or an icon-only control.
+
 The body has **no page title**: no large heading naming the window or the
 current section ("Notes", "Library", "Today", "Recordings"), and no mono
 count kicker beside it ("5 BOOKS"). The selected section in the bar or the
