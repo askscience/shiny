@@ -1,5 +1,5 @@
 name = "music"
-version = "0.1.8"
+version = "0.1.9"
 min_host = "0.5.0"
 api_level = 1
 runtime = "process"

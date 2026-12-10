@@ -1,109 +1,83 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "changes": {
     "en": [
-      "Your position is steady: no trembling standing still, no jumps on a bad GPS reading",
-      "While navigating the arrow stays on the road and glides between positions"
+      "On a child's account, routes, saved places, continents and the whole Earth in view count for trophies"
     ],
     "bg": [
-      "Местоположението е стабилно: не трепери на място и не скача при лош GPS сигнал",
-      "По време на навигация стрелката остава на пътя и се плъзга плавно"
+      "В детски акаунт маршрутите, запазените места, континентите и цялата Земя на екрана носят трофеи"
     ],
     "cs": [
-      "Poloha je stabilní: nechvěje se na místě a neskáče při špatném signálu GPS",
-      "Při navigaci zůstává šipka na silnici a plynule se posouvá"
+      "Na dětském účtu se za trasy, uložená místa, kontinenty a celou Zemi v záběru získávají trofeje"
     ],
     "da": [
-      "Din position er rolig: ingen rysten når du står stille, ingen spring ved dårlig GPS",
-      "Under navigation bliver pilen på vejen og glider jævnt"
+      "På en børnekonto giver ruter, gemte steder, kontinenter og hele Jorden i billedet trofæer"
     ],
     "de": [
-      "Deine Position ist ruhig: kein Zittern im Stehen, keine Sprünge bei schlechtem GPS",
-      "Beim Navigieren bleibt der Pfeil auf der Straße und gleitet flüssig"
+      "Auf einem Kinderkonto zählen Routen, gespeicherte Orte, Kontinente und die ganze Erde im Blick für Trophäen"
     ],
     "el": [
-      "Η θέση σας είναι σταθερή: δεν τρέμει όταν στέκεστε, δεν πηδά με κακό σήμα GPS",
-      "Στην πλοήγηση το βέλος μένει στον δρόμο και κινείται ομαλά"
+      "Σε παιδικό λογαριασμό, διαδρομές, αποθηκευμένα μέρη, ήπειροι και όλη η Γη στην οθόνη μετράνε για τρόπαια"
     ],
     "es": [
-      "Tu posición es estable: no tiembla parado ni salta con una mala lectura del GPS",
-      "Al navegar la flecha sigue la carretera y se desliza con suavidad"
+      "En una cuenta infantil, las rutas, los lugares guardados, los continentes y la Tierra entera en pantalla cuentan para trofeos"
     ],
     "et": [
-      "Asukoht on stabiilne: paigal seistes ei värise ega hüppa halva GPS-i korral",
-      "Navigeerimisel jääb nool teele ja liigub sujuvalt"
+      "Lapse kontol annavad marsruudid, salvestatud kohad, mandrid ja kogu Maa vaates auhindu"
     ],
     "fi": [
-      "Sijaintisi pysyy vakaana: ei värinää paikallaan eikä hyppyjä huonosta GPS:stä",
-      "Navigoidessa nuoli pysyy tiellä ja liukuu tasaisesti"
+      "Lapsen tilillä reitit, tallennetut paikat, mantereet ja koko maapallo näkyvissä tuovat palkintoja"
     ],
     "fr": [
-      "Votre position est stable : plus de tremblements à l'arrêt ni de sauts sur un mauvais signal GPS",
-      "En navigation la flèche reste sur la route et glisse en douceur"
+      "Sur un compte enfant, itinéraires, lieux enregistrés, continents et la Terre entière à l'écran comptent pour des trophées"
     ],
     "ga": [
-      "Tá do shuíomh seasmhach: gan crith agus tú i do sheasamh, gan léim ar dhroch-léamh GPS",
-      "Le linn treorach fanann an tsaighead ar an mbóthar agus sleamhnaíonn sí go réidh"
+      "Ar chuntas linbh, tuilleann bealaí, áiteanna sábháilte, ilchríocha agus an Domhan ar fad ar an scáileán trófaithe"
     ],
     "hr": [
-      "Položaj je stabilan: ne podrhtava dok stojite i ne skače pri lošem GPS signalu",
-      "Tijekom navigacije strelica ostaje na cesti i glatko klizi"
+      "Na dječjem računu rute, spremljena mjesta, kontinenti i cijela Zemlja u prikazu donose trofeje"
     ],
     "hu": [
-      "A helyzeted stabil: állva nem remeg, rossz GPS-jelnél nem ugrik",
-      "Navigáció közben a nyíl az úton marad és simán halad"
+      "Gyerekfiókban az útvonalak, mentett helyek, kontinensek és az egész Föld a képen trófeákat érnek"
     ],
     "it": [
-      "La tua posizione è stabile: niente tremolio da fermo né salti con un GPS impreciso",
-      "In navigazione la freccia resta sulla strada e scivola senza scatti"
+      "Su un account per bambini, percorsi, luoghi salvati, continenti e la Terra intera in vista valgono trofei"
     ],
     "lt": [
-      "Jūsų vieta stabili: nevirpa stovint ir nešokinėja esant prastam GPS signalui",
-      "Naviguojant rodyklė lieka kelyje ir slenka sklandžiai"
+      "Vaiko paskyroje už maršrutus, išsaugotas vietas, žemynus ir visą Žemę vaizde gaunami trofėjai"
     ],
     "lv": [
-      "Jūsu atrašanās vieta ir stabila: netrīc stāvot un nelec pie slikta GPS signāla",
-      "Navigācijā bultiņa paliek uz ceļa un slīd vienmērīgi"
+      "Bērna kontā par maršrutiem, saglabātām vietām, kontinentiem un visu Zemi skatā var nopelnīt trofejas"
     ],
     "mt": [
-      "Il-pożizzjoni tiegħek hija stabbli: l-ebda tregħid meta tkun wieqaf u l-ebda qabża b'GPS ħażin",
-      "Waqt in-navigazzjoni l-vleġġa tibqa' fit-triq u tiżloq bla xkiel"
+      "Fuq kont ta' tifel jew tifla, rotot, postijiet maħżuna, kontinenti u d-Dinja kollha fil-veduta jgħoddu għal trofej"
     ],
     "nl": [
-      "Je positie is rustig: geen trillen als je stilstaat, geen sprongen bij slechte gps",
-      "Tijdens navigatie blijft de pijl op de weg en glijdt hij vloeiend"
+      "Op een kinderaccount tellen routes, opgeslagen plekken, continenten en de hele aarde in beeld mee voor trofeeën"
     ],
     "pl": [
-      "Pozycja jest stabilna: nie drży w miejscu i nie skacze przy słabym sygnale GPS",
-      "Podczas nawigacji strzałka zostaje na drodze i płynnie się przesuwa"
+      "Na koncie dziecka trasy, zapisane miejsca, kontynenty i cała Ziemia w widoku liczą się do trofeów"
     ],
     "pt": [
-      "A tua posição é estável: não treme parado nem salta com uma má leitura de GPS",
-      "Ao navegar a seta mantém-se na estrada e desliza suavemente"
+      "Numa conta de criança, percursos, locais guardados, continentes e a Terra inteira à vista contam para troféus"
     ],
     "ro": [
-      "Poziția ta e stabilă: nu tremură pe loc și nu sare la un semnal GPS slab",
-      "În navigație săgeata rămâne pe drum și alunecă lin"
+      "Pe un cont de copil, traseele, locurile salvate, continentele și tot Pământul în imagine contează pentru trofee"
     ],
     "ru": [
-      "Положение стабильно: не дрожит на месте и не скачет при плохом сигнале GPS",
-      "В навигации стрелка остаётся на дороге и движется плавно"
+      "В детском аккаунте за маршруты, сохранённые места, континенты и всю Землю на экране можно получить награды"
     ],
     "sk": [
-      "Poloha je stabilná: nechveje sa na mieste a neskáče pri zlom signále GPS",
-      "Pri navigácii zostáva šípka na ceste a plynulo sa posúva"
+      "Na detskom účte sa za trasy, uložené miesta, kontinenty a celú Zem v zábere získavajú trofeje"
     ],
     "sl": [
-      "Položaj je stabilen: ne trepeta, ko stojite, in ne skače ob slabem signalu GPS",
-      "Med navigacijo puščica ostane na cesti in gladko drsi"
+      "Na otroškem računu poti, shranjena mesta, celine in cela Zemlja v pogledu prinesejo trofeje"
     ],
     "sv": [
-      "Din position är stadig: inget darrande när du står still, inga hopp vid dålig GPS",
-      "Under navigering stannar pilen på vägen och glider mjukt"
+      "På ett barnkonto ger rutter, sparade platser, kontinenter och hela jorden i bild troféer"
     ],
     "uk": [
-      "Ваше місцезнаходження стабільне: не тремтить на місці й не стрибає при поганому GPS",
-      "Під час навігації стрілка лишається на дорозі й рухається плавно"
+      "У дитячому обліковому записі за маршрути, збережені місця, континенти й усю Землю на екрані можна отримати нагороди"
     ]
   }
 }

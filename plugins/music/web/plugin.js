@@ -48,6 +48,9 @@ import {
 
 import { apiFetch } from '../../js/api.js';
 import { t, tp, getLocale } from '../../js/i18n.js';
+
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
 import { openUrl } from '../../js/linkRouter.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import { isPluginActive } from '../../js/activePlugins.js';
@@ -727,6 +730,7 @@ function playStation(station, { announce = true } = {}) {
   player.icyArt = null;
   player.resumeAt = 0;
   save(STORE.station, station);
+  if (station.countrycode) familyEvent('radio_country', station.countrycode);
   audio.setAttribute('src', station.streamUrl);
   audio.dataset.trackId = '';
   renderPlayer();

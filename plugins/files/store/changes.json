@@ -1,83 +1,83 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "changes": {
     "bg": [
-      "Други приложения могат да покажат файл, избран в папката му, с преглед"
+      "В детски акаунт разчистването на файлове носи трофей"
     ],
     "cs": [
-      "Jiné aplikace mohou ukázat soubor vybraný v jeho složce, s náhledem"
+      "Na dětském účtu se za úklid souborů získává trofej"
     ],
     "da": [
-      "Andre apps kan vise en fil markeret i sin mappe, med forhåndsvisning"
+      "På en børnekonto giver oprydning i filer et trofæ"
     ],
     "de": [
-      "Andere Apps können eine Datei markiert in ihrem Ordner zeigen, mit Vorschau"
+      "Auf einem Kinderkonto zählt das Aufräumen von Dateien für eine Trophäe"
     ],
     "el": [
-      "Άλλες εφαρμογές μπορούν να δείξουν ένα αρχείο επιλεγμένο στον φάκελό του, με προεπισκόπηση"
+      "Σε παιδικό λογαριασμό, το καθάρισμα αρχείων μετράει για τρόπαιο"
     ],
     "en": [
-      "Other apps can show a file selected in its folder, with its preview"
+      "On a child's account, clearing out files counts for a trophy"
     ],
     "es": [
-      "Otras apps pueden mostrar un archivo seleccionado en su carpeta, con su vista previa"
+      "En una cuenta infantil, hacer limpieza de archivos cuenta para un trofeo"
     ],
     "et": [
-      "Teised rakendused saavad näidata faili oma kaustas valituna koos eelvaatega"
+      "Lapse kontol annab failide koristamine auhinna"
     ],
     "fi": [
-      "Muut sovellukset voivat näyttää tiedoston valittuna kansiossaan esikatseluineen"
+      "Lapsen tilillä tiedostojen siivoaminen tuo palkinnon"
     ],
     "fr": [
-      "Les autres apps peuvent montrer un fichier sélectionné dans son dossier, avec son aperçu"
+      "Sur un compte enfant, faire le tri dans ses fichiers compte pour un trophée"
     ],
     "ga": [
-      "Is féidir le haipeanna eile comhad a thaispeáint roghnaithe ina fhillteán, le réamhamharc"
+      "Ar chuntas linbh, tuilleann comhaid a ghlanadh amach trófaí"
     ],
     "hr": [
-      "Druge aplikacije mogu prikazati datoteku odabranu u njezinoj mapi, s pregledom"
+      "Na dječjem računu čišćenje datoteka donosi trofej"
     ],
     "hu": [
-      "Más alkalmazások kijelölve, előnézettel mutathatnak meg egy fájlt a mappájában"
+      "Gyerekfiókban a fájlok kiselejtezése trófeát ér"
     ],
     "it": [
-      "Le altre app possono mostrare un file selezionato nella sua cartella, con l’anteprima"
+      "Su un account per bambini, fare pulizia tra i file vale un trofeo"
     ],
     "lt": [
-      "Kitos programos gali parodyti failą pažymėtą jo aplanke su peržiūra"
+      "Vaiko paskyroje už failų tvarkymą gaunamas trofėjus"
     ],
     "lv": [
-      "Citas lietotnes var parādīt failu atlasītu tā mapē, ar priekšskatījumu"
+      "Bērna kontā par failu sakopšanu var nopelnīt trofeju"
     ],
     "mt": [
-      "Applikazzjonijiet oħra jistgħu juru fajl magħżul fil-folder tiegħu, bil-preview"
+      "Fuq kont ta' tifel jew tifla, it-tindif tal-fajls jgħodd għal trofew"
     ],
     "nl": [
-      "Andere apps kunnen een bestand geselecteerd in zijn map tonen, met voorbeeld"
+      "Op een kinderaccount telt bestanden opruimen mee voor een trofee"
     ],
     "pl": [
-      "Inne aplikacje mogą pokazać plik zaznaczony w jego folderze, z podglądem"
+      "Na koncie dziecka porządki w plikach liczą się do trofeum"
     ],
     "pt": [
-      "Outras apps podem mostrar um ficheiro selecionado na sua pasta, com pré-visualização"
+      "Numa conta de criança, arrumar ficheiros conta para um troféu"
     ],
     "ro": [
-      "Alte aplicații pot arăta un fișier selectat în dosarul său, cu previzualizare"
+      "Pe un cont de copil, curățenia printre fișiere contează pentru un trofeu"
     ],
     "ru": [
-      "Другие приложения могут показать файл, выделенный в его папке, с предпросмотром"
+      "В детском аккаунте за уборку в файлах можно получить награду"
     ],
     "sk": [
-      "Iné aplikácie môžu ukázať súbor vybraný v jeho priečinku, s náhľadom"
+      "Na detskom účte sa za upratanie súborov získava trofej"
     ],
     "sl": [
-      "Druge aplikacije lahko pokažejo datoteko, izbrano v njeni mapi, s predogledom"
+      "Na otroškem računu pospravljanje datotek prinese trofejo"
     ],
     "sv": [
-      "Andra appar kan visa en fil markerad i sin mapp, med förhandsvisning"
+      "På ett barnkonto ger rensning bland filer en trofé"
     ],
     "uk": [
-      "Інші застосунки можуть показати файл, виділений у його теці, з попереднім переглядом"
+      "У дитячому обліковому записі за прибирання у файлах можна отримати нагороду"
     ]
   }
 }

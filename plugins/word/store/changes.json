@@ -1,83 +1,83 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "changes": {
     "en": [
-      "Recent documents in a desktop widget, with a preview"
+      "On a child's account, writing a long story counts for a trophy"
     ],
     "bg": [
-      "Последните документи в джаджа на работния плот, с преглед"
+      "В детски акаунт дългата история носи трофей"
     ],
     "cs": [
-      "Nedávné dokumenty ve widgetu na ploše, s náhledem"
+      "Na dětském účtu se za dlouhý příběh získává trofej"
     ],
     "da": [
-      "Seneste dokumenter i en widget på skrivebordet, med forhåndsvisning"
+      "På en børnekonto giver en lang historie et trofæ"
     ],
     "de": [
-      "Zuletzt geöffnete Dokumente als Desktop-Widget, mit Vorschau"
+      "Auf einem Kinderkonto zählt eine lange Geschichte für eine Trophäe"
     ],
     "el": [
-      "Πρόσφατα έγγραφα σε γραφικό στοιχείο, με προεπισκόπηση"
+      "Σε παιδικό λογαριασμό, μια μεγάλη ιστορία μετράει για τρόπαιο"
     ],
     "es": [
-      "Documentos recientes en un widget de escritorio, con vista previa"
+      "En una cuenta infantil, escribir una historia larga cuenta para un trofeo"
     ],
     "et": [
-      "Viimased dokumendid töölaua vidinas, koos eelvaatega"
+      "Lapse kontol annab pika loo kirjutamine auhinna"
     ],
     "fi": [
-      "Viimeisimmät asiakirjat työpöydällä esikatselun kera"
+      "Lapsen tilillä pitkän tarinan kirjoittaminen tuo palkinnon"
     ],
     "fr": [
-      "Documents récents dans un widget du bureau, avec aperçu"
+      "Sur un compte enfant, écrire une longue histoire compte pour un trophée"
     ],
     "ga": [
-      "Doiciméid le déanaí i ngiuirléid deisce, le réamhamharc"
+      "Ar chuntas linbh, tuilleann scéal fada trófaí"
     ],
     "hr": [
-      "Nedavni dokumenti u widgetu na radnoj površini, s pregledom"
+      "Na dječjem računu duga priča donosi trofej"
     ],
     "hu": [
-      "Legutóbbi dokumentumok asztali widgetben, előnézettel"
+      "Gyerekfiókban egy hosszú történet megírása trófeát ér"
     ],
     "it": [
-      "Documenti recenti in un widget sul desktop, con anteprima"
+      "Su un account per bambini, scrivere una storia lunga vale un trofeo"
     ],
     "lt": [
-      "Naujausi dokumentai darbalaukio valdiklyje su peržiūra"
+      "Vaiko paskyroje už ilgą istoriją gaunamas trofėjus"
     ],
     "lv": [
-      "Nesenie dokumenti darbvirsmas logrīkā ar priekšskatījumu"
+      "Bērna kontā par garu stāstu var nopelnīt trofeju"
     ],
     "mt": [
-      "Dokumenti riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+      "Fuq kont ta' tifel jew tifla, storja twila tgħodd għal trofew"
     ],
     "nl": [
-      "Recente documenten in een bureaubladwidget, met voorbeeld"
+      "Op een kinderaccount telt een lang verhaal mee voor een trofee"
     ],
     "pl": [
-      "Ostatnie dokumenty w widżecie na pulpicie, z podglądem"
+      "Na koncie dziecka długie opowiadanie liczy się do trofeum"
     ],
     "pt": [
-      "Documentos recentes em um widget da área de trabalho, com prévia"
+      "Numa conta de criança, escrever uma história longa conta para um troféu"
     ],
     "ro": [
-      "Documente recente într-un widget pe desktop, cu previzualizare"
+      "Pe un cont de copil, o poveste lungă contează pentru un trofeu"
     ],
     "ru": [
-      "Недавние документы в виджете на рабочем столе, с превью"
+      "В детском аккаунте за длинный рассказ можно получить награду"
     ],
     "sk": [
-      "Nedávne dokumenty vo widgete na ploche, s náhľadom"
+      "Na detskom účte sa za dlhý príbeh získava trofej"
     ],
     "sl": [
-      "Nedavni dokumenti v gradniku na namizju, s predogledom"
+      "Na otroškem računu dolga zgodba prinese trofejo"
     ],
     "sv": [
-      "Senaste dokumenten i en widget på skrivbordet, med förhandsvisning"
+      "På ett barnkonto ger en lång berättelse en trofé"
     ],
     "uk": [
-      "Недавні документи у віджеті на робочому столі, з попереднім переглядом"
+      "У дитячому обліковому записі за довгу історію можна отримати нагороду"
     ]
   }
 }

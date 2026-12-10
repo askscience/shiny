@@ -446,8 +446,16 @@ pub async fn trophies_event(
     if !crate::services::family::PAGE_EVENTS.contains(&body.event.as_str()) {
         return refuse(StatusCode::BAD_REQUEST, "bad_request", "unknown event");
     }
+    let value = if body.event == "continent" {
+        match crate::services::family::continent_from(&body.value) {
+            Some(c) => c.to_string(),
+            None => return refuse(StatusCode::BAD_REQUEST, "bad_request", "not a place"),
+        }
+    } else {
+        body.value
+    };
     answer(users_helper::call(&state.config.users_sock, &json!({
-        "op": "family-event", "event": body.event, "value": body.value,
+        "op": "family-event", "event": body.event, "value": value,
     })).await)
 }
 

@@ -333,7 +333,10 @@ async function persist() {
   setState('saving');
   try {
     await saveDoc(target.id, body);
-    if (currentDoc === target) lastPayload = body;
+    if (currentDoc === target) {
+      lastPayload = body;
+      familyEvent('words', wordCount());
+    }
     target.title = title;
     target.updated_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
     if (currentDoc === target) setState(dirty ? 'dirty' : 'saved');

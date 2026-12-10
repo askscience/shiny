@@ -207,6 +207,7 @@ async function vectorView(container, opts) {
     map.on(ev, (e) => { if (e.originalEvent) opts.onUserMove?.(); });
   }
   map.on('wheel', () => opts.onUserMove?.());
+  map.on('zoomend', () => opts.onZoomEnd?.(map.getZoom()));
   map.on('rotate', () => opts.onRotate?.(map.getBearing()));
 
   await new Promise((resolve) => {
@@ -332,6 +333,7 @@ async function rasterView(container, opts) {
   map.on('click', (e) => opts.onClick?.({ lon: e.latlng.lng, lat: e.latlng.lat }));
   map.on('contextmenu', (e) => opts.onContextMenu?.({ lon: e.latlng.lng, lat: e.latlng.lat }));
   map.on('dragstart', () => opts.onUserMove?.());
+  map.on('zoomend', () => opts.onZoomEnd?.(map.getZoom()));
   const ll = (p) => [p[1], p[0]];
   return {
     kind: 'raster',

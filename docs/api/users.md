@@ -61,7 +61,7 @@ The child's own session:
 | `GET` | `/api/family/trophies` | | `{trophies, given, earned_count, total, garden, share, fresh}`; hidden trophies not yet earned have `id: null`. |
 | `POST` | `/api/family/trophies/share` | `{share}` | Lets the parent see the earned trophies. |
 | `POST` | `/api/family/trophies/seen` | | Clears `fresh`. |
-| `POST` | `/api/family/event` | `{event, value}` | Something done, for the trophies: `{trophies}` newly earned. Pages may send `signout`, `blocked` (a host), `eye_break`, `theme`, `wallpaper`, `avatar`, `about_secret`, `scan`, `route`, `place`, `earth_view`, `continent`, `words` (a count), `song`, `radio_country`, `book`, `tasks_done`, `tidy`; anything else answers 400. A no-op on an adult's account. |
+| `POST` | `/api/family/event` | `{event, value}` | Something done, for the trophies: `{trophies}` newly earned. Pages may send `signout`, `blocked` (a host), `eye_break`, `theme`, `wallpaper`, `avatar`, `about_secret`, `scan`, `route`, `place`, `earth_view`, `continent`, `words` (a count), `song`, `radio_country`, `book`, `tasks_done`, `tidy`; anything else answers 400. `continent` takes `"lat,lon"` and the server names the continent. A no-op on an adult's account. |
 
 The parent (an administrator; changes need `auth`):
 

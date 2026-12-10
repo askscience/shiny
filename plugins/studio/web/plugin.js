@@ -35,6 +35,9 @@ import { macroTarget } from './macro.js';
 import { saveOrDownload } from '../../js/files.js';
 import { t, tp } from '../../js/i18n.js';
 
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
+
 export const STUDIO_PLUGIN = 'studio';
 
 const KINDS = ['kick', 'snare', 'hat', 'clap', 'tom', 'perc', 'bass', 'pluck', 'lead', 'pad', 'sub', 'organ', 'ep', 'bell', 'strings', 'brass', 'synthme', 'grid', 'drumkit'];
@@ -5658,6 +5661,7 @@ async function exportWav() {
     const lufs = Number.isFinite(data?.lufs) ? data.lufs.toFixed(1) : '—';
     toast(t('plugin.studio.toast.exported', { path: data?.path, lufs }, `Exported to ${data?.path} · ${lufs} LUFS`), { type: 'success' });
     libraryFiles = null;
+    familyEvent('song');
     setStatus(dirty ? 'dirty' : 'saved');
   } catch (e) {
     console.error('studio: export failed', e);

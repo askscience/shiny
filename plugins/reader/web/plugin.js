@@ -5,6 +5,9 @@ import {
 } from '../../ui/index.js';
 import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
+
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
 import { openUrl } from '../../js/linkRouter.js';
 import { openContextMenu } from '../../js/contextMenu.js';
 import { saveOrDownload, openWithPlugin, onOpenFromFiles, pickFiles, revealInFiles } from '../../js/files.js';
@@ -315,6 +318,7 @@ function cardMenu(b) {
 async function markFinished(b, finished) {
   try {
     await postJson(`/api/reader/books/${enc(b.book_id)}/finished`, { finished });
+    if (finished) familyEvent('book', b.book_id);
     await loadLibrary();
   } catch (e) {
     errorToast(e, 'plugin.reader.toast.failed', 'Something went wrong');
@@ -936,6 +940,7 @@ async function savePosition() {
     const id = book.book_id;
     const res = await putJson(`/api/reader/books/${enc(id)}/position`, { chapter: chapterIndex, offset, fraction });
     if (res && book) book.progress = res.progress;
+    if (res && (res.finished || res.progress >= 0.98)) familyEvent('book', id);
     // The desktop widget follows the reading.
     if (res) window.dispatchEvent(new CustomEvent('reader:position', { detail: { book_id: id, progress: res.progress } }));
   } catch (_) { /* the next turn saves again */ }

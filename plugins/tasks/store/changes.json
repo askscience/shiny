@@ -1,83 +1,83 @@
 {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "changes": {
     "bg": [
-      "Известието за напомняне отваря задачата му"
+      "В детски акаунт завършеният цял списък носи трофей"
     ],
     "cs": [
-      "Oznámení připomínky otevře její úkol"
+      "Na dětském účtu se za dokončení celého seznamu získává trofej"
     ],
     "da": [
-      "En påmindelse åbner sin opgave"
+      "På en børnekonto giver en helt færdig liste et trofæ"
     ],
     "de": [
-      "Eine Erinnerung öffnet beim Antippen ihre Aufgabe"
+      "Auf einem Kinderkonto zählt eine ganz erledigte Liste für eine Trophäe"
     ],
     "el": [
-      "Η ειδοποίηση υπενθύμισης ανοίγει την εργασία της"
+      "Σε παιδικό λογαριασμό, μια ολοκληρωμένη λίστα μετράει για τρόπαιο"
     ],
     "en": [
-      "A reminder notification opens its task"
+      "On a child's account, finishing a whole list counts for a trophy"
     ],
     "es": [
-      "Una notificación de recordatorio abre su tarea"
+      "En una cuenta infantil, completar una lista entera cuenta para un trofeo"
     ],
     "et": [
-      "Meeldetuletuse teavitus avab selle ülesande"
+      "Lapse kontol annab terve nimekirja lõpetamine auhinna"
     ],
     "fi": [
-      "Muistutusilmoitus avaa tehtävänsä"
+      "Lapsen tilillä kokonaisen listan tekeminen tuo palkinnon"
     ],
     "fr": [
-      "Une notification de rappel ouvre sa tâche"
+      "Sur un compte enfant, terminer toute une liste compte pour un trophée"
     ],
     "ga": [
-      "Osclaíonn fógra meabhrúcháin a thasc"
+      "Ar chuntas linbh, tuilleann liosta iomlán a chríochnú trófaí"
     ],
     "hr": [
-      "Obavijest podsjetnika otvara njegov zadatak"
+      "Na dječjem računu cijeli završeni popis donosi trofej"
     ],
     "hu": [
-      "Az emlékeztető értesítése megnyitja a feladatát"
+      "Gyerekfiókban egy teljes lista teljesítése trófeát ér"
     ],
     "it": [
-      "La notifica di un promemoria apre la sua attività"
+      "Su un account per bambini, completare un'intera lista vale un trofeo"
     ],
     "lt": [
-      "Priminimo pranešimas atveria jo užduotį"
+      "Vaiko paskyroje už užbaigtą visą sąrašą gaunamas trofėjus"
     ],
     "lv": [
-      "Atgādinājuma paziņojums atver tā uzdevumu"
+      "Bērna kontā par visa saraksta pabeigšanu var nopelnīt trofeju"
     ],
     "mt": [
-      "Notifika ta’ tfakkira tiftaħ il-kompitu tagħha"
+      "Fuq kont ta' tifel jew tifla, it-tlestija ta' lista sħiħa tgħodd għal trofew"
     ],
     "nl": [
-      "Een herinnering opent de bijbehorende taak"
+      "Op een kinderaccount telt een hele lijst afwerken mee voor een trofee"
     ],
     "pl": [
-      "Powiadomienie o przypomnieniu otwiera jego zadanie"
+      "Na koncie dziecka ukończenie całej listy liczy się do trofeum"
     ],
     "pt": [
-      "Uma notificação de lembrete abre a respetiva tarefa"
+      "Numa conta de criança, concluir uma lista inteira conta para um troféu"
     ],
     "ro": [
-      "Notificarea unui memento deschide sarcina sa"
+      "Pe un cont de copil, o listă întreagă bifată contează pentru un trofeu"
     ],
     "ru": [
-      "Уведомление о напоминании открывает его задачу"
+      "В детском аккаунте за выполненный целиком список можно получить награду"
     ],
     "sk": [
-      "Upozornenie pripomienky otvorí jej úlohu"
+      "Na detskom účte sa za dokončenie celého zoznamu získava trofej"
     ],
     "sl": [
-      "Obvestilo opomnika odpre njegovo opravilo"
+      "Na otroškem računu dokončan cel seznam prinese trofejo"
     ],
     "sv": [
-      "En påminnelse öppnar sin uppgift"
+      "På ett barnkonto ger en helt avklarad lista en trofé"
     ],
     "uk": [
-      "Сповіщення про нагадування відкриває його завдання"
+      "У дитячому обліковому записі за виконаний повністю список можна отримати нагороду"
     ]
   }
 }

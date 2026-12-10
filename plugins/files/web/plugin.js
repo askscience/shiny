@@ -44,6 +44,9 @@ import { copyText } from '../../js/clipboard.js';
 import { pluginForFile, openWithPlugin, onOpenFromFiles, pickFiles } from '../../js/files.js';
 import { apiFetch } from '../../js/api.js';
 import { t, tp } from '../../js/i18n.js';
+
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
 import { openShareDialog, openSharesDialog } from './share.js';
 
 export const FILES_PLUGIN = 'files';
@@ -1522,6 +1525,8 @@ async function removeEntries(list, permanent) {
   }
   selection.clear();
   await refresh();
+  // Clearing out several files at once counts for a child's "Tidy desk".
+  if (ok >= 5) familyEvent('tidy');
   if (ok) {
     if (permanent) toast(tp('plugin.files.toast.deleted', ok, null, `Deleted ${ok} items`));
     else notify({
@@ -1548,6 +1553,7 @@ async function emptyTrash() {
   if (!await confirmDialog(t('plugin.files.dialog.emptyTrash', null, 'Empty the Trash? This cannot be undone.'))) return;
   try {
     await apiEmptyTrash();
+    familyEvent('tidy');
     await refresh();
     toast(t('plugin.files.toast.trashEmptied', null, 'Trash emptied'));
   } catch (e) {

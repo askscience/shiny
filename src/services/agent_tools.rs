@@ -76,6 +76,21 @@ pub async fn execute_action(
         });
     }
 
+    // A child's account: a milestone the assistant saw (quiz done, a plant or
+    // an animal named from a photo), for the trophies. Unknown elsewhere.
+    if action_key == "family_milestone" && crate::services::family::global().is_child() {
+        let what = param_str(params, "what").unwrap_or_default();
+        let trophies = crate::services::family::milestone(&what).await;
+        return Ok(ActionOutcome {
+            action: action_key.clone(),
+            result: if trophies.is_some() { "ok".into() } else { "unavailable".into() },
+            data: json!({ "trophies": trophies.unwrap_or_default() }),
+            artifact: None,
+            extra_artifacts: vec![],
+            owner: None,
+        });
+    }
+
     // Plugin registry takes priority — if a plugin claimed this action key,
     // dispatch to its `Tool::invoke`. The registry itself consults the per-user
     // activation set, so deactivated plugins refuse here.

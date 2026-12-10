@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Published plugins
+
+Word 0.2.0, Studio 0.2.0, Reader 0.1.4, Tasks 0.1.7, Music 0.1.9, Scan &
+Print 0.2.1, Files 0.2.1 and Traveler 0.2.2 report what a child does for
+the trophies. On a server without trophies they behave as before.
+
 ### Added
 
 - Family, seventh part: trophies, only on a child's account (Settings ›
@@ -15,6 +21,12 @@
   own from the Family pane (24 pictures, a name, a message, suggestions,
   Undo, give again with one tap) and sees the child's only if the child
   shares them. Every 20 minutes of use a notice suggests resting the eyes.
+- Family, seventh part, plugins: Word, Studio, Reader, Tasks, Music, Scan &
+  Print, Files and Traveler report what the child does for the trophies
+  (a long story, a song, finished books, a whole list done, radios from
+  five countries, a scan, a tidy-up, routes, places, continents, the whole
+  Earth). The assistant marks a finished safe-online quiz and a plant or
+  animal named from a photo (`family_milestone`, a child's account only).
 
 ## [0.5.2] - 2026-12-10
 

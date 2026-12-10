@@ -1,135 +1,83 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "changes": {
     "en": [
-      "Scan to PDF or images with preview, crop and multi-page documents",
-      "Printer status widget for the desktop",
-      "Ask the assistant to print a file or scan a document"
+      "On a child's account, saving a scan counts for a trophy"
     ],
     "it": [
-      "Scansione in PDF o immagini con anteprima, ritaglio e documenti di più pagine",
-      "Widget con lo stato della stampante sul desktop",
-      "Chiedi all'assistente di stampare un file o scansionare un documento"
+      "Su un account per bambini, salvare una scansione vale un trofeo"
     ],
     "bg": [
-      "Сканиране в PDF или изображения с преглед, изрязване и многостранични документи",
-      "Джаджа със състоянието на принтера на работния плот",
-      "Помолете асистента да отпечата файл или да сканира документ"
+      "В детски акаунт запазването на сканиране носи трофей"
     ],
     "cs": [
-      "Skenování do PDF nebo obrázků s náhledem, ořezem a vícestránkovými dokumenty",
-      "Widget se stavem tiskárny na ploše",
-      "Požádejte asistenta o tisk souboru nebo naskenování dokumentu"
+      "Na dětském účtu se za uložení skenu získává trofej"
     ],
     "da": [
-      "Scan til PDF eller billeder med eksempel, beskæring og dokumenter med flere sider",
-      "Widget med printerstatus på skrivebordet",
-      "Bed assistenten om at udskrive en fil eller scanne et dokument"
+      "På en børnekonto giver en gemt scanning et trofæ"
     ],
     "de": [
-      "Scannen als PDF oder Bild mit Vorschau, Zuschnitt und mehrseitigen Dokumenten",
-      "Widget mit dem Druckerstatus auf dem Desktop",
-      "Lass den Assistenten eine Datei drucken oder ein Dokument scannen"
+      "Auf einem Kinderkonto zählt ein gespeicherter Scan für eine Trophäe"
     ],
     "el": [
-      "Σάρωση σε PDF ή εικόνες με προεπισκόπηση, περικοπή και έγγραφα πολλών σελίδων",
-      "Γραφικό στοιχείο με την κατάσταση του εκτυπωτή στην επιφάνεια εργασίας",
-      "Ζητήστε από τον βοηθό να εκτυπώσει ένα αρχείο ή να σαρώσει ένα έγγραφο"
+      "Σε παιδικό λογαριασμό, η αποθήκευση μιας σάρωσης μετράει για τρόπαιο"
     ],
     "es": [
-      "Escanea a PDF o imágenes con vista previa, recorte y documentos de varias páginas",
-      "Widget con el estado de la impresora en el escritorio",
-      "Pide al asistente que imprima un archivo o escanee un documento"
+      "En una cuenta infantil, guardar un escaneo cuenta para un trofeo"
     ],
     "et": [
-      "Skanni PDF-iks või piltideks eelvaate, kärpimise ja mitmeleheküljeliste dokumentidega",
-      "Printeri oleku vidin töölaual",
-      "Palu assistendil faili printida või dokumenti skannida"
+      "Lapse kontol annab skannimise salvestamine auhinna"
     ],
     "fi": [
-      "Skannaa PDF:ksi tai kuviksi esikatselun, rajauksen ja monisivuisten asiakirjojen kanssa",
-      "Tulostimen tilan pienoisohjelma työpöydälle",
-      "Pyydä avustajaa tulostamaan tiedosto tai skannaamaan asiakirja"
+      "Lapsen tilillä skannauksen tallentaminen tuo palkinnon"
     ],
     "fr": [
-      "Numérisation en PDF ou en images avec aperçu, recadrage et documents de plusieurs pages",
-      "Widget d'état de l'imprimante sur le bureau",
-      "Demandez à l'assistant d'imprimer un fichier ou de numériser un document"
+      "Sur un compte enfant, enregistrer un scan compte pour un trophée"
     ],
     "ga": [
-      "Scanadh go PDF nó íomhánna le réamhamharc, bearradh agus doiciméid ilphíosa",
-      "Giuirléid le stádas an phrintéara ar an deasc",
-      "Iarr ar an gcúntóir comhad a phriontáil nó doiciméad a scanadh"
+      "Ar chuntas linbh, tuilleann scanadh a shábháil trófaí"
     ],
     "hr": [
-      "Skeniranje u PDF ili slike s pregledom, obrezivanjem i dokumentima od više stranica",
-      "Widget sa stanjem pisača na radnoj površini",
-      "Zamolite asistenta da ispiše datoteku ili skenira dokument"
+      "Na dječjem računu spremanje skena donosi trofej"
     ],
     "hu": [
-      "Szkennelés PDF-be vagy képbe előnézettel, vágással és többoldalas dokumentumokkal",
-      "Nyomtatóállapot-widget az asztalon",
-      "Kérd meg az asszisztenst, hogy nyomtasson ki egy fájlt vagy szkenneljen be egy dokumentumot"
+      "Gyerekfiókban egy szkennelés mentése trófeát ér"
     ],
     "lt": [
-      "Skenavimas į PDF ar paveikslėlius su peržiūra, apkarpymu ir kelių puslapių dokumentais",
-      "Spausdintuvo būsenos valdiklis darbalaukyje",
-      "Paprašykite asistento atspausdinti failą arba nuskenuoti dokumentą"
+      "Vaiko paskyroje už išsaugotą skenavimą gaunamas trofėjus"
     ],
     "lv": [
-      "Skenēšana PDF vai attēlos ar priekšskatījumu, apgriešanu un vairāku lappušu dokumentiem",
-      "Printera statusa logrīks darbvirsmā",
-      "Lūdziet asistentam izdrukāt failu vai skenēt dokumentu"
+      "Bērna kontā par saglabātu skenējumu var nopelnīt trofeju"
     ],
     "mt": [
-      "Skennja għal PDF jew stampi b'preview, qtugħ u dokumenti ta' diversi paġni",
-      "Widget bl-istatus tal-printer fuq id-desktop",
-      "Itlob lill-assistent jipprintja fajl jew jiskennja dokument"
+      "Fuq kont ta' tifel jew tifla, il-ħażna ta' skan tgħodd għal trofew"
     ],
     "nl": [
-      "Scannen naar pdf of afbeeldingen met voorbeeld, bijsnijden en documenten van meerdere pagina's",
-      "Widget met de printerstatus op het bureaublad",
-      "Vraag de assistent een bestand af te drukken of een document te scannen"
+      "Op een kinderaccount telt een scan opslaan mee voor een trofee"
     ],
     "pl": [
-      "Skanowanie do PDF lub obrazów z podglądem, kadrowaniem i dokumentami wielostronicowymi",
-      "Widżet ze stanem drukarki na pulpicie",
-      "Poproś asystenta o wydrukowanie pliku lub zeskanowanie dokumentu"
+      "Na koncie dziecka zapisanie skanu liczy się do trofeum"
     ],
     "pt": [
-      "Digitalização para PDF ou imagens com pré-visualização, recorte e documentos de várias páginas",
-      "Widget com o estado da impressora no ambiente de trabalho",
-      "Peça ao assistente para imprimir um ficheiro ou digitalizar um documento"
+      "Numa conta de criança, guardar uma digitalização conta para um troféu"
     ],
     "ro": [
-      "Scanare în PDF sau imagini cu previzualizare, decupare și documente cu mai multe pagini",
-      "Widget cu starea imprimantei pe desktop",
-      "Cere asistentului să tipărească un fișier sau să scaneze un document"
+      "Pe un cont de copil, salvarea unei scanări contează pentru un trofeu"
     ],
     "ru": [
-      "Сканирование в PDF или изображения с предпросмотром, обрезкой и многостраничными документами",
-      "Виджет с состоянием принтера на рабочем столе",
-      "Попросите ассистента распечатать файл или отсканировать документ"
+      "В детском аккаунте за сохранённый скан можно получить награду"
     ],
     "sk": [
-      "Skenovanie do PDF alebo obrázkov s náhľadom, orezaním a viacstranovými dokumentmi",
-      "Miniaplikácia so stavom tlačiarne na ploche",
-      "Požiadajte asistenta, aby vytlačil súbor alebo naskenoval dokument"
+      "Na detskom účte sa za uloženie skenu získava trofej"
     ],
     "sl": [
-      "Skeniranje v PDF ali slike s predogledom, obrezovanjem in večstranskimi dokumenti",
-      "Pripomoček s stanjem tiskalnika na namizju",
-      "Prosite asistenta, naj natisne datoteko ali skenira dokument"
+      "Na otroškem računu shranjen sken prinese trofejo"
     ],
     "sv": [
-      "Skanna till PDF eller bilder med förhandsvisning, beskärning och dokument med flera sidor",
-      "Widget med skrivarstatus på skrivbordet",
-      "Be assistenten skriva ut en fil eller skanna ett dokument"
+      "På ett barnkonto ger en sparad skanning en trofé"
     ],
     "uk": [
-      "Сканування в PDF або зображення з попереднім переглядом, обрізанням і багатосторінковими документами",
-      "Віджет зі станом принтера на робочому столі",
-      "Попросіть асистента надрукувати файл або відсканувати документ"
+      "У дитячому обліковому записі за збережений скан можна отримати нагороду"
     ]
   }
 }

@@ -1,109 +1,83 @@
 {
-  "version": "0.1.8",
+  "version": "0.1.9",
   "changes": {
     "bg": [
-      "В акаунта на дете радиостанциите с етикет за възрастни са скрити",
-      "Възрастова класификация за семейни акаунти"
+      "В детски акаунт слушането на радиостанции от различни държави носи трофей"
     ],
     "cs": [
-      "Na účtu dítěte jsou rádia označená pro dospělé skrytá",
-      "Věkové hodnocení pro rodinné účty"
+      "Na dětském účtu se za poslech rádií z různých zemí získává trofej"
     ],
     "da": [
-      "På et barns konto er radiostationer mærket for voksne skjult",
-      "Aldersmærkning til familiekonti"
+      "På en børnekonto giver radiostationer fra forskellige lande et trofæ"
     ],
     "de": [
-      "Auf dem Konto eines Kindes sind Radiosender mit Erwachsenen-Tags ausgeblendet",
-      "Altersfreigabe für Familienkonten"
+      "Auf einem Kinderkonto zählen Radiosender aus verschiedenen Ländern für eine Trophäe"
     ],
     "el": [
-      "Στον λογαριασμό παιδιού, οι σταθμοί με ετικέτα για ενήλικες κρύβονται",
-      "Κατάταξη ηλικίας για οικογενειακούς λογαριασμούς"
+      "Σε παιδικό λογαριασμό, ραδιόφωνα από διάφορες χώρες μετράνε για τρόπαιο"
     ],
     "en": [
-      "On a child's account, radio stations tagged adult are hidden",
-      "Age rating for family accounts"
+      "On a child's account, listening to radio stations from different countries counts for a trophy"
     ],
     "es": [
-      "En la cuenta de un niño, las radios etiquetadas para adultos se ocultan",
-      "Clasificación por edad para cuentas familiares"
+      "En una cuenta infantil, escuchar radios de distintos países cuenta para un trofeo"
     ],
     "et": [
-      "Lapse kontol on täiskasvanutele märgitud raadiojaamad peidetud",
-      "Vanusepiirang perekontodele"
+      "Lapse kontol annab eri riikide raadiojaamade kuulamine auhinna"
     ],
     "fi": [
-      "Lapsen tilillä aikuisille merkityt radioasemat piilotetaan",
-      "Ikäluokitus perhetileille"
+      "Lapsen tilillä eri maiden radioasemien kuuntelu tuo palkinnon"
     ],
     "fr": [
-      "Sur le compte d'un enfant, les radios étiquetées pour adultes sont masquées",
-      "Classification par âge pour les comptes familiaux"
+      "Sur un compte enfant, écouter des radios de différents pays compte pour un trophée"
     ],
     "ga": [
-      "Ar chuntas linbh, tá stáisiúin raidió clibeáilte do dhaoine fásta i bhfolach",
-      "Rátáil aoise do chuntais teaghlaigh"
+      "Ar chuntas linbh, tuilleann éisteacht le stáisiúin raidió ó thíortha éagsúla trófaí"
     ],
     "hr": [
-      "Na djetetovu računu skrivene su radiostanice označene za odrasle",
-      "Dobna oznaka za obiteljske račune"
+      "Na dječjem računu slušanje radijskih postaja iz raznih zemalja donosi trofej"
     ],
     "hu": [
-      "Gyermekfiókban a felnőtt címkés rádióállomások rejtve vannak",
-      "Korhatár-besorolás családi fiókokhoz"
+      "Gyerekfiókban különböző országok rádióinak hallgatása trófeát ér"
     ],
     "it": [
-      "Sull'account di un bambino le radio con tag per adulti sono nascoste",
-      "Classificazione d'età per gli account familiari"
+      "Su un account per bambini, ascoltare radio di paesi diversi vale un trofeo"
     ],
     "lt": [
-      "Vaiko paskyroje radijo stotys su žyma suaugusiesiems paslėptos",
-      "Amžiaus klasifikacija šeimos paskyroms"
+      "Vaiko paskyroje už skirtingų šalių radijo stočių klausymą gaunamas trofėjus"
     ],
     "lv": [
-      "Bērna kontā radiostacijas ar atzīmi pieaugušajiem ir paslēptas",
-      "Vecuma klasifikācija ģimenes kontiem"
+      "Bērna kontā par dažādu valstu radiostaciju klausīšanos var nopelnīt trofeju"
     ],
     "mt": [
-      "Fuq il-kont ta' tifel jew tifla, l-istazzjonijiet tar-radju mmarkati għall-adulti huma moħbija",
-      "Klassifikazzjoni tal-età għall-kontijiet tal-familja"
+      "Fuq kont ta' tifel jew tifla, is-smigħ ta' radjijiet minn pajjiżi differenti jgħodd għal trofew"
     ],
     "nl": [
-      "Op het account van een kind zijn radiozenders met een volwassenenlabel verborgen",
-      "Leeftijdsclassificatie voor gezinsaccounts"
+      "Op een kinderaccount telt luisteren naar zenders uit verschillende landen mee voor een trofee"
     ],
     "pl": [
-      "Na koncie dziecka stacje radiowe oznaczone jako dla dorosłych są ukryte",
-      "Klasyfikacja wiekowa dla kont rodzinnych"
+      "Na koncie dziecka słuchanie radia z różnych krajów liczy się do trofeum"
     ],
     "pt": [
-      "Na conta de uma criança, as rádios marcadas para adultos ficam ocultas",
-      "Classificação etária para contas familiares"
+      "Numa conta de criança, ouvir rádios de vários países conta para um troféu"
     ],
     "ro": [
-      "Pe contul unui copil, posturile de radio etichetate pentru adulți sunt ascunse",
-      "Clasificare pe vârste pentru conturile de familie"
+      "Pe un cont de copil, ascultarea posturilor radio din diferite țări contează pentru un trofeu"
     ],
     "ru": [
-      "В учётной записи ребёнка радиостанции с меткой для взрослых скрыты",
-      "Возрастной рейтинг для семейных учётных записей"
+      "В детском аккаунте за радиостанции из разных стран можно получить награду"
     ],
     "sk": [
-      "Na účte dieťaťa sú rádiá označené pre dospelých skryté",
-      "Vekové hodnotenie pre rodinné účty"
+      "Na detskom účte sa za počúvanie rádií z rôznych krajín získava trofej"
     ],
     "sl": [
-      "V otrokovem računu so radijske postaje z oznako za odrasle skrite",
-      "Starostna oznaka za družinske račune"
+      "Na otroškem računu poslušanje radijskih postaj iz različnih držav prinese trofejo"
     ],
     "sv": [
-      "På ett barns konto döljs radiostationer märkta för vuxna",
-      "Åldersklassning för familjekonton"
+      "På ett barnkonto ger radiokanaler från olika länder en trofé"
     ],
     "uk": [
-      "В обліковому записі дитини радіостанції з позначкою для дорослих приховано",
-      "Вікова класифікація для сімейних облікових записів"
+      "У дитячому обліковому записі за радіостанції з різних країн можна отримати нагороду"
     ]
   }
 }

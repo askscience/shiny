@@ -24,6 +24,9 @@ import {
 import { apiFetch } from '../../js/api.js';
 import { t } from '../../js/i18n.js';
 
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
+
 const m = (key, params, fallback) => t(`plugin.scanprint.${key}`, params, fallback);
 const PREFS_KEY = 'scanprint.scan';
 const FORMATS = ['pdf', 'jpeg', 'png'];
@@ -301,6 +304,7 @@ export function createScanSection({ openFiles, onScanners } = {}) {
         body: JSON.stringify({ format: s.format, stamp: stamp() }),
       }))?.data;
       s.saved = { files: data?.files || [], folder: data?.folder || s.state.folder };
+      familyEvent('scan');
       toast(m('scan.savedToast', { folder: s.saved.folder }, `Saved to ${s.saved.folder}`), { type: 'info', duration: 3000 });
       await loadState();
     } catch (err) {

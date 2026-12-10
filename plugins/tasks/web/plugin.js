@@ -30,6 +30,9 @@ import {
 
 import { apiFetch } from '../../js/api.js';
 import { t, getLocale } from '../../js/i18n.js';
+
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
 import {
   VIEWS, LIST_COLORS, LIST_ICONS, REPEAT_UNITS, isoDate, dueInfo, repeatLabel, groupTasks, moveId,
   stepId, toLocalInput, previewParts, priorityLabel,
@@ -540,6 +543,8 @@ async function toggleDone(task) {
     const res = await api.complete(task.task_id, done);
     await reload();
     if (done) showUndo(res?.task || task, res?.next);
+    // The whole list is done: that counts for a child's "Planner".
+    if (done && listById(task.list_id)?.open_count === 0) familyEvent('tasks_done');
   } catch (e) {
     fail(e, 'plugin.tasks.toast.saveFailed', 'Could not save');
   }

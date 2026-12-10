@@ -97,6 +97,16 @@ child's server reports events; pages may report only the harmless ones
 (`PAGE_EVENTS` in `src/services/family.rs`), while chats and prints are
 counted by the server itself.
 
+What reports what: Word (`words`, on save), Studio (`song`, on export),
+Reader (`book`, finished), Tasks (`tasks_done`, a whole list done), Music
+(`radio_country`, a station played), Scan & Print (`scan`, saved), Files
+(`tidy`, five or more files to the Trash at once, or the Trash emptied),
+Traveler (`route`, `place` saved, `continent` from a shown place,
+`earth_view` zoomed out to the whole Earth). The assistant has one more
+action on a child's account, `family_milestone` (`quiz_done` after a
+safe-online quiz, `nature_photo` after naming a plant or an animal from a
+photo); its result lists the trophies earned.
+
 ## For plugin authors
 
 - Declare an OARS 1.1 age rating in `plugin.toml` (`[content_rating]`, see

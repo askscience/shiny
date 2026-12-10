@@ -29,6 +29,9 @@ import {
 
 import { apiFetch } from '../../js/api.js';
 import { t, getLocale } from '../../js/i18n.js';
+
+/** Something done, for a child's trophies (nothing on an adult's account or an older host). */
+const familyEvent = (name, value) => { import('../../js/familyTrophies.js').then((m) => m.familyEvent(name, value)).catch(() => {}); };
 import { openContextMenu, anchorNextMenu } from '../../js/contextMenu.js';
 import {
   startGpsTracking, stopGpsTracking, getCurrentPosition, getLastKnownPosition, getGpsState,
@@ -349,6 +352,8 @@ async function ensureMap() {
     onUserMove: () => { if (nav.active && nav.follow) setFollow(false); },
     onRoutePick: (i) => selectRoute(i),
     onRotate: (b) => paintCompass(b),
+    // The whole Earth in view counts for a child's "Astronaut".
+    onZoomEnd: (z) => { if (z <= 2.2) familyEvent('earth_view'); },
   }).then((v) => {
     if (!mounted || !mapEl?.isConnected) { v.destroy(); return null; }
     view = v;
@@ -479,6 +484,7 @@ function toggleSaved(place) {
   if (at >= 0) list.splice(at, 1);
   else list.unshift(place);
   save(STORE.places, list);
+  if (at < 0) familyEvent('place', `${place.lat.toFixed(4)},${place.lon.toFixed(4)}`);
   toast(at >= 0 ? m('toast.unsaved', null, 'Removed from saved places') : m('toast.saved', null, 'Place saved'));
 }
 
@@ -487,6 +493,8 @@ function showPlace(raw, { fly = true, section = true } = {}) {
   if (!place) return;
   ui.place = place;
   remember(place);
+  // The server finds the continent from the coordinates ("Globetrotter").
+  familyEvent('continent', `${place.lat.toFixed(2)},${place.lon.toFixed(2)}`);
   if (section && ui.section !== 'explore' && !nav.active) applySection('explore');
   ui.page = null;
   renderPanel();
@@ -605,6 +613,7 @@ async function computeRoutes() {
     dir.routes = d?.routes || [];
     dir.lang = d?.instructions_lang || lang();
     dir.selected = 0;
+    if (dir.routes.length) familyEvent('route');
     if (!dir.routes.length) dir.error = m('dir.noRoute', null, 'No route found between these places.');
   } catch (_) {
     if (seq !== dir.seq) return;

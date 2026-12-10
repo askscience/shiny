@@ -1,83 +1,83 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "changes": {
     "en": [
-      "The book you are reading in a desktop widget"
+      "On a child's account, finishing books counts for a trophy"
     ],
     "bg": [
-      "Книгата, която четете, в джаджа на работния плот"
+      "В детски акаунт прочетените книги носят трофей"
     ],
     "cs": [
-      "Kniha, kterou čtete, ve widgetu na ploše"
+      "Na dětském účtu se za dočtené knihy získává trofej"
     ],
     "da": [
-      "Bogen, du læser, i en widget på skrivebordet"
+      "På en børnekonto giver færdiglæste bøger et trofæ"
     ],
     "de": [
-      "Das Buch, das du gerade liest, als Desktop-Widget"
+      "Auf einem Kinderkonto zählen ausgelesene Bücher für eine Trophäe"
     ],
     "el": [
-      "Το βιβλίο που διαβάζετε σε γραφικό στοιχείο"
+      "Σε παιδικό λογαριασμό, τα βιβλία που τελειώνουν μετράνε για τρόπαιο"
     ],
     "es": [
-      "El libro que estás leyendo en un widget de escritorio"
+      "En una cuenta infantil, terminar libros cuenta para un trofeo"
     ],
     "et": [
-      "Raamat, mida loed, töölaua vidinas"
+      "Lapse kontol annab raamatute lõpuni lugemine auhinna"
     ],
     "fi": [
-      "Kesken oleva kirja työpöydän pienoisohjelmassa"
+      "Lapsen tilillä kirjojen lukeminen loppuun tuo palkinnon"
     ],
     "fr": [
-      "Le livre que vous lisez dans un widget du bureau"
+      "Sur un compte enfant, finir des livres compte pour un trophée"
     ],
     "ga": [
-      "An leabhar atá á léamh agat i ngiuirléid deisce"
+      "Ar chuntas linbh, tuilleann leabhair a chríochnú trófaí"
     ],
     "hr": [
-      "Knjiga koju čitate u widgetu na radnoj površini"
+      "Na dječjem računu pročitane knjige donose trofej"
     ],
     "hu": [
-      "Az éppen olvasott könyv egy asztali widgetben"
+      "Gyerekfiókban a végigolvasott könyvek trófeát érnek"
     ],
     "it": [
-      "Il libro che stai leggendo in un widget sul desktop"
+      "Su un account per bambini, finire i libri vale un trofeo"
     ],
     "lt": [
-      "Skaitoma knyga darbalaukio valdiklyje"
+      "Vaiko paskyroje už perskaitytas knygas gaunamas trofėjus"
     ],
     "lv": [
-      "Grāmata, ko lasāt, darbvirsmas logrīkā"
+      "Bērna kontā par izlasītām grāmatām var nopelnīt trofeju"
     ],
     "mt": [
-      "Il-ktieb li qed taqra f'widget fuq id-desktop"
+      "Fuq kont ta' tifel jew tifla, it-tlestija ta' kotba tgħodd għal trofew"
     ],
     "nl": [
-      "Het boek dat je leest in een bureaubladwidget"
+      "Op een kinderaccount tellen uitgelezen boeken mee voor een trofee"
     ],
     "pl": [
-      "Czytana książka w widżecie na pulpicie"
+      "Na koncie dziecka przeczytane książki liczą się do trofeum"
     ],
     "pt": [
-      "O livro que você está lendo em um widget"
+      "Numa conta de criança, acabar livros conta para um troféu"
     ],
     "ro": [
-      "Cartea pe care o citești, într-un widget pe desktop"
+      "Pe un cont de copil, cărțile terminate contează pentru un trofeu"
     ],
     "ru": [
-      "Книга, которую вы читаете, в виджете на рабочем столе"
+      "В детском аккаунте за дочитанные книги можно получить награду"
     ],
     "sk": [
-      "Kniha, ktorú čítate, vo widgete na ploche"
+      "Na detskom účte sa za dočítané knihy získava trofej"
     ],
     "sl": [
-      "Knjiga, ki jo berete, v gradniku na namizju"
+      "Na otroškem računu prebrane knjige prinesejo trofejo"
     ],
     "sv": [
-      "Boken du läser i en widget på skrivbordet"
+      "På ett barnkonto ger utlästa böcker en trofé"
     ],
     "uk": [
-      "Книжка, яку ви читаєте, у віджеті на робочому столі"
+      "У дитячому обліковому записі за дочитані книжки можна отримати нагороду"
     ]
   }
 }
