@@ -305,18 +305,27 @@ pub fn usage(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
         Err(r) => return r,
     };
     let usage = family::read_usage(&env.root, &account.name);
-    let days: Vec<serde_json::Value> = usage
-        .days
-        .iter()
-        .rev()
-        .take(7)
-        .map(|(date, d)| {
-            let mut apps: Vec<(&String, &u32)> = d.apps.iter().collect();
-            apps.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
-            let apps: Vec<serde_json::Value> =
-                apps.into_iter().take(5).map(|(id, m)| json!({ "app": id, "minutes": m })).collect();
-            json!({ "date": date, "minutes": d.minutes, "apps": apps })
+    Response::ok(Some(json!({ "user": account.name, "days": last_week(&usage, (env.now)()) })))
+}
+
+/// The last seven local days, newest first, with a zero for days not used.
+fn last_week(usage: &Usage, now: i64) -> Vec<serde_json::Value> {
+    let today = family::local(now);
+    (0..7)
+        .map(|i| {
+            // Noon of each day, so a daylight saving change never skips one.
+            let date = family::local(today.midnight - 43_200 - i * 86_400).date;
+            let (minutes, apps) = match usage.days.get(&date) {
+                Some(d) => {
+                    let mut apps: Vec<(&String, &u32)> = d.apps.iter().collect();
+                    apps.sort_by(|a, b| b.1.cmp(a.1).then(a.0.cmp(b.0)));
+                    let apps: Vec<serde_json::Value> =
+                        apps.into_iter().take(5).map(|(id, m)| json!({ "app": id, "minutes": m })).collect();
+                    (d.minutes, apps)
+                }
+                None => (0, Vec::new()),
+            };
+            json!({ "date": date, "minutes": minutes, "apps": apps })
         })
-        .collect();
-    Response::ok(Some(json!({ "user": account.name, "days": days })))
+        .collect()
 }

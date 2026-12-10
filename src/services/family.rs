@@ -221,6 +221,38 @@ impl FamilyService {
         rules::plugin_allowed(&rules, name, rating.as_ref(), social.as_ref(), &l, now).err()
     }
 
+    /// For a parent's Family pane: what `rules` (another account's, a child's)
+    /// make of each plugin installed here, with its rating's age, plus the
+    /// country's laws. Computed here so the page only draws.
+    pub fn view_for_parent(&self, rules: &Rules, plugins: &[(String, String, Option<PathBuf>)]) -> serde_json::Value {
+        let now = rules::now();
+        let l = rules::local(now);
+        let laws = self.laws();
+        let social = rules::social_blocked(rules, &laws, &l, now);
+        let apps: Vec<serde_json::Value> = plugins
+            .iter()
+            .map(|(name, title, dir)| {
+                let rating = dir.as_deref().and_then(|d| self.rating(d)).or_else(|| first_party_rating(name));
+                let verdict = rules::plugin_allowed(rules, name, rating.as_ref(), social.as_ref(), &l, now);
+                serde_json::json!({
+                    "name": name,
+                    "title": title,
+                    "min_age": rating.as_ref().map(rules::rating_min_age),
+                    "social": rating.as_ref().is_some_and(rules::rating_is_social),
+                    "allowed": verdict.is_ok(),
+                    "reason": verdict.err(),
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "apps": apps,
+            "laws": laws.countries.get(&rules.country).cloned().unwrap_or_default(),
+            "social_block": social,
+            "categories": rules::CATEGORIES,
+            "effective_categories": rules::effective_categories(rules, &laws, &l, now),
+        })
+    }
+
     /// The instruction the assistant always gets when talking with a child.
     /// It sits after the persona and every plugin text, so nothing replaces it.
     pub fn assistant_block(&self) -> Option<String> {

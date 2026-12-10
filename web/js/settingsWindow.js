@@ -150,6 +150,9 @@ const SECTION_DEFS = [
   },
 ];
 
+/** Sections a child's account does not get (models, remote access, the system). */
+const CHILD_HIDDEN_SECTIONS = ['assistant', 'voice', 'images', 'remote', 'system'];
+
 /** Settings > Users: only for administrators, added once `/api/users/me`
  *  says so (see mountSettings). */
 const USERS_SECTION = {
@@ -402,6 +405,9 @@ function mountSettings() {
   // Users is for administrators only: it joins after Account once the server
   // confirms, and a request for it made before then is kept until it does.
   const wantsUsers = pendingSection === 'users';
+  // A child's account (family settings): the system sections stay with the
+  // parent; the server refuses those changes anyway.
+  let managedByParent = false;
   const requested = pendingSection && sections.some((section) => section.id === pendingSection);
   let activePanel = requested ? pendingSection : 'account';
   pendingSection = null;
@@ -602,6 +608,9 @@ function mountSettings() {
       panels.appendChild(sectionPanel);
     });
     nav.appendChild(list);
+    if (managedByParent) {
+      nav.appendChild(el('p', 'ui-hint settings-family-managed', t('settings.family.managed', null, 'Some settings are managed by a parent.')));
+    }
 
     sectionResources.on(panels, 'input', scheduleManifest);
     sectionResources.on(panels, 'change', scheduleManifest);
@@ -630,6 +639,16 @@ function mountSettings() {
   windowResources.add(() => disposeMotion(tileEl));
   render();
   const mountedTile = tileEl;
+  apiFetch('/api/family/me').then((res) => {
+    if (tileEl !== mountedTile || !res?.data?.child) return;
+    managedByParent = true;
+    for (const id of CHILD_HIDDEN_SECTIONS) {
+      const at = sections.findIndex((section) => section.id === id);
+      if (at >= 0) sections.splice(at, 1);
+    }
+    if (CHILD_HIDDEN_SECTIONS.includes(activePanel)) activePanel = 'account';
+    render();
+  }).catch(() => {});
   apiFetch('/api/users/me').then((res) => {
     if (tileEl !== mountedTile || !res?.data?.admin) return;
     sections.splice(sections.findIndex((section) => section.id === 'account') + 1, 0, USERS_SECTION);

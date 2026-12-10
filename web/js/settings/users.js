@@ -18,6 +18,7 @@ import {
 } from '../../ui/index.js';
 import { t } from '../i18n.js';
 import { el } from './controls.js';
+import { countryOptions, guessCountry, monthOptions, openFamily, yearOptions } from './family.js';
 
 const UNLOCK_MS = 5 * 60 * 1000;
 
@@ -45,6 +46,8 @@ export function reasonText(err) {
     case 'invalid_password': return m('err.invalidPassword', null, 'The password needs at least 8 characters.');
     case 'forbidden': return m('err.forbidden', null, 'Only an administrator can do this.');
     case 'unavailable': return m('err.unavailable', null, 'Account management is not available on this computer.');
+    case 'invalid_birth': return m('err.invalidBirth', null, 'A child\'s account is for someone under 18.');
+    case 'invalid_rules': return m('err.invalidRules', null, 'These family settings cannot be saved.');
     default: return err?.message || m('err.failed', null, 'That did not work.');
   }
 }
@@ -146,13 +149,19 @@ export function createUsersSection({ cleanups }) {
       const trail = el('span', 'settings-users-trail');
       const badges = el('span', 'settings-users-badges');
       if (u.admin) badges.appendChild(badge(m('admin', null, 'Administrator')));
+      if (u.kind === 'child') badges.appendChild(badge(m('child', null, 'Child')));
       if (u.name === me) badges.appendChild(badge(m('you', null, 'You')));
       const actions = el('span', 'settings-users-actions');
+      if (u.kind === 'child') {
+        actions.appendChild(iconButton({ icon: 'ui/users', size: 'sm', label: m('family', null, 'Family settings'), onClick: () => family(u) }));
+      }
       actions.append(
         iconButton({ icon: 'ui/key', size: 'sm', label: m('changePassword', null, 'Change password'), onClick: () => setPassword(u) }),
         iconButton({ icon: 'ui/pencil', size: 'sm', label: m('rename', null, 'Change name'), onClick: () => rename(u) }),
-        iconButton({ icon: 'ui/shield', size: 'sm', label: u.admin ? m('demote', null, 'Remove administrator rights') : m('promote', null, 'Make administrator'), onClick: () => setAdmin(u) }),
       );
+      if (u.kind !== 'child') {
+        actions.appendChild(iconButton({ icon: 'ui/shield', size: 'sm', label: u.admin ? m('demote', null, 'Remove administrator rights') : m('promote', null, 'Make administrator'), onClick: () => setAdmin(u) }));
+      }
       if (u.name !== me) {
         actions.appendChild(iconButton({ icon: 'ui/trash', size: 'sm', label: m('remove', null, 'Remove account'), onClick: () => remove(u) }));
       }
@@ -189,14 +198,30 @@ export function createUsersSection({ cleanups }) {
         },
         { name: 'password', label: m('password', null, 'Password'), type: 'password', autocomplete: 'new-password' },
         { name: 'repeat', label: m('repeat', null, 'Repeat the password'), type: 'password', autocomplete: 'new-password' },
-        { name: 'admin', label: m('admin', null, 'Administrator'), hint: m('adminHint', null, 'Can change accounts and the system.'), type: 'toggle' },
+        {
+          name: 'kind', label: m('kind', null, 'Type'), type: 'segmented', value: 'standard',
+          options: [
+            { value: 'standard', label: m('standard', null, 'Standard') },
+            { value: 'admin', label: m('admin', null, 'Administrator') },
+            { value: 'child', label: m('child', null, 'Child') },
+          ],
+        },
+        { name: 'born_month', label: m('bornMonth', null, 'Born in'), type: 'select', options: monthOptions(), value: '01', when: (v) => v.kind === 'child' },
+        { name: 'born_year', label: m('bornYear', null, 'Year'), type: 'select', options: yearOptions(), value: String(new Date().getFullYear() - 8), when: (v) => v.kind === 'child' },
+        {
+          name: 'country', label: m('country', null, 'Country'), type: 'select', options: countryOptions(), value: guessCountry(),
+          hint: m('childHint', null, 'Apps, websites and time follow the age and the country\'s laws. You can change everything later.'),
+          when: (v) => v.kind === 'child',
+        },
       ],
       submit: { label: m('create', null, 'Create'), icon: 'ui/user-plus' },
       onSubmit: async (v) => {
         const mismatch = repeatCheck(v);
         if (mismatch) return mismatch;
+        const child = v.kind === 'child';
         const r = await change('/api/users', 'POST', {
-          username: v.username.trim(), full_name: v.full_name.trim(), password: v.password, admin: !!v.admin,
+          username: v.username.trim(), full_name: v.full_name.trim(), password: v.password, admin: v.kind === 'admin',
+          ...(child ? { kind: 'child', born: `${v.born_year}-${v.born_month}`, country: v.country } : {}),
         });
         return r.ok ? null : r.error;
       },
@@ -205,6 +230,11 @@ export function createUsersSection({ cleanups }) {
       toast(m('created', { name: values.full_name.trim() || values.username.trim() }, 'Account created for {name}'), { type: 'success' });
       await load();
     }
+  }
+
+  async function family(u) {
+    if (!(await unlock())) return;
+    openFamily({ user: u, change, unlock });
   }
 
   async function setPassword(u) {

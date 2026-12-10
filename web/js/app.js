@@ -32,6 +32,7 @@ import { initHudPlugins, openPlugin } from './hudPlugins.js';
 import { initPluginHud } from './pluginHud.js';
 import { initWidgets } from './widgets/widgetHost.js';
 import { initPluginNotify } from './pluginNotify.js';
+import { initFamilyTime } from './familyTime.js';
 import { initCraftStore } from './craftStore.js';
 import { initAppFileEvents } from './appSaves.js';
 import { installClipboard } from './clipboard.js';
@@ -200,6 +201,7 @@ async function initApp() {
   initHudPlugins(); // plugin icon tray in the top bar — works with zero plugins
   initPluginHud(); // optional per-plugin top-bar chips (loaded when installed)
   initPluginNotify(); // notifications plugin processes push (alarms, reminders)
+  initFamilyTime(); // a child's account: screen time, the five-minute notice, "Time is up"
   initLiveUpdate(); // follow the server through an update (plugins, web, swap)
   initPluginConsole(); // a plugin window's errors reach the assistant that built it
   initCraftStore(); // Craft store: keeps the installed Craft apps updated

@@ -39,11 +39,11 @@ Administrators, from their own session (rules and helper ops:
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| `GET` | `/api/users/:name/family` | | Rules, `age`, `band`, today's `status`, running `exceptions`. |
+| `GET` | `/api/users/:name/family` | | Rules, `age`, `band`, today's `status`, running `exceptions`; from the server also `apps` (`name`, `title`, `min_age`, `social`, `allowed`, `reason`), the country's `laws`, `social_block` (with `consent_possible`), the band's `categories` and the `effective_categories`. |
 | `PUT` | `/api/users/:name/family` | `{rules, auth}` | The whole rules object; exceptions kept, consent dated. |
 | `POST` | `/api/users/:name/family/allow` | `{what, value, duration, auth}` | `what`: `site`, `app`, `social`, `minutes`, `bedtime`; `duration`: `hour`, `today`, `always`. |
 | `POST` | `/api/users/:name/family/revoke` | `{what, value, auth}` | Takes an exception back. |
-| `GET` | `/api/users/:name/family/usage` | | Last 7 days: minutes and top apps. |
+| `GET` | `/api/users/:name/family/usage` | | The last 7 local days, newest first (unused days as 0): minutes and top apps. |
 
 The child's own session:
 
@@ -92,9 +92,16 @@ a fake system and point a demo server at it:
 
 ```sh
 SHINY_USERS_SOCK=/tmp/u/users.sock SHINY_USERS_DRY_RUN=1 SHINY_USERS_ROOT=/tmp/u/fake \
+  SHINY_USERS_DEMO_PASSWORD=demo \
   target/debug/shiny-users-helper      # /tmp/u/fake/etc/{passwd,group}
 SHINY_LINUX_USERS=true SHINY_USERS_SOCK=/tmp/u/users.sock ... target/debug/shiny
 ```
+
+`SHINY_USERS_DEMO_PASSWORD` replaces PAM, so the padlock opens with `demo`
+instead of a real password; the helper refuses to start with it unless it
+is a dry run on a fake system. The fake `passwd` needs the account the
+demo server runs as (its uid is the caller), in `sudo` to be an
+administrator.
 
 The real commands are tried by `scripts/test-users-helper.sh` in a
 throwaway Debian.

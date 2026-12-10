@@ -21,7 +21,8 @@
 //!     deadline, with at most 16 connections served at once.
 //!
 //! `SHINY_USERS_DRY_RUN=1` reports the commands instead of running them (and
-//! only then may `SHINY_USERS_ROOT` point at a fake system for tests).
+//! only then may `SHINY_USERS_ROOT` point at a fake system for tests; with
+//! both, `SHINY_USERS_DEMO_PASSWORD` replaces PAM for demo servers).
 //! Rules and commands: `src/ops.rs`. Protocol: `src/protocol.rs`.
 
 mod accounts;
@@ -99,6 +100,16 @@ impl Runner for DryRun {
 
 struct Pam {
     service: String,
+}
+
+/// Demo password for a dry run on fake accounts (`SHINY_USERS_ROOT`), so a
+/// demo server can be unlocked without a real password. Never used otherwise.
+struct DemoPassword(String);
+
+impl Verifier for DemoPassword {
+    fn verify(&self, _user: &str, password: &str) -> Result<(), AuthError> {
+        if password == self.0 { Ok(()) } else { Err(AuthError::Denied) }
+    }
 }
 
 impl Verifier for Pam {
@@ -234,13 +245,21 @@ fn main() {
         }
         None => PathBuf::from("/"),
     };
+    let fake_root = root != std::path::Path::new("/");
     let env = Arc::new(Env {
         root,
         admin_group: env_var("SHINY_USERS_ADMIN_GROUP").unwrap_or_else(|| "sudo".into()),
         runner: if dry { Box::new(DryRun) } else { Box::new(System) },
-        verifier: Box::new(Pam {
-            service: env_var("SHINY_USERS_PAM_SERVICE").unwrap_or_else(|| "shiny".into()),
-        }),
+        verifier: match env_var("SHINY_USERS_DEMO_PASSWORD") {
+            Some(p) if fake_root => Box::new(DemoPassword(p)),
+            Some(_) => {
+                log("fatal: SHINY_USERS_DEMO_PASSWORD needs SHINY_USERS_DRY_RUN=1 and SHINY_USERS_ROOT");
+                std::process::exit(2);
+            }
+            None => Box::new(Pam {
+                service: env_var("SHINY_USERS_PAM_SERVICE").unwrap_or_else(|| "shiny".into()),
+            }),
+        },
         limiter: Limiter::new(Duration::from_secs(60), 10),
         changes: Mutex::new(()),
         now: family::now,

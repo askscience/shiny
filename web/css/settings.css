@@ -995,3 +995,31 @@ html:is([data-orb-style='dark'], [data-orb-style='light']) .orb-preview {
   .settings-users-trail { flex-basis: 100%; margin-left: 48px; justify-content: space-between; }
   .settings-users-badges { justify-content: flex-start; flex-wrap: nowrap; }
 }
+
+/* ── Settings > Users > Family (family.js) ── */
+.settings-family { display: flex; flex-direction: column; gap: 20px; min-width: min(640px, 100%); }
+.settings-family-head { display: flex; flex-direction: column; gap: 2px; }
+.settings-family-who { margin: 0; font-weight: 600; }
+.settings-family-today { margin: 0; }
+.settings-family-section { display: flex; flex-direction: column; gap: 8px; }
+.settings-family-bar { display: flex; justify-content: flex-end; margin-top: -26px; }
+.settings-family-trail, .settings-family-pair { display: flex; align-items: center; gap: 8px; flex: none; }
+.settings-family-pair .ui-select-wrap { min-width: 0; }
+.settings-family-label { margin: 6px 0 0; font-size: .85rem; color: var(--text-muted); }
+.settings-family-note, .settings-family-law { margin: 0; }
+.settings-family-law a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.settings-family-sites { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.settings-family-site {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 10px;
+  border: 1px solid var(--border); border-radius: 999px; font-size: .85rem;
+}
+.settings-family-chart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 140px; align-items: end; }
+.settings-family-day { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.settings-family-daybar { width: 60%; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.settings-family-daymin, .settings-family-dayname { font-size: .72rem; color: var(--text-muted); white-space: nowrap; }
+.settings-family-managed { margin: 12px 16px; }
+@media (max-width: 600px) {
+  .settings-family { min-width: 0; }
+  .settings-family .ui-hairline-row { flex-wrap: wrap; row-gap: 6px; }
+  .settings-family-pair { flex-wrap: wrap; }
+}

@@ -1,6 +1,7 @@
 import { modal } from './overlay.js';
 import { button } from './button.js';
-import { input, field, toggleRow } from './field.js';
+import { input, field, toggleRow, select } from './field.js';
+import { segmented } from './choice.js';
 import { t } from '../../js/i18n.js';
 
 /** Theme-aware, asynchronous replacements for blocking native browser dialogs. */
@@ -59,6 +60,10 @@ export function promptDialog(message, value = '') { return ask(message, { text: 
  * password), anything else to close. A field may carry `onInput(value,
  * values, controls)` to update another (e.g. suggest a user name).
  * `danger: true` gives the submit action the destructive look.
+ *
+ * More field types: `segmented` and `select` take `options: [{value,
+ * label}]` (the select opens the in-page menu, never a platform popup), and
+ * a field with `when: (values) => bool` shows only while it says true.
  */
 export function formDialog({ title, note = '', fields = [], submit = {}, danger = false, onSubmit = null } = {}) {
   return new Promise(resolve => {
@@ -75,11 +80,33 @@ export function formDialog({ title, note = '', fields = [], submit = {}, danger 
     }
     const values = () => Object.fromEntries(Object.entries(controls).map(([name, c]) =>
       [name, c.isChecked ? c.isChecked() : c.value]));
+    const conditional = [];
+    const refresh = () => {
+      const v = values();
+      for (const [node, when] of conditional) node.hidden = !when(v);
+    };
+    const place = (f, node) => {
+      if (f.when) conditional.push([node, f.when]);
+      form.appendChild(node);
+    };
     for (const f of fields) {
       if (f.type === 'toggle') {
-        const row = toggleRow({ label: f.label, hint: f.hint, checked: !!f.value });
+        const row = toggleRow({ label: f.label, hint: f.hint, checked: !!f.value, onChange: () => refresh() });
         controls[f.name] = row.toggle;
-        form.appendChild(row);
+        place(f, row);
+        continue;
+      }
+      if (f.type === 'segmented') {
+        const control = segmented({ label: f.label, options: f.options || [], value: f.value, onChange: () => refresh() });
+        controls[f.name] = control;
+        place(f, field({ label: f.label, hint: f.hint, control }));
+        continue;
+      }
+      if (f.type === 'select') {
+        const wrap = select({ label: f.label, options: f.options || [], value: f.value, onChange: () => refresh() });
+        wrap.select.name = f.name;
+        controls[f.name] = wrap.select;
+        place(f, field({ label: f.label, hint: f.hint, control: wrap }));
         continue;
       }
       const control = input({
@@ -88,9 +115,11 @@ export function formDialog({ title, note = '', fields = [], submit = {}, danger 
       });
       control.name = f.name;
       if (f.onInput) control.addEventListener('input', () => f.onInput(control.value, values(), controls));
+      control.addEventListener('input', refresh);
       controls[f.name] = control;
-      form.appendChild(field({ label: f.label, hint: f.hint, control }));
+      place(f, field({ label: f.label, hint: f.hint, control }));
     }
+    refresh();
     const error = document.createElement('p');
     error.className = 'ui-hint ui-dialog-error';
     error.setAttribute('role', 'alert');

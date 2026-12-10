@@ -395,3 +395,28 @@ html[data-gate-rest] .gate-hint-icon { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .gate-hint-icon { animation: none !important; }
 }
+
+/* ── A child's "Time is up" / bedtime screen (familyTime.js) ──
+   Above everything, the lock screen included; no buttons: more time comes
+   only from a parent's Family settings. */
+.family-time-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9700;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  color: var(--text);
+  background: var(--gradient-mesh), var(--bg);
+  font-family: var(--font-body);
+  touch-action: none;
+}
+.family-time-box { max-width: min(46rem, 100%); text-align: center; text-wrap: balance; }
+.family-time-box h1 {
+  margin: 0 0 12px;
+  font-family: var(--font-display, var(--font-body));
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.family-time-box p { margin: 0; font-size: 1.1rem; color: var(--text-muted, var(--text)); opacity: .85; }

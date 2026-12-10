@@ -945,6 +945,10 @@ luca:x:1001:
 
         let usage = handle(ANNA, &req(json!({"op": "family-usage", "user": "sara"})), &env).data.unwrap();
         assert_eq!(usage["days"][0]["apps"][0]["app"], "music");
+        let days = usage["days"].as_array().unwrap();
+        assert_eq!(days.len(), 7, "a whole week, unused days as zero");
+        assert_eq!(days[6]["minutes"], 0);
+        assert!(days[0]["date"].as_str() > days[1]["date"].as_str(), "newest first");
         let mode = std::fs::metadata(family::usage_path(d.path(), "sara")).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600);
     }

@@ -4,6 +4,18 @@
 
 ### Added
 
+- Family, fifth part: the interface. Settings › Users › Add offers three
+  types, Standard, Administrator and Child; a child is created from the
+  month and year of birth and the country. Each child has a Family pane:
+  age and band, apps with their age ratings, kinds of websites, always
+  blocked and always allowed sites, family DNS, daily time and bedtime,
+  the assistant, the country's social media law with its source, parental
+  consent where the law allows it, and the last 7 days. Exceptions (more
+  time, a site, an app, social media, no bedtime) are given there for an
+  hour, for today or always; the child's screen has no button to ask. On
+  the child's side Settings shows only personal sections, a toast warns
+  five minutes before the end and a full screen without buttons says the
+  time is up or it is bedtime.
 - Family, fourth part: every plugin declares an OARS age rating
   (`[content_rating]` in `plugin.toml`); copies installed before that use
   the server's built-in table. Process plugins learn at the handshake that

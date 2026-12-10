@@ -283,7 +283,29 @@ pub async fn family_get(
     if let Err(r) = session_account(&state, &traveler).await {
         return *r;
     }
-    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-get", "user": name })).await)
+    let mut a = users_helper::call(&state.config.users_sock, &json!({ "op": "family-get", "user": name })).await;
+    if a.ok {
+        // The apps installed here as the child's rules see them, and the
+        // country's laws: the Family pane only draws.
+        if let Some(rules) = a.data.get("rules").and_then(|r| serde_json::from_value(r.clone()).ok()) {
+            let plugins: Vec<(String, String, Option<std::path::PathBuf>)> = state
+                .plugins
+                .list()
+                .into_iter()
+                .map(|m| {
+                    let dir = state.plugins.plugin_dir_for(&m.name);
+                    (m.name, m.description.unwrap_or_default(), dir)
+                })
+                .collect();
+            let view = crate::services::family::global().view_for_parent(&rules, &plugins);
+            if let (Some(data), Some(extra)) = (a.data.as_object_mut(), view.as_object()) {
+                for (k, v) in extra {
+                    data.insert(k.clone(), v.clone());
+                }
+            }
+        }
+    }
+    answer(a)
 }
 
 #[derive(Deserialize)]
