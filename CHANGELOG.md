@@ -2,13 +2,16 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 ### Published plugins
 
-Calendar 0.2.0, Contacts 0.1.5, Tasks 0.1.6, Files 0.2.0 and Capture 0.2.4
-work with LiteAura 0.4.9. Music 0.1.7, Videos 0.1.3 and Mail 0.2.1 need
-LiteAura 0.5.0 (`min_host`): the folder picker, playing on after the window
-closes, the widget playing without the window and the resizable columns come
-from this release's shell.
+Traveler 0.2.0, Music 0.1.7, Videos 0.1.3 and Mail 0.2.1 need LiteAura
+0.5.0 (`min_host`): the map window's server routes (directions, vector maps,
+guidance, GPS), the folder picker, playing on after the window closes, the
+widget playing without the window and the resizable columns come with this
+release. Calendar 0.2.0, Contacts 0.1.5, Tasks 0.1.6, Files 0.2.0 and Capture
+0.2.4 were published before it and work with 0.4.9 too.
 
 ### Added
 
