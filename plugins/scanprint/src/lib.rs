@@ -15,5 +15,6 @@ pub mod routes;
 pub mod sane;
 pub mod scan_routes;
 pub mod testpage;
+pub mod tools;
 
 pub use plugin::ScanPrintPlugin;

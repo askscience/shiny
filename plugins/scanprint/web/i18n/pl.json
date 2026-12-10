@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skaner nie odpowiedział. Sprawdź, czy jest włączony i w tej sieci.",
   "plugin.scanprint.scan.error.timedOut": "Skanowanie trwało zbyt długo",
   "plugin.scanprint.scan.error.invalid": "Skaner nie przyjmuje tych ustawień",
-  "plugin.scanprint.scan.error.failed": "Skanowanie nie powiodło się"
+  "plugin.scanprint.scan.error.failed": "Skanowanie nie powiodło się",
+  "plugin.scanprint.steps.printers": "Sprawdzanie drukarek…",
+  "plugin.scanprint.steps.jobs": "Odczyt kolejki wydruku…",
+  "plugin.scanprint.steps.print": "Przygotowanie wydruku…",
+  "plugin.scanprint.steps.scan": "Skanowanie…",
+  "plugin.scanprint.widget.printer.name": "Drukarka",
+  "plugin.scanprint.widget.printer.description": "Drukarka domyślna: gotowa, drukuje lub czego potrzebuje (papieru, tuszu), poziomy tuszu i bieżące wydruki, z przyciskiem do skanowania",
+  "plugin.scanprint.widget.title": "Drukarka",
+  "plugin.scanprint.widget.unavailable": "Drukowanie jest niedostępne",
+  "plugin.scanprint.widget.jobs": "Zadania: {count}",
+  "plugin.scanprint.agent.confirm": "Asystent chce wydrukować {name} na {printer}. Kontynuować?",
+  "plugin.scanprint.agent.confirmCopies": "Asystent chce wydrukować {name} na {printer}, liczba kopii: {copies}. Kontynuować?",
+  "plugin.scanprint.agent.sent": "Wysłano {name} do {printer}",
+  "plugin.scanprint.agent.failed": "Nie udało się wydrukować {name}"
 }

@@ -1,5 +1,5 @@
 name = "scanprint"
-version = "0.1.0"
+version = "0.2.0"
 min_host = "0.5.1"
 api_level = 1
 runtime = "process"

@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Der Scanner hat nicht geantwortet. Prüfe, ob er eingeschaltet und im selben Netzwerk ist.",
   "plugin.scanprint.scan.error.timedOut": "Der Scanner hat zu lange gebraucht",
   "plugin.scanprint.scan.error.invalid": "Der Scanner akzeptiert diese Einstellungen nicht",
-  "plugin.scanprint.scan.error.failed": "Der Scan ist fehlgeschlagen"
+  "plugin.scanprint.scan.error.failed": "Der Scan ist fehlgeschlagen",
+  "plugin.scanprint.steps.printers": "Drucker werden geprüft…",
+  "plugin.scanprint.steps.jobs": "Druckwarteschlange wird gelesen…",
+  "plugin.scanprint.steps.print": "Druck wird vorbereitet…",
+  "plugin.scanprint.steps.scan": "Scannen…",
+  "plugin.scanprint.widget.printer.name": "Drucker",
+  "plugin.scanprint.widget.printer.description": "Der Standarddrucker: bereit, druckt oder was er braucht (Papier, Tinte), seine Füllstände und die laufenden Druckaufträge, mit einer Taste zum Scannen",
+  "plugin.scanprint.widget.title": "Drucker",
+  "plugin.scanprint.widget.unavailable": "Drucken ist nicht verfügbar",
+  "plugin.scanprint.widget.jobs": "Aufträge: {count}",
+  "plugin.scanprint.agent.confirm": "Der Assistent möchte {name} auf {printer} drucken. Fortfahren?",
+  "plugin.scanprint.agent.confirmCopies": "Der Assistent möchte {name} auf {printer} drucken, {copies} Kopien. Fortfahren?",
+  "plugin.scanprint.agent.sent": "{name} an {printer} gesendet",
+  "plugin.scanprint.agent.failed": "{name} konnte nicht gedruckt werden"
 }

@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skannern svarade inte. Kontrollera att den är på och i det här nätverket.",
   "plugin.scanprint.scan.error.timedOut": "Skannern tog för lång tid",
   "plugin.scanprint.scan.error.invalid": "Skannern godtar inte de här inställningarna",
-  "plugin.scanprint.scan.error.failed": "Skanningen misslyckades"
+  "plugin.scanprint.scan.error.failed": "Skanningen misslyckades",
+  "plugin.scanprint.steps.printers": "Kontrollerar skrivarna…",
+  "plugin.scanprint.steps.jobs": "Läser utskriftskön…",
+  "plugin.scanprint.steps.print": "Förbereder utskrift…",
+  "plugin.scanprint.steps.scan": "Skannar…",
+  "plugin.scanprint.widget.printer.name": "Skrivare",
+  "plugin.scanprint.widget.printer.description": "Standardskrivaren: redo, skriver ut eller vad den behöver (papper, bläck), bläcknivåer och pågående utskrifter, med en knapp för att skanna",
+  "plugin.scanprint.widget.title": "Skrivare",
+  "plugin.scanprint.widget.unavailable": "Utskrift är inte tillgänglig",
+  "plugin.scanprint.widget.jobs": "Jobb: {count}",
+  "plugin.scanprint.agent.confirm": "Assistenten vill skriva ut {name} på {printer}. Fortsätta?",
+  "plugin.scanprint.agent.confirmCopies": "Assistenten vill skriva ut {name} på {printer}, {copies} kopior. Fortsätta?",
+  "plugin.scanprint.agent.sent": "{name} skickades till {printer}",
+  "plugin.scanprint.agent.failed": "Det gick inte att skriva ut {name}"
 }

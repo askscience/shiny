@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Optični bralnik se ni odzval. Preverite, ali je vklopljen in v tem omrežju.",
   "plugin.scanprint.scan.error.timedOut": "Optični bralnik je potreboval predolgo",
   "plugin.scanprint.scan.error.invalid": "Optični bralnik ne sprejme teh nastavitev",
-  "plugin.scanprint.scan.error.failed": "Skeniranje ni uspelo"
+  "plugin.scanprint.scan.error.failed": "Skeniranje ni uspelo",
+  "plugin.scanprint.steps.printers": "Preverjanje tiskalnikov…",
+  "plugin.scanprint.steps.jobs": "Branje čakalne vrste tiskanja…",
+  "plugin.scanprint.steps.print": "Priprava tiskanja…",
+  "plugin.scanprint.steps.scan": "Skeniranje…",
+  "plugin.scanprint.widget.printer.name": "Tiskalnik",
+  "plugin.scanprint.widget.printer.description": "Privzeti tiskalnik: pripravljen, tiska ali kaj potrebuje (papir, črnilo), ravni črnila in tiskanja v teku, z gumbom za skeniranje",
+  "plugin.scanprint.widget.title": "Tiskalnik",
+  "plugin.scanprint.widget.unavailable": "Tiskanje ni na voljo",
+  "plugin.scanprint.widget.jobs": "Opravila: {count}",
+  "plugin.scanprint.agent.confirm": "Pomočnik želi natisniti {name} na {printer}. Nadaljujem?",
+  "plugin.scanprint.agent.confirmCopies": "Pomočnik želi natisniti {name} na {printer}, število kopij: {copies}. Nadaljujem?",
+  "plugin.scanprint.agent.sent": "{name} poslano na {printer}",
+  "plugin.scanprint.agent.failed": "{name} ni bilo mogoče natisniti"
 }

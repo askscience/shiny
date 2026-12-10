@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skener nije odgovorio. Provjerite je li uključen i na ovoj mreži.",
   "plugin.scanprint.scan.error.timedOut": "Skeneru je trebalo predugo",
   "plugin.scanprint.scan.error.invalid": "Skener ne prihvaća ove postavke",
-  "plugin.scanprint.scan.error.failed": "Skeniranje nije uspjelo"
+  "plugin.scanprint.scan.error.failed": "Skeniranje nije uspjelo",
+  "plugin.scanprint.steps.printers": "Provjera pisača…",
+  "plugin.scanprint.steps.jobs": "Čitanje reda ispisa…",
+  "plugin.scanprint.steps.print": "Priprema ispisa…",
+  "plugin.scanprint.steps.scan": "Skeniranje…",
+  "plugin.scanprint.widget.printer.name": "Pisač",
+  "plugin.scanprint.widget.printer.description": "Zadani pisač: spreman, ispisuje ili što mu treba (papir, tinta), razine tinte i ispisi u tijeku, s gumbom za skeniranje",
+  "plugin.scanprint.widget.title": "Pisač",
+  "plugin.scanprint.widget.unavailable": "Ispis nije dostupan",
+  "plugin.scanprint.widget.jobs": "Poslovi: {count}",
+  "plugin.scanprint.agent.confirm": "Asistent želi ispisati {name} na {printer}. Nastaviti?",
+  "plugin.scanprint.agent.confirmCopies": "Asistent želi ispisati {name} na {printer}, broj kopija: {copies}. Nastaviti?",
+  "plugin.scanprint.agent.sent": "{name} poslano na {printer}",
+  "plugin.scanprint.agent.failed": "Nije moguće ispisati {name}"
 }

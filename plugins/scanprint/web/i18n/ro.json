@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Scanerul nu a răspuns. Verifică dacă este pornit și în această rețea.",
   "plugin.scanprint.scan.error.timedOut": "Scanerului i-a luat prea mult",
   "plugin.scanprint.scan.error.invalid": "Scanerul nu acceptă aceste setări",
-  "plugin.scanprint.scan.error.failed": "Scanarea a eșuat"
+  "plugin.scanprint.scan.error.failed": "Scanarea a eșuat",
+  "plugin.scanprint.steps.printers": "Se verifică imprimantele…",
+  "plugin.scanprint.steps.jobs": "Se citește coada de imprimare…",
+  "plugin.scanprint.steps.print": "Se pregătește imprimarea…",
+  "plugin.scanprint.steps.scan": "Se scanează…",
+  "plugin.scanprint.widget.printer.name": "Imprimantă",
+  "plugin.scanprint.widget.printer.description": "Imprimanta implicită: pregătită, imprimă sau ce îi trebuie (hârtie, cerneală), nivelurile de cerneală și lucrările în curs, cu un buton pentru scanare",
+  "plugin.scanprint.widget.title": "Imprimantă",
+  "plugin.scanprint.widget.unavailable": "Imprimarea nu este disponibilă",
+  "plugin.scanprint.widget.jobs": "Lucrări: {count}",
+  "plugin.scanprint.agent.confirm": "Asistentul vrea să imprime {name} la {printer}. Continui?",
+  "plugin.scanprint.agent.confirmCopies": "Asistentul vrea să imprime {name} la {printer}, {copies} exemplare. Continui?",
+  "plugin.scanprint.agent.sent": "{name} trimis la {printer}",
+  "plugin.scanprint.agent.failed": "{name} nu a putut fi imprimat"
 }

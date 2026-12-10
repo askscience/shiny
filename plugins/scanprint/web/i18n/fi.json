@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skanneri ei vastannut. Tarkista, että se on päällä ja tässä verkossa.",
   "plugin.scanprint.scan.error.timedOut": "Skannerilla kesti liian kauan",
   "plugin.scanprint.scan.error.invalid": "Skanneri ei hyväksy näitä asetuksia",
-  "plugin.scanprint.scan.error.failed": "Skannaus epäonnistui"
+  "plugin.scanprint.scan.error.failed": "Skannaus epäonnistui",
+  "plugin.scanprint.steps.printers": "Tarkistetaan tulostimia…",
+  "plugin.scanprint.steps.jobs": "Luetaan tulostusjonoa…",
+  "plugin.scanprint.steps.print": "Valmistellaan tulostusta…",
+  "plugin.scanprint.steps.scan": "Skannataan…",
+  "plugin.scanprint.widget.printer.name": "Tulostin",
+  "plugin.scanprint.widget.printer.description": "Oletustulostin: valmis, tulostaa tai mitä se tarvitsee (paperia, mustetta), mustetasot ja käynnissä olevat tulostukset, sekä skannauspainike",
+  "plugin.scanprint.widget.title": "Tulostin",
+  "plugin.scanprint.widget.unavailable": "Tulostus ei ole käytettävissä",
+  "plugin.scanprint.widget.jobs": "Töitä: {count}",
+  "plugin.scanprint.agent.confirm": "Avustaja haluaa tulostaa tiedoston {name} tulostimella {printer}. Jatketaanko?",
+  "plugin.scanprint.agent.confirmCopies": "Avustaja haluaa tulostaa tiedoston {name} tulostimella {printer}, {copies} kopiota. Jatketaanko?",
+  "plugin.scanprint.agent.sent": "{name} lähetetty tulostimelle {printer}",
+  "plugin.scanprint.agent.failed": "Tiedostoa {name} ei voitu tulostaa"
 }

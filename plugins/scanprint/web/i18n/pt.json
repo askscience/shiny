@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "O scanner não respondeu. Verifica se está ligado e nesta rede.",
   "plugin.scanprint.scan.error.timedOut": "O scanner demorou demasiado",
   "plugin.scanprint.scan.error.invalid": "O scanner não aceita estas definições",
-  "plugin.scanprint.scan.error.failed": "A digitalização falhou"
+  "plugin.scanprint.scan.error.failed": "A digitalização falhou",
+  "plugin.scanprint.steps.printers": "A verificar as impressoras…",
+  "plugin.scanprint.steps.jobs": "A ler a fila de impressão…",
+  "plugin.scanprint.steps.print": "A preparar a impressão…",
+  "plugin.scanprint.steps.scan": "A digitalizar…",
+  "plugin.scanprint.widget.printer.name": "Impressora",
+  "plugin.scanprint.widget.printer.description": "A impressora predefinida: pronta, a imprimir ou o que precisa (papel, tinta), os níveis de tinta e os trabalhos em curso, com um botão para digitalizar",
+  "plugin.scanprint.widget.title": "Impressora",
+  "plugin.scanprint.widget.unavailable": "A impressão não está disponível",
+  "plugin.scanprint.widget.jobs": "Trabalhos: {count}",
+  "plugin.scanprint.agent.confirm": "O assistente quer imprimir {name} em {printer}. Continuar?",
+  "plugin.scanprint.agent.confirmCopies": "O assistente quer imprimir {name} em {printer}, {copies} cópias. Continuar?",
+  "plugin.scanprint.agent.sent": "{name} enviado para {printer}",
+  "plugin.scanprint.agent.failed": "Não foi possível imprimir {name}"
 }

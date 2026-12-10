@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Lo scanner non ha risposto. Controlla che sia acceso e sulla stessa rete.",
   "plugin.scanprint.scan.error.timedOut": "Lo scanner ci ha messo troppo",
   "plugin.scanprint.scan.error.invalid": "Lo scanner non accetta queste impostazioni",
-  "plugin.scanprint.scan.error.failed": "La scansione non è riuscita"
+  "plugin.scanprint.scan.error.failed": "La scansione non è riuscita",
+  "plugin.scanprint.steps.printers": "Controllo le stampanti…",
+  "plugin.scanprint.steps.jobs": "Leggo la coda di stampa…",
+  "plugin.scanprint.steps.print": "Preparo la stampa…",
+  "plugin.scanprint.steps.scan": "Scansione…",
+  "plugin.scanprint.widget.printer.name": "Stampante",
+  "plugin.scanprint.widget.printer.description": "La stampante predefinita: pronta, in stampa o cosa le serve (carta, inchiostro), i livelli di inchiostro e le stampe in corso, con un pulsante per scansionare",
+  "plugin.scanprint.widget.title": "Stampante",
+  "plugin.scanprint.widget.unavailable": "La stampa non è disponibile",
+  "plugin.scanprint.widget.jobs": "Stampe: {count}",
+  "plugin.scanprint.agent.confirm": "L’assistente vuole stampare {name} su {printer}. Procedo?",
+  "plugin.scanprint.agent.confirmCopies": "L’assistente vuole stampare {name} su {printer}, {copies} copie. Procedo?",
+  "plugin.scanprint.agent.sent": "{name} inviato a {printer}",
+  "plugin.scanprint.agent.failed": "Impossibile stampare {name}"
 }

@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "El escáner no respondió. Comprueba que esté encendido y en esta red.",
   "plugin.scanprint.scan.error.timedOut": "El escáner tardó demasiado",
   "plugin.scanprint.scan.error.invalid": "El escáner no acepta estos ajustes",
-  "plugin.scanprint.scan.error.failed": "El escaneo falló"
+  "plugin.scanprint.scan.error.failed": "El escaneo falló",
+  "plugin.scanprint.steps.printers": "Comprobando las impresoras…",
+  "plugin.scanprint.steps.jobs": "Leyendo la cola de impresión…",
+  "plugin.scanprint.steps.print": "Preparando la impresión…",
+  "plugin.scanprint.steps.scan": "Escaneando…",
+  "plugin.scanprint.widget.printer.name": "Impresora",
+  "plugin.scanprint.widget.printer.description": "La impresora predeterminada: lista, imprimiendo o lo que necesita (papel, tinta), sus niveles de tinta y los trabajos en curso, con un botón para escanear",
+  "plugin.scanprint.widget.title": "Impresora",
+  "plugin.scanprint.widget.unavailable": "La impresión no está disponible",
+  "plugin.scanprint.widget.jobs": "Trabajos: {count}",
+  "plugin.scanprint.agent.confirm": "El asistente quiere imprimir {name} en {printer}. ¿Continuar?",
+  "plugin.scanprint.agent.confirmCopies": "El asistente quiere imprimir {name} en {printer}, {copies} copias. ¿Continuar?",
+  "plugin.scanprint.agent.sent": "{name} enviado a {printer}",
+  "plugin.scanprint.agent.failed": "No se pudo imprimir {name}"
 }

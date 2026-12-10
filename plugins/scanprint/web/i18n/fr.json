@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Le scanner n’a pas répondu. Vérifiez qu’il est allumé et sur ce réseau.",
   "plugin.scanprint.scan.error.timedOut": "Le scanner a mis trop de temps",
   "plugin.scanprint.scan.error.invalid": "Le scanner n’accepte pas ces réglages",
-  "plugin.scanprint.scan.error.failed": "La numérisation a échoué"
+  "plugin.scanprint.scan.error.failed": "La numérisation a échoué",
+  "plugin.scanprint.steps.printers": "Vérification des imprimantes…",
+  "plugin.scanprint.steps.jobs": "Lecture de la file d’impression…",
+  "plugin.scanprint.steps.print": "Préparation de l’impression…",
+  "plugin.scanprint.steps.scan": "Numérisation…",
+  "plugin.scanprint.widget.printer.name": "Imprimante",
+  "plugin.scanprint.widget.printer.description": "L’imprimante par défaut : prête, en impression ou ce qu’il lui faut (papier, encre), ses niveaux d’encre et les impressions en cours, avec un bouton pour numériser",
+  "plugin.scanprint.widget.title": "Imprimante",
+  "plugin.scanprint.widget.unavailable": "L’impression n’est pas disponible",
+  "plugin.scanprint.widget.jobs": "Travaux : {count}",
+  "plugin.scanprint.agent.confirm": "L’assistant veut imprimer {name} sur {printer}. Continuer ?",
+  "plugin.scanprint.agent.confirmCopies": "L’assistant veut imprimer {name} sur {printer}, {copies} copies. Continuer ?",
+  "plugin.scanprint.agent.sent": "{name} envoyé à {printer}",
+  "plugin.scanprint.agent.failed": "Impossible d’imprimer {name}"
 }

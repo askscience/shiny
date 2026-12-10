@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Ο σαρωτής δεν απάντησε. Ελέγξτε ότι είναι αναμμένος και σε αυτό το δίκτυο.",
   "plugin.scanprint.scan.error.timedOut": "Ο σαρωτής άργησε πολύ",
   "plugin.scanprint.scan.error.invalid": "Ο σαρωτής δεν δέχεται αυτές τις ρυθμίσεις",
-  "plugin.scanprint.scan.error.failed": "Η σάρωση απέτυχε"
+  "plugin.scanprint.scan.error.failed": "Η σάρωση απέτυχε",
+  "plugin.scanprint.steps.printers": "Έλεγχος εκτυπωτών…",
+  "plugin.scanprint.steps.jobs": "Ανάγνωση ουράς εκτύπωσης…",
+  "plugin.scanprint.steps.print": "Προετοιμασία εκτύπωσης…",
+  "plugin.scanprint.steps.scan": "Σάρωση…",
+  "plugin.scanprint.widget.printer.name": "Εκτυπωτής",
+  "plugin.scanprint.widget.printer.description": "Ο προεπιλεγμένος εκτυπωτής: έτοιμος, εκτυπώνει ή τι χρειάζεται (χαρτί, μελάνι), τα επίπεδα μελανιού και οι τρέχουσες εκτυπώσεις, με κουμπί για σάρωση",
+  "plugin.scanprint.widget.title": "Εκτυπωτής",
+  "plugin.scanprint.widget.unavailable": "Η εκτύπωση δεν είναι διαθέσιμη",
+  "plugin.scanprint.widget.jobs": "Εργασίες: {count}",
+  "plugin.scanprint.agent.confirm": "Ο βοηθός θέλει να εκτυπώσει το {name} στον {printer}. Να συνεχίσω;",
+  "plugin.scanprint.agent.confirmCopies": "Ο βοηθός θέλει να εκτυπώσει το {name} στον {printer}, {copies} αντίγραφα. Να συνεχίσω;",
+  "plugin.scanprint.agent.sent": "Το {name} στάλθηκε στον {printer}",
+  "plugin.scanprint.agent.failed": "Δεν ήταν δυνατή η εκτύπωση του {name}"
 }

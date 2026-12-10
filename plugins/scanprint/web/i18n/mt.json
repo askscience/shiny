@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "L-iskaner ma weġibx. Iċċekkja li hu mixgħul u fuq dan in-netwerk.",
   "plugin.scanprint.scan.error.timedOut": "L-iskaner dam wisq",
   "plugin.scanprint.scan.error.invalid": "L-iskaner ma jaċċettax dawn is-settings",
-  "plugin.scanprint.scan.error.failed": "L-iskennjar ma rnexxiex"
+  "plugin.scanprint.scan.error.failed": "L-iskennjar ma rnexxiex",
+  "plugin.scanprint.steps.printers": "Qed niċċekkja l-printers…",
+  "plugin.scanprint.steps.jobs": "Qed naqra l-kju tal-istampar…",
+  "plugin.scanprint.steps.print": "Qed nipprepara l-istampar…",
+  "plugin.scanprint.steps.scan": "Qed niskennja…",
+  "plugin.scanprint.widget.printer.name": "Printer",
+  "plugin.scanprint.widget.printer.description": "Il-printer default: lest, qed jistampa jew x’jeħtieġ (karta, linka), il-livelli tal-linka u l-istampar għaddej, b’buttuna biex tiskennja",
+  "plugin.scanprint.widget.title": "Printer",
+  "plugin.scanprint.widget.unavailable": "L-istampar mhux disponibbli",
+  "plugin.scanprint.widget.jobs": "Xogħlijiet: {count}",
+  "plugin.scanprint.agent.confirm": "L-assistent irid jistampa {name} fuq {printer}. Inkompli?",
+  "plugin.scanprint.agent.confirmCopies": "L-assistent irid jistampa {name} fuq {printer}, {copies} kopji. Inkompli?",
+  "plugin.scanprint.agent.sent": "{name} intbagħat lil {printer}",
+  "plugin.scanprint.agent.failed": "Ma setax jiġi stampat {name}"
 }

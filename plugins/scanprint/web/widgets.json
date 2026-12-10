@@ -1,0 +1,12 @@
+{
+  "widgets": [
+    {
+      "id": "printer",
+      "icon": "ui/printer",
+      "sizes": ["2x1", "2x2", "4x2"],
+      "default": "2x2",
+      "name": "Printer",
+      "description": "The default printer: ready, printing or what it needs (paper, ink), its ink levels and the jobs printing now, with a button to scan"
+    }
+  ]
+}

@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "De scanner antwoordde niet. Controleer of hij aan staat en op dit netwerk zit.",
   "plugin.scanprint.scan.error.timedOut": "De scanner deed er te lang over",
   "plugin.scanprint.scan.error.invalid": "De scanner accepteert deze instellingen niet",
-  "plugin.scanprint.scan.error.failed": "Het scannen is mislukt"
+  "plugin.scanprint.scan.error.failed": "Het scannen is mislukt",
+  "plugin.scanprint.steps.printers": "Printers controleren…",
+  "plugin.scanprint.steps.jobs": "Afdrukwachtrij lezen…",
+  "plugin.scanprint.steps.print": "Afdrukken voorbereiden…",
+  "plugin.scanprint.steps.scan": "Scannen…",
+  "plugin.scanprint.widget.printer.name": "Printer",
+  "plugin.scanprint.widget.printer.description": "De standaardprinter: klaar, aan het afdrukken of wat hij nodig heeft (papier, inkt), de inktniveaus en de lopende afdruktaken, met een knop om te scannen",
+  "plugin.scanprint.widget.title": "Printer",
+  "plugin.scanprint.widget.unavailable": "Afdrukken is niet beschikbaar",
+  "plugin.scanprint.widget.jobs": "Taken: {count}",
+  "plugin.scanprint.agent.confirm": "De assistent wil {name} afdrukken op {printer}. Doorgaan?",
+  "plugin.scanprint.agent.confirmCopies": "De assistent wil {name} afdrukken op {printer}, {copies} exemplaren. Doorgaan?",
+  "plugin.scanprint.agent.sent": "{name} verzonden naar {printer}",
+  "plugin.scanprint.agent.failed": "Kon {name} niet afdrukken"
 }

@@ -323,6 +323,8 @@ pub fn args(req: &Request, opts: &ScanOptions, out: &Path) -> Vec<String> {
 pub enum ScanError {
     /// SANE or `scanimage` is not installed.
     Missing,
+    /// No scanner answered (or none matched the one asked for).
+    NoScanner,
     Invalid,
     Busy,
     NoPaper,
@@ -338,6 +340,7 @@ impl ScanError {
     pub fn code(&self) -> &'static str {
         match self {
             ScanError::Missing => "missing",
+            ScanError::NoScanner => "no_scanner",
             ScanError::Invalid => "invalid",
             ScanError::Busy => "busy",
             ScanError::NoPaper => "no_paper",
@@ -353,6 +356,7 @@ impl ScanError {
     pub fn message(&self) -> &'static str {
         match self {
             ScanError::Missing => "Scanning needs SANE (sane-utils) on this computer",
+            ScanError::NoScanner => "No scanner was found",
             ScanError::Invalid => "That scanner or setting is not valid",
             ScanError::Busy => "The scanner is busy",
             ScanError::NoPaper => "There is no paper in the feeder",

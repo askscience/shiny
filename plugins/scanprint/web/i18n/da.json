@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Scanneren svarede ikke. Tjek, at den er tændt og på dette netværk.",
   "plugin.scanprint.scan.error.timedOut": "Scanneren var for længe om det",
   "plugin.scanprint.scan.error.invalid": "Scanneren accepterer ikke disse indstillinger",
-  "plugin.scanprint.scan.error.failed": "Scanningen mislykkedes"
+  "plugin.scanprint.scan.error.failed": "Scanningen mislykkedes",
+  "plugin.scanprint.steps.printers": "Tjekker printerne…",
+  "plugin.scanprint.steps.jobs": "Læser udskriftskøen…",
+  "plugin.scanprint.steps.print": "Gør klar til udskrift…",
+  "plugin.scanprint.steps.scan": "Scanner…",
+  "plugin.scanprint.widget.printer.name": "Printer",
+  "plugin.scanprint.widget.printer.description": "Standardprinteren: klar, udskriver eller hvad den mangler (papir, blæk), blækniveauer og igangværende udskrifter, med en knap til at scanne",
+  "plugin.scanprint.widget.title": "Printer",
+  "plugin.scanprint.widget.unavailable": "Udskrivning er ikke tilgængelig",
+  "plugin.scanprint.widget.jobs": "Job: {count}",
+  "plugin.scanprint.agent.confirm": "Assistenten vil udskrive {name} på {printer}. Fortsæt?",
+  "plugin.scanprint.agent.confirmCopies": "Assistenten vil udskrive {name} på {printer}, {copies} kopier. Fortsæt?",
+  "plugin.scanprint.agent.sent": "{name} sendt til {printer}",
+  "plugin.scanprint.agent.failed": "{name} kunne ikke udskrives"
 }

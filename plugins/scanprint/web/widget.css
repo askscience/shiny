@@ -1,0 +1,18 @@
+/* Scan & Print widget (web/widget.js). */
+.sp-w { display: flex; flex-direction: column; gap: 6px; min-height: 0; cursor: pointer; }
+.sp-w-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sp-w-name { font-weight: 650; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-w-state { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.sp-w-state span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-w-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--success, #2ea44f); }
+.sp-w-state.is-busy .sp-w-dot { background: var(--accent); }
+.sp-w-state.is-problem { color: var(--danger, #d64545); font-weight: 600; }
+.sp-w-state.is-problem .sp-w-dot { background: var(--danger, #d64545); }
+.sp-w-body { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-end; gap: 10px; }
+.sp-w-inks, .sp-w-jobs { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.sp-w-ink { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 8px; font-size: 11.5px; }
+.sp-w-ink-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.sp-w-ink .ui-widget-meter span { background: var(--sp-w-ink, var(--accent)); }
+.sp-w-ink.is-low .sp-w-ink-name { color: var(--danger, #d64545); font-weight: 600; }
+.sp-w[data-size='2x1'] { gap: 4px; }
+.sp-w-note { flex: 1 1 auto; min-width: 0; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

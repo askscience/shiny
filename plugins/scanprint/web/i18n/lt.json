@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skeneris neatsakė. Patikrinkite, ar jis įjungtas ir šiame tinkle.",
   "plugin.scanprint.scan.error.timedOut": "Skeneris užtruko per ilgai",
   "plugin.scanprint.scan.error.invalid": "Skeneris nepriima šių nustatymų",
-  "plugin.scanprint.scan.error.failed": "Skenuoti nepavyko"
+  "plugin.scanprint.scan.error.failed": "Skenuoti nepavyko",
+  "plugin.scanprint.steps.printers": "Tikrinami spausdintuvai…",
+  "plugin.scanprint.steps.jobs": "Skaitoma spausdinimo eilė…",
+  "plugin.scanprint.steps.print": "Ruošiamasi spausdinti…",
+  "plugin.scanprint.steps.scan": "Skenuojama…",
+  "plugin.scanprint.widget.printer.name": "Spausdintuvas",
+  "plugin.scanprint.widget.printer.description": "Numatytasis spausdintuvas: paruoštas, spausdina arba ko jam reikia (popieriaus, rašalo), rašalo lygiai ir vykdomos užduotys, su mygtuku skenuoti",
+  "plugin.scanprint.widget.title": "Spausdintuvas",
+  "plugin.scanprint.widget.unavailable": "Spausdinimas negalimas",
+  "plugin.scanprint.widget.jobs": "Užduotys: {count}",
+  "plugin.scanprint.agent.confirm": "Asistentas nori spausdinti {name} spausdintuvu {printer}. Tęsti?",
+  "plugin.scanprint.agent.confirmCopies": "Asistentas nori spausdinti {name} spausdintuvu {printer}, kopijų: {copies}. Tęsti?",
+  "plugin.scanprint.agent.sent": "{name} išsiųstas į {printer}",
+  "plugin.scanprint.agent.failed": "Nepavyko išspausdinti {name}"
 }

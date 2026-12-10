@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skener neodpovedal. Skontrolujte, či je zapnutý a v tejto sieti.",
   "plugin.scanprint.scan.error.timedOut": "Skeneru to trvalo príliš dlho",
   "plugin.scanprint.scan.error.invalid": "Skener tieto nastavenia neprijíma",
-  "plugin.scanprint.scan.error.failed": "Skenovanie zlyhalo"
+  "plugin.scanprint.scan.error.failed": "Skenovanie zlyhalo",
+  "plugin.scanprint.steps.printers": "Kontrolujú sa tlačiarne…",
+  "plugin.scanprint.steps.jobs": "Číta sa tlačový rad…",
+  "plugin.scanprint.steps.print": "Pripravuje sa tlač…",
+  "plugin.scanprint.steps.scan": "Skenuje sa…",
+  "plugin.scanprint.widget.printer.name": "Tlačiareň",
+  "plugin.scanprint.widget.printer.description": "Predvolená tlačiareň: pripravená, tlačí alebo čo potrebuje (papier, atrament), stav atramentu a prebiehajúce tlače, s tlačidlom na skenovanie",
+  "plugin.scanprint.widget.title": "Tlačiareň",
+  "plugin.scanprint.widget.unavailable": "Tlač nie je dostupná",
+  "plugin.scanprint.widget.jobs": "Úlohy: {count}",
+  "plugin.scanprint.agent.confirm": "Asistent chce vytlačiť {name} na {printer}. Pokračovať?",
+  "plugin.scanprint.agent.confirmCopies": "Asistent chce vytlačiť {name} na {printer}, počet kópií: {copies}. Pokračovať?",
+  "plugin.scanprint.agent.sent": "{name} odoslané na {printer}",
+  "plugin.scanprint.agent.failed": "{name} sa nepodarilo vytlačiť"
 }

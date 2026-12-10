@@ -31,6 +31,10 @@
   Documents/Scans as one PDF or as JPEG or PNG images. A scan runs in the
   background and can be cancelled; unsaved pages wait until you come
   back. Devices lists the scanners too.
+- Scan & Print 0.2.0 adds a Printer widget (status, ink, active jobs and a
+  Scan button) and assistant tools: list printers and jobs, explain why a
+  print did not come out, print a file after you confirm on screen, and
+  scan a document into Documents/Scans. Store page with screenshots.
 
 ### Published plugins
 

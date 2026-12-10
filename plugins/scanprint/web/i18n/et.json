@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skanner ei vastanud. Kontrolli, et see on sees ja samas võrgus.",
   "plugin.scanprint.scan.error.timedOut": "Skanneril läks liiga kaua aega",
   "plugin.scanprint.scan.error.invalid": "Skanner ei aktsepteeri neid seadeid",
-  "plugin.scanprint.scan.error.failed": "Skannimine ebaõnnestus"
+  "plugin.scanprint.scan.error.failed": "Skannimine ebaõnnestus",
+  "plugin.scanprint.steps.printers": "Printerite kontrollimine…",
+  "plugin.scanprint.steps.jobs": "Prindijärjekorra lugemine…",
+  "plugin.scanprint.steps.print": "Printimise ettevalmistamine…",
+  "plugin.scanprint.steps.scan": "Skannimine…",
+  "plugin.scanprint.widget.printer.name": "Printer",
+  "plugin.scanprint.widget.printer.description": "Vaikeprinter: valmis, prindib või mida see vajab (paberit, tinti), tinditasemed ja käimasolevad prinditööd, koos skannimisnupuga",
+  "plugin.scanprint.widget.title": "Printer",
+  "plugin.scanprint.widget.unavailable": "Printimine pole saadaval",
+  "plugin.scanprint.widget.jobs": "Töid: {count}",
+  "plugin.scanprint.agent.confirm": "Assistent soovib printida {name} printeris {printer}. Kas jätkata?",
+  "plugin.scanprint.agent.confirmCopies": "Assistent soovib printida {name} printeris {printer}, {copies} koopiat. Kas jätkata?",
+  "plugin.scanprint.agent.sent": "{name} saadeti printerisse {printer}",
+  "plugin.scanprint.agent.failed": "{name} printimine ebaõnnestus"
 }

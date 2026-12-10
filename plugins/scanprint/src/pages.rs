@@ -182,36 +182,43 @@ impl Pages {
 
     /// Write the pages to `folder` as `format`; returns the files made.
     pub fn save(&self, folder: &Path, base: &str, format: Format) -> Result<Vec<PathBuf>, String> {
-        if self.saved.pages.is_empty() {
-            return Err("there are no pages to save".into());
+        let pages: Vec<(PathBuf, Page)> =
+            self.saved.pages.iter().map(|p| (self.dir.join(format!("{}.png", p.name)), p.clone())).collect();
+        write(&pages, folder, base, format)
+    }
+}
+
+/// Write scanned PNGs to `folder` as one PDF or one image per page; returns
+/// the files made (never overwriting: `base (2).pdf`, …).
+pub fn write(pages: &[(PathBuf, Page)], folder: &Path, base: &str, format: Format) -> Result<Vec<PathBuf>, String> {
+    if pages.is_empty() {
+        return Err("there are no pages to save".into());
+    }
+    std::fs::create_dir_all(folder).map_err(|e| format!("could not make {}: {e}", folder.display()))?;
+    match format {
+        Format::Pdf => {
+            let path = free_path(folder, base, "pdf");
+            let refs: Vec<(PathBuf, &Page)> = pages.iter().map(|(p, pg)| (p.clone(), pg)).collect();
+            let bytes = pdf(&refs)?;
+            write_new(&path, &bytes)?;
+            Ok(vec![path])
         }
-        std::fs::create_dir_all(folder).map_err(|e| format!("could not make {}: {e}", folder.display()))?;
-        let pages: Vec<(PathBuf, &Page)> =
-            self.saved.pages.iter().map(|p| (self.dir.join(format!("{}.png", p.name)), p)).collect();
-        match format {
-            Format::Pdf => {
-                let path = free_path(folder, base, "pdf");
-                let bytes = pdf(&pages)?;
-                write_new(&path, &bytes)?;
-                Ok(vec![path])
-            }
-            Format::Jpeg | Format::Png => {
-                let ext = if format == Format::Jpeg { "jpg" } else { "png" };
-                let many = pages.len() > 1;
-                let mut out = Vec::new();
-                for (i, (src, page)) in pages.iter().enumerate() {
-                    let name = if many { format!("{base} {}", i + 1) } else { base.to_string() };
-                    let path = free_path(folder, &name, ext);
-                    if format == Format::Png {
-                        std::fs::copy(src, &path).map_err(|e| e.to_string())?;
-                    } else {
-                        let img = image::open(src).map_err(|e| e.to_string())?;
-                        write_new(&path, &jpeg(&img, page.mode)?)?;
-                    }
-                    out.push(path);
+        Format::Jpeg | Format::Png => {
+            let ext = if format == Format::Jpeg { "jpg" } else { "png" };
+            let many = pages.len() > 1;
+            let mut out = Vec::new();
+            for (i, (src, page)) in pages.iter().enumerate() {
+                let name = if many { format!("{base} {}", i + 1) } else { base.to_string() };
+                let path = free_path(folder, &name, ext);
+                if format == Format::Png {
+                    std::fs::copy(src, &path).map_err(|e| e.to_string())?;
+                } else {
+                    let img = image::open(src).map_err(|e| e.to_string())?;
+                    write_new(&path, &jpeg(&img, page.mode)?)?;
                 }
-                Ok(out)
+                out.push(path);
             }
+            Ok(out)
         }
     }
 }

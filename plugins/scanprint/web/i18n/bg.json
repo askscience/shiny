@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Скенерът не отговори. Проверете дали е включен и в тази мрежа.",
   "plugin.scanprint.scan.error.timedOut": "Скенерът се забави твърде много",
   "plugin.scanprint.scan.error.invalid": "Скенерът не приема тези настройки",
-  "plugin.scanprint.scan.error.failed": "Сканирането не бе успешно"
+  "plugin.scanprint.scan.error.failed": "Сканирането не бе успешно",
+  "plugin.scanprint.steps.printers": "Проверка на принтерите…",
+  "plugin.scanprint.steps.jobs": "Четене на опашката за печат…",
+  "plugin.scanprint.steps.print": "Подготовка за печат…",
+  "plugin.scanprint.steps.scan": "Сканиране…",
+  "plugin.scanprint.widget.printer.name": "Принтер",
+  "plugin.scanprint.widget.printer.description": "Принтерът по подразбиране: готов, печата или от какво има нужда (хартия, мастило), нивата на мастило и текущите задачи, с бутон за сканиране",
+  "plugin.scanprint.widget.title": "Принтер",
+  "plugin.scanprint.widget.unavailable": "Печатът не е наличен",
+  "plugin.scanprint.widget.jobs": "Задачи: {count}",
+  "plugin.scanprint.agent.confirm": "Асистентът иска да отпечата {name} на {printer}. Продължаване?",
+  "plugin.scanprint.agent.confirmCopies": "Асистентът иска да отпечата {name} на {printer}, брой копия: {copies}. Продължаване?",
+  "plugin.scanprint.agent.sent": "{name} е изпратен към {printer}",
+  "plugin.scanprint.agent.failed": "{name} не можа да се отпечата"
 }

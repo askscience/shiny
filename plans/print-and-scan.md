@@ -1,6 +1,6 @@
 # Scan & Print: one plugin for printers and scanners
 
-Status: phases 1 to 4 done (2026-12-10); phase 5 (widget, agent tools, store, publish) next. OCR later.
+Status: phases 1 to 5 done (2026-12-10); Scan & Print 0.2.0 waits for LiteAura 0.5.1. OCR later.
 
 ## Decision
 
@@ -87,7 +87,7 @@ window bar, no page title, paneStack on a phone.
   (`lopdf`/`printpdf`). Preview and pages stream to the window as images.
 - Later: OCR (Tesseract) for searchable PDFs; scan to Mail.
 
-Agent tools: `list_printers`, `print_file`, `print_status`, `scan_document`
+Agent tools (as built): `printers_list`, `print_jobs`, `print_file` (user confirms), `scan_document`
 (source, resolution, where to save). Skills in `skills/`.
 
 Widget: the default printer's state and supplies, active jobs; a tap opens

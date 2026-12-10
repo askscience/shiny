@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Skeneris neatbildēja. Pārbaudi, vai tas ir ieslēgts un šajā tīklā.",
   "plugin.scanprint.scan.error.timedOut": "Skenerim vajadzēja pārāk ilgu laiku",
   "plugin.scanprint.scan.error.invalid": "Skeneris nepieņem šos iestatījumus",
-  "plugin.scanprint.scan.error.failed": "Skenēšana neizdevās"
+  "plugin.scanprint.scan.error.failed": "Skenēšana neizdevās",
+  "plugin.scanprint.steps.printers": "Pārbauda printerus…",
+  "plugin.scanprint.steps.jobs": "Nolasa drukas rindu…",
+  "plugin.scanprint.steps.print": "Gatavo drukāšanu…",
+  "plugin.scanprint.steps.scan": "Skenē…",
+  "plugin.scanprint.widget.printer.name": "Printeris",
+  "plugin.scanprint.widget.printer.description": "Noklusējuma printeris: gatavs, drukā vai kas tam vajadzīgs (papīrs, tinte), tintes līmeņi un pašreizējie drukas darbi, ar pogu skenēšanai",
+  "plugin.scanprint.widget.title": "Printeris",
+  "plugin.scanprint.widget.unavailable": "Drukāšana nav pieejama",
+  "plugin.scanprint.widget.jobs": "Darbi: {count}",
+  "plugin.scanprint.agent.confirm": "Asistents vēlas drukāt {name} printerī {printer}. Turpināt?",
+  "plugin.scanprint.agent.confirmCopies": "Asistents vēlas drukāt {name} printerī {printer}, {copies} kopijas. Turpināt?",
+  "plugin.scanprint.agent.sent": "{name} nosūtīts uz {printer}",
+  "plugin.scanprint.agent.failed": "Neizdevās izdrukāt {name}"
 }

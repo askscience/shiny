@@ -11,17 +11,19 @@ Scanning goes through SANE's `scanimage` ([scan.md](scan.md)).
 |---|---|
 | Plugin name | `scanprint` (shown as "Scan & Print", `web/js/pluginName.js`) |
 | Category | `System` |
-| Version / min host | `0.1.0` / `0.5.1` (needs the core print service) |
+| Version / min host | `0.2.0` / `0.5.1` (needs the core print service) |
 | Runtime | `process` (`bin/shiny-plugin-scanprint`), idle-stopped after ten minutes |
 | Crate | `shiny-scanprint-plugin` |
 | Database | none: CUPS holds printers and jobs; unsaved scans live in `~/.cache/liteaura-scan/<user>/` |
-| Web surface | `web/plugin.js` (prefix `sp-*`), `web/scan.js` (the Scan section), `web/plugin.css` |
+| Web surface | `web/plugin.js` (prefix `sp-*`), `web/scan.js` (the Scan section), `web/plugin.css`, `web/hud.js` (confirms the assistant's prints), `web/widget.js` |
 
 ## What it adds
 
 - The window: Devices, Queue and Scan ([window.md](window.md)).
 - Scanning into `Documents/Scans` as PDF, JPEG or PNG ([scan.md](scan.md)).
 - The `/api/scanprint/*` routes ([routes.md](routes.md)).
+- Agent tools to list printers and jobs, print a file (the user confirms)
+  and scan a document, plus the Printer widget ([tools.md](tools.md)).
 - The destination of the core's print notifications (Printed, Could not
   print, paper jam, out of paper, door open, out of ink, offline): a click
   opens the Queue on that job ([architecture.md](architecture.md#notifications)).

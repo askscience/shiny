@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Níor fhreagair an scanóir. Seiceáil go bhfuil sé air agus ar an líonra seo.",
   "plugin.scanprint.scan.error.timedOut": "Thóg an scanóir rófhada",
   "plugin.scanprint.scan.error.invalid": "Ní ghlacann an scanóir leis na socruithe seo",
-  "plugin.scanprint.scan.error.failed": "Theip ar an scanadh"
+  "plugin.scanprint.scan.error.failed": "Theip ar an scanadh",
+  "plugin.scanprint.steps.printers": "Ag seiceáil na bprintéirí…",
+  "plugin.scanprint.steps.jobs": "Ag léamh na scuaine priontála…",
+  "plugin.scanprint.steps.print": "Ag ullmhú le priontáil…",
+  "plugin.scanprint.steps.scan": "Ag scanadh…",
+  "plugin.scanprint.widget.printer.name": "Printéir",
+  "plugin.scanprint.widget.printer.description": "An printéir réamhshocraithe: réidh, ag priontáil nó cad atá de dhíth air (páipéar, dúch), leibhéil dúigh agus na jabanna atá ar siúl, le cnaipe chun scanadh",
+  "plugin.scanprint.widget.title": "Printéir",
+  "plugin.scanprint.widget.unavailable": "Níl priontáil ar fáil",
+  "plugin.scanprint.widget.jobs": "Jabanna: {count}",
+  "plugin.scanprint.agent.confirm": "Ba mhaith leis an gcúntóir {name} a phriontáil ar {printer}. Ar aghaidh?",
+  "plugin.scanprint.agent.confirmCopies": "Ba mhaith leis an gcúntóir {name} a phriontáil ar {printer}, {copies} cóip. Ar aghaidh?",
+  "plugin.scanprint.agent.sent": "Seoladh {name} chuig {printer}",
+  "plugin.scanprint.agent.failed": "Níorbh fhéidir {name} a phriontáil"
 }

@@ -395,3 +395,124 @@ fn save_route() -> RouteHandler {
         })))
     })
 }
+
+/// What [`scan_now`] made: the files, relative to home, and the scanner used.
+pub struct Scanned {
+    pub files: Vec<String>,
+    pub scanner: String,
+}
+
+/// Scan and save in one go, for the assistant: the scanner named (by its
+/// device or a part of its name) or the first one, the whole glass or every
+/// page in the feeder, saved into Documents/Scans. The window's unsaved pages
+/// are left alone; while it runs the window shows the scanner busy.
+#[allow(clippy::too_many_arguments)]
+pub async fn scan_now(
+    user: &str,
+    home: &std::path::Path,
+    scanner: Option<&str>,
+    mode: Option<ModeKind>,
+    source: Option<SourceKind>,
+    resolution: Option<u32>,
+    format: Format,
+    name: Option<&str>,
+    stamp: &str,
+) -> Result<Scanned, ScanError> {
+    let list = sane::list().await?;
+    let labels = sane::distinct_labels(&list);
+    let want = scanner.map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
+    let pick = match &want {
+        Some(w) => list
+            .iter()
+            .zip(&labels)
+            .find(|(s, l)| s.device.to_lowercase() == *w || l.to_lowercase() == *w)
+            .or_else(|| list.iter().zip(&labels).find(|(_, l)| l.to_lowercase().contains(w.as_str()))),
+        None => list.iter().zip(&labels).next(),
+    };
+    let (device, label) = pick.map(|(s, l)| (s.device.clone(), l.clone())).ok_or(ScanError::NoScanner)?;
+    let opts = device_options(&device).await?;
+    let mode_choice = {
+        let want = mode.unwrap_or(ModeKind::Color);
+        opts.modes.iter().find(|c| c.kind == want).or_else(|| opts.modes.first()).cloned()
+    };
+    let src = source.and_then(|k| opts.sources.iter().find(|c| c.kind == k)).or_else(|| opts.sources.first()).cloned();
+    let feeder = src.as_ref().map(|c| c.kind != SourceKind::Flatbed).unwrap_or(false);
+    let resolution = resolution.filter(|r| opts.resolutions.is_empty() || opts.resolutions.contains(r)).unwrap_or(opts.resolution);
+    let request = sane::Request {
+        device,
+        source: src.map(|c| c.value),
+        mode: mode_choice.as_ref().map(|c| c.value.clone()),
+        resolution,
+        area: None,
+        batch: feeder,
+    };
+    let kind = mode_choice.map(|c| c.kind).unwrap_or(ModeKind::Color);
+
+    let cancel = Arc::new(Notify::new());
+    {
+        let mut s = SESSIONS.lock().unwrap();
+        let session = s.entry(user.to_string()).or_default();
+        if session.busy.is_some() {
+            return Err(ScanError::Busy);
+        }
+        session.busy = Some("scan");
+        session.cancel = Some(cancel.clone());
+        session.error = None;
+    }
+    let outcome = async {
+        let work = Pages::open(home, user).map_err(|_| ScanError::Failed)?.dir().join("assistant");
+        let _ = std::fs::remove_dir_all(&work);
+        std::fs::create_dir_all(&work).map_err(|_| ScanError::Failed)?;
+        let made = sane::scan(&request, &opts, &work, &cancel).await;
+        let saved = made.and_then(|files| {
+            let pages: Vec<(PathBuf, pages::Page)> = files
+                .into_iter()
+                .enumerate()
+                .map(|(i, f)| {
+                    let (w, h) = image::image_dimensions(&f).unwrap_or((0, 0));
+                    let page = pages::Page { name: format!("a-{i}"), width: w, height: h, dpi: request.resolution, mode: kind };
+                    (f, page)
+                })
+                .collect();
+            let stamp: String = stamp.chars().filter(|c| c.is_ascii_digit() || *c == '-' || *c == ' ').take(19).collect();
+            let base = name.and_then(pages::clean_base).unwrap_or_else(|| {
+                if stamp.trim().is_empty() { "Scan".to_string() } else { format!("Scan {}", stamp.trim()) }
+            });
+            pages::write(&pages, &pages::scans_dir(home), &base, format).map_err(|_| ScanError::Failed)
+        });
+        let _ = std::fs::remove_dir_all(&work);
+        saved
+    }
+    .await;
+    {
+        let mut s = SESSIONS.lock().unwrap();
+        let session = s.entry(user.to_string()).or_default();
+        session.busy = None;
+        session.cancel = None;
+    }
+    let files = outcome?;
+    let rel = |p: &PathBuf| p.strip_prefix(home).map(|r| r.display().to_string()).unwrap_or_else(|_| p.display().to_string());
+    Ok(Scanned { files: files.iter().map(rel).collect(), scanner: label })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Needs SANE's test backend alone:
+    /// `SANE_CONFIG_DIR=/tmp/sanetest cargo test -p shiny-scanprint-plugin -- --ignored scan_now`
+    /// (see docs/scan.md). Never run against real scanners.
+    #[tokio::test]
+    #[ignore]
+    async fn scan_now_saves_a_pdf() {
+        assert!(std::env::var("SANE_CONFIG_DIR").is_ok(), "point SANE_CONFIG_DIR at a test-only config");
+        let home = std::env::temp_dir().join(format!("scanprint-scan-now-{}", std::process::id()));
+        std::fs::create_dir_all(&home).unwrap();
+        let s = scan_now("u1", &home, None, Some(ModeKind::Gray), None, Some(75), Format::Pdf, Some("Letter"), "").await.unwrap();
+        assert_eq!(s.files, ["Documents/Scans/Letter.pdf"]);
+        assert!(std::fs::read(home.join("Documents/Scans/Letter.pdf")).unwrap().starts_with(b"%PDF"));
+        let busy = SESSIONS.lock().unwrap().get("u1").and_then(|s| s.busy);
+        assert!(busy.is_none());
+        let _ = std::fs::remove_dir_all(home);
+    }
+}

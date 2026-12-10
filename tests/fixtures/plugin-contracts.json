@@ -3163,7 +3163,20 @@
         "path": "/api/scanprint/scan/save"
       }
     ],
-    "tools": []
+    "tools": [
+      "list_printers",
+      "print",
+      "print_document",
+      "print_file",
+      "print_jobs",
+      "print_queue",
+      "print_status",
+      "printer_status",
+      "printers_list",
+      "scan",
+      "scan_document",
+      "scan_page"
+    ]
   },
   "screenshot": {
     "api_level": 1,

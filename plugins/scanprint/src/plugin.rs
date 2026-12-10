@@ -6,10 +6,12 @@ use shiny_plugin_sdk::{
     plugin::Plugin,
     routes::{RouteHandler, RouteSpec},
     services::PluginCtx,
-    tools::RegistryBuilder,
+    tools::{RegistryBuilder, Tool},
 };
 
 shiny_plugin_sdk::ctx_plugin!(ScanPrintPlugin);
+
+pub const PERSONA: &str = "printers and scanners; print files, explain why a print did not come out, scan documents";
 
 #[async_trait]
 impl Plugin for ScanPrintPlugin {
@@ -25,6 +27,16 @@ impl Plugin for ScanPrintPlugin {
 
     fn register(&self, ctx: Arc<PluginCtx>, builder: &mut RegistryBuilder<'_>) {
         self.install_ctx(ctx);
+        builder
+            .persona(PERSONA)
+            .skills(include_str!("../skills/scanprint.md"))
+            .context_line("Scan & Print: enabled. printers_list and print_jobs read the printers and the queue; print_file prints after the user confirms; scan_document scans into Documents/Scans.");
+        builder.tools([
+            Arc::new(crate::tools::PrintersList) as Arc<dyn Tool>,
+            Arc::new(crate::tools::PrintJobs) as Arc<dyn Tool>,
+            Arc::new(crate::tools::PrintFile) as Arc<dyn Tool>,
+            Arc::new(crate::tools::ScanDocument) as Arc<dyn Tool>,
+        ]);
         builder.route(RouteSpec::get("/api/scanprint/discover", "discover"));
         builder.route(RouteSpec::post("/api/scanprint/printers", "add").admin());
         builder.route(RouteSpec::delete("/api/scanprint/printers/:name", "remove").admin());

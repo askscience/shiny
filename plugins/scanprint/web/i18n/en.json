@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "The scanner did not answer. Check that it is on and on this network.",
   "plugin.scanprint.scan.error.timedOut": "The scanner took too long",
   "plugin.scanprint.scan.error.invalid": "The scanner does not accept these settings",
-  "plugin.scanprint.scan.error.failed": "The scan failed"
+  "plugin.scanprint.scan.error.failed": "The scan failed",
+  "plugin.scanprint.steps.printers": "Checking the printers…",
+  "plugin.scanprint.steps.jobs": "Reading the print queue…",
+  "plugin.scanprint.steps.print": "Getting ready to print…",
+  "plugin.scanprint.steps.scan": "Scanning…",
+  "plugin.scanprint.widget.printer.name": "Printer",
+  "plugin.scanprint.widget.printer.description": "The default printer: ready, printing or what it needs (paper, ink), its ink levels and the jobs printing now, with a button to scan",
+  "plugin.scanprint.widget.title": "Printer",
+  "plugin.scanprint.widget.unavailable": "Printing is not available",
+  "plugin.scanprint.widget.jobs": "Jobs: {count}",
+  "plugin.scanprint.agent.confirm": "The assistant wants to print {name} on {printer}. Go ahead?",
+  "plugin.scanprint.agent.confirmCopies": "The assistant wants to print {name} on {printer}, {copies} copies. Go ahead?",
+  "plugin.scanprint.agent.sent": "Sent {name} to {printer}",
+  "plugin.scanprint.agent.failed": "Could not print {name}"
 }

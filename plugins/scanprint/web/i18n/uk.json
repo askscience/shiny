@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "Сканер не відповів. Перевірте, що він увімкнений і в цій мережі.",
   "plugin.scanprint.scan.error.timedOut": "Сканер працював надто довго",
   "plugin.scanprint.scan.error.invalid": "Сканер не приймає ці налаштування",
-  "plugin.scanprint.scan.error.failed": "Не вдалося відсканувати"
+  "plugin.scanprint.scan.error.failed": "Не вдалося відсканувати",
+  "plugin.scanprint.steps.printers": "Перевіряю принтери…",
+  "plugin.scanprint.steps.jobs": "Читаю чергу друку…",
+  "plugin.scanprint.steps.print": "Готую друк…",
+  "plugin.scanprint.steps.scan": "Сканування…",
+  "plugin.scanprint.widget.printer.name": "Принтер",
+  "plugin.scanprint.widget.printer.description": "Типовий принтер: готовий, друкує або що йому потрібно (папір, чорнило), рівні чорнила та поточні завдання, з кнопкою сканування",
+  "plugin.scanprint.widget.title": "Принтер",
+  "plugin.scanprint.widget.unavailable": "Друк недоступний",
+  "plugin.scanprint.widget.jobs": "Завдань: {count}",
+  "plugin.scanprint.agent.confirm": "Асистент хоче надрукувати {name} на {printer}. Продовжити?",
+  "plugin.scanprint.agent.confirmCopies": "Асистент хоче надрукувати {name} на {printer}, копій: {copies}. Продовжити?",
+  "plugin.scanprint.agent.sent": "{name} надіслано на {printer}",
+  "plugin.scanprint.agent.failed": "Не вдалося надрукувати {name}"
 }

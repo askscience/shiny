@@ -114,5 +114,18 @@
   "plugin.scanprint.scan.error.unreachable": "A szkenner nem válaszolt. Ellenőrizd, hogy be van-e kapcsolva, és ezen a hálózaton van-e.",
   "plugin.scanprint.scan.error.timedOut": "A szkennernek túl sokáig tartott",
   "plugin.scanprint.scan.error.invalid": "A szkenner nem fogadja el ezeket a beállításokat",
-  "plugin.scanprint.scan.error.failed": "A szkennelés nem sikerült"
+  "plugin.scanprint.scan.error.failed": "A szkennelés nem sikerült",
+  "plugin.scanprint.steps.printers": "Nyomtatók ellenőrzése…",
+  "plugin.scanprint.steps.jobs": "Nyomtatási sor olvasása…",
+  "plugin.scanprint.steps.print": "Nyomtatás előkészítése…",
+  "plugin.scanprint.steps.scan": "Szkennelés…",
+  "plugin.scanprint.widget.printer.name": "Nyomtató",
+  "plugin.scanprint.widget.printer.description": "Az alapértelmezett nyomtató: kész, nyomtat vagy mire van szüksége (papír, tinta), tintaszintek és a folyamatban lévő nyomtatások, szkennelés gombbal",
+  "plugin.scanprint.widget.title": "Nyomtató",
+  "plugin.scanprint.widget.unavailable": "A nyomtatás nem érhető el",
+  "plugin.scanprint.widget.jobs": "Feladatok: {count}",
+  "plugin.scanprint.agent.confirm": "Az asszisztens ki szeretné nyomtatni: {name}, ezen: {printer}. Folytatod?",
+  "plugin.scanprint.agent.confirmCopies": "Az asszisztens ki szeretné nyomtatni: {name}, ezen: {printer}, {copies} példányban. Folytatod?",
+  "plugin.scanprint.agent.sent": "{name} elküldve ide: {printer}",
+  "plugin.scanprint.agent.failed": "Nem sikerült kinyomtatni: {name}"
 }
