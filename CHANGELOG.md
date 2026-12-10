@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-10
+
+### Published plugins
+
+Videos 0.1.4, Feeds 0.1.4 and Music 0.1.8 (explicit content hidden on a
+child's account) install on earlier servers too; they learn that the
+account is a child's only from this release's server.
+
 ### Added
 
 - Family, sixth part: the social media laws were rechecked against the
