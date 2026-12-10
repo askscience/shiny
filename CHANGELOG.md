@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- Printing and scanning on the system, for the coming Scan & Print plugin:
+  the live image installs CUPS (driverless printers), ipp-usb, avahi and
+  SANE with sane-airscan, the `liteaura` package recommends them, and the
+  live account, the installed account and `install-linux-session.sh`'s user
+  join the `lpadmin` and `scanner` groups.
+
 ### Published plugins
 
 Traveler 0.2.1 (the steady position and the gliding arrow) installs on

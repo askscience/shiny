@@ -163,6 +163,15 @@ install -d -o root -g shiny -m 3775 /var/log/shiny
 # group-writable, setgid and sticky, so every account writes its own file only.
 install -d -m 0755 /var/lib/shiny
 install -d -o root -g shiny -m 3775 /var/lib/shiny/looks
+# Printers and scanners (Scan & Print): CUPS lets the lpadmin group add and
+# remove printers, SANE gives the scanner group the USB scanners. The groups
+# exist once cups and sane-utils are installed (the liteaura package
+# recommends them); they reach the session at the next login.
+for group in lpadmin scanner; do
+    if getent group "$group" >/dev/null 2>&1; then
+        usermod -aG "$group" "$SHINY_USER" || true
+    fi
+done
 
 if [ ! -x "$SERVER_MODE_BIN" ]; then
     echo "Building shiny-server-mode…"

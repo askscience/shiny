@@ -470,6 +470,15 @@ fn configure_target(
             &plan.username,
         ],
     );
+    // Printers and scanners (Scan & Print): CUPS lets `lpadmin` add and
+    // remove printers, SANE gives `scanner` the USB scanners. One at a time:
+    // usermod refuses the whole list when one group is missing.
+    for group in ["lpadmin", "scanner"] {
+        let _ = run(
+            "chroot",
+            &[target.to_str().ok_or("target path")?, "/usr/sbin/usermod", "-aG", group, &plan.username],
+        );
+    }
     let mut child = Command::new("chroot")
         .args([target.to_str().ok_or("target path")?, "/usr/sbin/chpasswd"])
         .stdin(Stdio::piped())

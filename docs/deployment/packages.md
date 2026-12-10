@@ -149,6 +149,32 @@ provides its own (see [T2 MacBook support](t2-mac.md#wi-fi-and-bluetooth-firmwar
 `LITEAURA_DEBIAN_MIRROR` override the build folder, the Debian live base, the
 repository and the Debian mirror. The build needs about 22 GB free.
 
+## Printing and scanning
+
+The system pieces for printers and scanners (used by the Scan & Print
+plugin, `plans/print-and-scan.md`) come from Debian:
+
+| Package | Role |
+|---|---|
+| `cups`, `cups-client`, `cups-filters` | print queues and jobs; driverless (IPP Everywhere) printers |
+| `ipp-usb` | USB multifunction devices exposed as driverless IPP/eSCL |
+| `avahi-daemon` | finds printers and scanners on the network (mDNS) |
+| `libsane1`, `sane-utils`, `sane-airscan` | scanners; driverless eSCL/WSD ones through sane-airscan |
+
+The live image installs them (`EXTRA_PACKAGES` in
+`scripts/build-live-iso.sh`) and the `liteaura` package recommends them, so an
+installed system that upgrades gets them too. `cups-browsed` is left out on
+purpose: a printer is added when the user picks it, never silently.
+
+Adding or removing a printer needs CUPS' `lpadmin` group, and USB scanners
+need `scanner`. The live account is in both (`add_group_member` in the image
+build), the installer adds the account it creates
+(`crates/shiny-installer-helper`), and `scripts/install-linux-session.sh` adds
+`SHINY_USER` when the groups exist. A new group reaches the session (and the
+server it starts) at the next login. An account made before these groups
+existed lacks them until `usermod -aG lpadmin,scanner <user>` and a new login;
+printing and scanning themselves work without them.
+
 ## Signing key
 
 The public key is committed as
