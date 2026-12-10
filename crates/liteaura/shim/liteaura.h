@@ -35,6 +35,10 @@ typedef int (*liteaura_filter_cb)(void *userdata, const char *url, const char *f
 /// Per-host User-Agent override (null when none).
 typedef const char *(*liteaura_ua_cb)(void *userdata, const char *host);
 
+/// Family rules (a child's account), asked before the ad filter for every
+/// request: NULL = allow, "!" = block, anything else = redirect to that URL.
+typedef const char *(*liteaura_family_cb)(void *userdata, const char *url, int resource_type);
+
 /// One download lifecycle event: `(userdata, id, kind, payload_json)`.
 typedef void (*liteaura_download_cb)(void *userdata, const char *id, const char *kind,
                                   const char *payload);
@@ -148,6 +152,10 @@ void liteaura_qt_view_close(const char *id);
 /// (the engine state is global), so a null userdata is fine.
 void liteaura_qt_set_filter_cb(liteaura_filter_cb cb, void *userdata);
 void liteaura_qt_set_ua_cb(liteaura_ua_cb cb, void *userdata);
+/// A child's account: the family request check, `YouTube-Restrict: Strict` on
+/// YouTube's hosts, and DNS over HTTPS with no fallback (`doh_template`, set
+/// before the first profile; NULL or "" = system DNS). Call before `liteaura_qt_run`.
+void liteaura_qt_set_family(liteaura_family_cb cb, int youtube_restrict, const char *doh_template);
 
 /// Download management.
 void liteaura_qt_set_download_cb(liteaura_download_cb cb, void *userdata);

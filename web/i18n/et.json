@@ -1701,5 +1701,7 @@
   "settings.section.users": "Kasutajad",
   "settings.section.users.desc": "Lisa, muuda ja eemalda selle arvuti kontosid.",
   "auth.family.bedtime": "On magamaminekuaeg. Saad hommikul uuesti sisse logida.",
-  "auth.family.timeUp": "Tänane aeg on otsas. Lapsevanem saab sulle rohkem aega anda."
+  "auth.family.timeUp": "Tänane aeg on otsas. Lapsevanem saab sulle rohkem aega anda.",
+  "family.blocked.title": "Pere seaded on selle blokeerinud",
+  "family.blocked.text": "See sait pole sellel kontol lubatud. Lapsevanem saab seda pere seadetes muuta."
 }

@@ -1721,5 +1721,7 @@
   "settings.section.users": "Utilizadores",
   "settings.section.users.desc": "Adicione, altere e remova as contas deste computador.",
   "auth.family.bedtime": "É hora de dormir. Podes voltar a entrar de manhã.",
-  "auth.family.timeUp": "Acabou o tempo de hoje. Um pai ou uma mãe pode dar-te mais tempo."
+  "auth.family.timeUp": "Acabou o tempo de hoje. Um pai ou uma mãe pode dar-te mais tempo.",
+  "family.blocked.title": "Bloqueado pelas definições familiares",
+  "family.blocked.text": "Este site não é permitido nesta conta. Um dos pais pode alterá-lo nas definições familiares."
 }

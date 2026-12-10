@@ -22,6 +22,7 @@ mod browse;
 mod config;
 mod display;
 mod downloads;
+mod family;
 mod filter;
 mod gestures;
 mod host;
@@ -330,6 +331,25 @@ extern "C" fn on_filter(
     let first_party = unsafe { CStr::from_ptr(first_party) }.to_string_lossy();
     let method = unsafe { CStr::from_ptr(method) }.to_string_lossy();
     i32::from(filter::is_blocked(&url, &first_party, resource_type, &method))
+}
+
+/// A child's web filter (family.rs), checked before the ad filter. Runs on
+/// QtWebEngine's IO thread; the returned string lives until the next call
+/// on the same thread, and the shim copies it at once.
+extern "C" fn on_family(_userdata: *mut c_void, url: *const c_char, resource_type: i32) -> *const c_char {
+    thread_local! {
+        static OUT: std::cell::RefCell<std::ffi::CString> = std::cell::RefCell::new(std::ffi::CString::default());
+    }
+    let url = unsafe { CStr::from_ptr(url) }.to_string_lossy();
+    let out = match family::check(&url, resource_type) {
+        family::Decision::Allow => return std::ptr::null(),
+        family::Decision::Block => "!".to_string(),
+        family::Decision::Redirect(to) => to,
+    };
+    OUT.with(|cell| {
+        *cell.borrow_mut() = std::ffi::CString::new(out).unwrap_or_else(|_| c"!".to_owned());
+        cell.borrow().as_ptr()
+    })
 }
 
 /// Per-host User-Agent override for the interceptor (the Google sign-in fix).
@@ -824,6 +844,12 @@ fn run(mut cfg: LiteAuraConfig) -> Result<i32, String> {
     // by then (it is what keeps `liteaura:youtube` out when blocking is off).
     shim::set_filter_scripts(filter::stats().0);
     shim::set_filter_cb(on_filter);
+    // A child's account: the family web filter, SafeSearch, YouTube
+    // Restricted Mode and the family DNS (none of it for adults).
+    if family::install(&cfg.app_origin) {
+        let doh = if family::family_dns() { family::FAMILY_DOH } else { "" };
+        shim::set_family(on_family, true, doh);
+    }
     shim::set_ua_cb(on_ua);
     shim::set_download_cb(on_download);
     // Copies made inside Browser pages (a separate web view) are invisible to

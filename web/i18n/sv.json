@@ -1701,5 +1701,7 @@
   "settings.section.users": "Användare",
   "settings.section.users.desc": "Lägg till, ändra och ta bort kontona på den här datorn.",
   "auth.family.bedtime": "Det är läggdags. Du kan logga in igen i morgon bitti.",
-  "auth.family.timeUp": "Tiden för i dag är slut. En förälder kan ge dig mer tid."
+  "auth.family.timeUp": "Tiden för i dag är slut. En förälder kan ge dig mer tid.",
+  "family.blocked.title": "Blockerad av familjeinställningarna",
+  "family.blocked.text": "Den här webbplatsen är inte tillåten på det här kontot. En förälder kan ändra det i familjeinställningarna."
 }

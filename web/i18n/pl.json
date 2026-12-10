@@ -1747,5 +1747,7 @@
   "settings.section.users": "Użytkownicy",
   "settings.section.users.desc": "Dodawaj, zmieniaj i usuwaj konta na tym komputerze.",
   "auth.family.bedtime": "Pora spać. Możesz zalogować się ponownie rano.",
-  "auth.family.timeUp": "Czas na dziś się skończył. Rodzic może dać ci więcej czasu."
+  "auth.family.timeUp": "Czas na dziś się skończył. Rodzic może dać ci więcej czasu.",
+  "family.blocked.title": "Zablokowane przez ustawienia rodzinne",
+  "family.blocked.text": "Ta strona nie jest dozwolona na tym koncie. Rodzic może to zmienić w ustawieniach rodzinnych."
 }

@@ -1764,5 +1764,7 @@
   "settings.section.users": "Utenti",
   "settings.section.users.desc": "Żid, ibdel u neħħi l-kontijiet ta' dan il-kompjuter.",
   "auth.family.bedtime": "Wasal il-ħin tal-irqad. Tista' terġa' tidħol filgħodu.",
-  "auth.family.timeUp": "Il-ħin tal-lum spiċċa. Ġenitur jista' jagħtik aktar ħin."
+  "auth.family.timeUp": "Il-ħin tal-lum spiċċa. Ġenitur jista' jagħtik aktar ħin.",
+  "family.blocked.title": "Imblukkat mis-settings tal-familja",
+  "family.blocked.text": "Dan is-sit mhuwiex permess fuq dan il-kont. Ġenitur jista' jibdlu fis-settings tal-familja."
 }

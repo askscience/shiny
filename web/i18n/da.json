@@ -1701,5 +1701,7 @@
   "settings.section.users": "Brugere",
   "settings.section.users.desc": "Tilføj, ændr og fjern kontiene på denne computer.",
   "auth.family.bedtime": "Det er sengetid. Du kan logge ind igen i morgen tidlig.",
-  "auth.family.timeUp": "Tiden for i dag er brugt. En forælder kan give dig mere tid."
+  "auth.family.timeUp": "Tiden for i dag er brugt. En forælder kan give dig mere tid.",
+  "family.blocked.title": "Blokeret af familieindstillingerne",
+  "family.blocked.text": "Dette websted er ikke tilladt på denne konto. En forælder kan ændre det i familieindstillingerne."
 }

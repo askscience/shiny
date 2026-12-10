@@ -14,6 +14,7 @@
 #                                                 Shiny greeter, when installed)
 #   /usr/local/bin/shiny-users-helper             (Settings > Users, root)
 #   /etc/systemd/system/shiny-users.socket|.service
+#   /etc/systemd/system/liteaura-family-lists.service|.timer (child accounts' web lists)
 #
 # The helper never stores or logs a password and exposes only verify/ping plus
 # `login-session` (the greeter's "start that user's session" request).
@@ -48,6 +49,8 @@ BIN=/usr/local/bin/shiny-auth
 USERS_BIN=/usr/local/bin/shiny-users-helper
 USERS_SOCKET_UNIT=/etc/systemd/system/shiny-users.socket
 USERS_SERVICE_UNIT=/etc/systemd/system/shiny-users.service
+LISTS_SERVICE_UNIT=/etc/systemd/system/liteaura-family-lists.service
+LISTS_TIMER_UNIT=/etc/systemd/system/liteaura-family-lists.timer
 
 usage() {
     # Print the leading comment block (everything after the shebang until the
@@ -71,7 +74,8 @@ if [ "${1:-}" = "--uninstall" ]; then
     systemctl disable --now shiny-users.socket 2>/dev/null || true
     systemctl stop shiny-users.service 2>/dev/null || true
     rm -f "$SOCKET_UNIT" "$SERVICE_UNIT" "$TMPFILES" "$DROPIN" "$AUTH_DROPIN" "$PAM_FILE" "$BIN"
-    rm -f "$USERS_SOCKET_UNIT" "$USERS_SERVICE_UNIT" "$USERS_BIN"
+    systemctl disable --now liteaura-family-lists.timer 2>/dev/null || true
+    rm -f "$USERS_SOCKET_UNIT" "$USERS_SERVICE_UNIT" "$USERS_BIN" "$LISTS_SERVICE_UNIT" "$LISTS_TIMER_UNIT"
     rmdir "$DROPIN_DIR" 2>/dev/null || true
     rmdir "$AUTH_DROPIN_DIR" 2>/dev/null || true
     rm -rf /run/shiny
@@ -247,6 +251,12 @@ TasksMax=64
 WantedBy=multi-user.target
 EOF
 
+# Family settings: the weekly refresh of the web category lists for child
+# accounts (does nothing while no account is a child).
+sed "s#^ExecStart=/usr/bin/shiny-users-helper#ExecStart=$USERS_BIN#" \
+    "$REPO_DIR/packaging/seat/liteaura-family-lists.service" > "$LISTS_SERVICE_UNIT"
+install -m 0644 "$REPO_DIR/packaging/seat/liteaura-family-lists.timer" "$LISTS_TIMER_UNIT"
+
 # ── 6. Turn on Linux users + PAM for the server ─────────────────────────────
 mkdir -p "$DROPIN_DIR"
 cat > "$DROPIN" <<EOF
@@ -281,6 +291,7 @@ systemctl daemon-reload
 systemctl enable --now shiny-auth.socket
 systemctl enable --now shiny-users.socket
 systemctl restart shiny-users.service 2>/dev/null || true
+systemctl enable --now liteaura-family-lists.timer
 systemctl restart shiny-auth.service 2>/dev/null || true
 systemctl restart shiny.service 2>/dev/null || true
 

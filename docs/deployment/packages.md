@@ -74,6 +74,8 @@ installs with `scripts/install-kiosk-greeter.sh`, at system paths:
 | Login screen (as the `shiny-greeter` account, tty1) | `/usr/lib/systemd/system/shiny-greeter.service`, `/usr/libexec/shiny/shiny-greeter{,-start}` |
 | Password helper (PAM, root, socket-activated) | `/usr/bin/shiny-auth`, `shiny-auth.{socket,service}`, `/etc/pam.d/shiny` |
 | Account helper (Settings › Users, root, socket-activated) | `/usr/bin/shiny-users-helper`, `shiny-users.{socket,service}` |
+| Child accounts' web lists (weekly, idle without a child) | `liteaura-family-lists.{service,timer}`, `/var/lib/liteaura/family-lists/` |
+| Social media age laws by country | `/usr/share/shiny/family-rules.json` |
 | One account's session (started after a login) | `shiny-kiosk@.service` → `xinit /usr/libexec/shiny/shiny-session` |
 | That account's server | `/usr/lib/systemd/user/shiny.service` (`systemctl --user`) |
 | Directories (also fixed at every boot) | `/usr/lib/tmpfiles.d/liteaura.conf` |
@@ -81,7 +83,9 @@ installs with `scripts/install-kiosk-greeter.sh`, at system paths:
 
 The postinst only creates the `shiny` group and the `shiny-greeter` account
 (and, on an upgrade of a system whose login screen is already on, enables
-`shiny-users.socket` next to `shiny-auth.socket`). **Nothing else is enabled**: on a desktop with its own display manager an
+`shiny-users.socket` next to `shiny-auth.socket`) and enables
+`liteaura-family-lists.timer`, which downloads nothing while no account is a
+child. **Nothing else is enabled**: on a desktop with its own display manager an
 `apt install liteaura` must not take over the login. To use it:
 
 ```sh
@@ -91,7 +95,7 @@ sudo liteaura-seat enable --now      # switch right away (ends the running graph
 ```
 
 `enable` adds the accounts to `shiny`, enables `shiny-auth.socket`,
-`shiny-users.socket` and `shiny-greeter.service`, disables every display manager it finds and sets
+`shiny-users.socket`, `shiny-greeter.service` and `liteaura-family-lists.timer`, disables every display manager it finds and sets
 `multi-user.target` as the default. The LiteAura installer does the same on a
 new system (`enable_seat` in `crates/shiny-installer-helper/src/engine.rs`)
 and writes the AI tier the user chose to `/etc/default/liteaura`, which every

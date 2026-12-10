@@ -1,0 +1,11 @@
+[Unit]
+Description=LiteAura family settings: weekly refresh of the web category lists
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=7d
+RandomizedDelaySec=2h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

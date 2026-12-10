@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blocked</title>
+<!-- A child's Browser opens this page instead of a site the family settings
+     block (crates/liteaura/src/family.rs). No buttons: a parent changes the
+     rules from Settings › Family on their own account. -->
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+         background: Canvas; color: CanvasText; }
+  main { max-width: 26rem; padding: 2rem; text-align: center; }
+  svg { width: 3rem; height: 3rem; opacity: .7; }
+  h1 { font-size: 1.25rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  p { margin: .25rem 0; opacity: .75; line-height: 1.45; }
+  .host { font-family: ui-monospace, monospace; opacity: .6; word-break: break-all; }
+</style>
+<main>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>
+  </svg>
+  <h1 id="title">Blocked by the family settings</h1>
+  <p id="text">This site is not allowed on this account. A parent can change it in the family settings.</p>
+  <p class="host" id="host"></p>
+</main>
+<script>
+  const host = new URLSearchParams(location.search).get('host') || '';
+  document.getElementById('host').textContent = host;
+  const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
+  if (lang !== 'en') {
+    fetch(`/i18n/${lang}.json`).then((r) => (r.ok ? r.json() : null)).then((t) => {
+      if (!t) return;
+      document.documentElement.lang = lang;
+      for (const id of ['title', 'text']) {
+        const v = t[`family.blocked.${id}`];
+        if (v) document.getElementById(id).textContent = v;
+      }
+      if (t['family.blocked.title']) document.title = t['family.blocked.title'];
+    }).catch(() => {});
+  }
+</script>
+</html>

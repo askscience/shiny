@@ -3844,13 +3844,16 @@ name = "liteaura"
 version = "0.1.0"
 dependencies = [
  "cc",
+ "fst",
  "libc",
  "liteaura-core",
  "parking_lot",
  "pkg-config",
+ "serde",
  "serde_json",
  "shiny-filter-core",
  "shiny-iroh-client",
+ "tempfile",
 ]
 
 [[package]]
@@ -7687,6 +7690,7 @@ dependencies = [
 name = "shiny-users-helper"
 version = "0.5.1"
 dependencies = [
+ "fst",
  "libc",
  "serde",
  "serde_json",

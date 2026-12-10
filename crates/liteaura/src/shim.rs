@@ -13,6 +13,8 @@ pub type JsCallback = extern "C" fn(*mut c_void, i32, *const c_char);
 /// Returns 1 to block the request, 0 to allow it.
 pub type FilterCallback =
     extern "C" fn(*mut c_void, *const c_char, *const c_char, i32, *const c_char) -> i32;
+/// A child's web filter: null allows, `"!"` blocks, anything else redirects.
+pub type FamilyCallback = extern "C" fn(*mut c_void, *const c_char, i32) -> *const c_char;
 /// Returns a User-Agent to force for this host, or null.
 pub type UaCallback = extern "C" fn(*mut c_void, *const c_char) -> *const c_char;
 /// One download lifecycle event: `(userdata, id, kind, payload_json)`.
@@ -78,6 +80,7 @@ extern "C" {
     pub fn liteaura_qt_set_shortcuts(bindings_json: *const c_char);
     pub fn liteaura_qt_view_close(id: *const c_char);
     pub fn liteaura_qt_set_filter_cb(cb: FilterCallback, userdata: *mut c_void);
+    pub fn liteaura_qt_set_family(cb: FamilyCallback, youtube_restrict: i32, doh_template: *const c_char);
     pub fn liteaura_qt_set_ua_cb(cb: UaCallback, userdata: *mut c_void);
     pub fn liteaura_qt_set_download_cb(cb: DownloadCallback, userdata: *mut c_void);
     pub fn liteaura_qt_set_download_dir(dir: *const c_char);
@@ -315,6 +318,13 @@ pub fn view_close(id: &str) {
 
 pub fn set_filter_cb(cb: FilterCallback) {
     unsafe { liteaura_qt_set_filter_cb(cb, std::ptr::null_mut()) }
+}
+
+/// Turn on a child's web filter. Must run before `liteaura_qt_run`: the DNS
+/// mode is set when the application is created. `doh` empty = system DNS.
+pub fn set_family(cb: FamilyCallback, youtube_restrict: bool, doh: &str) {
+    let doh = std::ffi::CString::new(doh).unwrap_or_default();
+    unsafe { liteaura_qt_set_family(cb, i32::from(youtube_restrict), doh.as_ptr()) }
 }
 
 pub fn set_ua_cb(cb: UaCallback) {

@@ -284,6 +284,51 @@ child's home, so the child cannot change them
   `login-session` at bedtime (`bedtime`) or with no time left (`time_up`);
   the login screen shows why.
 
+#### The web filter in the shell
+
+The LiteAura shell includes the same rules file
+([`crates/liteaura/src/family.rs`](../../crates/liteaura/src/family.rs)).
+On a child's account every request QtWebEngine makes is checked before the
+ad filter, whose on/off switch does not touch it:
+
+1. the parent's running site exceptions allow;
+2. `web.block` blocks;
+3. in `allowlist` mode only `web.allow` opens;
+4. otherwise the host and its parent domains are looked up in the
+   category lists the rules and the country's law block, plus `bypass`
+   (proxies and VPNs), always;
+5. Google, Bing and DuckDuckGo searches are sent to their strict version
+   (`safe=active`, `adlt=strict`, `kp=1`); YouTube requests carry
+   `YouTube-Restrict: Strict`.
+
+A blocked page opens `web/family-blocked.html` (no buttons: exceptions are
+given from the parent's Family pane); a blocked resource inside a page is
+not loaded. With `web.family_dns` (on by default) the shell resolves names
+only through CleanBrowsing's Family filter over HTTPS, no fallback. The
+rules and lists are re-read every few seconds.
+
+The lists are `fst` sets in `/var/lib/liteaura/family-lists/<category>.fst`
+(0644), built by `shiny-users-helper --refresh-lists` from the UT1 lists of
+Université Toulouse Capitole (CC BY-SA 4.0) and the Block List Project
+(Unlicense). `liteaura-family-lists.timer` runs it weekly; it does nothing
+while no account is a child, and creating the first child starts a refresh.
+A failed download keeps the previous set. About 6 million domains take
+around 25 MB.
+
+| Category | UT1 | Block List Project |
+|---|---|---|
+| `adult` | adult | porn |
+| `gambling` | gambling | gambling |
+| `dating` | dating | |
+| `violence` | violence | |
+| `drugs` | drugs | drugs |
+| `weapons` | dangerous_material | |
+| `social` | social_networks | |
+| `chat` | chat | |
+| `games` | games | |
+| `phishing` | phishing | phishing, scam |
+| `bypass` | proxy, vpn, residential-proxies | |
+
 ## Per-user state
 
 | Table | Scope |

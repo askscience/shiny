@@ -838,6 +838,7 @@ fn enable_seat(target: &Path) -> Result<(), String> {
     };
     link("shiny-auth.socket", "sockets.target.wants")?;
     link("shiny-users.socket", "sockets.target.wants")?;
+    link("liteaura-family-lists.timer", "timers.target.wants")?;
     link("shiny-greeter.service", "multi-user.target.wants")?;
     let default = units.join("default.target");
     let _ = fs::remove_file(&default);
@@ -1027,6 +1028,10 @@ mod tests {
         assert_eq!(
             fs::read_link(units.join("sockets.target.wants/shiny-users.socket")).unwrap(),
             Path::new("/usr/lib/systemd/system/shiny-users.socket")
+        );
+        assert_eq!(
+            fs::read_link(units.join("timers.target.wants/liteaura-family-lists.timer")).unwrap(),
+            Path::new("/usr/lib/systemd/system/liteaura-family-lists.timer")
         );
         assert_eq!(fs::read_link(units.join("default.target")).unwrap(), Path::new("/lib/systemd/system/multi-user.target"));
         // Running it twice is harmless.

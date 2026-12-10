@@ -64,6 +64,7 @@ UNITS="$PKG/usr/lib/systemd/system"
 install -d "$UNITS" "$PKG/usr/lib/systemd/user" "$PKG/usr/lib/tmpfiles.d" \
     "$PKG/usr/sbin" "$PKG/etc/pam.d" "$PKG/etc/geoclue/conf.d"
 for unit in shiny-auth.socket shiny-auth.service shiny-users.socket shiny-users.service shiny-greeter.service \
+    liteaura-family-lists.service liteaura-family-lists.timer \
     shiny-kiosk@.service shiny-greeter-fallback.service shiny-kiosk-fallback.service; do
     install -m 0644 "$SEAT/$unit" "$UNITS/$unit"
 done
@@ -252,6 +253,12 @@ if [ "$1" = configure ]; then
         fi
     fi
 fi
+# Family settings: the weekly refresh of the web category lists. It does
+# nothing until an account is a child.
+systemctl enable liteaura-family-lists.timer >/dev/null 2>&1 || true
+if [ -d /run/systemd/system ]; then
+    systemctl start liteaura-family-lists.timer >/dev/null 2>&1 || true
+fi
 exit 0
 EOF
 chmod 0755 "$PKG/DEBIAN/postinst"
@@ -264,6 +271,7 @@ set -e
 if [ "$1" = remove ] && [ -d /run/systemd/system ]; then
     systemctl disable shiny-greeter.service shiny-auth.socket shiny-users.socket >/dev/null 2>&1 || true
     systemctl stop shiny-users.socket shiny-users.service >/dev/null 2>&1 || true
+    systemctl disable --now liteaura-family-lists.timer >/dev/null 2>&1 || true
 fi
 exit 0
 EOF

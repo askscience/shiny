@@ -1747,5 +1747,7 @@
   "settings.section.users": "Uporabniki",
   "settings.section.users.desc": "Dodajajte, spreminjajte in odstranjujte račune tega računalnika.",
   "auth.family.bedtime": "Čas je za spanje. Znova se lahko prijaviš zjutraj.",
-  "auth.family.timeUp": "Današnjega časa je konec. Starš ti lahko da več časa."
+  "auth.family.timeUp": "Današnjega časa je konec. Starš ti lahko da več časa.",
+  "family.blocked.title": "Blokirano z družinskimi nastavitvami",
+  "family.blocked.text": "To spletno mesto v tem računu ni dovoljeno. Starš lahko to spremeni v družinskih nastavitvah."
 }

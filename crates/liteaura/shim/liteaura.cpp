@@ -68,6 +68,7 @@
 #include <QPageSize>
 #include <QTemporaryDir>
 #include <QWebEngineDownloadRequest>
+#include <QWebEngineGlobalSettings>
 #include <QWebEnginePage>
 #include <QWebEnginePermission>
 #include <QWebEngineProfile>
@@ -148,6 +149,9 @@ bool g_filter_scripts = false;
 // Ad filtering + the Google sign-in User-Agent override (Rust owns the engine).
 liteaura_filter_cb g_filter_cb = nullptr;
 liteaura_ua_cb g_ua_cb = nullptr;
+liteaura_family_cb g_family_cb = nullptr;
+bool g_family_youtube = false;
+QString g_family_doh;
 
 // The download manager's Rust side.
 liteaura_download_cb g_download_cb = nullptr;
@@ -195,6 +199,25 @@ class ShinyRequestInterceptor : public QWebEngineUrlRequestInterceptor {
 public:
     void interceptRequest(QWebEngineUrlRequestInfo &info) override {
         const QUrl url = info.requestUrl();
+        if (g_family_cb) {
+            const QByteArray fu = url.toString(QUrl::FullyEncoded).toUtf8();
+            if (const char *r = g_family_cb(g_cb_userdata, fu.constData(), static_cast<int>(info.resourceType()))) {
+                if (r[0] == '!' && r[1] == '\0') {
+                    info.block(true);
+                } else {
+                    info.redirect(QUrl(QString::fromUtf8(r)));
+                }
+                return;
+            }
+            if (g_family_youtube) {
+                const QString h = url.host().toLower();
+                if (h == QLatin1String("youtube.com") || h.endsWith(QLatin1String(".youtube.com"))
+                    || h == QLatin1String("youtube-nocookie.com") || h.endsWith(QLatin1String(".youtube-nocookie.com"))
+                    || h == QLatin1String("youtubei.googleapis.com") || h == QLatin1String("youtube.googleapis.com")) {
+                    info.setHttpHeader(QByteArrayLiteral("YouTube-Restrict"), QByteArrayLiteral("Strict"));
+                }
+            }
+        }
         if (g_ua_cb) {
             const QByteArray host = url.host().toUtf8();
             if (const char *ua = g_ua_cb(g_cb_userdata, host.constData())) {
@@ -1863,6 +1886,16 @@ int liteaura_qt_run(const char *url, const char *data_dir, int probe, liteaura_i
     char name[] = "liteaura";
     char *argv[] = {name, nullptr};
     QApplication app(argc, argv);
+    // A child's account: family DNS over HTTPS, no fallback to the system's,
+    // before any profile exists.
+    if (!g_family_doh.isEmpty()) {
+        QWebEngineGlobalSettings::DnsMode mode;
+        mode.secureMode = QWebEngineGlobalSettings::SecureDnsMode::SecureOnly;
+        mode.serverTemplates = QStringList{g_family_doh};
+        if (!QWebEngineGlobalSettings::setDnsMode(mode)) {
+            qWarning("liteaura: family DNS over HTTPS could not be set");
+        }
+    }
     QApplication::setApplicationName("liteaura");
     QApplication::setOrganizationName("shiny");
 
@@ -2452,6 +2485,12 @@ void liteaura_qt_set_filter_cb(liteaura_filter_cb cb, void *userdata) {
 void liteaura_qt_set_ua_cb(liteaura_ua_cb cb, void *userdata) {
     g_ua_cb = cb;
     if (userdata) g_cb_userdata = userdata;
+}
+
+void liteaura_qt_set_family(liteaura_family_cb cb, int youtube_restrict, const char *doh_template) {
+    g_family_cb = cb;
+    g_family_youtube = youtube_restrict != 0;
+    g_family_doh = doh_template ? QString::fromUtf8(doh_template) : QString();
 }
 
 void liteaura_qt_set_download_cb(liteaura_download_cb cb, void *userdata) {

@@ -1701,5 +1701,7 @@
   "settings.section.users": "Benutzer",
   "settings.section.users.desc": "Konten auf diesem Computer hinzufügen, ändern und entfernen.",
   "auth.family.bedtime": "Es ist Schlafenszeit. Du kannst dich morgen früh wieder anmelden.",
-  "auth.family.timeUp": "Die Zeit für heute ist um. Ein Elternteil kann dir mehr Zeit geben."
+  "auth.family.timeUp": "Die Zeit für heute ist um. Ein Elternteil kann dir mehr Zeit geben.",
+  "family.blocked.title": "Durch die Familieneinstellungen gesperrt",
+  "family.blocked.text": "Diese Website ist für dieses Konto nicht erlaubt. Ein Elternteil kann das in den Familieneinstellungen ändern."
 }

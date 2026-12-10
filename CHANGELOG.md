@@ -4,6 +4,14 @@
 
 ### Added
 
+- Family, third part: a child's web filter in the LiteAura shell. Sites in
+  the blocked categories (open lists from UT1 and the Block List Project,
+  refreshed weekly by `liteaura-family-lists.timer`), the parent's blocked
+  sites and, below the country's age, social networks open a "Blocked by
+  the family settings" page; proxies and VPNs are always blocked. Google,
+  Bing and DuckDuckGo searches are made strict, YouTube runs in Restricted
+  Mode and names resolve through a family DNS over HTTPS. Adults are not
+  affected.
 - Family, second part: the server applies a child's rules. Apps without an
   age rating, unsuitable for the child's age or hidden by the parent are
   gone (with their assistant tools and files); social apps follow the

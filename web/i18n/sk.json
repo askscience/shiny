@@ -1747,5 +1747,7 @@
   "settings.section.users": "Používatelia",
   "settings.section.users.desc": "Pridávajte, meňte a odstraňujte účty tohto počítača.",
   "auth.family.bedtime": "Je čas ísť spať. Znova sa môžeš prihlásiť ráno.",
-  "auth.family.timeUp": "Dnešný čas vypršal. Rodič ti môže pridať ďalší čas."
+  "auth.family.timeUp": "Dnešný čas vypršal. Rodič ti môže pridať ďalší čas.",
+  "family.blocked.title": "Zablokované rodinnými nastaveniami",
+  "family.blocked.text": "Táto stránka nie je na tomto účte povolená. Rodič to môže zmeniť v rodinných nastaveniach."
 }

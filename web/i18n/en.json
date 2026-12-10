@@ -1737,5 +1737,7 @@
   "settings.section.users": "Users",
   "settings.section.users.desc": "Add, change and remove the accounts on this computer.",
   "auth.family.bedtime": "It is bedtime. You can sign in again in the morning.",
-  "auth.family.timeUp": "No time left today. A parent can give more time."
+  "auth.family.timeUp": "No time left today. A parent can give more time.",
+  "family.blocked.title": "Blocked by the family settings",
+  "family.blocked.text": "This site is not allowed on this account. A parent can change it in the family settings."
 }

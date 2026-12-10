@@ -1764,5 +1764,7 @@
   "settings.section.users": "Úsáideoirí",
   "settings.section.users.desc": "Cuir leis, athraigh agus bain na cuntais ar an ríomhaire seo.",
   "auth.family.bedtime": "Tá sé in am dul a chodladh. Is féidir leat síniú isteach arís ar maidin.",
-  "auth.family.timeUp": "Níl aon am fágtha inniu. Is féidir le tuismitheoir tuilleadh ama a thabhairt duit."
+  "auth.family.timeUp": "Níl aon am fágtha inniu. Is féidir le tuismitheoir tuilleadh ama a thabhairt duit.",
+  "family.blocked.title": "Bactha ag socruithe an teaghlaigh",
+  "family.blocked.text": "Ní cheadaítear an suíomh seo ar an gcuntas seo. Is féidir le tuismitheoir é a athrú i socruithe an teaghlaigh."
 }

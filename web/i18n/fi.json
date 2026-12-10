@@ -1701,5 +1701,7 @@
   "settings.section.users": "Käyttäjät",
   "settings.section.users.desc": "Lisää, muuta ja poista tämän tietokoneen tilejä.",
   "auth.family.bedtime": "On nukkumaanmenoaika. Voit kirjautua uudelleen aamulla.",
-  "auth.family.timeUp": "Tämän päivän aika on käytetty. Vanhempi voi antaa sinulle lisää aikaa."
+  "auth.family.timeUp": "Tämän päivän aika on käytetty. Vanhempi voi antaa sinulle lisää aikaa.",
+  "family.blocked.title": "Perheasetukset estävät tämän",
+  "family.blocked.text": "Tämä sivusto ei ole sallittu tällä tilillä. Vanhempi voi muuttaa sen perheasetuksista."
 }

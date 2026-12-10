@@ -365,6 +365,11 @@ fn create(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
                     let _ = run_all(&undo, env);
                     return Response::error("failed", format!("could not save the family rules, nothing was kept: {e}"));
                 }
+                // The first child: get the web lists now, not at the next weekly run.
+                if !env.runner.dry() && !crate::lists::fresh(&env.root) {
+                    let root = env.root.clone();
+                    std::thread::spawn(move || crate::lists::refresh(&root, true));
+                }
             }
             log(format!(
                 "{} created {name}{}",

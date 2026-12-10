@@ -1701,5 +1701,7 @@
   "settings.section.users": "Gebruikers",
   "settings.section.users.desc": "Accounts op deze computer toevoegen, wijzigen en verwijderen.",
   "auth.family.bedtime": "Het is bedtijd. Je kunt morgenochtend weer inloggen.",
-  "auth.family.timeUp": "De tijd voor vandaag is op. Een ouder kan je meer tijd geven."
+  "auth.family.timeUp": "De tijd voor vandaag is op. Een ouder kan je meer tijd geven.",
+  "family.blocked.title": "Geblokkeerd door de gezinsinstellingen",
+  "family.blocked.text": "Deze site is niet toegestaan op dit account. Een ouder kan dit wijzigen in de gezinsinstellingen."
 }

@@ -1747,5 +1747,7 @@
   "settings.section.users": "Naudotojai",
   "settings.section.users.desc": "Pridėk, keisk ir šalink šio kompiuterio paskyras.",
   "auth.family.bedtime": "Metas miegoti. Vėl prisijungti galėsi ryte.",
-  "auth.family.timeUp": "Šiandienos laikas baigėsi. Tėvai gali tau duoti daugiau laiko."
+  "auth.family.timeUp": "Šiandienos laikas baigėsi. Tėvai gali tau duoti daugiau laiko.",
+  "family.blocked.title": "Užblokuota šeimos nustatymų",
+  "family.blocked.text": "Ši svetainė šioje paskyroje neleidžiama. Tėvai gali tai pakeisti šeimos nustatymuose."
 }

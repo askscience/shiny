@@ -29,6 +29,7 @@ mod accounts;
 #[allow(dead_code)]
 mod family;
 mod family_ops;
+mod lists;
 mod ops;
 mod protocol;
 mod rules;
@@ -214,6 +215,15 @@ impl Drop for Slot {
 }
 
 fn main() {
+    // The weekly timer (and a new child's account) refresh the web lists.
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("--refresh-lists") {
+        let force = args.iter().any(|a| a == "--force");
+        let root = env_var("SHINY_USERS_ROOT").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"));
+        let written = lists::refresh(&root, force);
+        log(format!("lists refreshed: {written} categories"));
+        std::process::exit(0);
+    }
     let sock = env_var("SHINY_USERS_SOCK").unwrap_or_else(|| "/run/shiny/users.sock".into());
     let dry = env_var("SHINY_USERS_DRY_RUN").is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
     let root = match env_var("SHINY_USERS_ROOT") {

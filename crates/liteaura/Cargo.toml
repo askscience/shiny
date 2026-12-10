@@ -9,6 +9,9 @@ publish = false
 # `cargo build --workspace` does not need Qt.
 [dependencies]
 serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+# Family web lists (fst sets written by shiny-users-helper).
+fst = "0.4"
 parking_lot = "0.12"
 liteaura-core = { path = "../liteaura-core" }
 # The light ad-blocking engine (adblock-rust only — no BoringSSL/tokio). The
@@ -28,3 +31,6 @@ iroh = ["dep:shiny-iroh-client"]
 [build-dependencies]
 cc = "1"
 pkg-config = "0.3"
+
+[dev-dependencies]
+tempfile = "3"

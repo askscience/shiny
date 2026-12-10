@@ -1,0 +1,19 @@
+[Unit]
+Description=LiteAura family settings: refresh the web category lists
+Documentation=file:/usr/share/doc/liteaura/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Does nothing (and downloads nothing) while no account is a child.
+Type=oneshot
+ExecStart=/usr/bin/shiny-users-helper --refresh-lists
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ReadWritePaths=/var/lib/liteaura
