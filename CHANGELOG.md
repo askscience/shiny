@@ -4,6 +4,18 @@
 
 ### Added
 
+- Family, second part: the server applies a child's rules. Apps without an
+  age rating, unsuitable for the child's age or hidden by the parent are
+  gone (with their assistant tools and files); social apps follow the
+  social media age law of the child's country (`packaging/family-rules.json`,
+  shipped in the package: Australia today, the United Kingdom and Greece
+  from their dates, others listed as planned or proposed), unless the
+  parent consents where the law allows it. System changes (network,
+  Bluetooth, display, remote access, plugin installs, model downloads)
+  are refused. The assistant gets fixed instructions for the child's age,
+  no shell or system tools and strict safe search, or is off if the parent
+  says so. New routes for parents (`/api/users/:name/family…`) and for the
+  child's screen time (`/api/family/me`, `/api/family/tick`).
 - Family, first part: child accounts in `shiny-users-helper`. An
   administrator creates an account of kind child with month and year of
   birth and country; it never gets administrator rights, printer

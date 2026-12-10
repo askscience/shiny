@@ -306,6 +306,9 @@ pub async fn activate(
     if !state.plugins.is_installed(&name) {
         return Err(AppError::BadRequest(format!("Plugin '{name}' is not installed")));
     }
+    if state.plugins.family_blocked(&name) {
+        return Err(AppError::BadRequest("Not allowed by the family settings".into()));
+    }
     set_user_enabled(&state, &traveler.id, &name, true).await?;
     crate::plugins::installer::log_event(std::path::Path::new(&state.config.plugins_dir), &format!("activate user={} name={}", traveler.username.clone().unwrap_or_default(), name));
     Ok(Json(json!({ "success": true, "data": { "name": name, "enabled": true } })))

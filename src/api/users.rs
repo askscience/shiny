@@ -36,6 +36,7 @@ fn answer(a: Answer) -> Response {
         "last_admin" | "exists" => StatusCode::CONFLICT,
         "not_found" => StatusCode::NOT_FOUND,
         "rate_limited" => StatusCode::TOO_MANY_REQUESTS,
+        "not_child" => StatusCode::NOT_FOUND,
         "unavailable" | "busy" => StatusCode::SERVICE_UNAVAILABLE,
         "failed" => StatusCode::INTERNAL_SERVER_ERROR,
         _ => StatusCode::BAD_REQUEST,
@@ -121,6 +122,14 @@ pub struct CreateBody {
     pub password: String,
     #[serde(default)]
     pub admin: bool,
+    /// `standard`, `admin` or `child`.
+    #[serde(default)]
+    pub kind: Option<String>,
+    /// A child: month and year of birth (`YYYY-MM`) and country (ISO code).
+    #[serde(default)]
+    pub born: Option<String>,
+    #[serde(default)]
+    pub country: Option<String>,
     #[serde(default)]
     pub auth: String,
 }
@@ -141,6 +150,9 @@ pub async fn create(
         "full_name": body.full_name.trim(),
         "password": body.password,
         "admin": body.admin,
+        "kind": body.kind,
+        "born": body.born,
+        "country": body.country,
         "auth": body.auth,
     })).await)
 }
@@ -258,6 +270,101 @@ pub async fn remove(
     })).await)
 }
 
+
+// ── Family (child accounts) ─────────────────────────────────────────────
+
+/// `GET /api/users/:name/family`: a child's rules, age, band, today's
+/// status and running exceptions (administrators).
+pub async fn family_get(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-get", "user": name })).await)
+}
+
+#[derive(Deserialize)]
+pub struct FamilySetBody {
+    pub rules: Value,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `PUT /api/users/:name/family`: the whole rules object.
+pub async fn family_set(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<FamilySetBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "family-set", "user": name, "rules": body.rules, "auth": body.auth,
+    })).await)
+}
+
+#[derive(Deserialize)]
+pub struct ExceptionBody {
+    /// `site`, `app`, `social`, `minutes` or `bedtime`.
+    pub what: String,
+    #[serde(default)]
+    pub value: String,
+    /// `hour`, `today` or `always` (allow only).
+    #[serde(default)]
+    pub duration: String,
+    #[serde(default)]
+    pub auth: String,
+}
+
+/// `POST /api/users/:name/family/allow`: an exception for an hour, today
+/// or always.
+pub async fn family_allow(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<ExceptionBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "family-allow", "user": name, "what": body.what, "value": body.value,
+        "duration": body.duration, "auth": body.auth,
+    })).await)
+}
+
+/// `POST /api/users/:name/family/revoke`: take an exception back.
+pub async fn family_revoke(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+    Json(body): Json<ExceptionBody>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({
+        "op": "family-revoke", "user": name, "what": body.what, "value": body.value, "auth": body.auth,
+    })).await)
+}
+
+/// `GET /api/users/:name/family/usage`: the last 7 days.
+pub async fn family_usage(
+    State(state): State<AppState>,
+    Extension(traveler): Extension<Traveler>,
+    Path(name): Path<String>,
+) -> Response {
+    if let Err(r) = session_account(&state, &traveler).await {
+        return *r;
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-usage", "user": name })).await)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,4 +388,60 @@ mod tests {
         assert_eq!(target("me", "anna"), "anna");
         assert_eq!(target("luca", "anna"), "luca");
     }
+}
+
+// ── The child's own side ────────────────────────────────────────────────
+
+/// `GET /api/family/me`: for a child's session, its rules, today's status,
+/// the country rule in force and which plugins are hidden and why; for
+/// anyone else `{child: false}`.
+pub async fn family_me(State(state): State<AppState>, Extension(_traveler): Extension<Traveler>) -> Response {
+    let family = crate::services::family::global();
+    let Some(rules) = family.rules() else {
+        return reply(StatusCode::OK, json!({ "success": true, "data": { "child": false } }));
+    };
+    let own = users_helper::call(&state.config.users_sock, &json!({ "op": "family-get" })).await;
+    let social = family.social_block(&rules);
+    let now = crate::services::family::rules::now();
+    let l = crate::services::family::rules::local(now);
+    let categories = crate::services::family::rules::effective_categories(&rules, &family.laws(), &l, now);
+    let hidden: Vec<Value> = state
+        .plugins
+        .list()
+        .into_iter()
+        .filter_map(|m| state.plugins.family_block_reason(&m.name).map(|why| json!({ "plugin": m.name, "reason": why })))
+        .collect();
+    reply(StatusCode::OK, json!({
+        "success": true,
+        "data": {
+            "child": true,
+            "status": own.data.get("status").cloned().unwrap_or(Value::Null),
+            "age": own.data.get("age").cloned().unwrap_or(Value::Null),
+            "band": own.data.get("band").cloned().unwrap_or(Value::Null),
+            "assistant": rules.assistant.enabled,
+            "web": { "mode": rules.web.mode, "categories": categories, "family_dns": rules.web.family_dns },
+            "social": social,
+            "hidden": hidden,
+        }
+    }))
+}
+
+#[derive(Deserialize)]
+pub struct TickBody {
+    /// The plugin in front, if any.
+    #[serde(default)]
+    pub app: Option<String>,
+}
+
+/// `POST /api/family/tick`: one active minute of a child's session (the
+/// page sends it while the screen is in use and not locked).
+pub async fn family_tick(
+    State(state): State<AppState>,
+    Extension(_traveler): Extension<Traveler>,
+    Json(body): Json<TickBody>,
+) -> Response {
+    if !crate::services::family::global().is_child() {
+        return reply(StatusCode::OK, json!({ "success": true, "data": { "child": false } }));
+    }
+    answer(users_helper::call(&state.config.users_sock, &json!({ "op": "family-tick", "app": body.app })).await)
 }

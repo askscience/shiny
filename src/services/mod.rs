@@ -45,6 +45,7 @@ pub mod unix_user;
 pub mod greeter_look;
 pub mod auth_helper;
 pub mod users_helper;
+pub mod family;
 pub mod iroh_remote;
 pub mod tailscale;
 

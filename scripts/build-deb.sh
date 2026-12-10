@@ -47,6 +47,8 @@ for name in terminal updates installer; do
     "$REPO/scripts/stage-plugin.sh" "$name" "$PKG/usr/lib/shiny/plugins/$name"
 done
 install -m 0644 "$REPO/packaging/default-plugins" "$PKG/usr/share/shiny/default-plugins"
+# Social media age laws by country, for child accounts (family settings).
+install -m 0644 "$REPO/packaging/family-rules.json" "$PKG/usr/share/shiny/family-rules.json"
 
 # The plugin SDK bundle: what the assistant's plugin builder compiles a Rust
 # plugin against. It ships with the server it matches, so nothing has to be

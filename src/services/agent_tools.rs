@@ -59,6 +59,23 @@ pub async fn execute_action(
         return Ok(focus_core_refusal(ctx, &action_key));
     }
 
+    // A child's account: tools that act on the system are never available.
+    if crate::services::family::CHILD_BLOCKED_TOOLS.contains(&action_key.as_str())
+        && crate::services::family::global().is_child()
+    {
+        return Ok(ActionOutcome {
+            action: action_key.clone(),
+            result: "unavailable".into(),
+            data: json!({ "error": format!(
+                "'{action_key}' is not available on a child's account (family settings). \
+                 Say so kindly in one short sentence and offer something else."
+            ), "family": true }),
+            artifact: None,
+            extra_artifacts: vec![],
+            owner: None,
+        });
+    }
+
     // Plugin registry takes priority — if a plugin claimed this action key,
     // dispatch to its `Tool::invoke`. The registry itself consults the per-user
     // activation set, so deactivated plugins refuse here.

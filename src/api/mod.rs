@@ -484,8 +484,11 @@ fn build_plugin_routes(state: &AppState) -> Router<AppState> {
     let routes = drop_overlapping_routes(state.plugins.routes(), |(name, spec, _)| {
         (name.as_str(), spec.method, spec.path.as_str())
     });
-    for (_name, spec, handler) in routes {
-        router = router.merge(plugin_route(state, spec, handler));
+    for (name, spec, handler) in routes {
+        let gated = plugin_route(state, spec, handler)
+            .layer(axum::middleware::from_fn_with_state(state.clone(), family_plugin_gate))
+            .layer(axum::Extension(PluginName(name)));
+        router = router.merge(gated);
     }
     // Plugin upload routes (multipart archives/documents/images) routinely
     // exceed axum's 2MB default body limit. Rather than disabling the limit
@@ -505,10 +508,11 @@ fn build_plugin_routes(state: &AppState) -> Router<AppState> {
             continue;
         }
         if let Some(web_path) = plugin_web_root(state, &manifest) {
-            router = router.nest_service(
-                &format!("/plugins/{}", manifest.name),
-                ServeDir::new(web_path),
-            );
+            let files = Router::new()
+                .nest_service(&format!("/plugins/{}", manifest.name), ServeDir::new(web_path))
+                .layer(axum::middleware::from_fn_with_state(state.clone(), family_plugin_gate))
+                .layer(axum::Extension(PluginName(manifest.name.clone())));
+            router = router.merge(files);
         }
     }
     router
@@ -589,10 +593,14 @@ fn build_webapp_routes(state: &AppState) -> Router<AppState> {
             // An app may ship `file.gz` / `file.br` next to a big file (a
             // game engine's 40 MB wasm): those are sent to browsers that
             // accept them, with no compression work per request.
-            router = router.nest_service(
-                &format!("/plugins/{}", manifest.name),
-                ServeDir::new(web_path).precompressed_br().precompressed_gzip(),
-            );
+            let files = Router::new()
+                .nest_service(
+                    &format!("/plugins/{}", manifest.name),
+                    ServeDir::new(web_path).precompressed_br().precompressed_gzip(),
+                )
+                .layer(axum::middleware::from_fn_with_state(state.clone(), family_plugin_gate))
+                .layer(axum::Extension(PluginName(manifest.name.clone())));
+            router = router.merge(files);
         }
     }
     router
@@ -610,6 +618,71 @@ async fn host_remote_gate(
     }
     next.run(req).await
 }
+
+/// Changes a child's account may not make (family rules): system settings,
+/// installing code, remote access, model downloads. Reading stays allowed.
+const CHILD_BLOCKED_PREFIXES: &[&str] = &[
+    "/api/network/",
+    "/api/bluetooth/",
+    "/api/display",
+    "/api/remote/",
+    "/api/system/reexec",
+    "/api/plugins/install",
+    "/api/plugins/uninstall",
+    "/api/plugins/rescan",
+    "/api/plugins/catalog/install",
+    "/api/plugins/catalog/refresh",
+    "/api/plugins/store/",
+    "/api/plugins/dev/",
+    "/api/voice/download",
+    "/api/voice/whisper/download",
+    "/api/voice/qwen/download",
+    "/api/imagegen/download",
+    "/api/songgen/download",
+];
+
+fn child_blocked(method: &axum::http::Method, path: &str) -> bool {
+    method != axum::http::Method::GET
+        && method != axum::http::Method::HEAD
+        && CHILD_BLOCKED_PREFIXES.iter().any(|p| path.starts_with(p))
+}
+
+fn family_refusal() -> axum::response::Response {
+    (
+        axum::http::StatusCode::FORBIDDEN,
+        axum::Json(serde_json::json!({
+            "success": false,
+            "data": null,
+            "error": "Not allowed by the family settings",
+            "code": "family",
+        })),
+    )
+        .into_response()
+}
+
+/// Refuse the changes a child may not make (see `CHILD_BLOCKED_PREFIXES`).
+async fn child_gate(req: axum::extract::Request, next: axum::middleware::Next) -> axum::response::Response {
+    if child_blocked(req.method(), req.uri().path()) && crate::services::family::global().is_child() {
+        return family_refusal();
+    }
+    next.run(req).await
+}
+
+/// Refuse a plugin's routes and files when the family rules hide it.
+async fn family_plugin_gate(
+    axum::extract::State(state): axum::extract::State<AppState>,
+    axum::extract::Extension(name): axum::extract::Extension<PluginName>,
+    req: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    if state.plugins.family_blocked(&name.0) {
+        return family_refusal();
+    }
+    next.run(req).await
+}
+
+#[derive(Clone)]
+struct PluginName(String);
 
 /// Resolve the caller's interface language (`Accept-Language`) and run the
 /// request with it in scope: error rendering and plugin metadata read it.
@@ -803,6 +876,12 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/users/:name/password", put(users::set_password))
         .route("/api/users/:name/admin", put(users::set_admin))
         .route("/api/users/:name/name", put(users::set_name))
+        .route("/api/users/:name/family", get(users::family_get).put(users::family_set))
+        .route("/api/users/:name/family/allow", post(users::family_allow))
+        .route("/api/users/:name/family/revoke", post(users::family_revoke))
+        .route("/api/users/:name/family/usage", get(users::family_usage))
+        .route("/api/family/me", get(users::family_me))
+        .route("/api/family/tick", post(users::family_tick))
         .route("/api/navigate/start", get(trips::navigate_start))
         .route("/api/navigate/guide", post(guidance::start).get(guidance::current))
         .route("/api/navigate/progress", post(guidance::progress))
@@ -929,6 +1008,7 @@ pub fn build_router(state: AppState) -> Router {
     let protected_routes = protected_routes
         .merge(host_routes)
         .merge(plugin_admin_routes)
+        .layer(axum::middleware::from_fn(child_gate))
         .layer(axum::middleware::from_fn_with_state(state.clone(), auth_middleware));
 
     let index_service = ServeFile::new(format!("{}/index.html", web_dir));
@@ -1129,5 +1209,21 @@ mod shell_path_tests {
         let other = get_("/other-csp").await;
         assert!(other.headers()["content-security-policy"].to_str().unwrap().contains("frame-ancestors 'none'"));
         assert_eq!(other.headers()["x-frame-options"], "DENY");
+    }
+}
+
+#[cfg(test)]
+mod family_gate_tests {
+    use super::child_blocked;
+    use axum::http::Method;
+
+    #[test]
+    fn a_child_reads_but_does_not_change_the_system() {
+        assert!(child_blocked(&Method::POST, "/api/network/connect"));
+        assert!(child_blocked(&Method::POST, "/api/plugins/catalog/install"));
+        assert!(child_blocked(&Method::DELETE, "/api/remote/unpair"));
+        assert!(!child_blocked(&Method::GET, "/api/network/status"));
+        assert!(!child_blocked(&Method::POST, "/api/audio/volume"));
+        assert!(!child_blocked(&Method::POST, "/api/plugins/activate"));
     }
 }

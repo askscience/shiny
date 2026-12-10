@@ -32,7 +32,7 @@ impl Answer {
 /// timeout is generous for changes and short for reads.
 pub async fn call(sock: &str, request: &Value) -> Answer {
     let op = request.get("op").and_then(Value::as_str).unwrap_or("");
-    let limit = if matches!(op, "whoami" | "list" | "ping") { 5 } else { 600 };
+    let limit = if matches!(op, "whoami" | "list" | "ping" | "family-get" | "family-tick" | "family-usage") { 5 } else { 600 };
     match tokio::time::timeout(Duration::from_secs(limit), roundtrip(sock, &request.to_string())).await {
         Ok(Ok(v)) => Answer {
             ok: v.get("ok").and_then(Value::as_bool).unwrap_or(false),

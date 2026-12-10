@@ -221,13 +221,35 @@ impl PluginManager {
             "SELECT plugin_name FROM user_plugin_states WHERE user_id = ? AND enabled = ?"
         ).bind(user_id).bind(if remember { 0 } else { 1 }).fetch_all(&self.inner.pool).await?;
         let names: BTreeSet<_> = rows.into_iter().collect();
-        Ok(if remember {
+        let active: BTreeSet<String> = if remember {
             self.list().into_iter().map(|manifest| manifest.name).filter(|name| !names.contains(name)).collect()
-        } else { names })
+        } else { names };
+        // A child's family rules hide some plugins: their tools, skills and
+        // windows go with them.
+        Ok(active.into_iter().filter(|name| !self.family_blocked(name)).collect())
+    }
+
+    /// Whether the family rules of this account keep `name` away (always
+    /// false for adults).
+    pub fn family_blocked(&self, name: &str) -> bool {
+        self.family_block_reason(name).is_some()
+    }
+
+    /// Why the family rules keep `name` away: `system`, `parent`, `unrated`,
+    /// `age` or `law`; `None` when it may run (and always for adults).
+    pub fn family_block_reason(&self, name: &str) -> Option<&'static str> {
+        let family = crate::services::family::global();
+        if !family.is_child() {
+            return None;
+        }
+        family.plugin_block(name, self.plugin_dir_for(name).as_deref())
     }
 
     /// Whether `plugin_name` is usable for `user_id` this session.
     pub async fn session_active_plugin_enabled(&self, user_id: &str, plugin_name: &str) -> bool {
+        if self.family_blocked(plugin_name) {
+            return false;
+        }
         if !self.session_remember(user_id).await {
             return self.explicitly_enabled_for(user_id).await.contains(plugin_name);
         }

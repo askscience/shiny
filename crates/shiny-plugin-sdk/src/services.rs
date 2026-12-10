@@ -500,8 +500,9 @@ impl SearchService {
 
     pub async fn search(&self, query: &str) -> Result<Vec<SearchResult>, AppError> {
         let url = format!(
-            "https://api.duckduckgo.com/?q={}&format=json&no_html=1&skip_disambig=1",
-            urlencode_form(query)
+            "https://api.duckduckgo.com/?q={}&format=json&no_html=1&skip_disambig=1{}",
+            urlencode_form(query),
+            safe_search_param()
         );
 
         let resp = self.client.get(&url).send().await?;
@@ -563,8 +564,9 @@ impl SearchService {
 
     pub async fn search_html(&self, query: &str, max: usize) -> Result<Vec<SearchResult>, AppError> {
         let url = format!(
-            "https://html.duckduckgo.com/html/?q={}",
-            urlencode_form(query)
+            "https://html.duckduckgo.com/html/?q={}{}",
+            urlencode_form(query),
+            safe_search_param()
         );
 
         let resp = self
@@ -920,4 +922,16 @@ impl SupertonicClient {
         let bytes = resp.bytes().await?.to_vec();
         Ok(bytes)
     }
+}
+
+static SAFE_SEARCH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Strict safe search for every web search this process makes (a child's
+/// account: family settings).
+pub fn set_safe_search(on: bool) {
+    SAFE_SEARCH.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn safe_search_param() -> &'static str {
+    if SAFE_SEARCH.load(std::sync::atomic::Ordering::Relaxed) { "&kp=1" } else { "" }
 }

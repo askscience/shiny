@@ -479,6 +479,10 @@ struct PreparedAgent {
 /// preference the Terminal plugin's own routes check — and the assistant's
 /// `terminal_exec` is that same shell by another door.
 async fn remote_shell_blocked(state: &AppState, traveler_id: &str, headers: &HeaderMap) -> bool {
+    // A child's account never gets a shell, local or remote.
+    if crate::services::family::global().is_child() {
+        return true;
+    }
     if !crate::api::remote::is_remote(headers) {
         return false;
     }
@@ -501,6 +505,11 @@ async fn prepare_agent(
 ) -> Result<PreparedAgent, AppError> {
     // Every agent turn (streamed or not) passes through here.
     crate::services::ai_switch::require_enabled(&state.pool, &traveler.id).await?;
+    let family = crate::services::family::global();
+    if family.rules().is_some_and(|r| !r.assistant.enabled) {
+        return Err(AppError::BadRequest("The assistant is turned off by the family settings".into()));
+    }
+    let family_block = family.assistant_block().map(|b| format!("\n\n## Family rules\n{b}")).unwrap_or_default();
     let mode = body.mode.unwrap_or_else(|| "single".into());
     let lang = body.lang.unwrap_or_else(|| "en".into());
     let voice = body.voice;
@@ -889,7 +898,7 @@ async fn prepare_agent(
          \n\
          ## Tools\n{skill}\n\n\
          ## Context\n{today_line}\n{focus_line}User name: {user_first}\n{location_line}\n{trip_line}\nDiary: {diary_line}{context_block}\n\
-         Mode: {mode} — answer fully and clearly.{history_block}{work_block}{plugin_windows_block}{craft_block}{focus_block}{plugin_catalog_block}{desktop_block}",
+         Mode: {mode} — answer fully and clearly.{history_block}{work_block}{plugin_windows_block}{craft_block}{focus_block}{plugin_catalog_block}{desktop_block}{family_block}",
         ai_name = ai_name,
         persona = persona,
         lang_name = language_name(&lang),
@@ -913,6 +922,7 @@ async fn prepare_agent(
         focus_block = focus_block,
         plugin_catalog_block = plugin_catalog_block,
         desktop_block = desktop_block,
+        family_block = family_block,
     );
 
     Ok(PreparedAgent {

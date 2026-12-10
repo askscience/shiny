@@ -28,6 +28,48 @@ it with PAM (ten tries a minute). A wrong password is `403 denied`, never
 | `PUT` | `/api/users/:name/name` | `{full_name, auth}` | Your own (`me`) or, for administrators, anyone's. |
 | `DELETE` | `/api/users/:name` | `{remove_home, auth}` | Administrators; never yourself or the last administrator. Answers `{user, home_kept, home}`. |
 
+`POST /api/users` also takes `kind` (`standard`, `admin`, `child`) and, for
+a child, `born` (`YYYY-MM`, under 18) and `country` (ISO 3166-1 alpha-2).
+`GET /api/users` reports each account's `kind`.
+
+## Family (child accounts)
+
+Administrators, from their own session (rules and helper ops:
+`docs/core/data-and-auth.md`, "Family: child accounts"):
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/api/users/:name/family` | | Rules, `age`, `band`, today's `status`, running `exceptions`. |
+| `PUT` | `/api/users/:name/family` | `{rules, auth}` | The whole rules object; exceptions kept, consent dated. |
+| `POST` | `/api/users/:name/family/allow` | `{what, value, duration, auth}` | `what`: `site`, `app`, `social`, `minutes`, `bedtime`; `duration`: `hour`, `today`, `always`. |
+| `POST` | `/api/users/:name/family/revoke` | `{what, value, auth}` | Takes an exception back. |
+| `GET` | `/api/users/:name/family/usage` | | Last 7 days: minutes and top apps. |
+
+The child's own session:
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/api/family/me` | | `{child: false}` for adults; for a child its `status`, `age`, `band`, `assistant`, effective `web` (categories with the country's `social` rule), the `social` law in force and the `hidden` plugins with a reason (`system`, `parent`, `unrated`, `age`, `law`). |
+| `POST` | `/api/family/tick` | `{app}` | One active minute (sent while the screen is used and not locked): `{status, counted, ended}`. |
+
+What the server enforces for a child (`src/services/family.rs`, rules
+re-read within 2 seconds of a change):
+
+- Plugins: hidden from the active set (their tools and skills too),
+  refused by `/api/plugins/activate`, and their routes and `/plugins/<name>/`
+  files answer 403 `family`. Terminal, Installer and Updates never; a plugin
+  without a `[content_rating]` (OARS 1.1) in `plugin.toml` is hidden; the
+  rating's minimum age must fit the child's age; social apps (OARS
+  `social-*`) are hidden below the country's legal age
+  (`packaging/family-rules.json`, `in_force` entries only) unless the
+  parent consented where the law allows it or gave a `social` exception.
+- System changes answer 403 `family`: network, Bluetooth, display, remote
+  access, installing or refreshing plugins, model downloads (reading stays
+  allowed).
+- Assistant: a fixed block after every other text (age-suited style, no
+  adult content, no personal data, no getting around the rules), no shell,
+  no system tools, strict safe search; `assistant.enabled = false` turns it off.
+
 ## Errors
 
 `{success: false, error, code}`; `ApiError.code` in the web client.
@@ -36,7 +78,8 @@ it with PAM (ten tries a minute). A wrong password is `403 denied`, never
 |---|---|
 | 400 | `invalid_user`, `invalid_name`, `invalid_password`, `bad_request` |
 | 403 | `forbidden`, `denied` (wrong or missing password), `self` |
-| 404 | `not_found` |
+| 403 | `family` (not allowed on a child's account) |
+| 404 | `not_found`, `not_child` |
 | 409 | `exists`, `last_admin` |
 | 429 | `rate_limited` |
 | 503 | `unavailable` (helper not installed or not answering) |
@@ -55,3 +98,8 @@ SHINY_LINUX_USERS=true SHINY_USERS_SOCK=/tmp/u/users.sock ... target/debug/shiny
 
 The real commands are tried by `scripts/test-users-helper.sh` in a
 throwaway Debian.
+
+A demo child: give the fake system a `/etc/liteaura/family/<user>.json`
+and start the demo server with `SHINY_FAMILY_USER=<user>
+SHINY_FAMILY_ROOT=/tmp/u/fake` (honoured only when the real account has no
+rules, so it can never lift a real child's).

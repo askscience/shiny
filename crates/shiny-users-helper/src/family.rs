@@ -524,6 +524,207 @@ pub fn login_block(root: &Path, user: &str, now: i64) -> Option<(&'static str, &
     }
 }
 
+// ── Apps: OARS content ratings ─────────────────────────────────────────
+
+/// Minimum age per OARS 1.1 key for `none`, `mild`, `moderate`, `intense`,
+/// following the OARS → age table AppStream uses (GNOME's parental controls).
+const OARS_AGES: &[(&str, [u8; 4])] = &[
+    ("violence-cartoon", [0, 3, 4, 6]),
+    ("violence-fantasy", [0, 3, 7, 8]),
+    ("violence-realistic", [0, 4, 9, 14]),
+    ("violence-bloodshed", [0, 9, 11, 18]),
+    ("violence-sexual", [0, 18, 18, 18]),
+    ("violence-desecration", [0, 3, 7, 13]),
+    ("violence-slavery", [0, 7, 13, 18]),
+    ("violence-worship", [0, 3, 7, 15]),
+    ("drugs-alcohol", [0, 11, 13, 16]),
+    ("drugs-narcotics", [0, 12, 14, 17]),
+    ("drugs-tobacco", [0, 10, 13, 13]),
+    ("sex-nudity", [0, 12, 14, 14]),
+    ("sex-themes", [0, 13, 14, 15]),
+    ("sex-homosexuality", [0, 13, 14, 15]),
+    ("sex-prostitution", [0, 12, 14, 18]),
+    ("sex-adultery", [0, 8, 10, 18]),
+    ("sex-appearance", [0, 10, 15, 15]),
+    ("language-profanity", [0, 8, 11, 14]),
+    ("language-humor", [0, 3, 8, 14]),
+    ("language-discrimination", [0, 9, 10, 11]),
+    ("social-chat", [0, 4, 10, 13]),
+    ("social-info", [0, 0, 13, 13]),
+    ("social-audio", [0, 15, 15, 15]),
+    ("social-location", [0, 13, 13, 13]),
+    ("social-contacts", [0, 12, 12, 12]),
+    ("money-purchasing", [0, 12, 14, 15]),
+    ("money-gambling", [0, 18, 18, 18]),
+    ("money-advertising", [0, 0, 0, 0]),
+];
+
+/// Plugins a child never gets, whatever the rules say.
+pub const NEVER_FOR_CHILDREN: &[&str] = &["terminal", "installer", "updates"];
+
+/// A plugin's `[content_rating]` (OARS 1.1): key → `none|mild|moderate|intense`.
+pub type ContentRating = BTreeMap<String, String>;
+
+/// The `[content_rating]` table of a `plugin.toml` text, without `type`.
+/// `None` when the plugin declares nothing (hidden for children).
+pub fn content_rating_from_toml_lines(text: &str) -> Option<ContentRating> {
+    // A tiny reader for one flat table, so this file needs no TOML crate.
+    let mut inside = false;
+    let mut found = false;
+    let mut out = ContentRating::new();
+    for line in text.lines() {
+        let line = line.split('#').next().unwrap_or("").trim();
+        if line.starts_with('[') {
+            inside = line == "[content_rating]";
+            found |= inside;
+            continue;
+        }
+        if !inside || line.is_empty() {
+            continue;
+        }
+        let Some((k, v)) = line.split_once('=') else { continue };
+        let (k, v) = (k.trim().trim_matches('"'), v.trim().trim_matches('"'));
+        if k != "type" {
+            out.insert(k.to_string(), v.to_string());
+        }
+    }
+    found.then_some(out)
+}
+
+/// The youngest age a rating suits. An unknown value counts as `intense`;
+/// an unknown key is ignored.
+pub fn rating_min_age(rating: &ContentRating) -> u8 {
+    rating
+        .iter()
+        .filter_map(|(k, v)| {
+            let ages = OARS_AGES.iter().find(|(key, _)| key == k)?.1;
+            let i = match v.as_str() {
+                "none" => 0,
+                "mild" => 1,
+                "moderate" => 2,
+                _ => 3,
+            };
+            Some(ages[i])
+        })
+        .max()
+        .unwrap_or(0)
+}
+
+/// Whether a rating describes a social app (talks with or shares with others).
+pub fn rating_is_social(rating: &ContentRating) -> bool {
+    rating.iter().any(|(k, v)| {
+        matches!(k.as_str(), "social-chat" | "social-contacts" | "social-audio" | "social-info") && v != "none"
+    })
+}
+
+// ── Country rules (social media age laws) ──────────────────────────────
+
+/// `family-rules.json`: per country, the legal rules for minors online.
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(default)]
+pub struct LawTable {
+    pub version: u32,
+    pub updated: String,
+    pub countries: BTreeMap<String, Vec<Law>>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Law {
+    /// `social` (social networks).
+    pub rule: String,
+    /// Full access from this age.
+    pub age: u8,
+    /// Allowed with a parent's consent from this age; `None` = no consent
+    /// exception in the law.
+    pub consent_from: Option<u8>,
+    /// `YYYY-MM-DD` it applies from.
+    pub from: String,
+    /// `in_force`, `planned` or `proposed` (only `in_force` applies).
+    pub status: String,
+    pub source: String,
+    #[serde(default)]
+    pub note: String,
+}
+
+impl LawTable {
+    /// The rule in force today for a country, if any.
+    pub fn law(&self, country: &str, rule: &str, l: &Local) -> Option<&Law> {
+        self.countries
+            .get(country)?
+            .iter()
+            .find(|law| law.rule == rule && law.status == "in_force" && law.from.as_str() <= l.date.as_str())
+    }
+}
+
+/// Why social apps and sites are blocked for this child now, if they are.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct SocialBlock {
+    pub country: String,
+    pub law: Law,
+    /// The law lets a parent consent at the child's age.
+    pub consent_possible: bool,
+}
+
+pub fn social_blocked(rules: &Rules, table: &LawTable, l: &Local, now: i64) -> Option<SocialBlock> {
+    let law = table.law(&rules.country, "social", l)?;
+    let age = age(&rules.born, l.year, l.month)?;
+    if age >= law.age as i32 || rules.active_exceptions(now).any(|e| e.kind == "social") {
+        return None;
+    }
+    let consent_possible = law.consent_from.is_some_and(|c| age >= c as i32);
+    if consent_possible && rules.consent.iter().any(|c| c.rule == "social") {
+        return None;
+    }
+    Some(SocialBlock { country: rules.country.clone(), law: law.clone(), consent_possible })
+}
+
+/// The web categories in force: the rules' own, `social` added by the
+/// country's law, `social` removed by a running exception.
+pub fn effective_categories(rules: &Rules, table: &LawTable, l: &Local, now: i64) -> Vec<String> {
+    let mut cats = rules.web.categories.clone();
+    if social_blocked(rules, table, l, now).is_some() && !cats.iter().any(|c| c == "social") {
+        cats.push("social".into());
+    }
+    if rules.active_exceptions(now).any(|e| e.kind == "social") {
+        cats.retain(|c| c != "social");
+    }
+    cats
+}
+
+/// Whether a child may use a plugin; `Err` says why not: `system`,
+/// `parent`, `unrated`, `age` or `law`.
+pub fn plugin_allowed(
+    rules: &Rules,
+    id: &str,
+    rating: Option<&ContentRating>,
+    social: Option<&SocialBlock>,
+    l: &Local,
+    now: i64,
+) -> Result<(), &'static str> {
+    if NEVER_FOR_CHILDREN.contains(&id) {
+        return Err("system");
+    }
+    if rules.active_exceptions(now).any(|e| e.kind == "app" && e.value == id) {
+        return Ok(());
+    }
+    if rules.apps.block.iter().any(|a| a == id) {
+        return Err("parent");
+    }
+    if rules.apps.allow.iter().any(|a| a == id) {
+        return Ok(());
+    }
+    let Some(rating) = rating else { return Err("unrated") };
+    let age = age(&rules.born, l.year, l.month).unwrap_or(0);
+    if rating_min_age(rating) as i32 > age {
+        return Err("age");
+    }
+    if social.is_some() && rating_is_social(rating) {
+        return Err("law");
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -637,4 +838,73 @@ mod tests {
         assert!(read_rules(&dir, "adult").is_none());
         let _ = std::fs::remove_dir_all(&dir);
     }
+    #[test]
+    fn content_ratings_give_an_age() {
+        let text = "name = \"chat\"\n[content_rating]\ntype = \"oars-1.1\"\nsocial-chat = \"moderate\" # talks\nviolence-cartoon = \"mild\"\n[build]\nrustc = \"x\"\n";
+        let r = content_rating_from_toml_lines(text).unwrap();
+        assert_eq!(r.len(), 2);
+        assert_eq!(rating_min_age(&r), 10);
+        assert!(rating_is_social(&r));
+        assert_eq!(content_rating_from_toml_lines("name = \"x\"\n"), None, "no table, no rating");
+        let empty = content_rating_from_toml_lines("[content_rating]\ntype = \"oars-1.1\"\n").unwrap();
+        assert_eq!(rating_min_age(&empty), 0, "declared and harmless");
+        let odd: ContentRating = [("sex-themes".to_string(), "weird".to_string())].into();
+        assert_eq!(rating_min_age(&odd), 15, "an unknown value counts as intense");
+    }
+
+    fn laws() -> LawTable {
+        serde_json::from_str(r#"{"version":1,"countries":{
+            "AU":[{"rule":"social","age":16,"consent_from":null,"from":"2025-12-10","status":"in_force","source":"x"}],
+            "PT":[{"rule":"social","age":16,"consent_from":13,"from":"2026-01-01","status":"in_force","source":"x"}],
+            "DK":[{"rule":"social","age":15,"consent_from":null,"from":"2027-07-01","status":"planned","source":"x"}]
+        }}"#).unwrap()
+    }
+
+    #[test]
+    fn country_laws_block_social_until_their_age() {
+        let l = day("2026-12-10", 600);
+        let mut r = Rules::new_child("2012-01", "AU", "13-17"); // 14
+        let block = social_blocked(&r, &laws(), &l, 1000).unwrap();
+        assert!(!block.consent_possible, "Australia has no consent exception");
+        assert!(effective_categories(&r, &laws(), &l, 1000).contains(&"social".to_string()));
+        r.consent.push(Consent { rule: "social".into(), at: "2026-12-01".into() });
+        assert!(social_blocked(&r, &laws(), &l, 1000).is_some(), "consent does not lift a ban");
+        r.exceptions.push(Exception { kind: "social".into(), value: String::new(), until: None, at: 1 });
+        assert!(social_blocked(&r, &laws(), &l, 1000).is_none(), "the parent's own choice does");
+
+        let mut pt = Rules::new_child("2012-01", "PT", "13-17");
+        assert!(social_blocked(&pt, &laws(), &l, 1000).unwrap().consent_possible);
+        pt.consent.push(Consent { rule: "social".into(), at: "2026-12-01".into() });
+        assert!(social_blocked(&pt, &laws(), &l, 1000).is_none(), "consent counts in Portugal from 13");
+
+        let dk = Rules::new_child("2012-01", "DK", "13-17");
+        assert!(social_blocked(&dk, &laws(), &l, 1000).is_none(), "planned laws are shown, not applied");
+        let it = Rules::new_child("2012-01", "IT", "13-17");
+        assert!(social_blocked(&it, &laws(), &l, 1000).is_none());
+    }
+
+    #[test]
+    fn which_apps_a_child_gets() {
+        let l = day("2026-12-10", 600);
+        let mut r = Rules::new_child("2016-05", "AU", "9-12"); // 10
+        let soft: ContentRating = [("violence-cartoon".to_string(), "mild".to_string())].into();
+        let chat: ContentRating = [("social-chat".to_string(), "mild".to_string())].into();
+        let gore: ContentRating = [("violence-bloodshed".to_string(), "intense".to_string())].into();
+        let social = social_blocked(&r, &laws(), &l, 1000);
+        let ok = |r: &Rules, id: &str, rating: Option<&ContentRating>| plugin_allowed(r, id, rating, social.as_ref(), &l, 1000);
+        assert_eq!(ok(&r, "terminal", Some(&soft)), Err("system"));
+        assert_eq!(ok(&r, "music", None), Err("unrated"));
+        assert_eq!(ok(&r, "music", Some(&soft)), Ok(()));
+        assert_eq!(ok(&r, "game", Some(&gore)), Err("age"));
+        assert_eq!(ok(&r, "chat", Some(&chat)), Err("law"));
+        r.apps.allow.push("game".into());
+        assert_eq!(ok(&r, "game", Some(&gore)), Ok(()), "the parent allows it");
+        r.apps.block.push("music".into());
+        assert_eq!(ok(&r, "music", Some(&soft)), Err("parent"));
+        r.exceptions.push(Exception { kind: "app".into(), value: "music".into(), until: Some(2000), at: 1 });
+        assert_eq!(ok(&r, "music", Some(&soft)), Ok(()), "for an hour");
+        r.apps.allow.push("terminal".into());
+        assert_eq!(ok(&r, "terminal", Some(&soft)), Err("system"), "never");
+    }
+
 }
