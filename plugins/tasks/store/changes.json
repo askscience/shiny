@@ -1,109 +1,83 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "changes": {
-    "en": [
-      "Tap a task reminder to open your list",
-      "Unfinished tasks in a desktop widget"
-    ],
     "bg": [
-      "Докоснете напомняне за задача, за да отворите списъка",
-      "Незавършените задачи в джаджа на работния плот"
+      "Известието за напомняне отваря задачата му"
     ],
     "cs": [
-      "Klepnutím na připomínku úkolu otevřete svůj seznam",
-      "Nedokončené úkoly ve widgetu na ploše"
+      "Oznámení připomínky otevře její úkol"
     ],
     "da": [
-      "Tryk på en påmindelse om en opgave for at åbne din liste",
-      "Ufærdige opgaver i en widget på skrivebordet"
+      "En påmindelse åbner sin opgave"
     ],
     "de": [
-      "Ein Tipp auf eine Aufgabenerinnerung öffnet deine Liste",
-      "Offene Aufgaben als Desktop-Widget"
+      "Eine Erinnerung öffnet beim Antippen ihre Aufgabe"
     ],
     "el": [
-      "Πατήστε μια υπενθύμιση εργασίας για να ανοίξει η λίστα σας",
-      "Οι εκκρεμείς εργασίες σε γραφικό στοιχείο"
+      "Η ειδοποίηση υπενθύμισης ανοίγει την εργασία της"
+    ],
+    "en": [
+      "A reminder notification opens its task"
     ],
     "es": [
-      "Toca el recordatorio de una tarea para abrir tu lista",
-      "Las tareas pendientes en un widget de escritorio"
+      "Una notificación de recordatorio abre su tarea"
     ],
     "et": [
-      "Puuduta ülesande meeldetuletust, et oma loend avada",
-      "Lõpetamata ülesanded töölaua vidinas"
+      "Meeldetuletuse teavitus avab selle ülesande"
     ],
     "fi": [
-      "Napauta tehtävämuistutusta, niin listasi avautuu",
-      "Keskeneräiset tehtävät työpöydän pienoisohjelmassa"
+      "Muistutusilmoitus avaa tehtävänsä"
     ],
     "fr": [
-      "Touchez le rappel d'une tâche pour ouvrir votre liste",
-      "Les tâches en cours dans un widget du bureau"
+      "Une notification de rappel ouvre sa tâche"
     ],
     "ga": [
-      "Tapáil meabhrúchán tasc chun do liosta a oscailt",
-      "Tascanna gan chríochnú i ngiuirléid deisce"
+      "Osclaíonn fógra meabhrúcháin a thasc"
     ],
     "hr": [
-      "Dodirnite podsjetnik zadatka da otvorite svoj popis",
-      "Nedovršeni zadaci u widgetu na radnoj površini"
+      "Obavijest podsjetnika otvara njegov zadatak"
     ],
     "hu": [
-      "Koppints egy feladat-emlékeztetőre, és megnyílik a listád",
-      "A befejezetlen feladatok egy asztali widgetben"
+      "Az emlékeztető értesítése megnyitja a feladatát"
     ],
     "it": [
-      "Tocca il promemoria di un'attività per aprire la lista",
-      "Le attività da fare in un widget sul desktop"
+      "La notifica di un promemoria apre la sua attività"
     ],
     "lt": [
-      "Bakstelėkite užduoties priminimą ir atsivers jūsų sąrašas",
-      "Neatliktos užduotys darbalaukio valdiklyje"
+      "Priminimo pranešimas atveria jo užduotį"
     ],
     "lv": [
-      "Pieskarieties uzdevuma atgādinājumam, lai atvērtu sarakstu",
-      "Nepabeigtie uzdevumi darbvirsmas logrīkā"
+      "Atgādinājuma paziņojums atver tā uzdevumu"
     ],
     "mt": [
-      "Agħfas fakkra ta' kompitu biex tiftaħ il-lista tiegħek",
-      "Il-kompiti pendenti f'widget fuq id-desktop"
+      "Notifika ta’ tfakkira tiftaħ il-kompitu tagħha"
     ],
     "nl": [
-      "Tik op een taakherinnering om je lijst te openen",
-      "Openstaande taken in een bureaubladwidget"
+      "Een herinnering opent de bijbehorende taak"
     ],
     "pl": [
-      "Stuknij przypomnienie o zadaniu, aby otworzyć listę",
-      "Niezakończone zadania w widżecie na pulpicie"
+      "Powiadomienie o przypomnieniu otwiera jego zadanie"
     ],
     "pt": [
-      "Toque no lembrete de uma tarefa para abrir sua lista",
-      "As tarefas pendentes em um widget da área de trabalho"
+      "Uma notificação de lembrete abre a respetiva tarefa"
     ],
     "ro": [
-      "Atinge mementoul unei sarcini pentru a-ți deschide lista",
-      "Sarcinile neterminate într-un widget pe desktop"
+      "Notificarea unui memento deschide sarcina sa"
     ],
     "ru": [
-      "Нажмите на напоминание о задаче, чтобы открыть список",
-      "Незавершённые задачи в виджете на рабочем столе"
+      "Уведомление о напоминании открывает его задачу"
     ],
     "sk": [
-      "Ťuknutím na pripomienku úlohy otvoríte svoj zoznam",
-      "Nedokončené úlohy vo widgete na ploche"
+      "Upozornenie pripomienky otvorí jej úlohu"
     ],
     "sl": [
-      "Tapnite opomnik opravila, da odprete svoj seznam",
-      "Nedokončana opravila v gradniku na namizju"
+      "Obvestilo opomnika odpre njegovo opravilo"
     ],
     "sv": [
-      "Tryck på en uppgiftspåminnelse för att öppna din lista",
-      "Ofärdiga uppgifter i en widget på skrivbordet"
+      "En påminnelse öppnar sin uppgift"
     ],
     "uk": [
-      "Торкніться нагадування про завдання, щоб відкрити список",
-      "Незавершені завдання у віджеті на робочому столі"
+      "Сповіщення про нагадування відкриває його завдання"
     ]
   }
 }

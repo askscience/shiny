@@ -1,83 +1,83 @@
 {
-  "version": "0.2.3",
+  "version": "0.2.4",
   "changes": {
-    "en": [
-      "Timeline thumbnails for every recording"
-    ],
     "bg": [
-      "Миниатюри в времевата линия за всеки запис"
+      "Известието „Видеото е експортирано“ показва файла във Files"
     ],
     "cs": [
-      "Náhledy na časové ose u každého záznamu"
+      "Oznámení „Video exportováno“ ukáže soubor ve Files"
     ],
     "da": [
-      "Miniaturer på tidslinjen for hver optagelse"
+      "Notifikationen “Video eksporteret” viser filen i Files"
     ],
     "de": [
-      "Vorschaubilder in der Zeitleiste für jede Aufnahme"
+      "Die Benachrichtigung „Video exportiert“ zeigt die Datei in Files"
     ],
     "el": [
-      "Μικρογραφίες στη γραμμή χρόνου για κάθε εγγραφή"
+      "Η ειδοποίηση «Το βίντεο εξήχθη» δείχνει το αρχείο στο Files"
+    ],
+    "en": [
+      "The “Video exported” notification shows the file in Files"
     ],
     "es": [
-      "Miniaturas en la línea de tiempo para cada grabación"
+      "La notificación «Vídeo exportado» muestra el archivo en Files"
     ],
     "et": [
-      "Ajaskaala pisipildid iga salvestuse jaoks"
+      "Teavitus „Video eksporditud“ näitab faili Filesis"
     ],
     "fi": [
-      "Aikajanan pikkukuvat jokaiselle tallenteelle"
+      "Ilmoitus ”Video viety” näyttää tiedoston Filesissa"
     ],
     "fr": [
-      "Des miniatures dans la timeline pour chaque enregistrement"
+      "La notification « Vidéo exportée » montre le fichier dans Files"
     ],
     "ga": [
-      "Mionsamhlacha ar an amlíne do gach taifeadadh"
+      "Taispeánann an fógra “Físeán easpórtáilte” an comhad in Files"
     ],
     "hr": [
-      "Sličice na vremenskoj crti za svaku snimku"
+      "Obavijest „Video izvezen” prikazuje datoteku u Filesu"
     ],
     "hu": [
-      "Idővonal-bélyegképek minden felvételhez"
+      "A „Videó exportálva” értesítés megmutatja a fájlt a Filesban"
     ],
     "it": [
-      "Miniature nella timeline per ogni registrazione"
+      "La notifica “Video esportato” mostra il file in Files"
     ],
     "lt": [
-      "Laiko juostos miniatiūros kiekvienam įrašui"
+      "Pranešimas „Vaizdo įrašas eksportuotas“ parodo failą Files"
     ],
     "lv": [
-      "Laika joslas sīktēli katram ierakstam"
+      "Paziņojums “Video eksportēts” parāda failu Files"
     ],
     "mt": [
-      "Stampi żgħar fil-linja tal-ħin għal kull reġistrazzjoni"
+      "In-notifika “Vidjo esportat” turi l-fajl f’Files"
     ],
     "nl": [
-      "Miniaturen op de tijdlijn voor elke opname"
+      "De melding ‘Video geëxporteerd’ toont het bestand in Files"
     ],
     "pl": [
-      "Miniatury na osi czasu dla każdego nagrania"
+      "Powiadomienie „Wideo wyeksportowane” pokazuje plik w Files"
     ],
     "pt": [
-      "Miniaturas na linha do tempo para cada gravação"
+      "A notificação “Vídeo exportado” mostra o ficheiro no Files"
     ],
     "ro": [
-      "Miniaturi în cronologie pentru fiecare înregistrare"
+      "Notificarea „Video exportat” arată fișierul în Files"
     ],
     "ru": [
-      "Миниатюры на шкале времени для каждой записи"
+      "Уведомление «Видео экспортировано» показывает файл в Files"
     ],
     "sk": [
-      "Náhľady na časovej osi pre každý záznam"
+      "Upozornenie „Video exportované“ ukáže súbor vo Files"
     ],
     "sl": [
-      "Sličice na časovnici za vsak posnetek"
+      "Obvestilo »Video izvožen« pokaže datoteko v Files"
     ],
     "sv": [
-      "Miniatyrer på tidslinjen för varje inspelning"
+      "Aviseringen ”Video exporterad” visar filen i Files"
     ],
     "uk": [
-      "Мініатюри на шкалі часу для кожного запису"
+      "Сповіщення «Відео експортовано» показує файл у Files"
     ]
   }
 }

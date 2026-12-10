@@ -1,109 +1,83 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "changes": {
-    "en": [
-      "Tap a reminder to open the calendar",
-      "Today's events in a desktop widget"
-    ],
     "bg": [
-      "Докоснете напомняне, за да отворите календара",
-      "Днешните събития в джаджа на работния плот"
+      "Известието за напомняне отваря събитието му"
     ],
     "cs": [
-      "Klepnutím na připomínku otevřete kalendář",
-      "Dnešní události ve widgetu na ploše"
+      "Oznámení připomínky otevře její událost"
     ],
     "da": [
-      "Tryk på en påmindelse for at åbne kalenderen",
-      "Dagens begivenheder i en widget på skrivebordet"
+      "En påmindelse åbner sin begivenhed"
     ],
     "de": [
-      "Ein Tipp auf eine Erinnerung öffnet den Kalender",
-      "Die Termine von heute als Desktop-Widget"
+      "Eine Erinnerung öffnet beim Antippen ihren Termin"
     ],
     "el": [
-      "Πατήστε μια υπενθύμιση για να ανοίξει το ημερολόγιο",
-      "Τα σημερινά γεγονότα σε γραφικό στοιχείο"
+      "Η ειδοποίηση υπενθύμισης ανοίγει το γεγονός της"
+    ],
+    "en": [
+      "A reminder notification opens its event"
     ],
     "es": [
-      "Toca un recordatorio para abrir el calendario",
-      "Los eventos de hoy en un widget de escritorio"
+      "Una notificación de recordatorio abre su evento"
     ],
     "et": [
-      "Puuduta meeldetuletust, et kalender avada",
-      "Tänased sündmused töölaua vidinas"
+      "Meeldetuletuse teavitus avab selle sündmuse"
     ],
     "fi": [
-      "Napauta muistutusta, niin kalenteri avautuu",
-      "Päivän tapahtumat työpöydän pienoisohjelmassa"
+      "Muistutusilmoitus avaa tapahtumansa"
     ],
     "fr": [
-      "Touchez un rappel pour ouvrir le calendrier",
-      "Les événements du jour dans un widget du bureau"
+      "Une notification de rappel ouvre son événement"
     ],
     "ga": [
-      "Tapáil meabhrúchán chun an féilire a oscailt",
-      "Imeachtaí an lae inniu i ngiuirléid deisce"
+      "Osclaíonn fógra meabhrúcháin a imeacht"
     ],
     "hr": [
-      "Dodirnite podsjetnik da otvorite kalendar",
-      "Današnji događaji u widgetu na radnoj površini"
+      "Obavijest podsjetnika otvara njegov događaj"
     ],
     "hu": [
-      "Koppints egy emlékeztetőre, és megnyílik a naptár",
-      "A mai események egy asztali widgetben"
+      "Az emlékeztető értesítése megnyitja az eseményét"
     ],
     "it": [
-      "Tocca un promemoria per aprire il calendario",
-      "Gli impegni di oggi in un widget sul desktop"
+      "La notifica di un promemoria apre il suo evento"
     ],
     "lt": [
-      "Bakstelėkite priminimą ir atsivers kalendorius",
-      "Šiandienos įvykiai darbalaukio valdiklyje"
+      "Priminimo pranešimas atveria jo įvykį"
     ],
     "lv": [
-      "Pieskarieties atgādinājumam, lai atvērtu kalendāru",
-      "Šodienas notikumi darbvirsmas logrīkā"
+      "Atgādinājuma paziņojums atver tā notikumu"
     ],
     "mt": [
-      "Agħfas fakkra biex tiftaħ il-kalendarju",
-      "L-avvenimenti tal-lum f'widget fuq id-desktop"
+      "Notifika ta’ tfakkira tiftaħ l-avveniment tagħha"
     ],
     "nl": [
-      "Tik op een herinnering om de agenda te openen",
-      "De afspraken van vandaag in een bureaubladwidget"
+      "Een herinnering opent de bijbehorende afspraak"
     ],
     "pl": [
-      "Stuknij przypomnienie, aby otworzyć kalendarz",
-      "Dzisiejsze wydarzenia w widżecie na pulpicie"
+      "Powiadomienie o przypomnieniu otwiera jego wydarzenie"
     ],
     "pt": [
-      "Toque em um lembrete para abrir o calendário",
-      "Os eventos de hoje em um widget da área de trabalho"
+      "Uma notificação de lembrete abre o respetivo evento"
     ],
     "ro": [
-      "Atinge un memento pentru a deschide calendarul",
-      "Evenimentele de azi într-un widget pe desktop"
+      "Notificarea unui memento deschide evenimentul său"
     ],
     "ru": [
-      "Нажмите на напоминание, чтобы открыть календарь",
-      "События на сегодня в виджете на рабочем столе"
+      "Уведомление о напоминании открывает его событие"
     ],
     "sk": [
-      "Ťuknutím na pripomienku otvoríte kalendár",
-      "Dnešné udalosti vo widgete na ploche"
+      "Upozornenie pripomienky otvorí jej udalosť"
     ],
     "sl": [
-      "Tapnite opomnik, da odprete koledar",
-      "Današnji dogodki v gradniku na namizju"
+      "Obvestilo opomnika odpre njegov dogodek"
     ],
     "sv": [
-      "Tryck på en påminnelse för att öppna kalendern",
-      "Dagens händelser i en widget på skrivbordet"
+      "En påminnelse öppnar sin händelse"
     ],
     "uk": [
-      "Торкніться нагадування, щоб відкрити календар",
-      "Сьогоднішні події у віджеті на робочому столі"
+      "Сповіщення про нагадування відкриває його подію"
     ]
   }
 }

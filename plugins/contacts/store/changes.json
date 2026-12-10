@@ -1,83 +1,83 @@
 {
-  "version": "0.1.4",
+  "version": "0.1.5",
   "changes": {
-    "en": [
-      "Favourite contacts as round tiles on the desktop"
-    ],
     "bg": [
-      "Любимите контакти като кръгли плочки на работния плот"
+      "Известието за рожден ден отваря контакта"
     ],
     "cs": [
-      "Oblíbené kontakty jako kulaté dlaždice na ploše"
+      "Oznámení o narozeninách otevře kontakt"
     ],
     "da": [
-      "Foretrukne kontakter som runde felter på skrivebordet"
+      "En fødselsdagsnotifikation åbner kontakten"
     ],
     "de": [
-      "Lieblingskontakte als runde Kacheln auf dem Desktop"
+      "Eine Geburtstagsbenachrichtigung öffnet den Kontakt"
     ],
     "el": [
-      "Αγαπημένες επαφές ως στρογγυλά πλακίδια στην επιφάνεια εργασίας"
+      "Η ειδοποίηση γενεθλίων ανοίγει την επαφή"
+    ],
+    "en": [
+      "A birthday notification opens the contact"
     ],
     "es": [
-      "Tus contactos favoritos como mosaicos redondos en el escritorio"
+      "Una notificación de cumpleaños abre el contacto"
     ],
     "et": [
-      "Lemmikkontaktid ümarate paanidena töölaual"
+      "Sünnipäeva teavitus avab kontakti"
     ],
     "fi": [
-      "Suosikkiyhteystiedot pyöreinä ruutuina työpöydällä"
+      "Syntymäpäiväilmoitus avaa yhteystiedon"
     ],
     "fr": [
-      "Vos contacts favoris en vignettes rondes sur le bureau"
+      "Une notification d’anniversaire ouvre le contact"
     ],
     "ga": [
-      "Teagmhálaithe is fearr leat mar thíleanna cruinne ar an deasc"
+      "Osclaíonn fógra breithlae an teagmháil"
     ],
     "hr": [
-      "Omiljeni kontakti kao okrugle pločice na radnoj površini"
+      "Obavijest o rođendanu otvara kontakt"
     ],
     "hu": [
-      "Kedvenc névjegyek kerek csempékként az asztalon"
+      "A születésnapi értesítés megnyitja a névjegyet"
     ],
     "it": [
-      "I contatti preferiti come riquadri rotondi sul desktop"
+      "La notifica di un compleanno apre il contatto"
     ],
     "lt": [
-      "Mėgstami kontaktai kaip apvalios plytelės darbalaukyje"
+      "Gimtadienio pranešimas atveria kontaktą"
     ],
     "lv": [
-      "Izlases kontakti kā apaļas flīzes darbvirsmā"
+      "Dzimšanas dienas paziņojums atver kontaktu"
     ],
     "mt": [
-      "Il-kuntatti favoriti bħala madum tond fuq id-desktop"
+      "Notifika ta’ għeluq is-snin tiftaħ il-kuntatt"
     ],
     "nl": [
-      "Favoriete contacten als ronde tegels op het bureaublad"
+      "Een verjaardagsmelding opent het contact"
     ],
     "pl": [
-      "Ulubione kontakty jako okrągłe kafelki na pulpicie"
+      "Powiadomienie o urodzinach otwiera kontakt"
     ],
     "pt": [
-      "Contatos favoritos como blocos redondos na área de trabalho"
+      "Uma notificação de aniversário abre o contacto"
     ],
     "ro": [
-      "Contactele favorite ca dale rotunde pe desktop"
+      "Notificarea de zi de naștere deschide contactul"
     ],
     "ru": [
-      "Избранные контакты круглыми плитками на рабочем столе"
+      "Уведомление о дне рождения открывает контакт"
     ],
     "sk": [
-      "Obľúbené kontakty ako okrúhle dlaždice na ploche"
+      "Upozornenie na narodeniny otvorí kontakt"
     ],
     "sl": [
-      "Priljubljeni stiki kot okrogle ploščice na namizju"
+      "Obvestilo o rojstnem dnevu odpre stik"
     ],
     "sv": [
-      "Favoritkontakter som runda rutor på skrivbordet"
+      "En födelsedagsavisering öppnar kontakten"
     ],
     "uk": [
-      "Улюблені контакти круглими плитками на робочому столі"
+      "Сповіщення про день народження відкриває контакт"
     ]
   }
 }

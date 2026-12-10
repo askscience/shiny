@@ -1,109 +1,83 @@
 {
-  "version": "0.1.9",
+  "version": "0.2.0",
   "changes": {
-    "en": [
-      "Tap an upload notification to open its folder",
-      "Recent files and free space in a desktop widget"
-    ],
     "bg": [
-      "Докоснете известие за качване, за да отворите папката",
-      "Последните файлове и свободното място в джаджа на работния плот"
+      "Други приложения могат да покажат файл, избран в папката му, с преглед"
     ],
     "cs": [
-      "Klepnutím na oznámení o nahrání otevřete jeho složku",
-      "Nedávné soubory a volné místo ve widgetu na ploše"
+      "Jiné aplikace mohou ukázat soubor vybraný v jeho složce, s náhledem"
     ],
     "da": [
-      "Tryk på en notifikation om upload for at åbne mappen",
-      "Seneste filer og ledig plads i en widget på skrivebordet"
+      "Andre apps kan vise en fil markeret i sin mappe, med forhåndsvisning"
     ],
     "de": [
-      "Ein Tipp auf eine Upload-Mitteilung öffnet den Ordner",
-      "Zuletzt genutzte Dateien und freier Speicher als Desktop-Widget"
+      "Andere Apps können eine Datei markiert in ihrem Ordner zeigen, mit Vorschau"
     ],
     "el": [
-      "Πατήστε μια ειδοποίηση μεταφόρτωσης για να ανοίξει ο φάκελος",
-      "Πρόσφατα αρχεία και ελεύθερος χώρος σε γραφικό στοιχείο"
+      "Άλλες εφαρμογές μπορούν να δείξουν ένα αρχείο επιλεγμένο στον φάκελό του, με προεπισκόπηση"
+    ],
+    "en": [
+      "Other apps can show a file selected in its folder, with its preview"
     ],
     "es": [
-      "Toca el aviso de una subida para abrir su carpeta",
-      "Archivos recientes y espacio libre en un widget de escritorio"
+      "Otras apps pueden mostrar un archivo seleccionado en su carpeta, con su vista previa"
     ],
     "et": [
-      "Puuduta üleslaadimise teadet, et kaust avada",
-      "Viimased failid ja vaba ruum töölaua vidinas"
+      "Teised rakendused saavad näidata faili oma kaustas valituna koos eelvaatega"
     ],
     "fi": [
-      "Napauta latausilmoitusta, niin kansio avautuu",
-      "Viimeisimmät tiedostot ja vapaa tila työpöydän pienoisohjelmassa"
+      "Muut sovellukset voivat näyttää tiedoston valittuna kansiossaan esikatseluineen"
     ],
     "fr": [
-      "Touchez la notification d'un envoi pour ouvrir son dossier",
-      "Fichiers récents et espace libre dans un widget du bureau"
+      "Les autres apps peuvent montrer un fichier sélectionné dans son dossier, avec son aperçu"
     ],
     "ga": [
-      "Tapáil fógra uaslódála chun an fillteán a oscailt",
-      "Comhaid le déanaí agus spás saor i ngiuirléid deisce"
+      "Is féidir le haipeanna eile comhad a thaispeáint roghnaithe ina fhillteán, le réamhamharc"
     ],
     "hr": [
-      "Dodirnite obavijest o prijenosu da otvorite mapu",
-      "Nedavne datoteke i slobodan prostor u widgetu na radnoj površini"
+      "Druge aplikacije mogu prikazati datoteku odabranu u njezinoj mapi, s pregledom"
     ],
     "hu": [
-      "Koppints egy feltöltési értesítésre, és megnyílik a mappa",
-      "Legutóbbi fájlok és szabad hely egy asztali widgetben"
+      "Más alkalmazások kijelölve, előnézettel mutathatnak meg egy fájlt a mappájában"
     ],
     "it": [
-      "Tocca la notifica di un caricamento per aprire la cartella",
-      "File recenti e spazio libero in un widget sul desktop"
+      "Le altre app possono mostrare un file selezionato nella sua cartella, con l’anteprima"
     ],
     "lt": [
-      "Bakstelėkite įkėlimo pranešimą ir atsivers aplankas",
-      "Naujausi failai ir laisva vieta darbalaukio valdiklyje"
+      "Kitos programos gali parodyti failą pažymėtą jo aplanke su peržiūra"
     ],
     "lv": [
-      "Pieskarieties augšupielādes paziņojumam, lai atvērtu mapi",
-      "Nesenie faili un brīvā vieta darbvirsmas logrīkā"
+      "Citas lietotnes var parādīt failu atlasītu tā mapē, ar priekšskatījumu"
     ],
     "mt": [
-      "Agħfas notifika ta' upload biex tiftaħ il-folder",
-      "Fajls riċenti u spazju liberu f'widget fuq id-desktop"
+      "Applikazzjonijiet oħra jistgħu juru fajl magħżul fil-folder tiegħu, bil-preview"
     ],
     "nl": [
-      "Tik op een uploadmelding om de map te openen",
-      "Recente bestanden en vrije ruimte in een bureaubladwidget"
+      "Andere apps kunnen een bestand geselecteerd in zijn map tonen, met voorbeeld"
     ],
     "pl": [
-      "Stuknij powiadomienie o przesłaniu, aby otworzyć folder",
-      "Ostatnie pliki i wolne miejsce w widżecie na pulpicie"
+      "Inne aplikacje mogą pokazać plik zaznaczony w jego folderze, z podglądem"
     ],
     "pt": [
-      "Toque em um aviso de envio para abrir a pasta",
-      "Arquivos recentes e espaço livre em um widget da área de trabalho"
+      "Outras apps podem mostrar um ficheiro selecionado na sua pasta, com pré-visualização"
     ],
     "ro": [
-      "Atinge notificarea unei încărcări pentru a deschide dosarul",
-      "Fișiere recente și spațiu liber într-un widget pe desktop"
+      "Alte aplicații pot arăta un fișier selectat în dosarul său, cu previzualizare"
     ],
     "ru": [
-      "Нажмите на уведомление о загрузке, чтобы открыть папку",
-      "Недавние файлы и свободное место в виджете на рабочем столе"
+      "Другие приложения могут показать файл, выделенный в его папке, с предпросмотром"
     ],
     "sk": [
-      "Ťuknutím na upozornenie o nahratí otvoríte priečinok",
-      "Nedávne súbory a voľné miesto vo widgete na ploche"
+      "Iné aplikácie môžu ukázať súbor vybraný v jeho priečinku, s náhľadom"
     ],
     "sl": [
-      "Tapnite obvestilo o nalaganju, da odprete mapo",
-      "Nedavne datoteke in prosti prostor v gradniku na namizju"
+      "Druge aplikacije lahko pokažejo datoteko, izbrano v njeni mapi, s predogledom"
     ],
     "sv": [
-      "Tryck på en uppladdningsavisering för att öppna mappen",
-      "Senaste filerna och ledigt utrymme i en widget på skrivbordet"
+      "Andra appar kan visa en fil markerad i sin mapp, med förhandsvisning"
     ],
     "uk": [
-      "Торкніться сповіщення про вивантаження, щоб відкрити теку",
-      "Недавні файли й вільне місце у віджеті на робочому столі"
+      "Інші застосунки можуть показати файл, виділений у його теці, з попереднім переглядом"
     ]
   }
 }

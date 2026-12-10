@@ -1,135 +1,135 @@
 {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "changes": {
-    "en": [
-      "What's playing, with its controls, in a desktop widget",
-      "Opens on a home with trending tracks and shelves",
-      "A floating player, compact on phones"
-    ],
     "bg": [
-      "Какво звучи и бутоните за управление в джаджа на работния плот",
-      "Отваря се на начална страница с актуални песни и рафтове",
-      "Плаващ плейър, компактен на телефона"
+      "Музиката продължава и след затваряне на прозореца, в уиджета",
+      "Уиджетът пуска и сменя песни, без да отваря Music",
+      "Бутонът + за музикални папки отваря малък прозорец на Files за избор"
     ],
     "cs": [
-      "Co právě hraje, s ovládáním, ve widgetu na ploše",
-      "Otevírá se na domovské stránce s populárními skladbami a policemi",
-      "Plovoucí přehrávač, na telefonu kompaktní"
+      "Hudba hraje dál i po zavření okna, ve widgetu",
+      "Widget přehrává a přepíná skladby bez otevření Music",
+      "Tlačítko + u hudebních složek otevře malé okno Files pro výběr"
     ],
     "da": [
-      "Det, der spiller, med knapper, i en widget på skrivebordet",
-      "Åbner på en forside med populære numre og hylder",
-      "En svævende afspiller, kompakt på telefonen"
+      "Musikken fortsætter, når vinduet lukkes, i widgetten",
+      "Widgetten afspiller og skifter sang uden at åbne Music",
+      "+ ved musikmapper åbner et lille Files-vindue til at vælge en"
     ],
     "de": [
-      "Was gerade läuft, mit Steuerung, als Desktop-Widget",
-      "Startet auf einer Startseite mit angesagten Titeln und Regalen",
-      "Ein schwebender Player, kompakt auf dem Handy"
+      "Die Musik spielt nach dem Schließen des Fensters im Widget weiter",
+      "Das Widget spielt und wechselt Titel, ohne Music zu öffnen",
+      "Das + bei den Musikordnern öffnet ein kleines Files-Fenster zur Auswahl"
     ],
     "el": [
-      "Τι παίζει τώρα, με τα χειριστήρια, σε γραφικό στοιχείο",
-      "Ανοίγει σε αρχική σελίδα με δημοφιλή κομμάτια και ράφια",
-      "Αιωρούμενο πρόγραμμα αναπαραγωγής, συμπαγές στο κινητό"
+      "Η μουσική συνεχίζει μετά το κλείσιμο του παραθύρου, στο widget",
+      "Το widget παίζει και αλλάζει τραγούδια χωρίς να ανοίξει το Music",
+      "Το + των φακέλων μουσικής ανοίγει ένα μικρό παράθυρο Files για επιλογή"
+    ],
+    "en": [
+      "Music keeps playing after you close the window, under the widget",
+      "The widget plays and skips songs without opening Music",
+      "The + for music folders opens a small Files window to pick one"
     ],
     "es": [
-      "Lo que suena, con sus controles, en un widget de escritorio",
-      "Se abre en un inicio con temas en tendencia y estanterías",
-      "Un reproductor flotante, compacto en el móvil"
+      "La música sigue sonando al cerrar la ventana, desde el widget",
+      "El widget reproduce y cambia de canción sin abrir Music",
+      "El + de las carpetas de música abre una pequeña ventana de Files para elegir una"
     ],
     "et": [
-      "Mis praegu mängib, koos nuppudega, töölaua vidinas",
-      "Avaneb avalehel populaarsete lugude ja riiulitega",
-      "Hõljuv mängija, telefonis kompaktne"
+      "Muusika mängib pärast akna sulgemist vidinas edasi",
+      "Vidin mängib ja vahetab lugu ilma Musicut avamata",
+      "Muusikakaustade + avab kausta valimiseks väikese Filesi akna"
     ],
     "fi": [
-      "Soiva kappale ohjaimineen työpöydän pienoisohjelmassa",
-      "Avautuu etusivulle, jossa on suosittuja kappaleita ja hyllyjä",
-      "Kelluva soitin, puhelimessa tiivis"
+      "Musiikki jatkuu ikkunan sulkemisen jälkeen pienoisohjelmassa",
+      "Pienoisohjelma soittaa ja vaihtaa kappaletta avaamatta Musicia",
+      "Musiikkikansioiden + avaa pienen Files-ikkunan kansion valintaan"
     ],
     "fr": [
-      "Le titre en cours et ses commandes dans un widget du bureau",
-      "S'ouvre sur un accueil avec titres tendance et étagères",
-      "Un lecteur flottant, compact sur téléphone"
+      "La musique continue après la fermeture de la fenêtre, dans le widget",
+      "Le widget lit et change de morceau sans ouvrir Music",
+      "Le + des dossiers de musique ouvre une petite fenêtre Files pour en choisir un"
     ],
     "ga": [
-      "An rud atá ag seinm, lena rialtáin, i ngiuirléid deisce",
-      "Osclaíonn sé ar leathanach baile le rianta faiseanta agus seilfeanna",
-      "Seinnteoir ar snámh, dlúth ar an bhfón"
+      "Leanann an ceol ar aghaidh tar éis an fhuinneog a dhúnadh, sa ghiuirléid",
+      "Seinneann an ghiuirléid amhráin agus athraíonn sí iad gan Music a oscailt",
+      "Osclaíonn an + d’fhillteáin cheoil fuinneog bheag Files chun ceann a roghnú"
     ],
     "hr": [
-      "Što svira, s kontrolama, u widgetu na radnoj površini",
-      "Otvara se na početnoj s popularnim pjesmama i policama",
-      "Plutajući player, kompaktan na telefonu"
+      "Glazba svira i nakon zatvaranja prozora, u widgetu",
+      "Widget svira i mijenja pjesme bez otvaranja Musica",
+      "+ uz glazbene mape otvara mali prozor Files za odabir"
     ],
     "hu": [
-      "Ami éppen szól, vezérlőkkel, egy asztali widgetben",
-      "Kezdőlappal nyílik, felkapott számokkal és polcokkal",
-      "Lebegő lejátszó, telefonon kompakt"
+      "A zene az ablak bezárása után is szól a widgetben",
+      "A widget a Music megnyitása nélkül játszik és vált dalt",
+      "A zenei mappák + gombja kis Files ablakot nyit a választáshoz"
     ],
     "it": [
-      "Il brano in riproduzione e i comandi in un widget sul desktop",
-      "Si apre su una home con brani di tendenza e scaffali",
-      "Un lettore fluttuante, compatto sul telefono"
+      "La musica continua dopo la chiusura della finestra, nel widget",
+      "Il widget riproduce e cambia brano senza aprire Music",
+      "Il + delle cartelle musicali apre una piccola finestra di Files per sceglierne una"
     ],
     "lt": [
-      "Dabar grojama daina su mygtukais darbalaukio valdiklyje",
-      "Atsidaro pradžios puslapyje su populiariais kūriniais ir lentynomis",
-      "Plaukiojantis grotuvas, telefone kompaktiškas"
+      "Muzika groja ir uždarius langą, valdiklyje",
+      "Valdiklis groja ir perjungia dainas neatidarant Music",
+      "Muzikos aplankų + atveria mažą Files langą aplankui pasirinkti"
     ],
     "lv": [
-      "Tas, kas skan, ar vadīklām, darbvirsmas logrīkā",
-      "Atveras sākumlapā ar populāriem skaņdarbiem un plauktiem",
-      "Peldošs atskaņotājs, tālrunī kompakts"
+      "Mūzika turpina skanēt logrīkā arī pēc loga aizvēršanas",
+      "Logrīks atskaņo un pārslēdz dziesmas, neatverot Music",
+      "Mūzikas mapju + atver nelielu Files logu mapes izvēlei"
     ],
     "mt": [
-      "Dak li qed idoqq, bil-kontrolli, f'widget fuq id-desktop",
-      "Jiftaħ fuq paġna ewlenija b'kanzunetti popolari u xkafef",
-      "Player li jżomm fil-wiċċ, kompatt fuq il-mowbajl"
+      "Il-mużika tibqa’ għaddejja wara li tagħlaq it-tieqa, fil-widget",
+      "Il-widget idoqq u jaqleb il-kanzunetti mingħajr ma tiftaħ Music",
+      "Il-+ tal-folders tal-mużika jiftaħ tieqa żgħira ta’ Files biex tagħżel waħda"
     ],
     "nl": [
-      "Wat er speelt, met bediening, in een bureaubladwidget",
-      "Opent op een startpagina met populaire nummers en schappen",
-      "Een zwevende speler, compact op de telefoon"
+      "De muziek speelt door na het sluiten van het venster, in de widget",
+      "De widget speelt en wisselt nummers zonder Music te openen",
+      "De + bij muziekmappen opent een klein Files-venster om er een te kiezen"
     ],
     "pl": [
-      "To, co gra, wraz ze sterowaniem, w widżecie na pulpicie",
-      "Otwiera się na stronie głównej z popularnymi utworami i półkami",
-      "Pływający odtwarzacz, kompaktowy na telefonie"
+      "Muzyka gra dalej po zamknięciu okna, w widżecie",
+      "Widżet odtwarza i zmienia utwory bez otwierania Music",
+      "Przycisk + przy folderach muzyki otwiera małe okno Files do wyboru"
     ],
     "pt": [
-      "O que está tocando, com os controles, em um widget",
-      "Abre em uma página inicial com faixas em alta e prateleiras",
-      "Um player flutuante, compacto no celular"
+      "A música continua depois de fechar a janela, no widget",
+      "O widget toca e muda de faixa sem abrir o Music",
+      "O + das pastas de música abre uma pequena janela do Files para escolher uma"
     ],
     "ro": [
-      "Ce se aude acum, cu comenzile, într-un widget pe desktop",
-      "Se deschide pe o pagină de start cu piese în trend și rafturi",
-      "Un player plutitor, compact pe telefon"
+      "Muzica continuă după închiderea ferestrei, în widget",
+      "Widgetul redă și schimbă piesele fără a deschide Music",
+      "Butonul + al dosarelor de muzică deschide o mică fereastră Files pentru alegere"
     ],
     "ru": [
-      "Что играет сейчас, с кнопками управления, в виджете",
-      "Открывается на главной с популярными треками и подборками",
-      "Плавающий плеер, компактный на телефоне"
+      "Музыка продолжает играть после закрытия окна, в виджете",
+      "Виджет играет и переключает треки, не открывая Music",
+      "Кнопка + для папок с музыкой открывает небольшое окно Files для выбора"
     ],
     "sk": [
-      "Čo práve hrá, s ovládaním, vo widgete na ploche",
-      "Otvára sa na domovskej stránke s populárnymi skladbami a policami",
-      "Plávajúci prehrávač, na telefóne kompaktný"
+      "Hudba hrá ďalej aj po zatvorení okna, vo widgete",
+      "Widget prehráva a prepína skladby bez otvorenia Music",
+      "Tlačidlo + pri hudobných priečinkoch otvorí malé okno Files na výber"
     ],
     "sl": [
-      "Kar se predvaja, s kontrolniki, v gradniku na namizju",
-      "Odpre se na začetni strani s priljubljenimi skladbami in policami",
-      "Plavajoči predvajalnik, na telefonu kompakten"
+      "Glasba se po zaprtju okna predvaja naprej v gradniku",
+      "Gradnik predvaja in menja skladbe brez odpiranja Music",
+      "Gumb + pri glasbenih mapah odpre majhno okno Files za izbiro"
     ],
     "sv": [
-      "Det som spelas, med kontroller, i en widget på skrivbordet",
-      "Öppnar på en startsida med populära låtar och hyllor",
-      "En svävande spelare, kompakt på telefonen"
+      "Musiken fortsätter efter att fönstret stängts, i widgeten",
+      "Widgeten spelar och byter låt utan att öppna Music",
+      "+ för musikmappar öppnar ett litet Files-fönster för att välja en"
     ],
     "uk": [
-      "Що зараз грає, з керуванням, у віджеті на робочому столі",
-      "Відкривається на головній з популярними треками та добірками",
-      "Плаваючий плеєр, компактний на телефоні"
+      "Музика грає й після закриття вікна, у віджеті",
+      "Віджет грає й перемикає треки, не відкриваючи Music",
+      "Кнопка + для тек із музикою відкриває невелике вікно Files для вибору"
     ]
   }
 }

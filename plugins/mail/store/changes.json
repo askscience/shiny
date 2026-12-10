@@ -1,83 +1,109 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "changes": {
-    "en": [
-      "Unread messages in a desktop widget, one tap to write"
-    ],
     "bg": [
-      "Непрочетените писма в джаджа, ново писмо с едно докосване"
+      "Плъзнете колоните с папки и съобщения, за да промените размера им",
+      "Известието за нова поща отваря съответното съобщение"
     ],
     "cs": [
-      "Nepřečtené zprávy ve widgetu na ploše, psaní jedním klepnutím"
+      "Přetažením sloupců složek a zpráv změníte jejich velikost",
+      "Oznámení o nové poště otevře danou zprávu"
     ],
     "da": [
-      "Ulæste beskeder i en widget, skriv med ét tryk"
+      "Træk i mappe- og beskedkolonnerne for at ændre deres størrelse",
+      "En notifikation om ny mail åbner den besked"
     ],
     "de": [
-      "Ungelesene Nachrichten als Desktop-Widget, neue Mail mit einem Tipp"
+      "Ordner- und Nachrichtenspalte lassen sich per Ziehen in der Breite ändern",
+      "Eine Benachrichtigung über neue Mail öffnet genau diese Nachricht"
     ],
     "el": [
-      "Αδιάβαστα μηνύματα σε γραφικό στοιχείο, νέο μήνυμα με ένα πάτημα"
+      "Σύρετε τις στήλες φακέλων και μηνυμάτων για να αλλάξετε το μέγεθός τους",
+      "Η ειδοποίηση νέου μηνύματος ανοίγει αυτό το μήνυμα"
+    ],
+    "en": [
+      "Drag the folder and message columns to resize them",
+      "A new-mail notification opens that message"
     ],
     "es": [
-      "Mensajes sin leer en un widget, y escribir con un toque"
+      "Arrastra las columnas de carpetas y mensajes para cambiar su tamaño",
+      "Una notificación de correo nuevo abre ese mensaje"
     ],
     "et": [
-      "Lugemata kirjad töölaua vidinas, kirjutamine ühe puudutusega"
+      "Lohista kausta- ja kirjaveergu, et nende suurust muuta",
+      "Uue kirja teavitus avab selle kirja"
     ],
     "fi": [
-      "Lukemattomat viestit pienoisohjelmassa, uusi viesti yhdellä napautuksella"
+      "Vedä kansio- ja viestisarakkeita muuttaaksesi niiden kokoa",
+      "Uuden postin ilmoitus avaa kyseisen viestin"
     ],
     "fr": [
-      "Messages non lus dans un widget, un nouveau message en une touche"
+      "Faites glisser les colonnes des dossiers et des messages pour les redimensionner",
+      "Une notification de nouveau courriel ouvre ce message"
     ],
     "ga": [
-      "Teachtaireachtaí gan léamh i ngiuirléid, scríobh le tapáil amháin"
+      "Tarraing na colúin fillteán agus teachtaireachtaí chun a méid a athrú",
+      "Osclaíonn fógra faoi phost nua an teachtaireacht sin"
     ],
     "hr": [
-      "Nepročitane poruke u widgetu, nova poruka jednim dodirom"
+      "Povucite stupce mapa i poruka da im promijenite veličinu",
+      "Obavijest o novoj pošti otvara tu poruku"
     ],
     "hu": [
-      "Olvasatlan levelek asztali widgetben, új levél egy koppintással"
+      "A mappa- és üzenetoszlop húzással átméretezhető",
+      "Az új levélről szóló értesítés azt az üzenetet nyitja meg"
     ],
     "it": [
-      "Messaggi non letti in un widget, e un tocco per scriverne uno"
+      "Trascina le colonne di cartelle e messaggi per ridimensionarle",
+      "La notifica di nuova mail apre quel messaggio"
     ],
     "lt": [
-      "Neperskaityti laiškai valdiklyje, naujas laiškas vienu bakstelėjimu"
+      "Vilkite aplankų ir laiškų stulpelius, kad pakeistumėte jų dydį",
+      "Pranešimas apie naują laišką atveria tą laišką"
     ],
     "lv": [
-      "Nelasītās vēstules logrīkā, jauna vēstule ar vienu pieskārienu"
+      "Velciet mapju un ziņojumu kolonnas, lai mainītu to izmēru",
+      "Paziņojums par jaunu pastu atver attiecīgo ziņojumu"
     ],
     "mt": [
-      "Messaġġi mhux moqrija f'widget, u ikteb b'tagħfisa waħda"
+      "Kaxkar il-kolonni tal-folders u tal-messaġġi biex tibdel id-daqs tagħhom",
+      "Notifika ta’ email ġdida tiftaħ dak il-messaġġ"
     ],
     "nl": [
-      "Ongelezen berichten in een widget, met één tik een nieuw bericht"
+      "Sleep de map- en berichtkolommen om ze breder of smaller te maken",
+      "Een melding van nieuwe mail opent dat bericht"
     ],
     "pl": [
-      "Nieprzeczytane wiadomości w widżecie, nowa jednym stuknięciem"
+      "Przeciągnij kolumny folderów i wiadomości, aby zmienić ich rozmiar",
+      "Powiadomienie o nowej poczcie otwiera tę wiadomość"
     ],
     "pt": [
-      "Mensagens não lidas em um widget, e escreva com um toque"
+      "Arraste as colunas de pastas e mensagens para as redimensionar",
+      "Uma notificação de novo email abre essa mensagem"
     ],
     "ro": [
-      "Mesaje necitite într-un widget, unul nou dintr-o atingere"
+      "Trage de coloanele de dosare și mesaje pentru a le redimensiona",
+      "Notificarea de e-mail nou deschide acel mesaj"
     ],
     "ru": [
-      "Непрочитанные письма в виджете, новое письмо одним касанием"
+      "Перетаскивайте колонки папок и писем, чтобы изменить их ширину",
+      "Уведомление о новом письме открывает это письмо"
     ],
     "sk": [
-      "Neprečítané správy vo widgete, nová správa jedným ťuknutím"
+      "Potiahnutím stĺpcov priečinkov a správ zmeníte ich veľkosť",
+      "Upozornenie na novú poštu otvorí danú správu"
     ],
     "sl": [
-      "Neprebrana sporočila v gradniku, novo z enim dotikom"
+      "Povlecite stolpca map in sporočil, da spremenite njuno velikost",
+      "Obvestilo o novi pošti odpre to sporočilo"
     ],
     "sv": [
-      "Olästa meddelanden i en widget, skriv nytt med ett tryck"
+      "Dra i mapp- och meddelandekolumnerna för att ändra storlek",
+      "En avisering om ny e-post öppnar det meddelandet"
     ],
     "uk": [
-      "Непрочитані листи у віджеті, новий лист одним дотиком"
+      "Перетягуйте колонки тек і листів, щоб змінити їхню ширину",
+      "Сповіщення про новий лист відкриває цей лист"
     ]
   }
 }

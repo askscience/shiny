@@ -1,7 +1,7 @@
 import {
   searchBar, menuSurface, menuItem, confirmDialog, menuButton, element as h,
   toolButton, placePopover, button, emptyState, field, icon, iconButton, input,
-  listReveal, modal, notify, select, toast, paneStack, resizeHandle, promptDialog, autocomplete,
+  listReveal, modal, notify, select, toast, paneStack, promptDialog, autocomplete,
 } from '../../ui/index.js';
 
 /**
@@ -1098,14 +1098,18 @@ function render() {
   paneStacked = paneNav.isStacked();
 
   // Drag the rail's and the list's edges to resize them (kept per browser).
-  // The list always leaves the reader room.
-  resizers = [
-    resizeHandle({ root: shell, pane: rail, prop: '--mail-rail', min: 160, max: 420, key: 'mail.width.rail' }),
-    resizeHandle({
-      root: shell, pane: stage, prop: '--mail-list', min: 260, key: 'mail.width.list',
-      max: (width) => width - rail.offsetWidth - 320,
-    }),
-  ];
+  // The list always leaves the reader room. Loaded on demand: a host older
+  // than 0.5.0 has no resizeHandle, and its Mail simply keeps fixed columns.
+  void import('../../ui/components/resize.js').then(({ resizeHandle }) => {
+    if (shellEl !== shell || !resizeHandle) return;
+    resizers = [
+      resizeHandle({ root: shell, pane: rail, prop: '--mail-rail', min: 160, max: 420, key: 'mail.width.rail' }),
+      resizeHandle({
+        root: shell, pane: stage, prop: '--mail-list', min: 260, key: 'mail.width.list',
+        max: (width) => width - rail.offsetWidth - 320,
+      }),
+    ];
+  }).catch(() => {});
 
   if (currentMessage) renderMessage(currentMessage);
   else renderReaderEmpty();

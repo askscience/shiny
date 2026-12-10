@@ -1,5 +1,5 @@
 name = "calendar"
-version = "0.1.9"
+version = "0.2.0"
 min_host = "0.4.8"
 api_level = 1
 runtime = "process"
