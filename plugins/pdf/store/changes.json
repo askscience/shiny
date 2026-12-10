@@ -1,83 +1,83 @@
 {
-  "version": "0.3.8",
+  "version": "0.3.9",
   "changes": {
     "en": [
-      "Recent PDFs in a desktop widget, with a preview"
-    ],
-    "bg": [
-      "Последните PDF файлове в джаджа на работния плот, с преглед"
-    ],
-    "cs": [
-      "Nedávná PDF ve widgetu na ploše, s náhledem"
-    ],
-    "da": [
-      "Seneste PDF'er i en widget på skrivebordet, med forhåndsvisning"
-    ],
-    "de": [
-      "Zuletzt geöffnete PDFs als Desktop-Widget, mit Vorschau"
-    ],
-    "el": [
-      "Πρόσφατα PDF σε γραφικό στοιχείο, με προεπισκόπηση"
-    ],
-    "es": [
-      "PDF recientes en un widget de escritorio, con vista previa"
-    ],
-    "et": [
-      "Viimased PDF-id töölaua vidinas, koos eelvaatega"
-    ],
-    "fi": [
-      "Viimeisimmät PDF-tiedostot työpöydällä esikatselun kera"
-    ],
-    "fr": [
-      "PDF récents dans un widget du bureau, avec aperçu"
-    ],
-    "ga": [
-      "Comhaid PDF le déanaí i ngiuirléid deisce, le réamhamharc"
-    ],
-    "hr": [
-      "Nedavni PDF-ovi u widgetu na radnoj površini, s pregledom"
-    ],
-    "hu": [
-      "Legutóbbi PDF-ek asztali widgetben, előnézettel"
+      "Print button in the toolbar, with the shared print dialog"
     ],
     "it": [
-      "PDF recenti in un widget sul desktop, con anteprima"
+      "Pulsante Stampa nella barra, con la finestra di stampa comune"
+    ],
+    "bg": [
+      "Бутон за печат в лентата, с общия прозорец за печат"
+    ],
+    "cs": [
+      "Tlačítko Tisk na liště se společným oknem tisku"
+    ],
+    "da": [
+      "Udskriv-knap i værktøjslinjen med den fælles udskriftsdialog"
+    ],
+    "de": [
+      "Drucken-Taste in der Werkzeugleiste, mit dem gemeinsamen Druckdialog"
+    ],
+    "el": [
+      "Κουμπί εκτύπωσης στη γραμμή εργαλείων, με το κοινό παράθυρο εκτύπωσης"
+    ],
+    "es": [
+      "Botón Imprimir en la barra, con el diálogo de impresión común"
+    ],
+    "et": [
+      "Printimisnupp tööriistaribal koos ühise printimisaknaga"
+    ],
+    "fi": [
+      "Tulosta-painike työkalupalkissa yhteisellä tulostusikkunalla"
+    ],
+    "fr": [
+      "Bouton Imprimer dans la barre d'outils, avec la fenêtre d'impression commune"
+    ],
+    "ga": [
+      "Cnaipe Priontáil sa bharra uirlisí, leis an bhfuinneog phriontála choiteann"
+    ],
+    "hr": [
+      "Gumb za ispis na alatnoj traci, sa zajedničkim prozorom za ispis"
+    ],
+    "hu": [
+      "Nyomtatás gomb az eszköztáron, a közös nyomtatási ablakkal"
     ],
     "lt": [
-      "Naujausi PDF darbalaukio valdiklyje su peržiūra"
+      "Spausdinimo mygtukas įrankių juostoje su bendru spausdinimo langu"
     ],
     "lv": [
-      "Nesenie PDF darbvirsmas logrīkā ar priekšskatījumu"
+      "Drukāšanas poga rīkjoslā ar kopīgo drukāšanas logu"
     ],
     "mt": [
-      "PDFs riċenti f'widget fuq id-desktop, b'dehra minn qabel"
+      "Buttuna tal-ipprintjar fil-barra tal-għodod, bit-tieqa komuni tal-ipprintjar"
     ],
     "nl": [
-      "Recente PDF's in een bureaubladwidget, met voorbeeld"
+      "Afdrukknop in de werkbalk, met het gedeelde afdrukvenster"
     ],
     "pl": [
-      "Ostatnie pliki PDF w widżecie na pulpicie, z podglądem"
+      "Przycisk Drukuj na pasku narzędzi ze wspólnym oknem drukowania"
     ],
     "pt": [
-      "PDFs recentes em um widget da área de trabalho, com prévia"
+      "Botão Imprimir na barra de ferramentas, com a janela de impressão comum"
     ],
     "ro": [
-      "PDF-uri recente într-un widget pe desktop, cu previzualizare"
+      "Buton Imprimare în bara de instrumente, cu fereastra comună de tipărire"
     ],
     "ru": [
-      "Недавние PDF в виджете на рабочем столе, с превью"
+      "Кнопка печати на панели инструментов с общим окном печати"
     ],
     "sk": [
-      "Nedávne PDF vo widgete na ploche, s náhľadom"
+      "Tlačidlo Tlač na paneli nástrojov so spoločným oknom tlače"
     ],
     "sl": [
-      "Nedavni PDF-ji v gradniku na namizju, s predogledom"
+      "Gumb Natisni v orodni vrstici s skupnim oknom za tiskanje"
     ],
     "sv": [
-      "Senaste PDF-filerna i en widget på skrivbordet, med förhandsvisning"
+      "Utskriftsknapp i verktygsfältet med den gemensamma utskriftsdialogen"
     ],
     "uk": [
-      "Недавні PDF у віджеті на робочому столі, з попереднім переглядом"
+      "Кнопка друку на панелі інструментів зі спільним вікном друку"
     ]
   }
 }

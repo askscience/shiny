@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-10
+
+### Published plugins
+
+Scan & Print 0.2.0, Browser 0.3.4 and PDF 0.3.9 need LiteAura 0.5.1
+(`min_host`): printing, the shared print dialog and the print notifications
+come from this release's server.
+
+Traveler 0.2.1 (the steady position and the gliding arrow) installs on
+LiteAura 0.5.0; the server's filter (`POST /api/gps/smooth`) comes with
+this release (0.5.1); on 0.5.0 the window draws the GPS reports as before.
+
 ### Added
 
 - Printing and scanning on the system, for the coming Scan & Print plugin:
@@ -35,12 +47,6 @@
   Scan button) and assistant tools: list printers and jobs, explain why a
   print did not come out, print a file after you confirm on screen, and
   scan a document into Documents/Scans. Store page with screenshots.
-
-### Published plugins
-
-Traveler 0.2.1 (the steady position and the gliding arrow) installs on
-LiteAura 0.5.0; the server's filter (`POST /api/gps/smooth`) comes with the
-next release, and until then the window draws the GPS reports as before.
 
 ### Changed
 

@@ -1,83 +1,109 @@
 {
-  "version": "0.3.3",
+  "version": "0.3.4",
   "changes": {
     "en": [
-      "Bookmarks and a web search in a desktop widget"
-    ],
-    "bg": [
-      "Отметки и търсене в мрежата в джаджа на работния плот"
-    ],
-    "cs": [
-      "Záložky a hledání na webu ve widgetu na ploše"
-    ],
-    "da": [
-      "Bogmærker og websøgning i en widget på skrivebordet"
-    ],
-    "de": [
-      "Lesezeichen und Websuche in einem Desktop-Widget"
-    ],
-    "el": [
-      "Σελιδοδείκτες και αναζήτηση στο διαδίκτυο σε γραφικό στοιχείο"
-    ],
-    "es": [
-      "Marcadores y búsqueda web en un widget de escritorio"
-    ],
-    "et": [
-      "Järjehoidjad ja veebiotsing töölaua vidinas"
-    ],
-    "fi": [
-      "Kirjanmerkit ja verkkohaku työpöydän pienoisohjelmassa"
-    ],
-    "fr": [
-      "Favoris et recherche web dans un widget du bureau"
-    ],
-    "ga": [
-      "Leabharmharcanna agus cuardach gréasáin i ngiuirléid deisce"
-    ],
-    "hr": [
-      "Oznake i pretraživanje weba u widgetu na radnoj površini"
-    ],
-    "hu": [
-      "Könyvjelzők és webes keresés egy asztali widgetben"
+      "Print opens the shared print dialog with a preview, copies and pages",
+      "From another device, pages open in a new tab of that browser"
     ],
     "it": [
-      "Segnalibri e ricerca web in un widget sul desktop"
+      "Stampa apre la finestra di stampa comune con anteprima, copie e pagine",
+      "Da un altro dispositivo le pagine si aprono in una nuova scheda di quel browser"
+    ],
+    "bg": [
+      "Печат отваря общия прозорец за печат с преглед, копия и страници",
+      "От друго устройство страниците се отварят в нов раздел на този браузър"
+    ],
+    "cs": [
+      "Tisk otevře společné okno tisku s náhledem, kopiemi a stránkami",
+      "Z jiného zařízení se stránky otevřou na nové kartě daného prohlížeče"
+    ],
+    "da": [
+      "Udskriv åbner den fælles udskriftsdialog med eksempel, kopier og sider",
+      "Fra en anden enhed åbnes sider i en ny fane i den browser"
+    ],
+    "de": [
+      "Drucken öffnet den gemeinsamen Druckdialog mit Vorschau, Kopien und Seiten",
+      "Von einem anderen Gerät öffnen sich Seiten in einem neuen Tab dieses Browsers"
+    ],
+    "el": [
+      "Η εκτύπωση ανοίγει το κοινό παράθυρο εκτύπωσης με προεπισκόπηση, αντίγραφα και σελίδες",
+      "Από άλλη συσκευή οι σελίδες ανοίγουν σε νέα καρτέλα εκείνου του προγράμματος περιήγησης"
+    ],
+    "es": [
+      "Imprimir abre el diálogo de impresión común con vista previa, copias y páginas",
+      "Desde otro dispositivo, las páginas se abren en una pestaña nueva de ese navegador"
+    ],
+    "et": [
+      "Printimine avab ühise printimisakna eelvaate, koopiate ja lehekülgedega",
+      "Teisest seadmest avanevad lehed selle brauseri uuel vahekaardil"
+    ],
+    "fi": [
+      "Tulosta avaa yhteisen tulostusikkunan, jossa on esikatselu, kopiot ja sivut",
+      "Toiselta laitteelta sivut avautuvat sen selaimen uuteen välilehteen"
+    ],
+    "fr": [
+      "Imprimer ouvre la fenêtre d'impression commune avec aperçu, copies et pages",
+      "Depuis un autre appareil, les pages s'ouvrent dans un nouvel onglet de ce navigateur"
+    ],
+    "ga": [
+      "Osclaíonn Priontáil an fhuinneog phriontála choiteann le réamhamharc, cóipeanna agus leathanaigh",
+      "Ó ghléas eile, osclaítear leathanaigh i gcluaisín nua den bhrabhsálaí sin"
+    ],
+    "hr": [
+      "Ispis otvara zajednički prozor za ispis s pregledom, kopijama i stranicama",
+      "S drugog uređaja stranice se otvaraju u novoj kartici tog preglednika"
+    ],
+    "hu": [
+      "A Nyomtatás a közös nyomtatási ablakot nyitja meg előnézettel, példányszámmal és oldalakkal",
+      "Másik eszközről az oldalak annak a böngészőnek egy új lapján nyílnak meg"
     ],
     "lt": [
-      "Žymės ir paieška žiniatinklyje darbalaukio valdiklyje"
+      "Spausdinti atveria bendrą spausdinimo langą su peržiūra, kopijomis ir puslapiais",
+      "Iš kito įrenginio puslapiai atsidaro naujame to naršyklės skirtuke"
     ],
     "lv": [
-      "Grāmatzīmes un tīmekļa meklēšana darbvirsmas logrīkā"
+      "Drukāt atver kopīgo drukāšanas logu ar priekšskatījumu, kopijām un lappusēm",
+      "No citas ierīces lapas atveras jaunā šīs pārlūkprogrammas cilnē"
     ],
     "mt": [
-      "Bookmarks u tfittxija fuq il-web f'widget fuq id-desktop"
+      "Ipprintja tiftaħ it-tieqa komuni tal-ipprintjar b'preview, kopji u paġni",
+      "Minn apparat ieħor, il-paġni jinfetħu f'tab ġdida ta' dak il-browser"
     ],
     "nl": [
-      "Bladwijzers en zoeken op het web in een bureaubladwidget"
+      "Afdrukken opent het gedeelde afdrukvenster met voorbeeld, kopieën en pagina's",
+      "Vanaf een ander apparaat openen pagina's in een nieuw tabblad van die browser"
     ],
     "pl": [
-      "Zakładki i wyszukiwanie w sieci w widżecie na pulpicie"
+      "Drukuj otwiera wspólne okno drukowania z podglądem, kopiami i stronami",
+      "Z innego urządzenia strony otwierają się w nowej karcie tej przeglądarki"
     ],
     "pt": [
-      "Favoritos e busca na web em um widget da área de trabalho"
+      "Imprimir abre a janela de impressão comum com pré-visualização, cópias e páginas",
+      "A partir de outro dispositivo, as páginas abrem num novo separador desse navegador"
     ],
     "ro": [
-      "Marcaje și căutare pe web într-un widget pe desktop"
+      "Imprimare deschide fereastra comună de tipărire cu previzualizare, copii și pagini",
+      "De pe alt dispozitiv, paginile se deschid într-o filă nouă a acelui browser"
     ],
     "ru": [
-      "Закладки и поиск в интернете в виджете на рабочем столе"
+      "Печать открывает общее окно печати с предпросмотром, копиями и страницами",
+      "С другого устройства страницы открываются в новой вкладке этого браузера"
     ],
     "sk": [
-      "Záložky a vyhľadávanie na webe vo widgete na ploche"
+      "Tlač otvorí spoločné okno tlače s náhľadom, kópiami a stranami",
+      "Z iného zariadenia sa stránky otvoria na novej karte daného prehliadača"
     ],
     "sl": [
-      "Zaznamki in spletno iskanje v gradniku na namizju"
+      "Natisni odpre skupno okno za tiskanje s predogledom, kopijami in stranmi",
+      "Z druge naprave se strani odprejo v novem zavihku tega brskalnika"
     ],
     "sv": [
-      "Bokmärken och webbsökning i en widget på skrivbordet"
+      "Skriv ut öppnar den gemensamma utskriftsdialogen med förhandsvisning, kopior och sidor",
+      "Från en annan enhet öppnas sidor i en ny flik i den webbläsaren"
     ],
     "uk": [
-      "Закладки й пошук в інтернеті у віджеті на робочому столі"
+      "Друк відкриває спільне вікно друку з попереднім переглядом, копіями та сторінками",
+      "З іншого пристрою сторінки відкриваються в новій вкладці цього браузера"
     ]
   }
 }
