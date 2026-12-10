@@ -26,11 +26,18 @@
 //!     just verified — never for an account named in the request it did not
 //!     verify — and only for real login accounts (uid 1000..65533, login
 //!     shell). `SHINY_AUTH_DRY_RUN=1` reports the unit instead of starting it.
+//!   * a child's account (family rules in `/etc/liteaura/family`) is refused
+//!     at bedtime (`bedtime`) and once the day's time is used (`time_up`);
+//!     this only reads the rules and counters `shiny-users-helper` keeps.
 //!
 //! Build/install with `scripts/install-linux-auth.sh`. Run by hand for a test:
 //!   SHINY_AUTH_SOCK=/tmp/auth.sock SHINY_AUTH_ALLOW_UID=$(id -u) \
 //!     target/debug/shiny-auth
 
+// The family rules, shared with shiny-users-helper (which writes them).
+#[allow(dead_code)]
+#[path = "../../shiny-users-helper/src/family.rs"]
+mod family;
 mod pam;
 mod protocol;
 
@@ -447,6 +454,10 @@ fn login_session(req: &Request, cfg: &Config, who: &Caller) -> Response {
         log(format!("refused session for unusable user name: {}", shown(&user)));
         return Response::denied("not a valid account name");
     };
+    if let Some((code, why)) = family::login_block(std::path::Path::new("/"), &user, family::now()) {
+        log(format!("refused session for {}: {why}", shown(&user)));
+        return Response::error(code, why);
+    }
 
     if cfg.dry_run {
         log(format!("dry run: would start {unit}"));

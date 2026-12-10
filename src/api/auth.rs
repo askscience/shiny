@@ -712,6 +712,17 @@ pub async fn login(
             LoginSessionOutcome::Unavailable => Err(AppError::Internal(
                 "the sign-in helper is not available".into(),
             )),
+            // A child's family rules: the login screen shows why by `code`.
+            LoginSessionOutcome::Family(code) => Ok((
+                axum::http::StatusCode::FORBIDDEN,
+                Json(serde_json::json!({
+                    "success": false,
+                    "data": null,
+                    "error": if code == "bedtime" { "It is bedtime" } else { "No time left today" },
+                    "code": code,
+                })),
+            )
+                .into_response()),
         };
     }
 

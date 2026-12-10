@@ -246,6 +246,44 @@ which runs the real commands in a throwaway Debian (mmdebstrap, an unshared
 user namespace) and never touches this system's accounts. Installed by
 `scripts/install-linux-auth.sh`; units in `packaging/seat/shiny-users.*`.
 
+### Family: child accounts
+
+`create` with `kind: "child"`, `born` (`YYYY-MM`, under 18) and `country`
+(ISO 3166-1 alpha-2) makes a child's account: never an administrator,
+without `lpadmin` and `netdev`, with starting rules for its age band
+(`under-9`, `9-12`, `13-17`). The rules and counters live outside the
+child's home, so the child cannot change them
+([`family.rs`](../../crates/shiny-users-helper/src/family.rs)):
+
+| File | Mode | Holds |
+|---|---|---|
+| `/etc/liteaura/family/<user>.json` | 0644 root | rules: `born`, `country`, `band`, `consent`, `web` (`mode` filter/allowlist, `categories`, `family_dns`, `allow`, `block`), `apps` (`allow`, `block`), `time` (`daily_minutes`, `bedtime`), `assistant`, `exceptions` |
+| `/var/lib/liteaura/family/<user>.json` | 0600 root | minutes per day and per app (8 days), last tick |
+
+- `list` reports `kind` (`admin`, `standard`, `child`); `whoami` reports
+  `child`.
+- `family-get` (an administrator, or the child for its own rules): the
+  rules, age, band, today's status and the running exceptions.
+- `family-set` (administrator + password): the whole rules object,
+  validated; exceptions are kept, a new consent is dated that day.
+- `family-allow` / `family-revoke` (administrator + password): `what` is
+  `site`, `app`, `social`, `minutes` or `bedtime`, `duration` is `hour`,
+  `today` or `always` (extra `minutes` are always for today).
+- `family-tick` (the child's own server, once per active minute, with the
+  app in front): counts the minute and returns `{status, counted, ended}`;
+  `status.state` is `ok`, `warn` (5 minutes left), `over` or `bedtime`.
+  The server locks the screen at `over`/`bedtime` and stops ticking; if
+  activity is still reported 5 minutes later the helper stops
+  `shiny-kiosk@<user>`.
+- `family-usage` (administrator): the last 7 days, minutes and top apps.
+- At a birthday that changes the band, values still at the old band's
+  starting value move to the new band's; the parent's own values stay.
+- A rules file that cannot be read keeps the account a child's with the
+  strictest values.
+- `shiny-auth` reads the same files (`#[path]`) and refuses a child's
+  `login-session` at bedtime (`bedtime`) or with no time left (`time_up`);
+  the login screen shows why.
+
 ## Per-user state
 
 | Table | Scope |

@@ -367,7 +367,10 @@ loginBtn?.addEventListener('click', async () => {
     onAuthSuccess(data.traveler);
   } catch (e) {
     if (greeterMode) resetStarting();
-    showError(e.message);
+    // A child's family rules: the password was right, but not now.
+    if (e.code === 'bedtime') showError(t('auth.family.bedtime', null, 'It is bedtime. You can sign in again in the morning.'));
+    else if (e.code === 'time_up') showError(t('auth.family.timeUp', null, 'No time left today. A parent can give more time.'));
+    else showError(e.message);
   }
 });
 

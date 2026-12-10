@@ -1722,5 +1722,7 @@
   "settings.account.changePassword": "Schimbă parola",
   "settings.account.currentPassword": "Parola actuală",
   "settings.section.users": "Utilizatori",
-  "settings.section.users.desc": "Adaugă, modifică și elimină conturile acestui calculator."
+  "settings.section.users.desc": "Adaugă, modifică și elimină conturile acestui calculator.",
+  "auth.family.bedtime": "Este ora de culcare. Te poți conecta din nou dimineață.",
+  "auth.family.timeUp": "Timpul de azi s-a terminat. Un părinte îți poate da mai mult timp."
 }

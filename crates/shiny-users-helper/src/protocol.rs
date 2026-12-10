@@ -11,7 +11,8 @@ use serde_json::Value;
 #[derive(Default, Deserialize)]
 pub struct Request {
     /// `whoami`, `list`, `check` (the caller's password), `create`, `set-password`, `set-admin`, `set-name`,
-    /// `delete` or `ping`.
+    /// `delete`, `ping`, or the family ops `family-get`, `family-set`,
+    /// `family-allow`, `family-revoke`, `family-tick`, `family-usage`.
     #[serde(default)]
     pub op: String,
     /// The caller's own password: every change is confirmed with it.
@@ -31,6 +32,30 @@ pub struct Request {
     /// `delete`: also delete the home folder and everything in it.
     #[serde(default)]
     pub remove_home: Option<bool>,
+    /// `create`: `standard` (default), `admin` or `child`.
+    #[serde(default)]
+    pub kind: Option<String>,
+    /// `create` a child: month and year of birth, `YYYY-MM`.
+    #[serde(default)]
+    pub born: Option<String>,
+    /// `create` a child: ISO 3166-1 alpha-2 country.
+    #[serde(default)]
+    pub country: Option<String>,
+    /// `family-set`: the whole rules object.
+    #[serde(default)]
+    pub rules: Option<Value>,
+    /// `family-tick`: the plugin in front.
+    #[serde(default)]
+    pub app: Option<String>,
+    /// `family-allow` / `family-revoke`: what (`site`, `app`, `social`,
+    /// `minutes`, `bedtime`) and which (`value`).
+    #[serde(default)]
+    pub what: Option<String>,
+    #[serde(default)]
+    pub value: Option<String>,
+    /// `family-allow`: `hour`, `today` or `always`.
+    #[serde(default)]
+    pub duration: Option<String>,
 }
 
 // Hand-written so a request can never be printed with its passwords.
@@ -42,6 +67,13 @@ impl std::fmt::Debug for Request {
             .field("full_name", &self.full_name)
             .field("admin", &self.admin)
             .field("remove_home", &self.remove_home)
+            .field("kind", &self.kind)
+            .field("born", &self.born)
+            .field("country", &self.country)
+            .field("app", &self.app)
+            .field("what", &self.what)
+            .field("value", &self.value)
+            .field("duration", &self.duration)
             .finish_non_exhaustive()
     }
 }
@@ -53,7 +85,8 @@ pub struct Response {
     /// `success`, or why not: `forbidden`, `denied` (wrong password),
     /// `rate_limited`, `invalid_user`, `invalid_name`, `invalid_password`,
     /// `exists`, `not_found`, `last_admin`, `self`, `failed`, `unavailable`,
-    /// `bad_request`, `unknown_op`, `too_large`, `busy`.
+    /// `bad_request`, `unknown_op`, `too_large`, `busy`, `not_child`,
+    /// `invalid_birth`, `invalid_rules`.
     pub code: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub message: Option<String>,

@@ -12,6 +12,8 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use crate::accounts::{Account, Db};
+use crate::family;
+use crate::family_ops;
 use crate::protocol::{Request, Response};
 use crate::rules;
 
@@ -25,7 +27,7 @@ pub struct Cmd {
 }
 
 impl Cmd {
-    fn new(program: &'static str, args: &[&str]) -> Self {
+    pub(crate) fn new(program: &'static str, args: &[&str]) -> Self {
         Self { program, args: args.iter().map(|a| a.to_string()).collect(), stdin: None, best_effort: false }
     }
 
@@ -80,6 +82,8 @@ pub const RM: &str = "/usr/bin/rm";
 /// `adduser.conf`, applied here too so it holds on any system.
 pub const PERSON_GROUPS: &[&str] =
     &["shiny", "lpadmin", "scanner", "audio", "video", "bluetooth", "plugdev", "netdev"];
+/// Groups a child does not get: no printer administration, no network changes.
+pub const CHILD_WITHOUT: &[&str] = &["lpadmin", "netdev"];
 
 pub struct Env {
     /// `/` in production; a fake system in tests.
@@ -90,6 +94,8 @@ pub struct Env {
     pub limiter: Limiter,
     /// One change at a time: two creates must not race for a name.
     pub changes: Mutex<()>,
+    /// Unix seconds now (a fixed clock in tests).
+    pub now: fn() -> i64,
 }
 
 /// Bounds how often one caller may try a password.
@@ -122,19 +128,19 @@ pub fn log(message: impl AsRef<str>) {
 }
 
 /// A caller-supplied string made safe for the log.
-fn shown(s: &str) -> String {
+pub(crate) fn shown(s: &str) -> String {
     s.chars().take(64).map(|c| if c.is_control() { '?' } else { c }).collect()
 }
 
-struct Caller {
-    uid: u32,
+pub(crate) struct Caller {
+    pub uid: u32,
     /// `None` for root, which has no person's account.
-    account: Option<Account>,
-    admin: bool,
+    pub account: Option<Account>,
+    pub admin: bool,
 }
 
 impl Caller {
-    fn name(&self) -> &str {
+    pub fn name(&self) -> &str {
         self.account.as_ref().map(|a| a.name.as_str()).unwrap_or("root")
     }
 }
@@ -149,7 +155,7 @@ fn who(uid: u32, db: &Db, env: &Env) -> Option<Caller> {
 }
 
 /// Check the caller's own password. Root is not asked.
-fn confirm(caller: &Caller, req: &Request, env: &Env) -> Result<(), Response> {
+pub(crate) fn confirm(caller: &Caller, req: &Request, env: &Env) -> Result<(), Response> {
     if caller.uid == 0 {
         return Ok(());
     }
@@ -175,7 +181,7 @@ fn confirm(caller: &Caller, req: &Request, env: &Env) -> Result<(), Response> {
 }
 
 /// The person's account an op is about: it must exist and be a person's.
-fn target<'a>(req: &Request, db: &'a Db) -> Result<&'a Account, Response> {
+pub(crate) fn target<'a>(req: &Request, db: &'a Db) -> Result<&'a Account, Response> {
     let name = req.user.as_deref().unwrap_or("").trim();
     if !rules::plausible_name(name) {
         return Err(Response::error("invalid_user", "missing or invalid account name"));
@@ -187,7 +193,7 @@ fn target<'a>(req: &Request, db: &'a Db) -> Result<&'a Account, Response> {
     }
 }
 
-fn run_all(cmds: &[Cmd], env: &Env) -> Result<Vec<String>, (usize, String)> {
+pub(crate) fn run_all(cmds: &[Cmd], env: &Env) -> Result<Vec<String>, (usize, String)> {
     let mut done = Vec::new();
     for (i, cmd) in cmds.iter().enumerate() {
         log(format!("{}{}", if env.runner.dry() { "dry run: " } else { "run: " }, cmd.describe()));
@@ -200,7 +206,7 @@ fn run_all(cmds: &[Cmd], env: &Env) -> Result<Vec<String>, (usize, String)> {
     Ok(done)
 }
 
-fn finished(done: Vec<String>, env: &Env, data: serde_json::Value) -> Response {
+pub(crate) fn finished(done: Vec<String>, env: &Env, data: serde_json::Value) -> Response {
     let mut data = data;
     if env.runner.dry() {
         data["dry_run"] = json!(done);
@@ -224,12 +230,43 @@ pub fn handle(uid: u32, req: &Request, env: &Env) -> Response {
             "name": caller.name(),
             "uid": caller.uid,
             "admin": caller.admin,
+            "child": caller.account.as_ref().is_some_and(|a| family::read_rules(&env.root, &a.name).is_some()),
         }))),
         "list" => {
             if !caller.admin {
                 return Response::error("forbidden", "only administrators can see the accounts");
             }
-            Response::ok(Some(json!({ "users": db.list(&env.admin_group) })))
+            let users: Vec<serde_json::Value> = db
+                .list(&env.admin_group)
+                .into_iter()
+                .map(|u| {
+                    let kind = if family::read_rules(&env.root, &u.name).is_some() {
+                        "child"
+                    } else if u.admin {
+                        "admin"
+                    } else {
+                        "standard"
+                    };
+                    let mut v = json!(u);
+                    v["kind"] = json!(kind);
+                    v
+                })
+                .collect();
+            Response::ok(Some(json!({ "users": users })))
+        }
+        "family-get" => family_ops::get(&caller, req, &db, env),
+        "family-usage" => family_ops::usage(&caller, req, &db, env),
+        "family-tick" => {
+            let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
+            family_ops::tick(&caller, req, env)
+        }
+        "family-set" | "family-allow" | "family-revoke" => {
+            let _one = env.changes.lock().unwrap_or_else(|e| e.into_inner());
+            match req.op.as_str() {
+                "family-set" => family_ops::set(&caller, req, &db, env),
+                "family-allow" => family_ops::allow(&caller, req, &db, env),
+                _ => family_ops::revoke(&caller, req, &db, env),
+            }
         }
         // The padlock in Settings > Users: an administrator's password,
         // checked once when they unlock (each change checks it again).
@@ -262,7 +299,7 @@ pub fn handle(uid: u32, req: &Request, env: &Env) -> Response {
     }
 }
 
-fn admin_only(caller: &Caller) -> Result<(), Response> {
+pub(crate) fn admin_only(caller: &Caller) -> Result<(), Response> {
     if caller.admin {
         Ok(())
     } else {
@@ -289,13 +326,27 @@ fn create(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
     if let Err(why) = rules::password(password) {
         return Response::error("invalid_password", why);
     }
+    let kind = req.kind.as_deref().unwrap_or(if req.admin == Some(true) { "admin" } else { "standard" });
+    let child_rules = match kind {
+        "standard" | "admin" => None,
+        "child" => match family_ops::first_rules(req, (env.now)()) {
+            Ok(r) => Some(r),
+            Err(r) => return r,
+        },
+        _ => return Response::error("bad_request", "the kind is standard, admin or child"),
+    };
     if let Err(r) = confirm(caller, req, env) {
         return r;
     }
 
-    let mut groups: Vec<&str> =
-        PERSON_GROUPS.iter().copied().filter(|g| db.group(g).is_some()).collect();
-    let admin = req.admin.unwrap_or(false);
+    let child = child_rules.is_some();
+    let mut groups: Vec<&str> = PERSON_GROUPS
+        .iter()
+        .copied()
+        .filter(|g| db.group(g).is_some())
+        .filter(|g| !(child && CHILD_WITHOUT.contains(g)))
+        .collect();
+    let admin = !child && (kind == "admin" || req.admin.unwrap_or(false));
     if admin && db.group(&env.admin_group).is_some() {
         groups.push(&env.admin_group);
     }
@@ -308,8 +359,20 @@ fn create(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
     }
     match run_all(&cmds, env) {
         Ok(done) => {
-            log(format!("{} created {name}{}", shown(caller.name()), if admin { " (administrator)" } else { "" }));
-            finished(done, env, json!({ "user": name, "admin": admin }))
+            if let Some(rules) = &child_rules {
+                if let Err(e) = family_ops::write_rules(env, name, rules) {
+                    let undo = [Cmd::new(DELUSER, &["--quiet", "--remove-home", name])];
+                    let _ = run_all(&undo, env);
+                    return Response::error("failed", format!("could not save the family rules, nothing was kept: {e}"));
+                }
+            }
+            log(format!(
+                "{} created {name}{}",
+                shown(caller.name()),
+                if admin { " (administrator)" } else if child { " (child)" } else { "" }
+            ));
+            let kind = if child { "child" } else if admin { "admin" } else { "standard" };
+            finished(done, env, json!({ "user": name, "admin": admin, "kind": kind }))
         }
         Err((0, e)) => Response::error("failed", format!("could not create the account: {e}")),
         Err((_, e)) => {
@@ -454,6 +517,7 @@ fn delete(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
     let remove_home = remove_home && removable;
     match run_all(&cmds, env) {
         Ok(done) => {
+            family_ops::forget(env, &account.name);
             log(format!(
                 "{} removed {}{}",
                 shown(caller.name()),
@@ -469,6 +533,7 @@ fn delete(caller: &Caller, req: &Request, db: &Db, env: &Env) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::unix::fs::PermissionsExt;
     use std::sync::Arc;
 
     const PASSWD: &str = "root:x:0:0:root:/root:/bin/bash
@@ -530,8 +595,17 @@ luca:x:1001:
             verifier: Box::new(Fake),
             limiter: Limiter::new(Duration::from_secs(60), 5),
             changes: Mutex::new(()),
+            now: clock,
         };
         (env, rec, dir)
+    }
+
+    thread_local! {
+        // Each test runs on its own thread: its clock is its own.
+        static NOW: std::cell::Cell<i64> = const { std::cell::Cell::new(1_765_360_800) }; // 2025-12-10
+    }
+    fn clock() -> i64 {
+        NOW.with(|n| n.get())
     }
 
     fn req(json: serde_json::Value) -> Request {
@@ -733,6 +807,151 @@ luca:x:1001:
         let codes: Vec<String> = (0..7).map(|_| handle(LUCA, &body, &env).code).collect();
         assert_eq!(codes.iter().filter(|c| *c == "denied").count(), 5);
         assert_eq!(codes.last().unwrap(), "rate_limited");
+    }
+
+    fn make_child(env: &Env) -> Response {
+        handle(ANNA, &req(json!({
+            "op": "create", "user": "sara", "full_name": "Sara", "password": "a good password",
+            "kind": "child", "born": "2016-05", "country": "it", "auth": "secret-anna"
+        })), env)
+    }
+
+    #[test]
+    fn a_child_account_gets_rules_and_fewer_groups() {
+        let (env, rec, d) = system(PASSWD, GROUP, None);
+        let r = make_child(&env);
+        assert!(r.ok, "{r:?}");
+        assert_eq!(r.data.unwrap()["kind"], "child");
+        assert_eq!(rec.lines()[2], "/usr/sbin/usermod --append --groups shiny,audio sara", "no lpadmin, never sudo");
+        let rules = family::read_rules(d.path(), "sara").unwrap();
+        assert_eq!((rules.band.as_str(), rules.country.as_str(), rules.time.daily_minutes), ("9-12", "IT", 120));
+        let mode = std::fs::metadata(family::rules_path(d.path(), "sara")).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o644);
+
+        // An adult cannot be a child; an unknown kind is refused.
+        let r = handle(ANNA, &req(json!({
+            "op": "create", "user": "old", "password": "a good password", "kind": "child",
+            "born": "1990-01", "country": "IT", "auth": "secret-anna"
+        })), &env);
+        assert_eq!(r.code, "invalid_birth");
+        let r = handle(ANNA, &req(json!({
+            "op": "create", "user": "x", "password": "a good password", "kind": "boss", "auth": "secret-anna"
+        })), &env);
+        assert_eq!(r.code, "bad_request");
+    }
+
+    #[test]
+    fn the_list_and_whoami_say_who_is_a_child() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, _, d) = system(&passwd, GROUP, None);
+        family_ops::write_rules(&env, "sara", &family::Rules::new_child("2016-05", "IT", "9-12")).unwrap();
+        let list = handle(ANNA, &req(json!({"op": "list"})), &env).data.unwrap();
+        let kinds: Vec<(String, String)> = list["users"].as_array().unwrap().iter()
+            .map(|u| (u["name"].as_str().unwrap().into(), u["kind"].as_str().unwrap().into())).collect();
+        assert_eq!(kinds, [("anna".into(), "admin".into()), ("luca".into(), "standard".into()), ("sara".into(), "child".into())]);
+        assert_eq!(handle(1002, &req(json!({"op": "whoami"})), &env).data.unwrap()["child"], true);
+        drop(d);
+    }
+
+    #[test]
+    fn only_an_admin_changes_a_childs_rules() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, _, d) = system(&passwd, GROUP, None);
+        family_ops::write_rules(&env, "sara", &family::Rules::new_child("2016-05", "IT", "9-12")).unwrap();
+        let mut rules = serde_json::to_value(family::read_rules(d.path(), "sara").unwrap()).unwrap();
+        rules["time"]["daily_minutes"] = json!(90);
+        rules["consent"] = json!([{"rule": "social"}]);
+        let set = |uid, user: &str, rules: &serde_json::Value, auth: &str| handle(uid, &req(json!({
+            "op": "family-set", "user": user, "rules": rules, "auth": auth
+        })), &env);
+        assert_eq!(set(LUCA, "sara", &rules, "secret-luca").code, "forbidden");
+        assert_eq!(set(1002, "sara", &rules, "secret-sara").code, "forbidden", "not the child itself");
+        assert_eq!(set(ANNA, "sara", &rules, "nope").code, "denied");
+        assert_eq!(set(ANNA, "luca", &rules, "secret-anna").code, "not_child");
+        let r = set(ANNA, "sara", &rules, "secret-anna");
+        assert!(r.ok, "{r:?}");
+        let saved = family::read_rules(d.path(), "sara").unwrap();
+        assert_eq!(saved.time.daily_minutes, 90);
+        assert_eq!(saved.consent[0].at, family::local(clock()).date, "consent is dated");
+        let mut bad = rules.clone();
+        bad["web"]["categories"] = json!(["cats"]);
+        assert_eq!(set(ANNA, "sara", &bad, "secret-anna").code, "invalid_rules");
+
+        // The child reads its own rules; another standard user cannot.
+        let own = handle(1002, &req(json!({"op": "family-get"})), &env);
+        assert!(own.ok, "{own:?}");
+        assert_eq!(handle(LUCA, &req(json!({"op": "family-get", "user": "sara"})), &env).code, "forbidden");
+    }
+
+    #[test]
+    fn exceptions_for_an_hour_today_or_always() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, _, d) = system(&passwd, GROUP, None);
+        family_ops::write_rules(&env, "sara", &family::Rules::new_child("2016-05", "IT", "9-12")).unwrap();
+        let allow = |what: &str, value: &str, duration: &str| handle(ANNA, &req(json!({
+            "op": "family-allow", "user": "sara", "what": what, "value": value,
+            "duration": duration, "auth": "secret-anna"
+        })), &env);
+        assert!(allow("site", "Scuola.Example.org", "always").ok);
+        assert!(allow("app", "videos", "hour").ok);
+        assert!(allow("minutes", "30", "always").ok, "extra minutes are for today whatever was asked");
+        assert_eq!(allow("site", "not a site", "always").code, "invalid_rules");
+        assert_eq!(allow("rocket", "", "always").code, "invalid_rules");
+        assert_eq!(allow("app", "videos", "forever").code, "bad_request");
+        let rules = family::read_rules(d.path(), "sara").unwrap();
+        let now = clock();
+        let by = |k: &str| rules.exceptions.iter().find(|e| e.kind == k).unwrap().clone();
+        assert_eq!((by("site").value.as_str(), by("site").until), ("scuola.example.org", None));
+        assert_eq!(by("app").until, Some(now + 3600));
+        assert_eq!(by("minutes").until, Some(family::local(now).midnight));
+
+        let r = handle(ANNA, &req(json!({
+            "op": "family-revoke", "user": "sara", "what": "site", "value": "scuola.example.org", "auth": "secret-anna"
+        })), &env);
+        assert!(r.ok);
+        assert_eq!(family::read_rules(d.path(), "sara").unwrap().exceptions.len(), 2);
+    }
+
+    #[test]
+    fn ticks_count_screen_time_and_end_a_session_that_ignores_the_lock() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, rec, d) = system(&passwd, GROUP, None);
+        let mut rules = family::Rules::new_child("2016-05", "IT", "9-12");
+        rules.time = family::Time { daily_minutes: 2, bedtime: vec![] };
+        family_ops::write_rules(&env, "sara", &rules).unwrap();
+        let tick = || handle(1002, &req(json!({"op": "family-tick", "app": "music"})), &env);
+        assert_eq!(handle(LUCA, &req(json!({"op": "family-tick"})), &env).code, "not_child");
+
+        let start = clock();
+        let at = |secs: i64| NOW.with(|n| n.set(start + secs));
+        assert_eq!(tick().data.unwrap()["status"]["state"], "warn", "one minute of two left");
+        assert_eq!(tick().data.unwrap()["counted"], false, "the same minute");
+        at(60);
+        assert_eq!(tick().data.unwrap()["status"]["state"], "over");
+        // Still active past the limit: after the grace, the session ends.
+        for (i, secs) in [120, 180, 240, 300].iter().enumerate() {
+            at(*secs);
+            assert_eq!(tick().data.unwrap()["ended"], false, "tick {i}");
+        }
+        at(360);
+        assert_eq!(tick().data.unwrap()["ended"], true);
+        assert_eq!(rec.lines(), ["/usr/bin/systemctl stop shiny-kiosk@sara.service"]);
+        at(0);
+
+        let usage = handle(ANNA, &req(json!({"op": "family-usage", "user": "sara"})), &env).data.unwrap();
+        assert_eq!(usage["days"][0]["apps"][0]["app"], "music");
+        let mode = std::fs::metadata(family::usage_path(d.path(), "sara")).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode, 0o600);
+    }
+
+    #[test]
+    fn removing_a_child_removes_its_rules() {
+        let passwd = format!("{PASSWD}sara:x:1002:1002:Sara:/home/sara:/bin/bash\n");
+        let (env, _, d) = system(&passwd, GROUP, None);
+        family_ops::write_rules(&env, "sara", &family::Rules::new_child("2016-05", "IT", "9-12")).unwrap();
+        let r = handle(ANNA, &req(json!({"op": "delete", "user": "sara", "auth": "secret-anna"})), &env);
+        assert!(r.ok);
+        assert!(family::read_rules(d.path(), "sara").is_none());
     }
 
     #[test]

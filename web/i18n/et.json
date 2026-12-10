@@ -1699,5 +1699,7 @@
   "settings.account.changePassword": "Muuda parooli",
   "settings.account.currentPassword": "Praegune parool",
   "settings.section.users": "Kasutajad",
-  "settings.section.users.desc": "Lisa, muuda ja eemalda selle arvuti kontosid."
+  "settings.section.users.desc": "Lisa, muuda ja eemalda selle arvuti kontosid.",
+  "auth.family.bedtime": "On magamaminekuaeg. Saad hommikul uuesti sisse logida.",
+  "auth.family.timeUp": "Tänane aeg on otsas. Lapsevanem saab sulle rohkem aega anda."
 }

@@ -1719,5 +1719,7 @@
   "settings.account.changePassword": "Cambiar contraseña",
   "settings.account.currentPassword": "Contraseña actual",
   "settings.section.users": "Usuarios",
-  "settings.section.users.desc": "Añade, cambia y elimina las cuentas de este ordenador."
+  "settings.section.users.desc": "Añade, cambia y elimina las cuentas de este ordenador.",
+  "auth.family.bedtime": "Es hora de dormir. Podrás volver a entrar por la mañana.",
+  "auth.family.timeUp": "Se acabó el tiempo de hoy. Un padre o una madre puede darte más tiempo."
 }

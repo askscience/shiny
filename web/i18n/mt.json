@@ -1762,5 +1762,7 @@
   "settings.account.changePassword": "Ibdel il-password",
   "settings.account.currentPassword": "Il-password attwali",
   "settings.section.users": "Utenti",
-  "settings.section.users.desc": "Żid, ibdel u neħħi l-kontijiet ta' dan il-kompjuter."
+  "settings.section.users.desc": "Żid, ibdel u neħħi l-kontijiet ta' dan il-kompjuter.",
+  "auth.family.bedtime": "Wasal il-ħin tal-irqad. Tista' terġa' tidħol filgħodu.",
+  "auth.family.timeUp": "Il-ħin tal-lum spiċċa. Ġenitur jista' jagħtik aktar ħin."
 }

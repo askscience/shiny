@@ -25,6 +25,10 @@
 //! Rules and commands: `src/ops.rs`. Protocol: `src/protocol.rs`.
 
 mod accounts;
+// Shared with shiny-auth, which uses parts the helper does not.
+#[allow(dead_code)]
+mod family;
+mod family_ops;
 mod ops;
 mod protocol;
 mod rules;
@@ -229,6 +233,7 @@ fn main() {
         }),
         limiter: Limiter::new(Duration::from_secs(60), 10),
         changes: Mutex::new(()),
+        now: family::now,
     });
     if !pam::available() {
         log(format!("WARNING: PAM unavailable: {}", pam::unavailable_reason().unwrap_or_default()));

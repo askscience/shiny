@@ -1762,5 +1762,7 @@
   "settings.account.changePassword": "Athraigh an pasfhocal",
   "settings.account.currentPassword": "Pasfhocal reatha",
   "settings.section.users": "Úsáideoirí",
-  "settings.section.users.desc": "Cuir leis, athraigh agus bain na cuntais ar an ríomhaire seo."
+  "settings.section.users.desc": "Cuir leis, athraigh agus bain na cuntais ar an ríomhaire seo.",
+  "auth.family.bedtime": "Tá sé in am dul a chodladh. Is féidir leat síniú isteach arís ar maidin.",
+  "auth.family.timeUp": "Níl aon am fágtha inniu. Is féidir le tuismitheoir tuilleadh ama a thabhairt duit."
 }

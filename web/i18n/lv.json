@@ -1722,5 +1722,7 @@
   "settings.account.changePassword": "Mainīt paroli",
   "settings.account.currentPassword": "Pašreizējā parole",
   "settings.section.users": "Lietotāji",
-  "settings.section.users.desc": "Pievieno, maini un noņem šī datora kontus."
+  "settings.section.users.desc": "Pievieno, maini un noņem šī datora kontus.",
+  "auth.family.bedtime": "Ir laiks iet gulēt. No rīta varēsi atkal pieteikties.",
+  "auth.family.timeUp": "Šodienas laiks ir beidzies. Vecāks var tev dot vairāk laika."
 }

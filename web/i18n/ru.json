@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Сменить пароль",
   "settings.account.currentPassword": "Текущий пароль",
   "settings.section.users": "Пользователи",
-  "settings.section.users.desc": "Добавляйте, изменяйте и удаляйте учётные записи этого компьютера."
+  "settings.section.users.desc": "Добавляйте, изменяйте и удаляйте учётные записи этого компьютера.",
+  "auth.family.bedtime": "Пора спать. Ты сможешь войти снова утром.",
+  "auth.family.timeUp": "Время на сегодня закончилось. Родитель может дать тебе ещё времени."
 }

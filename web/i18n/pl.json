@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Zmień hasło",
   "settings.account.currentPassword": "Obecne hasło",
   "settings.section.users": "Użytkownicy",
-  "settings.section.users.desc": "Dodawaj, zmieniaj i usuwaj konta na tym komputerze."
+  "settings.section.users.desc": "Dodawaj, zmieniaj i usuwaj konta na tym komputerze.",
+  "auth.family.bedtime": "Pora spać. Możesz zalogować się ponownie rano.",
+  "auth.family.timeUp": "Czas na dziś się skończył. Rodzic może dać ci więcej czasu."
 }

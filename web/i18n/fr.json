@@ -1719,5 +1719,7 @@
   "settings.account.changePassword": "Changer le mot de passe",
   "settings.account.currentPassword": "Mot de passe actuel",
   "settings.section.users": "Utilisateurs",
-  "settings.section.users.desc": "Ajouter, modifier et supprimer les comptes de cet ordinateur."
+  "settings.section.users.desc": "Ajouter, modifier et supprimer les comptes de cet ordinateur.",
+  "auth.family.bedtime": "C'est l'heure d'aller au lit. Tu pourras te reconnecter demain matin.",
+  "auth.family.timeUp": "Le temps d'aujourd'hui est écoulé. Un parent peut t'en donner davantage."
 }

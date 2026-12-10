@@ -4,6 +4,15 @@
 
 ### Added
 
+- Family, first part: child accounts in `shiny-users-helper`. An
+  administrator creates an account of kind child with month and year of
+  birth and country; it never gets administrator rights, printer
+  administration or network changes, and starts with rules for its age
+  band (apps, web categories, daily time, bedtime). Rules and screen time
+  live in root-owned files the child cannot change. New ops to read and
+  change the rules, give exceptions for an hour, today or always, count
+  screen time and show the last 7 days. The login screen refuses a child
+  at bedtime or with no time left, in the 26 languages.
 - Settings › Users, shown only to administrators: the list of people's
   accounts with Administrator and You badges; add an account (name,
   suggested user name, password, administrator), change a password, rename,

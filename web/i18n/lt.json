@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Keisti slaptažodį",
   "settings.account.currentPassword": "Dabartinis slaptažodis",
   "settings.section.users": "Naudotojai",
-  "settings.section.users.desc": "Pridėk, keisk ir šalink šio kompiuterio paskyras."
+  "settings.section.users.desc": "Pridėk, keisk ir šalink šio kompiuterio paskyras.",
+  "auth.family.bedtime": "Metas miegoti. Vėl prisijungti galėsi ryte.",
+  "auth.family.timeUp": "Šiandienos laikas baigėsi. Tėvai gali tau duoti daugiau laiko."
 }

@@ -1722,5 +1722,7 @@
   "settings.account.changePassword": "Promijeni lozinku",
   "settings.account.currentPassword": "Trenutna lozinka",
   "settings.section.users": "Korisnici",
-  "settings.section.users.desc": "Dodajte, mijenjajte i uklanjajte račune ovog računala."
+  "settings.section.users.desc": "Dodajte, mijenjajte i uklanjajte račune ovog računala.",
+  "auth.family.bedtime": "Vrijeme je za spavanje. Ponovno se možeš prijaviti ujutro.",
+  "auth.family.timeUp": "Današnje vrijeme je isteklo. Roditelj ti može dati još vremena."
 }

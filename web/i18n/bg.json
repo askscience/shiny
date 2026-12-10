@@ -1699,5 +1699,7 @@
   "settings.account.changePassword": "Смени паролата",
   "settings.account.currentPassword": "Текуща парола",
   "settings.section.users": "Потребители",
-  "settings.section.users.desc": "Добавяй, променяй и премахвай акаунтите на този компютър."
+  "settings.section.users.desc": "Добавяй, променяй и премахвай акаунтите на този компютър.",
+  "auth.family.bedtime": "Време е за сън. Можеш да влезеш отново сутринта.",
+  "auth.family.timeUp": "Времето за днес свърши. Родител може да ти даде още време."
 }

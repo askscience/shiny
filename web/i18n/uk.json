@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Змінити пароль",
   "settings.account.currentPassword": "Поточний пароль",
   "settings.section.users": "Користувачі",
-  "settings.section.users.desc": "Додавайте, змінюйте й видаляйте облікові записи цього комп'ютера."
+  "settings.section.users.desc": "Додавайте, змінюйте й видаляйте облікові записи цього комп'ютера.",
+  "auth.family.bedtime": "Час спати. Ти зможеш увійти знову вранці.",
+  "auth.family.timeUp": "Час на сьогодні вичерпано. Батьки можуть дати тобі ще часу."
 }

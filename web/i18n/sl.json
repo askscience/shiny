@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Spremeni geslo",
   "settings.account.currentPassword": "Trenutno geslo",
   "settings.section.users": "Uporabniki",
-  "settings.section.users.desc": "Dodajajte, spreminjajte in odstranjujte račune tega računalnika."
+  "settings.section.users.desc": "Dodajajte, spreminjajte in odstranjujte račune tega računalnika.",
+  "auth.family.bedtime": "Čas je za spanje. Znova se lahko prijaviš zjutraj.",
+  "auth.family.timeUp": "Današnjega časa je konec. Starš ti lahko da več časa."
 }

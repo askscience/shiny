@@ -1699,5 +1699,7 @@
   "settings.account.changePassword": "Αλλαγή κωδικού",
   "settings.account.currentPassword": "Τρέχων κωδικός",
   "settings.section.users": "Χρήστες",
-  "settings.section.users.desc": "Πρόσθεσε, άλλαξε και αφαίρεσε τους λογαριασμούς αυτού του υπολογιστή."
+  "settings.section.users.desc": "Πρόσθεσε, άλλαξε και αφαίρεσε τους λογαριασμούς αυτού του υπολογιστή.",
+  "auth.family.bedtime": "Είναι ώρα για ύπνο. Μπορείς να συνδεθείς ξανά το πρωί.",
+  "auth.family.timeUp": "Ο χρόνος για σήμερα τελείωσε. Ένας γονιός μπορεί να σου δώσει περισσότερο χρόνο."
 }

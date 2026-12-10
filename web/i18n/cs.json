@@ -1745,5 +1745,7 @@
   "settings.account.changePassword": "Změnit heslo",
   "settings.account.currentPassword": "Současné heslo",
   "settings.section.users": "Uživatelé",
-  "settings.section.users.desc": "Přidávejte, měňte a odebírejte účty tohoto počítače."
+  "settings.section.users.desc": "Přidávejte, měňte a odebírejte účty tohoto počítače.",
+  "auth.family.bedtime": "Je čas jít spát. Znovu se můžeš přihlásit ráno.",
+  "auth.family.timeUp": "Dnešní čas vypršel. Rodič ti může přidat další čas."
 }

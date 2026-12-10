@@ -1699,5 +1699,7 @@
   "settings.account.changePassword": "Jelszó módosítása",
   "settings.account.currentPassword": "Jelenlegi jelszó",
   "settings.section.users": "Felhasználók",
-  "settings.section.users.desc": "A számítógép fiókjainak hozzáadása, módosítása és eltávolítása."
+  "settings.section.users.desc": "A számítógép fiókjainak hozzáadása, módosítása és eltávolítása.",
+  "auth.family.bedtime": "Ideje lefeküdni. Reggel újra bejelentkezhetsz.",
+  "auth.family.timeUp": "A mai idő lejárt. Egy szülő adhat még időt."
 }

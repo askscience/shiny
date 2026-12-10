@@ -68,6 +68,9 @@ pub enum LoginSessionOutcome {
     Denied,
     /// The helper could not be reached or could not start the session.
     Unavailable,
+    /// The password was right but a child's family rules say not now:
+    /// `bedtime` or `time_up`.
+    Family(&'static str),
 }
 
 /// Verify `user`'s Linux password and start their kiosk session through the
@@ -86,6 +89,8 @@ pub async fn login_session(sock: &str, user: &str, password: &str) -> LoginSessi
             Some(true) => LoginSessionOutcome::Started,
             Some(false) => match response.get("code").and_then(Value::as_str) {
                 Some("unavailable") => LoginSessionOutcome::Unavailable,
+                Some("bedtime") => LoginSessionOutcome::Family("bedtime"),
+                Some("time_up") => LoginSessionOutcome::Family("time_up"),
                 _ => LoginSessionOutcome::Denied,
             },
             None => LoginSessionOutcome::Unavailable,
