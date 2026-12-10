@@ -40,6 +40,12 @@ export function input(o = {}) {
   if (o.maxlength) el.maxLength = o.maxlength;
   if (o.autocomplete) el.autocomplete = o.autocomplete;
   if (o.autocapitalize) el.autocapitalize = o.autocapitalize;
+  if (el.type === 'password') {
+    // Phone keyboards must not capitalise or "correct" a password.
+    el.autocapitalize = 'off';
+    el.setAttribute('autocorrect', 'off');
+    el.spellcheck = false;
+  }
   for (const key of ['min', 'max', 'step', 'name', 'inputMode']) if (o[key] != null) el[key] = o[key];
   if (o.label) el.setAttribute('aria-label', o.label);
   if (o.className) el.classList.add(...o.className.split(/\s+/).filter(Boolean));
