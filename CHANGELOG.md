@@ -4,6 +4,9 @@
 
 ### Fixed
 
+- Zooming with two fingers on a touch screen (Traveler's map, games,
+  photos) no longer opens the right-click menu: menus come only from one
+  finger held still, never during a pinch or just after it.
 - A button or segment label no longer wraps onto two lines in any language
   ("A piedi" made Traveler's travel modes taller): labels stay on one line,
   rows of controls wrap whole controls, and a label with really no room

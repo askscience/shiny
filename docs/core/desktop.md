@@ -31,7 +31,7 @@ arrangement, never a rewrite of it.
 | `web/js/gestures.js` | Trackpad gesture → desktop action vocabulary |
 | `web/js/gestureTransition.js` | Progress-driven transitions: commit/rollback decision, settle animation |
 | `web/js/desktop/workspaceSlide.js` | Workspace carousel (finger-driven and discrete switches) |
-| `web/js/contextMenu.js` | Right-click / long-press menus and the popup engine |
+| `web/js/contextMenu.js` | Right-click / long-press menus and the popup engine. On a touch screen only one finger held still opens a menu: while two or more fingers are down (a pinch or a two-finger pan in a map, a game, a photo) and for 600 ms after they lift, every `contextmenu` event is dropped |
 | `web/js/nativeOccluders.js` | Core HTML surfaces that must punch through a native page's mask |
 | `web/js/viewport.js` | Breakpoint queries (phone / mobile portrait and landscape) |
 | `web/js/phoneShell.js` | Phone: home screen, the bottom bar (home, switcher, chat and voice by gesture), Back goes home |

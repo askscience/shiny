@@ -846,6 +846,7 @@ function orbMenu() {
 
 const LONG_PRESS_MS = 450;      // a touch held this long opens the menu
 const LONG_PRESS_MOVE = 12;     // px of travel that turns the gesture into a scroll
+const MULTI_TOUCH_GRACE_MS = 600; // after a pinch, no menu from the fingers lifting
 
 /**
  * Targets that keep their own press-and-hold: the voice bar already owns the
@@ -880,6 +881,13 @@ function wireLongPress() {
   // lifts; swallow that click. It is cleared on the next pointerdown, so the
   // tap that picks a menu item is never swallowed.
   let swallowClick = false;
+  // Fingers on the screen. A second finger makes the touch a pinch or a
+  // two-finger pan (zooming a map, a game, a photo): no menu may open during
+  // it, nor just after the fingers lift, whatever raised the event.
+  const fingers = new Set();
+  let multiTouch = false;
+  let multiTouchUntil = 0;
+  const inMultiTouch = () => multiTouch || performance.now() < multiTouchUntil;
 
   const cancel = () => {
     if (timer) clearTimeout(timer);
@@ -894,10 +902,24 @@ function wireLongPress() {
     e.stopPropagation();
   }, { capture: true });
 
+  document.addEventListener('contextmenu', (e) => {
+    if (!inMultiTouch()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }, { capture: true });
+
   document.addEventListener('pointerdown', (e) => {
     swallowClick = false;
-    if (e.pointerType === 'mouse' || e.button !== 0) return;
+    if (e.pointerType === 'mouse') return;
+    fingers.add(e.pointerId);
+    if (fingers.size > 1) {
+      multiTouch = true;
+      cancel();
+      return;
+    }
+    if (e.button !== 0 || inMultiTouch()) return;
     if (e.target?.closest?.(LONG_PRESS_EXCLUDE)) return;
+    cancel();
     node = e.target;
     x = e.clientX;
     y = e.clientY;
@@ -924,8 +946,17 @@ function wireLongPress() {
     if (Math.hypot(e.clientX - x, e.clientY - y) > LONG_PRESS_MOVE) cancel();
   }, { capture: true, passive: true });
 
-  document.addEventListener('pointerup', cancel, { capture: true, passive: true });
-  document.addEventListener('pointercancel', cancel, { capture: true, passive: true });
+  const lift = (e) => {
+    cancel();
+    if (e.pointerType === 'mouse') return;
+    fingers.delete(e.pointerId);
+    if (!fingers.size && multiTouch) {
+      multiTouch = false;
+      multiTouchUntil = performance.now() + MULTI_TOUCH_GRACE_MS;
+    }
+  };
+  document.addEventListener('pointerup', lift, { capture: true, passive: true });
+  document.addEventListener('pointercancel', lift, { capture: true, passive: true });
 }
 
 /* ── Wiring ───────────────────────────────────────────────────── */
