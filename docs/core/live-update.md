@@ -9,7 +9,7 @@ and can be read on its own.
 |---|---|---|
 | A plugin's code (`plugin.toml`, the cdylib, `migrations/`, `skills/`) | `application::plugin_watch` every `PLUGIN_WATCH_SECS` (10), or `POST /api/plugins/rescan` | The plugin is registered again: migrations run, the old library is retired (kept mapped, never `dlclose`d), its tools and routes are replaced, the router is rebuilt. |
 | A plugin's `web/` | The page, through the `digest` in `GET /api/plugins` and `/api/system/version` | The window's module URL changes (`plugin.js?v=<digest>`), so the next import loads the new code. A visible window is rebuilt in place only when its surface has `saveState()`/`restoreState()`; otherwise on close and reopen. |
-| The core `web/` tree | The page, through `web` in `/api/system/version` | The desktop is stashed in `sessionStorage` and the page reloads itself once; every window comes back, also with "Remember my workspace" off. |
+| The core `web/` tree | The page, through `web` in `/api/system/version` | The desktop is stashed in `sessionStorage` and the page is reloaded once, **never in sight** (see [Unseen](#unseen)); every window comes back, also with "Remember my workspace" off. |
 | `/usr/bin/shiny` (the server) | The Plugins window's Updates section after apt (`binaryReplaced` in `/api/system/version`) | `POST /api/system/reexec`: the server drains, closes its pool and `exec`s the new binary in the same process with the listening socket inherited (`SHINY_LISTEN_FD`). The pid does not change; the port never closes. |
 | `/usr/bin/liteaura` (the kiosk shell) | The shell itself (`liteaura_core::binary`) | It exits with code 44 when the page posts `liteaura:locked`; the session script relaunches it at once, behind the locked screen. |
 
@@ -31,12 +31,41 @@ with it to tell a replaced binary (`binaryReplaced`).
   every second; when the server answers again it dispatches
   `server:reconnected` (streams that need it reconnect on their own) and
   compares at once.
-- A changed plugin digest → `invalidatePluginCatalog()` and `plugins:changed`
-  with `detail.updated = [names]`; `tiles.js` does the rest.
-- A changed `web` digest → `stashDesktopForReload()` then `location.reload()`.
-  `preferences.getWorkspaces()` returns the stash exactly once in fresh mode,
-  and `app.js` skips the fresh-mode plugin reset for that boot.
+- A changed plugin digest → `invalidatePluginCatalog()` at once (a closed
+  window opens with the new code), and `plugins:changed` with
+  `detail.updated = [names]` when it can go unseen; `tiles.js` does the rest.
+- A changed `web` digest → `stashDesktopForReload()` then the reload, when it
+  can go unseen. `preferences.getWorkspaces()` returns the stash exactly once
+  in fresh mode, and `app.js` skips the fresh-mode plugin reset for that boot.
 - A changed `build` alone changes nothing on the page.
+
+## Unseen
+
+Nothing reloads under someone's hands: no timer, no notice. An update (a
+package upgrade replacing `/usr/share/shiny/web`, a plugin from the
+catalogue) waits until the screen is locked and resting on its clock (not
+while the password is being typed) or the page is hidden, and nothing is
+playing. A remote browser tab therefore reloads only while it is out of sight.
+
+On the kiosk the reload itself never reaches the glass either. The shell
+advertises `__liteauraCaps.stage`; the page posts `liteaura:stage` instead of
+reloading, and the shell (the stage view in `crates/liteaura/shim/liteaura.cpp`):
+
+1. loads `/?stage=1` in a second view **underneath** the app view. In stage
+   mode `app.js` boots only language, theme, appearance and background and
+   shows the lock screen at rest (`lockScreen.showStageLock`); the view takes
+   no input, is muted, and its bridge forwards nothing but
+   `liteaura:stage:ready`;
+2. on that message raises the stage view over the app view and reloads the
+   app view below it;
+3. takes the stage view away when the reloaded app has restored its own lock
+   from the server and posts `liteaura:stage:ready` in turn.
+
+What is on screen throughout is a live lock screen, old then new (about two
+seconds in between, measured). Unlocking before step 2 aborts the stage and
+the update waits for the next lock; a stage that is not ready, or an app that
+does not come back, within 25 s is dropped; the page tries a staged reload
+twice, then reloads plainly behind the lock.
 
 ## The server swap
 

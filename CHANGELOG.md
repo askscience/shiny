@@ -32,6 +32,20 @@ the trophies. On a server without trophies they behave as before.
   stopped early, and the login screen shows a parent's newest trophy with
   its message under the child's name for a week.
 
+### Changed
+
+- An update never reloads the interface while it is in use. A new version
+  of the interface (a package upgrade) or of an open plugin waits, without
+  a notice, until the screen is locked or the page is out of sight and
+  nothing is playing. On the computer the shell prepares the new version
+  in a second view behind the lock screen and swaps it in: the lock screen
+  stays on the whole time, no start-up logo, no flash.
+
+### Fixed
+
+- The lock screen still opens with the password while the server is older
+  than the interface (an update in flight).
+
 ### Security
 
 - Opening LiteAura from another device (Tailscale, Iroh, the LAN) always

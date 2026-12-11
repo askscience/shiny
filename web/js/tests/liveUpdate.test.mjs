@@ -41,7 +41,9 @@ globalThis.fetch = async (path) => {
 
 const toasts = [];
 let reloads = 0;
+let atRest = true;
 initLiveUpdate({
+  atRest: () => atRest,
   toast: async (message) => { toasts.push(message); return { remove() { toasts.push('(dismissed)'); } }; },
   reload: () => { reloads++; },
   snapshot: async () => ({ workspaces: [{ id: 'ws1', windows: ['word'] }], active: 0 }),
@@ -56,12 +58,11 @@ assert.equal(events.length, 0);
 assert.deepEqual(await check(), { updated: [] });
 assert.equal(events.length, 0);
 
-// A plugin's fingerprint moved: the catalog is invalidated and the desktop told.
+// A plugin's fingerprint moved (unseen here): the catalog is invalidated and the desktop told.
 version = { ...version, plugins: { word: 'p2', mail: 'm1' } };
 assert.deepEqual(await check(), { updated: ['word'] });
 const changed = events.find((e) => e.type === 'plugins:changed');
 assert.deepEqual(changed.detail, { updated: ['word'] });
-assert.ok(toasts.some((m) => m.includes('word')), 'the user is told which plugin changed');
 
 // A new build alone (the server swapped) changes nothing on the page.
 version = { ...version, build: 'b2' };
@@ -81,11 +82,26 @@ assert.deepEqual(await check(), { updated: [] });
 assert.ok(events.some((e) => e.type === 'server:reconnected'));
 assert.ok(toasts.includes('(dismissed)'), 'the notice goes away when the server is back');
 
-// The core web tree changed: the desktop is stashed and the page reloads once.
+// Someone is using the page: an open window's new code waits, silently.
+atRest = false;
+events.length = 0;
+version = { ...version, plugins: { word: 'p2', mail: 'm2' } };
+assert.deepEqual(await check(), { waiting: true });
+assert.ok(!events.some((e) => e.type === 'plugins:changed'), 'no window reloads while in use');
+
+// The core web tree changes too while in use: still no reload.
 prefs.setRemember(false);
 version = { ...version, web: 'w2' };
-assert.deepEqual(await check(), { reload: true });
+assert.deepEqual(await check(), { waiting: true });
+assert.equal(reloads, 0, 'a package upgrade never reloads the page under the user');
+assert.ok(!toasts.some((m) => /update/i.test(m)), 'nothing is shown while waiting');
+
+// The screen locks: the waiting update applies, as one reload.
+atRest = true;
+listeners.get('lock:change')({ type: 'lock:change', detail: { locked: true } });
+await new Promise((r) => setTimeout(r, 0));
 assert.equal(reloads, 1);
+assert.ok(!events.some((e) => e.type === 'plugins:changed'), 'the reload carries the plugins along');
 assert.ok(prefs.isUpdateReload());
 assert.deepEqual(prefs.getWorkspaces(), [{ id: 'ws1', windows: ['word'] }], 'fresh mode restores the stashed desktop once');
 assert.equal(prefs.getActiveWorkspaceId(), 'ws1');

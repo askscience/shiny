@@ -62,7 +62,7 @@ import { initI18n, t } from './i18n.js';
 import { initBackground } from './background.js';
 import { initNativeTooltips } from './nativeTooltips.js';
 import { initSpokenReply } from './spokenReply.js';
-import { initLockScreen } from './lockScreen.js';
+import { initLockScreen, showStageLock } from './lockScreen.js';
 import { initShellMotion } from './shellMotion.js';
 import { hideBootScreen } from './bootScreen.js';
 import { initGreeterLook } from './greeterLook.js';
@@ -86,7 +86,31 @@ function cancelVoiceInput() {
   setSphereState('idle');
 }
 
+/**
+ * Stage mode: the kiosk shell's stand-in while an update reloads the app
+ * behind the lock screen (js/liveUpdate.js). Only what the lock screen needs
+ * to look as it does: language, theme, appearance, background. Nothing is
+ * started, asked of the shell, or changed on the server.
+ */
+async function bootStage() {
+  await initI18n();
+  await initThemeLoader();
+  initIconLoader();
+  initAppearance({ getScope: () => getTraveler()?.id });
+  initBackground({ getScope: () => getTraveler()?.id });
+  hydrateIcons();
+  try {
+    await loadUserPreferences();
+  } catch (_) { /* the lock still shows, with the look stored on this machine */ }
+  document.getElementById('boot-screen')?.remove();
+  await showStageLock();
+}
+
 async function boot() {
+  if (new URLSearchParams(window.location.search).has('stage')) {
+    await bootStage();
+    return;
+  }
   // Browser pages a previous load of this app left in the shell (a reload, an
   // update): close them before any window opens new ones.
   closeOrphanNativeViews();

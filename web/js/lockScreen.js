@@ -192,6 +192,31 @@ export function lockNow({ restore = null } = {}) {
     apiFetch('/api/screen-lock', { method: 'POST', authRedirect: false, body: JSON.stringify({ password: needsPassword }) })
       .catch(() => {});
   }
+  present();
+  root.focus({ preventScroll: true });
+  window.dispatchEvent(new CustomEvent('lock:change', { detail: { locked: true } }));
+  // The kiosk shell waits for a locked screen to relaunch for its own update.
+  window.ipc?.postMessage?.('liteaura:locked');
+
+  const app = document.getElementById('app');
+  if (restore && app) {
+    app.inert = true;
+    app.style.visibility = 'hidden';
+  }
+  void gateEnter(root).then(() => {
+    // Back after an update reload: the shell's stand-in can go (see
+    // `showStageLock`). Told once this lock is painted.
+    if (restore) painted(() => window.ipc?.postMessage?.('liteaura:stage:ready'));
+    if (!locked || !app) return;
+    // Covered: now the desktop goes away for real (no peeking through a
+    // translucent edge, no focus, no assistive tech reading it out).
+    app.inert = true;
+    app.style.visibility = 'hidden';
+  });
+}
+
+/** The lock screen in its quiet state, on the page. */
+function present() {
   if (!root) build();
   label();
 
@@ -207,23 +232,26 @@ export function lockNow({ restore = null } = {}) {
   document.body.classList.add('lock-active');
   document.body.appendChild(root);
   chrome = gateChrome(refs.aside);
-  root.focus({ preventScroll: true });
-  window.dispatchEvent(new CustomEvent('lock:change', { detail: { locked: true } }));
-  // The kiosk shell waits for a locked screen to relaunch for its own update.
-  window.ipc?.postMessage?.('liteaura:locked');
+}
 
-  const app = document.getElementById('app');
-  if (restore && app) {
-    app.inert = true;
-    app.style.visibility = 'hidden';
-  }
-  void gateEnter(root).then(() => {
-    if (!locked || !app) return;
-    // Covered: now the desktop goes away for real (no peeking through a
-    // translucent edge, no focus, no assistive tech reading it out).
-    app.inert = true;
-    app.style.visibility = 'hidden';
-  });
+/** Run `fn` once what is on the page now has reached the screen. */
+function painted(fn) {
+  requestAnimationFrame(() => requestAnimationFrame(fn));
+}
+
+/**
+ * Stage mode (`/?stage=1`, see app.js): the kiosk shell loads the new version
+ * of the interface in a second view behind the lock screen, and that view
+ * shows this and nothing else: the lock as it rests, without its entrance,
+ * taking no input and locking nothing. The shell puts it over the app while
+ * the app reloads underneath, so an update is never seen.
+ */
+export async function showStageLock() {
+  present();
+  await document.fonts?.ready?.catch(() => {});
+  // The backdrop and the clock settle before the shell is told.
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  painted(() => window.ipc?.postMessage?.('liteaura:stage:ready'));
 }
 
 function unlock({ fromY = 0, animate = true } = {}) {
@@ -293,12 +321,7 @@ async function submit() {
   busy = true;
   refs.go.disabled = true;
   try {
-    const res = await apiFetch('/api/screen-lock/unlock', {
-      method: 'POST',
-      authRedirect: false,
-      body: JSON.stringify({ password }),
-    });
-    if (res?.data?.unlocked) {
+    if (await passwordOpens(password)) {
       refs.input.value = '';
       busy = false;
       unlock();
@@ -311,6 +334,30 @@ async function submit() {
     busy = false;
     if (refs) refs.go.disabled = false;
   }
+}
+
+/**
+ * Ask the server to open the lock. A server older than this page (an update
+ * in flight: the files are new, the process not yet) has no lock of its own,
+ * so there the password is only checked, as before.
+ */
+async function passwordOpens(password) {
+  try {
+    const res = await apiFetch('/api/screen-lock/unlock', {
+      method: 'POST',
+      authRedirect: false,
+      body: JSON.stringify({ password }),
+    });
+    return !!res?.data?.unlocked;
+  } catch (e) {
+    if (e?.status !== 404 && e?.status !== 405) throw e;
+  }
+  const res = await apiFetch('/api/auth/verify-password', {
+    method: 'POST',
+    authRedirect: false,
+    body: JSON.stringify({ password }),
+  });
+  return !!res?.data?.valid;
 }
 
 function fail(message) {

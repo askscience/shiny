@@ -21,6 +21,9 @@ public:
     IpcBridge(liteaura_ipc_cb callback, void *userdata, bool privileged,
               QObject *parent = nullptr);
 
+    // The stage view's bridge: only `liteaura:stage:ready` means anything.
+    void set_stage(bool stage) { stage_ = stage; }
+
 public slots:
     void postMessage(const QString &body);
 
@@ -28,6 +31,7 @@ private:
     liteaura_ipc_cb callback_;
     void *userdata_;
     bool privileged_;
+    bool stage_ = false;
 };
 
 #endif // LITEAURA_IPC_BRIDGE_H

@@ -512,7 +512,10 @@ QString bootstrap_script(const QString &qwebchannel_js) {
   // zoom and print, and `viewShortcuts` the key filter that forwards the keys
   // a focused page would eat as `shortcut` view events.
   window.__liteauraCaps = Object.assign(window.__liteauraCaps || {}, {
-    print: true, viewFind: true, viewZoom: true, viewPrint: true, viewShortcuts: true
+    print: true, viewFind: true, viewZoom: true, viewPrint: true, viewShortcuts: true,
+    // An interface update can be prepared in a second view behind the lock
+    // screen and swapped in unseen (`liteaura:stage`, see `stageBegin`).
+    stage: true
   });
   if (window.ipc) return;
   var queue = [];
@@ -695,6 +698,78 @@ Item {
     }
 
     Item { id: pagesLayer; objectName: "pagesLayer"; anchors.fill: parent }
+
+    // An interface update behind the lock screen, never seen. The app asks
+    // (liteaura:stage); a second view loads the new version, in stage mode
+    // it shows only the lock screen, underneath the app view. When it says
+    // it is painted it is raised over the app view, which reloads below it;
+    // when the reloaded app has its own lock up again the stage goes away.
+    // At no point is anything but a live lock screen on the glass.
+    property var stageView: null
+    property bool stageRaised: false
+    Component {
+        id: stageComponent
+        WebEngineView {
+            anchors.fill: parent
+            profile: appProfile
+            backgroundColor: "#07080a"
+            // A stand-in: it takes no input and makes no sound.
+            enabled: false
+            audioMuted: true
+            webChannel: shell.stageChannel
+            onNavigationRequested: (request) => {
+                if (request.isMainFrame && !shell.isAppOrigin(request.url)) request.reject();
+                else request.accept();
+            }
+            onContextMenuRequested: (request) => { request.accepted = true }
+            onRenderProcessTerminated: (status, code) => root.stageEnd()
+        }
+    }
+    Timer {
+        id: stageTimeout
+        // A stage that never gets ready, or an app that never comes back
+        // locked, must not leave a stand-in over the screen.
+        interval: 25000
+        onTriggered: {
+            shell.logNote("stage", root.stageRaised ? "the app did not come back in time" : "not ready in time")
+            root.stageEnd()
+        }
+    }
+    function stageBegin() {
+        if (stageView) return;
+        stageView = stageComponent.createObject(root, { z: -1, zoomFactor: appView.zoomFactor });
+        if (!stageView) return;
+        applyScripts(stageView);
+        stageRaised = false;
+        stageTimeout.restart();
+        shell.logNote("stage", "preparing the update behind the lock screen")
+        stageView.url = shell.stageUrl();
+    }
+    function stageReady() {
+        if (!stageView || stageRaised) return;
+        stageRaised = true;
+        stageView.z = 1000;
+        stageTimeout.restart();
+        shell.logNote("stage", "ready, the app reloads underneath")
+        appView.reload();
+    }
+    function stageAppReady() {
+        if (!stageRaised) return;
+        shell.logNote("stage", "the app is back, done")
+        stageEnd();
+    }
+    function stageAbort() {
+        if (stageView && !stageRaised) stageEnd();
+    }
+    function stageEnd() {
+        stageTimeout.stop();
+        stageRaised = false;
+        if (stageView) {
+            stageView.destroy();
+            stageView = null;
+            appView.forceActiveFocus();
+        }
+    }
 
     // A page that opens a sized window (sign-in popups, OAuth consent) gets a
     // real popup here instead of a Browser tab: window.opener and window.close
@@ -1051,6 +1126,7 @@ class Shell : public QObject {
     Q_PROPERTY(QObject *childBridge READ childBridge CONSTANT)
     Q_PROPERTY(QObject *maskItem READ maskItem CONSTANT)
     Q_PROPERTY(QObject *appChannel READ appChannel CONSTANT)
+    Q_PROPERTY(QObject *stageChannel READ stageChannel CONSTANT)
     /// The interface scale (`liteaura_qt_main_zoom`): every page view takes it as
     /// its zoom, so browsed pages scale with the app around them.
     Q_PROPERTY(double pageZoom READ pageZoom NOTIFY pageZoomChanged)
@@ -1071,6 +1147,11 @@ public:
     QObject *childBridge() const { return child_bridge_; }
     QObject *maskItem() const { return mask_item_; }
     QObject *appChannel() const { return app_channel_; }
+    QObject *stageChannel() const { return stage_channel_; }
+    /// The app in stage mode: it shows only the lock screen.
+    Q_INVOKABLE QUrl stageUrl() const {
+        return g_app_origin.resolved(QUrl(QStringLiteral("/?stage=1")));
+    }
     double pageZoom() const { return page_zoom_; }
     void set_page_zoom(double factor) {
         if (page_zoom_ == factor) return;
@@ -1093,6 +1174,7 @@ public:
         child_bridge_ = child_bridge;
     }
     void set_app_channel(QObject *channel) { app_channel_ = channel; }
+    void set_stage_channel(QObject *channel) { stage_channel_ = channel; }
 
     /// {name, source} for the bootstrap and every injected script.
     ///
@@ -1387,6 +1469,7 @@ private:
     QObject *child_bridge_ = nullptr;
     QObject *mask_item_ = nullptr;
     QObject *app_channel_ = nullptr;
+    QObject *stage_channel_ = nullptr;
     double page_zoom_ = 1.0;
 };
 
@@ -1604,7 +1687,21 @@ protected:
 IpcBridge::IpcBridge(liteaura_ipc_cb callback, void *userdata, bool privileged, QObject *parent)
     : QObject(parent), callback_(callback), userdata_(userdata), privileged_(privileged) {}
 
+namespace {
+/// Call one of the scene's stage functions (see the stage view in kSceneQml).
+void stage_call(const char *method) {
+    if (g_ctx && g_ctx->scene_root) QMetaObject::invokeMethod(g_ctx->scene_root, method);
+}
+}  // namespace
+
 void IpcBridge::postMessage(const QString &body) {
+    // The stage view (an update prepared behind the lock screen) says one
+    // thing only: that its lock screen is painted. Nothing else it posts
+    // reaches the shell, it is a stand-in and drives nothing.
+    if (stage_) {
+        if (body == QLatin1String("liteaura:stage:ready")) stage_call("stageReady");
+        return;
+    }
     // A non-privileged view (a browsing page) may only ask to leave the kiosk,
     // and only as the Alt+Q / Cmd+Q shortcut does: with the modifier actually
     // held on the keyboard. The page's own script shares this bridge, so
@@ -1625,6 +1722,18 @@ void IpcBridge::postMessage(const QString &body) {
             !is_app_origin(g_ctx->app_view->property("url").toUrl())) {
             return;
         }
+    }
+    if (privileged_) {
+        if (body == QLatin1String("liteaura:stage")) {
+            stage_call("stageBegin");
+            return;
+        }
+        if (body == QLatin1String("liteaura:stage:ready")) {
+            stage_call("stageAppReady");
+            return;
+        }
+        // Unlocked while the stage was still loading: nothing to hide behind.
+        if (body == QLatin1String("liteaura:unlocked")) stage_call("stageAbort");
     }
     if (callback_) callback_(userdata_, body.toUtf8().constData());
 }
@@ -1939,6 +2048,11 @@ int liteaura_qt_run(const char *url, const char *data_dir, int probe, liteaura_i
     auto *app_channel = new QQmlWebChannel(&app);
     app_channel->registerObject(QStringLiteral("ipc"), app_bridge);
     g_shell.set_app_channel(app_channel);
+    auto *stage_bridge = new IpcBridge(ipc, userdata, /*privileged=*/false, &app);
+    stage_bridge->set_stage(true);
+    auto *stage_channel = new QQmlWebChannel(&app);
+    stage_channel->registerObject(QStringLiteral("ipc"), stage_bridge);
+    g_shell.set_stage_channel(stage_channel);
     g_masks = new MaskProvider;
 
     LiteAuraWindow window;
