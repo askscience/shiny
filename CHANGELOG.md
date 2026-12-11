@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-10
+
 ### Published plugins
 
 Word 0.2.0, Studio 0.2.0, Reader 0.1.4, Tasks 0.1.7, Music 0.1.9, Scan &
