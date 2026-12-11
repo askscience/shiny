@@ -104,7 +104,7 @@ async function loadDefs(force = false) {
   const next = new Map();
   let child = null;
   for (const w of CORE_WIDGETS) {
-    // The garden is a child's: elsewhere it is not offered.
+    // The night sky is a child's: elsewhere it is not offered.
     if (w.child) {
       if (child === null) child = await import('../familyTrophies.js').then((m) => m.isChild()).catch(() => false);
       if (!child) continue;

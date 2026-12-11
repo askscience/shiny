@@ -96,24 +96,9 @@ const clock = {
   },
 };
 
-/* ── The garden (a child's account only) ─────────────────────── */
+/* ── The night sky (a child's account only) ──────────────────── */
 
-/** Flower colours by season: the garden never wilts, it only changes. */
-const SEASON_FLOWERS = {
-  winter: ['#f4f7fb', '#bcd6f5', '#d9cdf2'],
-  spring: ['#f6a5c0', '#ffd45c', '#b99cf2', '#ffffff'],
-  summer: ['#f2594b', '#ff9f43', '#ffd23f', '#e84393'],
-  autumn: ['#e67e22', '#c0392b', '#f1c40f', '#a0522d'],
-};
-
-function season(month) {
-  if (month === 11 || month <= 1) return 'winter';
-  if (month <= 4) return 'spring';
-  if (month <= 7) return 'summer';
-  return 'autumn';
-}
-
-/** A small seeded random, so the garden looks the same every time. */
+/** A small seeded random, so the sky looks the same every time. */
 function seeded(n) {
   let x = (n * 2654435761) % 4294967296;
   return () => {
@@ -129,64 +114,103 @@ function svgEl(name, attrs) {
   return n;
 }
 
-/** The garden picture: one flower for each day the child stopped early. */
-function drawGarden(count, wide) {
-  const w = wide ? 200 : 100;
-  const h = 100;
-  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, class: 'core-garden-art', 'aria-hidden': 'true' });
-  svg.append(svgEl('rect', { x: 0, y: 78, width: w, height: 22, rx: 6, fill: '#7cb36b', opacity: 0.55 }));
-  const colours = SEASON_FLOWERS[season(new Date().getMonth())];
-  const shown = Math.min(count, wide ? 40 : 20);
+/** Stars in one constellation, and the colours constellations take in turn. */
+const CONSTELLATION = 7;
+const STAR_COLOURS = ['#ffd66b', '#9fd0ff', '#ffb3c7', '#b6f0c9'];
+let skyIds = 0;
+
+/**
+ * The sky picture: one star for each day the child stopped early. Seven
+ * stars join into a constellation; the ones still loose shine white. The sky
+ * never loses a star, and it is the same sky every time it is drawn.
+ */
+function drawSky(count, wide) {
+  const w = wide ? 340 : 160;
+  const h = 160;
+  const id = `core-sky-${(skyIds += 1)}`;
+  const svg = svgEl('svg', { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: 'xMidYMid slice', class: 'core-sky-art', 'aria-hidden': 'true' });
+  const defs = svgEl('defs', {});
+  const glow = svgEl('radialGradient', { id, cx: '80%', cy: '0%', r: '95%' });
+  glow.append(svgEl('stop', { offset: 0, 'stop-color': '#2a2f63' }), svgEl('stop', { offset: 1, 'stop-color': '#0e1020' }));
+  defs.append(glow);
+  svg.append(defs, svgEl('rect', { width: w, height: h, fill: `url(#${id})` }));
+
+  // The far stars that are always there.
   const rnd = seeded(7);
-  for (let i = 0; i < shown; i += 1) {
-    const x = 6 + rnd() * (w - 12);
-    const stem = 18 + rnd() * 34;
-    const base = 82 + rnd() * 12;
-    const top = base - stem;
-    const colour = colours[i % colours.length];
-    svg.append(svgEl('path', { d: `M${x} ${base} Q${x + (rnd() - 0.5) * 8} ${(base + top) / 2} ${x} ${top}`, stroke: '#3f8f4f', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }));
-    svg.append(svgEl('ellipse', { cx: x + 3, cy: top + stem * 0.55, rx: 3.2, ry: 1.6, fill: '#4fa35e', transform: `rotate(-30 ${x + 3} ${top + stem * 0.55})` }));
-    const r = 3.2 + rnd() * 1.6;
-    for (let k = 0; k < 5; k += 1) {
-      const a = (k / 5) * Math.PI * 2;
-      svg.append(svgEl('circle', { cx: x + Math.cos(a) * r, cy: top + Math.sin(a) * r, r: r * 0.75, fill: colour }));
+  for (let i = 0; i < (wide ? 44 : 24); i += 1) {
+    svg.append(svgEl('circle', { cx: rnd() * w, cy: rnd() * (h - 30), r: 0.4 + rnd() * 0.5, fill: '#fff', opacity: 0.2 }));
+  }
+  // The moon.
+  svg.append(svgEl('circle', { cx: w - 28, cy: 26, r: 11, fill: '#f4efd8' }));
+  svg.append(svgEl('circle', { cx: w - 23.5, cy: 22.5, r: 10.2, fill: '#2a2f63', opacity: 0.94 }));
+
+  // The child's stars: constellations left to right, row by row.
+  const perRow = wide ? 4 : 2;
+  const rows = 2;
+  const shown = Math.min(count, perRow * rows * CONSTELLATION);
+  const groups = Math.ceil(shown / CONSTELLATION);
+  const cellW = (w - 24) / perRow;
+  const cellH = (h - 62) / rows;
+  const big = wide ? 1.9 : 1.6;
+  for (let g = 0; g < groups; g += 1) {
+    const full = (g + 1) * CONSTELLATION <= shown;
+    const n = full ? CONSTELLATION : shown - g * CONSTELLATION;
+    const cx = 12 + cellW * ((g % perRow) + 0.5);
+    const cy = 22 + cellH * (Math.floor(g / perRow) + 0.5) + (g % 2 ? 5 : -3);
+    const shape = seeded(31 + g * 17);
+    const turn = shape() * Math.PI * 2;
+    const points = [];
+    for (let i = 0; i < n; i += 1) {
+      const a = turn + (i / CONSTELLATION) * Math.PI * 1.7;
+      const reach = 0.5 + shape() * 0.5;
+      points.push([cx + Math.cos(a) * cellW * 0.4 * reach, cy + Math.sin(a) * cellH * 0.4 * reach]);
     }
-    svg.append(svgEl('circle', { cx: x, cy: top, r: r * 0.55, fill: '#f6c445' }));
+    const colour = STAR_COLOURS[g % STAR_COLOURS.length];
+    if (full) {
+      svg.append(svgEl('polyline', {
+        points: points.map((pt) => pt.map((v) => v.toFixed(1)).join(',')).join(' '),
+        fill: 'none', stroke: colour, 'stroke-width': 0.7, opacity: 0.45,
+      }));
+    }
+    for (const [x, y] of points) {
+      svg.append(svgEl('circle', { cx: x, cy: y, r: big * 2.3, fill: full ? colour : '#fff', opacity: 0.16 }));
+      svg.append(svgEl('circle', { cx: x, cy: y, r: big, fill: full ? colour : '#fff' }));
+    }
   }
-  if (!shown) {
-    // A seed waiting in the soil.
-    svg.append(svgEl('ellipse', { cx: w / 2, cy: 82, rx: 4, ry: 3, fill: '#8a5a3b' }));
-    svg.append(svgEl('path', { d: `M${w / 2} 80 q2 -8 7 -9`, stroke: '#3f8f4f', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }));
-  }
+  // The hills the sky is seen from.
+  svg.append(svgEl('path', { d: `M0 ${h - 30} Q ${w * 0.25} ${h - 46} ${w * 0.5} ${h - 33} T ${w} ${h - 38} V ${h} H0Z`, fill: '#080a16' }));
   return svg;
 }
 
-const garden = {
-  id: 'garden',
-  name: 'Garden',
-  description: 'A flower for each day you stopped before the time was up',
-  icon: 'ui/flower',
+const sky = {
+  id: 'sky',
+  name: 'Night sky',
+  description: 'A star for each day you stopped before the time was up',
+  icon: 'ui/star',
   sizes: ['2x2', '4x2'],
   default: '2x2',
   child: true,
   mount(el, ctx) {
-    el.classList.add('core-garden-widget');
+    el.classList.add('core-sky-widget');
     let size = ctx.size;
     let count = 0;
 
     function draw() {
       el.textContent = '';
-      el.append(widgetHead({ icon: 'ui/flower', label: t('widgets.core.garden.name', null, 'Garden') }));
-      el.append(drawGarden(count, size.w >= 4));
-      el.append(div('core-garden-line', count
-        ? t('widgets.core.garden.count', { n: count }, 'Flowers: {n}')
-        : t('widgets.core.garden.empty', null, 'Stop before your time is up and a flower grows.')));
+      const wide = size.w >= 4;
+      const line = div('core-sky-line');
+      line.append(div('core-sky-count', count
+        ? t('widgets.core.sky.count', { n: count }, 'Stars: {n}')
+        : t('widgets.core.sky.empty', null, 'Stop before your time is up and a star lights up.')));
+      const whole = Math.floor(count / CONSTELLATION);
+      if (wide && whole) line.append(div('core-sky-more', t('widgets.core.sky.constellations', { n: whole }, 'Constellations: {n}')));
+      el.append(drawSky(count, wide), line);
     }
 
     async function load() {
       try {
         const r = await apiFetch('/api/family/trophies', { authRedirect: false });
-        count = Number(r?.data?.garden) || 0;
+        count = Number(r?.data?.stars) || 0;
       } catch (_) { /* keep the last one */ }
       draw();
     }
@@ -201,4 +225,4 @@ const garden = {
   },
 };
 
-export const CORE_WIDGETS = [clock, garden];
+export const CORE_WIDGETS = [clock, sky];

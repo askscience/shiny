@@ -193,8 +193,8 @@ pub struct State {
     pub season_year: BTreeMap<String, i32>,
     /// Theme, wallpaper and avatar changes: kind → date.
     pub looks: BTreeMap<String, String>,
-    /// The garden widget grows one step each day the child stopped early.
-    pub garden: u32,
+    /// The night sky widget gains a star each day the child stopped early.
+    pub stars: u32,
 }
 
 pub fn path(root: &Path, user: &str) -> PathBuf {
@@ -484,7 +484,7 @@ pub fn event(st: &mut State, name: &str, value: &str, cx: &Context) -> Result<Ve
                 let day = st.day(&l.date);
                 if !day.stopped_early {
                     day.stopped_early = true;
-                    st.garden = st.garden.saturating_add(1);
+                    st.stars = st.stars.saturating_add(1);
                 }
                 st.award("switched_off", now, &mut out);
             }
@@ -653,7 +653,7 @@ pub fn take_back(st: &mut State, id: u32) -> Result<(), String> {
 }
 
 /// The child's view: earned and given trophies, the catalogue with what is
-/// still to find (hidden ones without their id), the garden.
+/// still to find (hidden ones without their id), the stars.
 pub fn view(st: &State, for_parent: bool) -> serde_json::Value {
     let catalogue: Vec<serde_json::Value> = CATALOGUE
         .iter()
@@ -673,7 +673,7 @@ pub fn view(st: &State, for_parent: bool) -> serde_json::Value {
         "trophies": if for_parent && !st.share { serde_json::Value::Null } else { serde_json::json!(catalogue) },
         "given": st.given,
         "share": st.share,
-        "garden": st.garden,
+        "stars": st.stars,
         "fresh": if for_parent { serde_json::json!([]) } else { serde_json::json!(st.fresh) },
         "earned_count": st.earned.len(),
         "total": CATALOGUE.len(),
@@ -741,7 +741,7 @@ mod tests {
     }
 
     #[test]
-    fn stopping_early_grows_the_garden_once_a_day() {
+    fn stopping_early_lights_a_star_once_a_day() {
         let r = rules("2016-08");
         let mut st = State::default();
         let mut usage = Usage::default();
@@ -749,11 +749,11 @@ mod tests {
         let got = ev(&mut st, &r, &usage, WED, "signout", "");
         assert!(got.contains(&"switched_off".to_string()));
         ev(&mut st, &r, &usage, WED + 60, "signout", "");
-        assert_eq!(st.garden, 1);
+        assert_eq!(st.stars, 1);
         // With no time left it is not stopping early.
         used(&mut usage, WED + DAY, 60);
         ev(&mut st, &r, &usage, WED + DAY, "signout", "");
-        assert_eq!(st.garden, 1);
+        assert_eq!(st.stars, 1);
     }
 
     #[test]

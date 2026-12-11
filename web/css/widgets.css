@@ -265,7 +265,10 @@ html[data-phone='1'] .desk-widget-tool { width: 36px; height: 36px; }
 .core-clock-day-name { color: var(--text-secondary); font-weight: 600; text-transform: capitalize; }
 .core-clock-day-temp { font-variant-numeric: tabular-nums; }
 
-/* The garden (a child's account, js/widgets/coreWidgets.js). */
-.core-garden-widget { justify-content: space-between; gap: 6px; }
-.core-garden-art { width: 100%; flex: 1; min-height: 0; }
-.core-garden-line { font-size: .8rem; color: var(--text-muted); text-align: center; }
+/* The night sky (a child's account, js/widgets/coreWidgets.js): the picture
+   fills the widget, always night whatever the theme, the count rests on the hills. */
+.core-sky-widget { position: relative; padding: 0; overflow: hidden; background: #0e1020; }
+.core-sky-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.core-sky-line { position: absolute; left: 12px; right: 12px; bottom: 9px; display: flex; justify-content: space-between; gap: 8px; font-size: .78rem; color: #aab0d0; }
+.core-sky-count { color: #fff; font-weight: 600; min-width: 0; }
+.core-sky-more { white-space: nowrap; }

@@ -1060,7 +1060,7 @@ html:is([data-orb-style='dark'], [data-orb-style='light']) .orb-preview {
 .trophy-page { display: flex; flex-direction: column; gap: 14px; min-width: min(720px, 100%); }
 .trophy-head { display: flex; flex-direction: column; gap: 2px; }
 .trophy-count { margin: 0; font-size: 1.4rem; font-weight: 600; }
-.trophy-garden { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, #23a26d 12%, transparent); }
+.trophy-sky { margin: 0; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, #3b4291 14%, transparent); }
 .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .trophy-grid--small { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
 .trophy-card {

@@ -204,7 +204,7 @@ function detail(node, item) {
  * offered in Appearance › Gradient once its trophy is earned.
  */
 const REWARD_GRADIENTS = [
-  { id: 'trophy-meadow', garden: 5, angle: 160, stops: ['#d7f2c4', '#7cc576', '#2f8f5b'] },
+  { id: 'trophy-night', stars: 5, angle: 160, stops: ['#3b4291', '#1d2257', '#0e1020'] },
   { id: 'trophy-sunset', trophy: 'free_day', angle: 135, stops: ['#ffcf71', '#f78ca0', '#7a5ad8'] },
   { id: 'trophy-space', trophy: 'astronaut', angle: 145, stops: ['#0b1d4f', '#3a2c8f', '#8e4bd6'] },
   { id: 'trophy-ocean', trophy: 'globetrotter', angle: 120, stops: ['#a8edea', '#38a3d1', '#1b4f8f'] },
@@ -222,12 +222,12 @@ export async function rewardGradients() {
   } catch (_) { return []; }
   const earned = new Set((data?.trophies || []).filter((x) => x.earned && x.id).map((x) => x.id));
   return REWARD_GRADIENTS
-    .filter((g) => (g.trophy ? earned.has(g.trophy) : (data?.garden || 0) >= g.garden))
+    .filter((g) => (g.trophy ? earned.has(g.trophy) : (data?.stars || 0) >= g.stars))
     .map((g) => ({
       id: g.id,
       angle: g.angle,
       stops: g.stops,
-      label: tr('reward', { name: g.trophy ? trophyTitle(g.trophy) : tr('gardenReward', null, 'Your garden') }, 'From your trophies: {name}'),
+      label: tr('reward', { name: g.trophy ? trophyTitle(g.trophy) : tr('skyReward', null, 'Your night sky') }, 'From your trophies: {name}'),
     }));
 }
 
@@ -254,8 +254,8 @@ export async function openTrophies() {
   head.appendChild(el('p', 'trophy-count', tr('count', { n: data.earned_count, total: data.total }, '{n} of {total}')));
   head.appendChild(el('p', 'ui-hint', tr('intro', null, 'Trophies are for things you do, not for time on the computer.')));
   body.appendChild(head);
-  if (data.garden > 0) {
-    body.appendChild(el('p', 'trophy-garden', tr('garden', { n: data.garden }, 'Flowers in your garden: {n}. One for each day you stopped before the time was up.')));
+  if (data.stars > 0) {
+    body.appendChild(el('p', 'trophy-sky', tr('sky', { n: data.stars }, 'Stars in your sky: {n}. One for each day you stopped before the time was up.')));
   }
   if (data.given?.length) {
     const grid = el('div', 'trophy-grid');

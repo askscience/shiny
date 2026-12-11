@@ -16,8 +16,8 @@ the trophies. On a server without trophies they behave as before.
   the time is up, stopping before bedtime, letting a blocked page be, free
   days and quiet weekends, rested eyes, printing a drawing, a strong
   password, saying thank you, seasons, and six hidden surprises. No
-  streaks, no reminders to come back, no rankings. A garden grows a
-  flower for each day stopped early. The parent gives trophies of their
+  streaks, no reminders to come back, no rankings. A night sky lights a
+  star for each day stopped early. The parent gives trophies of their
   own from the Family pane (24 pictures, a name, a message, suggestions,
   Undo, give again with one tap) and sees the child's only if the child
   shares them. Every 20 minutes of use a notice suggests resting the eyes.
@@ -28,8 +28,8 @@ the trophies. On a server without trophies they behave as before.
   Earth). The assistant marks a finished safe-online quiz and a plant or
   animal named from a photo (`family_milestone`, a child's account only).
 - Family, seventh part, rewards: trophies unlock gradients in Appearance,
-  a Garden widget (a child's account only) grows a flower for each day
-  stopped early, and the login screen shows a parent's newest trophy with
+  a Night sky widget (a child's account only) lights a star for each day
+  stopped early, seven stars joining into a constellation, and the login screen shows a parent's newest trophy with
   its message under the child's name for a week.
 
 ### Changed
