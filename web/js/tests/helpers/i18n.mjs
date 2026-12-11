@@ -31,6 +31,12 @@ stub('localStorage', {
   setItem: (k, v) => store.set(k, String(v)),
   removeItem: (k) => store.delete(k),
 });
+const sessionStore = new Map();
+stub('sessionStorage', {
+  getItem: (k) => (sessionStore.has(k) ? sessionStore.get(k) : null),
+  setItem: (k, v) => sessionStore.set(k, String(v)),
+  removeItem: (k) => sessionStore.delete(k),
+});
 stub('navigator', { language: 'en' });
 stub('window', { dispatchEvent: () => {} });
 stub('document', {

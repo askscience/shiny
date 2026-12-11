@@ -59,6 +59,15 @@ Public. Accepts `{ "username": "...", "password": "..." }`.
 
 Response: same shape as register, with the session cookie.
 
+**From another device** (a request that is not loopback, or that came through
+a tunnel: `x-forwarded-*` or `x-shiny-remote`), the durable token is never
+handed out. The answer is `{ "token": "r-…", "traveler": …, "remote": true }`
+and the cookie is cleared: the token names an in-memory remote session
+([`auth::remote_sessions`](../../src/auth/remote_sessions.rs)), closed after
+8 hours idle, at logout, or when the server restarts. The web client keeps it
+in `sessionStorage`, so a new tab or the link opened anew asks for the
+password again. The middleware accepts only such a token from another device.
+
 ### Greeter mode (`SHINY_GREETER=true`)
 
 This server *is* the machine's login screen, so the endpoint does something
@@ -81,6 +90,31 @@ new session. See [the Shiny greeter](../deployment/kiosk-greeter.md).
 
 Authenticated. Nulls `auth_token` and clears the cookie (`Max-Age=0`). Because
 the cookie is `HttpOnly`, this server response is the only way JS can drop it.
+From another device it closes only that remote session (and its screen lock),
+never the machine's own sign-in.
+
+---
+
+## `GET` / `POST /api/screen-lock`, `POST /api/screen-lock/unlock`
+
+Authenticated. The screen lock lives in the server
+([`services::screen_lock`](../../src/services/screen_lock.rs)), so reloading
+the page cannot open it. Each screen locks on its own: the machine's own, and
+each remote session.
+
+- `GET` → `{ "locked": bool, "password": bool, "since": unix }`.
+- `POST { "password": bool }` locks this screen. Locking again never weakens a
+  lock that asks for the password.
+- `POST /unlock { "password": "…" }` → `{ "unlocked": bool }`. A lock without
+  a password opens with no body; a password lock checks the account's login
+  password (10 tries a minute, then `429`).
+
+While a password lock is on, every other authenticated call from that screen
+answers `423 { "code": "locked" }`, except `GET /api/travelers/me`,
+`GET /api/system/version` and `POST /api/auth/logout`; the client shows the
+lock screen on a `423`. The kiosk's lock is kept in
+`$XDG_RUNTIME_DIR/shiny/screen-lock.json`, so it also survives the shell
+relaunching itself; remote locks end with their session.
 
 ---
 

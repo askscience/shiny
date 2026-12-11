@@ -174,14 +174,25 @@ fn session_response(
 /// auto-restore the session from the cookie.
 pub async fn logout(
     State(state): State<AppState>,
+    ConnectInfo(remote): ConnectInfo<SocketAddr>,
     Extension(traveler): Extension<Traveler>,
     headers: HeaderMap,
 ) -> Result<Response, AppError> {
-    sqlx::query("UPDATE travelers SET auth_token = NULL, updated_at = datetime('now') WHERE id = ?1")
-        .bind(&traveler.id)
-        .execute(&state.pool)
-        .await
-        .map_err(AppError::Database)?;
+    if crate::api::remote::is_local(&remote, &headers) {
+        sqlx::query("UPDATE travelers SET auth_token = NULL, updated_at = datetime('now') WHERE id = ?1")
+            .bind(&traveler.id)
+            .execute(&state.pool)
+            .await
+            .map_err(AppError::Database)?;
+    } else if let Some(token) = headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+    {
+        // A remote screen signs out itself only, never the machine's kiosk.
+        crate::auth::remote_sessions::global().close(token);
+        crate::services::screen_lock::global().unlock(&crate::services::screen_lock::Screen::remote(token));
+    }
 
     let mut response = Json(serde_json::json!({ "success": true })).into_response();
     let clear = session_cookie_cleared(request_is_https(&headers));
@@ -824,6 +835,25 @@ pub async fn login(
     // Bind (or refresh) the real Linux account backing this login.
     sync_unix_identity(&state, &mut traveler).await;
 
+    // From a remote screen: a session of its own, for this tab only, and no
+    // durable cookie (an older one is dropped). See `auth::remote_sessions`.
+    if !crate::api::remote::is_local(&remote, &headers) {
+        let token = crate::auth::remote_sessions::global().open(&traveler.id);
+        let mut response = Json(serde_json::json!({
+            "token": token,
+            "traveler": traveler.to_public(),
+            "remote": true,
+        }))
+        .into_response();
+        let clear = session_cookie_cleared(request_is_https(&headers));
+        response.headers_mut().insert(
+            SET_COOKIE,
+            HeaderValue::from_str(&clear)
+                .map_err(|_| AppError::Internal("failed to build session cookie".into()))?,
+        );
+        return Ok(response);
+    }
+
     // Reuse the account's existing token when one is present so that logging
     // in from a second tab/device does NOT invalidate already-active sessions.
     // Previously every login minted a fresh token and overwrote this single
@@ -867,16 +897,34 @@ pub async fn verify_password_route(
     Extension(traveler): Extension<Traveler>,
     Json(req): Json<VerifyPasswordRequest>,
 ) -> Result<Response, AppError> {
-    if let Err(retry) =
-        VERIFY_LIMITER.check(&traveler.id, 10, Duration::from_secs(60))
-    {
-        return Ok(too_many_attempts(retry));
+    match check_account_password(&state, &traveler, &req.password).await? {
+        Some(valid) => Ok(Json(serde_json::json!({ "success": true, "data": { "valid": valid }, "error": null }))
+            .into_response()),
+        None => Ok(too_many_attempts_now()),
+    }
+}
+
+/// The throttled answer for too many password checks in a minute.
+fn too_many_attempts_now() -> Response {
+    too_many_attempts(60)
+}
+
+/// Check the signed-in account's own password (PAM through `shiny-auth`, or
+/// the stored hash), throttled per account: `None` when there were too many
+/// tries in the last minute. Shared by the password check and the lock screen.
+pub async fn check_account_password(
+    state: &AppState,
+    traveler: &Traveler,
+    password: &str,
+) -> Result<Option<bool>, AppError> {
+    if VERIFY_LIMITER.check(&traveler.id, 10, Duration::from_secs(60)).is_err() {
+        return Ok(None);
     }
     let valid = if traveler.password_hash == "!pam" {
         let Some(user) = traveler.unix_user.as_deref().filter(|u| !u.is_empty()) else {
             return Err(AppError::Internal("this account has no Linux user bound".into()));
         };
-        match crate::services::auth_helper::verify(&state.config.auth_sock, user, &req.password)
+        match crate::services::auth_helper::verify(&state.config.auth_sock, user, password)
             .await
         {
             VerifyOutcome::Ok => true,
@@ -886,10 +934,9 @@ pub async fn verify_password_route(
             }
         }
     } else {
-        !matches!(verify_password(&traveler.password_hash, &req.password), PasswordCheck::NoMatch)
+        !matches!(verify_password(&traveler.password_hash, password), PasswordCheck::NoMatch)
     };
-    Ok(Json(serde_json::json!({ "success": true, "data": { "valid": valid }, "error": null }))
-        .into_response())
+    Ok(Some(valid))
 }
 
 #[cfg(test)]

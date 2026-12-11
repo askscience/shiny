@@ -32,6 +32,19 @@ the trophies. On a server without trophies they behave as before.
   stopped early, and the login screen shows a parent's newest trophy with
   its message under the child's name for a week.
 
+### Security
+
+- Opening LiteAura from another device (Tailscale, Iroh, the LAN) always
+  asks for the password. A remote sign-in now gets its own short-lived
+  session, kept only for that browser tab and closed after 8 hours idle;
+  the machine's own long-lived sign-in and its cookie are never accepted
+  from another device. Browsers already signed in remotely sign in once
+  more.
+- The screen lock is held by the server. Reloading the page, or the app
+  reloading itself, no longer opens a locked screen: until the password
+  is given, every call but the lock's own is refused (`423 locked`). The
+  computer and each remote device lock on their own.
+
 ## [0.5.2] - 2026-12-10
 
 ### Published plugins

@@ -3,12 +3,26 @@ import { getLocale, t } from './i18n.js';
 const API_BASE = '';
 const SESSION_COOKIE = 'shiny_token';
 
+/**
+ * A remote screen's session (Tailscale, the LAN) is kept for this tab only
+ * (`sessionStorage`): closing the tab, or opening the link anew, asks for the
+ * password again. The machine's own kiosk keeps its token in `localStorage`.
+ */
+const NO_STORE = { getItem: () => null, setItem() {}, removeItem() {} };
+const tabStore = () => (typeof sessionStorage === 'undefined' ? NO_STORE : sessionStorage);
+
 export function getToken() {
-  return localStorage.getItem('token');
+  return tabStore().getItem('token') || localStorage.getItem('token');
 }
 
-export function setAuth(token, traveler) {
-  localStorage.setItem('token', token);
+export function setAuth(token, traveler, { remote = false } = {}) {
+  if (remote) {
+    tabStore().setItem('token', token);
+    localStorage.removeItem('token');
+  } else {
+    localStorage.setItem('token', token);
+    tabStore().removeItem('token');
+  }
   if (traveler) {
     localStorage.setItem('traveler', JSON.stringify(traveler));
   }
@@ -16,6 +30,7 @@ export function setAuth(token, traveler) {
 
 export function clearAuth() {
   localStorage.removeItem('token');
+  tabStore().removeItem('token');
   localStorage.removeItem('traveler');
   // Best-effort clear of a legacy non-HttpOnly cookie. The current cookie is
   // HttpOnly, so JS can't remove it — server logout (logoutSession) is what
@@ -125,6 +140,11 @@ export async function apiRequest(path, options = {}) {
     await res.body?.cancel();
     headers.delete('Authorization');
     res = await fetch(`${API_BASE}${path}`, { ...requestOptions, headers });
+  }
+  // The server holds this screen locked (a reload, another tab): the lock
+  // screen comes back (lockScreen.js) and the request fails quietly.
+  if (res.status === 423 && typeof CustomEvent === 'function') {
+    window.dispatchEvent?.(new CustomEvent('lock:server'));
   }
   return res;
 }

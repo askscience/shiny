@@ -15,9 +15,14 @@
  *   wake     a phone swipes up (the stage follows the finger); a desktop
  *            moves the mouse, clicks, scrolls or presses a key;
  *   unlock   straight away, or — when Settings asks for it — once the
- *            account password checks out (`POST /api/auth/verify-password`,
+ *            account password checks out (`POST /api/screen-lock/unlock`,
  *            the same check as the password vault: PAM or the stored hash,
  *            throttled server-side; no new session is opened).
+ *
+ * The server holds the lock (`/api/screen-lock`, src/services/screen_lock.rs):
+ * a reload, or the app reloading itself, opens on the lock screen again, and
+ * while a lock that asks for the password is on the server refuses this
+ * screen's other requests (`423`, which brings the lock screen back).
  *
  * With the lock screen off in Settings nothing here runs.
  */
@@ -46,6 +51,8 @@ let lastActivity = Date.now();
 let checkTimer = 0;
 let authTimer = 0;
 let busy = false;
+/** The lock asks for the password (Settings, or the server's lock). */
+let needsPassword = false;
 
 let root = null;
 let refs = null;
@@ -169,11 +176,22 @@ function setState(state) {
 
 /* ── Lock / unlock ──────────────────────────────────────────── */
 
-/** Lock now (if the lock screen is on and someone is signed in). */
-export function lockNow() {
-  if (locked || !started || !getLockScreen().enabled || !signedIn()) return;
+/**
+ * Lock now (if the lock screen is on and someone is signed in). `restore`
+ * is the server saying this screen is locked (after a reload): it locks even
+ * when Settings here say otherwise, and covers the desktop at once.
+ */
+export function lockNow({ restore = null } = {}) {
+  if (locked || !started || !signedIn()) return;
+  if (!restore && !getLockScreen().enabled) return;
   locked = true;
   lockedAt = Date.now();
+  needsPassword = restore ? !!restore.password : !!getLockScreen().password;
+  if (!restore) {
+    // The server keeps it, so a reload cannot open the desktop.
+    apiFetch('/api/screen-lock', { method: 'POST', authRedirect: false, body: JSON.stringify({ password: needsPassword }) })
+      .catch(() => {});
+  }
   if (!root) build();
   label();
 
@@ -195,6 +213,10 @@ export function lockNow() {
   window.ipc?.postMessage?.('liteaura:locked');
 
   const app = document.getElementById('app');
+  if (restore && app) {
+    app.inert = true;
+    app.style.visibility = 'hidden';
+  }
   void gateEnter(root).then(() => {
     if (!locked || !app) return;
     // Covered: now the desktop goes away for real (no peeking through a
@@ -235,8 +257,11 @@ function wake({ fromY = 0 } = {}) {
     return;
   }
   if (root.dataset.state === 'auth') return;
-  if (!getLockScreen().password) {
-    unlock({ fromY });
+  if (!needsPassword) {
+    busy = true;
+    apiFetch('/api/screen-lock/unlock', { method: 'POST', authRedirect: false, body: '{}' })
+      .catch(() => {})
+      .finally(() => { busy = false; unlock({ fromY }); });
     return;
   }
   snapBack();
@@ -268,11 +293,12 @@ async function submit() {
   busy = true;
   refs.go.disabled = true;
   try {
-    const res = await apiFetch('/api/auth/verify-password', {
+    const res = await apiFetch('/api/screen-lock/unlock', {
       method: 'POST',
+      authRedirect: false,
       body: JSON.stringify({ password }),
     });
-    if (res?.data?.valid) {
+    if (res?.data?.unlocked) {
       refs.input.value = '';
       busy = false;
       unlock();
@@ -443,10 +469,22 @@ export function initLockScreen() {
   window.addEventListener('user:activity', markActive);
   window.addEventListener('keydown', onShortcut, true);
   window.addEventListener('lock:now', () => lockNow());
+  // The server holds this screen locked: on start (a reload) and whenever a
+  // request is refused with 423.
+  const restore = () => {
+    apiFetch('/api/screen-lock', { authRedirect: false })
+      .then((r) => { if (r?.data?.locked) lockNow({ restore: { password: !!r.data.password } }); })
+      .catch(() => {});
+  };
+  window.addEventListener('lock:server', () => { if (!locked) restore(); });
+  restore();
   window.addEventListener('locale:change', label);
   window.addEventListener('lock:settings', (e) => {
-    // Switched off while locked: let the user in.
-    if (locked && e.detail && !e.detail.enabled) unlock();
+    // Switched off while locked (only possible without a password): let the user in.
+    if (locked && !needsPassword && e.detail && !e.detail.enabled) {
+      apiFetch('/api/screen-lock/unlock', { method: 'POST', authRedirect: false, body: '{}' }).catch(() => {});
+      unlock();
+    }
     lastActivity = Date.now();
   });
   // Signed out underneath (session expired): the sign-in screen takes over.

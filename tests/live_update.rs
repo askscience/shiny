@@ -294,13 +294,15 @@ async fn the_swap_is_asked_once_and_only_from_this_machine() {
     let app = support::TestApp::new().await;
     user(&app, "u1").await;
     let router = shiny::api::build_router(app.state.clone());
+    // Another device holds a remote session, never the durable token.
+    let remote = shiny::auth::remote_sessions::global().open("u1");
 
     let response = router
         .clone()
         .oneshot(request(
             Method::POST,
             "/api/system/reexec",
-            Some("u1"),
+            Some(&remote),
             true,
         ))
         .await

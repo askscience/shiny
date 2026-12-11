@@ -1,3 +1,5 @@
+pub mod remote_sessions;
+
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -182,6 +184,20 @@ pub async fn resolve_traveler(
         .get(axum::http::header::COOKIE)
         .and_then(|v| v.to_str().ok())
         .and_then(extract_session_cookie);
+
+    // A remote screen (a tunnel, the LAN) is let in only with a session of its
+    // own, opened with the password (`remote_sessions`): never with the
+    // machine's durable token, nor a cookie left from an older sign-in.
+    if !local {
+        let Some(id) = auth_header.as_deref().and_then(|t| remote_sessions::global().check(t)) else {
+            return Ok(None);
+        };
+        return sqlx::query_as::<_, Traveler>("SELECT * FROM travelers WHERE id = ?1")
+            .bind(id)
+            .fetch_optional(&state.pool)
+            .await
+            .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR);
+    }
 
     // Try the Bearer token first, then the `shiny_token` session cookie. A
     // valid cookie rescues a request whose localStorage token has gone stale,

@@ -392,7 +392,7 @@ loginBtn?.addEventListener('click', async () => {
       showStarting(data.display_name || data.user || username);
       return;
     }
-    setAuth(data.token, data.traveler);
+    setAuth(data.token, data.traveler, { remote: !!data.remote });
     onAuthSuccess(data.traveler);
   } catch (e) {
     if (greeterMode) resetStarting();
@@ -437,7 +437,7 @@ registerBtn?.addEventListener('click', async () => {
         avatar: registerAvatarData,
       }),
     });
-    setAuth(data.token, data.traveler);
+    setAuth(data.token, data.traveler, { remote: !!data.remote });
     onAuthSuccess(data.traveler);
   } catch (e) {
     showError(e.message);

@@ -161,6 +161,8 @@ async fn remote_host_mutations_are_refused_before_touching_the_host() {
     let app = support::TestApp::new().await;
     user(&app, "one").await;
     let router = shiny::api::build_router(app.state.clone());
+    // Another device holds a remote session, never the durable token.
+    let remote = shiny::auth::remote_sessions::global().open("one");
     for path in [
         "/api/power/off",
         "/api/network/disconnect",
@@ -170,7 +172,7 @@ async fn remote_host_mutations_are_refused_before_touching_the_host() {
         let mut req = Request::builder()
             .uri(path)
             .method("POST")
-            .header("authorization", "Bearer one")
+            .header("authorization", format!("Bearer {remote}"))
             .header("x-shiny-remote", "true")
             .body(Body::empty())
             .unwrap();

@@ -144,6 +144,12 @@ hash.
   `shiny_token` cookie: `Path=/; SameSite=Lax; Max-Age=31536000; HttpOnly`.
 - `POST /api/auth/logout` nulls `auth_token` and clears the cookie
   (`Max-Age=0`) — the only way to drop an `HttpOnly` cookie.
+- **Another device never gets the durable token.** A login that is not
+  loopback, or came through a tunnel, opens an in-memory remote session
+  (`r-…` token, kept in the tab's `sessionStorage`, 8 hours idle) and clears
+  the cookie; the middleware accepts only those tokens from another device.
+  Each such session, and the kiosk, has its own server-side screen lock
+  (`423 locked` until the password). See [auth API](../api/auth.md).
 - `GET /api/auth/session?token=…` is the **loopback-only** kiosk bootstrap: it
   exchanges `$XDG_RUNTIME_DIR/shiny-session-token` for the account's durable
   cookie and redirects to `/`. Any non-loopback peer is rejected, so it can

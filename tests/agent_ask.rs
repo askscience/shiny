@@ -482,9 +482,11 @@ async fn a_remote_client_cannot_open_the_plugin_builder() {
         r#"{"action":"plugin_dev_start","params":{}}"#,
         "Not from here.",
     ]);
+    // Another device signs in to a remote session, never the durable token.
+    let token = shiny::auth::remote_sessions::global().open("ada");
     let mut request = post_json(
         "/api/agent",
-        "ada",
+        &token,
         json!({ "message": "make a plugin", "stream": true, "ask_cards": true, "turn_id": "r1" }),
     );
     request

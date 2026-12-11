@@ -14,6 +14,7 @@ pub mod map_vector;
 pub mod gps;
 pub mod print;
 pub mod users;
+pub mod screen_lock;
 pub mod guidance;
 pub mod locations;
 pub mod diary;
@@ -451,10 +452,9 @@ fn plugin_route(state: &AppState, spec: RouteSpec, handler: RouteHandler) -> Rou
         // authenticated routes.
         router.layer(axum::middleware::from_fn(strip_identity_headers))
     } else {
-        router.layer(axum::middleware::from_fn_with_state(
-            state.clone(),
-            auth_middleware,
-        ))
+        router
+            .layer(axum::middleware::from_fn(screen_lock::screen_lock_gate))
+            .layer(axum::middleware::from_fn_with_state(state.clone(), auth_middleware))
     }
 }
 
@@ -816,6 +816,8 @@ pub fn build_router(state: AppState) -> Router {
         .route("/api/travelers/me", get(travelers::get_me).put(travelers::update_me))
         .route("/api/auth/logout", post(auth::logout))
         .route("/api/auth/verify-password", post(auth::verify_password_route))
+        .route("/api/screen-lock", get(screen_lock::status).post(screen_lock::lock))
+        .route("/api/screen-lock/unlock", post(screen_lock::unlock))
         .route("/api/preferences", get(preferences::get_preferences).put(preferences::put_preferences))
         .route("/api/search/local", get(local_search::search))
         .route("/api/search/local/status", get(local_search::status))
@@ -1017,6 +1019,7 @@ pub fn build_router(state: AppState) -> Router {
         .merge(host_routes)
         .merge(plugin_admin_routes)
         .layer(axum::middleware::from_fn(child_gate))
+        .layer(axum::middleware::from_fn(screen_lock::screen_lock_gate))
         .layer(axum::middleware::from_fn_with_state(state.clone(), auth_middleware));
 
     let index_service = ServeFile::new(format!("{}/index.html", web_dir));

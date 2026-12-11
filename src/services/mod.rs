@@ -1,5 +1,6 @@
 pub mod ai;
 pub mod ai_switch;
+pub mod screen_lock;
 pub mod audio;
 pub mod battery;
 pub mod bluetooth;
