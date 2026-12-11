@@ -33,6 +33,9 @@ export const NATIVE_OCCLUDER_SELECTOR = [
   // mask hole disables page input, so only surfaces the user is actively
   // working in may take the page's pointer.
   '.hud-header-main',
+  // The voice bar riding a split bar's dock comes up with it, summoned from
+  // the edge like the tray next to it; on its own it stays out (see above).
+  '#hud-dock > #sphere-container',
   '#workspace-bar:not(.hidden)',
   '#fullscreen-bubble:not(.hidden)',
   '#keyboard-bar.visible',
@@ -102,6 +105,26 @@ export function hiddenBarEdges() {
 }
 
 /**
+ * How far a piece of the bar still is from where it is coming up to. The bar
+ * slides in, and its edge strip is gone the moment it is told to show: a hole
+ * taken from where the bar is mid-slide would leave the pointer, resting at
+ * the edge that summoned it, over the page for those frames. The hole is cut
+ * where the bar will be. A bar on its way out keeps its real box.
+ */
+function barSlide(el) {
+  const none = { dx: 0, dy: 0 };
+  const root = el.closest?.('#hud-header, #hud-dock');
+  if (!root || typeof getComputedStyle !== 'function') return none;
+  const shown = document.body.classList.contains(root.id === 'hud-dock' ? 'fs-dock' : 'fs-top');
+  if (!shown) return none;
+  const style = getComputedStyle(root);
+  if (!style.transform || style.transform === 'none' || typeof DOMMatrixReadOnly !== 'function') return none;
+  const m = new DOMMatrixReadOnly(style.transform);
+  const k = Number.parseFloat(style.scale) || 1;
+  return { dx: m.m41 * k, dy: m.m42 * k };
+}
+
+/**
  * The holes a page must show through, in the same client-pixel space as the
  * viewport rect the plugin sends with `setBounds`.
  */
@@ -119,11 +142,16 @@ export function nativeOccluderHoles(viewport) {
     if (r - l >= 1 && b - t >= 1) holes.push({ x: l, y: t, w: r - l, h: b - t, dpr, edge: true });
   }
   for (const el of document.querySelectorAll(NATIVE_OCCLUDER_SELECTOR)) {
-    const rect = el.getBoundingClientRect();
-    if (!rect || rect.width < 1 || rect.height < 1) continue;
+    const box = el.getBoundingClientRect();
+    if (!box || box.width < 1 || box.height < 1) continue;
+    const slide = barSlide(el);
+    const rect = {
+      left: box.left - slide.dx, right: box.right - slide.dx,
+      top: box.top - slide.dy, bottom: box.bottom - slide.dy,
+    };
     if (rect.right <= viewport.x || rect.left >= right) continue;
     if (rect.bottom <= viewport.y || rect.top >= bottom) continue;
-    holes.push({ x: rect.left, y: rect.top, w: rect.width, h: rect.height, dpr });
+    holes.push({ x: rect.left, y: rect.top, w: box.width, h: box.height, dpr });
   }
   return holes;
 }

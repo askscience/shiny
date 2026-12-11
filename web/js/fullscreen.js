@@ -287,10 +287,16 @@ function hideModes(cfg) {
 /** Re-check what covers the bar when windows move, open, close or resize —
  *  once per frame at most, and only while one half uses intellihide. */
 let coverFrame = 0;
+let coverSettle = null;
+/** Longer than a window's animation, short enough to feel at once. */
+const COVER_SETTLE_MS = 700;
 function scheduleCoverCheck() {
-  if (coverFrame) return;
   const modes = hideModes(immersiveCfg());
   if (modes.top !== 'intelli' && modes.dock !== 'intelli') return;
+  // …and once more when the layout has come to rest (see initFullscreen).
+  clearTimeout(coverSettle);
+  coverSettle = setTimeout(evalReveal, COVER_SETTLE_MS);
+  if (coverFrame) return;
   coverFrame = requestAnimationFrame(() => {
     coverFrame = 0;
     evalReveal();
@@ -494,6 +500,30 @@ function onPointerOut(e) {
   if (e.pointerType === 'touch') return;
   const to = e.relatedTarget;
   if (to && to.tagName !== 'IFRAME') return;
+  pointerGone();
+}
+
+/**
+ * The pointer over a Browser page: the shell says where it is a few times a
+ * second (`native:pointer`, client pixels), since the page sends this
+ * document nothing, not always even a last `pointerout` on the way there.
+ * Read like a move of our own, so a bar brought up from the edge steps away
+ * once the pointer is off it and stays while it rests there.
+ */
+function onNativePointer(e) {
+  const at = e.detail;
+  if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) {
+    pointerGone();
+    return;
+  }
+  lastX = at.x;
+  lastY = at.y;
+  armEdgeDwell(barRevealProximity(), barKeepProximity());
+  evalReveal();
+}
+
+/** The pointer is over something that sends this document no events. */
+function pointerGone() {
   lastX = -1;
   lastY = -1;
   armEdgeDwell('', '');
@@ -557,6 +587,7 @@ export function initFullscreen() {
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   document.addEventListener('pointerout', onPointerOut, { passive: true });
+  window.addEventListener('native:pointer', onNativePointer);
   window.addEventListener('resize', evalReveal);
   // Intellihide follows the windows: opening, closing, moving and resizing
   // one all touch the grid's subtree (inline geometry, classes, children).
@@ -570,6 +601,13 @@ export function initFullscreen() {
     });
   }
   window.addEventListener('windows:changed', scheduleCoverCheck);
+  // A window opens, closes and tiles with an animation: no mutation marks its
+  // end, and a check taken on the way finds the window not yet over the bar,
+  // which would leave the bar up over it for good. Look again once it rests.
+  if (grid) {
+    grid.addEventListener('transitionend', scheduleCoverCheck);
+    grid.addEventListener('animationend', scheduleCoverCheck);
+  }
   // Alt+Enter lives in desktop.js; it only announces the gesture.
   window.addEventListener('app:fullscreen-toggle', () => toggleWindowFullscreenActive());
   // The AI's `desktop_fullscreen` asks for exactly what the window button does,

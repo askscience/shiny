@@ -45,6 +45,15 @@ the trophies. On a server without trophies they behave as before.
 
 - The lock screen still opens with the password while the server is older
   than the interface (an update in flight).
+- A bar that steps away under windows (intellihide) no longer stays up over
+  a window that has just opened: the check ran while the window was still
+  animating in. Over a Browser page a bar left up took every click meant
+  for the page.
+- A bar brought up from the edge over a Browser page steps away again when
+  the pointer goes back to the page. The shell now tells the app where the
+  pointer is over a page, which sends the app no pointer events of its own.
+- With the bar split in two, the voice bar in the bottom dock shows over a
+  Browser page like the icons next to it, instead of staying under the page.
 
 ### Security
 

@@ -300,6 +300,17 @@ windows/toasts/notifications. It also watches those roots so a delayed
 and higher floating windows. A new modal or actively-used fixed surface belongs
 in this registry; persistent non-modal chrome (voice bar, artifact dock,
 insight cards, transcript) stays out because a hole takes the page's pointer.
+The one exception is the voice bar riding a split bar's dock, which comes up
+with the dock when summoned from the edge. A piece of the bar that is sliding
+in is cut where it will come to rest, not where it is mid-slide.
+
+A page sends the app no pointer events, so the shell says where the pointer
+is over a page: a `native:pointer` window event with `detail: { x, y }` in
+client pixels, on entering and then at most ten times a second while it
+moves. `fullscreen.js` reads it like a move of its own, which is what lets a
+bar brought up from the edge step away again once the pointer is back on the
+page. Intellihide re-checks what covers the bar when a window's animation
+ends, not only when the DOM changes.
 
 ## Tile grid
 

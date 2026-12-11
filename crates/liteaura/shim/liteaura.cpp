@@ -735,6 +735,13 @@ Item {
             root.stageEnd()
         }
     }
+    // The pointer is over a page, at this point of the scene. The app gets
+    // no pointer events from there, not even a last one on the way out, so
+    // a bar it had brought up from the edge would stay up over the page.
+    function pointerOnPage(x, y) {
+        appView.runJavaScript(shell.pointerScript(x / appView.zoomFactor, y / appView.zoomFactor));
+    }
+
     function stageBegin() {
         if (stageView) return;
         stageView = stageComponent.createObject(root, { z: -1, zoomFactor: appView.zoomFactor });
@@ -1001,6 +1008,23 @@ WebEngineView {
     // The scene root, so a new-window request can become a real popup in the
     // same QML context. Null only in the unit-test component.
     property var sceneRoot: null
+    // Where the pointer is over this page, told to the app a few times a
+    // second: the app gets no pointer events from here, so it could not
+    // tell that the pointer left a bar it had brought up from the edge.
+    HoverHandler {
+        id: pageHover
+        onHoveredChanged: view.tellPointer()
+        onPointChanged: if (!pageTell.running) pageTell.start()
+    }
+    Timer { id: pageTell; interval: 100; onTriggered: view.tellPointer() }
+    property point toldPointer: Qt.point(-1, -1)
+    function tellPointer() {
+        if (!pageHover.hovered) { toldPointer = Qt.point(-1, -1); return; }
+        var at = pageHover.point.scenePosition;
+        if (!sceneRoot || (Math.abs(at.x - toldPointer.x) < 1 && Math.abs(at.y - toldPointer.y) < 1)) return;
+        toldPointer = Qt.point(at.x, at.y);
+        sceneRoot.pointerOnPage(at.x, at.y);
+    }
     objectName: "pageView"
     visible: false
     backgroundColor: "#ffffff"
@@ -1374,6 +1398,13 @@ public:
 
     /// One diagnostic line from the web side, so the shell's log carries what a
     /// page did without going through the window's console.
+    /// What the app view runs when the pointer goes onto a page (see
+    /// `pointerOnPage` in the scene). Here and not in the QML: moc scans
+    /// that raw string, and nested quotes derail it.
+    Q_INVOKABLE QString pointerScript(double x, double y) const {
+        return QStringLiteral("window.dispatchEvent(new CustomEvent('native:pointer',"
+                              "{detail:{x:%1,y:%2}}))").arg(qRound(x)).arg(qRound(y));
+    }
     Q_INVOKABLE void logNote(const QString &tag, const QString &detail) const {
         std::fprintf(stderr, "liteaura: %s %s\n", tag.toUtf8().constData(),
                      detail.toUtf8().constData());
